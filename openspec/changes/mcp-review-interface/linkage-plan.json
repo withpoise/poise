@@ -1,0 +1,286 @@
+{
+  "schemaVersion": 2,
+  "changeId": "mcp-review-interface",
+  "scenarios": {
+    "scn.reviewservice.7011d5e54483": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.7011d5e54483.unit",
+          "level": "unit",
+          "rationale": "Snapshot composition is deterministic in-process joining; a fixture with available and unavailable excerpts directly proves every field without a host.",
+          "placement": "internal/stele/review_test.go, beside the shared review composer"
+        }
+      ]
+    },
+    "scn.reviewservice.cea247479790": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.cea247479790.unit",
+          "level": "unit",
+          "rationale": "Change aggregation and state separation are pure review-model rules, so a multi-spec fixture is the lowest convincing level.",
+          "placement": "internal/stele/review_test.go, with aggregate snapshot fixtures"
+        }
+      ]
+    },
+    "scn.reviewservice.486326f92e9b": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.486326f92e9b.unit",
+          "level": "unit",
+          "rationale": "Byte stability and digest determinism can be proved by composing identical inputs twice in process.",
+          "placement": "internal/stele/review_test.go, beside snapshot serialization tests"
+        }
+      ]
+    },
+    "scn.reviewservice.efb2f357ed0c": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.efb2f357ed0c.e2e",
+          "level": "e2e",
+          "rationale": "The contract covers the installed command, arguments, standard output, and exit code, which requires invoking the built executable.",
+          "placement": "tests/cli.test.mts, beside installed CLI JSON command coverage"
+        }
+      ]
+    },
+    "scn.reviewservice.9d4e8e9e51da": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.9d4e8e9e51da.e2e",
+          "level": "e2e",
+          "rationale": "Invalid selection behavior includes the installed command's user-visible diagnostics and exit code.",
+          "placement": "tests/cli.test.mts, beside stele review command failures"
+        }
+      ]
+    },
+    "scn.reviewservice.ca2ce4c5180c": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.ca2ce4c5180c.unit",
+          "level": "unit",
+          "rationale": "A temporary repository proves the record write, refreshed snapshot, and report projection without another process.",
+          "placement": "internal/stele/review_record_test.go, beside review persistence"
+        }
+      ]
+    },
+    "scn.reviewservice.359322ee3081": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.359322ee3081.unit",
+          "level": "unit",
+          "rationale": "Optimistic concurrency is owned by the review service and is directly proved with two snapshot digests in a temporary repository.",
+          "placement": "internal/stele/review_record_test.go, with stale decision cases"
+        }
+      ]
+    },
+    "scn.reviewservice.c2aca226a7c3": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.c2aca226a7c3.unit",
+          "level": "unit",
+          "rationale": "Decision scoping and verdict independence are deterministic state rules best proved from the returned model and report.",
+          "placement": "internal/stele/review_record_test.go, with scoped decision fixtures"
+        }
+      ]
+    },
+    "scn.reviewservice.8edfa7db35c4": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.8edfa7db35c4.unit",
+          "level": "unit",
+          "rationale": "Changing each reviewed input class in a fixture directly proves stale calculation without UI or transport risk.",
+          "placement": "internal/stele/review_record_test.go, table-driven by input class"
+        }
+      ]
+    },
+    "scn.mcpreview.b0a2b22b2bf3": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.b0a2b22b2bf3.integration",
+          "level": "integration",
+          "rationale": "An in-process MCP client over real JSON-RPC streams proves initialization, schemas, and tool results together without needing a visual host.",
+          "placement": "internal/stele/mcp_server_test.go, using paired MCP streams"
+        }
+      ]
+    },
+    "scn.mcpreview.115edbb2130e": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.115edbb2130e.unit",
+          "level": "unit",
+          "rationale": "Root and selection containment are server validation rules that can be exhaustively tested with injected files and no external process.",
+          "placement": "internal/stele/mcp_tools_test.go, table-driven containment cases"
+        }
+      ]
+    },
+    "scn.mcpreview.263fea079ca4": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.263fea079ca4.integration",
+          "level": "integration",
+          "rationale": "Paired protocol and log streams must be exercised together to prove that diagnostics cannot corrupt MCP framing.",
+          "placement": "internal/stele/mcp_server_test.go, beside transport framing tests"
+        }
+      ]
+    },
+    "scn.mcpreview.b848e5375a77": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.b848e5375a77.e2e",
+          "level": "e2e",
+          "rationale": "Only the rendered interface through an MCP Apps bridge proves resource loading, hierarchy, collapsed details, excerpts, status groups, and actions together.",
+          "placement": "ui/mcp-review/e2e/review.spec.mts, run against the installed server and Apps host harness"
+        }
+      ]
+    },
+    "scn.mcpreview.345c7a257004": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.345c7a257004.e2e",
+          "level": "e2e",
+          "rationale": "The risk crosses the visible action, bridge call, real exact runner, progress, persistence, and UI refresh, so the user-facing flow is required.",
+          "placement": "ui/mcp-review/e2e/review.spec.mts, with a fixture scenario runner"
+        }
+      ]
+    },
+    "scn.mcpreview.8ffc69d75a41": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.8ffc69d75a41.integration",
+          "level": "integration",
+          "rationale": "A non-Apps MCP client calling the real tool schemas proves the structured fallback independently of browser rendering.",
+          "placement": "internal/stele/mcp_server_test.go, using a client that ignores UI metadata"
+        }
+      ]
+    },
+    "scn.mcpreview.c22f620b27eb": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.c22f620b27eb.e2e",
+          "level": "e2e",
+          "rationale": "Keyboard reachability, visible focus, and computed host-theme presentation require the rendered user interface.",
+          "placement": "ui/mcp-review/e2e/accessibility.spec.mts, in the Apps host browser harness"
+        }
+      ]
+    },
+    "scn.mcpreview.a600bdb6097f": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.a600bdb6097f.integration",
+          "level": "integration",
+          "rationale": "The MCP tool, shared approval service, and real linkage-plan file must work together, while visual rendering adds no distinct proof.",
+          "placement": "internal/stele/mcp_tools_test.go, with a temporary OpenSpec change"
+        }
+      ]
+    },
+    "scn.mcpreview.98143b94daa2": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.98143b94daa2.unit",
+          "level": "unit",
+          "rationale": "The separation of plan approval and human review is a returned-state invariant that a direct service test proves completely.",
+          "placement": "internal/stele/mcp_tools_test.go, beside approval response assertions"
+        }
+      ]
+    },
+    "scn.mcpreview.10395bd2b780": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.10395bd2b780.integration",
+          "level": "integration",
+          "rationale": "The tool must persist the review record while leaving the linkage-plan file untouched, which needs both real files and the MCP adapter.",
+          "placement": "internal/stele/mcp_tools_test.go, with before-and-after plan bytes"
+        }
+      ]
+    },
+    "scn.mcpreview.cc87184ed9de": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.cc87184ed9de.integration",
+          "level": "integration",
+          "rationale": "Two MCP calls against one real temporary project prove transport-level conflict handling and atomic no-write behavior.",
+          "placement": "internal/stele/mcp_tools_test.go, with concurrent snapshot clients"
+        }
+      ]
+    },
+    "scn.mcpreview.8dca64f10272": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.8dca64f10272.integration",
+          "level": "integration",
+          "rationale": "Cancellation must reach a real child test process and evidence file boundary; one outside runner process is the lowest convincing level.",
+          "placement": "internal/stele/mcp_run_test.go, beside existing LSP cancellation fixtures"
+        }
+      ]
+    },
+    "scn.verificationstrategy.7efc234ae03e": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.7efc234ae03e.unit",
+          "level": "unit",
+          "rationale": "The existing proposal diagnostic is an in-process plan validation rule and remains fully proved at unit level.",
+          "placement": "internal/stele/approve_test.go, existing unapproved entry coverage"
+        }
+      ]
+    },
+    "scn.verificationstrategy.9f94fdeabd16": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.9f94fdeabd16.unit",
+          "level": "unit",
+          "rationale": "Approval digest currentness and whitespace normalization are pure validation rules already exercised in process.",
+          "placement": "internal/stele/approve_test.go, existing stale approval table"
+        }
+      ]
+    },
+    "scn.verificationstrategy.122427afc2f9": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.122427afc2f9.unit",
+          "level": "unit",
+          "rationale": "Injected terminal input and a temporary plan directly prove interactive CLI decisions without another process.",
+          "placement": "internal/stele/approve_test.go, existing interactive approval test"
+        }
+      ]
+    },
+    "scn.verificationstrategy.1eaf664142c0": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.1eaf664142c0.unit",
+          "level": "unit",
+          "rationale": "Conversation-confirmed mode is CLI selection and record logic with injected options, fully observable in process.",
+          "placement": "internal/stele/approve_test.go, existing conversation confirmation test"
+        }
+      ]
+    },
+    "scn.verificationstrategy.2a32cdda489a": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.2a32cdda489a.unit",
+          "level": "unit",
+          "rationale": "The shared approval service owns entry selection, provenance, and output state; direct calls isolate those rules from MCP transport.",
+          "placement": "internal/stele/approve_test.go, new shared service cases"
+        }
+      ]
+    },
+    "scn.verificationstrategy.4988ab3ffb31": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.4988ab3ffb31.unit",
+          "level": "unit",
+          "rationale": "A temporary plan mutation between read and approval directly proves atomic stale rejection at the service boundary.",
+          "placement": "internal/stele/approve_test.go, with atomic multi-entry assertions"
+        }
+      ]
+    },
+    "scn.verificationstrategy.4e5b236cc0c8": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.4e5b236cc0c8.unit",
+          "level": "unit",
+          "rationale": "The refusal depends only on parsed options and terminal state, so the existing direct CLI test is sufficient.",
+          "placement": "internal/stele/approve_test.go, existing silent approval refusal test"
+        }
+      ]
+    }
+  }
+}
