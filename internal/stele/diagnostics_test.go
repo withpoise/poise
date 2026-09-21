@@ -14,7 +14,7 @@ import (
 var notDiagnostics = map[string]bool{
 	"GITHUB_ACTIONS": true, "GITHUB_WORKSPACE": true, "NODE_TEST_CONTEXT": true, "NO_COLOR": true,
 	"STELE_CHILD_TEST": true, "STELE_FAKE_EXIT": true, "STELE_FAKE_OPENSPEC_VERSION": true,
-	"STELE_OPENSPEC_EXTEND": true,
+	"STELE_OPENSPEC_EXTEND": true, "STELE_UI_REQUEST": true,
 }
 
 // @verifies scn.terminalreport.78fda44eee93.unit
@@ -54,7 +54,8 @@ func TestEveryDiagnosticCodeHasGuidance(t *testing.T) {
 			continue
 		}
 		if guide.meaning == "" || guide.fix == "" || guide.short == "" ||
-			!slices.Contains([]string{stageSpecifications, stagePlan, stageLinkage, stageExecution}, guide.stage) {
+			!slices.Contains([]string{stageSpecifications, stagePlan, stageLinkage, stageExecution, stageUI},
+				guide.stage) {
 			t.Errorf("diagnostic %s has incomplete guidance: %#v", code, guide)
 		}
 	}

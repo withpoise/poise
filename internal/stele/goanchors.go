@@ -9,12 +9,12 @@ import (
 	"unicode/utf8"
 )
 
-// scanGoAnchorFile reads annotations only from Go comments and binds each one
-// to the Go declaration that directly follows it. A file that does not parse
-// is an error that names the file.
+// scanGoAnchorFileWith reads one anchor family only from Go comments and binds
+// each anchor to the Go declaration that directly follows it. A file that
+// does not parse is an error that names the file.
 //
 // @implements req.gosupport.4c353f2b171a
-func scanGoAnchorFile(relative string, content []byte, kind string) ([]Anchor, error) {
+func scanGoAnchorFileWith(relative string, content []byte, kind string, grammar anchorGrammar) ([]Anchor, error) {
 	fileSet := token.NewFileSet()
 	file, err := parser.ParseFile(fileSet, relative, content, parser.ParseComments|parser.SkipObjectResolution)
 	if err != nil {
@@ -26,23 +26,18 @@ func scanGoAnchorFile(relative string, content []byte, kind string) ([]Anchor, e
 	for _, group := range file.Comments {
 		for _, comment := range group.List {
 			start := fileSet.Position(comment.Slash).Line
-			for _, match := range anchorPattern.FindAllStringSubmatchIndex(comment.Text, -1) {
+			for _, match := range grammar.pattern.FindAllStringSubmatchIndex(comment.Text, -1) {
 				line := start + strings.Count(comment.Text[:match[0]], "\n")
-				selector, declarationLine := goAdjacentDeclaration(lines, line-1, declarations)
-				evidence, target, level := anchorEvidence(comment.Text[match[4]:match[5]],
-					comment.Text[match[6]:match[7]])
-				anchors = append(anchors, Anchor{
-					EvidenceID:      evidence,
-					Target:          target,
-					Level:           level,
-					ID:              comment.Text[match[4]:match[5]],
-					Annotation:      comment.Text[match[2]:match[3]],
-					Kind:            kind,
-					Path:            relative,
-					Line:            line,
-					Selector:        selector,
-					DeclarationLine: declarationLine,
-				})
+				groups := make([]string, len(match)/2)
+				for index := range groups {
+					if match[2*index] >= 0 {
+						groups[index] = comment.Text[match[2*index]:match[2*index+1]]
+					}
+				}
+				anchor := grammar.build(groups)
+				anchor.Selector, anchor.DeclarationLine = goAdjacentDeclaration(lines, line-1, declarations)
+				anchor.Kind, anchor.Path, anchor.Line = kind, relative, line
+				anchors = append(anchors, anchor)
 			}
 		}
 	}

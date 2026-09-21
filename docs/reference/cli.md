@@ -475,6 +475,13 @@ Every code belongs to one stage, and the report prints its meaning and fix:
 | `LINK_TARGET_IMPLEMENTATION_MISSING` | Linkage | A requirement has no `@implements` anchor within the paths of a target it applies to |
 | `ANCHOR_TARGET_OUTSIDE_PATHS` | Linkage | A `@verifies` anchor for a target lives outside that target's paths |
 | `ANCHOR_DANGLING`, `ANCHOR_KIND`, `ANCHOR_TARGET_MISSING`, `ANCHOR_EVIDENCE_UNPLANNED` | Linkage | An anchor names an undeclared ID, has the wrong kind, is not above a declaration, or claims unplanned evidence |
+| `UI_PLAN_INVALID`, `UI_PLAN_UNSUPPORTED`, `UI_PLAN_UNKNOWN_ID` | Plan approval | A UI plan, scope, variant, or inventory is malformed, uses an unsupported version, or links behavior, evidence, or a target the scope does not declare; see [UI verification](/guide/ui-verification) |
+| `UI_INVENTORY_MISSING`, `UI_MAPPING_UNAPPROVED`, `UI_MAPPING_APPROVAL_STALE` | Plan approval | A UI scope has no inventory, its mapping is not approved, or it changed since approval; run `stele ui discover` and `stele ui approve` |
+| `UI_REFERENCE_UNSAFE`, `UI_DESIGN_DIGEST_MISMATCH` | Linkage | A UI reference leaves the project or carries a secret, or a `file` design no longer matches its digest |
+| `UI_SURFACE_MISSING`, `UI_CAPTURE_PRODUCER_MISSING`, `ANCHOR_UI_UNPLANNED` | Linkage | An approved UI scope has no `@presents` or `@captures` anchor, or an anchor names an unplanned UI scope |
+| `UI_GENERATED_MEDIA_TRACKED` | Linkage | Git tracks generated UI media under `artifacts/ui/` (warning) |
+| `UI_RESULT_MISMATCHED`, `UI_RESULT_ERROR`, `UI_RESULT_DESIGN_MISMATCH`, `UI_RESULT_INVENTORY_MISMATCH`, `UI_RESULT_ENVIRONMENT_MISMATCH` | UI captures | The provider reports a difference or an error, or captured another design, inventory, or environment; shown per capture, never as a linkage finding |
+| `UI_MEDIA_INVALID`, `UI_MEDIA_DIGEST_MISMATCH` | UI captures | A capture reference is missing, disallowed, beyond the limits, or does not match its digest |
 | `EXECUTION_FAILED` | Test execution | The last run of an evidence entry's tests failed (warning); only the [language server](/guide/editors#diagnostics) reports it |
 | `EXECUTION_STALE` | Test execution | The stored outcome was recorded before the verified inputs changed (information); only the [language server](/guide/editors#diagnostics) reports it |
 

@@ -44,6 +44,8 @@ Test selections are requirement, scenario, or evidence IDs, or spec.md files und
 --target NAME covers one target of stele.config.json and is repeatable; specifications without targets
 describe the whole project and stay in scope.
 annotate --specs --targets-from DIR copies each capability's targets from an archived change directory.
+stele ui plans, discovers, approves, captures, and shows UI verification scopes through the external adapter
+in ui.adapter.command; only discover and capture run it. UI selections are scope, member, or capture IDs.
 stele lsp runs the language server for editors over standard input and output.
 --report and --evidence are deprecated aliases of --report-file and --evidence-file until 0.2.0.
 
@@ -82,6 +84,8 @@ type options struct {
 	// selectedTargets the --target selection, sorted.
 	projectTargets  *projectTargets
 	selectedTargets []string
+	// uiConfig is the ui object of stele.config.json, nil without one.
+	uiConfig *UiConfig
 	// targetsFrom is the archived change directory of annotate --targets-from.
 	targetsFrom string
 	outputPath  string
@@ -99,6 +103,10 @@ type options struct {
 	// Actions annotations of the run when they are on.
 	annotationMode string
 	annotations    *annotationSink
+	// phase is the review phase of ui show, and expectDigest the review
+	// digest a ui action must still match.
+	phase        string
+	expectDigest string
 }
 
 type validationResult struct {
@@ -160,6 +168,11 @@ func Run(arguments []string, stdout, stderr io.Writer) int {
 		return 0
 	case "lsp":
 		return languageServerCommand(rest, stdout, stderr)
+	case "ui":
+		if len(rest) == 0 || !contains(uiSubcommands, rest[0]) {
+			return writeCommandError(stderr, errUnknownUICommand)
+		}
+		command, rest = "ui "+rest[0], rest[1:]
 	case "plan":
 		if len(rest) == 0 || rest[0] != "migrate" {
 			return writeCommandError(stderr, errUnknownPlanCommand)
@@ -209,6 +222,9 @@ func writeCommandError(stderr io.Writer, err error) int {
 func routeCommand(command string, parsed options, stdout, stderr io.Writer) int {
 	if parsed.allScopes && command != "index" && command != "annotate" && command != "check" {
 		return runEveryScope(command, parsed, stdout, stderr)
+	}
+	if strings.HasPrefix(command, "ui ") {
+		return uiCommand(command, parsed, stdout, stderr)
 	}
 	switch command {
 	case "index":
@@ -352,6 +368,9 @@ func parseOptions(command string, arguments []string) (options, error) {
 	if parsed.color != "" && !colorModes[parsed.color] {
 		return options{}, fmt.Errorf("unknown --color value %q; accepted values: auto, always, never", parsed.color)
 	}
+	if parsed.phase != "" && parsed.phase != "plan" && parsed.phase != "implementation" {
+		return options{}, fmt.Errorf("unknown --phase value %q; accepted values: plan, implementation", parsed.phase)
+	}
 	if parsed.annotationMode != "" && !annotationModes[parsed.annotationMode] {
 		return options{}, fmt.Errorf("unknown --annotations value %q; accepted values: auto, github, never",
 			parsed.annotationMode)
@@ -371,7 +390,7 @@ func parseArguments(flags *flag.FlagSet, command string, arguments []string, par
 		if flags.NArg() == 0 {
 			return nil
 		}
-		if command != "test" {
+		if command != "test" && !strings.HasPrefix(command, "ui ") || command == "ui ids" {
 			return fmt.Errorf("unknown option: %s", flags.Arg(0))
 		}
 		parsed.selections = append(parsed.selections, flags.Arg(0))
@@ -455,6 +474,10 @@ func registerCommandFlags(flags *flag.FlagSet, command string, parsed *options) 
 		flags.BoolVar(&parsed.confirmedInChat, "confirmed-in-chat", false, "record a confirmation given in chat")
 		flags.StringVar(&parsed.approver, "by", "", "approver name")
 	case "plan migrate":
+	case "ui ids", "ui approve", "ui discover", "ui capture", "ui show":
+		if registerUIFlags(flags, command, parsed) {
+			return
+		}
 	case "index":
 		flags.Var(listFlag{&parsed.selectedTargets}, "target", "targets to cover")
 		flags.BoolVar(&parsed.allScopes, "all", false, "check the current specifications and every active change")
@@ -473,6 +496,29 @@ func registerCommandFlags(flags *flag.FlagSet, command string, parsed *options) 
 		flags.BoolVar(&parsed.allScopes, "all", false, "check the current specifications and every active change")
 	}
 	flags.BoolVar(&parsed.specs, "specs", false, "use the current specifications")
+}
+
+// registerUIFlags adds the options of the ui subcommands, and reports
+// whether the subcommand has no --specs option.
+func registerUIFlags(flags *flag.FlagSet, command string, parsed *options) bool {
+	switch command {
+	case "ui ids":
+		flags.BoolVar(&parsed.check, "check", false, "report scopes without an identity without writing")
+		return true
+	case "ui approve":
+		flags.BoolVar(&parsed.all, "all", false, "select every pending UI mapping")
+		flags.BoolVar(&parsed.yes, "yes", false, "approve without prompts")
+		flags.BoolVar(&parsed.confirmedInChat, "confirmed-in-chat", false, "record a confirmation given in chat")
+		flags.StringVar(&parsed.approver, "by", "", "approver name")
+		flags.StringVar(&parsed.expectDigest, "expect-digest", "", "the plan review digest that was shown")
+	case "ui show":
+		flags.StringVar(&parsed.phase, "phase", "implementation", "review phase: plan or implementation")
+		flags.StringVar(&parsed.color, "color", "auto", "color: auto, always, or never")
+	default:
+		flags.StringVar(&parsed.expectDigest, "expect-digest", "", "the review digest that was shown")
+		parsed.phase = "implementation"
+	}
+	return false
 }
 
 // listFlag collects repeated or comma-separated values.
@@ -520,6 +566,9 @@ func withConfig(parsed options) (options, error) {
 	if err != nil {
 		return options{}, err
 	}
+	if parsed.uiConfig, err = parseUIConfig(config.UI); err != nil {
+		return options{}, err
+	}
 	if parsed.specs || parsed.allScopes {
 		return parsed, nil
 	}
@@ -555,7 +604,8 @@ func verifyCommand(parsed options, stdout, stderr io.Writer) int {
 		input.currentDigest = report.Repository.InputDigest
 		if report.Verdicts.Overall != "pass" {
 			input.notes = append(input.notes, "overall "+report.Verdicts.Overall+
-				" (test execution "+strings.ReplaceAll(report.Verdicts.Execution, "-", " ")+")")
+				" (test execution "+strings.ReplaceAll(report.Verdicts.Execution, "-", " ")+
+				choose(report.Verdicts.UI != "", ", ui "+strings.ReplaceAll(report.Verdicts.UI, "-", " "), "")+")")
 		}
 	}
 	if parsed.json {
@@ -711,7 +761,8 @@ func validateCommand(parsed options, stdout, stderr io.Writer) int {
 		return writeCommandError(stderr, err)
 	}
 	parsed.every.collect(report)
-	passed := evidence.Outcome == "passed" && openSpecPassed && report.Verdicts.Linkage == "pass"
+	passed := evidence.Outcome == "passed" && openSpecPassed && report.Verdicts.Linkage == "pass" &&
+		(report.UI == nil || report.Verdicts.UI == "passed")
 	input := humanReportInput{
 		command: "validate", scope: scope, report: &report,
 		executions: evidence.Executions, currentDigest: evidence.InputDigest, testsRelevant: true,

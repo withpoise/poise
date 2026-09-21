@@ -87,6 +87,8 @@ type reportBuildInput struct {
 	// Targets and Selection are as for linkage validation.
 	Targets   *projectTargets
 	Selection targetSelection
+	// UI is the scope's UI verification, nil without a UI plan.
+	UI *uiModel
 }
 
 type reportContribution struct {
@@ -139,6 +141,8 @@ type verifyInput struct {
 	evidence    *Evidence
 	revision    string
 	dirty       bool
+	// ui is the scope's UI verification, nil without a UI plan.
+	ui *uiModel
 }
 
 // sharedVerifyInput is the part of a verification input that every scope of
@@ -216,7 +220,14 @@ func scopeVerifyInput(root string, scope verificationScope, mode string, shared 
 	parsed.Diagnostics = append(parsed.Diagnostics, removedDiagnostics...)
 	plan, planDiagnostics := loadScopePlan(root, scope)
 	parsed.Diagnostics = append(parsed.Diagnostics, planDiagnostics...)
+	ui, err := loadUIModel(uiLoadInput{
+		root: root, scope: scope, parsed: parsed, plan: plan, removed: removed, declared: shared.declared,
+	})
+	if err != nil {
+		return verifyInput{}, err
+	}
 	return verifyInput{
+		ui: ui,
 		linkage: linkageValidationInput{
 			Mode:      mode,
 			Parsed:    parsed,
@@ -238,7 +249,14 @@ func scopeVerifyInput(root string, scope verificationScope, mode string, shared 
 // verifyLoaded checks a loaded scope and builds its report. It does no I/O.
 func verifyLoaded(input verifyInput) Report {
 	diagnostics := validateLinkage(input.linkage)
+	if input.ui != nil {
+		diagnostics = append(diagnostics, input.ui.linkageDiagnostics(input.linkage.Mode)...)
+		sort.Slice(diagnostics, func(i, j int) bool {
+			return diagnosticKey(diagnostics[i]) < diagnosticKey(diagnostics[j])
+		})
+	}
 	return buildReport(reportBuildInput{
+		UI:          input.ui,
 		Root:        input.root,
 		ChangeID:    input.changeID,
 		Mode:        input.linkage.Mode,
@@ -516,6 +534,9 @@ func buildReport(input reportBuildInput) Report {
 	report.Verdict = report.Verdicts.Overall
 	if report.matrix = buildTargetMatrix(matrix); report.matrix != nil {
 		report.Targets = targetVerdicts(matrix, report.matrix, input.Mode, input.Diagnostics)
+	}
+	if input.UI != nil {
+		foldUIReport(&report, input.UI, input.Mode)
 	}
 	return report
 }
