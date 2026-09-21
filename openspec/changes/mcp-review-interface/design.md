@@ -136,6 +136,17 @@ The prototype MCP Apps renderer written for the first plan is prototype material
 
 The VS Code extension, native Mac client, and web renderer share `ReviewSnapshotV1`, action meanings, status and attention vocabulary, Markdown restrictions, and the canonical fixtures. Their host adapters remain separate.
 
+### 15. Embed UI verification through `UiReviewV1` (follow-up from `ui-verification`)
+
+`ui-verification` ships the versioned `UiReviewV1` contract (`stele ui show --json`) and one core UI adapter service with `discover` and `capture` operations. When this change lands, the review snapshot consumes that contract instead of re-deriving UI state:
+
+- **Fragments under linked behavior.** `ReviewSnapshotV1` embeds the matching `UiReviewV1` scope fragments under the requirements and scenarios each UI scope links: design and inventory summaries with member changes in the plan phase, and member captures with their state, references, and currentness in the implementation phase. The fragment's digest joins the snapshot digest.
+- **Attention items.** `ui-failed`, `ui-stale`, `ui-unavailable`, and `ui-mapping-pending` join the existing attention classes, derived deterministically from the UI verdict and mapping approval state.
+- **Host actions.** The MCP server and the full review expose capability-gated `ui.discover` and `ui.capture` actions over the same core service as `stele ui discover` and `stele ui capture`. The renderer sends only selected scope, member, or capture identities and the displayed snapshot digest; the host refuses a stale digest before the adapter runs and returns the refreshed snapshot. Adapter commands, network access, and provider credentials never reach browser code.
+- **UI-mapping approval.** The shared approval service (Decision 7) gains a UI-mapping mutation that records `via: mcp-ui` with the same explicit selection and digest guard, and writes the approval with its durable `ui-inventories/` snapshot atomically. Verification-plan approval, human review decisions, and matching captures never create a UI-mapping approval.
+
+A project without a UI plan produces no UI fragments, attention items, or actions, so its snapshots stay unchanged.
+
 ### 14. Evidence proves the contract; the private repository proves presentation
 
 Protocol, service, and endpoint behavior are proved below the UI. Rendered end-to-end evidence here proves only that the embedded renderer loads, receives snapshots, and routes actions through the server. Because it needs the private bundle, that evidence runs in release CI; public CI runs the no-renderer degradation and all contract tests. The implementation task records one real-host journey to `rec-path stele-mcp-review` and reports the `record-url` URL.

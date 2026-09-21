@@ -17,7 +17,7 @@
 - [x] 2.2 Add a shared workspace-containment helper (normalize, reject absolute and `..`, `EvalSymlinks`, recheck prefix) that reads no bytes on rejection; verify `scn.uiverification.a472be88529e.unit`
 - [x] 2.3 Validate remote locators (declared provider, prefix, no user information, no secret-bearing query or fragment) with redaction in every output; verify `scn.uiverification.05d0ad6ffaa3.unit`
 - [x] 2.4 Add the `file` provider digest check `UI_DESIGN_DIGEST_MISMATCH`, and ensure no network code path exists; verify `scn.uiverification.83e126874807.unit` and `scn.uiverification.dedddc918274.unit`
-- [ ] 2.5 Add a packed-distribution boundary check that rejects concrete design-tool, browser, editor, and native-app adapters or dependencies in Stele while the synthetic external command still satisfies the protocol; verify `scn.uiverification.1f0737d45671.unit`
+- [x] 2.5 Add a packed-distribution boundary check that rejects concrete design-tool, browser, editor, and native-app adapters or dependencies in Stele while the synthetic external command still satisfies the protocol; verify `scn.uiverification.1f0737d45671.unit`
 
 ## 3. Anchors and linkage
 
@@ -59,13 +59,13 @@
 - [x] 7.1 Add the pure `UiReviewV1` composer and `stele ui show [--phase] [--json]` for scope summaries, member drill-down, approved/current inventory digests, and member deltas; verify `scn.uiverification.874ae9d7b5a9.unit` and `scn.uiverification.d73c6a50648b.unit`
 - [x] 7.2 Add plain terminal rendering: one line per capture, workspace-relative references, and unavailable reasons; verify `scn.uiverification.c03835575954.unit`
 - [x] 7.3 Add capability-gated trusted-host discovery and capture entrypoints over the core service with expected-digest checking and refreshed `UiReviewV1`; verify `scn.uiverification.8fe6d5131dad.integration`
-- [ ] 7.4 Document host-trigger options (manual, local file watcher, provider webhook, polling) without implementing provider-specific scheduling in Stele
-- [ ] 7.5 Record in `mcp-review-interface` (via the update-change workflow, not code) the follow-up to embed `UiReviewV1` fragments, UI attention items, host discovery/capture actions, and a `via: mcp-ui` UI-mapping approval mutation; verify that change's artifacts reference this contract
+- [x] 7.4 Document host-trigger options (manual, local file watcher, provider webhook, polling) without implementing provider-specific scheduling in Stele
+- [x] 7.5 Record in `mcp-review-interface` (via the update-change workflow, not code) the follow-up to embed `UiReviewV1` fragments, UI attention items, host discovery/capture actions, and a `via: mcp-ui` UI-mapping approval mutation; verify that change's artifacts reference this contract
 
 ## 8. Guidance, documentation, and end-to-end evidence
 
-- [ ] 8.1 Add the UI verification section to the embedded `stele-plan` skill template; verify `scn.uiverification.02baa6bd8b1e.unit`
-- [ ] 8.2 Update the documentation:
+- [x] 8.1 Add the UI verification section to the embedded `stele-plan` skill template; verify `scn.uiverification.02baa6bd8b1e.unit`
+- [x] 8.2 Update the documentation:
   - `docs/concepts/verification-evidence.md` (kinds vs levels, UI captures);
   - a new UI verification guide with a `file`-provider example, high-level scope guidance, synchronization and delta behavior, and an external-adapter author contract that states concrete adapters are not shipped by Stele;
   - the CLI reference for `stele ui`;
@@ -73,6 +73,6 @@
   - the changelog.
   
   Verify with `npm run docs:build`
-- [ ] 8.3 Add the installed-CLI journey (plan, `ui ids`, discover, approve, rediscover a component update, approve, capture, show, validate) to `tests/cli.test.mts`; verify `scn.uiverification.cc1fe22b46de.e2e`
-- [ ] 8.4 Add the no-UI-plan compatibility comparison against `stele-published` to `tests/cli.test.mts`; verify `scn.uiverification.e0d99391f32f.e2e`
+- [x] 8.3 Add the installed-CLI journey (plan, `ui ids`, discover, approve, rediscover a component update, approve, capture, show, validate) to `tests/cli.test.mts`; verify `scn.uiverification.cc1fe22b46de.e2e`
+- [x] 8.4 Add the no-UI-plan compatibility comparison against `stele-published` to `tests/cli.test.mts`; verify `scn.uiverification.e0d99391f32f.e2e`
 - [ ] 8.5 Run `npm run verify` (lint, format, vet, race tests, exact 100% core coverage, build, CLI and package tests) and `stele verify --change ui-verification`; verify both pass with no generated media under version control

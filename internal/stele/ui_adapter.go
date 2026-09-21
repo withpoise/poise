@@ -84,9 +84,12 @@ var startUIAdapter = runUIAdapterProcess
 
 // runUIAdapterProcess runs the configured argument list without a shell,
 // from the project root, with the request path as an argument and in
-// STELE_UI_REQUEST. The adapter's output goes to standard error.
+// STELE_UI_REQUEST. The adapter's output goes to standard error. Stele ships
+// no concrete adapter: the project or a separate package supplies the
+// command, and every provider value stays opaque here.
 //
 // @implements req.uiverification.60bc8df8a692
+// @implements req.uiverification.8f771451a415
 func runUIAdapterProcess(process uiProcess) (int, error) {
 	arguments := append(append([]string{}, process.command[1:]...), "--request", process.request)
 	command := exec.Command(process.command[0], arguments...)

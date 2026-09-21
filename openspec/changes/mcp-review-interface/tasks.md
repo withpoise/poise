@@ -57,6 +57,10 @@ Tasks are grouped by origin. **Foundation** tasks carry forward the review-core 
 - [ ] 8.1 Reframed: document `stele review --phase`, `stele mcp`, the seven tools, plan and implementation review, attention ordering, the full-review handoff and its local security model, reviewer identity, persisted review records, plan approval versus human review, the renderer boundary, and unsupported hosted transports; verify `npm run docs:build` succeeds.
 - [ ] 8.2 Reframed: include the embedded renderer in release npm/native packaging only, exclude fetched and generated browser output from commits, and verify the external packed-package smoke test passes both with and without a renderer.
 
+## 8a. UI verification integration
+
+- [ ] 8a.1 Follow-up from `ui-verification` (Decision 15): embed `UiReviewV1` scope fragments under linked behavior in `ReviewSnapshotV1`, add the `ui-failed`, `ui-stale`, `ui-unavailable`, and `ui-mapping-pending` attention items, expose capability-gated `ui.discover` and `ui.capture` host actions over the core UI adapter service with digest checking, and add a `via: mcp-ui` UI-mapping approval mutation to the shared approval service; plan its scenarios and evidence with `openspec-update-change` before implementing, and verify a project without a UI plan keeps identical snapshots.
+
 ## 9. Final verification
 
 - [ ] 9.1 Run `openspec validate mcp-review-interface --strict`, `stele validate --change mcp-review-interface`, and `npm run verify`; fix every failure and verify all three commands pass.

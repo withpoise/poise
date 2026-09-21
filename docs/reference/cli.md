@@ -15,6 +15,11 @@ stele validate [--change ID | --specs | --all] [--root PATH] [--report-file PATH
 stele index [--change ID | --specs | --all] [--root PATH] [--output-file PATH] [--json]
 stele approve [--change ID | --specs] [--evidence ID]... [--scenario ID]... [--all --yes | --confirmed-in-chat] [--by NAME] [--root PATH]
 stele plan migrate [--change ID | --specs] [--root PATH]
+stele ui ids [--change ID] [--check] [--root PATH] [--json]
+stele ui discover [selections...] [--change ID | --specs] [--expect-digest DIGEST] [--root PATH] [--json]
+stele ui capture [selections...] [--change ID | --specs] [--expect-digest DIGEST] [--root PATH] [--json]
+stele ui approve [scopes...] [--change ID | --specs] [--all --yes | --confirmed-in-chat] [--by NAME] [--expect-digest DIGEST] [--root PATH]
+stele ui show [selections...] [--change ID | --specs] [--phase plan|implementation] [--color auto|always|never] [--root PATH] [--json]
 stele lsp
 stele help
 stele version
@@ -123,6 +128,8 @@ Reports have schema version `2.1` and keep three verdicts apart in `verdicts`:
 | `overall` | `pass`, `fail`, `incomplete` | In the proposal stage, `linkage`. Otherwise `fail` when linkage failed or execution `failed`, `incomplete` when execution is `not-run` or `stale`, and `pass` only when both pass |
 
 The top-level `verdict` equals `verdicts.overall`. In reports before schema version 2.1 it meant linkage only; read `verdicts.linkage` for that meaning.
+
+When the scope has a [UI plan](/guide/ui-verification), `verdicts` adds `ui`: `failed`, `stale`, `unavailable`, `not-run`, or `passed`, the most severe state of the required captures of approved scopes. In the implementation stage a `failed` UI verdict makes `overall` `fail`, and any other value but `passed` keeps a passing `overall` `incomplete`; `execution` never changes. The report then also has a `ui` object with each scope's approval, verdict, and captures, and the human report adds a `UI captures` check line and lists the captures that did not pass. Without a UI plan none of these fields appear. `stele validate` requires `ui: passed` when a UI plan exists.
 
 ## `stele test`
 
@@ -298,6 +305,20 @@ Records approvals for the pending and stale evidence entries of a version 2 plan
 | `--specs` | Approve entries in the version 2 plans of archived changes |
 
 Without a terminal, `--all --yes`, or `--confirmed-in-chat`, the command approves nothing and exits with code `2`. It also exits with code `2` when no approver name is known or the plan is still version 1. Rejected and skipped entries stay unapproved and are offered again next time.
+
+## `stele ui`
+
+The UI verification commands read `ui-verification-plan.json` beside a change's `linkage-plan.json`; with `--specs` they read the plans of archived changes in archive order. A scope without a UI plan prints that it has none and exits with code `0`. Only `discover` and `capture` run the adapter in `ui.adapter.command`; see [UI verification](/guide/ui-verification).
+
+| Command | Meaning |
+|---|---|
+| `stele ui ids` | Assign a `ui.<capability>.<hash>` identity to every scope without one and write the plan in canonical form. `--check` writes nothing and exits with code `1` while a scope lacks an identity. An invalid plan is reported and not rewritten. |
+| `stele ui discover` | Ask the adapter for each selected scope's inventory, store valid ones under `artifacts/ui/inventories/`, and report the member changes against the approved snapshot. Exits with code `1` when a scope is unavailable or its inventory is invalid; previous inventories are kept. |
+| `stele ui approve` | Approve pending and stale UI mappings as `stele approve` does: interactive review, `--all --yes`, or `--confirmed-in-chat`, with `--by NAME`. Writes each approved inventory to `ui-inventories/<ui-id>.json` together with the plan, or nothing. A scope without an inventory cannot be approved. |
+| `stele ui capture` | Ask the adapter to capture the selected captures of approved scopes, validate its result manifest, and merge it into `artifacts/ui/results.json`. Exits with code `0` when every selected capture passed and `1` otherwise, including when the provider is unavailable. |
+| `stele ui show` | Print the UI review of the scope: `--phase plan` shows links, design, variants, inventory, member changes, and approval; `--phase implementation`, the default, adds surfaces, producers, captures with their references and currentness, and the linked behavioral evidence. `--json` prints `UiReviewV1`. |
+
+Selections are UI scope, member (`<ui-id>.<member>`), or capture identities; `ui show` also accepts linked requirement and scenario IDs. An unknown selection, capturing an unapproved scope, or a scope with an unsafe design locator exits with code `2` before anything runs. `--expect-digest` refuses to act when the review digest changed since it was shown. Requests are written under `artifacts/ui/requests/`.
 
 ## `stele plan migrate`
 
@@ -492,6 +513,8 @@ The command line reports test execution in the report's `verdicts` and its test 
 `--root PATH` sets the consumer repository root for all filesystem resolution. CLI options override `stele.config.json`; omitted values fall back to configuration.
 
 `stele.config.json` selects the specification backend with `adapter`. `openspec` is the only supported adapter and the default when the field or file is missing; any other value makes every command exit with code `2`.
+
+`ui` configures [UI verification](/guide/ui-verification) and is decoded strictly: `providers` declares each remote design provider with its `allowedPrefixes` (`file` is built in and cannot be declared), `adapter.command` is the adapter's argument list, run without a shell, and `limits` bounds media metadata with `imageBytes`, `recordingBytes`, `recordingMs`, `imagePixels`, and `captures`, within hard caps. An unknown field or invalid value makes every command exit with code `2`.
 
 `unannotatedSpecs` sets the severity of `SPEC_ANNOTATION_MISSING` and `SPEC_ANNOTATION_MISPLACED`: `warn` or `error`. Without it, Stele 0.1.x warns; **from 0.2.0 the default is `error`**. Any other value makes every command exit with code `2`. See [Specification format](/concepts/spec-format#the-unannotatedspecs-policy).
 

@@ -1,0 +1,213 @@
+# UI verification
+
+Some behavior is also about how the product looks: a checkout journey that must match the approved screens, or a design-system catalog whose components must match their designs. UI verification links such behavior to a high-level UI scope, keeps the scope's detailed members in step with the design, and records whether each planned capture currently matches.
+
+**UI verification is optional.** A change without a `ui-verification-plan.json` behaves exactly as before, byte for byte, and needs no `ui` configuration. Stele ships the contract and the checks, but no design-tool, browser, editor, or native-app adapter: your project supplies one as an external command.
+
+## Concepts
+
+- A **UI scope** is one high-level thing to verify, identified as `ui.<capability>.<hash>`:
+  - a `flow`: an ordered user journey, such as checkout;
+  - a `surface-set`: related screens or states, such as the receipt screens;
+  - a `component-set`: a component catalog, such as the design system.
+- The scope links to the requirements and scenarios it presents. One scenario can cover a whole flow; you never write a scenario per screen or component.
+- A **variant** is one environment the scope must look right in: a theme, a viewport or device, a locale, and a data fixture. List only the variants that carry distinct risk.
+- The adapter **discovers** the scope's detailed **inventory**: the ordered checkpoints of a flow, the screens of a surface set, or the components and states of a component set. Each member says which variants and capture kinds apply to it.
+- A **capture** is one kind of one member in one variant, identified as `<ui-id>.<member>.<variant>.<kind>`. The kinds are `render`, `recording`, `accessibility`, and `interaction`. Captures have a kind, never a unit, integration, or e2e level, and a capture never counts as behavioral evidence.
+- A **UI mapping approval** records that a human reviewed the scope's links, design source, entrypoint, variants, and discovered inventory. It is separate from approving evidence levels and from human review.
+
+## A file-provider example
+
+The built-in `file` provider needs no configuration: its locator is a workspace-relative file whose SHA-256 digest the plan records.
+
+`openspec/changes/checkout/ui-verification-plan.json`:
+
+```json
+{
+  "schemaVersion": 1,
+  "changeId": "checkout",
+  "scopes": [
+    {
+      "kind": "flow",
+      "title": "Checkout journey",
+      "links": {
+        "scenarios": ["scn.checkout.4f5e6d7c8b9a"],
+        "behaviorEvidence": ["scn.checkout.4f5e6d7c8b9a.e2e"]
+      },
+      "design": {
+        "provider": "file",
+        "locator": "design/checkout.png",
+        "digest": "sha256:<digest of design/checkout.png>"
+      },
+      "entrypoint": { "kind": "web-flow", "ref": "checkout/happy-path" },
+      "defaults": { "theme": "light", "locale": "en-US" },
+      "variants": [
+        { "key": "light-wide", "viewport": { "width": 1440, "height": 900, "scale": 1 } },
+        { "key": "dark-compact", "theme": "dark", "device": "iphone-15" }
+      ]
+    }
+  ]
+}
+```
+
+`stele.config.json` names the adapter as an argument list, run without a shell:
+
+```json
+{
+  "schemaVersion": 1,
+  "change": "checkout",
+  "ui": { "adapter": { "command": ["node", "scripts/stele-ui-adapter.mjs"] } }
+}
+```
+
+Mark the implementation surface and the capture producer with anchors. They use the same comment forms and declaration binding as `@implements` and `@verifies`, and neither counts as one:
+
+```ts
+// @presents ui.checkout.0a1b2c3d4e5f
+export function checkoutFlow(): Flow { … }
+```
+
+```ts
+// @captures ui.checkout.0a1b2c3d4e5f
+test("captures the checkout journey", async () => { … });
+```
+
+## The workflow
+
+```sh
+npx stele ui ids --change checkout                 # assign ui.checkout.<hash>; never write one by hand
+npx stele ui discover --change checkout            # the adapter expands each scope into its inventory
+npx stele ui show --change checkout --phase plan   # review links, design, variants, and members
+npx stele ui approve --change checkout             # record the human decision
+npx stele ui capture --change checkout             # the adapter renders and compares the captures
+npx stele ui show --change checkout                # review states, references, and currentness
+npx stele validate --change checkout               # requires ui: passed when a UI plan exists
+```
+
+`stele ui approve` follows the rules of `stele approve`: interactive review in a terminal, `--all --yes` without prompts, and `--confirmed-in-chat` for an agent after an explicit yes. Without one of them it approves nothing and exits with code `2`. Approval writes the reviewed inventory as `ui-inventories/<ui-id>.json` beside the plan, together with the approval, or writes nothing. Commit this snapshot with the plan: it is the durable base every later discovery is compared with, and it lets verification run offline on a clean checkout.
+
+## Choosing scopes
+
+- Add a UI scope only where appearance is part of the behavior. Leave the rest to behavioral evidence.
+- Keep scopes high level: one flow per journey, one surface set per family of screens, one component set per catalog. The inventory holds the detail.
+- Plan only the variants that carry distinct risk, such as a dark theme or a compact device. A member declares which variants apply to it, so nothing multiplies across every variant.
+- Plan the behavior's own evidence as usual. `behaviorEvidence` only shows it beside the captures in review.
+
+## Synchronization and member changes
+
+Discovery is also the refresh. Every run asks the adapter for the latest inventory, stores it under `artifacts/ui/inventories/`, and compares it with the approved snapshot:
+
+| Change | Meaning |
+|---|---|
+| `added` | A current member key the approved snapshot lacks |
+| `removed` | An approved member key the current inventory lacks |
+| `moved` | A flow checkpoint whose position changed |
+| `changed` | A member whose source digest or another field changed |
+
+Any change makes the inventory digest differ, so the mapping approval becomes stale (`UI_MAPPING_APPROVAL_STALE`), and captures taken against the old inventory become stale. `stele ui show --phase plan` and the refresh output name the member keys, so a reviewer sees what changed rather than only a digest. A failed refresh keeps the previous inventories and records the failure for review.
+
+Stele never watches files or polls providers. A trusted host decides when to run discovery again:
+
+- **Manual**: a developer or an agent runs `stele ui discover`.
+- **Local file watcher**: a local host reruns discovery when design files change.
+- **Provider webhook**: a hosted service receives the design tool's change event and runs discovery.
+- **Polling**: a host reruns discovery on a schedule and relies on the member delta to report nothing when nothing changed.
+
+The provider-specific watching and fetching live in the host and the adapter. `stele verify`, `stele validate`, and `stele ui show` never run the adapter and never reach the network.
+
+## Verdicts
+
+When a scope has a UI plan, reports add a `ui` verdict from the required captures of approved scopes: `failed`, then `stale`, `unavailable`, `not-run`, and only then `passed`. In the implementation stage a failed capture fails the overall verdict, and any other UI verdict but `passed` keeps it `incomplete`. The UI verdict never changes `execution` or any scenario's outcome. `stele verify` still exits on linkage; `stele validate` also requires `ui: passed`.
+
+A capture is:
+
+- **passed** when the provider reports `matched` and its references, digests, and environment check out;
+- **failed** when the provider reports `mismatched` (`UI_RESULT_MISMATCHED`) or `error`, or reports another design, inventory, or environment than planned, or a reference is unsafe, invalid, or does not match its digest;
+- **stale** when the `@presents` or `@captures` sources, the mapping, or the approved inventory changed since the capture; its earlier references stay visible;
+- **unavailable** when the adapter could not run: no command is configured, it could not start, it exited with code `3`, or it wrote no output;
+- **not-run** without a result.
+
+Stele never compares pixels. The adapter decides whether a render matches; Stele checks that the answer belongs to the planned design, inventory, and environment and that the media it names exist unchanged.
+
+## Media and baselines
+
+Generated renders, diffs, recordings, and result manifests belong in the ignored `artifacts/ui/` directory. A reference elsewhere is `UI_REFERENCE_UNSAFE`, and a generated file that Git tracks is a `UI_GENERATED_MEDIA_TRACKED` warning. A project that commits its expected images sets `"baselines": "committed"` and `"baselineDir": "design/baselines"` in the plan; only expected images may lie there. Stele never writes or accepts a baseline itself: updating one is a normal source change.
+
+Media metadata is bounded by default to 20 MB per image, 16384 pixels per side, 200 MB and 120 seconds per recording, and 1000 captures per manifest. Change the bounds, within hard caps, with `ui.limits` in `stele.config.json`.
+
+## Remote design sources
+
+Every provider other than `file` must be declared with the URL prefixes its locators may use:
+
+```json
+"ui": {
+  "providers": { "figma": { "allowedPrefixes": ["https://www.figma.com/design/AbCdEf/"] } },
+  "adapter": { "command": ["node", "scripts/stele-ui-adapter.mjs"] }
+}
+```
+
+A plan may then use a Figma-shaped locator and node selector, such as `https://www.figma.com/design/AbCdEf/Shop?node-id=12-34` with the selector `checkout-flow`. Stele treats both as opaque text: it checks the allowlisted prefix, rejects user information and query or fragment keys that may carry a credential (`token`, `key`, `sig`, `auth`, `password`, `secret`, `credential`, `access`, and `X-Amz-*`), redacts them in every output, and never fetches the locator. The digest of a remote design is judged only against the digest the result manifest reports.
+
+## Writing an external adapter
+
+An adapter is any program the project configures. Stele runs it from the project root as `<command…> --request <path>`, with the same path in `STELE_UI_REQUEST`. It may fetch provider resources with its own credentials, resolve selectors, drive a browser, simulator, or editor, and compare images. It must not approve mappings, edit plans, record human review, or decide Stele verdicts. Concrete adapters for Figma, Storybook, browsers, editors, or native apps are separate packages or project-owned scripts; Stele ships none of them.
+
+The request, `UiAdapterRequestV1`, has `schemaVersion: 1`, the `operation`, the change or `currentSpecs`, the repository `revision`, and one entry per selected scope with its links, linked behavior, design, entrypoint, target, variants with their resolved environments, approved inventory digest, and UI input digest.
+
+**Discovery.** For every scope, write a `UiAdapterInventoryV1` to the scope's `inventory` path:
+
+```json
+{
+  "schemaVersion": 1,
+  "scope": "ui.checkout.0a1b2c3d4e5f",
+  "provider": "file",
+  "providerVersion": "1.0.0",
+  "revision": "etag-42",
+  "members": [
+    { "key": "cart", "kind": "checkpoint", "order": 1, "title": "Cart", "sourceDigest": "sha256:…",
+      "variants": { "light-wide": ["render"], "dark-compact": ["render"] } },
+    { "key": "payment", "kind": "checkpoint", "order": 2, "title": "Payment", "sourceDigest": "sha256:…",
+      "variants": { "dark-compact": ["render", "recording"] } }
+  ]
+}
+```
+
+Keys are stable lowercase names; `sourceDigest` changes whenever the provider object changes. Flow checkpoints carry `order` 1, 2, …; surface sets hold `screen` or `state` members, and component sets `component`, `story`, or `state` members. A member may add an interaction `state` and contained `design` and `implementation` references with digests. Stele computes the inventory digest itself.
+
+**Capture.** The request lists each capture with its scope, member, variant, kind, member state, environment, and the design, inventory, and input digests. Write media under the request's `outputDir` and a `UiAdapterResultV1` to its `result` path:
+
+```json
+{
+  "schemaVersion": 1,
+  "provider": "my-renderer",
+  "providerVersion": "2.3.0",
+  "captures": [
+    {
+      "capture": "ui.checkout.0a1b2c3d4e5f.payment.dark-compact.render",
+      "scope": "ui.checkout.0a1b2c3d4e5f",
+      "member": "payment",
+      "status": "matched",
+      "inventoryDigest": "sha256:…",
+      "designDigest": "sha256:…",
+      "inputDigest": "sha256:…",
+      "revision": "abc123",
+      "environment": { "theme": "dark", "device": "iphone-15", "locale": "en-US", "platform": "chromium-128" },
+      "expected": { "ref": "artifacts/ui/…/payment.expected.png", "digest": "sha256:…", "mediaType": "image/png",
+        "bytes": 81234, "width": 390, "height": 844 },
+      "actual": { "ref": "artifacts/ui/…/payment.actual.png", "digest": "sha256:…", "mediaType": "image/png",
+        "bytes": 80911, "width": 390, "height": 844 }
+    }
+  ]
+}
+```
+
+- `status` is `matched`, `mismatched`, `error`, or `unavailable`. A `mismatched` render needs a `diff`, a recording a `recording`, and accessibility and interaction captures an `accessibility` or `interaction` JSON reference.
+- Echo the digests from the request; a different one fails the capture.
+- Every media reference names its digest, media type (`image/png`, `image/jpeg`, `image/webp`, `video/mp4`, `video/webm`, or `application/json`), and byte size, plus pixel dimensions for images or a duration for recordings.
+- Exit with code `3` when the provider is unavailable, such as a missing simulator or license. Another non-zero exit with a manifest keeps the manifest's statuses.
+
+Stele merges the results into `artifacts/ui/results.json` without discarding other captures, so earlier results stay visible.
+
+## Review hosts
+
+A trusted review host, such as an editor extension or a local review server, may offer discovery and capture as actions in its UI. It calls the same core service as the command line, grants each action explicitly, and requires the selected identities and the digest of the `UiReviewV1` view it showed; a stale digest is refused before the adapter runs. The browser side receives only the refreshed `UiReviewV1`, never the adapter command or provider credentials. `stele ui show --json` prints the same `UiReviewV1` contract.
