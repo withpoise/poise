@@ -2,7 +2,7 @@
 # verification-targets Specification
 
 ## Purpose
-Verify one behavior across several places that produce evidence, such as replicated apps, the parts of a split system, or an end-to-end suite, so each target's gaps show separately while the specification stays the single description of the behavior.
+Let one specification describe behavior that several places build and prove, such as an iOS and an Android app, an API and a web front end, or an end-to-end suite, so every target proves each scenario with its own evidence and the gaps between targets stay visible. Targets are optional: without them a specification describes the project itself.
 
 ## Requirements
 
