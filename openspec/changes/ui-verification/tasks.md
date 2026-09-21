@@ -75,4 +75,4 @@
   Verify with `npm run docs:build`
 - [x] 8.3 Add the installed-CLI journey (plan, `ui ids`, discover, approve, rediscover a component update, approve, capture, show, validate) to `tests/cli.test.mts`; verify `scn.uiverification.cc1fe22b46de.e2e`
 - [x] 8.4 Add the no-UI-plan compatibility comparison against `stele-published` to `tests/cli.test.mts`; verify `scn.uiverification.e0d99391f32f.e2e`
-- [ ] 8.5 Run `npm run verify` (lint, format, vet, race tests, exact 100% core coverage, build, CLI and package tests) and `stele verify --change ui-verification`; verify both pass with no generated media under version control
+- [x] 8.5 Run `npm run verify` (lint, format, vet, race tests, exact 100% core coverage, build, CLI and package tests) and `stele verify --change ui-verification`; verify both pass with no generated media under version control
