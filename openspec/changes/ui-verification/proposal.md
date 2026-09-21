@@ -21,10 +21,11 @@ Stele can link a requirement to code and a scenario to tests, but it cannot link
   
   Neither anchor counts as `@implements` or `@verifies`, and mixing identity kinds between the anchor families is an error.
 - **Provider-neutral capture and results.**
-  - `stele ui capture` runs the project-configured capture command with a deterministic request.
-  - An external adapter writes a versioned result manifest.
+  - Open Stele owns the versioned `UiAdapterRequestV1`, `UiAdapterResultV1`, and `UiReviewV1` contracts plus the orchestration that selects captures, computes digests, invokes an adapter, validates its output, stores results, and derives verdicts.
+  - `stele ui capture` and trusted review hosts use that same core service; the private UI does not reimplement verification logic.
+  - A project-configured external adapter may fetch provider resources, resolve selectors, drive the implementation surface, render states, compare expected and actual output, and write a versioned result manifest.
   - Stele validates the manifest: identities, target applicability, design digest, implementation input digest and revision, capture environment, expected, actual, diff, and recording references, bounded media metadata, and currentness.
-  - Stele ships no design-tool, browser, editor, or native-app adapter. Public documentation may use Figma locators as an example of the opaque contract; all concrete integrations remain separate packages or project-owned commands.
+  - Stele ships no design-tool, browser, editor, or native-app adapter. Public documentation may use Figma locators as an example of the opaque contract; concrete integrations live in separate packages or project-owned commands and can be hosted by `stele-ui`.
   
   Stele never compares pixels itself.
 - **Safety.**
@@ -47,6 +48,7 @@ Stele can link a requirement to code and a scenario to tests, but it cannot link
   - At plan review it shows the intended screen: design locator, digest, local preview, variants, and mapping approval.
   - At implementation review it shows the linked current render, diff, and recording, their state, and the `@presents` location that opens the implementation surface.
   - Plain terminal output lists the same facts with openable paths.
+  - A trusted review host can request a capture through the core action and receive a refreshed `UiReviewV1`; browser code never runs adapter commands or receives adapter credentials.
   - The review snapshot planned in `mcp-review-interface` consumes this contract when present.
 - **Guidance and docs.** The `stele-plan` skill gains a UI planning section. The verification-evidence concept page and new reference pages describe the plan, anchors, manifest, and safety rules.
 

@@ -108,12 +108,12 @@ Verification-ID: scn.uiverification.83e126874807
 ### Requirement: Keep concrete UI adapters outside Stele
 Verification-ID: req.uiverification.8f771451a415
 
-The Stele distribution SHALL provide only the provider-neutral request and result-manifest contract, workspace-local `file` reference handling, and the verifier for adapter output. It SHALL NOT contain, depend on, select, or ship an adapter for Figma, Storybook, a browser, an editor, a native application, or any private design tool. A consuming project or separate package SHALL supply any concrete adapter through `ui.capture.command`, and Stele SHALL treat its provider identity, locator, selector, surface kind, and entrypoint as opaque values subject only to the planned validation and safety rules. Public documentation MAY use a Figma locator and node selector to illustrate those opaque fields without implementing or depending on Figma.
+The Stele distribution SHALL provide the provider-neutral `UiAdapterRequestV1`, `UiAdapterResultV1`, and `UiReviewV1` contracts, their deterministic orchestration, workspace-local `file` reference handling, and the verifier for adapter output. It SHALL NOT contain, depend on, select, or ship a concrete adapter for Figma, Storybook, a browser, an editor, a native application, or any private design tool. A consuming project or separate package SHALL supply a concrete adapter through `ui.capture.command`, and MAY host that adapter in a trusted `stele-ui` host. Stele SHALL treat provider identity, locator, selector, surface kind, and entrypoint as opaque values subject only to the planned validation and safety rules. Public documentation MAY use a Figma locator and node selector to illustrate those opaque fields without implementing or depending on Figma.
 
 #### Scenario: Ship the contract without a design-tool adapter
 Verification-ID: scn.uiverification.1f0737d45671
 - **WHEN** the packed Stele distribution and its dependency graph are inspected
-- **THEN** they contain the provider-neutral protocol and `file` handling, contain no concrete UI adapter implementation or dependency, and a synthetic external command can still complete the capture protocol
+- **THEN** they contain the provider-neutral contracts, orchestration, and `file` handling, contain no concrete UI adapter implementation or dependency, and a synthetic external command can still complete the capture protocol
 
 ### Requirement: Keep generated UI media out of source control
 Verification-ID: req.uiverification.90313188b1c7
@@ -244,10 +244,10 @@ Verification-ID: scn.uiverification.1f0f00472cd6
 - **WHEN** `stele ui approve` runs without an interactive terminal and without `--confirmed-in-chat` or `--all --yes`
 - **THEN** it approves nothing, exits with code `2`, and explains how to confirm
 
-### Requirement: Run capture providers through a configured command
+### Requirement: Run UI adapters through the core capture service
 Verification-ID: req.uiverification.60bc8df8a692
 
-The `stele ui capture` command SHALL run the capture command declared in the `ui.capture.command` argument list of `stele.config.json`. It SHALL accept a change or specification scope and optional selections of UI artifact identities or capture identities. It SHALL run the command without a shell, from the project root. It SHALL pass the path of a deterministic request file that lists:
+Open Stele SHALL implement one core capture service that accepts a change or specification scope, optional selections of UI artifact identities or capture identities, and an expected snapshot digest. The `stele ui capture` command and trusted review hosts SHALL use this same service. It SHALL run the capture command declared in the `ui.capture.command` argument list of `stele.config.json` without a shell, from the project root. It SHALL pass the path of a canonical `UiAdapterRequestV1` file that lists:
 
 - each selected capture with its artifact, scenario, target, and design source;
 - the surface kind and entrypoint;
@@ -256,7 +256,9 @@ The `stele ui capture` command SHALL run the capture command declared in the `ui
 - the current implementation input digest and revision;
 - the output directory under `artifacts/ui/`.
 
-It SHALL then validate the result manifest that the command writes and merge its entries into the stored UI results without discarding unselected entries.
+The external adapter MAY fetch authenticated provider resources, resolve design selectors, drive the implementation surface, render the planned state, compare expected and actual output, and create diffs, accessibility results, interaction results, or recordings. It SHALL write a canonical `UiAdapterResultV1` manifest. It SHALL NOT approve mappings, mutate plans, record human review, or determine Stele verdicts.
+
+The core service SHALL validate that manifest, merge its entries into the stored UI results without discarding unselected entries, derive Stele states, and return a refreshed `UiReviewV1`. A trusted review host SHALL expose only a capability-gated selection and expected-digest action to browser code. Browser code SHALL NOT receive the command, provider credentials, or unrestricted resource access.
 
 Stele SHALL record every selected capture as `unavailable`, with a reason, in each of these cases:
 
@@ -281,6 +283,11 @@ Verification-ID: scn.uiverification.6ee91cb91d35
 Verification-ID: scn.uiverification.898e48211b89
 - **WHEN** `stele test --change checkout` runs in a change with a UI plan
 - **THEN** no capture command runs and the stored UI results are unchanged
+
+#### Scenario: Use the same adapter contract from a review host
+Verification-ID: scn.uiverification.8fe6d5131dad
+- **WHEN** a trusted review host requests a selected capture with the current snapshot digest
+- **THEN** the core service writes the same `UiAdapterRequestV1` as the CLI, runs the configured adapter, validates `UiAdapterResultV1`, and returns a refreshed `UiReviewV1`, while browser code receives no adapter command or credential
 
 ### Requirement: Validate provider result manifests
 Verification-ID: req.uiverification.5f8895fc9d58
@@ -358,6 +365,8 @@ The `stele ui show` command SHALL print a UI review view for a change or the cur
   - the linked behavioral evidence IDs with their own execution state, shown separately.
 
 Remote locators SHALL be shown as text and never fetched. Human output SHALL present the same facts in plain text with openable workspace-relative paths, one line per capture, and an explicit line for each unavailable provider. The output SHALL be deterministic. An invalid selection SHALL exit with code `2`.
+
+A trusted review host MAY expose the core capture service as a capability-gated action. It SHALL require selected artifact or capture identities and the expected snapshot digest, refuse a stale digest before invoking an adapter, and return a refreshed `UiReviewV1`. The renderer SHALL NOT fetch design resources or media directly except through the host's contained media-serving boundary.
 
 #### Scenario: Show the intended screen at plan review
 Verification-ID: scn.uiverification.874ae9d7b5a9

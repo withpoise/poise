@@ -33,8 +33,8 @@
 ## 5. Capture protocol and result manifests
 
 - [ ] 5.1 Compute the per-artifact UI input digest over the `@presents`/`@captures` files, the mapping digest, and `file` design bytes
-- [ ] 5.2 Write the deterministic request under `artifacts/ui/requests/`
-- [ ] 5.3 Run `ui.capture.command` without a shell, through an injectable process starter
+- [ ] 5.2 Define canonical `UiAdapterRequestV1` and `UiAdapterResultV1`, write deterministic requests under `artifacts/ui/requests/`, and keep these contracts in open Stele
+- [ ] 5.3 Implement one core capture service used by the CLI and trusted review hosts; run `ui.capture.command` without a shell through an injectable process starter and keep adapter commands and credentials out of browser code
 - [ ] 5.4 Classify missing command, spawn failure, exit `3`, and missing manifest as `unavailable`; verify `scn.uiverification.898e48211b89.unit`
 - [ ] 5.5 Write the synthetic Node capture provider test helper (matched, mismatched, exit 3, no manifest, unsafe reference modes) and the capture integration tests; verify `scn.uiverification.cc1fe22b46de.integration` and `scn.uiverification.6ee91cb91d35.integration`
 - [ ] 5.6 Validate manifests and merge them into `artifacts/ui/results.json`:
@@ -57,7 +57,8 @@
 
 - [ ] 7.1 Add the pure `UiReviewV1` composer and `stele ui show [--phase] [--json]` for plan and implementation phases; verify `scn.uiverification.874ae9d7b5a9.unit` and `scn.uiverification.d73c6a50648b.unit`
 - [ ] 7.2 Add plain terminal rendering: one line per capture, workspace-relative references, and unavailable reasons; verify `scn.uiverification.c03835575954.unit`
-- [ ] 7.3 Record in `mcp-review-interface` (via the update-change workflow, not code) the follow-up to embed `UiReviewV1` fragments, UI attention items, and a `via: mcp-ui` UI-mapping approval mutation; verify that change's artifacts reference this contract
+- [ ] 7.3 Add the capability-gated trusted-host capture entrypoint over the core service with expected-digest checking and refreshed `UiReviewV1`; verify `scn.uiverification.8fe6d5131dad.integration`
+- [ ] 7.4 Record in `mcp-review-interface` (via the update-change workflow, not code) the follow-up to embed `UiReviewV1` fragments, UI attention items, the host capture action, and a `via: mcp-ui` UI-mapping approval mutation; verify that change's artifacts reference this contract
 
 ## 8. Guidance, documentation, and end-to-end evidence
 

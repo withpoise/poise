@@ -20,6 +20,7 @@ Current constraints that shape the approach:
 **Goals:**
 
 - One provider-neutral contract that fits Figma nodes, local images, Storybook stories, web routes, VS Code webviews, native Mac screens, and later providers, without Stele depending on any of them.
+- Keep the contract and orchestration in open Stele so the CLI, MCP host, editor hosts, and private review UI all use one interpretation of mappings, requests, results, currentness, and verdicts.
 - Keep these as separate, individually visible facts: design source, implementation surface, capture evidence, visual comparison, recording, UI mapping approval, verification-plan approval, and human review.
 - Keep behavioral levels intact and keep captures from ever counting as behavioral evidence.
 - Deterministic, offline, workspace-contained validation of provider output.
@@ -30,6 +31,7 @@ Current constraints that shape the approach:
 - Pixel comparison, perceptual diffing, or threshold tuning inside Stele.
 - Fetching design data from Figma or any remote service during verification. Resolving a design into a digest or preview is an external adapter's job, done outside `stele verify`.
 - Shipping or selecting a Figma, browser, editor, or native-app adapter. This change defines the boundary those external adapters implement; concrete adapters are separate follow-up work.
+- Letting untrusted browser code execute adapters, hold provider credentials, fetch arbitrary resources, or decide Stele approval and verification states.
 - Bundled capture drivers such as Playwright, XCUITest, or Storybook test-runner. Projects configure their own.
 - Rendering the review UI. That belongs to the private client and editor adapters, which consume `UiReviewV1` and `ReviewSnapshotV1`.
 - Automatic baseline management, or deciding for consuming projects whether to commit baselines.
@@ -116,6 +118,14 @@ A `@presents` anchor never satisfies `@implements`. The requirement still needs 
 
 ### 6. Capture protocol: request file in, result manifest out
 
+Open Stele owns three versioned contracts and their deterministic orchestration:
+
+- `UiAdapterRequestV1`: the selected captures, mappings, environments, digests, revision, safe output root, and opaque provider and surface locators;
+- `UiAdapterResultV1`: provider identity/version, per-capture observations, comparison outcome, media references, and environment;
+- `UiReviewV1`: the validated, phase-aware projection consumed by review clients.
+
+The core capture service is the single entrypoint. The CLI calls it directly; MCP and editor hosts expose it as a capability-gated action and return the refreshed review projection. A concrete adapter runs only in a trusted host process. It may authenticate to and fetch from its provider, resolve design selectors, invoke a browser/editor/native render driver, perform pixel or semantic comparison, and produce diffs or recordings. It cannot approve a mapping, mutate a plan, record human review, or decide Stele verdicts.
+
 `stele ui capture [--change X|--specs] [selections…]`:
 
 1. Resolves the selected captures.
@@ -123,7 +133,7 @@ A `@presents` anchor never satisfies `@implements`. The requirement still needs 
 3. Writes `artifacts/ui/requests/<hash>.json`.
 4. Runs `ui.capture.command` without a shell, from the root, with the argument `--request <path>` and the environment variable `STELE_UI_REQUEST`.
 
-The provider writes `artifacts/ui/results/<hash>.json`. Stele validates that manifest and merges it into `artifacts/ui/results.json`, keyed by capture ID. This mirrors how `stele test` merges evidence.
+The adapter writes `artifacts/ui/results/<hash>.json`. Stele validates that manifest and merges it into `artifacts/ui/results.json`, keyed by capture ID. This mirrors how `stele test` merges evidence.
 
 Exit code `3` is reserved for "provider unavailable": a missing simulator, browser, or license. Stele also treats a missing command, a spawn failure, or a missing manifest as unavailable. Other non-zero exits with a valid manifest keep the manifest's statuses. A non-zero exit without a manifest gives `error`.
 
@@ -204,6 +214,7 @@ The UI verdict is computed per scope from required captures of approved artifact
 `stele ui show --json` emits `UiReviewV1`: artifacts in canonical order, the phase, and per artifact the design, surface, state, variants, approval state, and in the implementation phase the `@presents` locations and captures with references and states. It is a pure composer over the plan, the anchors, and the stored results. It reads through the same contained file view as the review excerpts.
 
 - **ReviewSnapshotV1.** When `mcp-review-interface` lands, `ReviewSnapshotV1` embeds the matching `UiReviewV1` fragment under each scenario: design only in the plan phase, captures in the implementation phase. It adds attention items `ui-failed`, `ui-stale`, `ui-unavailable`, and `ui-mapping-pending` in the existing classes. Because `ReviewSnapshotV1` has not shipped, this is additive, and that work is a task in whichever change lands second. This change ships `UiReviewV1` and the CLI independently.
+- **Host action.** A trusted host may expose the core capture service as a capability-gated `ui.capture` action. The renderer sends only the selected artifact/capture identities plus the expected snapshot digest. The host checks the digest, calls the core service, and returns a refreshed `UiReviewV1`. Adapter commands, network access, and credentials never enter browser code.
 - **Opening the surface.** Opening the implementation surface uses the `@presents` location. Opening media uses workspace-relative references, which the local full-review endpoint serves only from `artifacts/ui/` or the declared `baselineDir`, with a correct media type and no directory listing.
 - **Plain terminal.** Terminal output follows the report style: one capture per line, state glyph, variant, kind, and references. It degrades cleanly with `--color never`.
 
@@ -222,7 +233,7 @@ The UI verdict is computed per scope from required captures of approved artifact
 
 ### 14. Concrete design-tool adapters are deferred and external
 
-A Figma-shaped locator is the public example for an opaque design source: a later external adapter may resolve its node selector to an export and digest and invoke the consuming project's render driver. Storybook, browser, editor, native, and private design-tool integrations use the same boundary. None is selected, implemented, packaged, or shipped by this change. The open repository documents the contract with the `file` provider, a Figma-shaped example, and the synthetic harness only.
+A Figma-shaped locator is the public example for an opaque design source: a later external adapter may resolve its node selector to an export and digest and invoke the consuming project's render driver. Storybook, browser, editor, native, and private design-tool integrations use the same boundary and may be packaged or hosted by `stele-ui`. None is selected, implemented, packaged, or shipped by this change. Open Stele does ship the shared adapter contracts and orchestration, documents them with the `file` provider and a Figma-shaped example, and proves them with the synthetic harness.
 
 ## Risks / Trade-offs
 
@@ -256,7 +267,7 @@ Rollback: remove the `ui` command group and ignore `ui-verification-plan.json` a
 
 Status: **proposed, awaiting approval**.
 
-- **IDs.** The 13 requirements and 45 scenarios received their `Verification-ID`s from `stele ids --change ui-verification`. Each row below has a matching unapproved entry in `linkage-plan.json`.
+- **IDs.** The 13 requirements and 46 scenarios received their `Verification-ID`s from `stele ids --change ui-verification`. Each row below has a matching unapproved entry in `linkage-plan.json`.
 - **Levels.** Most risks are pure plan, digest, linkage, and composition rules, so they are unit tests with temporary files and injected seams, as `package stele` already does. Integration is used only where a real outside tool is the risk: a real Git repository, and the synthetic Node capture provider as a real child process. End-to-end is used for the installed-CLI journey and the release-compatibility comparison.
 - **Placement** is advisory. It follows the co-located `*_test.go` convention and the existing `tests/cli.test.mts` suite.
 
@@ -290,6 +301,7 @@ Status: **proposed, awaiting approval**.
 | Capture the selected variants | e2e | `scn.uiverification.cc1fe22b46de.e2e` | `tests/cli.test.mts` | Distinct risk: the installed `ui` command journey (plan, ids, approve, capture, show, validate) and its exit codes. |
 | Record an unavailable provider explicitly | integration | `scn.uiverification.6ee91cb91d35.integration` | `internal/stele/ui_capture_test.go` | A real exit code `3` and a real spawn failure prove the classification at the process boundary. |
 | Keep behavioral and capture runs apart | unit | `scn.uiverification.898e48211b89.unit` | `internal/stele/ui_capture_test.go` | Injected runner and starter prove separation without processes. |
+| Use the same adapter contract from a review host | integration | `scn.uiverification.8fe6d5131dad.integration` | `internal/stele/ui_capture_test.go` | A synthetic host plus the real child adapter proves the host, core orchestration, manifest, and refreshed review boundary without a proprietary UI. |
 | Accept a current matching capture | unit | `scn.uiverification.4237e73a75e7.unit` | `internal/stele/ui_manifest_test.go` | Judging a manifest against temporary media is hashing and comparison. |
 | Fail a capture that reports a visual difference | unit | `scn.uiverification.a7d95d88facb.unit` | `internal/stele/ui_manifest_test.go` | Judging and report assembly are in-process. |
 | Reject a capture of the wrong design or environment | unit | `scn.uiverification.e0692d81fce1.unit` | `internal/stele/ui_manifest_test.go` | Pure, table-driven comparisons. |

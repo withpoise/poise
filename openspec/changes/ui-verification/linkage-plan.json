@@ -278,6 +278,16 @@
         }
       ]
     },
+    "scn.uiverification.8fe6d5131dad": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.8fe6d5131dad.integration",
+          "level": "integration",
+          "rationale": "Risk: the private review host reimplements the protocol or leaks adapter execution into browser code. A synthetic trusted host invoking the core service with the real child adapter proves the shared request, validation, refreshed review, and credential boundary.",
+          "placement": "internal/stele/ui_capture_test.go"
+        }
+      ]
+    },
     "scn.uiverification.4237e73a75e7": {
       "evidence": [
         {
