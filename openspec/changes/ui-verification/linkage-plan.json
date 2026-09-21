@@ -1,0 +1,462 @@
+{
+  "schemaVersion": 2,
+  "changeId": "ui-verification",
+  "scenarios": {
+    "scn.uiverification.fb6ba4142c6a": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.fb6ba4142c6a.unit",
+          "level": "unit",
+          "rationale": "Risk: Stele expands variants into a Cartesian product or drops a planned capture. Required-capture derivation is a pure function of the decoded plan, so an in-process fixture proves the exact set.",
+          "placement": "internal/stele/ui_plan_test.go, beside the new ui_plan.go model"
+        }
+      ]
+    },
+    "scn.uiverification.fc10ea964edd": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.fc10ea964edd.unit",
+          "level": "unit",
+          "rationale": "Risk: malformed artifacts are accepted or reported without the offending field. Strict decoding and field validation are pure; a table of invalid plans covers every branch needed for exact coverage.",
+          "placement": "internal/stele/ui_plan_test.go, table-driven like plan_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.50b4054eebcf": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.50b4054eebcf.unit",
+          "level": "unit",
+          "rationale": "Risk: artifacts point at undeclared scenarios, unplanned behavioral evidence, or inapplicable targets. Cross-checking parsed specs, linkage plan, and targets is in-process joining over temporary files.",
+          "placement": "internal/stele/ui_plan_test.go, reusing the writeTargetedPlan fixtures from targets_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.3b955bb096ab": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.3b955bb096ab.unit",
+          "level": "unit",
+          "rationale": "Risk: a UI plan leaks findings or requirements onto scenarios it does not cover. Comparing report sections with and without the plan in one temporary project is a direct in-process check.",
+          "placement": "internal/stele/ui_plan_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.734bf2667c87": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.734bf2667c87.unit",
+          "level": "unit",
+          "rationale": "Risk: identity assignment rewrites existing IDs or is not idempotent. Calling the ids command in process against a temporary plan and comparing bytes across two runs proves both.",
+          "placement": "internal/stele/ui_ids_test.go, beside ids_test.go conventions"
+        }
+      ]
+    },
+    "scn.uiverification.a36895d8d930": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.a36895d8d930.unit",
+          "level": "unit",
+          "rationale": "Risk: identity is derived from the design locator and silently changes. Editing the design fields in a fixture and re-running assignment in process proves stability.",
+          "placement": "internal/stele/ui_ids_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.65d3f4dd64f6": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.65d3f4dd64f6.unit",
+          "level": "unit",
+          "rationale": "Risk: --check writes or exits with the wrong code. Run() is callable in process with captured output and file bytes compared before and after.",
+          "placement": "internal/stele/ui_ids_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.a472be88529e": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.a472be88529e.unit",
+          "level": "unit",
+          "rationale": "Risk: workspace escape through absolute paths, '..', or symbolic links. The containment helper is exercised with temporary directories and a symlink, plus an injected reader that fails if called for rejected paths; no outside tool is involved.",
+          "placement": "internal/stele/ui_reference_test.go, beside the new shared containment helper"
+        }
+      ]
+    },
+    "scn.uiverification.05d0ad6ffaa3": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.05d0ad6ffaa3.unit",
+          "level": "unit",
+          "rationale": "Risk: unlisted providers or secret-bearing URLs pass or leak into output. Locator validation and redaction are pure; asserting both human and JSON renderings cover the leak path.",
+          "placement": "internal/stele/ui_reference_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.dedddc918274": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.dedddc918274.unit",
+          "level": "unit",
+          "rationale": "Risk: a verification path fetches remote design content. Running verification in process with http.DefaultTransport and the package dialer replaced by failing recorders proves zero network attempts without depending on real network state.",
+          "placement": "internal/stele/ui_reference_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.83e126874807": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.83e126874807.unit",
+          "level": "unit",
+          "rationale": "Risk: a changed local design image is not detected. Hashing a temporary file before and after modification is in-process file I/O.",
+          "placement": "internal/stele/ui_reference_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.1f0737d45671": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.1f0737d45671.unit",
+          "level": "unit",
+          "rationale": "Risk: a concrete design-tool adapter or dependency leaks into the public Stele package. Inspecting the packed package and dependency graph proves the boundary while the synthetic external command proves the protocol remains usable.",
+          "placement": "tests/package_install_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.d4b07ded3c43": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.d4b07ded3c43.unit",
+          "level": "unit",
+          "rationale": "Risk: generated media outside artifacts/ui is accepted and later committed. Manifest reference classification is pure over a temporary project.",
+          "placement": "internal/stele/ui_manifest_test.go, beside the new manifest validator"
+        }
+      ]
+    },
+    "scn.uiverification.1519021fc54d": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.1519021fc54d.integration",
+          "level": "integration",
+          "rationale": "Risk: the tracked-file warning misreads Git state. Only a real git repository with a tracked and an untracked generated file proves the ls-files boundary; a stub would only restate the parser.",
+          "placement": "internal/stele/ui_git_test.go, beside other git-backed tests"
+        }
+      ]
+    },
+    "scn.uiverification.9c39cb9dda5b": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.9c39cb9dda5b.unit",
+          "level": "unit",
+          "rationale": "Risk: the committed-baseline policy widens where actual or diff media may live. Policy evaluation over a temporary project is pure.",
+          "placement": "internal/stele/ui_manifest_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.c78835670b72": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.c78835670b72.unit",
+          "level": "unit",
+          "rationale": "Risk: the new anchor families do not bind to declarations in TypeScript or Go. Both scanners run in process (Go via go/parser), so temporary source files prove binding, selectors, and index output.",
+          "placement": "internal/stele/ui_anchors_test.go, beside anchors_test.go and goanchors_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.dd461db9d7aa": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.dd461db9d7aa.unit",
+          "level": "unit",
+          "rationale": "Risk: extending the anchor grammar weakens @implements/@verifies, letting a screenshot satisfy behavior. In-process linkage over fixtures proves the missing-link and ANCHOR_KIND findings remain.",
+          "placement": "internal/stele/ui_anchors_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.06710551a588": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.06710551a588.unit",
+          "level": "unit",
+          "rationale": "Risk: approved UI artifacts pass without a surface or producer. Implementation-stage linkage is pure over parsed plan and anchors.",
+          "placement": "internal/stele/ui_anchors_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.f56b97fd9e01": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.f56b97fd9e01.unit",
+          "level": "unit",
+          "rationale": "Risk: anchors for unplanned variants or kinds are silently ignored. The diagnostic with path and line is produced by in-process linkage.",
+          "placement": "internal/stele/ui_anchors_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.9df9288386b7": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.9df9288386b7.unit",
+          "level": "unit",
+          "rationale": "Risk: unapproved mappings reach implementation unnoticed. Approval state derivation is pure over the plan and specs.",
+          "placement": "internal/stele/ui_approve_test.go, beside approve_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.e6f8a50f31f4": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.e6f8a50f31f4.unit",
+          "level": "unit",
+          "rationale": "Risk: a design or mapping change keeps an old approval current, or whitespace churn stales it. Table-driven edits over the mapping digest inputs exhaustively prove currentness.",
+          "placement": "internal/stele/ui_approve_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.abb9fde76845": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.abb9fde76845.unit",
+          "level": "unit",
+          "rationale": "Risk: chat-confirmed UI approval writes the wrong records or touches linkage-plan.json. Injected approver and date with byte comparison of both plan files in a temporary project prove it directly.",
+          "placement": "internal/stele/ui_approve_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.cccc8149ecec": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.cccc8149ecec.unit",
+          "level": "unit",
+          "rationale": "Risk: approval is inferred from other actions. Running approve, show, and capture in process with an injected capture starter that reports matches, then asserting the UI plan bytes, isolates the invariant.",
+          "placement": "internal/stele/ui_approve_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.1f0f00472cd6": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.1f0f00472cd6.unit",
+          "level": "unit",
+          "rationale": "Risk: non-interactive runs approve silently. The rule depends only on parsed options and the injected terminal check, as for stele approve.",
+          "placement": "internal/stele/ui_approve_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.cc1fe22b46de": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.cc1fe22b46de.integration",
+          "level": "integration",
+          "rationale": "Risk: the request file, spawn without shell, and manifest merge disagree at the process boundary. A synthetic Node capture provider run as a real child process is the one outside tool that proves the protocol.",
+          "placement": "internal/stele/ui_capture_test.go, with the synthetic provider written into t.TempDir() by a helper"
+        },
+        {
+          "id": "scn.uiverification.cc1fe22b46de.e2e",
+          "level": "e2e",
+          "rationale": "Distinct risk: the installed executable's ui command group, configuration loading, and exit codes form the user journey (plan, ids, approve, capture, show, validate) that no in-process test reaches.",
+          "placement": "tests/cli.test.mts, one journey against dist/stele with the synthetic provider"
+        }
+      ]
+    },
+    "scn.uiverification.6ee91cb91d35": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.6ee91cb91d35.integration",
+          "level": "integration",
+          "rationale": "Risk: an unavailable provider crashes or is recorded as passing. A real child exiting with code 3 and a real spawn failure prove the unavailable classification at the process boundary.",
+          "placement": "internal/stele/ui_capture_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.898e48211b89": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.898e48211b89.unit",
+          "level": "unit",
+          "rationale": "Risk: stele test starts captures or rewrites UI results. Injected test runner and capture starter prove neither crosses into the other without launching processes.",
+          "placement": "internal/stele/ui_capture_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.4237e73a75e7": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.4237e73a75e7.unit",
+          "level": "unit",
+          "rationale": "Risk: a valid current match is rejected or its references lost. Judging a manifest against temporary media files is pure hashing and comparison.",
+          "placement": "internal/stele/ui_manifest_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.a7d95d88facb": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.a7d95d88facb.unit",
+          "level": "unit",
+          "rationale": "Risk: a provider-reported mismatch is hidden or changes behavioral outcomes. Manifest judging and report assembly are in process.",
+          "placement": "internal/stele/ui_manifest_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.e0692d81fce1": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.e0692d81fce1.unit",
+          "level": "unit",
+          "rationale": "Risk: a render of the wrong design or theme passes. Digest and environment comparison are pure table-driven checks.",
+          "placement": "internal/stele/ui_manifest_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.0e6d07325fcc": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.0e6d07325fcc.unit",
+          "level": "unit",
+          "rationale": "Risk: an implementation edit leaves a capture current. The UI input digest over anchored files is computed in process before and after editing a temporary source.",
+          "placement": "internal/stele/ui_manifest_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.40f66954c8fc": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.40f66954c8fc.unit",
+          "level": "unit",
+          "rationale": "Risk: oversized, mistyped, or missing media is accepted. Bounds, media-type allowlist, and minimal header readers are pure and table-tested for exact coverage.",
+          "placement": "internal/stele/ui_media_test.go, beside the header readers"
+        }
+      ]
+    },
+    "scn.uiverification.874ae9d7b5a9": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.874ae9d7b5a9.unit",
+          "level": "unit",
+          "rationale": "Risk: plan review shows the wrong design or leaks capture results. The UiReviewV1 composer is pure over plan and specs; canonical JSON is compared directly.",
+          "placement": "internal/stele/ui_show_test.go, beside the new composer"
+        }
+      ]
+    },
+    "scn.uiverification.d73c6a50648b": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.d73c6a50648b.unit",
+          "level": "unit",
+          "rationale": "Risk: implementation review merges capture and behavioral states or loses the surface location. Composing over fixture anchors, results, and evidence in process proves separation.",
+          "placement": "internal/stele/ui_show_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.c03835575954": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.c03835575954.unit",
+          "level": "unit",
+          "rationale": "Risk: plain terminal output omits references or the unavailable reason. Human rendering with color disabled is deterministic text compared in process.",
+          "placement": "internal/stele/ui_show_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.e0d99391f32f": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.e0d99391f32f.e2e",
+          "level": "e2e",
+          "rationale": "Risk: a project without a UI plan sees changed output. Only running the installed new executable and the pinned previous release (stele-published) on the same fixture proves compatibility.",
+          "placement": "tests/cli.test.mts, beside the existing release-comparison checks"
+        }
+      ]
+    },
+    "scn.uiverification.e848d1fec0eb": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.e848d1fec0eb.unit",
+          "level": "unit",
+          "rationale": "Risk: adding a UI plan stales linkage-plan approvals. Approval states and plan bytes before and after adding the file are compared in process.",
+          "placement": "internal/stele/ui_plan_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.02baa6bd8b1e": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.02baa6bd8b1e.unit",
+          "level": "unit",
+          "rationale": "Risk: the installed skill lacks the UI planning guidance. The embedded template installed by init is read back in process.",
+          "placement": "internal/stele/init_test.go, beside the existing skill installation tests"
+        }
+      ]
+    },
+    "scn.verify.140b21cbc3f0": {
+      "evidence": [
+        {
+          "id": "scn.verify.140b21cbc3f0.unit",
+          "level": "unit",
+          "rationale": "Existing risk: reports look green while tests fail. The UI verdict must not alter this path; report building remains pure.",
+          "placement": "internal/stele/verify_test.go (existing)"
+        }
+      ]
+    },
+    "scn.verify.a7ae8afade0a": {
+      "evidence": [
+        {
+          "id": "scn.verify.a7ae8afade0a.unit",
+          "level": "unit",
+          "rationale": "Existing risk: not-run evidence reads as passing. Folding a UI verdict must preserve it; report building remains pure.",
+          "placement": "internal/stele/verify_test.go (existing)"
+        }
+      ]
+    },
+    "scn.verify.05d59c6b97af": {
+      "evidence": [
+        {
+          "id": "scn.verify.05d59c6b97af.unit",
+          "level": "unit",
+          "rationale": "Existing risk: per-target verdicts disagree with the top-level verdict. Adding a per-target ui verdict must keep it; target verdicts are computed in process.",
+          "placement": "internal/stele/targets_test.go (existing)"
+        }
+      ]
+    },
+    "scn.verify.4394ef644471": {
+      "evidence": [
+        {
+          "id": "scn.verify.4394ef644471.unit",
+          "level": "unit",
+          "rationale": "Risk: a visual mismatch rewrites behavioral outcomes or is hidden. reportVerdicts and report assembly are pure over stored evidence and UI results.",
+          "placement": "internal/stele/verify_ui_test.go, beside verify_test.go"
+        }
+      ]
+    },
+    "scn.verify.b20a6703b8c8": {
+      "evidence": [
+        {
+          "id": "scn.verify.b20a6703b8c8.unit",
+          "level": "unit",
+          "rationale": "Risk: matching screenshots mask a failing behavioral test. Verdict folding is a pure function.",
+          "placement": "internal/stele/verify_ui_test.go"
+        }
+      ]
+    },
+    "scn.verify.f13c27a61a95": {
+      "evidence": [
+        {
+          "id": "scn.verify.f13c27a61a95.unit",
+          "level": "unit",
+          "rationale": "Risk: an unavailable provider passes or fails unrelated scenarios. Verdict folding and per-scenario outcomes are asserted in process.",
+          "placement": "internal/stele/verify_ui_test.go"
+        }
+      ]
+    },
+    "scn.verify.d75b2b5656e1": {
+      "evidence": [
+        {
+          "id": "scn.verify.d75b2b5656e1.unit",
+          "level": "unit",
+          "rationale": "Risk: the ui field appears in reports without a UI plan. Report JSON for a scope without the plan is compared with the current golden in process; the release comparison e2e covers the installed boundary separately.",
+          "placement": "internal/stele/verify_ui_test.go"
+        }
+      ]
+    }
+  }
+}
