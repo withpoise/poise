@@ -1,73 +1,95 @@
 <!-- stele: spec v1 -->
 ## Purpose
 
-Link a scenario's planned screen states to an exact design source, an implementation surface, and provider-produced capture evidence. Validate that evidence deterministically and present it for review, while keeping it separate from behavioral evidence and human decisions.
+Link meaningful product behavior to high-level UI flows, surface families, or component collections and provider-produced capture evidence. Validate detailed adapter inventories and evidence deterministically without requiring one OpenSpec scenario per screen or component, while keeping UI evidence separate from behavioral evidence and human decisions.
 
 ## ADDED Requirements
 
-### Requirement: Plan UI artifacts in a separate UI verification plan
+### Requirement: Plan high-level UI verification scopes in a separate plan
 Verification-ID: req.uiverification.e6c41d679531
 
-A change MAY contain a `ui-verification-plan.json` file with `schemaVersion: 1` beside its `linkage-plan.json`. The plan SHALL list *UI artifacts*. Each UI artifact describes one planned screen state and has:
+A change MAY contain a `ui-verification-plan.json` file with `schemaVersion: 1` beside its `linkage-plan.json`. The plan SHALL list high-level *UI verification scopes*. Each scope has:
 
 - an identity `ui.<capability>.<hash>`;
-- the scenario ID it presents;
-- an optional list of behavioral evidence IDs from the linkage plan that exercise the same state;
-- a design source with a provider, a locator, an optional selector, and a digest `sha256:<64 lowercase hex>`;
-- an implementation surface with a kind and an entrypoint;
-- an expected interaction state;
-- a target, when the scenario's specification declares targets;
+- a kind from `flow`, `surface-set`, and `component-set`;
+- one or more links to requirement or scenario IDs, and optionally behavioral evidence IDs from the linkage plan;
+- a design collection or flow source with a provider, locator, optional selector, and digest `sha256:<64 lowercase hex>`;
+- an implementation, catalog, or runner entrypoint;
+- a target, when its linked behavior declares targets;
 - one or more *variants*.
 
 A variant has:
 
-- a key made of lowercase letters, digits, and hyphens that is unique within its artifact;
-- optional theme, viewport or device, locale, and data fixture values that override the artifact's defaults;
-- one or more capture kinds from `render`, `recording`, `accessibility`, and `interaction`.
+- a key made of lowercase letters, digits, and hyphens that is unique within its scope;
+- optional theme, viewport or device, locale, and data fixture values that override the scope's defaults;
 
-A *capture* is one kind of one variant, identified as `<ui-id>.<variant>.<kind>`. Stele SHALL require exactly the listed captures. It SHALL NOT derive further combinations of themes, viewports, locales, fixtures, or states.
+A concrete adapter SHALL expand a scope into `UiAdapterInventoryV1`. A flow inventory contains ordered checkpoints; a surface-set inventory contains screens or states; a component-set inventory contains components, stories, or component states. Every member SHALL have a stable lowercase key, a kind, a title, a source digest, applicable variants and capture kinds from `render`, `recording`, `accessibility`, and `interaction`, and MAY have an interaction state plus contained design and implementation references. The canonical member list produces an inventory digest. A changed source digest or any other canonical member field is a material member change even when its key remains stable.
 
-A UI artifact SHALL NOT carry a unit, integration, or e2e level. A scenario without a UI artifact SHALL need no UI evidence. A malformed artifact or variant SHALL be reported as `UI_PLAN_INVALID`. A scenario, behavioral evidence ID, or target that the scope does not declare or that does not apply SHALL be reported as `UI_PLAN_UNKNOWN_ID`. An unsupported schema version SHALL be reported as `UI_PLAN_UNSUPPORTED`. All three findings SHALL be errors in both stages.
+Current discoveries SHALL be generated under `artifacts/ui/inventories/`. When a scope is approved, Stele SHALL write its reviewed canonical inventory to `ui-inventories/<ui-id>.json` beside the UI plan and bind that snapshot's digest in the approval. This approved snapshot is the durable comparison base; it is detailed verification data, not additional OpenSpec behavior.
+
+A *capture* is one kind of one inventory member and variant, identified as `<ui-id>.<member-key>.<variant>.<kind>`. Stele SHALL require exactly the member, variant, and kind combinations declared by the approved inventory. It SHALL NOT derive a Cartesian product or require an OpenSpec scenario for each inventory member.
+
+A UI scope SHALL NOT carry a unit, integration, or e2e level. Behavior without a UI scope SHALL need no UI evidence. A malformed scope, variant, inventory, or member SHALL be reported as `UI_PLAN_INVALID`. A linked requirement, scenario, behavioral evidence ID, or target that the change does not declare or that does not apply SHALL be reported as `UI_PLAN_UNKNOWN_ID`. An unsupported schema version SHALL be reported as `UI_PLAN_UNSUPPORTED`. All three findings SHALL be errors in both stages.
 
 #### Scenario: Require only the planned variants
 Verification-ID: scn.uiverification.fb6ba4142c6a
-- **WHEN** a UI artifact lists a `light-wide` variant with a `render` capture and a `dark-compact` variant with `render` and `recording` captures
-- **THEN** proposal verification lists exactly those three captures as required, and no capture for any other combination of theme, viewport, or kind
+- **WHEN** a UI scope lists `light-wide` and `dark-compact` variants and its approved inventory applies only selected capture kinds to each member
+- **THEN** verification requires exactly the inventory's member, variant, and kind combinations, and no capture for any other combination
 
-#### Scenario: Reject malformed UI artifacts
+#### Scenario: Reject malformed UI scopes and inventories
 Verification-ID: scn.uiverification.fc10ea964edd
-- **WHEN** a UI artifact has a duplicate variant key, an unknown capture kind, a `level` field, a design digest that is not `sha256:` followed by 64 lowercase hexadecimal digits, or no variants
-- **THEN** verification reports `UI_PLAN_INVALID` naming the artifact and the offending field, and fails
+- **WHEN** a UI scope has an unknown kind, a duplicate variant key, a `level` field, an invalid design digest, or its inventory has a duplicate member key or an unordered flow checkpoint
+- **THEN** verification reports `UI_PLAN_INVALID` naming the scope or member and the offending field, and fails
 
-#### Scenario: Reject UI artifacts for unknown identities
+#### Scenario: Reject UI scopes for unknown identities
 Verification-ID: scn.uiverification.50b4054eebcf
-- **WHEN** a UI artifact names a scenario that the change does not declare, a behavioral evidence ID that its linkage plan does not list, or a target that does not apply to its scenario
-- **THEN** verification reports `UI_PLAN_UNKNOWN_ID` naming the artifact and the unknown value, and fails
+- **WHEN** a UI scope links to a requirement or scenario the change does not declare, a behavioral evidence ID its linkage plan does not list, or a target that does not apply
+- **THEN** verification reports `UI_PLAN_UNKNOWN_ID` naming the scope and the unknown value, and fails
 
-#### Scenario: Leave scenarios without UI artifacts untouched
+#### Scenario: Leave behavior without UI scopes untouched
 Verification-ID: scn.uiverification.3b955bb096ab
-- **WHEN** a change has a UI plan that covers one of its scenarios, and its other scenarios have no UI artifact
-- **THEN** verification reports no UI finding for the other scenarios, and their behavioral evidence is verified exactly as without a UI plan
+- **WHEN** a change has a UI plan linked to one flow scenario, and its other requirements and scenarios have no UI scope
+- **THEN** verification reports no UI finding for the other behavior, and its behavioral evidence is verified exactly as without a UI plan
 
-### Requirement: Assign UI artifact identities
+#### Scenario: Expand one flow into several screen checkpoints
+Verification-ID: scn.uiverification.fa1fa58d0759
+- **WHEN** one UI scope links to the checkout journey scenario and its adapter inventory contains cart, address, payment, and confirmation checkpoints
+- **THEN** Stele verifies the four checkpoint inventories and captures under that one scope without requiring four additional OpenSpec scenarios
+
+#### Scenario: Expand one component set into many components
+Verification-ID: scn.uiverification.3588b496a49b
+- **WHEN** one component-set scope links to a design-system requirement and its adapter inventory contains buttons, fields, dialogs, and their selected states
+- **THEN** Stele verifies those members under the component-set scope without requiring a WHEN/THEN scenario for each component
+
+#### Scenario: Make approval stale when the detailed inventory changes
+Verification-ID: scn.uiverification.b7f3bace7aa3
+- **WHEN** an approved scope's adapter inventory adds, removes, reorders, or materially changes a member
+- **THEN** the inventory digest changes, the scope's UI mapping approval and earlier captures become stale, and the changed members are shown for review
+
+#### Scenario: Detect component updates during repeated discovery
+Verification-ID: scn.uiverification.b0a189e5a7e7
+- **WHEN** a trusted host runs discovery again after a provider resource changes one component and adds another
+- **THEN** Stele compares the refreshed current inventory with the approved inventory snapshot and reports the changed and added member keys without creating new OpenSpec scenarios
+
+### Requirement: Assign UI scope identities
 Verification-ID: req.uiverification.5e2515722166
 
-The `stele ui ids --change <change>` command SHALL assign an identity to every UI artifact of the change's UI plan that has none, taking `<capability>` from the capability of the artifact's scenario. It SHALL keep every existing identity, including when the artifact's design source, surface, variants, or scenario wording changes. It SHALL preserve the rest of the plan's content and write the plan in canonical form, so a second run changes nothing. With `--check`, it SHALL write nothing and exit with code `1` while an artifact lacks an identity. An identity used by two artifacts SHALL be reported as `UI_PLAN_INVALID`.
+The `stele ui ids --change <change>` command SHALL assign an identity to every UI scope that has none, taking `<capability>` from its first linked requirement or scenario. It SHALL keep every existing identity when mappings, variants, links, or inventory change. It SHALL preserve the rest of the plan and write canonical form, so a second run changes nothing. With `--check`, it SHALL write nothing and exit with code `1` while a scope lacks an identity. An identity used by two scopes SHALL be reported as `UI_PLAN_INVALID`. Member identities SHALL be derived as `<ui-id>.<member-key>` from the approved inventory and SHALL NOT be hand-authored in the UI plan.
 
 #### Scenario: Assign missing identities once
 Verification-ID: scn.uiverification.734bf2667c87
-- **WHEN** `stele ui ids --change checkout` runs on a UI plan with one artifact that has an identity and one that has none
-- **THEN** only the second artifact gains a `ui.checkout.<hash>` identity, the command prints it, and a second run leaves the file byte-identical
+- **WHEN** `stele ui ids --change checkout` runs on a UI plan with one scope that has an identity and one that has none
+- **THEN** only the second scope gains a `ui.checkout.<hash>` identity, the command prints it, and a second run leaves the file byte-identical
 
 #### Scenario: Keep an identity when its design changes
 Verification-ID: scn.uiverification.a36895d8d930
-- **WHEN** an artifact's design selector and digest are replaced and `stele ui ids` runs again
-- **THEN** the artifact keeps its identity
+- **WHEN** a scope's design selector and digest are replaced and `stele ui ids` runs again
+- **THEN** the scope keeps its identity
 
 #### Scenario: Check identities without writing
 Verification-ID: scn.uiverification.65d3f4dd64f6
-- **WHEN** `stele ui ids --change checkout --check` runs while an artifact lacks an identity
-- **THEN** the plan is unchanged, the artifact is named, and the command exits with code `1`
+- **WHEN** `stele ui ids --change checkout --check` runs while a scope lacks an identity
+- **THEN** the plan is unchanged, the scope is named, and the command exits with code `1`
 
 ### Requirement: Reference design sources and media safely
 Verification-ID: req.uiverification.47104febc6fc
@@ -108,7 +130,7 @@ Verification-ID: scn.uiverification.83e126874807
 ### Requirement: Keep concrete UI adapters outside Stele
 Verification-ID: req.uiverification.8f771451a415
 
-The Stele distribution SHALL provide the provider-neutral `UiAdapterRequestV1`, `UiAdapterResultV1`, and `UiReviewV1` contracts, their deterministic orchestration, workspace-local `file` reference handling, and the verifier for adapter output. It SHALL NOT contain, depend on, select, or ship a concrete adapter for Figma, Storybook, a browser, an editor, a native application, or any private design tool. A consuming project or separate package SHALL supply a concrete adapter through `ui.capture.command`, and MAY host that adapter in a trusted `stele-ui` host. Stele SHALL treat provider identity, locator, selector, surface kind, and entrypoint as opaque values subject only to the planned validation and safety rules. Public documentation MAY use a Figma locator and node selector to illustrate those opaque fields without implementing or depending on Figma.
+The Stele distribution SHALL provide the provider-neutral `UiAdapterRequestV1`, `UiAdapterInventoryV1`, `UiAdapterResultV1`, and `UiReviewV1` contracts, their deterministic orchestration, workspace-local `file` reference handling, and the verifier for adapter output. It SHALL NOT contain, depend on, select, or ship a concrete adapter for Figma, Storybook, a browser, an editor, a native application, or any private design tool. A consuming project or separate package SHALL supply a concrete adapter through `ui.adapter.command`, and MAY host that adapter in a trusted `stele-ui` host. Stele SHALL treat provider identity, locator, selector, surface kind, and entrypoint as opaque values subject only to the planned validation and safety rules. Public documentation MAY use a Figma locator and node selector to illustrate those opaque fields without implementing or depending on Figma.
 
 #### Scenario: Ship the contract without a design-tool adapter
 Verification-ID: scn.uiverification.1f0737d45671
@@ -140,18 +162,18 @@ Verification-ID: req.uiverification.8336345897c2
 
 The source scanners SHALL recognize two anchor families besides `@implements` and `@verifies`:
 
-- `@presents <ui-id>` binds a UI artifact to the declaration that implements its surface.
-- `@captures <ui-id>.<variant>.<kind>` binds a capture to the named test or function that produces it.
+- `@presents <ui-id>` binds a UI scope to the declaration that implements its surface, catalog, or flow entrypoint.
+- `@captures <ui-id>` binds a UI scope to the suite or function that discovers and captures its detailed inventory.
 
 Both SHALL use the same comment forms and declaration binding as the existing anchors, in every supported language.
 
 In the implementation stage:
 
-- Every approved UI artifact SHALL have at least one `@presents` anchor, or verification reports `UI_SURFACE_MISSING`.
-- Every capture of an approved artifact SHALL have a `@captures` anchor, or verification reports `UI_CAPTURE_PRODUCER_MISSING`.
+- Every approved UI scope SHALL have at least one `@presents` anchor, or verification reports `UI_SURFACE_MISSING`.
+- Every approved UI scope SHALL have at least one `@captures` anchor, or verification reports `UI_CAPTURE_PRODUCER_MISSING`.
 - A `@presents` or `@captures` anchor for an identity the UI plan does not list SHALL be reported as `ANCHOR_UI_UNPLANNED`.
 
-When targets are in use, both anchors SHALL live inside their artifact's target paths.
+When targets are in use, both anchors SHALL live inside their scope's target paths.
 
 The anchor families SHALL stay separate:
 
@@ -161,8 +183,8 @@ The anchor families SHALL stay separate:
 
 #### Scenario: Resolve surfaces and producers
 Verification-ID: scn.uiverification.c78835670b72
-- **WHEN** a TypeScript component declares `@presents ui.checkout.0a1b2c3d4e5f` and a Go test function declares `@captures ui.checkout.0a1b2c3d4e5f.dark-compact.render`
-- **THEN** the index and the implementation report list the surface declaration and the producing test with their paths, lines, and selectors under that artifact and capture
+- **WHEN** a TypeScript flow entrypoint declares `@presents ui.checkout.0a1b2c3d4e5f` and its suite declares `@captures ui.checkout.0a1b2c3d4e5f`
+- **THEN** the index and implementation report list the entrypoint and suite once under the scope, while detailed checkpoints and captures come from its approved inventory
 
 #### Scenario: Keep behavioral anchors strict
 Verification-ID: scn.uiverification.dd461db9d7aa
@@ -171,42 +193,45 @@ Verification-ID: scn.uiverification.dd461db9d7aa
 
 #### Scenario: Report a missing surface or producer
 Verification-ID: scn.uiverification.06710551a588
-- **WHEN** an approved UI artifact has no `@presents` anchor and one of its captures has no `@captures` anchor
-- **THEN** implementation verification reports `UI_SURFACE_MISSING` for the artifact and `UI_CAPTURE_PRODUCER_MISSING` for that capture
+- **WHEN** an approved UI scope has no `@presents` anchor and no `@captures` anchor
+- **THEN** implementation verification reports `UI_SURFACE_MISSING` and `UI_CAPTURE_PRODUCER_MISSING` once for that scope
 
-#### Scenario: Reject an anchor for an unplanned capture
+#### Scenario: Reject an anchor for an unplanned UI scope
 Verification-ID: scn.uiverification.f56b97fd9e01
-- **WHEN** a test declares `@captures` for a variant or kind that its UI artifact does not list
+- **WHEN** a suite declares `@captures` for a UI scope the plan does not list
 - **THEN** implementation verification reports `ANCHOR_UI_UNPLANNED` with the anchor's path and line
 
 ### Requirement: Approve UI mappings explicitly
 Verification-ID: req.uiverification.54c3d4cf9e98
 
-A UI artifact SHALL be approved separately from verification-plan entries and human review. An approval record SHALL hold:
+A UI scope SHALL be approved separately from verification-plan entries and human review. An approval record SHALL hold:
 
 - the approver;
 - the date;
 - `via`, with the value `cli` or `agent-confirmed`;
 - optionally the revision;
-- a mapping digest.
+- a mapping digest;
+- the current adapter inventory digest.
 
 The mapping digest covers:
 
-- the artifact's scenario ID and whitespace-normalized scenario text;
+- the scope kind, linked requirement and scenario IDs, and whitespace-normalized linked behavior text;
 - the design provider, locator, selector, and digest;
-- the surface kind and entrypoint;
-- the interaction state and target;
-- every variant with its environment values and capture kinds;
-- the behavioral evidence IDs.
+- the implementation or runner entrypoint and target;
+- every variant with its environment values;
+- the behavioral evidence IDs;
+- the canonical adapter inventory digest.
 
-Both stages SHALL report `UI_MAPPING_UNAPPROVED` for an artifact without an approval, and `UI_MAPPING_APPROVAL_STALE` when the digest no longer matches. Both findings are errors.
+Both stages SHALL report `UI_INVENTORY_MISSING` when a scope has no current adapter inventory, `UI_MAPPING_UNAPPROVED` when it has no approval, and `UI_MAPPING_APPROVAL_STALE` when its mapping or inventory digest no longer matches. These findings are errors.
 
 The `stele ui approve --change <change>` command SHALL write approval records with the same interaction rules as `stele approve`:
 
-- interactive review in a terminal, showing the scenario, design locator and digest, surface, and variants;
+- interactive review in a terminal, showing linked behavior, scope kind, design locator and digest, entrypoint, variants, inventory summary, and added, removed, reordered, or changed members;
 - `--confirmed-in-chat` for a confirmation that a human gave in an agent conversation;
 - `--all --yes` without prompts;
 - otherwise, it approves nothing and exits with code `2`.
+
+For every selected scope, approval SHALL atomically write the reviewed current inventory as `ui-inventories/<ui-id>.json` beside the UI plan. It SHALL reject approval when no current inventory exists or when the expected review digest is stale. The approved inventory snapshot and approval record SHALL either both be written or neither be written.
 
 The following SHALL NOT create, refresh, or remove a UI approval:
 
@@ -221,68 +246,84 @@ UI approval SHALL NOT approve verification-plan entries.
 
 #### Scenario: Report an unapproved mapping
 Verification-ID: scn.uiverification.9df9288386b7
-- **WHEN** a UI artifact has no approval record
-- **THEN** proposal verification reports `UI_MAPPING_UNAPPROVED` naming the artifact, its scenario, and its design locator
+- **WHEN** a UI scope has no approval record
+- **THEN** proposal verification reports `UI_MAPPING_UNAPPROVED` naming the scope, its linked behavior, and its design locator
 
 #### Scenario: Make an approval stale when the design or mapping changes
 Verification-ID: scn.uiverification.e6f8a50f31f4
-- **WHEN** an approved artifact's design digest, selector, surface entrypoint, variant list, or scenario wording changes, while another approved artifact's scenario only changes whitespace
-- **THEN** verification reports `UI_MAPPING_APPROVAL_STALE` for the first artifact, and the second artifact keeps its approval
+- **WHEN** an approved scope's design digest, selector, entrypoint, variant list, linked behavior, or inventory changes, while another approved scope's scenario only changes whitespace
+- **THEN** verification reports `UI_MAPPING_APPROVAL_STALE` for the first scope, and the second scope keeps its approval
 
 #### Scenario: Record a UI approval confirmed in the conversation
 Verification-ID: scn.uiverification.abb9fde76845
 - **WHEN** `stele ui approve --change checkout --confirmed-in-chat` runs after the human confirmed the shown mappings
-- **THEN** every pending or stale artifact gets a record with the approver, date, mapping digest, and `via: agent-confirmed`, the output names each approved artifact, and `linkage-plan.json` is byte-identical
+- **THEN** every pending or stale scope gets an approval record and canonical inventory snapshot with the approver, date, mapping digest, inventory digest, and `via: agent-confirmed`, the output names each approved scope, and `linkage-plan.json` is byte-identical
 
 #### Scenario: Never infer a UI approval
 Verification-ID: scn.uiverification.cccc8149ecec
-- **WHEN** `stele approve --confirmed-in-chat`, `stele ui show`, and `stele ui capture` run, and every capture of a pending artifact matches its expected image
-- **THEN** the artifact remains `UI_MAPPING_UNAPPROVED`
+- **WHEN** `stele approve --confirmed-in-chat`, `stele ui show`, `stele ui discover`, and `stele ui capture` run, and every capture of a pending scope matches its expected image
+- **THEN** the scope remains `UI_MAPPING_UNAPPROVED`
 
 #### Scenario: Refuse silent UI approval
 Verification-ID: scn.uiverification.1f0f00472cd6
 - **WHEN** `stele ui approve` runs without an interactive terminal and without `--confirmed-in-chat` or `--all --yes`
 - **THEN** it approves nothing, exits with code `2`, and explains how to confirm
 
-### Requirement: Run UI adapters through the core capture service
+### Requirement: Run UI adapters through the core adapter service
 Verification-ID: req.uiverification.60bc8df8a692
 
-Open Stele SHALL implement one core capture service that accepts a change or specification scope, optional selections of UI artifact identities or capture identities, and an expected snapshot digest. The `stele ui capture` command and trusted review hosts SHALL use this same service. It SHALL run the capture command declared in the `ui.capture.command` argument list of `stele.config.json` without a shell, from the project root. It SHALL pass the path of a canonical `UiAdapterRequestV1` file that lists:
+Open Stele SHALL implement one core UI adapter service with `discover` and `capture` operations. It accepts a change or specification scope, optional selections of UI scope, member, or capture identities, and an expected snapshot digest. The `stele ui discover`, `stele ui capture`, and trusted review hosts SHALL use this same service. It SHALL run the adapter command declared in the `ui.adapter.command` argument list of `stele.config.json` without a shell, from the project root.
 
-- each selected capture with its artifact, scenario, target, and design source;
-- the surface kind and entrypoint;
+For `discover`, it SHALL pass a canonical `UiAdapterRequestV1` describing the selected high-level scopes and require a canonical `UiAdapterInventoryV1`. It SHALL validate and store inventories under `artifacts/ui/inventories/`, calculate their canonical digests, and compare them with the approved inventory snapshots. The resulting delta SHALL classify members as added, removed, moved, or changed and SHALL be included in `UiReviewV1`.
+
+Discovery SHALL be safe to run repeatedly. A trusted host MAY invoke it manually or in response to a file watcher, provider webhook, or polling schedule. Trigger selection and provider fetching belong to the host and adapter. Ordinary `stele verify`, `stele validate`, and `stele ui show` SHALL use stored inventories and SHALL NOT invoke the adapter or make a network request.
+
+For `capture`, it SHALL require a current approved inventory and pass a canonical request that lists:
+
+- each selected capture with its scope, inventory member, linked behavior, target, and design source;
+- the scope kind and implementation or runner entrypoint;
 - the variant environment;
-- the expected interaction state;
+- the inventory member's expected interaction state, when present;
 - the current implementation input digest and revision;
 - the output directory under `artifacts/ui/`.
 
-The external adapter MAY fetch authenticated provider resources, resolve design selectors, drive the implementation surface, render the planned state, compare expected and actual output, and create diffs, accessibility results, interaction results, or recordings. It SHALL write a canonical `UiAdapterResultV1` manifest. It SHALL NOT approve mappings, mutate plans, record human review, or determine Stele verdicts.
+The external adapter MAY fetch authenticated provider resources, resolve design selectors, enumerate flow checkpoints, surfaces, or components, drive the implementation surface, render planned states, compare expected and actual output, and create diffs, accessibility results, interaction results, or recordings. It SHALL NOT approve mappings, mutate plans, record human review, or determine Stele verdicts.
 
-The core service SHALL validate that manifest, merge its entries into the stored UI results without discarding unselected entries, derive Stele states, and return a refreshed `UiReviewV1`. A trusted review host SHALL expose only a capability-gated selection and expected-digest action to browser code. Browser code SHALL NOT receive the command, provider credentials, or unrestricted resource access.
+For capture, the core service SHALL validate the result manifest, merge its entries into the stored UI results without discarding unselected entries, derive Stele states, and return a refreshed `UiReviewV1`. A trusted review host SHALL expose only capability-gated selection and expected-digest actions to browser code. Browser code SHALL NOT receive the command, provider credentials, or unrestricted resource access.
 
-Stele SHALL record every selected capture as `unavailable`, with a reason, in each of these cases:
+Stele SHALL record the selected discovery scopes or captures as `unavailable`, with a reason, in each of these cases:
 
-- no capture command is configured;
+- no adapter command is configured;
 - the command cannot be started;
 - the command exits with code `3`, the reserved provider-unavailable code;
-- the command writes no manifest.
+- the command writes no inventory for discovery or no manifest for capture.
 
-The command SHALL then exit with code `1`. An unknown selection SHALL exit with code `2` before running anything. `stele ui capture` SHALL NOT run behavioral tests or change behavioral evidence, and `stele test` SHALL NOT run captures.
+The command SHALL then exit with code `1`. A failed discovery SHALL preserve the previous approved and current inventories, while recording the failed refresh attempt for review. An unknown selection SHALL exit with code `2` before running anything. `stele ui discover` and `stele ui capture` SHALL NOT run behavioral tests or change behavioral evidence, and `stele test` SHALL NOT run discovery or captures.
 
 #### Scenario: Capture the selected variants
 Verification-ID: scn.uiverification.cc1fe22b46de
 - **WHEN** `stele ui capture --change checkout ui.checkout.0a1b2c3d4e5f` runs with a configured provider
-- **THEN** the provider runs once with a request that lists exactly that artifact's planned captures and their environments, and the validated results are stored under `artifacts/ui/`
+- **THEN** the provider runs once with a request that lists exactly that scope's approved member captures and their environments, and the validated results are stored under `artifacts/ui/`
+
+#### Scenario: Discover the detailed inventory of a high-level scope
+Verification-ID: scn.uiverification.3c43da0d9b57
+- **WHEN** `stele ui discover` runs for a flow, surface-set, or component-set scope
+- **THEN** the adapter returns stable members in `UiAdapterInventoryV1`, Stele stores its canonical digest, and review shows the members without creating OpenSpec requirements or scenarios for them
+
+#### Scenario: Refresh a remote inventory without coupling Stele to its provider
+Verification-ID: scn.uiverification.a4eae5dcc395
+- **WHEN** a Figma-shaped external adapter fetches an updated component collection during a later discovery run
+- **THEN** Stele accepts the provider-neutral inventory, computes the member delta against the approved snapshot, and performs no provider-specific fetch in its own process
 
 #### Scenario: Record an unavailable provider explicitly
 Verification-ID: scn.uiverification.6ee91cb91d35
-- **WHEN** `stele ui capture` runs with no configured capture command, or with a command that exits with code `3`
-- **THEN** every selected capture is stored as `unavailable` with the reason, behavioral evidence is unchanged, and the command exits with code `1`
+- **WHEN** `stele ui discover` or `stele ui capture` runs with no configured adapter command, or with a command that exits with code `3`
+- **THEN** each selected discovery scope or capture is shown as `unavailable` with the reason, prior inventories and behavioral evidence are unchanged, and the command exits with code `1`
 
 #### Scenario: Keep behavioral and capture runs apart
 Verification-ID: scn.uiverification.898e48211b89
 - **WHEN** `stele test --change checkout` runs in a change with a UI plan
-- **THEN** no capture command runs and the stored UI results are unchanged
+- **THEN** no adapter command runs and the stored UI inventories and results are unchanged
 
 #### Scenario: Use the same adapter contract from a review host
 Verification-ID: scn.uiverification.8fe6d5131dad
@@ -292,9 +333,10 @@ Verification-ID: scn.uiverification.8fe6d5131dad
 ### Requirement: Validate provider result manifests
 Verification-ID: req.uiverification.5f8895fc9d58
 
-A result manifest SHALL be canonical JSON with `schemaVersion: 1` that names its provider and provider version. Each entry SHALL hold:
+A `UiAdapterResultV1` manifest SHALL be canonical JSON with `schemaVersion: 1` that names its provider, provider version, and the approved inventory digest. Each entry SHALL hold:
 
 - a capture identity;
+- its scope identity and stable inventory member key;
 - a status of `matched`, `mismatched`, `error`, or `unavailable`;
 - the observed design digest;
 - the implementation input digest and revision it captured;
@@ -311,19 +353,20 @@ Stele SHALL NOT compare pixels. It SHALL judge each capture as follows:
   - the entry is `mismatched`, which SHALL be reported as `UI_RESULT_MISMATCHED` together with the diff reference;
   - the entry is `error`;
   - the observed design digest differs from the plan, which SHALL be reported as `UI_RESULT_DESIGN_MISMATCH`;
+  - the reported inventory digest differs from the approved inventory, which SHALL be reported as `UI_RESULT_INVENTORY_MISMATCH`;
   - the environment differs from the planned variant, which SHALL be reported as `UI_RESULT_ENVIRONMENT_MISMATCH`;
   - a local reference's bytes do not match its digest.
 - **`stale`** when:
-  - the input digest of the artifact's `@presents` and `@captures` sources no longer matches the manifest;
-  - the artifact's mapping digest changed since the capture.
+  - the input digest of the scope's `@presents` and `@captures` sources no longer matches the manifest;
+  - the scope's mapping or approved inventory digest changed since the capture.
 - **`unavailable`** when the provider reported the capture as unavailable.
 - **`not-run`** when no result exists.
 
-A manifest entry for an unplanned capture SHALL be reported as `UI_PLAN_UNKNOWN_ID`. A media type outside `image/png`, `image/jpeg`, `image/webp`, `video/mp4`, `video/webm`, and `application/json` SHALL be reported as `UI_MEDIA_INVALID`. So SHALL a size, dimension, or duration beyond the `ui.limits` of `stele.config.json` or their defaults, or an entry without the references its kind requires.
+A manifest entry for an unplanned scope, member, variant, kind, or capture SHALL be reported as `UI_PLAN_UNKNOWN_ID`. A media type outside `image/png`, `image/jpeg`, `image/webp`, `video/mp4`, `video/webm`, and `application/json` SHALL be reported as `UI_MEDIA_INVALID`. So SHALL a size, dimension, or duration beyond the `ui.limits` of `stele.config.json` or their defaults, or an entry without the references its kind requires.
 
 #### Scenario: Accept a current matching capture
 Verification-ID: scn.uiverification.4237e73a75e7
-- **WHEN** a manifest entry is `matched`, reports the planned design digest, the current input digest, and the planned environment, and references local files whose bytes match their digests
+- **WHEN** a manifest entry is `matched`, reports the approved inventory digest, planned design digest, current input digest, and planned environment, and references local files whose bytes match their digests
 - **THEN** the capture is `passed` and the report lists its expected and actual references
 
 #### Scenario: Fail a capture that reports a visual difference
@@ -333,12 +376,12 @@ Verification-ID: scn.uiverification.a7d95d88facb
 
 #### Scenario: Reject a capture of the wrong design or environment
 Verification-ID: scn.uiverification.e0692d81fce1
-- **WHEN** a `matched` entry reports a design digest other than the planned one, or a `light` theme for a variant planned as `dark`
-- **THEN** the capture is `failed` with `UI_RESULT_DESIGN_MISMATCH` or `UI_RESULT_ENVIRONMENT_MISMATCH` respectively
+- **WHEN** a `matched` entry reports a design or inventory digest other than the approved one, or a `light` theme for a variant planned as `dark`
+- **THEN** the capture is `failed` with `UI_RESULT_DESIGN_MISMATCH`, `UI_RESULT_INVENTORY_MISMATCH`, or `UI_RESULT_ENVIRONMENT_MISMATCH` respectively
 
 #### Scenario: Mark captures stale after the implementation changes
 Verification-ID: scn.uiverification.0e6d07325fcc
-- **WHEN** a capture passed and the source file carrying its artifact's `@presents` anchor changes afterwards
+- **WHEN** a capture passed and the source file carrying its scope's `@presents` anchor changes afterwards
 - **THEN** the capture is `stale`, and its earlier result and references remain visible
 
 #### Scenario: Bound media metadata
@@ -349,34 +392,36 @@ Verification-ID: scn.uiverification.40f66954c8fc
 ### Requirement: Present UI verification for review
 Verification-ID: req.uiverification.f90c05a7d12f
 
-The `stele ui show` command SHALL print a UI review view for a change or the current specifications. It SHALL accept `--phase plan` or `--phase implementation`, defaulting to `implementation`, and an optional artifact, scenario, or requirement selection. With `--json` it SHALL print canonical JSON with `schemaVersion: 1`, the `UiReviewV1` contract that review surfaces consume.
+The `stele ui show` command SHALL print a UI review view for a change or the current specifications. It SHALL accept `--phase plan` or `--phase implementation`, defaulting to `implementation`, and an optional scope, member, scenario, or requirement selection. With `--json` it SHALL print canonical JSON with `schemaVersion: 1`, the `UiReviewV1` contract that review surfaces consume.
 
-- **Plan phase:** For each artifact, the view SHALL show:
-  - its scenario title and ID;
+- **Plan phase:** For each scope, the view SHALL show:
+  - its kind and linked requirements and scenarios;
   - its design provider, locator, selector, and digest;
   - a local preview reference when the plan has one;
-  - its surface, state, target, and variants;
+  - its entrypoint, target, and variants;
+  - its discovered member count, inventory digest, and member-change summary;
   - its mapping approval state.
   
   It SHALL NOT include capture results.
 - **Implementation phase:** The view SHALL add:
   - each `@presents` location as a workspace-relative path and line;
-  - for each capture, its state, its expected, actual, diff, and recording references, its revision, and its currentness;
+  - members grouped as ordered checkpoints, surfaces, or components;
+  - for each member capture, its state, expected, actual, diff, and recording references, revision, and currentness;
   - the linked behavioral evidence IDs with their own execution state, shown separately.
 
 Remote locators SHALL be shown as text and never fetched. Human output SHALL present the same facts in plain text with openable workspace-relative paths, one line per capture, and an explicit line for each unavailable provider. The output SHALL be deterministic. An invalid selection SHALL exit with code `2`.
 
-A trusted review host MAY expose the core capture service as a capability-gated action. It SHALL require selected artifact or capture identities and the expected snapshot digest, refuse a stale digest before invoking an adapter, and return a refreshed `UiReviewV1`. The renderer SHALL NOT fetch design resources or media directly except through the host's contained media-serving boundary.
+A trusted review host MAY expose the core adapter service as capability-gated discovery and capture actions. Each action SHALL require selected scope, member, or capture identities and the expected snapshot digest, refuse a stale digest before invoking an adapter, and return a refreshed `UiReviewV1`. The renderer SHALL NOT fetch design resources or media directly except through the host's contained media-serving boundary.
 
-#### Scenario: Show the intended screen at plan review
+#### Scenario: Show the intended UI scope at plan review
 Verification-ID: scn.uiverification.874ae9d7b5a9
-- **WHEN** `stele ui show --change checkout --phase plan --json` runs on a UI plan with one pending artifact
-- **THEN** the view lists the artifact's scenario, design provider, locator, selector, digest, preview reference, variants, and `pending` mapping approval, and contains no capture result
+- **WHEN** `stele ui show --change checkout --phase plan --json` runs on a UI plan with one pending flow scope
+- **THEN** the view lists its linked behavior, design source, variants, inventory summary and ordered checkpoints, and `pending` mapping approval, and contains no capture result
 
 #### Scenario: Show current evidence at implementation review
 Verification-ID: scn.uiverification.d73c6a50648b
 - **WHEN** `stele ui show --change checkout --phase implementation` runs after a capture passed and another reported a mismatch
-- **THEN** the view lists the surface location, both captures with their states and actual, diff, and recording references, and the linked behavioral evidence with its separate execution state
+- **THEN** the view lists the scope entrypoint, its members, both captures with their states and actual, diff, and recording references, and the linked behavioral evidence with its separate execution state
 
 #### Scenario: Keep terminal output useful without a UI
 Verification-ID: scn.uiverification.c03835575954
@@ -386,7 +431,7 @@ Verification-ID: scn.uiverification.c03835575954
 ### Requirement: Keep projects without a UI plan unchanged
 Verification-ID: req.uiverification.d83dfb69168a
 
-A scope without a `ui-verification-plan.json` SHALL behave as before this change. Its `stele verify`, `stele validate`, `stele index`, and `stele test` output SHALL be byte-identical apart from the verifier version string, it needs no `ui` configuration, and `stele ui show` and `stele ui capture` SHALL report that the scope has no UI plan and exit with code `0`. A UI plan SHALL NOT change the format, validation, or approval digests of `linkage-plan.json` v1 or v2. When a change is archived, its UI plan SHALL move with its other planning artifacts and SHALL be read in the current-specifications scope the same way `linkage-plan.json` is.
+A project scope without a `ui-verification-plan.json` SHALL behave as before this change. Its `stele verify`, `stele validate`, `stele index`, and `stele test` output SHALL be byte-identical apart from the verifier version string, it needs no `ui` configuration, and `stele ui show`, `stele ui discover`, and `stele ui capture` SHALL report that the project scope has no UI plan and exit with code `0`. A UI plan SHALL NOT change the format, validation, or approval digests of `linkage-plan.json` v1 or v2. When a change is archived, its UI plan and approved `ui-inventories/` snapshots SHALL move with its other planning artifacts and SHALL be read in the current-specifications scope the same way `linkage-plan.json` is.
 
 #### Scenario: Produce identical output without a UI plan
 Verification-ID: scn.uiverification.e0d99391f32f
@@ -403,7 +448,7 @@ Verification-ID: req.uiverification.c76ce8fe3cd7
 
 The `stele-plan` skill that `stele init` installs SHALL contain a UI verification section. The section SHALL:
 
-- tell the agent to add UI artifacts only for scenarios whose appearance is part of the behavior;
+- tell the agent to add high-level UI scopes only where appearance is part of the behavior, and not to create one OpenSpec scenario per screen or component;
 - tell the agent to list only the variants that carry distinct risk;
 - tell the agent to run `stele ui ids` instead of writing identities;
 - explain that a capture never replaces behavioral evidence;

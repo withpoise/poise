@@ -24,7 +24,7 @@ In the implementation stage, the `overall` verdict:
 
 A UI verdict SHALL never change the `execution` verdict or any scenario's execution outcome. The top-level `verdict` field SHALL equal the overall verdict.
 
-When the scope has targeted specifications, the report SHALL also contain a `targets` object. For each covered target, ordered by name, it SHALL hold that target's `linkage`, `execution`, and `overall` verdicts, computed from that target's evidence and diagnostics. It SHALL add a `ui` verdict for a target that has UI artifacts, folded in the same way. A scope without targeted specifications SHALL have no `targets` field. `stele validate` SHALL require a `passed` UI verdict in addition to its existing checks when the scope has a UI plan. Human output SHALL name each verdict, including the UI verdict when present.
+When the scope has targeted specifications, the report SHALL also contain a `targets` object. For each covered target, ordered by name, it SHALL hold that target's `linkage`, `execution`, and `overall` verdicts, computed from that target's evidence and diagnostics. It SHALL add a `ui` verdict for a target that has UI verification scopes, folded in the same way. A scope without targeted specifications SHALL have no `targets` field. `stele validate` SHALL require a `passed` UI verdict in addition to its existing checks when the scope has a UI plan. Human output SHALL name each verdict, including the UI verdict when present.
 
 #### Scenario: Separate a failed execution from passing linkage
 Verification-ID: scn.verify.140b21cbc3f0
@@ -56,7 +56,7 @@ Verification-ID: scn.verify.b20a6703b8c8
 #### Scenario: Treat an unavailable UI provider as incomplete
 Verification-ID: scn.verify.f13c27a61a95
 - **WHEN** linkage and execution pass and a required capture is `unavailable`
-- **THEN** the report has ui `unavailable` and overall `incomplete`, names the unavailable provider, and every scenario without a UI artifact keeps its own outcome
+- **THEN** the report has ui `unavailable` and overall `incomplete`, names the unavailable provider, and every scenario without a linked UI scope keeps its own outcome
 
 #### Scenario: Omit the UI verdict without a UI plan
 Verification-ID: scn.verify.d75b2b5656e1

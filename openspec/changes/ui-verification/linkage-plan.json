@@ -177,7 +177,7 @@
         {
           "id": "scn.uiverification.06710551a588.unit",
           "level": "unit",
-          "rationale": "Risk: approved UI artifacts pass without a surface or producer. Implementation-stage linkage is pure over parsed plan and anchors.",
+          "rationale": "Risk: approved UI scopes pass without a surface or producer. Implementation-stage linkage is pure over parsed plan and anchors.",
           "placement": "internal/stele/ui_anchors_test.go"
         }
       ]
@@ -247,7 +247,7 @@
         {
           "id": "scn.uiverification.cc1fe22b46de.integration",
           "level": "integration",
-          "rationale": "Risk: the request file, spawn without shell, and manifest merge disagree at the process boundary. A synthetic Node capture provider run as a real child process is the one outside tool that proves the protocol.",
+          "rationale": "Risk: the request file, spawn without shell, and manifest merge disagree at the process boundary. A synthetic Node adapter run as a real child process is the one outside tool that proves the protocol.",
           "placement": "internal/stele/ui_capture_test.go, with the synthetic provider written into t.TempDir() by a helper"
         },
         {
@@ -395,6 +395,66 @@
           "level": "unit",
           "rationale": "Risk: the installed skill lacks the UI planning guidance. The embedded template installed by init is read back in process.",
           "placement": "internal/stele/init_test.go, beside the existing skill installation tests"
+        }
+      ]
+    },
+    "scn.uiverification.fa1fa58d0759": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.fa1fa58d0759.unit",
+          "level": "unit",
+          "rationale": "Risk: a flow with several checkpoints forces duplicate OpenSpec scenarios or loses member coverage. Pure inventory expansion proves one scope can yield the exact ordered checkpoint captures.",
+          "placement": "internal/stele/ui_inventory_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.3588b496a49b": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.3588b496a49b.unit",
+          "level": "unit",
+          "rationale": "Risk: component catalogs require one behavioral scenario per component. An in-process component-set inventory proves stable member identities and exact selected states under one scope.",
+          "placement": "internal/stele/ui_inventory_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.b7f3bace7aa3": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.b7f3bace7aa3.unit",
+          "level": "unit",
+          "rationale": "Risk: a detailed inventory changes while an old approval and captures remain current. Comparing canonical approved and current inventories is pure and directly proves digest staleness and member deltas.",
+          "placement": "internal/stele/ui_approve_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.b0a189e5a7e7": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.b0a189e5a7e7.unit",
+          "level": "unit",
+          "rationale": "Risk: repeated discovery reports only a generic digest mismatch. A table-driven comparison of approved and refreshed inventories proves added, removed, moved, and source-changed member classification.",
+          "placement": "internal/stele/ui_inventory_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.3c43da0d9b57": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.3c43da0d9b57.integration",
+          "level": "integration",
+          "rationale": "Risk: discovery request and inventory output disagree across the process boundary. A synthetic Node adapter run as a real child proves request writing, spawning, validation, storage, and canonical digest calculation.",
+          "placement": "internal/stele/ui_discover_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.a4eae5dcc395": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.a4eae5dcc395.integration",
+          "level": "integration",
+          "rationale": "Risk: provider refresh logic leaks into Stele or updated remote members are not detected. Two real synthetic-adapter discovery runs prove Stele consumes only the neutral contract and reports the second inventory's delta.",
+          "placement": "internal/stele/ui_discover_test.go"
         }
       ]
     },
