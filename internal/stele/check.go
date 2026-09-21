@@ -35,9 +35,10 @@ type checkStepSummary struct {
 
 // checkCommand runs the ID check, the annotation check, and validation for
 // the selected scope, every step even when an earlier one fails, and exits
-// with the worst code.
+// with the worst code. Validation receives the same --target selection.
 //
 // @implements req.validate.70d1435b3ff3
+// @implements req.verificationtargets.366797f24e77
 func checkCommand(parsed options, stdout, stderr io.Writer) int {
 	scopes := []verificationScope{resolveScope(parsed)}
 	if parsed.allScopes {

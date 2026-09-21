@@ -496,6 +496,10 @@ func (list listFlag) Set(value string) error {
 	return nil
 }
 
+// withConfig applies stele.config.json: the default change, the backend, and
+// the target registry that every --target selection is checked against.
+//
+// @implements req.verificationtargets.366797f24e77
 func withConfig(parsed options) (options, error) {
 	config, err := readConfig(parsed.root)
 	if err != nil {

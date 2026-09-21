@@ -276,6 +276,8 @@ func (selection targetSelection) appliesTo(targeted bool, applicable []string) b
 
 // parseTargetList reads a comma-separated target list. It returns the valid,
 // distinct names in the written order and the problem of a malformed list.
+//
+// @implements req.verificationtargets.8d4a7d3bc335
 func parseTargetList(value string) ([]string, string) {
 	names := make([]string, 0)
 	problems := make([]string, 0)

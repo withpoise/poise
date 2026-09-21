@@ -64,7 +64,10 @@ func resolveScope(parsed options) verificationScope {
 	return scope
 }
 
-// baseScope carries the project settings every scope of a command shares.
+// baseScope carries the project settings every scope of a command shares,
+// including the --target selection.
+//
+// @implements req.verificationtargets.366797f24e77
 func (parsed options) baseScope() verificationScope {
 	return verificationScope{
 		backend: parsed.backend, unannotated: parsed.unannotated,
