@@ -3,7 +3,7 @@
 
 Link meaningful product behavior to high-level UI flows, surface families, or component collections and provider-produced capture evidence. Validate detailed adapter inventories and evidence deterministically without requiring one OpenSpec scenario per screen or component, while keeping UI evidence separate from behavioral evidence and human decisions.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Plan high-level UI verification scopes in a separate plan
 Verification-ID: req.uiverification.e6c41d679531
@@ -401,7 +401,7 @@ The `stele ui show` command SHALL print a UI review view for a change or the cur
   - its entrypoint, target, and variants;
   - its discovered member count, inventory digest, and member-change summary;
   - its mapping approval state.
-  
+
   It SHALL NOT include capture results.
 - **Implementation phase:** The view SHALL add:
   - each `@presents` location as a workspace-relative path and line;
