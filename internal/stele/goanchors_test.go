@@ -3,6 +3,7 @@ package stele
 import (
 	"bytes"
 	"go/ast"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -244,5 +245,67 @@ func TestVerifyRejectsInvalidGoSource(t *testing.T) {
 	}
 	if selector := goReceiverName(&ast.FieldList{}); selector != "" {
 		t.Fatalf("empty receiver list resolved to %q", selector)
+	}
+}
+
+// @verifies scn.gosupport.ed75084ae8b6.unit
+func TestScanAnchorsBindsAGoImplementationFlow(t *testing.T) {
+	root := fixtureRoot(t)
+	writeFixture(t, root, "internal/checkout/checkout.go", `package checkout
+
+// Checkout reserves stock and charges the card.
+//
+// @implements req.checkout.123456789abc.2 Reserve inventory
+// @implements req.payment.abcdef012345.1 Authorize the card
+func Checkout() {}
+
+/* @implements req.checkout.123456789abc.3 Confirm the order */
+func Confirm() {}
+`)
+	anchors, err := ScanAnchors(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []flowAnchor{
+		{id: "req.checkout.123456789abc", step: 2, description: "Reserve inventory"},
+		{id: "req.checkout.123456789abc", step: 3, description: "Confirm the order"},
+		{id: "req.payment.abcdef012345", step: 1, description: "Authorize the card"},
+	}
+	if got := flowAnchors(anchors); !slices.Equal(got, want) {
+		t.Fatalf("anchors =\n%#v\nwant\n%#v", got, want)
+	}
+	for index, want := range []struct {
+		selector string
+		line     int
+	}{{"Checkout", 5}, {"Confirm", 9}, {"Checkout", 6}} {
+		if pointerValue(anchors[index].Selector) != want.selector || anchors[index].Line != want.line {
+			t.Fatalf("anchor %d = %#v, want %s at line %d", index, anchors[index], want.selector, want.line)
+		}
+	}
+}
+
+// @verifies scn.gosupport.11e895ce1f18.unit
+func TestScanAnchorsDescribesAGoEvidenceAnchor(t *testing.T) {
+	root := fixtureRoot(t)
+	writeFixture(t, root, "internal/checkout/checkout_test.go", `package checkout
+
+import "testing"
+
+// @verifies scn.checkout.abcdef012345.ios.unit.2 Covers the declined-card case
+func TestDeclinedCard(t *testing.T) {}
+`)
+	anchors, err := ScanAnchors(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(anchors) != 1 {
+		t.Fatalf("anchors = %#v", anchors)
+	}
+	anchor := anchors[0]
+	if anchor.ID != "scn.checkout.abcdef012345" || anchor.EvidenceID != "scn.checkout.abcdef012345.ios.unit.2" ||
+		anchor.Target != "ios" || anchor.Level != "unit" || anchor.Step != nil ||
+		anchor.Description != "Covers the declined-card case" || anchor.Kind != "test" ||
+		pointerValue(anchor.Selector) != "TestDeclinedCard" {
+		t.Fatalf("evidence anchor = %#v", anchor)
 	}
 }

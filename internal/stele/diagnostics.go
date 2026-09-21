@@ -197,6 +197,10 @@ var diagnosticGuides = map[string]diagnosticGuide{
 		stageLinkage, "An anchor has the wrong kind for its ID.", "wrong anchor kind{s}",
 		"use `@implements` for req IDs and `@verifies` for scn and evidence IDs",
 	},
+	"ANCHOR_FLOW_INVALID": {
+		stageLinkage, "An `@implements` anchor has a malformed step suffix.", "malformed flow step{s}",
+		"write the step as a positive number without a leading zero, such as `.2`, or remove the suffix",
+	},
 	"ANCHOR_TARGET_MISSING": {
 		stageLinkage, "An anchor is not directly above a declaration or named test.",
 		"unattached anchor{s}", "put the anchor comment directly above the declaration or test with an exact name",

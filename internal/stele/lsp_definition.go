@@ -3,6 +3,7 @@ package stele
 import (
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"sort"
 )
 
@@ -15,8 +16,13 @@ type lspTarget struct {
 	evidence string
 	// scope is the scope of a heading's specification file; anchors have none.
 	scope string
-	line  int
-	span  lspRange
+	// path is the file of an anchor or heading.
+	path string
+	line int
+	// ordinal counts the anchors with the same ID and evidence ID before this
+	// one on its line.
+	ordinal int
+	span    lspRange
 }
 
 // heading reports whether the target is a heading or Verification-ID line.
@@ -34,17 +40,20 @@ func lspTargetAt(index Index, path string, lines []string, position lspPosition,
 	}
 	text := lines[position.Line]
 	offset := lspOffset(text, position.Character, encoding)
+	earlier := make(map[string]int)
 	for _, match := range anchorPattern.FindAllStringSubmatchIndex(text, -1) {
-		if offset < match[0] || offset > match[7] {
+		end := match[7] + len(stepSuffixPattern.FindString(text[match[7]:]))
+		id, evidence := text[match[4]:match[5]], text[match[4]:match[7]]
+		if offset < match[0] || offset > end {
+			earlier[evidence]++
 			continue
 		}
-		id, evidence := text[match[4]:match[5]], text[match[4]:match[7]]
 		if !indexHasAnchor(index, path, position.Line+1, id) {
 			return lspTarget{}, false
 		}
 		return lspTarget{
-			id: id, evidence: choose(evidence == id, "", evidence), line: position.Line + 1,
-			span: lspSpanRange(lines, position.Line, match[4], match[7], encoding),
+			id: id, evidence: choose(evidence == id, "", evidence), path: path, line: position.Line + 1,
+			ordinal: earlier[evidence], span: lspSpanRange(lines, position.Line, match[4], end, encoding),
 		}, true
 	}
 	return specTargetAt(index, path, lines, position.Line, encoding)
@@ -63,7 +72,7 @@ func specTargetAt(index Index, path string, lines []string, line int, encoding s
 		}
 		return source.Line == line+1 || id == declared
 	}
-	target := lspTarget{line: line + 1, span: lspLineRange(lines, line+1, encoding)}
+	target := lspTarget{path: path, line: line + 1, span: lspLineRange(lines, line+1, encoding)}
 	for _, requirement := range index.Requirements {
 		if requirement.ID != "" && matches(requirement.ID, requirement.Source) {
 			target.id, target.scope = requirement.ID, requirement.Scope
@@ -78,6 +87,10 @@ func specTargetAt(index Index, path string, lines []string, line int, encoding s
 	}
 	return lspTarget{}, false
 }
+
+// stepSuffixPattern is an implementation step after an anchor's identity,
+// which the anchor's span covers.
+var stepSuffixPattern = regexp.MustCompile(`^\.[0-9]+\b`)
 
 func indexHasAnchor(index Index, path string, line int, id string) bool {
 	for _, anchor := range index.Anchors {

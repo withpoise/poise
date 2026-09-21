@@ -14,6 +14,7 @@ import (
 // does not parse is an error that names the file.
 //
 // @implements req.gosupport.4c353f2b171a
+// @implements req.gosupport.01fd44bf3077 Every anchor of a comment group binds with its own step and description
 func scanGoAnchorFileWith(relative string, content []byte, kind string, grammar anchorGrammar) ([]Anchor, error) {
 	fileSet := token.NewFileSet()
 	file, err := parser.ParseFile(fileSet, relative, content, parser.ParseComments|parser.SkipObjectResolution)
@@ -26,15 +27,10 @@ func scanGoAnchorFileWith(relative string, content []byte, kind string, grammar 
 	for _, group := range file.Comments {
 		for _, comment := range group.List {
 			start := fileSet.Position(comment.Slash).Line
-			for _, match := range grammar.pattern.FindAllStringSubmatchIndex(comment.Text, -1) {
-				line := start + strings.Count(comment.Text[:match[0]], "\n")
-				groups := make([]string, len(match)/2)
-				for index := range groups {
-					if match[2*index] >= 0 {
-						groups[index] = comment.Text[match[2*index]:match[2*index+1]]
-					}
-				}
-				anchor := grammar.build(groups)
+			for _, match := range grammar.find(goCommentText(comment.Text)) {
+				line := start + strings.Count(comment.Text[:match.offset], "\n")
+				anchor := match.anchor
+				anchor.offset = fileSet.Position(comment.Slash).Offset + match.offset
 				anchor.Selector, anchor.DeclarationLine = goAdjacentDeclaration(lines, line-1, declarations)
 				anchor.Kind, anchor.Path, anchor.Line = kind, relative, line
 				anchors = append(anchors, anchor)
@@ -42,6 +38,16 @@ func scanGoAnchorFileWith(relative string, content []byte, kind string, grammar 
 		}
 	}
 	return anchors, nil
+}
+
+// goCommentText blanks the delimiters of a Go comment, keeping every other
+// byte in place, so a block comment's closing delimiter is not read as part
+// of an anchor's description.
+func goCommentText(text string) string {
+	if strings.HasPrefix(text, "/*") {
+		return "  " + text[2:len(text)-2] + "  "
+	}
+	return "  " + text[2:]
 }
 
 // goDeclarationSelectors maps the first line of every top-level declaration to

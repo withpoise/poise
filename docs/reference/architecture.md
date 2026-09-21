@@ -38,10 +38,14 @@ This specification adapter is separate from language and test-runner adapters. I
 - walks configured source and test directories, and Go files in the repository root, for supported TypeScript and Go files;
 - finds `@implements` and `@verifies` annotations containing a stable requirement or scenario ID, only inside comments;
 - classifies each annotation as a code or test anchor from its file location;
+- reads each anchor's first token as its identity, separately for `@implements` (a requirement ID with an optional `.<step>`) and `@verifies` (the full evidence ID), and the rest of the line as an optional description;
+- keeps an `@implements` anchor with a malformed step suffix only for the `ANCHOR_FLOW_INVALID` finding, so it never links, navigates, or selects a test;
 - recognizes a nearby declaration to capture a code symbol or exact test selector;
 - normalizes paths and sorts the result before verification.
 
 TypeScript files go through a small comment-aware lexer and line-based declaration patterns. Go files are parsed with the standard library `go/parser` (`internal/stele/goanchors.go`), and `internal/stele/gorunner.go` builds the `go test -json -count=1` command of a batch, deriving build tags from the file's `//go:build` line. `internal/stele/batch.go` groups the selected tests into one batch per Go package and tag set or per Node file, and reads each test's result and the batch's completion from the streamed output.
+
+Steps and descriptions are metadata on the physical anchor. Linkage, test grouping, target selection, evidence outcomes, and approval digests use only the canonical IDs; `internal/stele/index.go` derives each requirement's ordered `implementationFlow` from the metadata, and the language server renders that flow without changing definitions or references.
 
 The scanners prove that an explicit anchor resolves to a nearby declaration. It does not parse a complete abstract syntax tree, discover every exported symbol or route, infer behavior from source code, or prove that an unanchored implementation has a specification. Those broader checks and support for other consumer languages belong to planned language adapters.
 

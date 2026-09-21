@@ -100,6 +100,34 @@ type Anchor struct {
 	Level      string `json:"level,omitempty"`
 	// Target is the target of a targeted evidence ID, such as ios.
 	Target string `json:"target,omitempty"`
+	// Step is the optional implementation step of an `@implements` anchor, and
+	// Description the optional text after an anchor's identity. Neither is
+	// part of an identity.
+	Step        *int   `json:"step,omitempty"`
+	Description string `json:"description,omitempty"`
+	// flowInvalid is the token of an `@implements` anchor whose step suffix is
+	// malformed. Such an anchor resolves nothing and is only reported.
+	flowInvalid string
+	// offset orders anchors that share a line: it grows with the anchor's
+	// position in its file.
+	offset int
+}
+
+// resolvable reports whether an anchor may link to its identity: every anchor
+// except one with a malformed implementation step.
+func (anchor Anchor) resolvable() bool {
+	return anchor.flowInvalid == ""
+}
+
+// resolvableAnchors returns the anchors that may link to their identities.
+func resolvableAnchors(anchors []Anchor) []Anchor {
+	result := make([]Anchor, 0, len(anchors))
+	for _, anchor := range anchors {
+		if anchor.resolvable() {
+			result = append(result, anchor)
+		}
+	}
+	return result
 }
 
 // EvidenceApproval records who approved an evidence entry and what they saw.
@@ -168,6 +196,9 @@ type Link struct {
 	// EvidenceTarget is the target of a targeted evidence ID; Target stays the
 	// planned path of a version 1 plan until 0.2.0.
 	EvidenceTarget string `json:"evidenceTarget,omitempty"`
+	// Step and Description are the anchor's optional flow metadata.
+	Step        *int   `json:"step,omitempty"`
+	Description string `json:"description,omitempty"`
 }
 
 // ExecutionState separates test execution state from its outcome.

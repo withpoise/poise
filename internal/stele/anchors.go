@@ -6,14 +6,19 @@ import (
 	"regexp"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 )
 
+// anchorIdentitySource is a behavioral identity and its optional evidence
+// suffix, such as ".ios.e2e.2".
+const anchorIdentitySource = `((?:req|scn)\.[a-z0-9]+\.[a-f0-9]{12})` +
+	`((?:\.(?:[a-z][a-z0-9-]*\.)?(?:unit|integration|e2e)(?:\.[0-9]+)?\b)?)`
+
 var (
-	anchorPattern = regexp.MustCompile(
-		`@(implements|verifies)\s+((?:req|scn)\.[a-z0-9]+\.[a-f0-9]{12})` +
-			`((?:\.(?:[a-z][a-z0-9-]*\.)?(?:unit|integration|e2e)(?:\.[0-9]+)?\b)?)`,
-	)
+	// anchorPattern finds the identity of a behavioral anchor in a line, for
+	// the editor's spans; scanning uses parseBehavioralAnchors.
+	anchorPattern         = regexp.MustCompile(`@(implements|verifies)\s+` + anchorIdentitySource)
 	typeScriptTestPattern = regexp.MustCompile(
 		`^(?:(?:void|await)\s+)?(?:test|it)\(\s*(["'\x60])([^"'\x60]+)["'\x60]`,
 	)
@@ -74,13 +79,16 @@ type anchorCache interface {
 
 // ScanAnchors finds explicit Stele annotations in TypeScript and Go files and binds
 // them to nearby implementation or test declarations. Unsupported file types
-// are ignored; the scanner does not infer behavior from code.
+// are ignored; the scanner does not infer behavior from code. An anchor with
+// a malformed implementation step resolves nothing and is left out.
 // @implements req.verify.43d1d0d9f883
 func ScanAnchors(root string) ([]Anchor, error) {
-	return scanAnchors(diskFiles{}, root)
+	anchors, err := scanAnchors(diskFiles{}, root)
+	return resolvableAnchors(anchors), err
 }
 
-// scanAnchors finds the anchors of the repository files that repo gives.
+// scanAnchors finds the anchors of the repository files that repo gives,
+// including those with a malformed implementation step.
 func scanAnchors(repo repoFiles, root string) ([]Anchor, error) {
 	files := discoverAnchorFiles(repo, root)
 	anchors := make([]Anchor, 0)
@@ -173,24 +181,114 @@ func scanAnchorFile(repo repoFiles, root string, file anchorFile) ([]Anchor, err
 	return scanAnchorFileWith(repo, root, file, behavioralAnchors)
 }
 
-// anchorGrammar is one family of anchors: the pattern that finds them in
-// comment text and how a match becomes an anchor without its location.
+// anchorGrammar is one family of anchors: how it finds its anchors, without
+// their locations, in comment text.
 type anchorGrammar struct {
-	pattern *regexp.Regexp
-	build   func(match []string) Anchor
+	find func(text string) []anchorMatch
+}
+
+// anchorMatch is one anchor found in comment text, at the byte offset where
+// its annotation starts.
+type anchorMatch struct {
+	offset int
+	anchor Anchor
+}
+
+// regexpGrammar is a family whose anchors a pattern finds and build turns
+// into anchors.
+func regexpGrammar(pattern *regexp.Regexp, build func(match []string) Anchor) anchorGrammar {
+	return anchorGrammar{find: func(text string) []anchorMatch {
+		matches := make([]anchorMatch, 0)
+		for _, match := range pattern.FindAllStringSubmatchIndex(text, -1) {
+			groups := make([]string, len(match)/2)
+			for index := range groups {
+				if match[2*index] >= 0 {
+					groups[index] = text[match[2*index]:match[2*index+1]]
+				}
+			}
+			matches = append(matches, anchorMatch{offset: match[0], anchor: build(groups)})
+		}
+		return matches
+	}}
 }
 
 // behavioralAnchors are the @implements and @verifies anchors.
-var behavioralAnchors = anchorGrammar{
-	pattern: anchorPattern,
-	build: func(match []string) Anchor {
-		evidence, target, level := anchorEvidence(match[2], match[3])
-		return Anchor{EvidenceID: evidence, Target: target, Level: level, ID: match[2], Annotation: match[1]}
-	},
+var behavioralAnchors = anchorGrammar{find: parseBehavioralAnchors}
+
+var (
+	// behavioralMarkerPattern finds where each behavioral anchor starts.
+	behavioralMarkerPattern = regexp.MustCompile(`@(implements|verifies)\s+`)
+	// anchorIdentityPattern is the canonical identity and optional evidence
+	// suffix at the start of an anchor's token.
+	anchorIdentityPattern = regexp.MustCompile(`^` + anchorIdentitySource)
+	// implementationStepPattern is a valid step suffix, and
+	// numericSuffixPattern any suffix that looks like one.
+	implementationStepPattern = regexp.MustCompile(`^\.[1-9][0-9]*$`)
+	numericSuffixPattern      = regexp.MustCompile(`^\.[-+]?[0-9]`)
+)
+
+// parseBehavioralAnchors reads every @implements and @verifies anchor of
+// comment text. The first token after the annotation is the identity: a
+// requirement ID with an optional `.<step>` for @implements, or the full
+// evidence ID for @verifies. The rest of the line, up to the next anchor, is
+// the optional description. An @implements token with a malformed numeric
+// suffix is kept only as an invalid flow anchor.
+//
+// @implements req.implementationflow.5d7322a38baf.1 Split the identity token from its step and description
+func parseBehavioralAnchors(text string) []anchorMatch {
+	markers := behavioralMarkerPattern.FindAllStringSubmatchIndex(text, -1)
+	matches := make([]anchorMatch, 0, len(markers))
+	for position, marker := range markers {
+		start := marker[1]
+		identity := anchorIdentityPattern.FindStringSubmatch(text[start:])
+		if identity == nil {
+			continue
+		}
+		end := len(text)
+		if newline := strings.IndexByte(text[start:], '\n'); newline >= 0 {
+			end = start + newline
+		}
+		if position+1 < len(markers) {
+			end = min(end, markers[position+1][0])
+		}
+		token, description := text[start:end], ""
+		if cut := strings.IndexAny(token, " \t\r"); cut >= 0 {
+			token, description = token[:cut], token[cut:]
+		}
+		anchor := behavioralAnchor(text[marker[2]:marker[3]], token, identity[1], identity[2])
+		anchor.Description = strings.TrimSpace(description)
+		matches = append(matches, anchorMatch{offset: marker[0], anchor: anchor})
+	}
+	return matches
+}
+
+// behavioralAnchor builds the anchor of one annotation and token, where id is
+// the token's canonical identity and suffix its evidence suffix. A step stays
+// beside the identity and never becomes part of it.
+//
+// @implements req.implementationflow.f754a2504900 Steps never enter the requirement or evidence identity
+func behavioralAnchor(annotation, token, id, suffix string) Anchor {
+	anchor := Anchor{ID: id, Annotation: annotation}
+	rest := token[len(id):]
+	if annotation == "implements" && numericSuffixPattern.MatchString(rest) {
+		// A step that overflows int is as malformed as a signed one.
+		step, err := strconv.Atoi(rest[1:])
+		if err != nil || !implementationStepPattern.MatchString(rest) {
+			anchor.flowInvalid = token
+			return anchor
+		}
+		anchor.Step = &step
+		return anchor
+	}
+	anchor.EvidenceID, anchor.Target, anchor.Level = anchorEvidence(id, suffix)
+	return anchor
 }
 
 // scanAnchorFileWith finds one anchor family in a TypeScript or Go file and
-// binds each anchor to its declaration.
+// binds each anchor to its declaration. Stacked anchors bind to the same
+// declaration and keep their own step and description.
+//
+// @implements req.tsanchors.7068c98dcb76
 func scanAnchorFileWith(repo repoFiles, root string, file anchorFile, grammar anchorGrammar) ([]Anchor, error) {
 	content, err := repo.readFile(file.path)
 	if err != nil {
@@ -207,8 +305,9 @@ func scanAnchorFileWith(repo repoFiles, root string, file anchorFile, grammar an
 	lines := strings.Split(strings.ReplaceAll(string(content), "\r\n", "\n"), "\n")
 	anchors := make([]Anchor, 0)
 	for lineIndex, comment := range typeScriptCommentText(lines) {
-		for _, match := range grammar.pattern.FindAllStringSubmatch(comment, -1) {
-			anchor := grammar.build(match)
+		for _, match := range grammar.find(comment) {
+			anchor := match.anchor
+			anchor.offset = match.offset
 			anchor.Selector, anchor.DeclarationLine = adjacentDeclaration(lines, lineIndex, file.kind)
 			anchor.Kind, anchor.Path, anchor.Line = file.kind, filepath.ToSlash(relative), lineIndex+1
 			anchors = append(anchors, anchor)
@@ -362,8 +461,10 @@ func anchorEvidence(identity, suffix string) (string, string, string) {
 	return identity + suffix, parts[0], parts[1]
 }
 
+// anchorSortKey orders anchors by identity, location, and evidence ID, and
+// anchors that share all of them by their position on the line.
 func anchorSortKey(anchor Anchor) string {
-	return fmt.Sprintf("%s:%s:%09d:%s", anchor.ID, anchor.Path, anchor.Line, anchor.EvidenceID)
+	return fmt.Sprintf("%s:%s:%09d:%s:%09d", anchor.ID, anchor.Path, anchor.Line, anchor.EvidenceID, anchor.offset)
 }
 
 func adjacentDeclaration(lines []string, anchorIndex int, kind string) (*string, *int) {

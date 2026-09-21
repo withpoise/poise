@@ -17,15 +17,12 @@ var uiAnchorPattern = regexp.MustCompile(
 
 // uiAnchors are the @presents and @captures anchors and the behavioral
 // anchors that name UI identities.
-var uiAnchors = anchorGrammar{
-	pattern: uiAnchorPattern,
-	build: func(match []string) Anchor {
-		if match[1] != "" {
-			return Anchor{Annotation: match[1], ID: match[2]}
-		}
-		return Anchor{Annotation: match[3], ID: match[4]}
-	},
-}
+var uiAnchors = regexpGrammar(uiAnchorPattern, func(match []string) Anchor {
+	if match[1] != "" {
+		return Anchor{Annotation: match[1], ID: match[2]}
+	}
+	return Anchor{Annotation: match[3], ID: match[4]}
+})
 
 // scanUIAnchors finds the UI anchor families in the files the behavioral
 // scanner reads, with the same comment forms and declaration binding.

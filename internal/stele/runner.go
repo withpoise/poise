@@ -417,7 +417,11 @@ func mergeEvidence(stored, scope Evidence) Evidence {
 	return merged
 }
 
-// groupScenarioTests ensures scenarios sharing one exact test target execute once.
+// groupScenarioTests ensures scenarios sharing one exact test target execute
+// once. The key is the exact path and selector only, so anchor descriptions
+// never split or merge a test.
+//
+// @implements req.execution.1e8a7996e277 One execution per exact test, shared by every evidence anchor on it
 func groupScenarioTests(anchors []Anchor) []testGroup {
 	groupIndexes := make(map[testGroupKey]int)
 	groups := make([]testGroup, 0)

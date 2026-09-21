@@ -64,6 +64,8 @@ An evidence anchor such as `@verifies scn.todo.591a3b429cf0.unit` adds its evide
 
 On a heading, the card lists where the behavior is implemented and tested: for a scenario each evidence entry with its level, approval, outcome, and test locations, or `planned, no test`; for a requirement its implementations and every scenario's evidence.
 
+When a requirement's `@implements` anchors carry [steps or descriptions](/reference/cli#implementation-flows), its heading card shows an `Implementation flow` instead of the flat list: each step in numeric order with its contributors' descriptions, selectors, and locations, then the described anchors without a step, then any other implementations. Hovering such an anchor adds its step and description below the requirement, such as `**Step 2** · Reserve inventory`. Go to definition and find references still return every physical anchor once.
+
 ### CodeLens
 
 A scenario heading shows each level's combined outcome, unapproved levels, and a stale suffix, such as `unit ✓ · e2e ✗ · stale` or `unit – not run (unapproved)`. A requirement heading combines its scenarios with the rule of the execution verdict, so the editor never shows a pass that `stele verify` would call not run or stale: `not run · 1 passed · 1 not run`. The status lens runs `stele.showStatus`.

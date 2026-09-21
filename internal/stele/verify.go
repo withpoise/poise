@@ -56,11 +56,14 @@ func gitState(root string) (string, bool) {
 }
 
 type linkageValidationInput struct {
-	Mode     string
-	Parsed   ParsedSpecs
-	Anchors  []Anchor
-	Plan     LinkagePlan
-	Declared map[string]bool
+	Mode    string
+	Parsed  ParsedSpecs
+	Anchors []Anchor
+	// FlowInvalid holds the anchors with a malformed step, which Anchors
+	// leaves out.
+	FlowInvalid []Anchor
+	Plan        LinkagePlan
+	Declared    map[string]bool
 	// Removed holds the identities the change removes, and Retired, for the
 	// current specifications, the identities only archived changes declare.
 	Removed map[string]removedIdentity
@@ -149,6 +152,7 @@ type verifyInput struct {
 // a repository shares.
 type sharedVerifyInput struct {
 	anchors     []Anchor
+	flowInvalid []Anchor
 	declared    map[string]bool
 	retired     map[string]bool
 	inputDigest string
@@ -195,7 +199,10 @@ func loadSharedVerifyInput(root string, scope verificationScope, saved repoFiles
 	if err != nil {
 		return sharedVerifyInput{}, err
 	}
-	shared := sharedVerifyInput{anchors: anchors, declared: declared, retired: retired, inputDigest: inputDigest}
+	shared := sharedVerifyInput{
+		anchors: resolvableAnchors(anchors), flowInvalid: flowInvalidAnchors(anchors), declared: declared,
+		retired: retired, inputDigest: inputDigest,
+	}
 	var evidence Evidence
 	if readJSONFrom(files, filepath.Join(root, defaultEvidencePath), &evidence) {
 		shared.evidence = &evidence
@@ -229,15 +236,16 @@ func scopeVerifyInput(root string, scope verificationScope, mode string, shared 
 	return verifyInput{
 		ui: ui,
 		linkage: linkageValidationInput{
-			Mode:      mode,
-			Parsed:    parsed,
-			Anchors:   shared.anchors,
-			Plan:      plan,
-			Declared:  shared.declared,
-			Removed:   removed,
-			Retired:   retired,
-			Targets:   scope.targets,
-			Selection: scope.selected,
+			Mode:        mode,
+			Parsed:      parsed,
+			Anchors:     shared.anchors,
+			FlowInvalid: shared.flowInvalid,
+			Plan:        plan,
+			Declared:    shared.declared,
+			Removed:     removed,
+			Retired:     retired,
+			Targets:     scope.targets,
+			Selection:   scope.selected,
 		},
 		root:        root,
 		changeID:    scope.changeID,
@@ -277,6 +285,7 @@ func validateLinkage(input linkageValidationInput) []Diagnostic {
 	diagnostics := append([]Diagnostic{}, input.Parsed.Diagnostics...)
 	known := knownIdentities(input.Parsed)
 	diagnostics = append(diagnostics, anchorDiagnostics(input.Mode, input.Anchors, known, input.Declared)...)
+	diagnostics = append(diagnostics, flowInvalidDiagnostics(input.FlowInvalid)...)
 	diagnostics = append(diagnostics, anchorTargetDiagnostics(input, known)...)
 	if input.Mode == "implementation" {
 		diagnostics = append(diagnostics, removedAnchorDiagnostics(input.Anchors, input.Removed)...)
@@ -370,6 +379,38 @@ func anchorDiagnostics(mode string, anchors []Anchor, known, declared map[string
 				anchor.ID,
 			))
 		}
+	}
+	return diagnostics
+}
+
+// flowInvalidAnchors returns the anchors with a malformed implementation step.
+func flowInvalidAnchors(anchors []Anchor) []Anchor {
+	result := make([]Anchor, 0)
+	for _, anchor := range anchors {
+		if !anchor.resolvable() {
+			result = append(result, anchor)
+		}
+	}
+	return result
+}
+
+// flowInvalidDiagnostics reports every anchor with a malformed implementation
+// step at its own location. The anchor links nothing, so it never satisfies a
+// requirement.
+//
+// @implements req.implementationflow.5d7322a38baf.2 Report a malformed step instead of linking it
+func flowInvalidDiagnostics(anchors []Anchor) []Diagnostic {
+	diagnostics := make([]Diagnostic, 0, len(anchors))
+	for _, anchor := range anchors {
+		diagnostics = append(diagnostics, diagnostic(
+			"ANCHOR_FLOW_INVALID",
+			"error",
+			fmt.Sprintf("@implements %s has a malformed step suffix; a step is a positive number without a "+
+				"leading zero, such as %s.2.", anchor.flowInvalid, anchor.ID),
+			anchor.Path,
+			anchor.Line,
+			anchor.ID,
+		))
 	}
 	return diagnostics
 }
@@ -764,6 +805,8 @@ func resolvedLink(anchor Anchor) Link {
 		EvidenceID:      anchor.EvidenceID,
 		Level:           anchor.Level,
 		EvidenceTarget:  anchor.Target,
+		Step:            anchor.Step,
+		Description:     anchor.Description,
 	}
 }
 
