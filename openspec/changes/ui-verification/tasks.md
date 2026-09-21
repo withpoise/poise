@@ -1,7 +1,7 @@
 ## 0. Before implementing
 
 - [ ] 0.1 Archive `verification-targets` (and the implemented `ci-gates`/`fast-runs` if still active) first, then recheck this change's `verify` MODIFIED block against `openspec/specs/verify/spec.md`; verify with `openspec validate ui-verification --strict`
-- [ ] 0.2 Show the pending entries from `stele verify --stage proposal --change ui-verification`, ask "Approve these levels and start implementing?", and only after an explicit yes run `stele approve --change ui-verification --confirmed-in-chat` and mark the design table approved; verify the proposal stage passes
+- [x] 0.2 Show the pending entries from `stele verify --stage proposal --change ui-verification`, ask "Approve these levels and start implementing?", and only after an explicit yes run `stele approve --change ui-verification --confirmed-in-chat` and mark the design table approved; verify the proposal stage passes
 
 ## 1. UI plan model and identities
 

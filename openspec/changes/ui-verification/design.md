@@ -304,7 +304,7 @@ Rollback: remove the `ui` command group and ignore `ui-verification-plan.json`, 
 
 ## Verification strategy
 
-Status: **proposed, awaiting approval**.
+Status: **approved by jensvansteen on 2026-09-21 via agent-confirmed**.
 
 - **IDs.** The 13 requirements and 52 scenarios received their `Verification-ID`s from `stele ids --change ui-verification`. Each row below has a matching unapproved entry in `linkage-plan.json`.
 - **Levels.** Most risks are pure plan, inventory comparison, digest, linkage, and composition rules, so they are unit tests with temporary files and injected seams, as `package stele` already does. Integration is used only where a real outside tool is the risk: a real Git repository, and the synthetic Node adapter as a real child process. End-to-end is used for the installed-CLI journey and the release-compatibility comparison.
