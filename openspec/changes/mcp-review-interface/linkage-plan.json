@@ -92,6 +92,66 @@
         }
       ]
     },
+    "scn.reviewservice.7d8d325fce31": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.7d8d325fce31.unit",
+          "level": "unit",
+          "rationale": "Provenance is copied from injected repository state, so an in-process fixture without a pull request proves nothing is invented.",
+          "placement": "internal/stele/review_test.go, beside the implementation-phase composer fixtures"
+        }
+      ]
+    },
+    "scn.reviewservice.e32a76a85bf4": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.e32a76a85bf4.unit",
+          "level": "unit",
+          "rationale": "Stored evidence and a changed source file in a temporary repository directly prove the two states stay separate.",
+          "placement": "internal/stele/review_test.go, beside execution-state composition cases"
+        }
+      ]
+    },
+    "scn.reviewservice.3e95ea8226fb": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.3e95ea8226fb.unit",
+          "level": "unit",
+          "rationale": "Plan composition reads artifacts from an injected file view; per-artifact mutations prove content, order, and digest.",
+          "placement": "internal/stele/review_plan_test.go, beside the plan-phase composer"
+        }
+      ]
+    },
+    "scn.reviewservice.e3029424031e": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.e3029424031e.unit",
+          "level": "unit",
+          "rationale": "Recording a plan-phase decision and asserting unchanged plan bytes and implementation state needs no transport.",
+          "placement": "internal/stele/review_record_test.go, with phase-scoped decision cases"
+        }
+      ]
+    },
+    "scn.reviewservice.3b2dcf7e7db2": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.3b2dcf7e7db2.unit",
+          "level": "unit",
+          "rationale": "Attention ordering is a pure function of snapshot state.",
+          "placement": "internal/stele/review_attention_test.go, beside the attention derivation"
+        }
+      ]
+    },
+    "scn.reviewservice.20b779e4468f": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.20b779e4468f.unit",
+          "level": "unit",
+          "rationale": "Comparing a focused snapshot with the matching part of the change snapshot is an in-process equality check.",
+          "placement": "internal/stele/review_attention_test.go, with focused-selection lens cases"
+        }
+      ]
+    },
     "scn.mcpreview.b0a2b22b2bf3": {
       "evidence": [
         {
@@ -127,8 +187,8 @@
         {
           "id": "scn.mcpreview.b848e5375a77.e2e",
           "level": "e2e",
-          "rationale": "Only the rendered interface through an MCP Apps bridge proves resource loading, hierarchy, collapsed details, excerpts, status groups, and actions together.",
-          "placement": "ui/mcp-review/e2e/review.spec.mts, run against the installed server and Apps host harness"
+          "rationale": "Only the embedded renderer loaded through an MCP Apps harness against the installed server proves the compact surface receives and shows the phase, scope, states, attention items, and actions together.",
+          "placement": "tests/review-ui/mcp-apps.spec.mts, run in release CI against the installed server with the embedded renderer"
         }
       ]
     },
@@ -138,7 +198,7 @@
           "id": "scn.mcpreview.345c7a257004.e2e",
           "level": "e2e",
           "rationale": "The risk crosses the visible action, bridge call, real exact runner, progress, persistence, and UI refresh, so the user-facing flow is required.",
-          "placement": "ui/mcp-review/e2e/review.spec.mts, with a fixture scenario runner"
+          "placement": "tests/review-ui/mcp-apps.spec.mts, with a fixture scenario runner in release CI"
         }
       ]
     },
@@ -149,16 +209,6 @@
           "level": "integration",
           "rationale": "A non-Apps MCP client calling the real tool schemas proves the structured fallback independently of browser rendering.",
           "placement": "internal/stele/mcp_server_test.go, using a client that ignores UI metadata"
-        }
-      ]
-    },
-    "scn.mcpreview.c22f620b27eb": {
-      "evidence": [
-        {
-          "id": "scn.mcpreview.c22f620b27eb.e2e",
-          "level": "e2e",
-          "rationale": "Keyboard reachability, visible focus, and computed host-theme presentation require the rendered user interface.",
-          "placement": "ui/mcp-review/e2e/accessibility.spec.mts, in the Apps host browser harness"
         }
       ]
     },
@@ -212,6 +262,76 @@
         }
       ]
     },
+    "scn.mcpreview.0f542a974775": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.0f542a974775.integration",
+          "level": "integration",
+          "rationale": "An MCP client calling the tool and then fetching the returned target from the real loopback listener proves context preservation without the private renderer.",
+          "placement": "internal/stele/review_http_test.go, beside the local full-review endpoint"
+        }
+      ]
+    },
+    "scn.mcpreview.86bfd0f14cdb": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.86bfd0f14cdb.unit",
+          "level": "unit",
+          "rationale": "The digest check belongs to the shared open action; a temporary project changed between compose and open proves it directly.",
+          "placement": "internal/stele/review_open_test.go, beside the shared open-full-review action"
+        }
+      ]
+    },
+    "scn.mcpreview.b20631628495": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.b20631628495.integration",
+          "level": "integration",
+          "rationale": "Token, host, origin, and address checks need a real loopback listener and crafted HTTP requests.",
+          "placement": "internal/stele/review_http_test.go, table-driven by rejected request kind"
+        }
+      ]
+    },
+    "scn.mcpreview.4c97750e21ee": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.4c97750e21ee.e2e",
+          "level": "e2e",
+          "rationale": "Only the installed package, with network and npm unavailable, proves end users need neither; runs in release CI with the renderer.",
+          "placement": "tests/package_install_test.go, beside the packed-package smoke test in release CI"
+        }
+      ]
+    },
+    "scn.mcpreview.c3445d2f415a": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.c3445d2f415a.unit",
+          "level": "unit",
+          "rationale": "Manifest and digest verification is a pure function over bundle files and the pin.",
+          "placement": "internal/stele/renderer_bundle_test.go, beside the renderer bundle verifier"
+        }
+      ]
+    },
+    "scn.mcpreview.56220f85d117": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.56220f85d117.e2e",
+          "level": "e2e",
+          "rationale": "Rendering each fixture in the embedded compact surface and full review through the installed server is the compatibility contract; runs in release CI.",
+          "placement": "tests/review-ui/fixtures.spec.mts, iterating the canonical fixture corpus in release CI"
+        }
+      ]
+    },
+    "scn.mcpreview.f84c1dd59d4a": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.f84c1dd59d4a.integration",
+          "level": "integration",
+          "rationale": "A real MCP client against a server built without a renderer proves the fallback metadata and tool behavior.",
+          "placement": "internal/stele/mcp_server_test.go, using a server built without an embedded renderer"
+        }
+      ]
+    },
     "scn.verificationstrategy.7efc234ae03e": {
       "evidence": [
         {
@@ -239,6 +359,12 @@
           "level": "unit",
           "rationale": "Injected terminal input and a temporary plan directly prove interactive CLI decisions without another process.",
           "placement": "internal/stele/approve_test.go, existing interactive approval test"
+        },
+        {
+          "id": "scn.verificationstrategy.122427afc2f9.e2e",
+          "level": "e2e",
+          "rationale": "The installed CLI workflow proves the user-facing approval command records approved evidence and is honored by subsequent validation.",
+          "placement": "tests/cli.test.mts, existing approved-evidence workflow"
         }
       ]
     },
