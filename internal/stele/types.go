@@ -261,6 +261,8 @@ type ReportVerdicts struct {
 	Linkage   string `json:"linkage"`
 	Execution string `json:"execution"`
 	Overall   string `json:"overall"`
+	// UI is the UI capture verdict, only when the scope has a UI plan.
+	UI string `json:"ui,omitempty"`
 }
 
 // Report is the deterministic verification result for one OpenSpec change.
@@ -282,6 +284,8 @@ type Report struct {
 	// verdicts of every covered target; both only when targets are in use.
 	SelectedTargets []string                  `json:"selectedTargets,omitempty"`
 	Targets         map[string]ReportVerdicts `json:"targets,omitempty"`
+	// UI summarizes the UI captures, only when the scope has a UI plan.
+	UI *UiReportSection `json:"ui,omitempty"`
 	// matrix is the scenario by target matrix for the human report.
 	matrix *TargetMatrix
 }
@@ -346,4 +350,6 @@ type Config struct {
 	UnannotatedSpecs string `json:"unannotatedSpecs,omitempty"`
 	// Targets maps each target name to its definition.
 	Targets map[string]json.RawMessage `json:"targets,omitempty"`
+	// UI is the optional UI verification configuration.
+	UI json.RawMessage `json:"ui,omitempty"`
 }

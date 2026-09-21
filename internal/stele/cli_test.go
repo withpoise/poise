@@ -236,11 +236,13 @@ func TestWithConfig(t *testing.T) {
 func TestVerificationAndTestCommands(t *testing.T) {
 	originalVerify, originalScenarios := verifyProject, runProjectScenarios
 	t.Cleanup(func() { verifyProject, runProjectScenarios = originalVerify, originalScenarios })
-	passReport := Report{Mode: "implementation", Verdict: "pass", Verdicts: ReportVerdicts{"pass", "passed", "pass"}}
+	passReport := Report{Mode: "implementation", Verdict: "pass", Verdicts: ReportVerdicts{
+		Linkage: "pass", Execution: "passed", Overall: "pass",
+	}}
 	passReport.Summary.Requirements, passReport.Summary.Scenarios = 1, 1
 	failReport := passReport
 	failReport.Verdict = "fail"
-	failReport.Verdicts = ReportVerdicts{"fail", "failed", "fail"}
+	failReport.Verdicts = ReportVerdicts{Linkage: "fail", Execution: "failed", Overall: "fail"}
 	failReport.Requirements = []RequirementReport{{Scenarios: []ScenarioReport{
 		{ID: "scn.demo.aaaaaaaaaaaa", Execution: ExecutionState{State: "executed", Outcome: "failed"}},
 		{ID: "scn.demo.bbbbbbbbbbbb", Execution: ExecutionState{State: "executed", Outcome: "passed"}},
@@ -319,7 +321,9 @@ func TestValidateCommand(t *testing.T) {
 		runProjectScenarios = originalScenarios
 		validateProjectOpenSpec = originalOpenSpec
 	})
-	passReport := Report{Verdict: "pass", Verdicts: ReportVerdicts{"pass", "passed", "pass"}}
+	passReport := Report{Verdict: "pass", Verdicts: ReportVerdicts{
+		Linkage: "pass", Execution: "passed", Overall: "pass",
+	}}
 	passReport.Summary.Requirements, passReport.Summary.Scenarios = 1, 1
 	passEvidence := Evidence{Outcome: "passed", Scenarios: []ScenarioOutcome{{ID: "a", Outcome: "passed"}}}
 	runProjectScenarios = func(testRequest) (testRun, error) { return testRun{evidence: passEvidence}, nil }
@@ -404,7 +408,9 @@ func TestRunRoutesCommandsAndConfigurationErrors(t *testing.T) {
 	})
 	root := completeFixture(t, false)
 	verifyProject = func(verifyRequest) (Report, error) {
-		return Report{Verdict: "pass", Verdicts: ReportVerdicts{"pass", "passed", "pass"}}, nil
+		return Report{Verdict: "pass", Verdicts: ReportVerdicts{
+			Linkage: "pass", Execution: "passed", Overall: "pass",
+		}}, nil
 	}
 	runProjectScenarios = func(testRequest) (testRun, error) {
 		return testRun{evidence: Evidence{Outcome: "passed"}}, nil

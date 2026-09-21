@@ -14,7 +14,9 @@ import (
 // reportFixture builds a verification report with two capabilities: todo with
 // two scenarios and export with one.
 func reportFixture() Report {
-	report := Report{Mode: "implementation", Verdicts: ReportVerdicts{"pass", "passed", "pass"}}
+	report := Report{Mode: "implementation", Verdicts: ReportVerdicts{
+		Linkage: "pass", Execution: "passed", Overall: "pass",
+	}}
 	evidence := func(id, approval string) []PlannedEvidence {
 		return []PlannedEvidence{{ID: id + ".unit", Level: "unit", Approval: approval}}
 	}
@@ -271,7 +273,7 @@ func TestReportWithoutTestsOrPlans(t *testing.T) {
 			report.Requirements[index].Scenarios[scenario].Evidence = nil
 		}
 	}
-	report.Verdicts = ReportVerdicts{"pass", "stale", "incomplete"}
+	report.Verdicts = ReportVerdicts{Linkage: "pass", Execution: "stale", Overall: "incomplete"}
 	report.Summary.PassedScenarios = 0
 	input := humanReportInput{
 		command: "verify", scope: changeScope("example"), report: &report,

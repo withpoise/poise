@@ -44,6 +44,12 @@ Choose the lowest level that convincingly proves the behavior:
 
 Do not require all three levels for every scenario. Add another evidence item only when it proves a different facet or boundary. The test pyramid is a suite-level cost heuristic, not a quota for each feature.
 
+## UI captures: kinds, not levels
+
+UI verification adds capture evidence with its own kinds: `render`, `recording`, `accessibility`, and `interaction`. A capture shows that one member of a UI scope, in one planned variant, matches its design. It has no unit, integration, or end-to-end level, even when an end-to-end driver produces it, and it never satisfies a scenario's behavioral evidence; a behavioral test never satisfies a capture either. When one driver proves both, it carries a `@verifies` anchor for the behavioral entry and a `@captures` anchor for the UI scope.
+
+Captures live in their own plan, `ui-verification-plan.json`, with their own approval and a separate `ui` verdict. See [UI verification](/guide/ui-verification).
+
 ## OpenAPI example
 
 Consider this scenario: a client creates a todo through `POST /todos`.

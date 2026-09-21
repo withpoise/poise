@@ -59,8 +59,15 @@ type humanReport struct {
 	failed       []testLine
 	stale        []testLine
 	incomplete   []batchEvent
-	verdict      string
-	passed       bool
+	// uiCaptures are the required UI captures that did not pass.
+	uiCaptures []uiCaptureLine
+	verdict    string
+	passed     bool
+}
+
+// uiCaptureLine is one UI capture of the human report that did not pass.
+type uiCaptureLine struct {
+	state, id, detail string
 }
 
 type capabilityRow struct {
@@ -133,6 +140,7 @@ func buildHumanReport(input humanReportInput) humanReport {
 	result.groups = problemGroups(index, diagnostics, scopeFlag(input.scope, name))
 	result.failed, result.stale = tests.failedLines(index), tests.staleLines(index)
 	result.incomplete = input.incomplete
+	result.uiCaptures = uiCaptureLines(input.report)
 	if !tests.ran && input.report != nil {
 		result.failed = failedScenarios(*input.report)
 	}
@@ -467,6 +475,70 @@ func checkLines(input humanReportInput, tests testSummary, diagnostics []Diagnos
 	if input.testsRelevant {
 		lines = append(lines, testExecutionLine(input, tests))
 	}
+	if input.report != nil && input.report.UI != nil {
+		lines = append(lines, uiCheckLine(*input.report.UI))
+	}
+	return lines
+}
+
+// uiCheckLine summarizes the required UI captures by state, apart from test
+// execution.
+//
+// @implements req.verify.27a52b8cfbd6
+func uiCheckLine(section UiReportSection) checkLine {
+	counts := make(map[string]int)
+	total := 0
+	for _, scope := range section.Scopes {
+		if scope.Approval != "approved" {
+			counts["pending"]++
+		}
+		for _, capture := range scope.Captures {
+			counts[capture.State]++
+			total++
+		}
+	}
+	parts := []string{fmt.Sprintf("%d/%d passed", counts["passed"], total)}
+	for _, state := range []string{"failed", "stale", "unavailable", "not-run"} {
+		if counts[state] > 0 {
+			parts = append(parts, fmt.Sprintf("%d %s", counts[state], strings.ReplaceAll(state, "-", " ")))
+		}
+	}
+	if counts["pending"] > 0 {
+		parts = append(parts, plural(counts["pending"], "unapproved mapping"))
+	}
+	mark := markWarn
+	switch section.Verdict {
+	case "passed":
+		mark = markPass
+	case "failed":
+		mark = markFail
+	}
+	return checkLine{
+		mark: mark, name: stageUI, detail: "ui " + section.Verdict + " · " + strings.Join(parts, " · "),
+		reason: plural(counts["failed"], "failed capture"),
+	}
+}
+
+// uiCaptureLines lists the required captures that did not pass, most
+// severe first, with the reason or first finding.
+func uiCaptureLines(report *Report) []uiCaptureLine {
+	lines := make([]uiCaptureLine, 0)
+	if report == nil || report.UI == nil {
+		return lines
+	}
+	for _, scope := range report.UI.Scopes {
+		for _, capture := range scope.Captures {
+			if capture.State == "passed" {
+				continue
+			}
+			detail := capture.Reason
+			if len(capture.Findings) > 0 {
+				detail = capture.Findings[0].Code + ": " + capture.Findings[0].Message
+			}
+			lines = append(lines, uiCaptureLine{state: capture.State, id: capture.ID, detail: detail})
+		}
+	}
+	sort.SliceStable(lines, func(i, j int) bool { return uiStateRank(lines[i].state) < uiStateRank(lines[j].state) })
 	return lines
 }
 
@@ -714,6 +786,7 @@ func renderHumanReport(writer io.Writer, report humanReport, style reportStyle) 
 	renderTests(&out, "Failed tests", markFail, report.failed, style)
 	renderTests(&out, "Stale tests", markWarn, report.stale, style)
 	renderIncomplete(&out, report.incomplete, style)
+	renderUICaptures(&out, report.uiCaptures, style)
 	out.WriteString("\n" + verdictLineText(report, style) + "\n")
 	_, _ = io.WriteString(writer, out.String())
 }
@@ -783,6 +856,23 @@ func renderTests(out *strings.Builder, title, mark string, lines []testLine, sty
 	shown := limited(len(lines), style)
 	for _, line := range lines[:shown] {
 		fmt.Fprintf(out, "  %s %s  %s\n      %s\n", style.paint(mark), style.dim(line.location), line.name, line.detail)
+	}
+	writeMore(out, len(lines)-shown, "  ")
+}
+
+// renderUICaptures lists the UI captures that did not pass, one per line.
+func renderUICaptures(out *strings.Builder, lines []uiCaptureLine, style reportStyle) {
+	if len(lines) == 0 {
+		return
+	}
+	out.WriteString("\nUI captures\n")
+	shown := limited(len(lines), style)
+	for _, line := range lines[:shown] {
+		text := fmt.Sprintf("  %s %s  %s", style.paint(uiStateMarks[line.state]), pad(line.state, 11), line.id)
+		if line.detail != "" {
+			text += "\n      " + line.detail
+		}
+		out.WriteString(text + "\n")
 	}
 	writeMore(out, len(lines)-shown, "  ")
 }

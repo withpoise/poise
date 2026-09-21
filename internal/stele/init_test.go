@@ -329,6 +329,22 @@ func TestPlanningSkillGuidesTargets(t *testing.T) {
 	assertOrdered(t, skill, "## The plan", "## Targets", "## Approval")
 }
 
+// @verifies scn.uiverification.02baa6bd8b1e.unit
+func TestPlanningSkillGuidesUIVerification(t *testing.T) {
+	skill := installedSkill(t, "stele-plan")
+	assertOrdered(t, skill,
+		"## UI verification",
+		"Never add one OpenSpec scenario per screen or component",
+		"List only the variants that carry distinct risk",
+		"run `stele ui ids --change <change>`. Never write a UI identity by hand.",
+		"A capture never replaces behavioral evidence.",
+		"UI mapping approval is separate from level approval.",
+		`Ask: "Approve these UI mappings?"`,
+		"Only after an explicit yes, run `stele ui approve --change <change> --confirmed-in-chat`.",
+		"## Version 1 plans",
+	)
+}
+
 // @verifies scn.verificationstrategy.17786fd23375.unit
 func TestPlanningSkillDescribesConversationalApproval(t *testing.T) {
 	skill := installedSkill(t, "stele-plan")

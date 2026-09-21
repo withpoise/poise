@@ -182,6 +182,121 @@ func TestPackedPackageInitializesAndValidatesSeparateConsumer(t *testing.T) {
 	requireCheckGate(t, consumerRoot, validateEnvironment, steleExecutable)
 }
 
+// uiAdapterNames are names of concrete design-tool, browser, editor, and
+// native-app integrations that the Stele distribution must not contain.
+var uiAdapterNames = []string{
+	"figma", "storybook", "playwright", "puppeteer", "selenium", "webdriver", "appium", "detox", "xcuitest", "elyx",
+	"pixelmatch", "chromedp",
+}
+
+// namesUIAdapter reports the concrete adapter a name refers to, or "".
+func namesUIAdapter(name string) string {
+	lowered := strings.ToLower(name)
+	for _, adapter := range uiAdapterNames {
+		if strings.Contains(lowered, adapter) {
+			return adapter
+		}
+	}
+	return ""
+}
+
+// @verifies scn.uiverification.1f0737d45671.unit
+func TestPackedPackageShipsTheUIContractWithoutAConcreteAdapter(t *testing.T) {
+	repositoryRoot := testRepositoryRoot(t)
+	temporaryRoot := t.TempDir()
+	environment := setEnvironmentVariable(testEnvironment(), "NPM_CONFIG_CACHE", filepath.Join(temporaryRoot, "cache"))
+	pack := runCommand(repositoryRoot, environment, "npm", "pack", "--dry-run", "--json", "--ignore-scripts")
+	requireCommandSuccess(t, "list the packed files", pack)
+	var packed []struct {
+		Files []struct {
+			Path string `json:"path"`
+		} `json:"files"`
+	}
+	if err := json.Unmarshal([]byte(pack.stdout), &packed); err != nil || len(packed) != 1 {
+		t.Fatalf("decode npm pack output: %v\n%s", err, pack.stdout)
+	}
+	for _, file := range packed[0].Files {
+		if adapter := namesUIAdapter(file.Path); adapter != "" || strings.HasPrefix(file.Path, "tests/") {
+			t.Errorf("the package ships %s", file.Path)
+		}
+	}
+
+	// The shipped npm dependency graph has no concrete adapter.
+	var lock struct {
+		Packages map[string]struct {
+			Dev bool `json:"dev"`
+		} `json:"packages"`
+	}
+	readJSONFile(t, filepath.Join(repositoryRoot, "package-lock.json"), &lock)
+	for path, dependency := range lock.Packages {
+		if adapter := namesUIAdapter(path); !dependency.Dev && adapter != "" {
+			t.Errorf("the shipped dependency %s is a %s adapter", path, adapter)
+		}
+	}
+
+	// The Go binary links no third-party module and no network client, so
+	// no provider can be fetched from Stele's own process.
+	list := runCommand(repositoryRoot, testEnvironment(), "go", "list", "-deps", "./cmd/stele")
+	requireCommandSuccess(t, "list the binary's packages", list)
+	for importPath := range strings.FieldsSeq(list.stdout) {
+		firstElement, _, _ := strings.Cut(importPath, "/")
+		thirdParty := strings.Contains(firstElement, ".") &&
+			!strings.HasPrefix(importPath, "github.com/jensvansteen/stele/")
+		if thirdParty || importPath == "net" || importPath == "net/http" || importPath == "crypto/tls" {
+			t.Errorf("the stele binary links %s", importPath)
+		}
+	}
+
+	// The provider-neutral contract still lets an external command complete
+	// discovery and capture.
+	steleExecutable := filepath.Join(temporaryRoot, "stele")
+	requireCommandSuccess(t, "build stele", runCommand(repositoryRoot, testEnvironment(), "go", "build", "-o",
+		steleExecutable, "./cmd/stele"))
+	projectRoot := filepath.Join(temporaryRoot, "project")
+	writeUIAdapterProject(t, projectRoot, filepath.Join(repositoryRoot, "tests", "fixtures", "ui-adapter.mjs"))
+	for _, arguments := range [][]string{
+		{"ui", "discover"}, {"ui", "approve", "--all", "--yes", "--by", "Tester"}, {"ui", "capture"},
+	} {
+		result := runCommand(projectRoot, testEnvironment(), steleExecutable, arguments...)
+		requireCommandSuccess(t, strings.Join(arguments, " "), result)
+	}
+	var results struct {
+		Captures []struct {
+			Status string `json:"status"`
+		} `json:"captures"`
+	}
+	readJSONFile(t, filepath.Join(projectRoot, "artifacts", "ui", "results.json"), &results)
+	if len(results.Captures) != 2 || results.Captures[0].Status != "matched" {
+		t.Fatalf("stored results = %#v", results)
+	}
+}
+
+// writeUIAdapterProject writes a project with one UI flow scope over a file
+// design and the synthetic adapter as its configured command.
+func writeUIAdapterProject(t *testing.T, root, adapter string) {
+	t.Helper()
+	change := filepath.Join(root, "openspec", "changes", "demo")
+	mustCreateDirectory(t, filepath.Join(change, "specs", "demo"))
+	mustCreateDirectory(t, filepath.Join(root, "design"))
+	mustWriteFile(t, filepath.Join(change, "specs", "demo", "spec.md"), "## ADDED Requirements\n\n"+
+		"### Requirement: Sign in\nVerification-ID: req.demo.0123456789ab\n\nThe app SHALL sign users in.\n\n"+
+		"#### Scenario: Sign in\nVerification-ID: scn.demo.abcdef012345\n\n- **WHEN** a user signs in\n"+
+		"- **THEN** the home screen is shown\n")
+	mustWriteFile(t, filepath.Join(root, "design", "sign-in.png"), "design")
+	mustWriteFile(t, filepath.Join(root, "stele.config.json"), `{"schemaVersion": 1, "change": "demo", `+
+		`"ui": {"adapter": {"command": ["node", "`+adapter+`"]}}}`)
+	mustWriteFile(t, filepath.Join(change, "ui-verification-plan.json"), `{"schemaVersion": 1, "changeId": "demo", `+
+		`"scopes": [{"id": "ui.demo.0a1b2c3d4e5f", "kind": "flow", "links": {"scenarios": ["scn.demo.abcdef012345"]}, `+
+		`"design": {"provider": "file", "locator": "design/sign-in.png", "digest": `+
+		`"sha256:a77de8a6daa1129516b14c8ca1e233a51a8414b202eac7c8acfbb9b485046ad4"}, `+
+		`"entrypoint": {"kind": "web-flow", "ref": "sign-in"}, "variants": [{"key": "light"}, {"key": "dark", `+
+		`"theme": "dark"}]}]}`)
+	mustWriteFile(t, filepath.Join(root, "adapter-inventory.json"), `{"ui.demo.0a1b2c3d4e5f": [{"key": "form", `+
+		`"kind": "checkpoint", "order": 1, "title": "Form", "sourceDigest": `+
+		`"sha256:0000000000000000000000000000000000000000000000000000000000000000", `+
+		`"variants": {"light": ["render"], "dark": ["render"]}}]}`)
+}
+
 // requirePackageVersion checks that the installed binary names the version of
 // the package it was packed from.
 func requirePackageVersion(t *testing.T, repositoryRoot string, result commandResult) {

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync, type SpawnSyncReturns } from "node:child_process";
+import { createHash } from "node:crypto";
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -890,4 +891,162 @@ void test("answers stele/index with the command-line index", async (context: Tes
   assert.equal(printed.status, 0, printed.stderr);
   assert.match(printed.stdout, /"annotation": "missing"/v);
   assert.equal(body.slice(prefix.length, -1), printed.stdout);
+});
+
+// uiChangeFixture writes an OpenSpec change "checkout" with an approved
+// evidence plan, its implementation and test, and a file design.
+async function uiChangeFixture(context: TestContext, prefix: string): Promise<string> {
+  const root: string = await fs.mkdtemp(path.join(os.tmpdir(), prefix));
+  context.after((): Promise<void> => fs.rm(root, { recursive: true }));
+  const change = "openspec/changes/checkout";
+  const scenario = "scn.checkout.abcdef012345";
+  await writeProjectFile(root, "package.json", ['{ "type": "module" }', ""]);
+  await writeProjectFile(root, "openspec/config.yaml", ["schema: spec-driven", ""]);
+  await fs.mkdir(path.join(root, "openspec/specs"), { recursive: true });
+  await writeProjectFile(root, `${change}/proposal.md`, [
+    "## Why", "", "Customers need a checkout that matches the approved design.", "",
+    "## What Changes", "", "- Add the checkout journey.", "",
+  ]);
+  await writeProjectFile(root, `${change}/tasks.md`, ["## 1. Work", "", "- [x] 1.1 Add the checkout", ""]);
+  await writeProjectFile(root, `${change}/specs/checkout/spec.md`, [
+    "<!-" + "- stele: spec v1 -->",
+    "## ADDED Requirements", "",
+    "### Requirement: Checkout journey", "Verification-ID: req.checkout.0123456789ab", "",
+    "The shop SHALL take a customer from the cart to a confirmation.", "",
+    "#### Scenario: Complete a purchase", `Verification-ID: ${scenario}`, "",
+    "- **WHEN** a customer pays for the cart", "- **THEN** the confirmation is shown", "",
+  ]);
+  await writeProjectFile(root, `${change}/linkage-plan.json`, [JSON.stringify({
+    schemaVersion: 2,
+    changeId: "checkout",
+    scenarios: { [scenario]: { evidence: [{ id: `${scenario}.unit`, level: "unit", rationale: "Pure logic." }] } },
+  }, null, 2), ""]);
+  await writeProjectFile(root, "src/checkout.mts", [
+    "// @" + "implements req.checkout.0123456789ab",
+    "export function confirm(total: number): string { return `paid ${String(total)}`; }",
+    "",
+  ]);
+  await writeProjectFile(root, "tests/checkout.test.mts", [
+    'import assert from "node:assert/strict";',
+    'import test from "node:test";',
+    'import { confirm } from "../src/checkout.mts";',
+    "// @" + `verifies ${scenario}.unit`,
+    'void test("confirms a purchase", (): void => { assert.equal(confirm(5), "paid 5"); });',
+    "",
+  ]);
+  await writeProjectFile(root, "design/checkout.png", ["checkout design"]);
+  return root;
+}
+
+function inventoryMember(key: string, order: number, source: string): Record<string, unknown> {
+  return {
+    key, kind: "checkpoint", order, title: key,
+    sourceDigest: "sha256:" + createHash("sha256").update(source).digest("hex"),
+    variants: { light: ["render"], dark: ["render"] },
+  };
+}
+
+// @verifies scn.uiverification.cc1fe22b46de.e2e
+void test("runs the UI verification journey", async (context: TestContext): Promise<void> => {
+  const root: string = await uiChangeFixture(context, "stele-cli-ui-");
+  const run = (args: readonly string[]): SpawnSyncReturns<string> => cli([...args, "--root", root]);
+  const approvedLevels: SpawnSyncReturns<string> = run(["approve", "--change", "checkout", "--all", "--yes", "--by", "Tester"]);
+  assert.equal(approvedLevels.status, 0, approvedLevels.stdout + approvedLevels.stderr);
+  const design: string = "sha256:" + createHash("sha256").update("checkout design").digest("hex");
+  await writeProjectFile(root, "stele.config.json", [JSON.stringify({
+    schemaVersion: 1,
+    change: "checkout",
+    ui: { adapter: { command: ["node", path.join(ROOT, "tests/fixtures/ui-adapter.mjs")] } },
+  }), ""]);
+  await writeProjectFile(root, "openspec/changes/checkout/ui-verification-plan.json", [JSON.stringify({
+    schemaVersion: 1,
+    changeId: "checkout",
+    scopes: [{
+      kind: "flow", title: "Checkout journey", links: { scenarios: ["scn.checkout.abcdef012345"] },
+      design: { provider: "file", locator: "design/checkout.png", digest: design },
+      entrypoint: { kind: "web-flow", ref: "checkout" },
+      variants: [{ key: "light" }, { key: "dark", theme: "dark" }],
+    }],
+  }), ""]);
+
+  const identities: SpawnSyncReturns<string> = run(["ui", "ids"]);
+  assert.equal(identities.status, 0, identities.stdout + identities.stderr);
+  const scope: string = /(?<id>ui\.checkout\.[0-9a-f]{12})/v.exec(identities.stdout)?.groups?.id ?? "";
+  assert.notEqual(scope, "", identities.stdout);
+  await writeProjectFile(root, "src/flow.mts", ["// @" + `presents ${scope}`, "export function checkoutFlow(): void {}", ""]);
+  await writeProjectFile(root, "tests/flow.test.mts", [
+    'import test from "node:test";', "// @" + `captures ${scope}`, 'void test("captures the checkout", (): void => {});', "",
+  ]);
+  const cart: Record<string, unknown> = inventoryMember("cart", 1, "cart v1");
+  await writeProjectFile(root, "adapter-inventory.json", [JSON.stringify({
+    [scope]: [cart, inventoryMember("payment", 2, "payment v1")],
+  }), ""]);
+  const discovered: SpawnSyncReturns<string> = run(["ui", "discover"]);
+  assert.equal(discovered.status, 0, discovered.stdout + discovered.stderr);
+  const approved: SpawnSyncReturns<string> = run(["ui", "approve", "--all", "--yes", "--by", "Tester"]);
+  assert.equal(approved.status, 0, approved.stdout + approved.stderr);
+  assert.match(approved.stdout, /✓ approved UI mapping ui\.checkout\.[0-9a-f]{12} by Tester \(via cli\)/v);
+
+  // The provider changes one component and adds a checkpoint.
+  await writeProjectFile(root, "adapter-inventory.json", [JSON.stringify({
+    [scope]: [inventoryMember("cart", 1, "cart v2"), inventoryMember("payment", 2, "payment v1"),
+      inventoryMember("review", 3, "review v1")],
+  }), ""]);
+  const refreshed: SpawnSyncReturns<string> = run(["ui", "discover"]);
+  assert.equal(refreshed.status, 0, refreshed.stdout + refreshed.stderr);
+  assert.match(refreshed.stdout, /changed against its approved inventory: added review; changed cart/v);
+  const staleCheck: SpawnSyncReturns<string> = run(["verify", "--stage", "proposal", "--json"]);
+  assert.equal(staleCheck.status, 1, staleCheck.stdout);
+  assert.match(staleCheck.stdout, /UI_MAPPING_APPROVAL_STALE/v);
+  const reapproved: SpawnSyncReturns<string> = run(["ui", "approve", "--confirmed-in-chat", "--by", "Tester"]);
+  assert.equal(reapproved.status, 0, reapproved.stdout + reapproved.stderr);
+  assert.match(reapproved.stdout, /via agent-confirmed/v);
+
+  const captured: SpawnSyncReturns<string> = run(["ui", "capture", scope]);
+  assert.equal(captured.status, 0, captured.stdout + captured.stderr);
+  assert.equal((captured.stdout.match(/✓ passed/gv) ?? []).length, 6);
+  const shown: SpawnSyncReturns<string> = run(["ui", "show", "--color", "never"]);
+  assert.equal(shown.status, 0, shown.stderr);
+  assert.match(shown.stdout, /presents {4}src\/flow\.mts:1 checkoutFlow/v);
+  assert.match(shown.stdout, /3\. review {2}checkpoint {2}review\n {4}✓ passed {7}light · render {2}expected artifacts\/ui\//v);
+  assert.match(shown.stdout, /UI verdict: passed/v);
+
+  const validated: SpawnSyncReturns<string> = run(["validate", "--json"]);
+  assert.equal(validated.status, 0, validated.stdout + validated.stderr);
+  const result: unknown = JSON.parse(validated.stdout);
+  assert.ok(isRecord(result) && isRecord(result.verdicts));
+  assert.equal(result.verdicts.ui, "passed");
+  assert.equal(result.verdict, "pass");
+});
+
+// @verifies scn.uiverification.e0d99391f32f.e2e
+void test("produces the output of the previous release without a UI plan", async (context: TestContext): Promise<void> => {
+  const root: string = await uiChangeFixture(context, "stele-cli-no-ui-");
+  const published: string = path.join(ROOT, "node_modules/stele-published/dist/stele");
+  const run = (binary: string, args: readonly string[]): SpawnSyncReturns<string> =>
+    spawnSync(binary, [...args, "--root", root], { cwd: ROOT, encoding: "utf8", env: testEnvironment() });
+  const approved: SpawnSyncReturns<string> = run(published, ["approve", "--change", "checkout", "--all", "--yes", "--by", "Tester"]);
+  assert.equal(approved.status, 0, approved.stdout + approved.stderr);
+
+  const outputs = async (binary: string): Promise<readonly string[]> => {
+    await fs.rm(path.join(root, "artifacts"), { recursive: true, force: true });
+    const version: string = run(binary, ["--version"]).stdout.trim();
+    return [
+      run(binary, ["verify", "--change", "checkout", "--stage", "proposal", "--json"]),
+      run(binary, ["verify", "--change", "checkout", "--color", "never"]),
+      run(binary, ["test", "--change", "checkout", "--json"]),
+      run(binary, ["validate", "--change", "checkout", "--json"]),
+      run(binary, ["verify", "--change", "checkout", "--json"]),
+      run(binary, ["index", "--change", "checkout"]),
+    ].map((result: SpawnSyncReturns<string>): string =>
+      `${String(result.status)}\n${result.stdout.replaceAll(version, "<version>")}`);
+  };
+  const previous: readonly string[] = await outputs(published);
+  const current: readonly string[] = await outputs(path.join(ROOT, "dist/stele"));
+  assert.deepEqual(current, previous);
+  assert.match(current[3] ?? "", /^0\n/v);
+  assert.doesNotMatch(current.join("\n"), /"ui"|uiScopes|UI captures/v);
+  const shown: SpawnSyncReturns<string> = run(path.join(ROOT, "dist/stele"), ["ui", "show", "--change", "checkout"]);
+  assert.equal(shown.status, 0, shown.stderr);
+  assert.match(shown.stdout, /The change checkout has no UI plan/v);
 });

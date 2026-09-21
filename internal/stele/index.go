@@ -26,6 +26,24 @@ type Index struct {
 	// specifications, and SelectedTargets the --target selection.
 	Targets         []IndexTarget `json:"targets,omitempty"`
 	SelectedTargets []string      `json:"selectedTargets,omitempty"`
+	// UiScopes lists the UI verification scopes, only when a scope has a UI
+	// plan.
+	UiScopes []IndexUiScope `json:"uiScopes,omitempty"`
+}
+
+// IndexUiScope is one UI verification scope with its implementation surfaces
+// and capture producers, each listed once.
+type IndexUiScope struct {
+	ID        string          `json:"id"`
+	Scope     string          `json:"scope"`
+	Kind      string          `json:"kind"`
+	Title     string          `json:"title,omitempty"`
+	Target    string          `json:"target,omitempty"`
+	Links     UiLinks         `json:"links"`
+	Approval  string          `json:"approval"`
+	Members   int             `json:"members"`
+	Presents  []IndexLocation `json:"presents"`
+	Producers []IndexLocation `json:"producers"`
 }
 
 // IndexTarget is one configured target with its paths.
@@ -538,6 +556,10 @@ func loadIndex(root string, scopes []verificationScope) (Index, error) {
 	if input.Declared, _, err = scopes[0].spec().DeclaredIdentities(root); err != nil {
 		return Index{}, err
 	}
+	uiScopes, err := indexUIScopes(root, scopes, input)
+	if err != nil {
+		return Index{}, err
+	}
 	if input.InputDigest, err = computeInputDigest(files, root); err != nil {
 		return Index{}, err
 	}
@@ -545,7 +567,39 @@ func loadIndex(root string, scopes []verificationScope) (Index, error) {
 	if readJSONFrom(files, filepath.Join(root, defaultEvidencePath), &evidence) {
 		input.Evidence = &evidence
 	}
-	return BuildIndex(input), nil
+	index := BuildIndex(input)
+	index.UiScopes = uiScopes
+	return index, nil
+}
+
+// indexUIScopes lists the UI scopes of every indexed scope with a UI plan,
+// with their surfaces and producers. Nothing is listed without a UI plan.
+//
+// @implements req.uiverification.8336345897c2
+func indexUIScopes(root string, scopes []verificationScope, input IndexInput) ([]IndexUiScope, error) {
+	var listed []IndexUiScope
+	for position, scope := range scopes {
+		model, err := loadUIModel(uiLoadInput{
+			root: root, scope: scope, parsed: input.Scopes[position].Parsed, plan: input.Scopes[position].Plan,
+			declared: input.Declared,
+		})
+		if err != nil {
+			return nil, err
+		}
+		if model == nil {
+			continue
+		}
+		for _, state := range model.selectedScopes() {
+			listed = append(listed, IndexUiScope{
+				ID: state.scope.ID, Scope: input.Scopes[position].Scope.ID, Kind: state.scope.Kind,
+				Title: state.scope.Title, Target: state.scope.Target, Links: state.scope.Links,
+				Approval: state.approval, Members: len(inventoryMembers(state.current)),
+				Presents:  indexLocations(uniqueAnchors(state.anchorsOf("presents"))),
+				Producers: indexLocations(uniqueAnchors(state.anchorsOf("captures"))),
+			})
+		}
+	}
+	return listed, nil
 }
 
 // indexCommand prints the link index, or writes it with --output-file.

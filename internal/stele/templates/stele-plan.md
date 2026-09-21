@@ -96,6 +96,23 @@ At the start of applying a change, before any implementation:
 
 Changing a scenario's wording, or an entry's level or rationale, makes its approval stale, so it comes back in step 1.
 
+## UI verification
+
+Skip this section unless appearance is part of the behavior the change specifies, such as a flow, a family of screens, or a component catalog that a design defines. Never add one OpenSpec scenario per screen or component: the scenario states the behavior, and a UI scope covers how it looks.
+
+- Plan high-level UI scopes in `openspec/changes/<change>/ui-verification-plan.json`: a `flow`, a `surface-set`, or a `component-set`, each linked to the requirements or scenarios it presents, with its design source, entrypoint, and variants. The project's UI adapter discovers the detailed checkpoints, screens, or components.
+- List only the variants that carry distinct risk, such as a dark theme or a compact device, not every combination. A variant is required only where the discovered inventory declares it.
+- Leave out `id` and run `stele ui ids --change <change>`. Never write a UI identity by hand.
+- A capture never replaces behavioral evidence. Captures have a kind, not a level: plan the behavior's unit, integration, or e2e evidence in `linkage-plan.json` as usual, and list it under `behaviorEvidence` only to show both side by side.
+- Run `stele ui discover --change <change>`, then show the scopes with `stele ui show --change <change> --phase plan`.
+
+UI mapping approval is separate from level approval. After the levels are approved:
+
+1. Show each pending or stale UI mapping in the conversation: linked behavior, kind, design locator, variants, and the inventory's members and changes.
+2. Ask: "Approve these UI mappings?"
+3. Only after an explicit yes, run `stele ui approve --change <change> --confirmed-in-chat`.
+4. A level approval never approves a UI mapping, and neither does a matching capture.
+
 ## Version 1 plans
 
 Plans with `schemaVersion` 1 map each ID to a `path#selector` target. They are accepted with a `PLAN_V1_DEPRECATED` warning until Stele 0.2.0. Convert one with `stele plan migrate --change <change>`, review the migrated levels and rationales, and approve them.

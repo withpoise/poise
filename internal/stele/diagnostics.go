@@ -10,6 +10,9 @@ const (
 	// stageExecution holds the execution codes, which only the language
 	// server reports; the CLI reports execution in its verdicts.
 	stageExecution = "Test execution"
+	// stageUI holds the capture findings, which the report shows per capture
+	// rather than as linkage diagnostics.
+	stageUI = "UI captures"
 )
 
 // diagnosticGuide explains one diagnostic code: the stage it fails, a
@@ -205,6 +208,83 @@ var diagnosticGuides = map[string]diagnosticGuide{
 	"EXECUTION_STALE": {
 		stageExecution, "The stored outcome was recorded before the verified inputs changed.", "stale result{s}",
 		"run `stele test <evidence-id> {scope}` to record a current outcome",
+	},
+	"UI_PLAN_INVALID": {
+		stagePlan, "A UI plan, scope, variant, or inventory is malformed.", "invalid UI scope{s}",
+		"fix the named field in ui-verification-plan.json, or discover the inventory again",
+	},
+	"UI_PLAN_UNSUPPORTED": {
+		stagePlan, "A UI plan uses a schema version this release does not support.", "unsupported UI plan{s}",
+		"write the plan with schemaVersion 1, or upgrade Stele",
+	},
+	"UI_PLAN_UNKNOWN_ID": {
+		stagePlan, "A UI scope or result names behavior, evidence, a target, or a capture that is not planned.",
+		"unknown UI link{s}", "link only requirements, scenarios, evidence, and targets the scope declares",
+	},
+	"UI_INVENTORY_MISSING": {
+		stagePlan, "A UI scope has no discovered or approved inventory.", "missing UI inventor{ies}",
+		"run `stele ui discover {scope}`",
+	},
+	"UI_MAPPING_UNAPPROVED": {
+		stagePlan, "A UI mapping has no human approval yet.", "unapproved UI mapping{s}",
+		"review it with `stele ui show {scope} --phase plan`, then run `stele ui approve {scope}` " +
+			"(agents: after an explicit yes in chat, `stele ui approve {scope} --confirmed-in-chat`)",
+	},
+	"UI_MAPPING_APPROVAL_STALE": {
+		stagePlan, "A UI mapping or its inventory changed after it was approved.", "stale UI approval{s}",
+		"review the member changes with `stele ui show {scope} --phase plan`, then run `stele ui approve {scope}`",
+	},
+	"UI_REFERENCE_UNSAFE": {
+		stageLinkage, "A UI reference leaves the project, sits outside artifacts/ui/, or carries a secret.",
+		"unsafe UI reference{s}", "use a workspace-relative path, or an allowlisted locator without credentials",
+	},
+	"UI_DESIGN_DIGEST_MISMATCH": {
+		stageLinkage, "A file design no longer matches its planned digest.", "changed design file{s}",
+		"review the design change, update design.digest, and approve the mapping again",
+	},
+	"UI_SURFACE_MISSING": {
+		stageLinkage, "An approved UI scope has no `@presents` anchor.", "UI scope{s} without a surface",
+		"add `@presents <ui-id>` above the flow, route collection, view, or catalog declaration",
+	},
+	"UI_CAPTURE_PRODUCER_MISSING": {
+		stageLinkage, "An approved UI scope has no `@captures` anchor.", "UI scope{s} without a producer",
+		"add `@captures <ui-id>` above the suite or function that discovers and captures the scope",
+	},
+	"ANCHOR_UI_UNPLANNED": {
+		stageLinkage, "A `@presents` or `@captures` anchor names a UI scope no plan lists.",
+		"unplanned UI anchor{s}", "fix the identity, or add the scope to ui-verification-plan.json",
+	},
+	"UI_GENERATED_MEDIA_TRACKED": {
+		stageLinkage, "Git tracks generated UI media under artifacts/ui/.", "tracked UI media file{s}",
+		"remove the file from Git with `git rm --cached` and keep artifacts/ ignored",
+	},
+	"UI_RESULT_MISMATCHED": {
+		stageUI, "The provider reports a visual difference.", "mismatched capture{s}",
+		"review the diff; fix the implementation, or update the design or baseline deliberately",
+	},
+	"UI_RESULT_ERROR": {
+		stageUI, "The provider reported an error for a capture.", "capture error{s}",
+		"fix the adapter or its environment, then run `stele ui capture {scope}` again",
+	},
+	"UI_RESULT_DESIGN_MISMATCH": {
+		stageUI, "A capture was rendered against another design than the planned one.", "wrong-design capture{s}",
+		"make the adapter resolve the planned design digest, then capture again",
+	},
+	"UI_RESULT_INVENTORY_MISMATCH": {
+		stageUI, "A capture reports another inventory than the approved one.", "wrong-inventory capture{s}",
+		"discover and approve the inventory again, then capture again",
+	},
+	"UI_RESULT_ENVIRONMENT_MISMATCH": {
+		stageUI, "A capture ran in another environment than its planned variant.", "wrong-environment capture{s}",
+		"make the adapter apply the planned variant, then capture again",
+	},
+	"UI_MEDIA_INVALID": {
+		stageUI, "A capture reference is missing, of a disallowed type, or beyond the media limits.",
+		"invalid media reference{s}", "write the references the capture kind needs within the ui.limits bounds",
+	},
+	"UI_MEDIA_DIGEST_MISMATCH": {
+		stageUI, "A capture reference's bytes do not match its digest.", "changed media file{s}",
+		"capture again; never edit generated media by hand",
 	},
 	"ANCHOR_EVIDENCE_UNPLANNED": {
 		stageLinkage, "A test verifies evidence the plan does not list.",

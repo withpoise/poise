@@ -382,18 +382,23 @@ func capabilityNamespace(capability string) string {
 // @implements req.ids.320cb32c3b8a
 func deriveIdentity(slot *identitySlot, changeID, capability, namespace string, taken map[string]bool) string {
 	prefix := choose(slot.kind == requirementIdentityTarget, "req", "scn")
+	return derivedIdentity(prefix, namespace, []string{
+		identityDerivationVersion,
+		changeID,
+		capability,
+		prefix,
+		slot.requirement,
+		slot.scenario,
+		strconv.Itoa(slot.occurrence),
+	}, taken)
+}
+
+// derivedIdentity hashes the parts and an attempt counter into a
+// <prefix>.<namespace>.<12 hex> identity that is not taken yet.
+func derivedIdentity(prefix, namespace string, parts []string, taken map[string]bool) string {
 	for attempt := 0; ; attempt++ {
 		hash := sha256.New()
-		for _, part := range []string{
-			identityDerivationVersion,
-			changeID,
-			capability,
-			prefix,
-			slot.requirement,
-			slot.scenario,
-			strconv.Itoa(slot.occurrence),
-			strconv.Itoa(attempt),
-		} {
+		for _, part := range append(append([]string{}, parts...), strconv.Itoa(attempt)) {
 			_, _ = hash.Write([]byte(part))
 			_, _ = hash.Write([]byte{0})
 		}

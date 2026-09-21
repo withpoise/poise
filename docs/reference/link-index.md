@@ -162,6 +162,10 @@ Anchors are sorted by scope, path, and line. An anchor appears once per scope wh
 | `other-scope` | Only a change or specification outside the index declares the ID |
 | `undeclared` | No specification under `openspec/` declares the ID, often a typo |
 
+## UI scopes
+
+When an indexed scope has a [UI plan](/guide/ui-verification), `uiScopes` lists each of its UI scopes with its `scope`, `kind`, `title`, `target`, `links`, mapping `approval` (`approved`, `pending`, or `stale`), the number of discovered `members`, and its `presents` and `producers`: the locations of its `@presents` and `@captures` anchors, each listed once. The detailed checkpoints, screens, or components come from the approved inventory, not from anchors; `stele ui show --json` prints them. Without a UI plan the field is absent. The `@presents` and `@captures` anchors do not appear in `anchors`.
+
 ## Using the index in process
 
 The index is built by one function over parsed specifications, anchors, plans, and evidence, without reading files itself. A future `stele lsp` language server will call it in memory to serve hover cards, go-to-definition, run buttons, and diagnostics without starting a process for every request.

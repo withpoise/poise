@@ -170,6 +170,28 @@ func addTargetAnchorFiles(repo repoFiles, root string, codeSet, testSet map[stri
 }
 
 func scanAnchorFile(repo repoFiles, root string, file anchorFile) ([]Anchor, error) {
+	return scanAnchorFileWith(repo, root, file, behavioralAnchors)
+}
+
+// anchorGrammar is one family of anchors: the pattern that finds them in
+// comment text and how a match becomes an anchor without its location.
+type anchorGrammar struct {
+	pattern *regexp.Regexp
+	build   func(match []string) Anchor
+}
+
+// behavioralAnchors are the @implements and @verifies anchors.
+var behavioralAnchors = anchorGrammar{
+	pattern: anchorPattern,
+	build: func(match []string) Anchor {
+		evidence, target, level := anchorEvidence(match[2], match[3])
+		return Anchor{EvidenceID: evidence, Target: target, Level: level, ID: match[2], Annotation: match[1]}
+	},
+}
+
+// scanAnchorFileWith finds one anchor family in a TypeScript or Go file and
+// binds each anchor to its declaration.
+func scanAnchorFileWith(repo repoFiles, root string, file anchorFile, grammar anchorGrammar) ([]Anchor, error) {
 	content, err := repo.readFile(file.path)
 	if err != nil {
 		return nil, err
@@ -180,26 +202,16 @@ func scanAnchorFile(repo repoFiles, root string, file anchorFile) ([]Anchor, err
 	}
 
 	if strings.EqualFold(filepath.Ext(file.path), ".go") {
-		return scanGoAnchorFile(filepath.ToSlash(relative), content, file.kind)
+		return scanGoAnchorFileWith(filepath.ToSlash(relative), content, file.kind, grammar)
 	}
 	lines := strings.Split(strings.ReplaceAll(string(content), "\r\n", "\n"), "\n")
 	anchors := make([]Anchor, 0)
 	for lineIndex, comment := range typeScriptCommentText(lines) {
-		for _, match := range anchorPattern.FindAllStringSubmatch(comment, -1) {
-			selector, declarationLine := adjacentDeclaration(lines, lineIndex, file.kind)
-			evidence, target, level := anchorEvidence(match[2], match[3])
-			anchors = append(anchors, Anchor{
-				EvidenceID:      evidence,
-				Target:          target,
-				Level:           level,
-				ID:              match[2],
-				Annotation:      match[1],
-				Kind:            file.kind,
-				Path:            filepath.ToSlash(relative),
-				Line:            lineIndex + 1,
-				Selector:        selector,
-				DeclarationLine: declarationLine,
-			})
+		for _, match := range grammar.pattern.FindAllStringSubmatch(comment, -1) {
+			anchor := grammar.build(match)
+			anchor.Selector, anchor.DeclarationLine = adjacentDeclaration(lines, lineIndex, file.kind)
+			anchor.Kind, anchor.Path, anchor.Line = file.kind, filepath.ToSlash(relative), lineIndex+1
+			anchors = append(anchors, anchor)
 		}
 	}
 	return anchors, nil
