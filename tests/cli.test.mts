@@ -703,6 +703,45 @@ void test("prints a link index for editors", async (context: TestContext): Promi
   assert.match(after.stdout, /"state": "executed",\n\s+"outcome": "passed"/v);
 });
 
+// @verifies scn.linkindex.e48a98a1bfda.e2e
+void test("keeps a legacy link index byte-identical to the previous release", async (context: TestContext): Promise<void> => {
+  const root: string = await evidencePlanFixture(context);
+  await writeProjectFile(root, "src/store.mts", [
+    "/**",
+    " * Stores todos.",
+    " * @" + "implements req.todo.0123456789ab",
+    " */",
+    "export class TodoStore {}",
+    "/* @" + "implements req.todo.0123456789ab */",
+    "export function load(): void {}",
+    "",
+  ]);
+  await writeProjectFile(root, "tests/shared.test.mts", [
+    'import test from "node:test";',
+    "// @" + "verifies scn.todo.abcdef012345.unit",
+    "// @" + "verifies scn.todo.abcdef012345.e2e",
+    'void test("shares one test", (): void => {});',
+    "",
+  ]);
+  const published: string = path.join(ROOT, "node_modules/stele-published/dist/stele");
+  const run = (binary: string, args: readonly string[]): SpawnSyncReturns<string> =>
+    spawnSync(binary, [...args, "--root", root], { cwd: ROOT, encoding: "utf8", env: testEnvironment() });
+  const outputs = (binary: string): readonly string[] => {
+    const version: string = run(binary, ["--version"]).stdout.trim();
+    return [
+      run(binary, ["index", "--change", "todo-basics"]),
+      run(binary, ["index", "--all", "--json"]),
+    ].map((result: SpawnSyncReturns<string>): string =>
+      `${String(result.status)}\n${result.stdout.replaceAll(version, "<version>")}`);
+  };
+  const previous: readonly string[] = outputs(published);
+  const current: readonly string[] = outputs(path.join(ROOT, "dist/stele"));
+  assert.deepEqual(current, previous);
+  assert.match(current[0] ?? "", /^0\n/v);
+  assert.match(current[0] ?? "", /"selector": "shares one test"/v);
+  assert.doesNotMatch(current.join("\n"), /implementationFlow|"step"|"description"|"unnumbered"/v);
+});
+
 // @verifies scn.linkindex.c0e515c9575a.e2e
 void test("emits an identical link index for identical inputs", async (context: TestContext): Promise<void> => {
   const root: string = await evidencePlanFixture(context);

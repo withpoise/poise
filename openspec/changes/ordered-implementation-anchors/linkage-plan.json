@@ -1,0 +1,380 @@
+{
+  "schemaVersion": 2,
+  "changeId": "ordered-implementation-anchors",
+  "scenarios": {
+    "scn.execution.8d08205ef4d9": {
+      "evidence": [
+        {
+          "id": "scn.execution.8d08205ef4d9.unit",
+          "level": "unit",
+          "rationale": "Risk: descriptions accidentally enter the execution key or are discarded from the index. One in-process fixture can assert one recorded execution and both indexed descriptions.",
+          "placement": "internal/stele/runner_test.go, using the index fixture helpers",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-21",
+            "digest": "sha256:6d326df9398feb75316a0424925a54018168f75bfd67b536fb69de14faf0ac20",
+            "via": "agent-confirmed",
+            "revision": "cde9824767a7d064bf9efd1281df2cab1d0d54ad"
+          }
+        }
+      ]
+    },
+    "scn.execution.d87717cf8b1a": {
+      "evidence": [
+        {
+          "id": "scn.execution.d87717cf8b1a.unit",
+          "level": "unit",
+          "rationale": "Risk: one passing test hides another failure for the same evidence ID. A deterministic recording runner and evidence aggregation fixture prove both executions and the worst outcome.",
+          "placement": "internal/stele/runner_test.go and internal/stele/verify_test.go, beside execution aggregation tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-21",
+            "digest": "sha256:a4b600f9da7987068bb0edde1fe3bfa9db4cac456114610d856086632aaed345",
+            "via": "agent-confirmed",
+            "revision": "cde9824767a7d064bf9efd1281df2cab1d0d54ad"
+          }
+        }
+      ]
+    },
+    "scn.execution.d8b2e2e62d1c": {
+      "evidence": [
+        {
+          "id": "scn.execution.d8b2e2e62d1c.unit",
+          "level": "unit",
+          "rationale": "Risk: a shared named test runs twice or its result reaches only one scenario. The recording runner proves grouping and fan-out in process.",
+          "placement": "internal/stele/runner_test.go, beside exact selector grouping tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-21",
+            "digest": "sha256:8d24574b0e82ac60ba4cec595375ed6ec25a5dc9e6fd31915cfc9ea552d8b751",
+            "via": "agent-confirmed",
+            "revision": "cde9824767a7d064bf9efd1281df2cab1d0d54ad"
+          }
+        }
+      ]
+    },
+    "scn.gosupport.11e895ce1f18": {
+      "evidence": [
+        {
+          "id": "scn.gosupport.11e895ce1f18.unit",
+          "level": "unit",
+          "rationale": "Risk: an evidence ordinal is parsed as a flow step or its description is lost. The Go scanner can prove the complete anchor directly.",
+          "placement": "internal/stele/goanchors_test.go, beside test-function anchor tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-21",
+            "digest": "sha256:f424d0ba671acc935e19be91962a1a4234ca58b03b7a79eb6d60ff5d301243c5",
+            "via": "agent-confirmed",
+            "revision": "cde9824767a7d064bf9efd1281df2cab1d0d54ad"
+          }
+        }
+      ]
+    },
+    "scn.gosupport.ed75084ae8b6": {
+      "evidence": [
+        {
+          "id": "scn.gosupport.ed75084ae8b6.unit",
+          "level": "unit",
+          "rationale": "Risk: stacked Go comments bind to different declarations or lose their own metadata. The Go scanner is pure over source fixtures.",
+          "placement": "internal/stele/goanchors_test.go, beside comment-group binding tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-21",
+            "digest": "sha256:f8852f696c51f9372077e98719d7bb02e5e81b8508834de1bfcb2ee065747b64",
+            "via": "agent-confirmed",
+            "revision": "cde9824767a7d064bf9efd1281df2cab1d0d54ad"
+          }
+        }
+      ]
+    },
+    "scn.implementationflow.00ecab045bb3": {
+      "evidence": [
+        {
+          "id": "scn.implementationflow.00ecab045bb3.unit",
+          "level": "unit",
+          "rationale": "Risk: repeated step numbers collide or contributor order varies. Pure flow composition over shuffled fixture anchors proves grouping and deterministic ordering.",
+          "placement": "internal/stele/index_test.go, beside deterministic index ordering tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-21",
+            "digest": "sha256:3cdf24e508752fad76b7442202a9f39ed366070333908e15eef93c1ff65aae1c",
+            "via": "agent-confirmed",
+            "revision": "cde9824767a7d064bf9efd1281df2cab1d0d54ad"
+          }
+        }
+      ]
+    },
+    "scn.implementationflow.1f06b4fc2efd": {
+      "evidence": [
+        {
+          "id": "scn.implementationflow.1f06b4fc2efd.unit",
+          "level": "unit",
+          "rationale": "Risk: malformed suffixes silently satisfy linkage. In-process parsing and validation can assert one ANCHOR_FLOW_INVALID finding per source anchor and no resolved link.",
+          "placement": "internal/stele/anchors_test.go and internal/stele/validate_test.go, using a shared invalid-suffix table",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-21",
+            "digest": "sha256:72017cb227a6d43b00430857bc85c64584767f1d33e39bf987e3683211b43047",
+            "via": "agent-confirmed",
+            "revision": "cde9824767a7d064bf9efd1281df2cab1d0d54ad"
+          }
+        }
+      ]
+    },
+    "scn.implementationflow.33bebf21ad25": {
+      "evidence": [
+        {
+          "id": "scn.implementationflow.33bebf21ad25.unit",
+          "level": "unit",
+          "rationale": "Risk: the numbered suffix changes the canonical requirement ID or the descriptions attach to the wrong anchors. Parsing is deterministic pure logic.",
+          "placement": "internal/stele/anchors_test.go, in a table of implementation-flow grammar cases",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-21",
+            "digest": "sha256:320a009d0eba59f662c748d56e70c2264ce9b4e34be175e1db898876d9b5efe5",
+            "via": "agent-confirmed",
+            "revision": "cde9824767a7d064bf9efd1281df2cab1d0d54ad"
+          }
+        }
+      ]
+    },
+    "scn.implementationflow.6a2ec64cc38c": {
+      "evidence": [
+        {
+          "id": "scn.implementationflow.6a2ec64cc38c.unit",
+          "level": "unit",
+          "rationale": "Risk: gaps or repeated numbers become validation failures. In-process index and validation fixtures prove the displayed flow and clean verdict.",
+          "placement": "internal/stele/index_test.go and internal/stele/validate_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-21",
+            "digest": "sha256:8f88563ba88ca40661efff344bbb23fe844297b873964396671ae727b1619071",
+            "via": "agent-confirmed",
+            "revision": "cde9824767a7d064bf9efd1281df2cab1d0d54ad"
+          }
+        }
+      ]
+    },
+    "scn.implementationflow.85458f0dc457": {
+      "evidence": [
+        {
+          "id": "scn.implementationflow.85458f0dc457.unit",
+          "level": "unit",
+          "rationale": "Risk: a step suffix becomes a new specification identity. Direct linkage verification proves only the canonical requirement exists and is fulfilled.",
+          "placement": "internal/stele/verify_test.go, beside requirement-linkage tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-21",
+            "digest": "sha256:a1777e513482aa0a785d7eb73bc47dd02adf53a5df7a3f2ad9fc27b984d35c40",
+            "via": "agent-confirmed",
+            "revision": "cde9824767a7d064bf9efd1281df2cab1d0d54ad"
+          }
+        }
+      ]
+    },
+    "scn.implementationflow.ab225370e27e": {
+      "evidence": [
+        {
+          "id": "scn.implementationflow.ab225370e27e.unit",
+          "level": "unit",
+          "rationale": "Risk: existing anchors gain metadata or stop resolving. A legacy parser fixture proves the unchanged model values.",
+          "placement": "internal/stele/anchors_test.go, beside existing legacy anchor cases",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-21",
+            "digest": "sha256:d54d08361e2c2f4bce9bc2347a6848d8e7801945c5c59beeb9f3b22c85b01783",
+            "via": "agent-confirmed",
+            "revision": "cde9824767a7d064bf9efd1281df2cab1d0d54ad"
+          }
+        }
+      ]
+    },
+    "scn.implementationflow.ac2124c8f667": {
+      "evidence": [
+        {
+          "id": "scn.implementationflow.ac2124c8f667.unit",
+          "level": "unit",
+          "rationale": "Risk: complete narrative metadata masks missing executable evidence. Direct verification over a temporary change proves the evidence finding remains.",
+          "placement": "internal/stele/verify_test.go, beside missing test-anchor coverage",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-21",
+            "digest": "sha256:103497c1092ff036ce5d0192781d913a522e13f1a88a40768dbc693d1f23b070",
+            "via": "agent-confirmed",
+            "revision": "cde9824767a7d064bf9efd1281df2cab1d0d54ad"
+          }
+        }
+      ]
+    },
+    "scn.implementationflow.c63091031885": {
+      "evidence": [
+        {
+          "id": "scn.implementationflow.c63091031885.unit",
+          "level": "unit",
+          "rationale": "Risk: trailing prose is mistaken for identity text. Direct parser assertions prove trimmed descriptions and stable canonical IDs.",
+          "placement": "internal/stele/anchors_test.go, in implementation and evidence description cases",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-21",
+            "digest": "sha256:ee95b30b60247a6ddb07c8dc11779c2138308d8fc7030152a9846250fd2ea3d2",
+            "via": "agent-confirmed",
+            "revision": "cde9824767a7d064bf9efd1281df2cab1d0d54ad"
+          }
+        }
+      ]
+    },
+    "scn.implementationflow.eeffffa1db0a": {
+      "evidence": [
+        {
+          "id": "scn.implementationflow.eeffffa1db0a.unit",
+          "level": "unit",
+          "rationale": "Risk: stacked requirements on one declaration overwrite each other. Pure index construction can assert independent flow membership.",
+          "placement": "internal/stele/index_test.go, beside implementation location tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-21",
+            "digest": "sha256:b63762d51889967aeb768f0669eeed3e0983f409cf8e17390c3a21e43f05044e",
+            "via": "agent-confirmed",
+            "revision": "cde9824767a7d064bf9efd1281df2cab1d0d54ad"
+          }
+        }
+      ]
+    },
+    "scn.languageserver.1a2fca77157d": {
+      "evidence": [
+        {
+          "id": "scn.languageserver.1a2fca77157d.unit",
+          "level": "unit",
+          "rationale": "Risk: flow grouping removes physical locations or duplicates navigation results. Definition and reference builders are deterministic over a fixture index.",
+          "placement": "internal/stele/lsp_definition_test.go and internal/stele/lsp_references_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-21",
+            "digest": "sha256:220b2ba5f7427d881531ad172fca826011d759aafe9eee79fc2db0ab7dadd1b3",
+            "via": "agent-confirmed",
+            "revision": "cde9824767a7d064bf9efd1281df2cab1d0d54ad"
+          }
+        }
+      ]
+    },
+    "scn.languageserver.383f28b505fc": {
+      "evidence": [
+        {
+          "id": "scn.languageserver.383f28b505fc.unit",
+          "level": "unit",
+          "rationale": "Risk: anchor hover shows the wrong step or description. An in-process hover request over a source fixture proves exact content.",
+          "placement": "internal/stele/lsp_hover_test.go, beside implementation-anchor hover tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-21",
+            "digest": "sha256:ed76e0ef79438ad9122a92368c931ed0d529003fa62cf26da463a66379f3c8d3",
+            "via": "agent-confirmed",
+            "revision": "cde9824767a7d064bf9efd1281df2cab1d0d54ad"
+          }
+        }
+      ]
+    },
+    "scn.languageserver.a73f2c02b07d": {
+      "evidence": [
+        {
+          "id": "scn.languageserver.a73f2c02b07d.unit",
+          "level": "unit",
+          "rationale": "Risk: the hover flattens, misorders, or omits flow contributors. Hover rendering is pure over a fixture index.",
+          "placement": "internal/stele/lsp_hover_test.go, beside requirement hover tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-21",
+            "digest": "sha256:685a7b5bf021aa8c707acdfc979a49c704b67a15c404a82f80c739c0d270cb57",
+            "via": "agent-confirmed",
+            "revision": "cde9824767a7d064bf9efd1281df2cab1d0d54ad"
+          }
+        }
+      ]
+    },
+    "scn.linkindex.7b14de8698a5": {
+      "evidence": [
+        {
+          "id": "scn.linkindex.7b14de8698a5.unit",
+          "level": "unit",
+          "rationale": "Risk: lexical rather than numeric order, unstable contributors, or missing descriptions. Pure BuildIndex output over shuffled anchors proves the complete shape.",
+          "placement": "internal/stele/index_test.go, beside deterministic JSON tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-21",
+            "digest": "sha256:86ce6e0f2d09169963774a53fcd1173a9d7d813778bb2cc3f0f4b07c585abc17",
+            "via": "agent-confirmed",
+            "revision": "cde9824767a7d064bf9efd1281df2cab1d0d54ad"
+          }
+        }
+      ]
+    },
+    "scn.linkindex.7f4908ce90b2": {
+      "evidence": [
+        {
+          "id": "scn.linkindex.7f4908ce90b2.unit",
+          "level": "unit",
+          "rationale": "Risk: shared selector grouping overwrites per-anchor descriptions. Direct index construction can assert both scenario entries and their distinct prose.",
+          "placement": "internal/stele/index_test.go, beside test-anchor index tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-21",
+            "digest": "sha256:d93dff9be15cd21fd591614129ee1be2fa386b7c1d57b2d6c26c3c246eb7a5ef",
+            "via": "agent-confirmed",
+            "revision": "cde9824767a7d064bf9efd1281df2cab1d0d54ad"
+          }
+        }
+      ]
+    },
+    "scn.linkindex.e48a98a1bfda": {
+      "evidence": [
+        {
+          "id": "scn.linkindex.e48a98a1bfda.e2e",
+          "level": "e2e",
+          "rationale": "Distinct risk: optional fields or serialization changes alter the installed CLI's public JSON contract. Only the packed user-facing executable proves byte compatibility across the release boundary.",
+          "placement": "tests/cli.test.mts, beside stele index compatibility fixtures",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-21",
+            "digest": "sha256:cb1dd9748323082bccad3bca8c916f1cca92d8253b83fc8a2ddb6f3c62c7dece",
+            "via": "agent-confirmed",
+            "revision": "cde9824767a7d064bf9efd1281df2cab1d0d54ad"
+          }
+        }
+      ]
+    },
+    "scn.tsanchors.273bfac7ed26": {
+      "evidence": [
+        {
+          "id": "scn.tsanchors.273bfac7ed26.unit",
+          "level": "unit",
+          "rationale": "Risk: stacked comments bind only one requirement or exchange metadata. The TypeScript scanner is pure over a source fixture.",
+          "placement": "internal/stele/anchors_test.go, beside stacked declaration binding tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-21",
+            "digest": "sha256:d4a1187a05fee40ed80d71ad582113a367303c23dc46f8742ba9a53e547b10c2",
+            "via": "agent-confirmed",
+            "revision": "cde9824767a7d064bf9efd1281df2cab1d0d54ad"
+          }
+        }
+      ]
+    },
+    "scn.tsanchors.f39ae9632175": {
+      "evidence": [
+        {
+          "id": "scn.tsanchors.f39ae9632175.unit",
+          "level": "unit",
+          "rationale": "Risk: richer anchor text reintroduces false positives from strings or templates. Lexer-backed scanning over literals and comments proves the boundary.",
+          "placement": "internal/stele/anchors_test.go, beside string and template exclusion tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-21",
+            "digest": "sha256:089f354cc33abfb8d885b308502036264fd987a0c5049d47f5700a2b80352653",
+            "via": "agent-confirmed",
+            "revision": "cde9824767a7d064bf9efd1281df2cab1d0d54ad"
+          }
+        }
+      ]
+    }
+  }
+}

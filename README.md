@@ -53,6 +53,8 @@ The independent [`stele-examples`](https://github.com/jensvansteen/stele-example
 4. Put `@implements <requirement-id>` beside the code declaration and `@verifies <evidence-id>` beside the named test, such as `@verifies scn.todo.20d9cd2785a4.unit`.
 5. Run `stele validate`. Stele checks OpenSpec, resolves the anchors, runs every scenario test by its exact selector, and binds the result to the relevant input digest.
 
+To make a requirement's code path easy to review, an `@implements` anchor can add an optional step and description, such as `@implements req.checkout.123456789abc.2 Reserve inventory`, and a `@verifies` anchor an optional description after its evidence ID. The requirement and evidence IDs stay the same; steps and descriptions only order and explain the code in the link index and the editor, and never count as evidence. See [Implementation flows](docs/reference/cli.md#implementation-flows).
+
 A resolved anchor proves traceability. A passing execution proves the selected test ran. Human review still decides whether the code and test adequately satisfy the prose.
 
 Continue with [Getting started](docs/guide/getting-started.md), or follow [Build a Todo feature](docs/guide/build-todo.md) from an OpenSpec prompt through implementation and evidence. [OpenSpec and Stele](docs/concepts/openspec-and-stele.md), [Plan verification evidence](docs/concepts/verification-evidence.md), and the [CLI reference](docs/reference/cli.md) explain the model in depth. The independent [Todo example](docs/guide/inspect-example.md) shows a completed application without requiring you to build it first.

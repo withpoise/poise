@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -532,5 +533,142 @@ func TestWriteJSONIsAtomic(t *testing.T) {
 	}
 	if info, _ := os.Stat(path); info.Mode().Perm() != 0o644 {
 		t.Fatalf("mode = %v", info.Mode())
+	}
+}
+
+// flowEvidenceFixture returns approvedEvidenceFixture with a test for every
+// approved evidence entry and the given source for src/demo.mts.
+func flowEvidenceFixture(t *testing.T, source string) string {
+	t.Helper()
+	root := approvedEvidenceFixture(t)
+	writeFixture(t, root, "src/demo.mts", source)
+	writeEvidenceTest(t, root, "tests/value.test.mts", evidenceScenarioID+".unit", "returns the value")
+	writeEvidenceTest(t, root, "tests/e2e/value.test.mts", evidenceScenarioID+".e2e", "shows the value")
+	writeEvidenceTest(t, root, "tests/other.test.mts", otherScenarioID+".unit", "reports a missing value")
+	return root
+}
+
+// @verifies scn.implementationflow.1f06b4fc2efd.unit
+func TestVerifyReportsEveryMalformedFlowStep(t *testing.T) {
+	source := strings.Builder{}
+	for index, suffix := range invalidFlowSuffixes {
+		source.WriteString("// @implements req.demo.aaaaaaaaaaaa" + suffix + " Described\n")
+		source.WriteString("export function step" + string(rune('a'+index)) + "() {}\n")
+	}
+	root := flowEvidenceFixture(t, source.String())
+	for _, stage := range []string{"proposal", "implementation"} {
+		report := verifyFixture(t, root, stage)
+		invalid := diagnosticsWithCode(report.Diagnostics, "ANCHOR_FLOW_INVALID")
+		if len(invalid) != len(invalidFlowSuffixes) || report.Verdicts.Linkage != "fail" {
+			t.Fatalf("%s diagnostics = %#v", stage, report.Diagnostics)
+		}
+		for index, item := range invalid {
+			if item.Source == nil || item.Source.Path != "src/demo.mts" || item.Source.Line != 2*index+1 ||
+				pointerValue(item.IdentityID) != "req.demo.aaaaaaaaaaaa" ||
+				!strings.Contains(item.Message, "req.demo.aaaaaaaaaaaa"+invalidFlowSuffixes[index]+" ") {
+				t.Fatalf("%s finding %d = %#v", stage, index, item)
+			}
+		}
+		for _, code := range []string{"ANCHOR_DANGLING", "ANCHOR_KIND", "ANCHOR_TARGET_MISSING"} {
+			if hasDiagnostic(report.Diagnostics, code) {
+				t.Fatalf("%s also reports %s: %#v", stage, code, report.Diagnostics)
+			}
+		}
+	}
+	// The malformed anchors do not satisfy the requirement.
+	report := verifyFixture(t, root, "implementation")
+	if !hasDiagnostic(report.Diagnostics, "LINK_CODE_MISSING") || len(report.Requirements[0].CodeLinks) != 0 {
+		t.Fatalf("malformed anchors linked the requirement: %#v", report.Requirements[0])
+	}
+	index := runIndex(t, "--root", root, "--change", "example")
+	if len(index.Requirements[0].Implementations) != 0 || len(indexedAnchors(index, "req.demo.aaaaaaaaaaaa")) != 0 ||
+		index.Requirements[0].ImplementationFlow != nil {
+		t.Fatalf("malformed anchors indexed: %#v", index.Requirements[0])
+	}
+}
+
+// @verifies scn.implementationflow.6a2ec64cc38c.unit
+func TestVerifyLeavesFlowNumberingAdvisory(t *testing.T) {
+	root := flowEvidenceFixture(t, "// @implements req.demo.aaaaaaaaaaaa.1 Read the value\n"+
+		"export function read() {}\n"+
+		"// @implements req.demo.aaaaaaaaaaaa.3 Return it\n"+
+		"export function value() { return 1; }\n")
+	writeFixture(t, root, "src/cache.mts", "// @implements req.demo.aaaaaaaaaaaa.3 Keep it cached\n"+
+		"export function cache() {}\n")
+	report := verifyFixture(t, root, "implementation")
+	if report.Verdicts.Linkage != "pass" || len(report.Diagnostics) != 0 || len(report.Requirements[0].CodeLinks) != 3 {
+		t.Fatalf("advisory numbering failed verification: %#v", report.Diagnostics)
+	}
+	flow := runIndex(t, "--root", root, "--change", "example").Requirements[0].ImplementationFlow
+	if flow == nil || len(flow.Steps) != 2 || flow.Steps[0].Step != 1 || flow.Steps[1].Step != 3 ||
+		len(flow.Steps[1].Contributors) != 2 {
+		t.Fatalf("flow = %#v", flow)
+	}
+}
+
+// @verifies scn.implementationflow.85458f0dc457.unit
+func TestVerifyKeepsStepsOutOfIdentities(t *testing.T) {
+	root := flowEvidenceFixture(t, "// @implements req.demo.aaaaaaaaaaaa.1 Return the value\n"+
+		"export function value() { return 1; }\n")
+	ran := recordTests(t)
+	runTargets(t, root)
+	if len(*ran) != 3 {
+		t.Fatalf("tests run = %v", *ran)
+	}
+	report := verifyFixture(t, root, "implementation")
+	requirement := report.Requirements[0]
+	if report.Verdict != "pass" || requirement.ID != "req.demo.aaaaaaaaaaaa" || requirement.Linkage != "linked" ||
+		len(requirement.CodeLinks) != 1 || requirement.CodeLinks[0].ID != "req.demo.aaaaaaaaaaaa" ||
+		stepNumber(requirement.CodeLinks[0].Step) != 1 || requirement.CodeLinks[0].Description != "Return the value" {
+		t.Fatalf("report = %s, %#v, %#v", report.Verdict, requirement, report.Diagnostics)
+	}
+	var content bytes.Buffer
+	writeMachineJSON(&content, report)
+	index := runIndex(t, "--root", root, "--change", "example")
+	var indexed bytes.Buffer
+	writeMachineJSON(&indexed, index)
+	evidence := readTestFile(t, root, defaultEvidencePath)
+	plan := readTestFile(t, root, changePlanPath)
+	for name, text := range map[string]string{
+		"report": content.String(), "index": indexed.String(), "evidence": evidence, "plan": plan,
+	} {
+		if strings.Contains(text, "req.demo.aaaaaaaaaaaa.1") || strings.Contains(text, "scn.demo.bbbbbbbbbbbb.1") {
+			t.Fatalf("the %s holds a step identity:\n%s", name, text)
+		}
+	}
+}
+
+// @verifies scn.implementationflow.ac2124c8f667.unit
+func TestVerifyDoesNotLetNarrativeReplaceTests(t *testing.T) {
+	root := flowEvidenceFixture(t, "// @implements req.demo.aaaaaaaaaaaa.1 Read the value\n"+
+		"export function read() {}\n"+
+		"// @implements req.demo.aaaaaaaaaaaa.2 Return it\n"+
+		"export function value() { return 1; }\n")
+	if err := os.Remove(filepath.Join(root, "tests/e2e/value.test.mts")); err != nil {
+		t.Fatal(err)
+	}
+	report := verifyFixture(t, root, "implementation")
+	missing := diagnosticsWithCode(report.Diagnostics, "LINK_EVIDENCE_MISSING")
+	if report.Verdicts.Linkage != "fail" || len(missing) != 1 || report.Requirements[0].Linkage != "linked" {
+		t.Fatalf("report = %s, %#v", report.Verdicts.Linkage, report.Diagnostics)
+	}
+}
+
+// @verifies scn.execution.d87717cf8b1a.unit
+func TestEvidenceWithOneFailedTestFails(t *testing.T) {
+	root := flowEvidenceFixture(t, "// @implements req.demo.aaaaaaaaaaaa\nexport function value() { return 1; }\n")
+	writeEvidenceTest(t, root, "tests/value-again.test.mts", evidenceScenarioID+".unit", "returns it again")
+	recordTests(t, "returns it again")
+	runTargets(t, root)
+	report := verifyFixture(t, root, "implementation")
+	scenario := report.Requirements[0].Scenarios[0]
+	if report.Verdicts.Execution != "failed" || report.Verdict != "fail" || scenario.Execution.Outcome != "failed" {
+		t.Fatalf("report = %#v, scenario %#v", report.Verdicts, scenario)
+	}
+	evidence := indexedScenario(t, runIndex(t, "--root", root, "--change", "example"), "example",
+		evidenceScenarioID).Evidence
+	unit := evidence[slices.IndexFunc(evidence, func(item IndexEvidence) bool { return item.Level == "unit" })]
+	if len(unit.Tests) != 2 || unit.Execution.Outcome != "failed" {
+		t.Fatalf("unit evidence = %#v", unit)
 	}
 }

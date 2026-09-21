@@ -796,3 +796,105 @@ func TestAndroidShareText(t *testing.T) {
 		t.Fatalf("the android outcome was not recorded: %#v", after)
 	}
 }
+
+// sharedEvidenceFixture returns approvedEvidenceFixture where one named test
+// carries the unit evidence of both scenarios, with the given descriptions,
+// and another test carries the e2e evidence of the first.
+func sharedEvidenceFixture(t *testing.T, first, second string) string {
+	t.Helper()
+	root := approvedEvidenceFixture(t)
+	writeFixture(t, root, "tests/shared.test.mts", "import test from \"node:test\";\n"+
+		"// @verifies "+evidenceScenarioID+".unit "+first+"\n"+
+		"// @verifies "+otherScenarioID+".unit "+second+"\n"+
+		"void test(\"shared\", () => {});\n")
+	writeEvidenceTest(t, root, "tests/e2e/value.test.mts", evidenceScenarioID+".e2e", "journey")
+	return root
+}
+
+// @verifies scn.execution.d8b2e2e62d1c.unit
+func TestSharedTestRunsOnceForSeveralScenarios(t *testing.T) {
+	root := sharedEvidenceFixture(t, "", "")
+	ran := recordTests(t)
+	run := runTargets(t, root, evidenceScenarioID, otherScenarioID)
+	if !slices.Equal(*ran, []string{"journey", "shared"}) {
+		t.Fatalf("tests run = %v", *ran)
+	}
+	shared := run.evidence.Executions[slices.IndexFunc(run.evidence.Executions, func(execution TestExecution) bool {
+		return pointerValue(execution.Selector) == "shared"
+	})]
+	if !slices.Equal(shared.ScenarioIDs, []string{evidenceScenarioID, otherScenarioID}) ||
+		!slices.Equal(shared.EvidenceIDs, []string{evidenceScenarioID + ".unit", otherScenarioID + ".unit"}) ||
+		shared.Outcome != "passed" {
+		t.Fatalf("shared execution = %#v", shared)
+	}
+	if scenarioOutcome(run.evidence, evidenceScenarioID) != "passed" ||
+		scenarioOutcome(run.evidence, otherScenarioID) != "passed" {
+		t.Fatalf("scenarios = %#v", run.evidence.Scenarios)
+	}
+
+	failed := recordTests(t, "shared")
+	run = runTargets(t, root, evidenceScenarioID, otherScenarioID)
+	if !slices.Equal(*failed, []string{"journey", "shared"}) {
+		t.Fatalf("tests run = %v", *failed)
+	}
+	for _, scenario := range run.evidence.Scenarios {
+		if scenario.Outcome != "failed" || !slices.Equal(scenario.FailedEvidence, []string{scenario.ID + ".unit"}) {
+			t.Fatalf("scenario = %#v", scenario)
+		}
+	}
+}
+
+// @verifies scn.execution.d87717cf8b1a.unit
+func TestEveryTestOfOneEvidenceEntryMustPass(t *testing.T) {
+	root := approvedEvidenceFixture(t)
+	writeEvidenceTest(t, root, "tests/value.test.mts", evidenceScenarioID+".unit", "returns the value")
+	writeEvidenceTest(t, root, "tests/value-again.test.mts", evidenceScenarioID+".unit", "returns it again")
+	writeEvidenceTest(t, root, "tests/e2e/value.test.mts", evidenceScenarioID+".e2e", "journey")
+	ran := recordTests(t, "returns it again")
+	run := runTargets(t, root, evidenceScenarioID+".unit")
+	if !slices.Equal(*ran, []string{"returns it again", "returns the value"}) {
+		t.Fatalf("tests run = %v", *ran)
+	}
+	if executionOutcome(run.evidence, "returns the value") != "passed" ||
+		executionOutcome(run.evidence, "returns it again") != "failed" {
+		t.Fatalf("executions = %#v", run.evidence.Executions)
+	}
+	scenario := run.evidence.Scenarios[slices.IndexFunc(run.evidence.Scenarios, func(item ScenarioOutcome) bool {
+		return item.ID == evidenceScenarioID
+	})]
+	if scenario.Outcome != "failed" || !slices.Equal(scenario.FailedEvidence, []string{evidenceScenarioID + ".unit"}) {
+		t.Fatalf("scenario = %#v", scenario)
+	}
+}
+
+// @verifies scn.execution.8d08205ef4d9.unit
+func TestDescriptionsStayOutOfTheExecutionKey(t *testing.T) {
+	root := sharedEvidenceFixture(t, "Returns the stored value", "Reports that nothing is stored")
+	anchors, err := ScanAnchors(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	groups := groupScenarioTests(append(anchorsFor(anchors, evidenceScenarioID, "test"),
+		anchorsFor(anchors, otherScenarioID, "test")...))
+	if len(groups) != 2 || groups[1].Key != (testGroupKey{Path: "tests/shared.test.mts", Selector: "shared"}) ||
+		!slices.Equal(groups[1].EvidenceIDs, []string{evidenceScenarioID + ".unit", otherScenarioID + ".unit"}) {
+		t.Fatalf("groups = %#v", groups)
+	}
+	ran := recordTests(t)
+	runTargets(t, root)
+	if !slices.Equal(*ran, []string{"journey", "shared"}) {
+		t.Fatalf("tests run = %v", *ran)
+	}
+	index := runIndex(t, "--root", root, "--change", "example")
+	for _, want := range []struct{ scenario, description string }{
+		{evidenceScenarioID, "Returns the stored value"},
+		{otherScenarioID, "Reports that nothing is stored"},
+	} {
+		evidence := indexedScenario(t, index, "example", want.scenario).Evidence
+		unit := evidence[slices.IndexFunc(evidence, func(item IndexEvidence) bool { return item.Level == "unit" })]
+		if len(unit.Tests) != 1 || unit.Tests[0].Description != want.description ||
+			unit.Execution != (ExecutionState{State: "executed", Outcome: "passed"}) {
+			t.Fatalf("%s unit evidence = %#v", want.scenario, unit)
+		}
+	}
+}

@@ -154,6 +154,8 @@ With selections or `--target`, Stele merges the outcomes into the stored evidenc
 
 Only exact test names are selectable. A test whose name is a template literal with an interpolation, a `test.each` table, or a `describe` block leaves its anchor without a selector; the test is reported as not selectable (`target-not-resolved`), never run by a partial name.
 
+A named test can carry several `@verifies` anchors, also for different scenarios: it runs once and its outcome counts for every evidence entry it names. Several named tests can carry the same evidence ID; each runs, and the entry passes only when all of them pass. Descriptions after an evidence ID never change which tests run or how their outcomes count.
+
 ### Batches
 
 Stele starts one test process per batch, not one per test, and runs the batches one at a time, ordered by path and then build tags:
@@ -231,6 +233,30 @@ In GitHub Actions, `check` also annotates each missing Verification-ID at its he
 Prints a deterministic JSON link index for editors and review tools: every requirement and scenario with its text, structured steps, and source location; every code and test anchor with its status; the planned evidence with its approval state; and the last execution outcome of each piece of evidence, marked `stale` when inputs changed since. It writes to standard output, or with `--output-file PATH` to that file. `--json` is accepted for symmetry; the output is always JSON. Identical inputs give identical bytes, without timestamps.
 
 With `--change`, the index also includes the current specifications, and every item is labelled with its scope. With `--specs`, only the current specifications are included, and with `--all`, the current specifications and every active change. See [Link index](/reference/link-index) for the document format.
+
+### Implementation flows
+
+An `@implements` anchor can append a step and a description to its requirement ID, and a `@verifies` anchor a description to its evidence ID:
+
+```ts
+// @implements req.checkout.123456789abc.1 Validate basket
+export function validateBasket(cart: Cart): void {}
+
+// @implements req.checkout.123456789abc.2 Reserve inventory
+// @implements req.payment.abcdef012345.1 Authorize the card
+export async function reserveAndAuthorize(order: Order): Promise<void> {}
+
+// @verifies scn.checkout.abcdef012345.unit.2 Covers the declined-card case
+void test("declines an expired card", () => {});
+```
+
+- The first token after the annotation is the identity. For `@implements` it is the requirement ID, optionally followed by `.<step>`, a positive number without a leading zero. For `@verifies` it is the full evidence ID; a suffix such as `.unit.2` is part of the evidence ID, never a step.
+- The rest of the comment line, trimmed, is the optional description. A second anchor on the same line ends it.
+- A step suffix that is zero, has a leading zero, is signed, or is followed by another segment, such as `.0`, `.01`, `.-1`, or `.2.extra`, fails with `ANCHOR_FLOW_INVALID` at the anchor. That anchor links nothing, so it cannot satisfy its requirement.
+- Numbering is advisory. Gaps, repeated steps, and different descriptions in one step are allowed, and one declaration can carry anchors for several requirements.
+- Steps and descriptions never create requirements, scenarios, evidence entries, approvals, or test selections, and never change linkage or an execution outcome. Unnumbered anchors without a description are read exactly as before.
+
+The index lists the flow of a requirement as [`implementationFlow`](/reference/link-index#implementation-flows), and the language server shows it on the requirement's hover card. Numbered anchors need a Stele release that reads them: update the pinned `stele-spec` before adding steps, because an older release reads only the requirement ID. Removing the steps and descriptions again needs no migration.
 
 ## `stele lsp`
 
@@ -496,6 +522,7 @@ Every code belongs to one stage, and the report prints its meaning and fix:
 | `LINK_TARGET_IMPLEMENTATION_MISSING` | Linkage | A requirement has no `@implements` anchor within the paths of a target it applies to |
 | `ANCHOR_TARGET_OUTSIDE_PATHS` | Linkage | A `@verifies` anchor for a target lives outside that target's paths |
 | `ANCHOR_DANGLING`, `ANCHOR_KIND`, `ANCHOR_TARGET_MISSING`, `ANCHOR_EVIDENCE_UNPLANNED` | Linkage | An anchor names an undeclared ID, has the wrong kind, is not above a declaration, or claims unplanned evidence |
+| `ANCHOR_FLOW_INVALID` | Linkage | An `@implements` anchor has a malformed step suffix; see [Implementation flows](#implementation-flows) |
 | `UI_PLAN_INVALID`, `UI_PLAN_UNSUPPORTED`, `UI_PLAN_UNKNOWN_ID` | Plan approval | A UI plan, scope, variant, or inventory is malformed, uses an unsupported version, or links behavior, evidence, or a target the scope does not declare; see [UI verification](/guide/ui-verification) |
 | `UI_INVENTORY_MISSING`, `UI_MAPPING_UNAPPROVED`, `UI_MAPPING_APPROVAL_STALE` | Plan approval | A UI scope has no inventory, its mapping is not approved, or it changed since approval; run `stele ui discover` and `stele ui approve` |
 | `UI_REFERENCE_UNSAFE`, `UI_DESIGN_DIGEST_MISMATCH` | Linkage | A UI reference leaves the project or carries a secret, or a `file` design no longer matches its digest |

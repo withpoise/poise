@@ -108,8 +108,44 @@ Requirements and scenarios follow spec order within a scope. Lines are 1-based.
 
 - A requirement's `text` is the Markdown under its heading, without the `Verification-ID` line and without its scenarios.
 - A scenario's `text` is its raw Markdown below the heading, without the `Verification-ID` line. `steps` has one entry per `- **KEYWORD** …` bullet, with the keyword in upper case (`GIVEN`, `WHEN`, `THEN`, `AND`, …). A bullet that continues on following lines is one step with the lines joined by spaces. A bullet without a bold keyword is a step with an empty `keyword`, and a scenario without text has an empty `text` and no steps.
-- `implementations` lists the requirement's `@implements` anchors.
+- `implementations` lists the requirement's `@implements` anchors, each physical anchor once.
+- `implementationFlow` appears only when an `@implements` anchor of the requirement has a step or a description; see [Implementation flows](#implementation-flows).
 - `specVersion` is the format version of the item's file, such as `v1`, or `null` unless the file is annotated with a supported version.
+
+## Implementation flows
+
+An `@implements` anchor can carry a step and a description, such as `@implements req.checkout.123456789abc.2 Reserve inventory` (see the [CLI reference](/reference/cli#implementation-flows)). A requirement with such anchors has an `implementationFlow`:
+
+```json
+{
+  "steps": [
+    {
+      "step": 1,
+      "contributors": [
+        { "path": "src/cart.ts", "line": 18, "selector": "validateBasket", "description": "Validate basket" }
+      ]
+    },
+    {
+      "step": 2,
+      "contributors": [
+        { "path": "src/stock/repository.ts", "line": 3, "selector": "lock", "description": "Lock the rows" },
+        { "path": "src/stock/service.ts", "line": 12, "selector": "reserve", "description": "Reserve inventory" }
+      ]
+    }
+  ],
+  "unnumbered": [
+    { "path": "src/checkout.ts", "line": 40, "selector": "checkout", "description": "Coordinates checkout" }
+  ]
+}
+```
+
+- `steps` are in numeric order, so step 10 follows step 2. Each lists its `contributors` by path, line, selector, and description. Gaps and repeated steps are shown as written.
+- `unnumbered` lists the described anchors without a step, after the steps, and is absent when there are none. Unnumbered anchors without a description appear only in `implementations`.
+- A contributor that repeats another on the same declaration, with the same step and description, is listed once in the flow; `implementations` and `anchors` still list every physical anchor.
+
+The flow is review metadata. It never changes linkage, execution, or the verdict.
+
+Every location in `implementations` and in an evidence entry's `tests`, and every entry in `anchors`, can carry the anchor's `step` and `description`. All of these fields are absent when empty, so the index of a project whose anchors have no steps or descriptions is byte-identical to the one earlier releases printed, apart from the Stele version. They were added within schema version 1; readers that do not know them can ignore them.
 
 ## Evidence
 
@@ -118,7 +154,7 @@ Each scenario lists its evidence:
 - Under a version 2 plan, one entry per planned evidence ID, with its `level`, advisory `placement`, and `approval`: `approved`, `unapproved`, or `stale` (the scenario or entry changed since it was approved).
 - Otherwise one entry per evidence ID that its test anchors name, or the scenario ID for bare anchors. `approval` is `v1` when a version 1 plan targets the scenario, with that plan's `target`, and `unplanned` when no plan does.
 
-`tests` lists the test anchors of an entry. `execution` is the last known outcome from `artifacts/test-results.json`:
+`tests` lists the test anchors of an entry, with each anchor's optional `description`. A named test that carries anchors for several entries is listed under each, with the description of that entry's anchor. `execution` is the last known outcome from `artifacts/test-results.json`:
 
 | `state` | `outcome` | Meaning |
 |---|---|---|

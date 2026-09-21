@@ -1,10 +1,13 @@
 package stele
 
 import (
+	"encoding/json"
 	"errors"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -394,4 +397,267 @@ Verification-ID: scn.demo.cccccccccccc
 	if unresolved != 1 || evidence.Scenarios[0].Outcome != "failed" || evidence.Scenarios[1].Outcome != "failed" {
 		t.Fatalf("parameterized tests were not reported as not selectable: %#v", evidence)
 	}
+}
+
+// flowAnchor is the identity and flow metadata of one scanned anchor.
+type flowAnchor struct {
+	id, evidence, level, description string
+	step                             int
+}
+
+// stepNumber is an optional step, or zero without one.
+func stepNumber(step *int) int {
+	if step == nil {
+		return 0
+	}
+	return *step
+}
+
+func flowAnchors(anchors []Anchor) []flowAnchor {
+	result := make([]flowAnchor, 0, len(anchors))
+	for _, anchor := range anchors {
+		result = append(result, flowAnchor{
+			id: anchor.ID, evidence: anchor.EvidenceID, level: anchor.Level, description: anchor.Description,
+			step: stepNumber(anchor.Step),
+		})
+	}
+	return result
+}
+
+// @verifies scn.implementationflow.33bebf21ad25.unit
+// @verifies scn.implementationflow.ab225370e27e.unit
+// @verifies scn.implementationflow.c63091031885.unit
+func TestParseBehavioralAnchorGrammar(t *testing.T) {
+	for _, item := range []struct {
+		name, comment string
+		want          []flowAnchor
+	}{
+		{
+			"first step", "// @implements req.checkout.123456789abc.1 Validate basket",
+			[]flowAnchor{{id: "req.checkout.123456789abc", step: 1, description: "Validate basket"}},
+		},
+		{
+			"second step", "// @implements req.checkout.123456789abc.2 Reserve inventory",
+			[]flowAnchor{{id: "req.checkout.123456789abc", step: 2, description: "Reserve inventory"}},
+		},
+		{
+			"third step", "// @implements req.checkout.123456789abc.3   Authorize payment  ",
+			[]flowAnchor{{id: "req.checkout.123456789abc", step: 3, description: "Authorize payment"}},
+		},
+		{
+			"large step", "// @implements req.checkout.123456789abc.10",
+			[]flowAnchor{{id: "req.checkout.123456789abc", step: 10}},
+		},
+		{
+			"legacy implementation", "// @implements req.checkout.123456789abc",
+			[]flowAnchor{{id: "req.checkout.123456789abc"}},
+		},
+		{
+			"legacy evidence", "// @verifies scn.checkout.abcdef012345.unit",
+			[]flowAnchor{{id: "scn.checkout.abcdef012345", evidence: "scn.checkout.abcdef012345.unit", level: "unit"}},
+		},
+		{
+			"described implementation", "// @implements req.checkout.123456789abc Coordinates checkout",
+			[]flowAnchor{{id: "req.checkout.123456789abc", description: "Coordinates checkout"}},
+		},
+		{
+			"described evidence", "// @verifies scn.checkout.abcdef012345.unit Covers the declined-card case",
+			[]flowAnchor{{
+				id: "scn.checkout.abcdef012345", evidence: "scn.checkout.abcdef012345.unit", level: "unit",
+				description: "Covers the declined-card case",
+			}},
+		},
+		{
+			"evidence ordinal is not a step", "// @verifies scn.checkout.abcdef012345.unit.2 Second unit test",
+			[]flowAnchor{{
+				id: "scn.checkout.abcdef012345", evidence: "scn.checkout.abcdef012345.unit.2", level: "unit",
+				description: "Second unit test",
+			}},
+		},
+		{
+			"two anchors on one line",
+			"// @implements req.checkout.123456789abc.1 First @implements req.other.123456789abc",
+			[]flowAnchor{
+				{id: "req.checkout.123456789abc", step: 1, description: "First"},
+				{id: "req.other.123456789abc"},
+			},
+		},
+		{
+			"description ends at the line", "/* @implements req.checkout.123456789abc.1 One\n * @implements " +
+				"req.checkout.123456789abc.2\tTwo */",
+			[]flowAnchor{
+				{id: "req.checkout.123456789abc", step: 1, description: "One"},
+				{id: "req.checkout.123456789abc", step: 2, description: "Two */"},
+			},
+		},
+		{"not a behavioral identity", "// @implements ui.checkout.123456789abc.1 Screen", []flowAnchor{}},
+	} {
+		t.Run(item.name, func(t *testing.T) {
+			matches := parseBehavioralAnchors(item.comment)
+			anchors := make([]Anchor, 0, len(matches))
+			for _, match := range matches {
+				if !match.anchor.resolvable() {
+					t.Fatalf("%q is invalid: %#v", item.comment, match.anchor)
+				}
+				anchors = append(anchors, match.anchor)
+			}
+			if got := flowAnchors(anchors); !slices.Equal(got, item.want) {
+				t.Fatalf("%q =\n%#v\nwant\n%#v", item.comment, got, item.want)
+			}
+		})
+	}
+
+	root := fixtureRoot(t)
+	writeFixture(t, root, "src/checkout.ts", "// @implements req.checkout.123456789abc.1 Validate basket\n"+
+		"export function validateBasket() {}\n"+
+		"// @implements req.checkout.123456789abc.2 Reserve inventory\n"+
+		"export function reserveInventory() {}\n"+
+		"// @implements req.checkout.123456789abc.3 Authorize payment\n"+
+		"export function authorizePayment() {}\n"+
+		"// @implements req.checkout.123456789abc\n"+
+		"export function checkout() {}\n")
+	writeFixture(t, root, "tests/checkout.test.ts", "// @verifies scn.checkout.abcdef012345.unit\n"+
+		"test(\"checks out\", () => {})\n")
+	anchors, err := ScanAnchors(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []flowAnchor{
+		{id: "req.checkout.123456789abc", step: 1, description: "Validate basket"},
+		{id: "req.checkout.123456789abc", step: 2, description: "Reserve inventory"},
+		{id: "req.checkout.123456789abc", step: 3, description: "Authorize payment"},
+		{id: "req.checkout.123456789abc"},
+		{id: "scn.checkout.abcdef012345", evidence: "scn.checkout.abcdef012345.unit", level: "unit"},
+	}
+	if got := flowAnchors(anchors); !slices.Equal(got, want) {
+		t.Fatalf("scanned anchors =\n%#v\nwant\n%#v", got, want)
+	}
+	for index, selector := range []string{"validateBasket", "reserveInventory", "authorizePayment", "checkout"} {
+		if pointerValue(anchors[index].Selector) != selector {
+			t.Fatalf("anchor %d selector = %v", index, pointerValue(anchors[index].Selector))
+		}
+	}
+	// A legacy anchor serializes exactly as before: no step, no description.
+	legacy, err := json.Marshal(anchors[3])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := `{"id":"req.checkout.123456789abc","annotation":"implements","kind":"code","path":"src/checkout.ts",` +
+		`"line":7,"selector":"checkout","declarationLine":8}`; string(legacy) != want {
+		t.Fatalf("legacy anchor JSON = %s", legacy)
+	}
+}
+
+// invalidFlowSuffixes are the step suffixes Stele rejects, including steps
+// too large for int, which must not wrap to another step.
+var invalidFlowSuffixes = []string{
+	".0", ".01", ".-1", ".+1", ".2.extra", ".3rd", ".99999999999999999999",
+	"." + strconv.FormatUint(uint64(math.MaxInt)+1, 10),
+}
+
+// @verifies scn.implementationflow.1f06b4fc2efd.unit
+func TestParseRejectsAmbiguousStepSuffixes(t *testing.T) {
+	for _, suffix := range invalidFlowSuffixes {
+		matches := parseBehavioralAnchors("// @implements req.checkout.123456789abc" + suffix + " Described")
+		if len(matches) != 1 {
+			t.Fatalf("%s matches = %#v", suffix, matches)
+		}
+		anchor := matches[0].anchor
+		if anchor.resolvable() || anchor.flowInvalid != "req.checkout.123456789abc"+suffix ||
+			anchor.ID != "req.checkout.123456789abc" || anchor.Step != nil || anchor.EvidenceID != "" {
+			t.Fatalf("%s anchor = %#v", suffix, anchor)
+		}
+	}
+	// The largest int is still a step, and 64-bit builds accept steps past 32 bits.
+	largest := []string{strconv.Itoa(math.MaxInt)}
+	if strconv.IntSize == 64 {
+		largest = append(largest, "2147483648")
+	}
+	for _, step := range largest {
+		if matches := parseBehavioralAnchors("// @implements req.checkout.123456789abc." + step); len(matches) != 1 ||
+			strconv.Itoa(stepNumber(matches[0].anchor.Step)) != step {
+			t.Fatalf("step %s = %#v", step, matches)
+		}
+	}
+	// Evidence anchors keep their full evidence grammar and are never invalid flows.
+	if matches := parseBehavioralAnchors("// @verifies scn.checkout.abcdef012345.0"); len(matches) != 1 ||
+		!matches[0].anchor.resolvable() {
+		t.Fatalf("evidence anchor = %#v", matches)
+	}
+
+	root := fixtureRoot(t)
+	source := strings.Builder{}
+	for index, suffix := range invalidFlowSuffixes {
+		source.WriteString("// @implements req.checkout.123456789abc" + suffix + "\n")
+		source.WriteString("export function step" + string(rune('a'+index)) + "() {}\n")
+	}
+	overflow := invalidFlowSuffixes[len(invalidFlowSuffixes)-1]
+	source.WriteString("// @implements req.checkout.123456789abc.99999999999999999999 @implements " +
+		"req.checkout.123456789abc" + overflow + "\nexport function overflow() {}\n")
+	writeFixture(t, root, "src/checkout.ts", source.String())
+	scanned, err := scanAnchors(diskFiles{}, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(scanned) != len(invalidFlowSuffixes)+2 || len(flowInvalidAnchors(scanned)) != len(scanned) {
+		t.Fatalf("scanned = %#v", scanned)
+	}
+	if resolved, err := ScanAnchors(root); err != nil || len(resolved) != 0 {
+		t.Fatalf("ScanAnchors resolved invalid flow anchors: %#v, %v", resolved, err)
+	}
+}
+
+// @verifies scn.tsanchors.273bfac7ed26.unit
+func TestScanAnchorsBindsStackedFlowsToOneDeclaration(t *testing.T) {
+	root := fixtureRoot(t)
+	writeFixture(t, root, "src/checkout.ts", "// @implements req.checkout.123456789abc.2 Reserve inventory\n"+
+		"// @implements req.payment.abcdef012345.1 Authorize the card\n"+
+		"export function reserveAndAuthorize() {}\n")
+	anchors, err := ScanAnchors(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []flowAnchor{
+		{id: "req.checkout.123456789abc", step: 2, description: "Reserve inventory"},
+		{id: "req.payment.abcdef012345", step: 1, description: "Authorize the card"},
+	}
+	if got := flowAnchors(anchors); !slices.Equal(got, want) {
+		t.Fatalf("anchors =\n%#v\nwant\n%#v", got, want)
+	}
+	for _, anchor := range anchors {
+		if pointerValue(anchor.Selector) != "reserveAndAuthorize" || anchor.DeclarationLine == nil ||
+			*anchor.DeclarationLine != 3 {
+			t.Fatalf("anchor is not bound to the function: %#v", anchor)
+		}
+	}
+}
+
+// @verifies scn.tsanchors.f39ae9632175.unit
+func TestScanAnchorsIgnoresDescribedAnchorTextInStrings(t *testing.T) {
+	root := fixtureRoot(t)
+	writeFixture(t, root, "src/strings.ts", "const single = '// @implements req.demo.111111111111.1 In a string';\n"+
+		"const template = `\n// @implements req.demo.111111111111.2 In a template\n`;\n"+
+		"const described = \"@verifies scn.demo.222222222222.unit Described\";\n"+
+		"// @implements req.demo.111111111111.3 In a comment\n"+
+		"export function real() {}\n")
+	writeFixture(t, root, "tests/strings.test.ts",
+		"const text = \"// @verifies scn.demo.222222222222.unit In a string\";\n"+
+			"// @verifies scn.demo.222222222222.unit In a comment\n"+
+			"test(\"real\", () => {})\n")
+	anchors, err := ScanAnchors(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []flowAnchor{
+		{id: "req.demo.111111111111", step: 3, description: "In a comment"},
+		{
+			id: "scn.demo.222222222222", evidence: "scn.demo.222222222222.unit", level: "unit",
+			description: "In a comment",
+		},
+	}
+	if got := flowAnchors(anchors); !slices.Equal(got, want) {
+		t.Fatalf("anchors =\n%#v\nwant\n%#v", got, want)
+	}
+	assertAnchor(t, anchors, "req.demo.111111111111", "src/strings.ts", "real")
+	assertAnchor(t, anchors, "scn.demo.222222222222", "tests/strings.test.ts", "real")
 }

@@ -76,7 +76,47 @@ func lspHoverText(index Index, target lspTarget, markdown bool) string {
 			evidenceStatusLines(card, scenario, choose(target.evidence == "", target.id, target.evidence))
 		}
 	}
+	if !first && !target.heading() {
+		anchorFlowLines(card, index, target)
+	}
 	return card.String()
+}
+
+// anchorFlowLines adds the step and description of the anchor under the
+// cursor, when it has either. Anchors with the same ID on one line are told
+// apart by their order on the line, which the index keeps.
+//
+// @implements req.languageserver.80fca8e387f2
+func anchorFlowLines(card *lspCard, index Index, target lspTarget) {
+	skip := target.ordinal
+	for _, anchor := range index.Anchors {
+		if anchor.Path != target.path || anchor.Line != target.line || anchor.ID != target.id ||
+			anchor.EvidenceID != target.evidence {
+			continue
+		}
+		if skip > 0 {
+			skip--
+			continue
+		}
+		if anchor.Step == nil && anchor.Description == "" {
+			return
+		}
+		card.rule()
+		card.add(flowText(card, anchor.Step, anchor.Description))
+		return
+	}
+}
+
+// flowText is a step and a description, whichever are present.
+func flowText(card *lspCard, step *int, description string) string {
+	parts := make([]string, 0, 2)
+	if step != nil {
+		parts = append(parts, card.bold(fmt.Sprintf("Step %d", *step)))
+	}
+	if description != "" {
+		parts = append(parts, description)
+	}
+	return strings.Join(parts, " · ")
 }
 
 // requirementCard adds a requirement's title, scope, and text, and on its
@@ -88,12 +128,16 @@ func requirementCard(card *lspCard, index Index, requirement IndexRequirement, h
 		return
 	}
 	card.rule()
-	card.add(card.bold("Implementations"))
-	if len(requirement.Implementations) == 0 {
-		card.add("none yet")
-	}
-	for _, location := range requirement.Implementations {
-		card.add(card.item(locationText(card, location)))
+	if requirement.ImplementationFlow != nil {
+		implementationFlowLines(card, requirement)
+	} else {
+		card.add(card.bold("Implementations"))
+		if len(requirement.Implementations) == 0 {
+			card.add("none yet")
+		}
+		for _, location := range requirement.Implementations {
+			card.add(card.item(locationText(card, location)))
+		}
 	}
 	card.add("", card.bold("Tests"))
 	for _, scenario := range index.Scenarios {
@@ -101,6 +145,49 @@ func requirementCard(card *lspCard, index Index, requirement IndexRequirement, h
 			evidenceLines(card, scenario, scenario.Title+": ")
 		}
 	}
+}
+
+// implementationFlowLines adds a requirement's implementation flow: each step
+// in order with its contributors, then the described contributors without a
+// step, then the implementations the flow does not describe.
+//
+// @implements req.languageserver.80fca8e387f2
+func implementationFlowLines(card *lspCard, requirement IndexRequirement) {
+	flow := requirement.ImplementationFlow
+	card.add(card.bold("Implementation flow"))
+	for _, step := range flow.Steps {
+		card.add(card.item(card.bold(fmt.Sprintf("Step %d", step.Step))))
+		for _, contributor := range step.Contributors {
+			card.add("  " + card.item(contributorText(card, contributor)))
+		}
+	}
+	if len(flow.Unnumbered) > 0 {
+		card.add(card.item(card.bold("Unnumbered")))
+		for _, contributor := range flow.Unnumbered {
+			card.add("  " + card.item(contributorText(card, contributor)))
+		}
+	}
+	other := make([]string, 0)
+	for _, location := range requirement.Implementations {
+		if location.Step == nil && location.Description == "" {
+			other = append(other, card.item(locationText(card, location)))
+		}
+	}
+	if len(other) > 0 {
+		card.add("", card.bold("Other implementations"))
+		card.add(other...)
+	}
+}
+
+// contributorText is a flow contributor's description, if any, and location.
+func contributorText(card *lspCard, contributor IndexFlowContributor) string {
+	location := locationText(card, IndexLocation{
+		Path: contributor.Path, Line: contributor.Line, Selector: contributor.Selector,
+	})
+	if contributor.Description == "" {
+		return location
+	}
+	return contributor.Description + " — " + location
 }
 
 // scenarioCard adds a scenario's title, scope, and steps.

@@ -73,11 +73,38 @@ type IndexSpecFile struct {
 	Targets []string `json:"targets,omitempty"`
 }
 
-// IndexLocation is a code or test declaration linked to an identity.
+// IndexLocation is a code or test declaration linked to an identity, with
+// the optional step and description of its anchor.
 type IndexLocation struct {
-	Path     string  `json:"path"`
-	Line     int     `json:"line"`
-	Selector *string `json:"selector"`
+	Path        string  `json:"path"`
+	Line        int     `json:"line"`
+	Selector    *string `json:"selector"`
+	Step        *int    `json:"step,omitempty"`
+	Description string  `json:"description,omitempty"`
+}
+
+// IndexImplementationFlow is the ordered review path through a requirement's
+// implementation: its numbered steps in ascending order, then the described
+// anchors without a step. It is derived from the implementation anchors and
+// never replaces them.
+type IndexImplementationFlow struct {
+	Steps      []IndexFlowStep        `json:"steps"`
+	Unnumbered []IndexFlowContributor `json:"unnumbered,omitempty"`
+}
+
+// IndexFlowStep is one step of an implementation flow and every declaration
+// that contributes to it.
+type IndexFlowStep struct {
+	Step         int                    `json:"step"`
+	Contributors []IndexFlowContributor `json:"contributors"`
+}
+
+// IndexFlowContributor is one declaration of an implementation flow.
+type IndexFlowContributor struct {
+	Path        string  `json:"path"`
+	Line        int     `json:"line"`
+	Selector    *string `json:"selector"`
+	Description string  `json:"description,omitempty"`
 }
 
 // IndexRequirement is one requirement of one scope.
@@ -90,6 +117,9 @@ type IndexRequirement struct {
 	SpecVersion     *string         `json:"specVersion"`
 	Scenarios       []string        `json:"scenarios"`
 	Implementations []IndexLocation `json:"implementations"`
+	// ImplementationFlow is present when an implementation anchor has a step
+	// or a description.
+	ImplementationFlow *IndexImplementationFlow `json:"implementationFlow,omitempty"`
 	// DeclaredTargets is the Targets: line of a targeted item, null without
 	// one, and ApplicableTargets the targets it applies to; untargeted items
 	// have neither.
@@ -143,6 +173,9 @@ type IndexAnchor struct {
 	Level      string  `json:"level,omitempty"`
 	Target     string  `json:"target,omitempty"`
 	Status     string  `json:"status"`
+	// Step and Description are the anchor's optional flow metadata.
+	Step        *int   `json:"step,omitempty"`
+	Description string `json:"description,omitempty"`
 }
 
 // IndexScopeInput is the parsed specifications and plan of one scope.
@@ -180,6 +213,7 @@ func BuildIndex(input IndexInput) Index {
 		Scenarios:     []IndexScenario{},
 		Anchors:       []IndexAnchor{},
 	}
+	input.Anchors = resolvableAnchors(input.Anchors)
 	executions := indexExecutions(input.Evidence)
 	for _, scope := range input.Scopes {
 		indexed := scope.Scope
@@ -193,15 +227,17 @@ func BuildIndex(input IndexInput) Index {
 			if !input.Selection.appliesTo(requirement.Targeted, requirement.Targets) {
 				continue
 			}
+			implementations := anchorsFor(input.Anchors, requirement.ID, "code")
 			entry := IndexRequirement{
-				ID:              requirement.ID,
-				Scope:           scope.Scope.ID,
-				Title:           requirement.Title,
-				Text:            requirement.Text,
-				Source:          requirement.Source,
-				SpecVersion:     versions[requirement.Source.Path],
-				Scenarios:       []string{},
-				Implementations: indexLocations(anchorsFor(input.Anchors, requirement.ID, "code")),
+				ID:                 requirement.ID,
+				Scope:              scope.Scope.ID,
+				Title:              requirement.Title,
+				Text:               requirement.Text,
+				Source:             requirement.Source,
+				SpecVersion:        versions[requirement.Source.Path],
+				Scenarios:          []string{},
+				Implementations:    indexLocations(implementations),
+				ImplementationFlow: implementationFlow(implementations),
 			}
 			entry.DeclaredTargets, entry.ApplicableTargets = indexItemTargets(requirement.Targeted,
 				requirement.targetsDeclared, requirement.DeclaredTargets, requirement.Targets)
@@ -312,16 +348,90 @@ func indexSpecFiles(index *Index, scope IndexScopeInput) map[string]*string {
 	return versions
 }
 
+// indexLocations lists the locations of anchors by path and line, each
+// physical anchor once with its own step and description.
+//
+// @implements req.linkindex.81fb56580f2b
 func indexLocations(anchors []Anchor) []IndexLocation {
 	locations := make([]IndexLocation, 0, len(anchors))
 	for _, anchor := range anchors {
-		locations = append(locations, IndexLocation{Path: anchor.Path, Line: anchor.Line, Selector: anchor.Selector})
+		locations = append(locations, IndexLocation{
+			Path: anchor.Path, Line: anchor.Line, Selector: anchor.Selector, Step: anchor.Step,
+			Description: anchor.Description,
+		})
 	}
 	sort.SliceStable(locations, func(i, j int) bool {
 		return fmt.Sprintf("%s:%09d", locations[i].Path, locations[i].Line) <
 			fmt.Sprintf("%s:%09d", locations[j].Path, locations[j].Line)
 	})
 	return locations
+}
+
+// implementationFlow composes the implementation flow of one requirement's
+// code anchors, or nothing when no anchor has a step or a description.
+// Numbered anchors group under their step in ascending order; described
+// anchors without a step follow. Contributors are ordered by path, line,
+// selector, and description, and a contributor that repeats another on the
+// same declaration is kept once. Gaps and repeated steps are allowed.
+//
+// @implements req.implementationflow.ac370b30e307
+// @implements req.linkindex.81fb56580f2b
+func implementationFlow(anchors []Anchor) *IndexImplementationFlow {
+	described := make([]Anchor, 0, len(anchors))
+	for _, anchor := range anchors {
+		if anchor.Step != nil || anchor.Description != "" {
+			described = append(described, anchor)
+		}
+	}
+	if len(described) == 0 {
+		return nil
+	}
+	sort.Slice(described, func(i, j int) bool {
+		return contributorKey(described[i], described[i].Line) < contributorKey(described[j], described[j].Line)
+	})
+	flow := &IndexImplementationFlow{Steps: []IndexFlowStep{}}
+	seen := make(map[string]bool)
+	for _, anchor := range described {
+		declaration := anchor.Line
+		if anchor.DeclarationLine != nil {
+			declaration = *anchor.DeclarationLine
+		}
+		if key := contributorKey(anchor, declaration); !seen[key] {
+			seen[key] = true
+			flow.add(anchor)
+		}
+	}
+	return flow
+}
+
+// contributorKey orders flow anchors: numbered ones by step, then the rest,
+// each by path, line, selector, and description. Steps are padded to 20
+// digits, wide enough for every positive int on 32-bit and 64-bit targets.
+func contributorKey(anchor Anchor, line int) string {
+	numbered, step := 1, 0
+	if anchor.Step != nil {
+		numbered, step = 0, *anchor.Step
+	}
+	return fmt.Sprintf("%d%020d\x00%s\x00%09d\x00%s\x00%s", numbered, step, anchor.Path, line,
+		pointerValue(anchor.Selector), anchor.Description)
+}
+
+// add appends an anchor, in flow order, to its step or to the unnumbered
+// contributors.
+func (flow *IndexImplementationFlow) add(anchor Anchor) {
+	contributor := IndexFlowContributor{
+		Path: anchor.Path, Line: anchor.Line, Selector: anchor.Selector, Description: anchor.Description,
+	}
+	switch last := len(flow.Steps) - 1; {
+	case anchor.Step == nil:
+		flow.Unnumbered = append(flow.Unnumbered, contributor)
+	case last >= 0 && flow.Steps[last].Step == *anchor.Step:
+		flow.Steps[last].Contributors = append(flow.Steps[last].Contributors, contributor)
+	default:
+		flow.Steps = append(flow.Steps, IndexFlowStep{
+			Step: *anchor.Step, Contributors: []IndexFlowContributor{contributor},
+		})
+	}
 }
 
 // indexEvidence lists a scenario's evidence: the entries of a version 2 plan,
@@ -472,15 +582,17 @@ func indexAnchors(input IndexInput) []IndexAnchor {
 			continue
 		}
 		entry := IndexAnchor{
-			ID:         anchor.ID,
-			Annotation: anchor.Annotation,
-			Kind:       anchor.Kind,
-			Path:       anchor.Path,
-			Line:       anchor.Line,
-			Selector:   anchor.Selector,
-			EvidenceID: anchor.EvidenceID,
-			Level:      anchor.Level,
-			Target:     anchor.Target,
+			ID:          anchor.ID,
+			Annotation:  anchor.Annotation,
+			Kind:        anchor.Kind,
+			Path:        anchor.Path,
+			Line:        anchor.Line,
+			Selector:    anchor.Selector,
+			EvidenceID:  anchor.EvidenceID,
+			Level:       anchor.Level,
+			Target:      anchor.Target,
+			Step:        anchor.Step,
+			Description: anchor.Description,
 		}
 		scopes := declaring[anchor.ID]
 		if len(scopes) == 0 {

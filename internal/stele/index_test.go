@@ -3,9 +3,11 @@ package stele
 import (
 	"encoding/json"
 	"errors"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -519,5 +521,233 @@ Verification-ID: scn.plain.222222222222
 	plain := indexedScenario(t, index, "specs", "scn.plain.222222222222")
 	if plain.DeclaredTargets != nil || plain.ApplicableTargets != nil {
 		t.Fatalf("an untargeted scenario has targets: %#v", plain)
+	}
+}
+
+const (
+	checkoutRequirement = "req.checkout.123456789abc"
+	paymentRequirement  = "req.payment.abcdef012345"
+)
+
+// flowCodeAnchor is an @implements anchor on a declaration, with an optional
+// step (zero for none) and description.
+func flowCodeAnchor(id, path string, line int, selector string, step int, description string) Anchor {
+	declaration := line + 1
+	anchor := Anchor{
+		ID: id, Annotation: "implements", Kind: "code", Path: path, Line: line, Selector: &selector,
+		DeclarationLine: &declaration, Description: description,
+	}
+	if step != 0 {
+		anchor.Step = &step
+	}
+	return anchor
+}
+
+// flowIndex builds the index of one change with the checkout and payment
+// requirements from the given anchors, in the given order.
+func flowIndex(anchors ...Anchor) Index {
+	parsed := ParsedSpecs{Requirements: []Requirement{
+		{ID: checkoutRequirement, Title: "Checkout", Source: Source{Path: "spec.md", Line: 1}},
+		{ID: paymentRequirement, Title: "Payment", Source: Source{Path: "spec.md", Line: 9}},
+	}}
+	return BuildIndex(IndexInput{
+		Scopes:  []IndexScopeInput{{Scope: IndexScope{ID: "example", Kind: "change"}, Parsed: parsed}},
+		Anchors: anchors,
+	})
+}
+
+// flowJSON is the implementation flow of an indexed requirement as JSON.
+func flowJSON(t *testing.T, index Index, id string) string {
+	t.Helper()
+	for _, requirement := range index.Requirements {
+		if requirement.ID == id {
+			content, err := json.Marshal(requirement.ImplementationFlow)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return string(content)
+		}
+	}
+	t.Fatalf("requirement %s not indexed", id)
+	return ""
+}
+
+// @verifies scn.linkindex.7b14de8698a5.unit
+func TestIndexOrdersAnImplementationFlow(t *testing.T) {
+	anchors := []Anchor{
+		flowCodeAnchor(checkoutRequirement, "src/payment.ts", 4, "authorize", 10, "Authorize payment"),
+		flowCodeAnchor(checkoutRequirement, "src/stock/service.ts", 12, "reserve", 2, "Reserve inventory"),
+		flowCodeAnchor(checkoutRequirement, "src/cart.ts", 18, "validateBasket", 1, "Validate basket"),
+		flowCodeAnchor(checkoutRequirement, "src/stock/repository.ts", 3, "lock", 2, "Lock the rows"),
+		flowCodeAnchor(checkoutRequirement, "src/checkout.ts", 40, "checkout", 0, "Coordinates checkout"),
+	}
+	want := `{"steps":[` +
+		`{"step":1,"contributors":[{"path":"src/cart.ts","line":18,"selector":"validateBasket",` +
+		`"description":"Validate basket"}]},` +
+		`{"step":2,"contributors":[{"path":"src/stock/repository.ts","line":3,"selector":"lock",` +
+		`"description":"Lock the rows"},{"path":"src/stock/service.ts","line":12,"selector":"reserve",` +
+		`"description":"Reserve inventory"}]},` +
+		`{"step":10,"contributors":[{"path":"src/payment.ts","line":4,"selector":"authorize",` +
+		`"description":"Authorize payment"}]}],` +
+		`"unnumbered":[{"path":"src/checkout.ts","line":40,"selector":"checkout",` +
+		`"description":"Coordinates checkout"}]}`
+	for shift := range anchors {
+		shuffled := append(append([]Anchor{}, anchors[shift:]...), anchors[:shift]...)
+		if got := flowJSON(t, flowIndex(shuffled...), checkoutRequirement); got != want {
+			t.Fatalf("flow of rotation %d =\n%s\nwant\n%s", shift, got, want)
+		}
+	}
+	index := flowIndex(anchors...)
+	implementations := index.Requirements[0].Implementations
+	if len(implementations) != 5 || implementations[0].Path != "src/cart.ts" ||
+		stepNumber(implementations[0].Step) != 1 || implementations[0].Description != "Validate basket" {
+		t.Fatalf("implementations = %#v", implementations)
+	}
+	for _, anchor := range index.Anchors {
+		if anchor.Path == "src/payment.ts" &&
+			(stepNumber(anchor.Step) != 10 || anchor.Description != "Authorize payment") {
+			t.Fatalf("indexed anchor = %#v", anchor)
+		}
+	}
+}
+
+// @verifies scn.implementationflow.00ecab045bb3.unit
+func TestImplementationFlowCombinesDeclarationsInOneStep(t *testing.T) {
+	anchors := []Anchor{
+		flowCodeAnchor(checkoutRequirement, "src/stock/service.ts", 30, "StockService.reserve", 2, "Reserve stock"),
+		flowCodeAnchor(checkoutRequirement, "src/stock/repository.ts", 8, "StockRepository.lock", 2, "Lock rows"),
+		flowCodeAnchor(checkoutRequirement, "src/stock/service.ts", 5, "StockService.check", 2, "Check stock"),
+	}
+	want := `{"steps":[{"step":2,"contributors":[` +
+		`{"path":"src/stock/repository.ts","line":8,"selector":"StockRepository.lock","description":"Lock rows"},` +
+		`{"path":"src/stock/service.ts","line":5,"selector":"StockService.check","description":"Check stock"},` +
+		`{"path":"src/stock/service.ts","line":30,"selector":"StockService.reserve","description":"Reserve stock"}` +
+		`]}]}`
+	for _, order := range [][]int{{0, 1, 2}, {2, 1, 0}, {1, 0, 2}} {
+		shuffled := []Anchor{anchors[order[0]], anchors[order[1]], anchors[order[2]]}
+		if got := implementationFlow(shuffled); mustJSON(t, got) != want {
+			t.Fatalf("flow of %v =\n%s\nwant\n%s", order, mustJSON(t, got), want)
+		}
+	}
+	if flow := implementationFlow([]Anchor{flowCodeAnchor(checkoutRequirement, "a.ts", 1, "a", 0, "")}); flow != nil {
+		t.Fatalf("a flow without steps or descriptions = %#v", flow)
+	}
+}
+
+// @verifies scn.implementationflow.eeffffa1db0a.unit
+func TestImplementationFlowLinksOneDeclarationToSeveralRequirements(t *testing.T) {
+	// Three stacked comments above the declaration on line 5; the checkout
+	// comment is repeated, and the flow shows it once.
+	anchors := []Anchor{
+		flowCodeAnchor(checkoutRequirement, "src/checkout.ts", 3, "checkout", 2, "Reserve inventory"),
+		flowCodeAnchor(paymentRequirement, "src/checkout.ts", 4, "checkout", 1, "Authorize the card"),
+		flowCodeAnchor(checkoutRequirement, "src/checkout.ts", 2, "checkout", 2, "Reserve inventory"),
+	}
+	declaration := 5
+	for index := range anchors {
+		anchors[index].DeclarationLine = &declaration
+	}
+	index := flowIndex(anchors...)
+	checkout := `{"steps":[{"step":2,"contributors":[{"path":"src/checkout.ts","line":2,"selector":"checkout",` +
+		`"description":"Reserve inventory"}]}]}`
+	payment := `{"steps":[{"step":1,"contributors":[{"path":"src/checkout.ts","line":4,"selector":"checkout",` +
+		`"description":"Authorize the card"}]}]}`
+	if got := flowJSON(t, index, checkoutRequirement); got != checkout {
+		t.Fatalf("checkout flow = %s", got)
+	}
+	if got := flowJSON(t, index, paymentRequirement); got != payment {
+		t.Fatalf("payment flow = %s", got)
+	}
+	// Every physical anchor stays in the legacy arrays.
+	if len(index.Requirements[0].Implementations) != 2 || len(index.Requirements[1].Implementations) != 1 ||
+		len(index.Anchors) != 3 {
+		t.Fatalf("physical anchors = %#v, %#v", index.Requirements, index.Anchors)
+	}
+	for _, anchor := range index.Anchors {
+		if anchor.Status != "linked" || anchor.Scope != "example" {
+			t.Fatalf("anchor = %#v", anchor)
+		}
+	}
+}
+
+// @verifies scn.implementationflow.6a2ec64cc38c.unit
+func TestImplementationFlowShowsGapsAndRepeatedSteps(t *testing.T) {
+	index := flowIndex(
+		flowCodeAnchor(checkoutRequirement, "src/cart.ts", 1, "validate", 1, "Validate"),
+		flowCodeAnchor(checkoutRequirement, "src/pay.ts", 1, "pay", 3, "Pay"),
+		flowCodeAnchor(checkoutRequirement, "src/notify.ts", 1, "notify", 3, "Notify"),
+	)
+	want := `{"steps":[{"step":1,"contributors":[{"path":"src/cart.ts","line":1,"selector":"validate",` +
+		`"description":"Validate"}]},{"step":3,"contributors":[{"path":"src/notify.ts","line":1,"selector":"notify",` +
+		`"description":"Notify"},{"path":"src/pay.ts","line":1,"selector":"pay","description":"Pay"}]}]}`
+	if got := flowJSON(t, index, checkoutRequirement); got != want {
+		t.Fatalf("flow =\n%s\nwant\n%s", got, want)
+	}
+}
+
+func TestImplementationFlowOrdersStepsAboveTenDigits(t *testing.T) {
+	if strconv.IntSize < 64 {
+		t.Skip("steps above ten digits need a 64-bit int")
+	}
+	large, larger := int64(9_999_999_999), int64(10_000_000_000)
+	index := flowIndex(
+		flowCodeAnchor(checkoutRequirement, "src/last.ts", 1, "last", math.MaxInt, "Last"),
+		flowCodeAnchor(checkoutRequirement, "src/larger.ts", 1, "larger", int(larger), "Larger"),
+		flowCodeAnchor(checkoutRequirement, "src/large.ts", 1, "large", int(large), "Large"),
+	)
+	want := `{"steps":[{"step":9999999999,"contributors":[{"path":"src/large.ts","line":1,"selector":"large",` +
+		`"description":"Large"}]},{"step":10000000000,"contributors":[{"path":"src/larger.ts","line":1,` +
+		`"selector":"larger","description":"Larger"}]},{"step":9223372036854775807,"contributors":[` +
+		`{"path":"src/last.ts","line":1,"selector":"last","description":"Last"}]}]}`
+	if got := flowJSON(t, index, checkoutRequirement); got != want {
+		t.Fatalf("flow =\n%s\nwant\n%s", got, want)
+	}
+}
+
+// @verifies scn.linkindex.7f4908ce90b2.unit
+func TestIndexDescribesASharedTestOncePerEvidenceAnchor(t *testing.T) {
+	root := linkedChangeFixture(t)
+	writeFixture(t, root, "tests/value.test.mts", "import test from \"node:test\";\n"+
+		"// @verifies "+evidenceScenarioID+".unit Returns the stored value\n"+
+		"// @verifies "+otherScenarioID+".unit Reports that nothing is stored\n"+
+		"void test(\"returns the value\", () => {});\n")
+	index := runIndex(t, "--root", root, "--change", "example")
+	for _, want := range []struct{ scenario, description string }{
+		{evidenceScenarioID, "Returns the stored value"},
+		{otherScenarioID, "Reports that nothing is stored"},
+	} {
+		scenario := indexedScenario(t, index, "example", want.scenario)
+		unit := scenario.Evidence[slices.IndexFunc(scenario.Evidence, func(item IndexEvidence) bool {
+			return item.Level == "unit"
+		})]
+		if len(unit.Tests) != 1 || unit.Tests[0].Path != "tests/value.test.mts" ||
+			pointerValue(unit.Tests[0].Selector) != "returns the value" ||
+			unit.Tests[0].Description != want.description {
+			t.Fatalf("%s unit tests = %#v", want.scenario, unit.Tests)
+		}
+	}
+}
+
+func TestIndexOmitsEmptyFlowMetadata(t *testing.T) {
+	root := linkedChangeFixture(t)
+	code, stdout, _ := runCommand(t, "index", "--root", root, "--change", "example")
+	for _, field := range []string{`"step"`, `"description"`, `"implementationFlow"`, `"unnumbered"`} {
+		if code != 0 || strings.Contains(stdout, field) {
+			t.Fatalf("legacy index contains %s: %s", field, stdout)
+		}
+	}
+	link, err := json.Marshal(resolvedLink(Anchor{ID: "req.demo.aaaaaaaaaaaa", Kind: "code"}))
+	if err != nil || strings.Contains(string(link), "step") || strings.Contains(string(link), "description") {
+		t.Fatalf("legacy link = %s, %v", link, err)
+	}
+	described := resolvedLink(flowCodeAnchor(checkoutRequirement, "a.ts", 1, "a", 2, "Reserve"))
+	if stepNumber(described.Step) != 2 || described.Description != "Reserve" {
+		t.Fatalf("described link = %#v", described)
+	}
+	// An anchor with a malformed step never reaches the index.
+	invalid := flowCodeAnchor(checkoutRequirement, "a.ts", 1, "a", 0, "")
+	invalid.flowInvalid = checkoutRequirement + ".0"
+	if index := flowIndex(invalid); len(index.Anchors) != 0 || len(index.Requirements[0].Implementations) != 0 {
+		t.Fatalf("invalid anchor indexed: %#v", index)
 	}
 }

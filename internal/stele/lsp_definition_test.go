@@ -159,3 +159,29 @@ func TestLSPNavigationOfUntitledDocuments(t *testing.T) {
 		}
 	}
 }
+
+// @verifies scn.languageserver.1a2fca77157d.unit
+func TestLSPNavigatesEveryFlowContributor(t *testing.T) {
+	root := lspFixture(t)
+	writeFixture(t, root, "src/demo.mts", "// @implements req.demo.aaaaaaaaaaaa.2 Return the value\n"+
+		"export function value() { return 1; }\n")
+	writeFixture(t, root, "src/store.mts", "// @implements req.demo.aaaaaaaaaaaa.2 Look it up\n"+
+		"// @implements req.demo.aaaaaaaaaaaa.2 Look it up\n"+
+		"export function lookUp() {}\n"+
+		"// @implements req.demo.aaaaaaaaaaaa.3 Log the read\n"+
+		"export function log() {}\n")
+	client := openLSP(t, root, lspCapabilities())
+	implementations := []string{
+		"src/demo.mts:1:15-36", "src/store.mts:1:15-36", "src/store.mts:2:15-36", "src/store.mts:4:15-36",
+	}
+	requireLocations(t, locationsAt(t, client, root, "textDocument/definition", position(root, lspChangeSpec, 3, 4)),
+		implementations...)
+	params := position(root, lspChangeSpec, 3, 4)
+	params["context"] = map[string]bool{"includeDeclaration": false}
+	requireLocations(t, locationsAt(t, client, root, "textDocument/references", params),
+		append(append([]string{}, implementations...), "tests/e2e/value.test.mts:2:13-38",
+			"tests/value.test.mts:2:13-39")...)
+	// From a numbered anchor, definition leads to the requirement heading.
+	requireLocations(t, locationsAt(t, client, root, "textDocument/definition", position(root, "src/store.mts", 3, 37)),
+		lspChangeSpec+":4:0-29")
+}
