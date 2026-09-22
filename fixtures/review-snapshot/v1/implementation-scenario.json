@@ -1,0 +1,411 @@
+{
+  "schemaVersion": 1,
+  "phase": "implementation",
+  "scope": {
+    "kind": "change",
+    "id": "checkout"
+  },
+  "selection": {
+    "scenarioId": "scn.checkout.2b3c4d5e6f7a"
+  },
+  "revision": "e175f69a55ad7dcd1f22fec05e8c951b4c375007",
+  "digest": "sha256:994ad993234eeb07b93cab9169945f04188251d62d97949cb51d43ee3548f603",
+  "repository": {
+    "dirty": true,
+    "inputDigest": "f56774baf8cc5308fd2fdb613061151b3abf9aee36a5aa41d77f82f2199cf22d"
+  },
+  "status": {
+    "planApproval": "approved",
+    "linkage": "linked",
+    "execution": "failed",
+    "humanReview": "not-reviewed"
+  },
+  "implementation": {
+    "specifications": [
+      {
+        "path": "openspec/changes/checkout/specs/checkout/spec.md",
+        "requirements": [
+          {
+            "id": "req.checkout.1a2b3c4d5e6f",
+            "title": "Place an order",
+            "text": "The checkout SHALL validate the basket, reserve the stock of every item, and record the order.",
+            "source": {
+              "path": "openspec/changes/checkout/specs/checkout/spec.md",
+              "line": 4
+            },
+            "linkage": "linked",
+            "implementations": [
+              {
+                "path": "src/checkout/audit.ts",
+                "line": 3,
+                "selector": "recordOrder",
+                "summary": "recordOrder at src/checkout/audit.ts:3",
+                "digest": "sha256:2640e829cdcec133cc9c98d76bf8dde2bf612e90db0b3e5b25095acf8d47c12f",
+                "description": "Records every placed order",
+                "excerpt": {
+                  "availability": "available",
+                  "language": "typescript",
+                  "startLine": 4,
+                  "endLine": 8,
+                  "focusLine": 4,
+                  "text": "export function recordOrder(items: readonly string[]): number {\n  orders.push([...items]);\n  return orders.length;\n}\n",
+                  "documentState": "saved"
+                }
+              },
+              {
+                "path": "src/checkout/reserve.ts",
+                "line": 3,
+                "selector": "reserveItems",
+                "summary": "reserveItems at src/checkout/reserve.ts:3",
+                "digest": "sha256:ed7f13b9d476b2b99ab8e895358eda6501ffcb935c00d0e3d22b8f7182dc66a1",
+                "step": 2,
+                "description": "Reserve every item",
+                "excerpt": {
+                  "availability": "available",
+                  "language": "typescript",
+                  "startLine": 4,
+                  "endLine": 7,
+                  "focusLine": 4,
+                  "text": "export function reserveItems(items: readonly string[]): string[] {\n  return items.map((item) =\u003e lockStock(item));\n}\n",
+                  "documentState": "saved"
+                }
+              },
+              {
+                "path": "src/checkout/validate.ts",
+                "line": 1,
+                "selector": "validateBasket",
+                "summary": "validateBasket at src/checkout/validate.ts:1",
+                "digest": "sha256:51e615a534c7e8869ff2ff23b4c8076661ea9cee931d2fc314553d862df163da",
+                "step": 1,
+                "description": "Validate the basket",
+                "excerpt": {
+                  "availability": "available",
+                  "language": "typescript",
+                  "startLine": 2,
+                  "endLine": 7,
+                  "focusLine": 2,
+                  "text": "export function validateBasket(items: readonly string[]): void {\n  if (items.length === 0) {\n    throw new Error(\"The basket is empty.\");\n  }\n}\n",
+                  "documentState": "saved"
+                }
+              },
+              {
+                "path": "src/stock/lock.ts",
+                "line": 3,
+                "selector": "lockStock",
+                "summary": "lockStock at src/stock/lock.ts:3",
+                "digest": "sha256:badc9b4bad446746c2b6b5d780dd9f3bf713cb6c5ffc8905b0527ffd94a476ed",
+                "step": 2,
+                "description": "Lock the stock row once",
+                "excerpt": {
+                  "availability": "available",
+                  "language": "typescript",
+                  "startLine": 4,
+                  "endLine": 11,
+                  "focusLine": 4,
+                  "text": "export function lockStock(item: string): string {\n  if (reserved.has(item)) {\n    throw new Error(`${item} is already reserved.`);\n  }\n  reserved.add(item);\n  return item;\n}\n",
+                  "documentState": "saved"
+                }
+              }
+            ],
+            "implementationFlow": {
+              "steps": [
+                {
+                  "step": 1,
+                  "contributors": [
+                    {
+                      "path": "src/checkout/validate.ts",
+                      "line": 1,
+                      "selector": "validateBasket",
+                      "description": "Validate the basket"
+                    }
+                  ]
+                },
+                {
+                  "step": 2,
+                  "contributors": [
+                    {
+                      "path": "src/checkout/reserve.ts",
+                      "line": 3,
+                      "selector": "reserveItems",
+                      "description": "Reserve every item"
+                    },
+                    {
+                      "path": "src/stock/lock.ts",
+                      "line": 3,
+                      "selector": "lockStock",
+                      "description": "Lock the stock row once"
+                    }
+                  ]
+                }
+              ],
+              "unnumbered": [
+                {
+                  "path": "src/checkout/audit.ts",
+                  "line": 3,
+                  "selector": "recordOrder",
+                  "description": "Records every placed order"
+                }
+              ]
+            },
+            "scenarios": [
+              {
+                "id": "scn.checkout.2b3c4d5e6f7a",
+                "title": "Place a valid order",
+                "text": "- **WHEN** a shopper places an order for items in stock\n- **THEN** the order is recorded and the stock of every item is reserved",
+                "steps": [
+                  {
+                    "keyword": "WHEN",
+                    "text": "a shopper places an order for items in stock"
+                  },
+                  {
+                    "keyword": "THEN",
+                    "text": "the order is recorded and the stock of every item is reserved"
+                  }
+                ],
+                "source": {
+                  "path": "openspec/changes/checkout/specs/checkout/spec.md",
+                  "line": 9
+                },
+                "linkage": "linked",
+                "execution": "failed",
+                "evidence": [
+                  {
+                    "id": "scn.checkout.2b3c4d5e6f7a.unit",
+                    "level": "unit",
+                    "approval": "approved",
+                    "suggestion": false,
+                    "placement": "tests/checkout.test.ts",
+                    "linkage": "linked",
+                    "execution": {
+                      "status": "passed",
+                      "freshness": "stale",
+                      "runRevision": "e175f69a55ad7dcd1f22fec05e8c951b4c375007"
+                    },
+                    "sourceComparison": {
+                      "status": "changed",
+                      "changed": [
+                        "tests/checkout.test.ts"
+                      ]
+                    },
+                    "tests": [
+                      {
+                        "path": "tests/checkout.test.ts",
+                        "line": 5,
+                        "selector": "places a valid order",
+                        "summary": "unit test \"places a valid order\" at tests/checkout.test.ts:5",
+                        "digest": "sha256:748d36a912783419e0d08041bc96a91a7eed8fd2b115627d34e17c277d70516b",
+                        "run": {
+                          "outcome": "passed",
+                          "revision": "e175f69a55ad7dcd1f22fec05e8c951b4c375007",
+                          "comparison": "changed"
+                        },
+                        "excerpt": {
+                          "availability": "available",
+                          "language": "typescript",
+                          "startLine": 6,
+                          "endLine": 15,
+                          "focusLine": 6,
+                          "text": "test(\"places a valid order\", () =\u003e {\n  validateBasket([\"book\"]);\n});\n\n// @verifies scn.checkout.3c4d5e6f7a8b.unit\ntest(\"rejects an empty basket\", () =\u003e {\n  assert.throws(() =\u003e validateBasket([]), /empty/);\n});\n// edited after the recorded run\n",
+                          "documentState": "saved"
+                        }
+                      }
+                    ],
+                    "actions": [
+                      {
+                        "kind": "run",
+                        "scope": {
+                          "kind": "change",
+                          "id": "checkout"
+                        },
+                        "evidenceIds": [
+                          "scn.checkout.2b3c4d5e6f7a.unit"
+                        ],
+                        "targets": [
+                          {
+                            "path": "tests/checkout.test.ts",
+                            "selector": "places a valid order"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "scn.checkout.2b3c4d5e6f7a.e2e",
+                    "level": "e2e",
+                    "approval": "approved",
+                    "suggestion": false,
+                    "placement": "tests/e2e/checkout.test.ts",
+                    "linkage": "linked",
+                    "execution": {
+                      "status": "failed",
+                      "freshness": "stale",
+                      "runRevision": "e175f69a55ad7dcd1f22fec05e8c951b4c375007"
+                    },
+                    "sourceComparison": {
+                      "status": "unchanged"
+                    },
+                    "tests": [
+                      {
+                        "path": "tests/e2e/checkout.test.ts",
+                        "line": 3,
+                        "selector": "orders through the storefront",
+                        "summary": "e2e test \"orders through the storefront\" at tests/e2e/checkout.test.ts:3",
+                        "digest": "sha256:c7fdaffaeeece3de45936c3eeefc551e5d8efff35c6ea5661871c7a2ac4acc76",
+                        "run": {
+                          "outcome": "failed",
+                          "revision": "e175f69a55ad7dcd1f22fec05e8c951b4c375007",
+                          "comparison": "unchanged"
+                        },
+                        "excerpt": {
+                          "availability": "available",
+                          "language": "typescript",
+                          "startLine": 4,
+                          "endLine": 5,
+                          "focusLine": 4,
+                          "text": "test(\"orders through the storefront\", () =\u003e {});\n",
+                          "documentState": "saved"
+                        }
+                      }
+                    ],
+                    "actions": [
+                      {
+                        "kind": "run",
+                        "scope": {
+                          "kind": "change",
+                          "id": "checkout"
+                        },
+                        "evidenceIds": [
+                          "scn.checkout.2b3c4d5e6f7a.e2e"
+                        ],
+                        "targets": [
+                          {
+                            "path": "tests/e2e/checkout.test.ts",
+                            "selector": "orders through the storefront"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "humanReview": {
+                  "status": "not-reviewed"
+                },
+                "actions": [
+                  {
+                    "kind": "run",
+                    "scope": {
+                      "kind": "change",
+                      "id": "checkout"
+                    },
+                    "evidenceIds": [
+                      "scn.checkout.2b3c4d5e6f7a.unit",
+                      "scn.checkout.2b3c4d5e6f7a.e2e"
+                    ],
+                    "targets": [
+                      {
+                        "path": "tests/checkout.test.ts",
+                        "selector": "places a valid order"
+                      },
+                      {
+                        "path": "tests/e2e/checkout.test.ts",
+                        "selector": "orders through the storefront"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "humanReview": {
+              "status": "not-reviewed"
+            }
+          }
+        ],
+        "humanReview": {
+          "status": "not-reviewed"
+        }
+      }
+    ]
+  },
+  "attention": [
+    {
+      "class": "failure",
+      "code": "execution-failed",
+      "reason": "The last run of scn.checkout.2b3c4d5e6f7a.e2e failed",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.checkout.2b3c4d5e6f7a.e2e",
+        "path": "openspec/changes/checkout/specs/checkout/spec.md",
+        "requirementId": "req.checkout.1a2b3c4d5e6f",
+        "scenarioId": "scn.checkout.2b3c4d5e6f7a"
+      }
+    },
+    {
+      "class": "staleness",
+      "code": "source-changed-since-run",
+      "reason": "A test source of scn.checkout.2b3c4d5e6f7a.unit changed since its last run",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.checkout.2b3c4d5e6f7a.unit",
+        "path": "openspec/changes/checkout/specs/checkout/spec.md",
+        "requirementId": "req.checkout.1a2b3c4d5e6f",
+        "scenarioId": "scn.checkout.2b3c4d5e6f7a"
+      }
+    },
+    {
+      "class": "staleness",
+      "code": "execution-stale",
+      "reason": "scn.checkout.2b3c4d5e6f7a.e2e last ran with repository inputs that have changed since",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.checkout.2b3c4d5e6f7a.e2e",
+        "path": "openspec/changes/checkout/specs/checkout/spec.md",
+        "requirementId": "req.checkout.1a2b3c4d5e6f",
+        "scenarioId": "scn.checkout.2b3c4d5e6f7a"
+      }
+    }
+  ],
+  "attentionTotal": 3,
+  "humanReview": {
+    "status": "not-reviewed"
+  },
+  "actions": [
+    {
+      "kind": "run",
+      "scope": {
+        "kind": "change",
+        "id": "checkout"
+      },
+      "selection": {
+        "scenarioId": "scn.checkout.2b3c4d5e6f7a"
+      },
+      "evidenceIds": [
+        "scn.checkout.2b3c4d5e6f7a.unit",
+        "scn.checkout.2b3c4d5e6f7a.e2e"
+      ],
+      "targets": [
+        {
+          "path": "tests/checkout.test.ts",
+          "selector": "places a valid order"
+        },
+        {
+          "path": "tests/e2e/checkout.test.ts",
+          "selector": "orders through the storefront"
+        }
+      ]
+    },
+    {
+      "kind": "record-review",
+      "scope": {
+        "kind": "change",
+        "id": "checkout"
+      },
+      "selection": {
+        "scenarioId": "scn.checkout.2b3c4d5e6f7a"
+      },
+      "decisions": [
+        "approved",
+        "changes-requested"
+      ]
+    }
+  ]
+}

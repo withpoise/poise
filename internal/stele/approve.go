@@ -48,12 +48,16 @@ type approvalRequest struct {
 	revision  string
 	input     io.Reader
 	output    io.Writer
+	via       string
 }
 
-type approvalResult struct {
+// PlanApprovalResult names the entries changed by one atomic approval request.
+type PlanApprovalResult struct {
 	Approved []string
 	Rejected []string
 }
+
+type approvalResult = PlanApprovalResult
 
 // planDocument is one v2 plan file together with the scenarios it plans.
 type planDocument struct {
@@ -95,25 +99,7 @@ func approveEvidence(request approvalRequest) (approvalResult, error) {
 	}
 	reader := bufio.NewScanner(request.input)
 	for _, entry := range pendingEntries(documents, scenarios, request) {
-		evidence := &entry.document.file.Scenarios[entry.scenario.ID].Evidence[entry.index]
-		decision := "approve"
-		if request.mode == approveInteractively {
-			decision = askDecision(reader, request.output, entry, *evidence)
-		}
-		switch decision {
-		case "approve":
-			evidence.Approval = &EvidenceApproval{
-				Approver: request.approver,
-				Date:     request.date,
-				Digest:   evidenceDigest(entry.scenario, *evidence),
-				Via:      choose(request.mode == approveConfirmedInChat, "agent-confirmed", "cli"),
-				Revision: request.revision,
-			}
-			entry.document.modified = true
-			result.Approved = append(result.Approved, evidence.ID)
-		case "reject":
-			result.Rejected = append(result.Rejected, evidence.ID)
-		}
+		applyApprovalDecision(request, reader, entry, &result)
 	}
 	for _, document := range documents {
 		if !document.modified {
@@ -124,6 +110,118 @@ func approveEvidence(request approvalRequest) (approvalResult, error) {
 		}
 	}
 	return result, nil
+}
+
+func applyApprovalDecision(
+	request approvalRequest,
+	reader *bufio.Scanner,
+	entry pendingEntry,
+	result *approvalResult,
+) {
+	evidence := &entry.document.file.Scenarios[entry.scenario.ID].Evidence[entry.index]
+	decision := "approve"
+	if request.mode == approveInteractively {
+		decision = askDecision(reader, request.output, entry, *evidence)
+	}
+	if decision == "reject" {
+		result.Rejected = append(result.Rejected, evidence.ID)
+		return
+	}
+	if decision != "approve" {
+		return
+	}
+	via := request.via
+	if via == "" {
+		via = choose(request.mode == approveConfirmedInChat, "agent-confirmed", "cli")
+	}
+	evidence.Approval = &EvidenceApproval{
+		Approver: request.approver,
+		Date:     request.date,
+		Digest:   evidenceDigest(entry.scenario, *evidence),
+		Via:      via,
+		Revision: request.revision,
+	}
+	entry.document.modified = true
+	result.Approved = append(result.Approved, evidence.ID)
+}
+
+// PlanApprovalRequest is the explicit approval mutation of Stele's review
+// surfaces. It names every entry it approves and the digest of the snapshot
+// the reviewer saw.
+type PlanApprovalRequest struct {
+	Root           string
+	Review         ReviewRequest
+	EvidenceIDs    []string
+	Approver       string
+	Date           string
+	Via            string
+	ExpectedDigest string
+}
+
+// ApprovePlanEntries approves exactly the named pending or stale entries of
+// the displayed snapshot, or changes nothing when the snapshot is stale or
+// any entry is not approvable. It shares approveEvidence with the CLI.
+//
+// @implements req.verificationstrategy.c09342159cf0
+func ApprovePlanEntries(request PlanApprovalRequest) (PlanApprovalResult, error) {
+	if err := validateReviewer(request.Approver); err != nil {
+		return approvalResult{}, err
+	}
+	if request.Via != "mcp-ui" {
+		return approvalResult{}, fmt.Errorf("unsupported plan approval provenance %q", request.Via)
+	}
+	if len(request.EvidenceIDs) == 0 {
+		return approvalResult{}, errors.New("at least one evidence entry is required")
+	}
+	release, err := lockProjectMutations(request.Root)
+	if err != nil {
+		return approvalResult{}, err
+	}
+	defer release()
+	current, err := ComposeReviewSnapshot(request.Root, request.Review)
+	if err != nil {
+		return approvalResult{}, err
+	}
+	if request.ExpectedDigest == "" || request.ExpectedDigest != current.Digest {
+		return approvalResult{}, &ReviewConflict{CurrentDigest: current.Digest}
+	}
+	if err := requireApprovableEntries(current, request.EvidenceIDs); err != nil {
+		return approvalResult{}, err
+	}
+	files := request.Review.files
+	if files == nil {
+		files = diskFiles{}
+	}
+	scope, err := reviewVerificationScope(request.Root, files, current.Scope)
+	if err != nil {
+		return approvalResult{}, err
+	}
+	if request.Date == "" {
+		request.Date = approvalDate()
+	}
+	return approveEvidence(approvalRequest{
+		root: request.Root, scope: scope, evidence: append([]string{}, request.EvidenceIDs...),
+		mode: approveAll, approver: strings.TrimSpace(request.Approver), date: request.Date,
+		revision: current.Revision, input: strings.NewReader(""), output: io.Discard,
+		via: request.Via,
+	})
+}
+
+// requireApprovableEntries accepts only distinct pending or stale entries of
+// the displayed snapshot.
+func requireApprovableEntries(snapshot ReviewSnapshotV1, requested []string) error {
+	approvable := approvableEvidence(snapshot)
+	seen := make(map[string]bool, len(requested))
+	for _, id := range requested {
+		if !slices.Contains(approvable, id) {
+			return fmt.Errorf("evidence entry %q is not a pending entry of the displayed review", id)
+		}
+		if seen[id] {
+			return fmt.Errorf("evidence entry %q is repeated", id)
+		}
+		seen[id] = true
+	}
+	return nil
 }
 
 // loadApprovalDocuments reads the v2 plans of a scope and the scenarios they
@@ -145,10 +243,10 @@ func loadApprovalDocuments(root string, scope verificationScope) ([]*planDocumen
 	paths := scope.spec().PlanPaths(root, scope)
 	documents := make([]*planDocument, 0, len(paths))
 	for _, path := range paths {
-		if !fileExists(path) {
+		if !scope.files().isFile(path) {
 			continue
 		}
-		document, err := readPlanDocument(path, scope.currentSpecs)
+		document, err := readPlanDocumentFrom(scope.files(), path, scope.currentSpecs)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -164,10 +262,8 @@ func loadApprovalDocuments(root string, scope verificationScope) ([]*planDocumen
 	return documents, scenarios, nil
 }
 
-// readPlanDocument reads a v2 plan for approval. Archived v1 plans are skipped;
-// a change plan must be v2.
-func readPlanDocument(path string, skipV1 bool) (*planDocument, error) {
-	plan, err := readLinkagePlan(path)
+func readPlanDocumentFrom(files repoFiles, path string, skipV1 bool) (*planDocument, error) {
+	plan, err := readLinkagePlanFrom(files, path)
 	if err != nil {
 		return nil, fmt.Errorf("read %s: %w", filepath.ToSlash(path), err)
 	}

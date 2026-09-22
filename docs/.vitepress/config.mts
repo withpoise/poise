@@ -34,6 +34,7 @@ export default defineConfig({
           { text: "UI verification", link: "/guide/ui-verification" },
           { text: "Use a local package", link: "/guide/local-package" },
           { text: "Editor integration", link: "/guide/editors" },
+          { text: "MCP review", link: "/guide/mcp-review" },
         ],
       },
       {

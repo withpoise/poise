@@ -7,6 +7,7 @@ stele-spec npm package
 ├── dist/stele             npm-exposed Go executable
 ├── internal/stele/        parser, scanner, runner, report model, CLI
 ├── cmd/stele/             Go executable entry point
+├── fixtures/review-snapshot/v1/  canonical ReviewSnapshotV1 fixtures
 ├── OpenSpec dependency    pinned adapter runtime
 └── embedded templates     stele-plan and stele-verify skills
 ```
@@ -24,6 +25,16 @@ npm provides familiar installation and executable linking for TypeScript and Go 
 Stele supports TypeScript and Go consumers, which lets it verify its own Go implementation. Each additional consumer language needs an explicit declaration scanner and exact test-runner adapter.
 
 The current `prepack` step builds for the machine creating the archive. A public cross-platform release should move each operating-system and architecture build into its own optional npm package or release artifact.
+
+## Review adapters
+
+The transport-neutral review service composes the phase-aware `ReviewSnapshotV1` from saved specifications, planning artifacts, anchors, verification plans, execution evidence, and human review records, then derives deterministic attention and applies a focused selection as a lens. The CLI and local MCP server serialize this same contract instead of reimplementing joins or status rules.
+
+`stele mcp --root <path>` uses the official Go MCP SDK over standard input and output. It fixes one canonical project root for the process and exposes separate list, read, open, full-review, evidence, plan-approval, and human-review tools. Every mutation and full-review open checks the displayed phase-bound digest under a project lock.
+
+Stele owns no review presentation. RC.7 publishes the structured contract and canonical fixtures without a renderer. The follow-up `embed-review-ui` change integrates the `stele-ui` renderer, MCP Apps resource, and loopback full-review endpoint.
+
+Human decisions are stored through a review-record store; the local implementation writes the versioned `artifacts/review.json`. The record is separate from `linkage-plan.json` because accepting an evidence plan and signing off on a plan or an implementation answer different questions.
 
 ## OpenSpec adapter
 

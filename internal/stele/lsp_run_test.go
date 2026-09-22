@@ -1,6 +1,8 @@
 package stele
 
 import (
+	"bufio"
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -16,6 +18,50 @@ import (
 	"testing"
 	"time"
 )
+
+// TestLSPProgressHandlesAnEmptyRun documents the lifecycle used when a valid
+// selection produces no runnable tests. Starting a test is intentionally
+// silent; planning still begins progress, and ending explains that no tests
+// ran instead of emitting an empty numeric summary.
+func TestLSPProgressHandlesAnEmptyRun(t *testing.T) {
+	var output bytes.Buffer
+	progress := &lspProgress{
+		server: &lspServer{output: &output},
+		token:  json.RawMessage(`"empty-run"`),
+	}
+	progress.started(progressEvent{path: "tests/none.test.mts", selector: "none"})
+	if output.Len() != 0 || progress.run != 0 {
+		t.Fatalf("starting changed empty progress: output %q, run %d", output.String(), progress.run)
+	}
+	progress.planned(0, map[string]int{})
+	progress.end(nil)
+
+	reader := bufio.NewReader(&output)
+	values := make([]map[string]any, 0, 2)
+	for range 2 {
+		body, err := readFrame(reader)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var message struct {
+			Params struct {
+				Token string         `json:"token"`
+				Value map[string]any `json:"value"`
+			} `json:"params"`
+		}
+		if err := json.Unmarshal(body, &message); err != nil {
+			t.Fatal(err)
+		}
+		if message.Params.Token != "empty-run" {
+			t.Fatalf("progress token = %q", message.Params.Token)
+		}
+		values = append(values, message.Params.Value)
+	}
+	if values[0]["kind"] != "begin" || values[0]["title"] != "Stele: running 0 tests" ||
+		values[1]["kind"] != "end" || values[1]["message"] != "no tests ran" {
+		t.Fatalf("empty progress = %#v", values)
+	}
+}
 
 // stubTestGroups replaces the batch runner with a recording stub: every
 // group passes unless its selector is failing, and the stub reports each

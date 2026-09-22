@@ -1,0 +1,625 @@
+package stele
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"slices"
+	"sort"
+	"strings"
+	"sync"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+)
+
+// mcpReviewToolNames is the exact structured tool set, in registration order.
+var mcpReviewToolNames = []string{
+	"stele_list_reviews", "stele_get_review", "stele_open_review",
+	"stele_run_evidence", "stele_approve_plan", "stele_record_review",
+}
+
+// mcpReviewSummary is the compact list entry returned before a client asks for
+// one complete snapshot: each reviewable phase's status and attention total.
+type mcpReviewSummary struct {
+	Scope  ReviewScope       `json:"scope"`
+	Phases []mcpPhaseSummary `json:"phases"`
+}
+
+type mcpPhaseSummary struct {
+	Phase          string          `json:"phase"`
+	Digest         string          `json:"digest"`
+	Status         ReviewAggregate `json:"status"`
+	AttentionTotal int             `json:"attentionTotal"`
+}
+
+type mcpListReviewsOutput struct {
+	Reviews []mcpReviewSummary `json:"reviews"`
+}
+
+type mcpReviewInput struct {
+	Phase     string          `json:"phase,omitempty"`
+	Scope     ReviewScope     `json:"scope"`
+	Selection ReviewSelection `json:"selection"`
+}
+
+type mcpReviewOutput struct {
+	Snapshot ReviewSnapshotV1 `json:"snapshot"`
+}
+
+type mcpRunEvidenceInput struct {
+	Phase          string            `json:"phase,omitempty"`
+	Scope          ReviewScope       `json:"scope"`
+	Selection      ReviewSelection   `json:"selection"`
+	EvidenceIDs    []string          `json:"evidenceIds"`
+	Targets        []ReviewRunTarget `json:"targets"`
+	ExpectedDigest string            `json:"expectedDigest"`
+}
+
+type mcpApprovePlanInput struct {
+	Phase          string          `json:"phase,omitempty"`
+	Scope          ReviewScope     `json:"scope"`
+	Selection      ReviewSelection `json:"selection"`
+	EvidenceIDs    []string        `json:"evidenceIds"`
+	Reviewer       string          `json:"reviewer"`
+	ExpectedDigest string          `json:"expectedDigest"`
+}
+
+type mcpRecordReviewInput struct {
+	Phase          string          `json:"phase,omitempty"`
+	Scope          ReviewScope     `json:"scope"`
+	Selection      ReviewSelection `json:"selection"`
+	Reviewer       string          `json:"reviewer"`
+	Decision       string          `json:"decision"`
+	Note           string          `json:"note,omitempty"`
+	ExpectedDigest string          `json:"expectedDigest"`
+}
+
+// mcpReviewBackend is the transport-neutral review service that the MCP tools
+// and the local full review both call. The disk implementation composes
+// snapshots and routes mutations through the shared services.
+type mcpReviewBackend interface {
+	ListReviews(context.Context) ([]mcpReviewSummary, error)
+	GetReview(context.Context, mcpReviewInput) (ReviewSnapshotV1, error)
+	RunEvidence(context.Context, mcpRunEvidenceInput, func(string, float64, float64)) (ReviewSnapshotV1, error)
+	ApprovePlan(context.Context, mcpApprovePlanInput) (ReviewSnapshotV1, error)
+	RecordReview(context.Context, mcpRecordReviewInput) (ReviewSnapshotV1, error)
+}
+
+type diskMCPReviewBackend struct {
+	root    string
+	files   repoFiles
+	backend specificationBackend
+	// runs serializes evidence runs within this process; the project run lock
+	// excludes other processes.
+	runs *sync.Mutex
+}
+
+func newDiskMCPReviewBackend(root string) (*diskMCPReviewBackend, error) {
+	canonical, err := canonicalProjectRoot(root)
+	if err != nil {
+		return nil, err
+	}
+	files := rootedDiskFiles{root: canonical}
+	config, err := readConfigFrom(files, canonical)
+	if err != nil {
+		return nil, err
+	}
+	backend, err := resolveBackend(config.Adapter)
+	if err != nil {
+		return nil, err
+	}
+	return &diskMCPReviewBackend{
+		root: canonical, files: files, backend: backendWithFiles(backend, files), runs: &sync.Mutex{},
+	}, nil
+}
+
+func canonicalProjectRoot(root string) (string, error) {
+	if strings.TrimSpace(root) == "" {
+		return "", errors.New("mcp needs an explicit --root PATH")
+	}
+	canonical, err := filepath.Abs(root)
+	if err == nil {
+		canonical, err = filepath.EvalSymlinks(canonical)
+	}
+	if err != nil {
+		return "", fmt.Errorf("resolve MCP project root: %w", err)
+	}
+	if info, statErr := os.Stat(canonical); statErr != nil || !info.IsDir() {
+		return "", fmt.Errorf("MCP project root is not a directory: %s", root)
+	}
+	return filepath.Clean(canonical), nil
+}
+
+// ListReviews lists the current specifications and every active change with
+// a compact status per reviewable phase.
+func (backend *diskMCPReviewBackend) ListReviews(ctx context.Context) ([]mcpReviewSummary, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	scopes := []ReviewScope{{Kind: "specs", ID: "specs"}}
+	for _, change := range backend.backend.Changes(backend.root) {
+		scope := verificationScope{backend: backend.backend, changeID: change}
+		if len(backend.backend.SpecFiles(backend.root, scope)) > 0 {
+			scopes = append(scopes, ReviewScope{Kind: "change", ID: change})
+		}
+	}
+	sort.Slice(scopes, func(i, j int) bool {
+		return scopes[i].Kind+"\x00"+scopes[i].ID < scopes[j].Kind+"\x00"+scopes[j].ID
+	})
+	result := make([]mcpReviewSummary, 0, len(scopes))
+	for _, scope := range scopes {
+		phases := []string{reviewPhaseImplementation}
+		if scope.Kind == "change" {
+			phases = []string{reviewPhasePlan, reviewPhaseImplementation}
+		}
+		summary := mcpReviewSummary{Scope: scope, Phases: []mcpPhaseSummary{}}
+		for _, phase := range phases {
+			request := ReviewRequest{Phase: phase, Scope: scope, files: backend.files}
+			snapshot, err := ComposeReviewSnapshot(backend.root, request)
+			if err != nil {
+				// Current specifications are optional in a project that only
+				// has an active change; an invalid change stays visible through
+				// the verification diagnostics, not as a malformed entry.
+				continue
+			}
+			summary.Phases = append(summary.Phases, mcpPhaseSummary{
+				Phase: phase, Digest: snapshot.Digest, Status: snapshot.Status, AttentionTotal: snapshot.AttentionTotal,
+			})
+		}
+		if len(summary.Phases) > 0 {
+			result = append(result, summary)
+		}
+	}
+	return result, nil
+}
+
+// GetReview composes one canonical snapshot after checking that the scope and
+// selection stay inside the configured project.
+func (backend *diskMCPReviewBackend) GetReview(ctx context.Context, input mcpReviewInput) (ReviewSnapshotV1, error) {
+	if err := ctx.Err(); err != nil {
+		return ReviewSnapshotV1{}, err
+	}
+	if err := validateMCPReviewInput(input); err != nil {
+		return ReviewSnapshotV1{}, err
+	}
+	if err := backend.validateSelection(input.Selection); err != nil {
+		return ReviewSnapshotV1{}, err
+	}
+	return ComposeReviewSnapshot(backend.root, backend.reviewRequest(input))
+}
+
+func (backend *diskMCPReviewBackend) reviewRequest(input mcpReviewInput) ReviewRequest {
+	return ReviewRequest{Phase: input.Phase, Scope: input.Scope, Selection: input.Selection, files: backend.files}
+}
+
+func validateMCPReviewInput(input mcpReviewInput) error {
+	switch input.Scope.Kind {
+	case "change":
+		id := strings.TrimSpace(input.Scope.ID)
+		if id == "" || id == "." || id == ".." || strings.ContainsAny(id, `/\`) {
+			return fmt.Errorf("invalid change scope ID %q", input.Scope.ID)
+		}
+	case "specs":
+		if input.Scope.ID != "specs" {
+			return fmt.Errorf("invalid specifications scope ID %q", input.Scope.ID)
+		}
+	default:
+		return fmt.Errorf("unknown review scope kind %q", input.Scope.Kind)
+	}
+	return nil
+}
+
+// validateSelection rejects a selected path outside the configured project,
+// including through a symbolic link, before anything is read.
+func (backend *diskMCPReviewBackend) validateSelection(selection ReviewSelection) error {
+	if selection.Path == "" {
+		return nil
+	}
+	if filepath.IsAbs(selection.Path) {
+		return fmt.Errorf("review path %q is outside the configured project", selection.Path)
+	}
+	clean := filepath.Clean(filepath.FromSlash(selection.Path))
+	if clean == ".." || strings.HasPrefix(clean, ".."+string(filepath.Separator)) {
+		return fmt.Errorf("review path %q is outside the configured project", selection.Path)
+	}
+	resolved, err := filepath.EvalSymlinks(filepath.Join(backend.root, clean))
+	if err != nil {
+		return fmt.Errorf("resolve review path %q: %w", selection.Path, err)
+	}
+	if !pathWithin(backend.root, resolved) {
+		return fmt.Errorf("review path %q is outside the configured project", selection.Path)
+	}
+	return nil
+}
+
+// RunEvidence runs exactly one of the displayed snapshot's run actions through
+// the shared exact runner, one run per project at a time, and returns the
+// refreshed snapshot. A cancelled run writes no evidence.
+func (backend *diskMCPReviewBackend) RunEvidence(ctx context.Context, input mcpRunEvidenceInput,
+	progress func(string, float64, float64),
+) (ReviewSnapshotV1, error) {
+	if !backend.runs.TryLock() {
+		return ReviewSnapshotV1{}, errRunInProgress
+	}
+	defer backend.runs.Unlock()
+	release, err := lockProjectRun(backend.root)
+	if err != nil {
+		return ReviewSnapshotV1{}, err
+	}
+	defer release()
+	scope, err := reviewVerificationScope(backend.root, backend.files, input.Scope)
+	if err != nil {
+		return ReviewSnapshotV1{}, err
+	}
+	review := mcpReviewInput{Phase: input.Phase, Scope: input.Scope, Selection: input.Selection}
+	current, err := backend.GetReview(ctx, review)
+	if err != nil {
+		return ReviewSnapshotV1{}, err
+	}
+	if err := requireCurrentSnapshot(current, input.ExpectedDigest); err != nil {
+		return ReviewSnapshotV1{}, err
+	}
+	if err := validateExactRun(current, input.EvidenceIDs, input.Targets); err != nil {
+		return ReviewSnapshotV1{}, err
+	}
+	_, err = runScopeTests(testRequest{
+		root: backend.root, scope: scope, evidencePath: defaultEvidencePath,
+		selections: append([]string(nil), input.EvidenceIDs...), merge: true, cancel: ctx,
+		observer: &mcpRunProgress{notify: progress},
+	})
+	if err != nil {
+		return ReviewSnapshotV1{}, err
+	}
+	return backend.GetReview(context.WithoutCancel(ctx), review)
+}
+
+// validateExactRun accepts only evidence IDs and targets that equal one run
+// action the snapshot offers.
+func validateExactRun(snapshot ReviewSnapshotV1, evidenceIDs []string, targets []ReviewRunTarget) error {
+	if len(evidenceIDs) == 0 || len(targets) == 0 {
+		return errors.New("stele_run_evidence needs the evidence IDs and targets of a snapshot run action")
+	}
+	for _, action := range snapshotRunActions(snapshot) {
+		if stringSetsEqual(action.EvidenceIDs, evidenceIDs) && reviewTargetsEqual(action.Targets, targets) {
+			return nil
+		}
+	}
+	return errors.New("the evidence IDs and targets do not match a run action of the current snapshot")
+}
+
+func snapshotRunActions(snapshot ReviewSnapshotV1) []ReviewAction {
+	actions := make([]ReviewAction, 0)
+	for _, action := range snapshot.Actions {
+		if action.Kind == "run" {
+			actions = append(actions, action)
+		}
+	}
+	if snapshot.Implementation == nil {
+		return actions
+	}
+	for _, specification := range snapshot.Implementation.Specifications {
+		for _, requirement := range specification.Requirements {
+			for _, scenario := range requirement.Scenarios {
+				actions = append(actions, scenario.Actions...)
+				for _, evidence := range scenario.Evidence {
+					actions = append(actions, evidence.Actions...)
+				}
+			}
+		}
+	}
+	return actions
+}
+
+func stringSetsEqual(left, right []string) bool {
+	leftCopy, rightCopy := slices.Clone(left), slices.Clone(right)
+	slices.Sort(leftCopy)
+	slices.Sort(rightCopy)
+	return slices.Equal(leftCopy, rightCopy)
+}
+
+func reviewTargetsEqual(left, right []ReviewRunTarget) bool {
+	keys := func(values []ReviewRunTarget) []string {
+		result := make([]string, 0, len(values))
+		for _, value := range values {
+			result = append(result, value.Path+"\x00"+pointerValue(value.Selector))
+		}
+		return result
+	}
+	return stringSetsEqual(keys(left), keys(right))
+}
+
+type mcpRunProgress struct {
+	mu       sync.Mutex
+	total    int
+	complete int
+	notify   func(string, float64, float64)
+}
+
+func (progress *mcpRunProgress) planned(total int, _ map[string]int) {
+	progress.mu.Lock()
+	defer progress.mu.Unlock()
+	progress.total = total
+	progress.notify("Evidence run planned", 0, float64(total))
+}
+
+func (progress *mcpRunProgress) started(event progressEvent) {
+	progress.mu.Lock()
+	defer progress.mu.Unlock()
+	progress.notify("Running "+strings.TrimSpace(event.path+" "+event.selector), float64(progress.complete),
+		float64(progress.total))
+}
+
+func (progress *mcpRunProgress) finished(event progressEvent) {
+	progress.mu.Lock()
+	defer progress.mu.Unlock()
+	progress.complete++
+	progress.notify("Finished "+strings.TrimSpace(event.path+" "+event.selector), float64(progress.complete),
+		float64(progress.total))
+}
+
+func requireCurrentSnapshot(snapshot ReviewSnapshotV1, expected string) error {
+	if strings.TrimSpace(expected) == "" {
+		return errors.New("expectedDigest is required")
+	}
+	if expected != snapshot.Digest {
+		return &ReviewConflict{CurrentDigest: snapshot.Digest}
+	}
+	return nil
+}
+
+// ApprovePlan approves the explicitly named entries through the shared
+// approval service with `via: mcp-ui` and returns the refreshed snapshot.
+func (backend *diskMCPReviewBackend) ApprovePlan(
+	ctx context.Context,
+	input mcpApprovePlanInput,
+) (ReviewSnapshotV1, error) {
+	review := mcpReviewInput{Phase: input.Phase, Scope: input.Scope, Selection: input.Selection}
+	if err := backend.validateReview(ctx, review); err != nil {
+		return ReviewSnapshotV1{}, err
+	}
+	_, err := ApprovePlanEntries(PlanApprovalRequest{
+		Root: backend.root, Review: backend.reviewRequest(review), EvidenceIDs: input.EvidenceIDs,
+		Approver: input.Reviewer, Via: "mcp-ui", ExpectedDigest: input.ExpectedDigest,
+	})
+	if err != nil {
+		return ReviewSnapshotV1{}, err
+	}
+	return backend.GetReview(ctx, review)
+}
+
+// RecordReview records an explicit human decision through the shared review
+// service. Requesting changes needs a note and approves no plan entry.
+func (backend *diskMCPReviewBackend) RecordReview(
+	ctx context.Context,
+	input mcpRecordReviewInput,
+) (ReviewSnapshotV1, error) {
+	review := mcpReviewInput{Phase: input.Phase, Scope: input.Scope, Selection: input.Selection}
+	if err := backend.validateReview(ctx, review); err != nil {
+		return ReviewSnapshotV1{}, err
+	}
+	if input.Decision == "changes-requested" && strings.TrimSpace(input.Note) == "" {
+		return ReviewSnapshotV1{}, errors.New("requesting changes needs a review note")
+	}
+	return RecordReviewDecision(RecordReviewRequest{
+		Root: backend.root, Review: backend.reviewRequest(review), Reviewer: input.Reviewer,
+		Decision: input.Decision, Note: input.Note, ExpectedDigest: input.ExpectedDigest,
+	})
+}
+
+func (backend *diskMCPReviewBackend) validateReview(ctx context.Context, input mcpReviewInput) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if err := validateMCPReviewInput(input); err != nil {
+		return err
+	}
+	return backend.validateSelection(input.Selection)
+}
+
+// newMCPReviewServer registers the structured Stele review tools. Rendered
+// MCP Apps resources and full-review handoff are added by embed-review-ui.
+//
+// @implements req.mcpreview.a0f2b658f3db
+// @implements req.mcpreview.2169075054ac
+// @implements req.mcpreview.b7f336f20b8c
+func newMCPReviewServer(backend mcpReviewBackend, stderr io.Writer) *mcp.Server {
+	server := mcp.NewServer(&mcp.Implementation{Name: "stele", Version: Version}, nil)
+	addMCPReadTools(server, backend, stderr)
+	addMCPMutationTools(server, backend, stderr)
+	return server
+}
+
+func addMCPReadTools(server *mcp.Server, backend mcpReviewBackend, stderr io.Writer) {
+	list := readTool("stele_list_reviews",
+		"List Stele changes and current specifications with a compact status per review phase", emptyObjectSchema())
+	list.OutputSchema = listReviewsOutputSchema()
+	server.AddTool(list, mcpToolHandler(stderr, nil,
+		func(ctx context.Context, _ *mcp.CallToolRequest, raw json.RawMessage) (any, error) {
+			if err := decodeMCPInput(raw, &struct{}{}); err != nil {
+				return nil, err
+			}
+			reviews, err := backend.ListReviews(ctx)
+			return mcpListReviewsOutput{Reviews: reviews}, err
+		}))
+	getReview := func(ctx context.Context, _ *mcp.CallToolRequest, raw json.RawMessage) (any, error) {
+		var input mcpReviewInput
+		if err := decodeMCPInput(raw, &input); err != nil {
+			return nil, err
+		}
+		snapshot, err := backend.GetReview(ctx, input)
+		return mcpReviewOutput{Snapshot: snapshot}, err
+	}
+	get := readTool("stele_get_review", "Get one canonical Stele review snapshot for a phase and scope",
+		reviewInputSchema())
+	get.OutputSchema = reviewOutputSchema()
+	server.AddTool(get, mcpToolHandler(stderr, nil, getReview))
+	open := readTool("stele_open_review",
+		"Open one structured Stele review snapshot for a phase and scope", reviewInputSchema())
+	open.OutputSchema = reviewOutputSchema()
+	server.AddTool(open, mcpToolHandler(stderr, nil, getReview))
+}
+
+func addMCPMutationTools(server *mcp.Server, backend mcpReviewBackend, stderr io.Writer) {
+	run := mutationTool("stele_run_evidence", "Run exact evidence targets from the displayed snapshot",
+		runEvidenceInputSchema())
+	run.OutputSchema = reviewOutputSchema()
+	server.AddTool(run, mcpToolHandler(stderr, nil,
+		func(ctx context.Context, request *mcp.CallToolRequest, raw json.RawMessage) (any, error) {
+			var input mcpRunEvidenceInput
+			if err := decodeMCPInput(raw, &input); err != nil {
+				return nil, err
+			}
+			progress := func(message string, completed, total float64) {
+				if token := request.Params.GetProgressToken(); token != nil {
+					_ = request.Session.NotifyProgress(ctx, &mcp.ProgressNotificationParams{
+						ProgressToken: token, Message: message, Progress: completed, Total: total,
+					})
+				}
+			}
+			snapshot, err := backend.RunEvidence(ctx, input, progress)
+			return mcpReviewOutput{Snapshot: snapshot}, err
+		}))
+	approve := mutationTool("stele_approve_plan", "Approve explicitly named verification-plan entries",
+		approvePlanInputSchema())
+	approve.OutputSchema = reviewOutputSchema()
+	server.AddTool(approve, mcpToolHandler(stderr, nil,
+		func(ctx context.Context, _ *mcp.CallToolRequest, raw json.RawMessage) (any, error) {
+			var input mcpApprovePlanInput
+			if err := decodeMCPInput(raw, &input); err != nil {
+				return nil, err
+			}
+			snapshot, err := backend.ApprovePlan(ctx, input)
+			return mcpReviewOutput{Snapshot: snapshot}, err
+		}))
+	record := mutationTool("stele_record_review",
+		"Record an explicit human review decision for the displayed phase and scope", recordReviewInputSchema())
+	record.OutputSchema = reviewOutputSchema()
+	server.AddTool(record, mcpToolHandler(stderr, nil,
+		func(ctx context.Context, _ *mcp.CallToolRequest, raw json.RawMessage) (any, error) {
+			var input mcpRecordReviewInput
+			if err := decodeMCPInput(raw, &input); err != nil {
+				return nil, err
+			}
+			snapshot, err := backend.RecordReview(ctx, input)
+			return mcpReviewOutput{Snapshot: snapshot}, err
+		}))
+}
+
+type rawMCPHandler func(context.Context, *mcp.CallToolRequest, json.RawMessage) (any, error)
+
+// mcpToolHandler returns structured content for every result. Diagnostics go
+// to standard error only; standard output carries protocol messages.
+func mcpToolHandler(stderr io.Writer, meta mcp.Meta, handler rawMCPHandler) mcp.ToolHandler {
+	return func(ctx context.Context, request *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+		payload, err := handler(ctx, request, request.Params.Arguments)
+		if err != nil {
+			_, _ = fmt.Fprintf(stderr, "stele mcp: %s: %v\n", request.Params.Name, err)
+			return mcpErrorResult(err), nil
+		}
+		// Every payload is a plain struct of strings, numbers, and slices.
+		content, _ := json.Marshal(payload)
+		return &mcp.CallToolResult{
+			Meta: meta, StructuredContent: payload,
+			Content: []mcp.Content{&mcp.TextContent{Text: string(content)}},
+		}, nil
+	}
+}
+
+func mcpErrorResult(err error) *mcp.CallToolResult {
+	payload := map[string]any{"error": err.Error()}
+	var conflict *ReviewConflict
+	switch {
+	case errors.As(err, &conflict):
+		payload["code"] = "stale-snapshot"
+		payload["currentDigest"] = conflict.CurrentDigest
+	case errors.Is(err, context.Canceled) || errors.Is(err, errRunCancelled):
+		payload["code"] = "cancelled"
+	case errors.Is(err, errRunInProgress):
+		payload["code"] = "run-in-progress"
+	}
+	return &mcp.CallToolResult{
+		IsError: true, StructuredContent: payload,
+		Content: []mcp.Content{&mcp.TextContent{Text: err.Error()}},
+	}
+}
+
+func decodeMCPInput(raw json.RawMessage, output any) error {
+	if len(raw) == 0 {
+		raw = json.RawMessage(`{}`)
+	}
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(output); err != nil {
+		return fmt.Errorf("invalid tool input: %w", err)
+	}
+	var trailing any
+	if err := decoder.Decode(&trailing); !errors.Is(err, io.EOF) {
+		return errors.New("invalid tool input: trailing data after the JSON object")
+	}
+	return nil
+}
+
+func readTool(name, description string, schema map[string]any) *mcp.Tool {
+	return &mcp.Tool{
+		Name: name, Title: strings.ReplaceAll(name, "_", " "), Description: description,
+		InputSchema: schema, Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true, OpenWorldHint: boolPointer(false)},
+	}
+}
+
+func mutationTool(name, description string, schema map[string]any) *mcp.Tool {
+	return &mcp.Tool{
+		Name: name, Title: strings.ReplaceAll(name, "_", " "), Description: description,
+		InputSchema: schema, Annotations: &mcp.ToolAnnotations{OpenWorldHint: boolPointer(false)},
+	}
+}
+
+func boolPointer(value bool) *bool { return &value }
+
+type writerCloser struct{ io.Writer }
+
+func (writerCloser) Close() error { return nil }
+
+type readerCloser struct{ io.Reader }
+
+func (readerCloser) Close() error { return nil }
+
+// runMCPReviewServer serves structured MCP over the given streams until the
+// client disconnects. Renderer hosting is added by embed-review-ui.
+func runMCPReviewServer(
+	ctx context.Context,
+	backend mcpReviewBackend,
+	stdin io.Reader,
+	stdout, stderr io.Writer,
+) error {
+	server := newMCPReviewServer(backend, stderr)
+	return server.Run(ctx, &mcp.IOTransport{Reader: readerCloser{stdin}, Writer: writerCloser{stdout}})
+}
+
+func mcpCommand(arguments []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	set := flag.NewFlagSet("mcp", flag.ContinueOnError)
+	set.SetOutput(io.Discard)
+	root := set.String("root", "", "project root")
+	if err := set.Parse(arguments); err != nil {
+		return writeCommandError(stderr, err)
+	}
+	if len(set.Args()) > 0 {
+		return writeCommandError(stderr, fmt.Errorf(
+			"mcp does not accept positional arguments: %s",
+			strings.Join(set.Args(), " "),
+		))
+	}
+	backend, err := newDiskMCPReviewBackend(*root)
+	if err != nil {
+		return writeCommandError(stderr, err)
+	}
+	if err := runMCPReviewServer(context.Background(), backend, stdin, stdout, stderr); err != nil {
+		return writeCommandError(stderr, err)
+	}
+	return 0
+}

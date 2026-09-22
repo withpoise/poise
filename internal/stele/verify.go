@@ -125,6 +125,9 @@ func verifyScope(request verifyRequest) (Report, error) {
 		return Report{}, err
 	}
 	report := verifyLoaded(input)
+	if err := projectReportReview(request.root, request.scope, &report); err != nil {
+		return Report{}, err
+	}
 	if request.reportPath != "" {
 		absolute := resolveWithin(request.root, request.reportPath)
 		if err := writeJSON(absolute, report); err != nil {

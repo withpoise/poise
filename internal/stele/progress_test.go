@@ -181,6 +181,19 @@ func TestProgressIsSafeForConcurrentUse(t *testing.T) {
 	}
 }
 
+func TestProgressLifecycleWithNoTests(t *testing.T) {
+	fakeClock(t)
+
+	var output bytes.Buffer
+	progress := &lineProgress{state: newProgressState(&output, "[empty] ", reportStyle{})}
+	progress.planned(0, map[string]int{})
+	beforeDone := output.String()
+	progress.done()
+	if output.String() != beforeDone || beforeDone != "[empty] test execution: 0 tests in 0 files\n" {
+		t.Fatalf("empty line progress = %q", output.String())
+	}
+}
+
 // lockedBuffer is a buffer safe for concurrent writes.
 type lockedBuffer struct {
 	mutex  sync.Mutex
