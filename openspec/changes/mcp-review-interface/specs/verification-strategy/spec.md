@@ -18,7 +18,7 @@ A shared approval service SHALL validate the selected evidence entries, reviewer
 - `--all --yes` approves every pending entry without prompts.
 - `--confirmed-in-chat` records a confirmation that a human gave in an agent conversation, with `via: agent-confirmed`.
 
-The MCP review approval tool SHALL use the same service, require explicit selected entry IDs and the current review digest, and record `via: mcp-ui` only after a reviewer invokes its approval action. Without an interactive terminal, `--confirmed-in-chat`, `--yes`, or an explicit valid MCP approval call, Stele SHALL approve nothing. Proposal and implementation verification SHALL fail for entries that are unapproved or whose digest no longer matches.
+The MCP review approval tool SHALL use the same service, require explicit selected entry IDs and the current review digest, and record `via: mcp-ui` only after a reviewer invokes an approval action. Proposed verification entries shown in a plan review are suggestions until that action records them. Without an interactive terminal, `--confirmed-in-chat`, `--yes`, or an explicit valid MCP approval call, Stele SHALL approve nothing. Proposal and implementation verification SHALL fail for entries that are unapproved or whose digest no longer matches.
 
 #### Scenario: Report unapproved entries
 Verification-ID: scn.verificationstrategy.7efc234ae03e

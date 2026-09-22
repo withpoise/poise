@@ -23,6 +23,155 @@ func TestCLIHasStableExitCodes(t *testing.T) {
 	}
 }
 
+func TestReviewCommandSupportsScopesAndFocusedSelections(t *testing.T) {
+	root := reviewFixture(t)
+	assertReview := func(arguments ...string) ReviewSnapshotV1 {
+		t.Helper()
+		code, stdout, stderr := runCommand(t, append([]string{"review", "--root", root}, arguments...)...)
+		if code != 0 {
+			t.Fatalf("review %v = %d, %q", arguments, code, stderr)
+		}
+		var snapshot ReviewSnapshotV1
+		if err := json.Unmarshal([]byte(stdout), &snapshot); err != nil {
+			t.Fatalf("review output = %q: %v", stdout, err)
+		}
+		return snapshot
+	}
+	full := assertReview("--change", "example", "--json")
+	if len(full.Implementation.Specifications[0].Requirements[0].Scenarios) != 2 {
+		t.Fatalf("full review = %#v", full)
+	}
+	path := full.Implementation.Specifications[0].Path
+	for _, test := range []struct {
+		name string
+		args []string
+		want ReviewSelection
+	}{
+		{"path", []string{"--change", "example", "--path", path}, ReviewSelection{Path: path}},
+		{
+			"requirement",
+			[]string{"--change", "example", "--requirement", "req.demo.aaaaaaaaaaaa"},
+			ReviewSelection{RequirementID: "req.demo.aaaaaaaaaaaa"},
+		},
+		{
+			"scenario",
+			[]string{"--change", "example", "--scenario", evidenceScenarioID},
+			ReviewSelection{ScenarioID: evidenceScenarioID},
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			if got := assertReview(test.args...).Selection; got != test.want {
+				t.Fatalf("selection = %#v", got)
+			}
+		})
+	}
+	writeFixture(t, root, "openspec/specs/demo/spec.md", evidenceSpec)
+	if got := assertReview("--specs").Scope; got != (ReviewScope{Kind: "specs", ID: "specs"}) {
+		t.Fatalf("specs scope = %#v", got)
+	}
+	plan := assertReview("--change", "example", "--phase", "plan", "--scenario", evidenceScenarioID)
+	if plan.Phase != reviewPhasePlan || plan.Plan == nil || plan.Implementation != nil ||
+		plan.Selection.ScenarioID != evidenceScenarioID {
+		t.Fatalf("plan review = %#v", plan)
+	}
+	if implementation := assertReview("--change", "example", "--phase", "implementation"); implementation.Phase !=
+		reviewPhaseImplementation || implementation.Implementation == nil {
+		t.Fatalf("implementation review = %#v", implementation)
+	}
+	for _, test := range []struct {
+		args []string
+		want string
+	}{
+		{[]string{"--change", "example", "--phase", "later"}, `unknown review phase "later"`},
+		{[]string{"--specs", "--phase", "plan"}, "a plan review needs a change"},
+	} {
+		code, stdout, stderr := runCommand(t, append([]string{"review", "--root", root}, test.args...)...)
+		if code != 2 || stdout != "" || !strings.Contains(stderr, test.want) {
+			t.Fatalf("review %v = %d, %q, %q", test.args, code, stdout, stderr)
+		}
+	}
+}
+
+func TestReviewCommandRejectsAmbiguousAndOutsideSelections(t *testing.T) {
+	root := reviewFixture(t)
+	writeFixture(t, root, "openspec/changes/example/specs/other/spec.md", evidenceSpec)
+	code, stdout, stderr := runCommand(t, "review", "--root", root, "--change", "example",
+		"--path", "openspec/changes/example/specs/demo/spec.md", "--requirement", "req.demo.aaaaaaaaaaaa")
+	if code != 0 {
+		t.Fatalf("path-disambiguated review = %d, %q", code, stderr)
+	}
+	var focused ReviewSnapshotV1
+	if err := json.Unmarshal([]byte(stdout), &focused); err != nil ||
+		focused.Selection.Path != "openspec/changes/example/specs/demo/spec.md" ||
+		focused.Selection.RequirementID != "req.demo.aaaaaaaaaaaa" {
+		t.Fatalf("path-disambiguated snapshot = %#v, %v", focused, err)
+	}
+	for _, test := range []struct {
+		name string
+		args []string
+		want string
+	}{
+		{"ambiguous", []string{"--requirement", "req.demo.aaaaaaaaaaaa"}, "has 2 matches"},
+		{"outside", []string{"--path", filepath.Join(filepath.Dir(root), "outside.md")}, "outside the project"},
+		{"unknown", []string{"--scenario", "scn.demo.000000000000"}, "has 0 matches"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			arguments := append([]string{"review", "--root", root, "--change", "example"}, test.args...)
+			code, stdout, stderr := runCommand(t, arguments...)
+			if code != 2 || stdout != "" || !strings.Contains(stderr, test.want) {
+				t.Fatalf("review = %d, %q, %q", code, stdout, stderr)
+			}
+		})
+	}
+}
+
+func TestReviewOutputFileMatchesCanonicalStandardOutput(t *testing.T) {
+	root := reviewFixture(t)
+	code, stdout, stderr := runCommand(
+		t, "review", "--root", root, "--change", "example", "--scenario", evidenceScenarioID,
+	)
+	if code != 0 {
+		t.Fatal(stderr)
+	}
+	code, fileOutput, stderr := runCommand(t, "review", "--root", root, "--change", "example",
+		"--scenario", evidenceScenarioID, "--output-file", "artifacts/focused-review.json")
+	if code != 0 || fileOutput != "" {
+		t.Fatalf("file review = %d, %q, %q", code, fileOutput, stderr)
+	}
+	if got := readTestFile(t, root, "artifacts/focused-review.json"); got != stdout {
+		t.Fatal("--output-file bytes differ from stdout")
+	}
+}
+
+func TestReviewCommandReportsSerializationAndWriteFailures(t *testing.T) {
+	root := reviewFixture(t)
+	t.Run("serialization", func(t *testing.T) {
+		original := canonicalReviewJSON
+		t.Cleanup(func() { canonicalReviewJSON = original })
+		canonicalReviewJSON = func(ReviewSnapshotV1) ([]byte, error) {
+			return nil, errors.New("review serialization failed")
+		}
+		var stderr bytes.Buffer
+		code := reviewCommand(options{root: root, changeID: "example"}, io.Discard, &stderr)
+		if code != 2 || !strings.Contains(stderr.String(), "review serialization failed") {
+			t.Fatalf("review = %d, %q", code, stderr.String())
+		}
+	})
+
+	t.Run("write", func(t *testing.T) {
+		original := writeReviewJSON
+		t.Cleanup(func() { writeReviewJSON = original })
+		writeReviewJSON = func(string, any) error { return errors.New("review write failed") }
+		var stderr bytes.Buffer
+		code := reviewCommand(options{
+			root: root, changeID: "example", outputPath: "artifacts/review-output.json",
+		}, io.Discard, &stderr)
+		if code != 2 || !strings.Contains(stderr.String(), "writing the review: review write failed") {
+			t.Fatalf("review = %d, %q", code, stderr.String())
+		}
+	})
+}
+
 // @verifies scn.init.cbf5781012fa.unit
 func TestInitializeWritesConfigAndSkills(t *testing.T) {
 	root := fixtureRoot(t)

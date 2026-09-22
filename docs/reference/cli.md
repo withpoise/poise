@@ -13,6 +13,7 @@ stele verify [--stage proposal|implementation] [--change ID | --specs | --all] [
 stele test [targets...] [--change ID | --specs | --all] [--root PATH] [--evidence-file PATH] [--json] [OUTPUT]
 stele validate [--change ID | --specs | --all] [--root PATH] [--report-file PATH] [--evidence-file PATH] [--json] [--strict-versions] [OUTPUT]
 stele index [--change ID | --specs | --all] [--root PATH] [--output-file PATH] [--json]
+stele review [--change ID | --specs] [--phase plan|implementation] [--path SPEC] [--requirement ID | --scenario ID] [--root PATH] [--output-file PATH] [--json]
 stele approve [--change ID | --specs] [--evidence ID]... [--scenario ID]... [--all --yes | --confirmed-in-chat] [--by NAME] [--root PATH]
 stele plan migrate [--change ID | --specs] [--root PATH]
 stele ui ids [--change ID] [--check] [--root PATH] [--json]
@@ -20,6 +21,7 @@ stele ui discover [selections...] [--change ID | --specs] [--expect-digest DIGES
 stele ui capture [selections...] [--change ID | --specs] [--expect-digest DIGEST] [--root PATH] [--json]
 stele ui approve [scopes...] [--change ID | --specs] [--all --yes | --confirmed-in-chat] [--by NAME] [--expect-digest DIGEST] [--root PATH]
 stele ui show [selections...] [--change ID | --specs] [--phase plan|implementation] [--color auto|always|never] [--root PATH] [--json]
+stele mcp --root PATH
 stele lsp
 stele help
 stele version
@@ -257,6 +259,28 @@ void test("declines an expired card", () => {});
 - Steps and descriptions never create requirements, scenarios, evidence entries, approvals, or test selections, and never change linkage or an execution outcome. Unnumbered anchors without a description are read exactly as before.
 
 The index lists the flow of a requirement as [`implementationFlow`](/reference/link-index#implementation-flows), and the language server shows it on the requirement's hover card. Numbered anchors need a Stele release that reads them: update the pinned `stele-spec` before adding steps, because an older release reads only the requirement ID. Removing the steps and descriptions again needs no migration.
+## `stele review`
+
+Prints one canonical `ReviewSnapshotV1` from saved repository state, for the phase that `--phase plan` or `--phase implementation` selects (default `implementation`). A plan snapshot contains the change's proposal, delta specifications, design, tasks, and every proposed verification entry. An implementation snapshot contains readable specification prose, requirement-owned implementation sources with their ordered flow, scenario-owned evidence with bounded excerpts, exact run state, and source comparison. Both carry independent plan approval, linkage, execution, and human review states, the ordered attention list with its total, the actions the server offers, and a digest for concurrency checks. It writes JSON to standard output or the same bytes to `--output-file PATH`; `--json` is accepted for consistency.
+
+Choose exactly one owning scope with `--change ID` or `--specs`. Without either flag, Stele uses the configured change. A plan review needs a change. Narrow the snapshot with:
+
+| Option | Meaning |
+|---|---|
+| `--phase PHASE` | `plan` or `implementation` (default). |
+| `--path SPEC` | Include one specification file in the selected scope. Absolute paths must remain inside the project. |
+| `--requirement ID` | Include one unambiguous requirement and its scenarios. |
+| `--scenario ID` | Include one unambiguous scenario and its owning requirement. |
+
+`--requirement` and `--scenario` are mutually exclusive. A path can disambiguate an ID when the same stable ID occurs in more than one specification. An unknown phase, a plan phase without a change, and invalid, ambiguous, or outside-root selections exit with code `2`, name the invalid selection, and write no snapshot.
+
+The digest covers the phase, scope, and selection and the reviewed saved inputs: for a plan, every planning artifact and the verification plan; for an implementation, specification prose, plan entries and approvals, anchors, excerpts and the digest of every linked source file, execution evidence, and the repository input digest. It excludes the digest field itself, the revision, the worktree state, attention, and human review records. Identical inputs produce byte-identical output and the same digest. See [MCP review](/guide/mcp-review) for the contract.
+
+## `stele mcp`
+
+Runs a local MCP server over standard input and output for one required `--root PATH`. Standard output contains only MCP protocol messages and logs use standard error. The canonical root is fixed for the session; tool arguments cannot choose another project.
+
+The RC.7 server exposes `stele_list_reviews`, `stele_get_review`, `stele_open_review`, `stele_run_evidence`, `stele_approve_plan`, and `stele_record_review`. It returns structured review data without requiring a renderer. The follow-up `embed-review-ui` change adds the MCP Apps resource and loopback full review. Mutations require the phase, explicit IDs or targets, reviewer identity where applicable, and the current review digest. See [MCP review](/guide/mcp-review) for host setup, persistence, and the distinction between plan approval and human sign-off.
 
 ## `stele lsp`
 

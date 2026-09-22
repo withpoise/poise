@@ -1,0 +1,39 @@
+{
+  "project": "projects/checkout",
+  "change": "checkout",
+  "commit": {
+    "author": "Stele Fixtures <fixtures@stele.invalid>",
+    "date": "2026-09-22T12:00:00Z",
+    "message": "Checkout fixture"
+  },
+  "approve": {
+    "approver": "Fixture Reviewer",
+    "date": "2026-09-22",
+    "evidenceIds": ["scn.checkout.2b3c4d5e6f7a.unit", "scn.checkout.2b3c4d5e6f7a.e2e"]
+  },
+  "runs": [
+    { "path": "tests/checkout.test.ts", "selector": "places a valid order", "outcome": "passed" },
+    { "path": "tests/e2e/checkout.test.ts", "selector": "orders through the storefront", "outcome": "failed" },
+    { "path": "tests/checkout.test.ts", "selector": "rejects an empty basket", "outcome": "passed", "sourceChanged": true }
+  ],
+  "decisions": [
+    {
+      "phase": "implementation",
+      "selection": { "scenarioId": "scn.checkout.3c4d5e6f7a8b" },
+      "reviewer": "Fixture Reviewer",
+      "date": "2026-09-22T12:30:00Z",
+      "decision": "changes-requested",
+      "note": "Also reject a basket that only contains whitespace names."
+    }
+  ],
+  "snapshots": [
+    { "file": "plan-change.json", "phase": "plan" },
+    { "file": "plan-scenario.json", "phase": "plan", "selection": { "scenarioId": "scn.checkout.2b3c4d5e6f7a" } },
+    { "file": "implementation-change.json", "phase": "implementation" },
+    {
+      "file": "implementation-scenario.json",
+      "phase": "implementation",
+      "selection": { "scenarioId": "scn.checkout.2b3c4d5e6f7a" }
+    }
+  ]
+}

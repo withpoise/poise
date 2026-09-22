@@ -4,6 +4,7 @@ package tests
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -13,6 +14,9 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
 type commandResult struct {
@@ -27,83 +31,26 @@ type commandResult struct {
 // @verifies scn.validate.ddff25a243df.e2e
 func TestPackedPackageInitializesAndValidatesSeparateConsumer(t *testing.T) {
 	repositoryRoot := testRepositoryRoot(t)
-	temporaryRoot, err := os.MkdirTemp("", "stele-package-")
-	if err != nil {
-		t.Fatalf("create temporary package directory: %v", err)
-	}
-	t.Cleanup(func() {
-		if err := os.RemoveAll(temporaryRoot); err != nil {
-			t.Errorf("remove temporary package directory: %v", err)
-		}
-	})
-
-	npmEnvironment := setEnvironmentVariable(
-		testEnvironment(),
-		"NPM_CONFIG_CACHE",
-		filepath.Join(temporaryRoot, "npm-cache"),
-	)
-	pack := runCommand(
-		repositoryRoot,
-		npmEnvironment,
-		"npm",
-		"pack",
-		"--json",
-		"--pack-destination",
-		temporaryRoot,
-	)
-	requireCommandSuccess(t, "pack Stele", pack)
-
-	var packedFiles []struct {
-		Filename string `json:"filename"`
-		Files    []struct {
-			Path string `json:"path"`
-		} `json:"files"`
-	}
-	if err := json.Unmarshal([]byte(pack.stdout), &packedFiles); err != nil {
-		t.Fatalf("decode npm pack output %q: %v", pack.stdout, err)
-	}
-	if len(packedFiles) != 1 || packedFiles[0].Filename == "" {
-		t.Fatalf("expected one packed filename, got %#v", packedFiles)
-	}
-	packagedPaths := make(map[string]bool, len(packedFiles[0].Files))
-	for _, file := range packedFiles[0].Files {
-		packagedPaths[file.Path] = true
-	}
+	consumerRoot, packagedPaths := installPackedPackage(t, repositoryRoot)
 	for _, path := range []string{
 		"dist/stele-darwin-arm64",
 		"dist/stele-darwin-amd64",
 		"dist/stele-linux-arm64",
 		"dist/stele-linux-amd64",
 		"scripts/select-binary.mjs",
+		"fixtures/review-snapshot/v1/plan-change.json",
+		"fixtures/review-snapshot/v1/implementation-change.json",
 	} {
 		if !packagedPaths[path] {
 			t.Errorf("packed package is missing %s", path)
 		}
 	}
 
-	consumerRoot := filepath.Join(temporaryRoot, "consumer")
-	mustCreateDirectory(t, consumerRoot)
-	mustWriteFile(
-		t,
-		filepath.Join(consumerRoot, "package.json"),
-		"{\"name\":\"consumer\",\"private\":true,\"type\":\"module\"}\n",
-	)
-
-	install := runCommand(
-		consumerRoot,
-		npmEnvironment,
-		"npm",
-		"install",
-		"--no-audit",
-		"--no-fund",
-		filepath.Join(temporaryRoot, packedFiles[0].Filename),
-	)
-	requireCommandSuccess(t, "install packed Stele package", install)
-
 	// The consumer has no OpenSpec setup: stele init runs the bundled OpenSpec.
 	steleExecutable := packageExecutable(consumerRoot, "stele")
 	initResult := runCommand(consumerRoot, testEnvironment(), steleExecutable, "init")
 	requireCommandSuccess(t, "initialize consumer project", initResult)
+	requireInstalledMCPReview(t, consumerRoot, steleExecutable)
 
 	var config struct {
 		Change string `json:"change"`
@@ -234,16 +181,20 @@ func TestPackedPackageShipsTheUIContractWithoutAConcreteAdapter(t *testing.T) {
 		}
 	}
 
-	// The Go binary links no third-party module and no network client, so
-	// no provider can be fetched from Stele's own process.
-	list := runCommand(repositoryRoot, testEnvironment(), "go", "list", "-deps", "./cmd/stele")
+	// The Go binary links no concrete adapter. Its only third-party modules
+	// are the pinned official MCP SDK and that SDK's own dependencies, which
+	// the local MCP server and its loopback-only full review need.
+	list := runCommand(repositoryRoot, testEnvironment(), "go", "list", "-deps",
+		"-f", "{{.ImportPath}} {{with .Module}}{{.Path}}{{end}}", "./cmd/stele")
 	requireCommandSuccess(t, "list the binary's packages", list)
-	for importPath := range strings.FieldsSeq(list.stdout) {
-		firstElement, _, _ := strings.Cut(importPath, "/")
-		thirdParty := strings.Contains(firstElement, ".") &&
-			!strings.HasPrefix(importPath, "github.com/jensvansteen/stele/")
-		if thirdParty || importPath == "net" || importPath == "net/http" || importPath == "crypto/tls" {
-			t.Errorf("the stele binary links %s", importPath)
+	required := requiredModules(t, repositoryRoot)
+	for line := range strings.Lines(list.stdout) {
+		importPath, module, _ := strings.Cut(strings.TrimSpace(line), " ")
+		if adapter := namesUIAdapter(importPath); adapter != "" {
+			t.Errorf("the stele binary links the %s adapter %s", adapter, importPath)
+		}
+		if module != "" && module != "github.com/jensvansteen/stele" && !required[module] {
+			t.Errorf("the stele binary links %s from the unpinned module %s", importPath, module)
 		}
 	}
 
@@ -295,6 +246,197 @@ func writeUIAdapterProject(t *testing.T, root, adapter string) {
 		`"kind": "checkpoint", "order": 1, "title": "Form", "sourceDigest": `+
 		`"sha256:0000000000000000000000000000000000000000000000000000000000000000", `+
 		`"variants": {"light": ["render"], "dark": ["render"]}}]}`)
+}
+
+// requireInstalledMCPReview starts the installed structured MCP server.
+func requireInstalledMCPReview(t *testing.T, consumerRoot, steleExecutable string) {
+	t.Helper()
+	session := connectInstalledMCP(t, consumerRoot, steleExecutable, testEnvironment())
+	ctx := context.Background()
+	tools := 0
+	for _, err := range session.Tools(ctx, nil) {
+		if err != nil {
+			t.Fatalf("list installed MCP tools: %v", err)
+		}
+		tools++
+	}
+	if tools != 6 {
+		t.Fatalf("installed MCP server has %d tools", tools)
+	}
+}
+
+func connectInstalledMCP(t *testing.T, root, steleExecutable string, environment []string) *mcp.ClientSession {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	t.Cleanup(cancel)
+	command := exec.CommandContext(ctx, steleExecutable, "mcp", "--root", root)
+	command.Dir, command.Env = root, environment
+	client := mcp.NewClient(&mcp.Implementation{Name: "stele-package-test", Version: "1"}, nil)
+	session, err := client.Connect(ctx, &mcp.CommandTransport{Command: command, TerminateDuration: time.Second}, nil)
+	if err != nil {
+		t.Fatalf("start installed MCP server: %v", err)
+	}
+	t.Cleanup(func() {
+		if err := session.Close(); err != nil {
+			t.Errorf("close installed MCP server: %v", err)
+		}
+	})
+	return session
+}
+
+// installPackedPackage packs this repository and installs the package into a
+// separate consumer project, returning the consumer and the packed paths.
+func installPackedPackage(t *testing.T, repositoryRoot string) (string, map[string]bool) {
+	t.Helper()
+	temporaryRoot, err := os.MkdirTemp("", "stele-package-")
+	if err != nil {
+		t.Fatalf("create temporary package directory: %v", err)
+	}
+	t.Cleanup(func() {
+		if err := os.RemoveAll(temporaryRoot); err != nil {
+			t.Errorf("remove temporary package directory: %v", err)
+		}
+	})
+	npmEnvironment := setEnvironmentVariable(testEnvironment(), "NPM_CONFIG_CACHE",
+		filepath.Join(temporaryRoot, "npm-cache"))
+	pack := runCommand(repositoryRoot, npmEnvironment, "npm", "pack", "--json", "--pack-destination", temporaryRoot)
+	requireCommandSuccess(t, "pack Stele", pack)
+	var packedFiles []struct {
+		Filename string `json:"filename"`
+		Files    []struct {
+			Path string `json:"path"`
+		} `json:"files"`
+	}
+	if err := json.Unmarshal([]byte(pack.stdout), &packedFiles); err != nil {
+		t.Fatalf("decode npm pack output %q: %v", pack.stdout, err)
+	}
+	if len(packedFiles) != 1 || packedFiles[0].Filename == "" {
+		t.Fatalf("expected one packed filename, got %#v", packedFiles)
+	}
+	packagedPaths := make(map[string]bool, len(packedFiles[0].Files))
+	for _, file := range packedFiles[0].Files {
+		packagedPaths[file.Path] = true
+	}
+	consumerRoot := filepath.Join(temporaryRoot, "consumer")
+	mustCreateDirectory(t, consumerRoot)
+	mustWriteFile(t, filepath.Join(consumerRoot, "package.json"),
+		"{\"name\":\"consumer\",\"private\":true,\"type\":\"module\"}\n")
+	install := runCommand(consumerRoot, npmEnvironment, "npm", "install", "--no-audit", "--no-fund",
+		filepath.Join(temporaryRoot, packedFiles[0].Filename))
+	requireCommandSuccess(t, "install packed Stele package", install)
+	return consumerRoot, packagedPaths
+}
+
+// requiredModules lists the modules go.mod pins, the only third-party code
+// the binary may link.
+func requiredModules(t *testing.T, repositoryRoot string) map[string]bool {
+	t.Helper()
+	list := runCommand(repositoryRoot, testEnvironment(), "go", "list", "-m", "-f", "{{.Path}}", "all")
+	requireCommandSuccess(t, "list the pinned modules", list)
+	modules := make(map[string]bool)
+	for module := range strings.FieldsSeq(list.stdout) {
+		modules[module] = true
+	}
+	if !modules["github.com/modelcontextprotocol/go-sdk"] {
+		t.Fatalf("go.mod does not pin the MCP SDK:\n%s", list.stdout)
+	}
+	return modules
+}
+
+// presentationDependencies are packages that only a review renderer, its
+// browser build, or its presentation tests would need.
+var presentationDependencies = []string{
+	"@modelcontextprotocol/ext-apps", "@playwright/test", "playwright", "esbuild", "vite", "react", "react-dom",
+	"preact", "vue", "svelte", "lit", "tailwindcss", "postcss", "@stele/review-ui",
+}
+
+// presentationFile reports why a public source or package path is product
+// presentation: renderer source, styling, markup, or a browser build.
+func presentationFile(path string) string {
+	switch {
+	case strings.HasPrefix(path, "ui/"):
+		return "renderer source"
+	case strings.Contains(path, "mcp-review") && strings.HasPrefix(path, "scripts/"):
+		return "a browser build or development script"
+	case strings.HasPrefix(path, "docs/"), strings.HasPrefix(path, "node_modules/"):
+		return ""
+	}
+	switch strings.ToLower(filepath.Ext(path)) {
+	case ".css", ".scss", ".less", ".html", ".htm", ".tsx", ".jsx", ".vue", ".svelte":
+		return "presentation markup or styling"
+	}
+	return ""
+}
+
+// @verifies scn.mcpreview.b7f336f20b8c.integration
+func TestPublicSourceAndPackageContainNoProductPresentation(t *testing.T) {
+	repositoryRoot := testRepositoryRoot(t)
+	source := runCommand(repositoryRoot, testEnvironment(), "git", "ls-files", "--cached", "--others",
+		"--exclude-standard")
+	requireCommandSuccess(t, "list the public source tree", source)
+	sourcePaths := make(map[string]bool)
+	for path := range strings.FieldsSeq(source.stdout) {
+		if _, err := os.Stat(filepath.Join(repositoryRoot, filepath.FromSlash(path))); err != nil {
+			continue // deleted in the working tree
+		}
+		sourcePaths[path] = true
+		if reason := presentationFile(path); reason != "" {
+			t.Errorf("the public source tree contains %s: %s", reason, path)
+		}
+		if strings.HasPrefix(path, "tests/") && strings.Contains(path, "review-ui/") &&
+			!strings.HasSuffix(path, ".mts") {
+			t.Errorf("the compatibility harness contains a non-harness file: %s", path)
+		}
+	}
+	for _, path := range []string{
+		"internal/stele/review.go", "tools/reviewfixtures/main.go",
+		"fixtures/review-snapshot/v1/plan-change.json", "fixtures/review-snapshot/v1/implementation-change.json",
+	} {
+		if !sourcePaths[path] {
+			t.Errorf("the public source tree lacks the contract or boundary file %s", path)
+		}
+	}
+
+	environment := setEnvironmentVariable(testEnvironment(), "NPM_CONFIG_CACHE", filepath.Join(t.TempDir(), "cache"))
+	pack := runCommand(repositoryRoot, environment, "npm", "pack", "--dry-run", "--json", "--ignore-scripts")
+	requireCommandSuccess(t, "list the packed files", pack)
+	var packed []struct {
+		Files []struct {
+			Path string `json:"path"`
+		} `json:"files"`
+	}
+	if err := json.Unmarshal([]byte(pack.stdout), &packed); err != nil || len(packed) != 1 {
+		t.Fatalf("decode npm pack output: %v\n%s", err, pack.stdout)
+	}
+	fixtures := 0
+	for _, file := range packed[0].Files {
+		if reason := presentationFile(file.Path); reason != "" || strings.HasPrefix(file.Path, "tests/") {
+			t.Errorf("the packed package contains %s: %s", reason, file.Path)
+		}
+		if strings.HasPrefix(file.Path, "fixtures/review-snapshot/v1/") {
+			fixtures++
+		}
+	}
+	if fixtures < 5 {
+		t.Errorf("the packed package has %d canonical fixture files", fixtures)
+	}
+
+	var manifest struct {
+		Dependencies    map[string]string `json:"dependencies"`
+		DevDependencies map[string]string `json:"devDependencies"`
+		Scripts         map[string]string `json:"scripts"`
+	}
+	readJSONFile(t, filepath.Join(repositoryRoot, "package.json"), &manifest)
+	for _, dependency := range presentationDependencies {
+		if manifest.Dependencies[dependency] != "" || manifest.DevDependencies[dependency] != "" {
+			t.Errorf("package.json depends on the presentation package %s", dependency)
+		}
+	}
+	for name, script := range manifest.Scripts {
+		if strings.Contains(script, "mcp-review") || strings.Contains(script, "playwright") {
+			t.Errorf("package.json script %s builds or tests presentation: %s", name, script)
+		}
+	}
 }
 
 // requirePackageVersion checks that the installed binary names the version of

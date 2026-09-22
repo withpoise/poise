@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 1,
+  "phase": "plan",
+  "scope": {
+    "kind": "change",
+    "id": "checkout"
+  },
+  "selection": {},
+  "revision": "e175f69a55ad7dcd1f22fec05e8c951b4c375007",
+  "digest": "sha256:7a1c3c1b2cc7bc668a3c1d37e7335eeb0b0007034e388afb1c5c97dfc7c11bb9",
+  "repository": {
+    "dirty": true
+  },
+  "status": {
+    "planApproval": "stale",
+    "linkage": "not-applicable",
+    "execution": "not-applicable",
+    "humanReview": "not-reviewed"
+  },
+  "plan": {
+    "artifacts": [
+      {
+        "kind": "proposal",
+        "path": "openspec/changes/checkout/proposal.md",
+        "presence": "present",
+        "format": "markdown",
+        "digest": "sha256:adcca28a39136c18d2685f111c3dd6c694bac71e4c163391802078f9e539d9af",
+        "text": "## Why\n\nShoppers can fill a basket but cannot place an order. Checkout must validate the basket, reserve stock exactly once, and authorize the card before an order exists.\n\n## What Changes\n\n- Add order placement with basket validation and stock reservation.\n- Authorize the card before recording the order.\n\n## Impact\n\n- New `src/checkout`, `src/stock`, and `src/payment` modules.\n"
+      },
+      {
+        "kind": "specification",
+        "path": "openspec/changes/checkout/specs/checkout/spec.md",
+        "presence": "present",
+        "format": "markdown",
+        "digest": "sha256:4368a03ca9b1ffa435c1d782b2714c6f016c7990ac70c4bf54861acd9a70ca48",
+        "text": "\u003c!-- stele: spec v1 --\u003e\n## ADDED Requirements\n\n### Requirement: Place an order\nVerification-ID: req.checkout.1a2b3c4d5e6f\n\nThe checkout SHALL validate the basket, reserve the stock of every item, and record the order.\n\n#### Scenario: Place a valid order\nVerification-ID: scn.checkout.2b3c4d5e6f7a\n\n- **WHEN** a shopper places an order for items in stock\n- **THEN** the order is recorded and the stock of every item is reserved\n\n#### Scenario: Reject an empty basket\nVerification-ID: scn.checkout.3c4d5e6f7a8b\n\n- **WHEN** a shopper places an order with an empty basket\n- **THEN** the order is rejected with a readable reason\n\n#### Scenario: Reserve the last item once\nVerification-ID: scn.checkout.4d5e6f7a8b9c\n\n- **WHEN** two shoppers order the last item at the same time\n- **THEN** only one order reserves it\n"
+      },
+      {
+        "kind": "specification",
+        "path": "openspec/changes/checkout/specs/payment/spec.md",
+        "presence": "present",
+        "format": "markdown",
+        "digest": "sha256:44e66e0d25abfdd8c1fa0e082c97a22698ddec2209417f70912e3d6b33664a7a",
+        "text": "\u003c!-- stele: spec v1 --\u003e\n## ADDED Requirements\n\n### Requirement: Authorize the payment\nVerification-ID: req.payment.5e6f7a8b9c0d\n\nThe checkout SHALL authorize the card before it records the order.\n\n#### Scenario: Decline an expired card\nVerification-ID: scn.payment.6f7a8b9c0d1e\n\n- **WHEN** a shopper pays with an expired card\n- **THEN** the payment is declined and no order is recorded\n"
+      },
+      {
+        "kind": "design",
+        "path": "openspec/changes/checkout/design.md",
+        "presence": "present",
+        "format": "markdown",
+        "digest": "sha256:866bf4ff226869d927d9d8f3c11e59b87a7d195de2d75357a0df3d4ca905dd51",
+        "text": "## Decisions\n\n### Reserve stock through row locks\n\nEach basket item locks its stock row before the order is recorded, so two shoppers cannot reserve the last item twice.\n\n### Authorize before recording\n\nThe card is authorized first; a declined card records nothing.\n"
+      },
+      {
+        "kind": "tasks",
+        "path": "openspec/changes/checkout/tasks.md",
+        "presence": "present",
+        "format": "markdown",
+        "digest": "sha256:979c694942d8e9249a68e7670efe8b2a4a079401288c77fb1ecbacb4ba945908",
+        "text": "## 1. Checkout\n\n- [x] 1.1 Validate the basket\n- [x] 1.2 Reserve stock through row locks\n- [ ] 1.3 Authorize the card before recording the order\n"
+      },
+      {
+        "kind": "verification-plan",
+        "path": "openspec/changes/checkout/linkage-plan.json",
+        "presence": "present",
+        "format": "json",
+        "digest": "sha256:f17c3302c5b863152ed21776c755dfaf187ea53636687c0d6cc47fbf12673b94"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "scn.checkout.2b3c4d5e6f7a",
+        "title": "Place a valid order",
+        "requirementId": "req.checkout.1a2b3c4d5e6f",
+        "path": "openspec/changes/checkout/specs/checkout/spec.md",
+        "evidenceIds": [
+          "scn.checkout.2b3c4d5e6f7a.unit",
+          "scn.checkout.2b3c4d5e6f7a.e2e"
+        ]
+      },
+      {
+        "id": "scn.checkout.3c4d5e6f7a8b",
+        "title": "Reject an empty basket",
+        "requirementId": "req.checkout.1a2b3c4d5e6f",
+        "path": "openspec/changes/checkout/specs/checkout/spec.md",
+        "evidenceIds": [
+          "scn.checkout.3c4d5e6f7a8b.unit"
+        ]
+      },
+      {
+        "id": "scn.checkout.4d5e6f7a8b9c",
+        "title": "Reserve the last item once",
+        "requirementId": "req.checkout.1a2b3c4d5e6f",
+        "path": "openspec/changes/checkout/specs/checkout/spec.md",
+        "evidenceIds": []
+      },
+      {
+        "id": "scn.payment.6f7a8b9c0d1e",
+        "title": "Decline an expired card",
+        "requirementId": "req.payment.5e6f7a8b9c0d",
+        "path": "openspec/changes/checkout/specs/payment/spec.md",
+        "evidenceIds": [
+          "scn.payment.6f7a8b9c0d1e.unit"
+        ]
+      }
+    ],
+    "entries": [
+      {
+        "evidenceId": "scn.checkout.2b3c4d5e6f7a.unit",
+        "scenarioId": "scn.checkout.2b3c4d5e6f7a",
+        "requirementId": "req.checkout.1a2b3c4d5e6f",
+        "path": "openspec/changes/checkout/specs/checkout/spec.md",
+        "level": "unit",
+        "rationale": "Order placement is in-process logic over injected stock.",
+        "placement": "tests/checkout.test.ts",
+        "approval": "approved",
+        "suggestion": false,
+        "approvalRecord": {
+          "approver": "Fixture Reviewer",
+          "date": "2026-09-22",
+          "digest": "sha256:15d4561a838f062c7caf38d0d7e5f409e66fda0698801def6febae39172bc308",
+          "via": "mcp-ui",
+          "revision": "e175f69a55ad7dcd1f22fec05e8c951b4c375007"
+        }
+      },
+      {
+        "evidenceId": "scn.checkout.2b3c4d5e6f7a.e2e",
+        "scenarioId": "scn.checkout.2b3c4d5e6f7a",
+        "requirementId": "req.checkout.1a2b3c4d5e6f",
+        "path": "openspec/changes/checkout/specs/checkout/spec.md",
+        "level": "e2e",
+        "rationale": "Only the storefront journey proves the order is visible to the shopper.",
+        "placement": "tests/e2e/checkout.test.ts",
+        "approval": "approved",
+        "suggestion": false,
+        "approvalRecord": {
+          "approver": "Fixture Reviewer",
+          "date": "2026-09-22",
+          "digest": "sha256:36439cf0b86ae4a933deaf41e6e42cfc96984ea8145999b3e1537369203202a1",
+          "via": "mcp-ui",
+          "revision": "e175f69a55ad7dcd1f22fec05e8c951b4c375007"
+        }
+      },
+      {
+        "evidenceId": "scn.checkout.3c4d5e6f7a8b.unit",
+        "scenarioId": "scn.checkout.3c4d5e6f7a8b",
+        "requirementId": "req.checkout.1a2b3c4d5e6f",
+        "path": "openspec/changes/checkout/specs/checkout/spec.md",
+        "level": "unit",
+        "rationale": "Basket validation is a pure rule.",
+        "approval": "stale",
+        "suggestion": true,
+        "approvalRecord": {
+          "approver": "Fixture Reviewer",
+          "date": "2026-01-01",
+          "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "via": "cli"
+        }
+      },
+      {
+        "evidenceId": "scn.payment.6f7a8b9c0d1e.unit",
+        "scenarioId": "scn.payment.6f7a8b9c0d1e",
+        "requirementId": "req.payment.5e6f7a8b9c0d",
+        "path": "openspec/changes/checkout/specs/payment/spec.md",
+        "level": "unit",
+        "rationale": "Card expiry is decided before any network call.",
+        "placement": "tests/payment.test.ts",
+        "approval": "unapproved",
+        "suggestion": true
+      }
+    ]
+  },
+  "attention": [
+    {
+      "class": "staleness",
+      "code": "plan-approval-stale",
+      "reason": "The approval of scn.checkout.3c4d5e6f7a8b.unit no longer matches the entry or its scenario",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.checkout.3c4d5e6f7a8b.unit",
+        "path": "openspec/changes/checkout/specs/checkout/spec.md",
+        "requirementId": "req.checkout.1a2b3c4d5e6f",
+        "scenarioId": "scn.checkout.3c4d5e6f7a8b"
+      }
+    },
+    {
+      "class": "missing",
+      "code": "evidence-missing",
+      "reason": "scn.checkout.4d5e6f7a8b9c has no proposed evidence",
+      "target": {
+        "kind": "scenario",
+        "id": "scn.checkout.4d5e6f7a8b9c",
+        "path": "openspec/changes/checkout/specs/checkout/spec.md",
+        "requirementId": "req.checkout.1a2b3c4d5e6f",
+        "scenarioId": "scn.checkout.4d5e6f7a8b9c"
+      }
+    },
+    {
+      "class": "pending-decision",
+      "code": "human-review-pending",
+      "reason": "No reviewer has signed off on this review yet",
+      "target": {
+        "kind": "change",
+        "id": "checkout"
+      }
+    },
+    {
+      "class": "suggestion",
+      "code": "evidence-suggested",
+      "reason": "Proposed unit evidence scn.payment.6f7a8b9c0d1e.unit awaits explicit plan approval",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.payment.6f7a8b9c0d1e.unit",
+        "path": "openspec/changes/checkout/specs/payment/spec.md",
+        "requirementId": "req.payment.5e6f7a8b9c0d",
+        "scenarioId": "scn.payment.6f7a8b9c0d1e"
+      }
+    }
+  ],
+  "attentionTotal": 4,
+  "humanReview": {
+    "status": "not-reviewed"
+  },
+  "actions": [
+    {
+      "kind": "approve-plan",
+      "scope": {
+        "kind": "change",
+        "id": "checkout"
+      },
+      "evidenceIds": [
+        "scn.checkout.3c4d5e6f7a8b.unit",
+        "scn.payment.6f7a8b9c0d1e.unit"
+      ]
+    },
+    {
+      "kind": "record-review",
+      "scope": {
+        "kind": "change",
+        "id": "checkout"
+      },
+      "decisions": [
+        "approved",
+        "changes-requested"
+      ]
+    }
+  ]
+}

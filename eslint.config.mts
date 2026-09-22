@@ -3,7 +3,7 @@ import tseslint from "typescript-eslint";
 
 export default defineConfig(
   {
-    ignores: ["dist/**", "docs/.vitepress/dist/**", "node_modules/**"],
+    ignores: ["dist/**", "docs/.vitepress/dist/**", "node_modules/**", "fixtures/**"],
   },
   ...tseslint.configs.strictTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,

@@ -36,6 +36,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
+function isArray(value: unknown): value is unknown[] {
+  return Array.isArray(value);
+}
+
 function parseVerificationReport(value: string): VerificationReport {
   const parsed: unknown = JSON.parse(value);
   assert.ok(isRecord(parsed));
@@ -51,6 +55,40 @@ function parseVerificationReport(value: string): VerificationReport {
     linkage: parsed.verdicts.linkage,
     stages: { execution: parsed.stages.execution },
   };
+}
+
+interface ReviewSnapshot {
+  readonly schemaVersion: number;
+  readonly phase: string;
+  readonly selection: { readonly scenarioId?: string };
+  readonly digest: string;
+  readonly scenarioIds: readonly string[];
+}
+
+function parseReviewSnapshot(value: string): ReviewSnapshot {
+  const parsed: unknown = JSON.parse(value);
+  assert.ok(isRecord(parsed));
+  assert.equal(parsed.schemaVersion, 1);
+  assert.ok(typeof parsed.phase === "string");
+  assert.ok(isRecord(parsed.selection));
+  assert.ok(typeof parsed.digest === "string");
+  assert.ok(isRecord(parsed.implementation));
+  assert.ok(isArray(parsed.implementation.specifications));
+  const scenarioIds: string[] = [];
+  for (const specification of parsed.implementation.specifications) {
+    assert.ok(isRecord(specification) && isArray(specification.requirements));
+    for (const requirement of specification.requirements) {
+      assert.ok(isRecord(requirement) && isArray(requirement.scenarios));
+      for (const scenario of requirement.scenarios) {
+        assert.ok(isRecord(scenario) && typeof scenario.id === "string");
+        scenarioIds.push(scenario.id);
+      }
+    }
+  }
+  const selection: ReviewSnapshot["selection"] = typeof parsed.selection.scenarioId === "string"
+    ? { scenarioId: parsed.selection.scenarioId }
+    : {};
+  return { schemaVersion: 1, phase: parsed.phase, selection, digest: parsed.digest, scenarioIds };
 }
 
 async function passingFixture(context: TestContext): Promise<string> {
@@ -97,6 +135,43 @@ void test("exposes an executable verify command", async (context: TestContext): 
   assert.equal(report.schemaVersion, "2.1");
   assert.equal(report.linkage, "pass");
   assert.equal(report.verdict, "incomplete");
+});
+
+// @verifies scn.reviewservice.efb2f357ed0c.e2e
+void test("prints a focused canonical review snapshot", async (context: TestContext): Promise<void> => {
+  const root: string = await passingFixture(context);
+  const arguments_: readonly string[] = [
+    "review", "--root", root, "--change", "example", "--scenario", "scn.todo.abcdef012345", "--json",
+  ];
+  const result: SpawnSyncReturns<string> = cli(arguments_);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr, "");
+  assert.ok(result.stdout.endsWith("\n"));
+  const snapshot: ReviewSnapshot = parseReviewSnapshot(result.stdout);
+  assert.equal(snapshot.phase, "implementation");
+  assert.equal(snapshot.selection.scenarioId, "scn.todo.abcdef012345");
+  assert.match(snapshot.digest, /^sha256:[0-9a-f]{64}$/v);
+  assert.deepEqual(snapshot.scenarioIds, ["scn.todo.abcdef012345"]);
+  assert.equal(cli(arguments_).stdout, result.stdout);
+  const written: SpawnSyncReturns<string> = cli([...arguments_, "--output-file", "artifacts/review.snapshot.json"]);
+  assert.equal(written.status, 0, written.stderr);
+  assert.equal(written.stdout, "");
+  assert.equal(await fs.readFile(path.join(root, "artifacts/review.snapshot.json"), "utf8"), result.stdout);
+});
+
+// @verifies scn.reviewservice.9d4e8e9e51da.e2e
+void test("rejects an invalid installed review selection", async (context: TestContext): Promise<void> => {
+  const root: string = await passingFixture(context);
+  for (const [arguments_, message] of [
+    [["--change", "example", "--path", path.join(root, "..", "outside.md")], /outside the project/v],
+    [["--change", "example", "--scenario", "scn.other.abcdef012345"], /scn\.other\.abcdef012345.*0 matches/v],
+    [["--specs", "--phase", "plan"], /plan review needs a change/v],
+  ] as const) {
+    const result: SpawnSyncReturns<string> = cli(["review", "--root", root, ...arguments_]);
+    assert.equal(result.status, 2, result.stdout);
+    assert.equal(result.stdout, "");
+    assert.match(result.stderr, message);
+  }
 });
 
 // @verifies scn.verify.a2c7e48b610f.e2e

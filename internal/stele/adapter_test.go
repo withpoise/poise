@@ -157,6 +157,11 @@ func (backend memoryBackend) PlanPaths(root string, _ verificationScope) []strin
 	return []string{filepath.Join(root, "memory", "plan.json")}
 }
 
+func (backend memoryBackend) PlanArtifacts(root string, _ verificationScope) []planArtifactPath {
+	backend.record("PlanArtifacts")
+	return []planArtifactPath{{Kind: "proposal", Path: filepath.Join(root, "memory", "proposal.md")}}
+}
+
 func (backend memoryBackend) ArchivedSpecFiles(string, string) []string {
 	backend.record("ArchivedSpecFiles")
 	return nil

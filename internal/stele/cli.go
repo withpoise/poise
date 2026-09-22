@@ -32,6 +32,9 @@ Usage:
   stele index [--change ID | --specs | --all] [--target NAME]... [--root PATH] [--output-file PATH] [--json]
   stele approve [--change ID | --specs] [--evidence ID]... [--scenario ID]... [--all --yes | --confirmed-in-chat]
                 [--by NAME] [--root PATH]
+  stele review [--change ID | --specs] [--phase plan|implementation] [--path PATH]
+               [--requirement ID | --scenario ID] [--root PATH] [--output-file PATH] [--json]
+  stele mcp --root PATH
   stele plan migrate [--change ID | --specs] [--root PATH]
   stele lsp
 
@@ -87,8 +90,12 @@ type options struct {
 	// uiConfig is the ui object of stele.config.json, nil without one.
 	uiConfig *UiConfig
 	// targetsFrom is the archived change directory of annotate --targets-from.
-	targetsFrom string
-	outputPath  string
+	targetsFrom      string
+	outputPath       string
+	reviewPhase      string
+	reviewPath       string
+	requirementID    string
+	reviewScenarioID string
 	// deprecated lists the deprecated flags that were used.
 	deprecated []deprecatedFlag
 	// every is set while one scope of an --all run executes.
@@ -173,12 +180,14 @@ func Run(arguments []string, stdout, stderr io.Writer) int {
 			return writeCommandError(stderr, errUnknownUICommand)
 		}
 		command, rest = "ui "+rest[0], rest[1:]
+	case "mcp":
+		return mcpCommand(rest, standardInput, stdout, stderr)
 	case "plan":
 		if len(rest) == 0 || rest[0] != "migrate" {
 			return writeCommandError(stderr, errUnknownPlanCommand)
 		}
 		command, rest = "plan migrate", rest[1:]
-	case "init", "ids", "annotate", "verify", "test", "validate", "check", "approve", "index":
+	case "init", "ids", "annotate", "verify", "test", "validate", "check", "approve", "index", "review":
 	default:
 		_, _ = fmt.Fprintf(stderr, "stele: unknown command: %s\n", command)
 		return 2
@@ -229,6 +238,8 @@ func routeCommand(command string, parsed options, stdout, stderr io.Writer) int 
 	switch command {
 	case "index":
 		return indexCommand(parsed, stdout, stderr)
+	case "review":
+		return reviewCommand(parsed, stdout, stderr)
 	case "annotate":
 		return annotateCommand(parsed, stdout, stderr)
 	case "check":
@@ -446,8 +457,8 @@ func registerOutputFlags(flags *flag.FlagSet, command string, parsed *options) {
 	case "validate", "check":
 		register("report-file", "report", &parsed.reportPath)
 		register("evidence-file", "evidence", &parsed.evidencePath)
-	case "index":
-		flags.StringVar(&parsed.outputPath, "output-file", "", "index path")
+	case "index", "review":
+		flags.StringVar(&parsed.outputPath, "output-file", "", command+" path")
 	}
 }
 
@@ -481,6 +492,11 @@ func registerCommandFlags(flags *flag.FlagSet, command string, parsed *options) 
 	case "index":
 		flags.Var(listFlag{&parsed.selectedTargets}, "target", "targets to cover")
 		flags.BoolVar(&parsed.allScopes, "all", false, "check the current specifications and every active change")
+	case "review":
+		flags.StringVar(&parsed.reviewPhase, "phase", reviewPhaseImplementation, "review phase")
+		flags.StringVar(&parsed.reviewPath, "path", "", "specification path")
+		flags.StringVar(&parsed.requirementID, "requirement", "", "requirement ID")
+		flags.StringVar(&parsed.reviewScenarioID, "scenario", "", "scenario ID")
 	case "verify", "validate", "check":
 		flags.BoolVar(&parsed.strictVersions, "strict-versions", false, "fail on backend version drift")
 		fallthrough

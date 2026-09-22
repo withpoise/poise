@@ -41,6 +41,9 @@ type specificationBackend interface {
 	PlanPaths(root string, scope verificationScope) []string
 	// ArchivedSpecFiles lists the delta specs archived with a linkage plan.
 	ArchivedSpecFiles(root, planPath string) []string
+	// PlanArtifacts lists a change's planning artifacts in canonical review
+	// order, whether or not each file exists.
+	PlanArtifacts(root string, scope verificationScope) []planArtifactPath
 	// Validate runs the backend's own strict validation.
 	Validate(root string, scope verificationScope) (bool, error)
 	// Install prepares the backend's files for the Stele workflow.
@@ -198,6 +201,26 @@ func (backend openSpecBackend) PlanPaths(root string, scope verificationScope) [
 		})
 	}
 	return []string{filepath.Join(root, "openspec", "changes", scope.changeID, linkagePlanFile)}
+}
+
+// PlanArtifacts lists the proposal, each delta specification, the design,
+// the tasks, and the linkage plan of a change. A change without delta
+// specifications lists its specs directory, which a review shows as absent.
+func (backend openSpecBackend) PlanArtifacts(root string, scope verificationScope) []planArtifactPath {
+	directory := filepath.Join(root, "openspec", "changes", scope.changeID)
+	artifacts := []planArtifactPath{{Kind: "proposal", Path: filepath.Join(directory, "proposal.md")}}
+	specifications := backend.SpecFiles(root, scope)
+	if len(specifications) == 0 {
+		specifications = []string{filepath.Join(directory, "specs")}
+	}
+	for _, path := range specifications {
+		artifacts = append(artifacts, planArtifactPath{Kind: "specification", Path: path})
+	}
+	return append(artifacts,
+		planArtifactPath{Kind: "design", Path: filepath.Join(directory, "design.md")},
+		planArtifactPath{Kind: "tasks", Path: filepath.Join(directory, "tasks.md")},
+		planArtifactPath{Kind: "verification-plan", Path: backend.PlanPaths(root, scope)[0]},
+	)
 }
 
 func (backend openSpecBackend) ArchivedSpecFiles(_, planPath string) []string {
