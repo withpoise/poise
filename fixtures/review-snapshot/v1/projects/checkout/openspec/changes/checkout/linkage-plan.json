@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 2,
+  "changeId": "checkout",
+  "scenarios": {
+    "scn.checkout.2b3c4d5e6f7a": {
+      "evidence": [
+        {
+          "id": "scn.checkout.2b3c4d5e6f7a.unit",
+          "level": "unit",
+          "rationale": "Order placement is in-process logic over injected stock.",
+          "placement": "tests/checkout.test.ts"
+        },
+        {
+          "id": "scn.checkout.2b3c4d5e6f7a.e2e",
+          "level": "e2e",
+          "rationale": "Only the storefront journey proves the order is visible to the shopper.",
+          "placement": "tests/e2e/checkout.test.ts"
+        }
+      ]
+    },
+    "scn.checkout.3c4d5e6f7a8b": {
+      "evidence": [
+        {
+          "id": "scn.checkout.3c4d5e6f7a8b.unit",
+          "level": "unit",
+          "rationale": "Basket validation is a pure rule.",
+          "approval": {
+            "approver": "Fixture Reviewer",
+            "date": "2026-01-01",
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "via": "cli"
+          }
+        }
+      ]
+    },
+    "scn.payment.6f7a8b9c0d1e": {
+      "evidence": [
+        {
+          "id": "scn.payment.6f7a8b9c0d1e.unit",
+          "level": "unit",
+          "rationale": "Card expiry is decided before any network call.",
+          "placement": "tests/payment.test.ts"
+        }
+      ]
+    }
+  }
+}

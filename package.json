@@ -1,6 +1,6 @@
 {
   "name": "stele-spec",
-  "version": "0.1.0-rc.6",
+  "version": "0.1.0-rc.7",
   "packageManager": "npm@11.13.0",
   "type": "module",
   "bin": {
@@ -38,6 +38,7 @@
   "files": [
     "dist/",
     "scripts/select-binary.mjs",
+    "fixtures/review-snapshot/v1/",
     "docs/.vitepress/",
     "docs/concepts/",
     "docs/guide/",

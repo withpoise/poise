@@ -1,0 +1,393 @@
+package stele
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"encoding/json"
+	"io"
+	"reflect"
+	"slices"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+)
+
+type fakeMCPBackend struct {
+	snapshot ReviewSnapshotV1
+	err      error
+}
+
+func (backend *fakeMCPBackend) ListReviews(context.Context) ([]mcpReviewSummary, error) {
+	if backend.err != nil {
+		return nil, backend.err
+	}
+	return []mcpReviewSummary{{Scope: backend.snapshot.Scope, Phases: []mcpPhaseSummary{{
+		Phase: reviewPhaseImplementation, Digest: backend.snapshot.Digest, Status: backend.snapshot.Status,
+	}}}}, nil
+}
+
+func (backend *fakeMCPBackend) GetReview(context.Context, mcpReviewInput) (ReviewSnapshotV1, error) {
+	if backend.err != nil {
+		return ReviewSnapshotV1{}, backend.err
+	}
+	return backend.snapshot, nil
+}
+
+func (backend *fakeMCPBackend) RunEvidence(_ context.Context, _ mcpRunEvidenceInput,
+	progress func(string, float64, float64),
+) (ReviewSnapshotV1, error) {
+	if backend.err != nil {
+		return ReviewSnapshotV1{}, backend.err
+	}
+	progress("started", 0, 1)
+	progress("finished", 1, 1)
+	return backend.snapshot, nil
+}
+
+func (backend *fakeMCPBackend) ApprovePlan(context.Context, mcpApprovePlanInput) (ReviewSnapshotV1, error) {
+	if backend.err != nil {
+		return ReviewSnapshotV1{}, backend.err
+	}
+	return backend.snapshot, nil
+}
+
+func (backend *fakeMCPBackend) RecordReview(context.Context, mcpRecordReviewInput) (ReviewSnapshotV1, error) {
+	if backend.err != nil {
+		return ReviewSnapshotV1{}, backend.err
+	}
+	return backend.snapshot, nil
+}
+
+func fakeSnapshot() ReviewSnapshotV1 {
+	return ReviewSnapshotV1{
+		SchemaVersion: 1, Phase: reviewPhaseImplementation, Scope: ReviewScope{Kind: "change", ID: "checkout"},
+		Digest:         "sha256:" + strings.Repeat("a", 64),
+		Implementation: &ReviewImplementation{Specifications: []ReviewSpecification{}},
+		Attention:      []ReviewAttentionItem{}, Actions: []ReviewAction{},
+	}
+}
+
+func connectMCPOverPipes(t *testing.T, backend mcpReviewBackend, stderr io.Writer) *mcp.ClientSession {
+	return connectMCPOverPipesWithOptions(t, backend, stderr, nil)
+}
+
+// recordedStream records everything the server writes to a stream.
+type recordedStream struct {
+	mu     sync.Mutex
+	buffer bytes.Buffer
+}
+
+func (stream *recordedStream) Write(content []byte) (int, error) {
+	stream.mu.Lock()
+	defer stream.mu.Unlock()
+	return stream.buffer.Write(content)
+}
+
+func (stream *recordedStream) String() string {
+	stream.mu.Lock()
+	defer stream.mu.Unlock()
+	return stream.buffer.String()
+}
+
+func connectMCPOverPipesWithOptions(t *testing.T, backend mcpReviewBackend,
+	stderr io.Writer, options *mcp.ClientOptions,
+) *mcp.ClientSession {
+	session, _ := connectRecordedMCP(t, backend, stderr, options)
+	return session
+}
+
+// connectRecordedMCP connects a client to an in-process server and also
+// returns a copy of every byte the server wrote to standard output.
+func connectRecordedMCP(t *testing.T, backend mcpReviewBackend,
+	stderr io.Writer, options *mcp.ClientOptions,
+) (*mcp.ClientSession, *recordedStream) {
+	t.Helper()
+	clientReader, serverWriter := io.Pipe()
+	serverReader, clientWriter := io.Pipe()
+	recorded := &recordedStream{}
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+	done := make(chan error, 1)
+	go func() {
+		done <- runMCPReviewServer(ctx, backend, serverReader, io.MultiWriter(serverWriter, recorded), stderr)
+	}()
+	client := mcp.NewClient(&mcp.Implementation{Name: "stele-test", Version: "1"}, options)
+	session, err := client.Connect(ctx, &mcp.IOTransport{Reader: clientReader, Writer: clientWriter}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		_ = session.Close()
+		_ = clientWriter.Close()
+		select {
+		case <-done:
+		case <-time.After(2 * time.Second):
+			t.Error("MCP server did not stop")
+		}
+	})
+	return session, recorded
+}
+
+func callMCPTool(t *testing.T, session *mcp.ClientSession, name string, arguments any) *mcp.CallToolResult {
+	t.Helper()
+	result, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: name, Arguments: arguments})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return result
+}
+
+func mcpResultSnapshot(result *mcp.CallToolResult) (ReviewSnapshotV1, error) {
+	content, err := json.Marshal(result.StructuredContent)
+	if err != nil {
+		return ReviewSnapshotV1{}, err
+	}
+	var output mcpReviewOutput
+	if err := json.Unmarshal(content, &output); err != nil {
+		return ReviewSnapshotV1{}, err
+	}
+	return output.Snapshot, nil
+}
+
+func mcpStructured(t *testing.T, result *mcp.CallToolResult, output any) {
+	t.Helper()
+	content, err := json.Marshal(result.StructuredContent)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(content, output); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func listMCPTools(t *testing.T, session *mcp.ClientSession) map[string]*mcp.Tool {
+	t.Helper()
+	tools := make(map[string]*mcp.Tool)
+	for tool, err := range session.Tools(context.Background(), nil) {
+		if err != nil {
+			t.Fatal(err)
+		}
+		tools[tool.Name] = tool
+	}
+	return tools
+}
+
+func TestMCPRunForwardsSDKProgressNotifications(t *testing.T) {
+	progress := make(chan *mcp.ProgressNotificationParams, 2)
+	clientOptions := &mcp.ClientOptions{ProgressNotificationHandler: func(_ context.Context,
+		request *mcp.ProgressNotificationClientRequest,
+	) {
+		progress <- request.Params
+	}}
+	snapshot := fakeSnapshot()
+	session := connectMCPOverPipesWithOptions(t, &fakeMCPBackend{snapshot: snapshot}, io.Discard, clientOptions)
+	result, err := session.CallTool(context.Background(), &mcp.CallToolParams{
+		Meta: mcp.Meta{"progressToken": "run-1"}, Name: "stele_run_evidence",
+		Arguments: map[string]any{
+			"scope": snapshot.Scope, "evidenceIds": []string{"ev"},
+			"targets":        []map[string]any{{"path": "tests/ev.test.mts", "selector": "ev"}},
+			"expectedDigest": snapshot.Digest,
+		},
+	})
+	if err != nil || result.IsError {
+		t.Fatalf("run = %#v, %v", result, err)
+	}
+	for index, want := range []float64{0, 1} {
+		select {
+		case notification := <-progress:
+			if notification.ProgressToken != "run-1" || notification.Progress != want {
+				t.Fatalf("progress %d = %#v", index, notification)
+			}
+		case <-time.After(time.Second):
+			t.Fatalf("missing progress notification %d", index)
+		}
+	}
+}
+
+// @verifies scn.mcpreview.b0a2b22b2bf3.integration
+func TestMCPClientDiscoversStableToolsAndReadsAScenarioReview(t *testing.T) {
+	root := reviewFixture(t)
+	backend, err := newDiskMCPReviewBackend(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	session := connectMCPOverPipes(t, backend, io.Discard)
+	if initialized := session.InitializeResult(); initialized == nil || initialized.ServerInfo.Name != "stele" {
+		t.Fatalf("initialize result = %#v", initialized)
+	}
+	tools := listMCPTools(t, session)
+	names := make([]string, 0, len(tools))
+	for name := range tools {
+		names = append(names, name)
+	}
+	slices.Sort(names)
+	want := slices.Clone(mcpReviewToolNames)
+	slices.Sort(want)
+	if !slices.Equal(names, want) {
+		t.Fatalf("tools = %q", names)
+	}
+	again := listMCPTools(t, session)
+	for name, tool := range tools {
+		first, _ := json.Marshal(tool.InputSchema)
+		second, _ := json.Marshal(again[name].InputSchema)
+		if !bytes.Equal(first, second) || !strings.Contains(string(first), `"additionalProperties":false`) {
+			t.Fatalf("%s schema is not stable and closed: %s", name, first)
+		}
+	}
+	scope := ReviewScope{Kind: "change", ID: "example"}
+	selection := ReviewSelection{ScenarioID: evidenceScenarioID}
+	result := callMCPTool(t, session, "stele_get_review", reviewToolArguments(scope, selection))
+	snapshot := toolSnapshot(t, result)
+	direct, err := changeReview(root, selection)
+	if err != nil {
+		t.Fatal(err)
+	}
+	directJSON, _ := CanonicalReviewJSON(direct)
+	toolJSON, _ := CanonicalReviewJSON(snapshot)
+	if !bytes.Equal(directJSON, toolJSON) || snapshot.Selection != selection {
+		t.Fatalf("tool snapshot differs from the canonical composer:\n%s\n%s", toolJSON, directJSON)
+	}
+	if result.Meta != nil {
+		t.Fatalf("data tool carried UI metadata: %#v", result.Meta)
+	}
+}
+
+// @verifies scn.mcpreview.8ffc69d75a41.integration
+func TestMCPClientWithoutAppsSupportUsesEveryActionThroughTools(t *testing.T) {
+	root := reviewFixture(t)
+	backend, err := newDiskMCPReviewBackend(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	session := connectMCPOverPipesWithOptions(t, backend, io.Discard, nil)
+	scope := ReviewScope{Kind: "change", ID: "example"}
+	arguments := reviewToolArguments(scope, ReviewSelection{})
+	opened := toolSnapshot(t, callMCPTool(t, session, "stele_open_review", arguments))
+	fetched := toolSnapshot(t, callMCPTool(t, session, "stele_get_review", arguments))
+	if !reflect.DeepEqual(opened, fetched) {
+		t.Fatal("the open and get tools returned different snapshots")
+	}
+	kinds := make([]string, 0, len(fetched.Actions))
+	for _, action := range fetched.Actions {
+		kinds = append(kinds, action.Kind)
+	}
+	if !slices.Equal(kinds, []string{"run", "approve-plan", "record-review"}) {
+		t.Fatalf("offered actions = %q", kinds)
+	}
+	run := fetched.Actions[0]
+	afterRun := toolSnapshot(t, callMCPTool(t, session, "stele_run_evidence", map[string]any{
+		"scope": scope, "evidenceIds": run.EvidenceIDs, "targets": run.Targets, "expectedDigest": fetched.Digest,
+	}))
+	approved := toolSnapshot(t, callMCPTool(t, session, "stele_approve_plan", map[string]any{
+		"scope": scope, "evidenceIds": fetched.Actions[1].EvidenceIDs, "reviewer": "Jens",
+		"expectedDigest": afterRun.Digest,
+	}))
+	recorded := toolSnapshot(t, callMCPTool(t, session, "stele_record_review", map[string]any{
+		"scope": scope, "reviewer": "Jens", "decision": "approved", "expectedDigest": approved.Digest,
+	}))
+	if approved.Status.PlanApproval != "approved" || recorded.HumanReview.Status != "approved" ||
+		approved.Digest == "" {
+		t.Fatalf("plan=%q review=%q", approved.Status.PlanApproval, recorded.HumanReview.Status)
+	}
+}
+
+// @verifies scn.mcpreview.263fea079ca4.integration
+func TestMCPProgressAndDiagnosticsKeepStandardOutputFramed(t *testing.T) {
+	var stderr recordedStream
+	progress := make(chan struct{}, 4)
+	options := &mcp.ClientOptions{ProgressNotificationHandler: func(context.Context,
+		*mcp.ProgressNotificationClientRequest,
+	) {
+		progress <- struct{}{}
+	}}
+	snapshot := fakeSnapshot()
+	session, stdout := connectRecordedMCP(t, &fakeMCPBackend{snapshot: snapshot}, &stderr, options)
+	result, err := session.CallTool(context.Background(), &mcp.CallToolParams{
+		Meta: mcp.Meta{"progressToken": "framed"}, Name: "stele_run_evidence",
+		Arguments: map[string]any{
+			"scope": snapshot.Scope, "evidenceIds": []string{"ev"},
+			"targets":        []map[string]any{{"path": "tests/ev.test.mts", "selector": "ev"}},
+			"expectedDigest": snapshot.Digest,
+		},
+	})
+	if err != nil || result.IsError {
+		t.Fatalf("run = %#v, %v", result, err)
+	}
+	for range 2 {
+		<-progress
+	}
+	bad := callMCPTool(t, session, "stele_get_review", map[string]any{
+		"scope": map[string]any{"kind": "change", "id": "checkout"}, "root": "/outside",
+	})
+	if !bad.IsError || !strings.Contains(stderr.String(), `stele mcp: stele_get_review: invalid tool input`) {
+		t.Fatalf("bad=%#v stderr=%q", bad, stderr.String())
+	}
+	if len(listMCPTools(t, session)) != len(mcpReviewToolNames) {
+		t.Fatal("the protocol stream broke after a diagnostic")
+	}
+	lines := strings.Split(strings.TrimSpace(stdout.String()), "\n")
+	notifications := 0
+	for _, line := range lines {
+		var message struct {
+			JSONRPC string `json:"jsonrpc"`
+			Method  string `json:"method"`
+		}
+		if err := json.Unmarshal([]byte(line), &message); err != nil || message.JSONRPC != "2.0" {
+			t.Fatalf("standard output line is not an MCP message: %q", line)
+		}
+		if message.Method == "notifications/progress" {
+			notifications++
+		}
+	}
+	if notifications != 2 || strings.Contains(stdout.String(), "stele mcp:") {
+		t.Fatalf("progress notifications = %d; stdout:\n%s", notifications, stdout.String())
+	}
+	scanner := bufio.NewScanner(strings.NewReader(stderr.String()))
+	for scanner.Scan() {
+		if json.Valid(scanner.Bytes()) {
+			t.Fatalf("protocol traffic reached standard error: %q", scanner.Text())
+		}
+	}
+}
+
+// @verifies scn.mcpreview.8ffc69d75a41.integration
+func TestMCPStructuredBuildKeepsEveryTool(t *testing.T) {
+	root := reviewFixture(t)
+	backend, err := newDiskMCPReviewBackend(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	session := connectMCPOverPipesWithOptions(t, backend, io.Discard, nil)
+	for _, tool := range listMCPTools(t, session) {
+		if tool.Meta != nil {
+			t.Fatalf("%s advertises UI metadata without a renderer: %#v", tool.Name, tool.Meta)
+		}
+	}
+	scope := ReviewScope{Kind: "change", ID: "example"}
+	opened := callMCPTool(t, session, "stele_open_review", reviewToolArguments(scope, ReviewSelection{}))
+	snapshot := toolSnapshot(t, opened)
+	if opened.Meta != nil {
+		t.Fatalf("open review metadata = %#v", opened.Meta)
+	}
+	var list mcpListReviewsOutput
+	mcpStructured(t, callMCPTool(t, session, "stele_list_reviews", map[string]any{}), &list)
+	if len(list.Reviews) != 1 || len(list.Reviews[0].Phases) != 2 {
+		t.Fatalf("list = %#v", list)
+	}
+	approved := toolSnapshot(t, callMCPTool(t, session, "stele_approve_plan", map[string]any{
+		"scope": scope, "evidenceIds": []string{otherScenarioID + ".unit"}, "reviewer": "Jens",
+		"expectedDigest": snapshot.Digest,
+	}))
+	recorded := toolSnapshot(t, callMCPTool(t, session, "stele_record_review", map[string]any{
+		"scope": scope, "reviewer": "Jens", "decision": "changes-requested", "note": "Add the e2e test.",
+		"expectedDigest": approved.Digest,
+	}))
+	if approved.Status.PlanApproval != "approved" || recorded.HumanReview.Status != "changes-requested" {
+		t.Fatalf("mutations without a renderer: plan=%q review=%q", approved.Status.PlanApproval,
+			recorded.HumanReview.Status)
+	}
+}

@@ -3,6 +3,7 @@ package stele
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -76,6 +77,88 @@ func (diskFiles) children(directory string) ([]string, []string) {
 		}
 	}
 	return files, directories
+}
+
+// rootedDiskFiles exposes only existing files whose canonical path remains
+// below one canonical project root. MCP uses it for every review composition
+// read so a repository symlink cannot disclose content outside --root.
+type rootedDiskFiles struct{ root string }
+
+func newRootedDiskFiles(root string) (rootedDiskFiles, error) {
+	canonical, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		return rootedDiskFiles{}, err
+	}
+	return rootedDiskFiles{root: filepath.Clean(canonical)}, nil
+}
+
+func (files rootedDiskFiles) resolve(path string) (string, error) {
+	absolute, err := filepath.Abs(path)
+	if err != nil || !pathWithin(files.root, absolute) {
+		return "", fmt.Errorf("repository path %q is outside the configured project", path)
+	}
+	resolved, err := filepath.EvalSymlinks(absolute)
+	if err != nil {
+		return "", err
+	}
+	if !pathWithin(files.root, resolved) {
+		return "", fmt.Errorf("repository path %q is outside the configured project", path)
+	}
+	return resolved, nil
+}
+
+func pathWithin(root, path string) bool {
+	relative, err := filepath.Rel(root, path)
+	return err == nil && relative != ".." && !strings.HasPrefix(relative, ".."+string(filepath.Separator))
+}
+
+func (files rootedDiskFiles) readFile(path string) ([]byte, error) {
+	resolved, err := files.resolve(path)
+	if err != nil {
+		return nil, err
+	}
+	return os.ReadFile(resolved)
+}
+
+func (files rootedDiskFiles) walk(directory string, accept func(string) bool) []string {
+	resolved, err := files.resolve(directory)
+	if err != nil {
+		return nil
+	}
+	return walkFiles(resolved, func(path string) bool {
+		canonical, resolveErr := files.resolve(path)
+		return resolveErr == nil && accept(canonical)
+	})
+}
+
+func (files rootedDiskFiles) isFile(path string) bool {
+	resolved, err := files.resolve(path)
+	return err == nil && fileExists(resolved)
+}
+
+func (files rootedDiskFiles) children(directory string) ([]string, []string) {
+	resolved, err := files.resolve(directory)
+	if err != nil {
+		return nil, nil
+	}
+	entries, _ := os.ReadDir(resolved)
+	regular, directories := make([]string, 0), make([]string, 0)
+	for _, entry := range entries {
+		child, resolveErr := files.resolve(filepath.Join(resolved, entry.Name()))
+		if resolveErr != nil {
+			continue
+		}
+		info, statErr := os.Stat(child)
+		switch {
+		case statErr != nil:
+			// The entry disappeared after it was resolved.
+		case info.IsDir():
+			directories = append(directories, entry.Name())
+		case info.Mode().IsRegular():
+			regular = append(regular, entry.Name())
+		}
+	}
+	return regular, directories
 }
 
 func walkFiles(root string, accept func(string) bool) []string {

@@ -1,0 +1,184 @@
+package stele
+
+import (
+	"errors"
+	"slices"
+	"strings"
+	"testing"
+)
+
+const (
+	planProposal = "## Why\n\nValues must be returned.\n"
+	planDesign   = "## Decisions\n\nStore values in memory.\n"
+	planTasks    = "- [ ] 1.1 Return the value\n"
+)
+
+// planReviewFixture is a change with every planning artifact, two delta
+// specifications, and a verification plan with approved and pending entries.
+func planReviewFixture(t *testing.T) string {
+	t.Helper()
+	root := reviewFixture(t)
+	writeFixture(t, root, "openspec/changes/example/proposal.md", planProposal)
+	writeFixture(t, root, "openspec/changes/example/design.md", planDesign)
+	writeFixture(t, root, "openspec/changes/example/tasks.md", planTasks)
+	writeFixture(t, root, "openspec/changes/example/specs/archive/spec.md", strings.NewReplacer(
+		"req.demo.aaaaaaaaaaaa", "req.demo.dddddddddddd", evidenceScenarioID, "scn.demo.eeeeeeeeeeee",
+		otherScenarioID, "scn.demo.ffffffffffff", "Return value", "Archive value").Replace(evidenceSpec))
+	unit := approved(t, root, entry(evidenceScenarioID, "unit", "Pure logic."))
+	unit.Placement = "tests/value.test.mts"
+	writeEvidencePlan(t, root, map[string][]EvidenceEntry{
+		evidenceScenarioID:      {unit, entry(evidenceScenarioID, "e2e", "The user journey.")},
+		otherScenarioID:         {entry(otherScenarioID, "unit", "Pure logic.")},
+		"scn.demo.eeeeeeeeeeee": {entry("scn.demo.eeeeeeeeeeee", "unit", "Archive logic.")},
+	})
+	return root
+}
+
+func planReview(t *testing.T, root string, selection ReviewSelection) ReviewSnapshotV1 {
+	t.Helper()
+	snapshot, err := ComposeReviewSnapshot(root, ReviewRequest{
+		Phase: reviewPhasePlan, Scope: ReviewScope{Kind: "change", ID: "example"}, Selection: selection,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return snapshot
+}
+
+// @verifies scn.reviewservice.3e95ea8226fb.unit
+func TestPlanReviewComposesTheChangePlanAsOneBundle(t *testing.T) {
+	root := planReviewFixture(t)
+	snapshot := planReview(t, root, ReviewSelection{})
+	if snapshot.Phase != reviewPhasePlan || snapshot.Plan == nil || snapshot.Implementation != nil ||
+		snapshot.Repository.InputDigest != "" {
+		t.Fatalf("plan snapshot = %#v", snapshot)
+	}
+	kinds, texts := make([]string, 0), make([]string, 0)
+	for _, artifact := range snapshot.Plan.Artifacts {
+		kinds = append(kinds, artifact.Kind+" "+artifact.Path)
+		if artifact.Presence != "present" || !strings.HasPrefix(artifact.Digest, "sha256:") {
+			t.Fatalf("artifact = %#v", artifact)
+		}
+		texts = append(texts, artifact.Text)
+	}
+	if !slices.Equal(kinds, []string{
+		"proposal openspec/changes/example/proposal.md",
+		"specification openspec/changes/example/specs/archive/spec.md",
+		"specification openspec/changes/example/specs/demo/spec.md",
+		"design openspec/changes/example/design.md",
+		"tasks openspec/changes/example/tasks.md",
+		"verification-plan openspec/changes/example/linkage-plan.json",
+	}) {
+		t.Fatalf("artifact order = %q", kinds)
+	}
+	if texts[0] != planProposal || texts[2] != evidenceSpec || texts[3] != planDesign || texts[4] != planTasks ||
+		texts[5] != "" || snapshot.Plan.Artifacts[0].Format != "markdown" ||
+		snapshot.Plan.Artifacts[5].Format != "json" {
+		t.Fatalf("artifact text = %q", texts)
+	}
+	entries := make([]string, 0)
+	for _, item := range snapshot.Plan.Entries {
+		entries = append(entries, strings.Join([]string{
+			item.EvidenceID, item.Level, item.Rationale, item.Placement, item.Approval,
+		}, "|"))
+		if item.Suggestion == (item.Approval == "approved") {
+			t.Fatalf("suggestion label = %#v", item)
+		}
+	}
+	if !slices.Equal(entries, []string{
+		"scn.demo.eeeeeeeeeeee.unit|unit|Archive logic.||unapproved",
+		evidenceScenarioID + ".unit|unit|Pure logic.|tests/value.test.mts|approved",
+		evidenceScenarioID + ".e2e|e2e|The user journey.||unapproved",
+		otherScenarioID + ".unit|unit|Pure logic.||unapproved",
+	}) {
+		t.Fatalf("entries = %q", entries)
+	}
+	if snapshot.Plan.Entries[1].ApprovalRecord == nil || snapshot.Status.PlanApproval != "unapproved" ||
+		snapshot.Status.Linkage != "not-applicable" || snapshot.Status.Execution != "not-applicable" {
+		t.Fatalf("approval state = %#v, %#v", snapshot.Plan.Entries[1], snapshot.Status)
+	}
+	content := mustCanonical(t, snapshot)
+	excluded := []string{`"excerpt"`, `"runRevision"`, `"sourceComparison"`, `"implementations"`, `"pull`}
+	for _, excluded := range excluded {
+		if strings.Contains(content, excluded) {
+			t.Fatalf("plan snapshot carries %s", excluded)
+		}
+	}
+	for _, mutation := range []struct{ path, text string }{
+		{"openspec/changes/example/proposal.md", planProposal + "More.\n"},
+		{"openspec/changes/example/specs/archive/spec.md", evidenceSpec + "\n"},
+		{"openspec/changes/example/design.md", planDesign + "More.\n"},
+		{"openspec/changes/example/tasks.md", planTasks + "- [ ] 1.2 More\n"},
+		{changePlanPath, readTestFile(t, root, changePlanPath) + " "},
+	} {
+		original := readTestFile(t, root, mutation.path)
+		writeFixture(t, root, mutation.path, mutation.text)
+		if changed := planReview(t, root, ReviewSelection{}); changed.Digest == snapshot.Digest {
+			t.Fatalf("changing %s kept the plan digest", mutation.path)
+		}
+		writeFixture(t, root, mutation.path, original)
+	}
+	writeFixture(t, root, "src/demo.mts", readTestFile(t, root, "src/demo.mts")+"// implementation only\n")
+	if again := planReview(t, root, ReviewSelection{}); again.Digest != snapshot.Digest {
+		t.Fatal("an implementation change invalidated the plan digest")
+	}
+}
+
+func TestPlanReviewShowsAbsentArtifactsAndFocusedEntries(t *testing.T) {
+	root := reviewFixture(t)
+	snapshot := planReview(t, root, ReviewSelection{})
+	absent := make([]string, 0)
+	for _, artifact := range snapshot.Plan.Artifacts {
+		if artifact.Presence == "absent" {
+			absent = append(absent, artifact.Kind)
+			if artifact.Text != "" || artifact.Digest != "" {
+				t.Fatalf("absent artifact carries content: %#v", artifact)
+			}
+		}
+	}
+	if !slices.Equal(absent, []string{"proposal", "design", "tasks"}) {
+		t.Fatalf("absent artifacts = %q", absent)
+	}
+	codes := make([]string, 0)
+	for _, item := range snapshot.Attention {
+		if item.Code == "artifact-missing" {
+			codes = append(codes, item.Target.ID)
+		}
+	}
+	if !slices.Equal(codes, []string{"proposal", "design", "tasks"}) {
+		t.Fatalf("artifact attention = %q", codes)
+	}
+	focused := planReview(t, root, ReviewSelection{ScenarioID: otherScenarioID})
+	if len(focused.Plan.Entries) != 1 || focused.Plan.Entries[0].ScenarioID != otherScenarioID ||
+		len(focused.Plan.Artifacts) != len(snapshot.Plan.Artifacts) || len(focused.Plan.Scenarios) != 1 {
+		t.Fatalf("focused plan = %#v", focused.Plan)
+	}
+
+	withoutSpecs := t.TempDir()
+	files := diskFiles{}
+	artifacts := openSpecBackend{files: files}.PlanArtifacts(withoutSpecs, verificationScope{changeID: "empty"})
+	if len(artifacts) != 4+1 || artifacts[1].Kind != "specification" ||
+		!strings.HasSuffix(artifacts[1].Path, "openspec/changes/empty/specs") {
+		t.Fatalf("artifacts without delta specifications = %#v", artifacts)
+	}
+}
+
+func TestPlanReviewPropagatesArtifactFailures(t *testing.T) {
+	root := planReviewFixture(t)
+	reads := new(int)
+	_, err := ComposeReviewSnapshot(root, ReviewRequest{
+		Phase: reviewPhasePlan, Scope: ReviewScope{Kind: "change", ID: "example"},
+		files: failingFiles{repoFiles: diskFiles{}, suffix: "design.md", after: 0, reads: reads},
+	})
+	if err == nil || !strings.Contains(err.Error(), "read failed") {
+		t.Fatalf("artifact read error = %v", err)
+	}
+	original := relativePath
+	t.Cleanup(func() { relativePath = original })
+	relativePath = func(string, string) (string, error) { return "", errors.New("relative failed") }
+	_, err = reviewPlanArtifact(reviewContext{root: root, files: diskFiles{}},
+		planArtifactPath{Kind: "proposal", Path: root + "/proposal.md"})
+	if err == nil || !strings.Contains(err.Error(), "relative failed") {
+		t.Fatalf("relative path error = %v", err)
+	}
+}

@@ -1,0 +1,167 @@
+package stele
+
+import (
+	"path/filepath"
+	"strings"
+)
+
+// planArtifactPath is one planning artifact of a change and its kind.
+type planArtifactPath struct {
+	Kind string
+	Path string
+}
+
+// ReviewPlan is the plan-phase body: every planning artifact and every
+// proposed verification entry of a change, bound to one digest.
+type ReviewPlan struct {
+	Artifacts []ReviewPlanArtifact `json:"artifacts"`
+	Scenarios []ReviewPlanScenario `json:"scenarios"`
+	Entries   []ReviewPlanEntry    `json:"entries"`
+}
+
+// ReviewPlanArtifact is one planning artifact. Markdown prose is carried as
+// text for restricted rendering; an absent artifact has no text or digest.
+type ReviewPlanArtifact struct {
+	Kind     string `json:"kind"`
+	Path     string `json:"path"`
+	Presence string `json:"presence"`
+	Format   string `json:"format,omitempty"`
+	Digest   string `json:"digest,omitempty"`
+	Text     string `json:"text,omitempty"`
+}
+
+// ReviewPlanScenario is one scenario of the change's delta specifications and
+// the proposed evidence entries planned for it.
+type ReviewPlanScenario struct {
+	ID            string   `json:"id"`
+	Title         string   `json:"title"`
+	RequirementID string   `json:"requirementId"`
+	Path          string   `json:"path"`
+	EvidenceIDs   []string `json:"evidenceIds"`
+}
+
+// ReviewPlanEntry is one proposed verification entry. It is a suggestion
+// until the verification-plan approval service records an explicit approval.
+type ReviewPlanEntry struct {
+	EvidenceID     string            `json:"evidenceId"`
+	ScenarioID     string            `json:"scenarioId"`
+	RequirementID  string            `json:"requirementId"`
+	Path           string            `json:"path"`
+	Level          string            `json:"level"`
+	Rationale      string            `json:"rationale"`
+	Placement      string            `json:"placement,omitempty"`
+	Approval       string            `json:"approval"`
+	Suggestion     bool              `json:"suggestion"`
+	ApprovalRecord *EvidenceApproval `json:"approvalRecord,omitempty"`
+}
+
+// composePlanReview composes the plan-phase review of a change: its proposal,
+// delta specifications, design, tasks, and proposed verification entries. It
+// reads no implementation, excerpt, or execution state.
+//
+// @implements req.reviewservice.09a8452b8e99
+func composePlanReview(context reviewContext) (ReviewSnapshotV1, error) {
+	plan := &ReviewPlan{
+		Artifacts: []ReviewPlanArtifact{}, Scenarios: []ReviewPlanScenario{}, Entries: []ReviewPlanEntry{},
+	}
+	for _, artifact := range context.scope.spec().PlanArtifacts(context.root, context.scope) {
+		item, err := reviewPlanArtifact(context, artifact)
+		if err != nil {
+			return ReviewSnapshotV1{}, err
+		}
+		plan.Artifacts = append(plan.Artifacts, item)
+	}
+	linkagePlan, _ := loadScopePlan(context.root, context.scope)
+	for _, scenario := range context.index.Scenarios {
+		planned := ReviewPlanScenario{
+			ID: scenario.ID, Title: scenario.Title, RequirementID: scenario.Requirement,
+			Path: scenario.Source.Path, EvidenceIDs: []string{},
+		}
+		for _, evidence := range scenario.Evidence {
+			entry, found := planEntryByID(linkagePlan.Evidence[scenario.ID], evidence.ID)
+			if !found {
+				continue
+			}
+			planned.EvidenceIDs = append(planned.EvidenceIDs, evidence.ID)
+			plan.Entries = append(plan.Entries, ReviewPlanEntry{
+				EvidenceID: evidence.ID, ScenarioID: scenario.ID, RequirementID: scenario.Requirement,
+				Path: scenario.Source.Path, Level: entry.Level, Rationale: entry.Rationale,
+				Placement: entry.Placement, Approval: evidence.Approval,
+				Suggestion: evidence.Approval != "approved", ApprovalRecord: entry.Approval,
+			})
+		}
+		plan.Scenarios = append(plan.Scenarios, planned)
+	}
+	return ReviewSnapshotV1{
+		SchemaVersion: reviewSnapshotSchemaVersion, Phase: reviewPhasePlan,
+		Scope: context.request.Scope, Plan: plan,
+	}, nil
+}
+
+// reviewPlanArtifact reads one planning artifact, or marks it absent.
+func reviewPlanArtifact(context reviewContext, artifact planArtifactPath) (ReviewPlanArtifact, error) {
+	relative, err := relativePath(context.root, artifact.Path)
+	if err != nil {
+		return ReviewPlanArtifact{}, err
+	}
+	item := ReviewPlanArtifact{Kind: artifact.Kind, Path: filepath.ToSlash(relative), Presence: "absent"}
+	if !context.files.isFile(artifact.Path) {
+		return item, nil
+	}
+	content, err := context.files.readFile(artifact.Path)
+	if err != nil {
+		return ReviewPlanArtifact{}, err
+	}
+	item.Presence, item.Digest = "present", contentDigest(content)
+	if strings.EqualFold(filepath.Ext(artifact.Path), ".md") {
+		item.Format, item.Text = "markdown", strings.ReplaceAll(string(content), "\r\n", "\n")
+	} else {
+		item.Format = "json"
+	}
+	return item, nil
+}
+
+func planEntryByID(entries []EvidenceEntry, id string) (EvidenceEntry, bool) {
+	for _, entry := range entries {
+		if entry.ID == id {
+			return entry, true
+		}
+	}
+	return EvidenceEntry{}, false
+}
+
+func aggregatePlanReview(plan ReviewPlan) ReviewAggregate {
+	approvals := make([]string, 0, len(plan.Entries))
+	for _, entry := range plan.Entries {
+		approvals = append(approvals, entry.Approval)
+	}
+	return ReviewAggregate{
+		PlanApproval: aggregatePlanApproval(approvals),
+		Linkage:      "not-applicable", Execution: "not-applicable", HumanReview: "not-reviewed",
+	}
+}
+
+// focusReviewPlan keeps every artifact of the bundle and restricts scenarios
+// and entries to the selection.
+func focusReviewPlan(plan ReviewPlan, selection ReviewSelection) ReviewPlan {
+	focused := ReviewPlan{Artifacts: plan.Artifacts, Scenarios: []ReviewPlanScenario{}, Entries: []ReviewPlanEntry{}}
+	for _, scenario := range plan.Scenarios {
+		if selectionIncludes(selection, scenario.Path, scenario.RequirementID, scenario.ID) {
+			focused.Scenarios = append(focused.Scenarios, scenario)
+		}
+	}
+	for _, entry := range plan.Entries {
+		if selectionIncludes(selection, entry.Path, entry.RequirementID, entry.ScenarioID) {
+			focused.Entries = append(focused.Entries, entry)
+		}
+	}
+	return focused
+}
+
+// selectionIncludes reports whether an item of a specification file,
+// requirement, and scenario lies within a focused selection.
+func selectionIncludes(selection ReviewSelection, path, requirementID, scenarioID string) bool {
+	return (selection.Path == "" || selection.Path == path) &&
+		(selection.RequirementID == "" || selection.RequirementID == requirementID) &&
+		(selection.ScenarioID == "" || selection.ScenarioID == scenarioID)
+}
