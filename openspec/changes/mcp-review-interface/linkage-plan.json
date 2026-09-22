@@ -138,6 +138,23 @@
         }
       ]
     },
+    "scn.mcpreview.b7f336f20b8c": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.b7f336f20b8c.integration",
+          "level": "integration",
+          "rationale": "Source and packed-package inspection proves product presentation remains owned by stele-ui.",
+          "placement": "tests/package_install_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-22",
+            "digest": "sha256:fbd359290537f772dde6fbb1d508ef5fb411ce4a9456b166f8a34d21b353c7e4",
+            "via": "agent-confirmed",
+            "revision": "14d41635d8ca104d879ae0773c0095a8e744e624"
+          }
+        }
+      ]
+    },
     "scn.mcpreview.cc87184ed9de": {
       "evidence": [
         {

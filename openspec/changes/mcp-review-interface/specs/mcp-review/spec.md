@@ -30,6 +30,16 @@ Verification-ID: scn.mcpreview.8ffc69d75a41
 - **WHEN** a client can call MCP tools but cannot render a UI resource
 - **THEN** it can inspect the same structured review data and invoke every allowed action through the data and mutation tools
 
+### Requirement: Keep product presentation out of open Stele
+Verification-ID: req.mcpreview.b7f336f20b8c
+
+The public source tree and packed source distribution SHALL contain the versioned review contract, canonical fixtures, and MCP services but SHALL NOT contain product renderer source, styling, browser build pipelines, presentation dependencies, or presentation tests. Those belong in `stele-ui`.
+
+#### Scenario: Exclude product presentation from open Stele
+Verification-ID: scn.mcpreview.b7f336f20b8c
+- **WHEN** the public source tree and packed source distribution are inspected
+- **THEN** they contain no product renderer source, styling, browser build pipeline, presentation dependency, or presentation test
+
 ### Requirement: Guard every MCP mutation with explicit intent and current state
 Verification-ID: req.mcpreview.2169075054ac
 

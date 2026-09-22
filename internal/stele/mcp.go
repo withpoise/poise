@@ -427,6 +427,7 @@ func (backend *diskMCPReviewBackend) validateReview(ctx context.Context, input m
 //
 // @implements req.mcpreview.a0f2b658f3db
 // @implements req.mcpreview.2169075054ac
+// @implements req.mcpreview.b7f336f20b8c
 func newMCPReviewServer(backend mcpReviewBackend, stderr io.Writer) *mcp.Server {
 	server := mcp.NewServer(&mcp.Implementation{Name: "stele", Version: Version}, nil)
 	addMCPReadTools(server, backend, stderr)
