@@ -221,6 +221,10 @@ func commit(root string, fixture script) (string, error) {
 		{"init", "--quiet", "--object-format=sha1"},
 		{"add", "--all"},
 		{"commit", "--quiet", "--no-verify", "--message", fixture.Commit.Message},
+		{"branch", "--move", "main"},
+		{"update-ref", "refs/remotes/origin/main", "refs/heads/main"},
+		{"symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"},
+		{"switch", "--quiet", "--create", "fixture-change"},
 	} {
 		command := exec.CommandContext(context.Background(), "git", arguments...)
 		command.Dir, command.Env = root, environment

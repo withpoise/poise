@@ -1,6 +1,7 @@
 {
   "name": "stele-spec",
-  "version": "0.1.0-rc.7",
+  "version": "0.1.0-rc.8",
+  "private": true,
   "packageManager": "npm@11.13.0",
   "type": "module",
   "bin": {
@@ -52,6 +53,7 @@
   ],
   "scripts": {
     "build": "node scripts/build-go.mts",
+    "prepublishOnly": "node scripts/refuse-publication.mjs",
     "prepare": "git config --local core.hooksPath .githooks",
     "postinstall": "node scripts/select-binary.mjs",
     "docs:build": "vitepress build docs",

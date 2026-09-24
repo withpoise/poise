@@ -2,6 +2,8 @@
 
 You can test Stele in another repository without publishing to npm. `npm pack` creates the same package archive that a registry release would contain.
 
+This is also the supported bridge between the private Stele core and `stele-ui`: the UI repository consumes the packaged executable and canonical review fixtures, never the Go source. Private tagged releases attach the same npm-compatible archive to their private GitHub release.
+
 ## Pack Stele
 
 From the Stele checkout:

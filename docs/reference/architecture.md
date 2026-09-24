@@ -32,7 +32,7 @@ The transport-neutral review service composes the phase-aware `ReviewSnapshotV1`
 
 `stele mcp --root <path>` uses the official Go MCP SDK over standard input and output. It fixes one canonical project root for the process and exposes separate list, read, open, full-review, evidence, plan-approval, and human-review tools. Every mutation and full-review open checks the displayed phase-bound digest under a project lock.
 
-Stele owns no review presentation. RC.7 publishes the structured contract and canonical fixtures without a renderer. The follow-up `embed-review-ui` change integrates the `stele-ui` renderer, MCP Apps resource, and loopback full-review endpoint.
+Stele owns no review presentation. RC.8 publishes the enriched structured contract and canonical fixtures without a renderer. The follow-up `embed-review-ui` change integrates the `stele-ui` renderer, MCP Apps resource, and loopback full-review endpoint.
 
 Human decisions are stored through a review-record store; the local implementation writes the versioned `artifacts/review.json`. The record is separate from `linkage-plan.json` because accepting an evidence plan and signing off on a plan or an implementation answer different questions.
 

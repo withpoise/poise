@@ -182,3 +182,56 @@ func TestPlanReviewPropagatesArtifactFailures(t *testing.T) {
 		t.Fatalf("relative path error = %v", err)
 	}
 }
+
+// @verifies scn.reviewservice.c645058146f8.unit
+func TestPlanReviewCarriesRequirementsAsStructuredData(t *testing.T) {
+	snapshot := planReview(t, planReviewFixture(t), ReviewSelection{})
+	if snapshot.Plan.MarkdownVersion != 1 || len(snapshot.Plan.Requirements) != 2 {
+		t.Fatalf("structured plan = %#v", snapshot.Plan)
+	}
+	for _, requirement := range snapshot.Plan.Requirements {
+		if requirement.ID == "" || requirement.Title == "" || requirement.Text == "" ||
+			requirement.Source.Path == "" || len(requirement.Scenarios) == 0 {
+			t.Fatalf("requirement = %#v", requirement)
+		}
+		for _, scenario := range requirement.Scenarios {
+			index := slices.IndexFunc(snapshot.Plan.Scenarios, func(flat ReviewPlanScenario) bool {
+				return flat.ID == scenario.ID
+			})
+			if index < 0 || snapshot.Plan.Scenarios[index].Text != scenario.Text ||
+				!slices.Equal(snapshot.Plan.Scenarios[index].Steps, scenario.Steps) ||
+				!slices.Equal(snapshot.Plan.Scenarios[index].EvidenceIDs, scenario.EvidenceIDs) {
+				t.Fatalf("nested scenario disagrees with flat scenario: %#v", scenario)
+			}
+		}
+	}
+	focused := planReview(t, planReviewFixture(t), ReviewSelection{ScenarioID: evidenceScenarioID})
+	if len(focused.Plan.Requirements) != 1 || len(focused.Plan.Requirements[0].Scenarios) != 1 ||
+		focused.Plan.Requirements[0].Scenarios[0].ID != evidenceScenarioID {
+		t.Fatalf("focused requirements = %#v", focused.Plan.Requirements)
+	}
+	requirementFocused := planReview(t, planReviewFixture(t), ReviewSelection{
+		RequirementID: "req.demo.aaaaaaaaaaaa",
+	})
+	if len(requirementFocused.Plan.Requirements) != 1 {
+		t.Fatalf("requirement-focused plan = %#v", requirementFocused.Plan.Requirements)
+	}
+}
+
+// @verifies scn.reviewservice.d2bce4e8106a.unit
+func TestPlanReviewDeclaresRestrictedMarkdownAndPreservesSource(t *testing.T) {
+	root := planReviewFixture(t)
+	markdown := "# Heading\n\nParagraph with *emphasis*, **strong**, `code`, and [a link](https://invalid).\n\n" +
+		"> quote\n\n- list\n\n1. ordered\n\n```go\nvalue := 1\n```\n\n" +
+		"![image](https://invalid/image.png)\n\n<table><tr><td>raw</td></tr></table>\n"
+	writeFixture(t, root, "openspec/changes/example/design.md", markdown)
+	snapshot := planReview(t, root, ReviewSelection{})
+	if snapshot.Plan.MarkdownVersion != 1 {
+		t.Fatalf("markdown version = %d", snapshot.Plan.MarkdownVersion)
+	}
+	for _, artifact := range snapshot.Plan.Artifacts {
+		if artifact.Kind == "design" && artifact.Text != markdown {
+			t.Fatalf("markdown source changed:\n%s", artifact.Text)
+		}
+	}
+}

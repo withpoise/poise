@@ -7,10 +7,12 @@ on:
 
 permissions:
   contents: write
-  id-token: write
 
 jobs:
   publish:
+    # Private releases are deliberately disabled if repository visibility is
+    # ever changed. package.json also blocks registry publication.
+    if: github.event.repository.private == true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,7 +30,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
           cache: npm
       - run: npm install --global npm@11.13.0
       - run: npm ci
@@ -40,29 +41,26 @@ jobs:
           install-only: true
       - run: npm run verify
       - run: npm run docs:build
-      - name: Choose npm distribution tag
+      - name: Choose GitHub release channel
         id: channel
         shell: bash
         run: |
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then
-            echo 'npm_tag=next' >> "$GITHUB_OUTPUT"
             echo 'release_flag=--prerelease' >> "$GITHUB_OUTPUT"
           else
-            echo 'npm_tag=latest' >> "$GITHUB_OUTPUT"
             echo 'release_flag=' >> "$GITHUB_OUTPUT"
           fi
-      # npm trusted publishing (this workflow's GitHub OIDC identity) only allows
-      # staged publishes. A maintainer approves the staged version with 2FA on
-      # npmjs.com or with `npm stage approve`. Staging needs npm 12.
-      - name: Stage package on npm for maintainer approval
-        run: npx --yes npm@12.0.2 stage publish --access public --tag "${{ steps.channel.outputs.npm_tag }}"
-      - name: Create versioned GitHub release
+      - name: Pack private npm-compatible artifact
+        run: |
+          mkdir -p release
+          npm pack --pack-destination release
+      - name: Create versioned private GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_FLAG: ${{ steps.channel.outputs.release_flag }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            dist/stele-darwin-* dist/stele-linux-* \
+            dist/stele-darwin-* dist/stele-linux-* release/stele-spec-*.tgz \
             --verify-tag \
             --title "$GITHUB_REF_NAME" \
             --generate-notes \

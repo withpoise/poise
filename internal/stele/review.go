@@ -144,6 +144,7 @@ type ReviewRequirement struct {
 	Title              string                   `json:"title"`
 	Text               string                   `json:"text"`
 	Source             Source                   `json:"source"`
+	Links              []ReviewArtifactLink     `json:"links,omitempty"`
 	Linkage            string                   `json:"linkage"`
 	Implementations    []ReviewSource           `json:"implementations"`
 	ImplementationFlow *IndexImplementationFlow `json:"implementationFlow,omitempty"`
@@ -161,6 +162,22 @@ type ReviewSpecification struct {
 // ReviewImplementation is the implementation-phase body of a snapshot.
 type ReviewImplementation struct {
 	Specifications []ReviewSpecification `json:"specifications"`
+	ChangedFiles   []ReviewChangedFile   `json:"changedFiles,omitempty"`
+}
+
+// ReviewChangedFile is one repository path changed from the local default
+// branch merge base through the saved worktree.
+type ReviewChangedFile struct {
+	Path   string `json:"path"`
+	Status string `json:"status"`
+}
+
+// ReviewArtifactLink is one exact occurrence of a requirement Verification ID
+// in a saved planning artifact.
+type ReviewArtifactLink struct {
+	Kind string `json:"kind"`
+	Path string `json:"path"`
+	Line int    `json:"line"`
 }
 
 // ReviewAggregate keeps review dimensions separate at the selected scope.
@@ -439,6 +456,7 @@ func focusReview(full ReviewSnapshotV1, selection ReviewSelection) ReviewSnapsho
 	if full.Implementation != nil {
 		focused.Implementation = &ReviewImplementation{
 			Specifications: filterReviewSpecifications(full.Implementation.Specifications, selection),
+			ChangedFiles:   full.Implementation.ChangedFiles,
 		}
 	}
 	focused.Actions = reviewSnapshotActions(focused)

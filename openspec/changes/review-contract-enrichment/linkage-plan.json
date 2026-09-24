@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 2,
+  "changeId": "review-contract-enrichment",
+  "scenarios": {
+    "scn.reviewservice.3e95ea8226fb": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.3e95ea8226fb.unit",
+          "level": "unit",
+          "rationale": "Plan composition reads artifacts from an injected file view; per-artifact mutations prove content, order, and digest.",
+          "placement": "internal/stele/review_plan_test.go, beside the plan-phase composer",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-24",
+            "digest": "sha256:a9063d23519f3eeeb4485560d0f0ec07144a6b355d4d0ec1bab1a9118440a344",
+            "via": "agent-confirmed",
+            "revision": "2dfb8d44b0dc81f5f68508731a81ea82f4ae4dfa"
+          }
+        }
+      ]
+    },
+    "scn.reviewservice.486326f92e9b": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.486326f92e9b.unit",
+          "level": "unit",
+          "rationale": "Byte stability and digest determinism can be proved by composing identical inputs twice in process.",
+          "placement": "internal/stele/review_test.go, beside snapshot serialization tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-24",
+            "digest": "sha256:e88fde05f14693b2621bc387ebf88e35498ce730a94e32106205d56e60c5178d",
+            "via": "agent-confirmed",
+            "revision": "2dfb8d44b0dc81f5f68508731a81ea82f4ae4dfa"
+          }
+        }
+      ]
+    },
+    "scn.reviewservice.7011d5e54483": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.7011d5e54483.unit",
+          "level": "unit",
+          "rationale": "Snapshot composition is deterministic in-process joining; a fixture with available and unavailable excerpts directly proves every field without a host.",
+          "placement": "internal/stele/review_test.go, beside the shared review composer",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-24",
+            "digest": "sha256:a739dc9784c2e10efc3d7ad7e57d84845e76a3dabb15947cef991e42bb9a7e8e",
+            "via": "agent-confirmed",
+            "revision": "2dfb8d44b0dc81f5f68508731a81ea82f4ae4dfa"
+          }
+        }
+      ]
+    },
+    "scn.reviewservice.7d8d325fce31": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.7d8d325fce31.unit",
+          "level": "unit",
+          "rationale": "Provenance is copied from injected repository state, so an in-process fixture without a pull request proves nothing is invented.",
+          "placement": "internal/stele/review_test.go, beside the implementation-phase composer fixtures",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-24",
+            "digest": "sha256:cfb701b1b22eea3d4b6425d49539c609bd2ea86faad80b6b65b13f6038b514ce",
+            "via": "agent-confirmed",
+            "revision": "2dfb8d44b0dc81f5f68508731a81ea82f4ae4dfa"
+          }
+        }
+      ]
+    },
+    "scn.reviewservice.a5654c5ec0aa": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.a5654c5ec0aa.integration",
+          "level": "integration",
+          "rationale": "The contract depends on real Git merge-base, tracked, removed, and untracked-file behavior; a real temporary repository is the lowest convincing boundary.",
+          "placement": "internal/stele/review_git_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-24",
+            "digest": "sha256:34b931d240a203c7bd9d896367096d04a1680ebb77e8b00a91af6ce084ca2a0d",
+            "via": "agent-confirmed",
+            "revision": "2dfb8d44b0dc81f5f68508731a81ea82f4ae4dfa"
+          }
+        }
+      ]
+    },
+    "scn.reviewservice.b4ecec656e30": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.b4ecec656e30.unit",
+          "level": "unit",
+          "rationale": "The composer receives an already ordered link index, so a multi-file fixture directly proves preservation of numbered steps, repeated contributors, descriptions, unnumbered contributors, and the compatible flat list.",
+          "placement": "internal/stele/review_test.go, beside implementation snapshot composition",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-24",
+            "digest": "sha256:3cb77bba8bd5bc22e2f71d4a720aea985476ac134075271409f4db126e9abc77",
+            "via": "agent-confirmed",
+            "revision": "2dfb8d44b0dc81f5f68508731a81ea82f4ae4dfa"
+          }
+        }
+      ]
+    },
+    "scn.reviewservice.c645058146f8": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.c645058146f8.unit",
+          "level": "unit",
+          "rationale": "The plan composer already parses saved delta specifications in process; a multi-requirement fixture directly proves structure and agreement with artifact text.",
+          "placement": "internal/stele/review_plan_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-24",
+            "digest": "sha256:1b51044701508e01eb1d6120c570927129747074236de37d74eca007b0132d47",
+            "via": "agent-confirmed",
+            "revision": "2dfb8d44b0dc81f5f68508731a81ea82f4ae4dfa"
+          }
+        }
+      ]
+    },
+    "scn.reviewservice.cea247479790": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.cea247479790.unit",
+          "level": "unit",
+          "rationale": "Change aggregation and state separation are pure review-model rules, so a multi-spec fixture is the lowest convincing level.",
+          "placement": "internal/stele/review_test.go, with aggregate snapshot fixtures",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-24",
+            "digest": "sha256:97eaba54313adb3d8d7453f5b73e2685efb309765ececdfdd66efd854f6ff947",
+            "via": "agent-confirmed",
+            "revision": "2dfb8d44b0dc81f5f68508731a81ea82f4ae4dfa"
+          }
+        }
+      ]
+    },
+    "scn.reviewservice.d2bce4e8106a": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.d2bce4e8106a.unit",
+          "level": "unit",
+          "rationale": "The observable core contract is the versioned vocabulary and unchanged source text; rendering itself belongs to downstream UI verification.",
+          "placement": "internal/stele/review_plan_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-24",
+            "digest": "sha256:a6819550e3118034efcdb8effca2b06bb21dfade356ca29af0ef53e773d1466b",
+            "via": "agent-confirmed",
+            "revision": "2dfb8d44b0dc81f5f68508731a81ea82f4ae4dfa"
+          }
+        }
+      ]
+    },
+    "scn.reviewservice.e3029424031e": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.e3029424031e.unit",
+          "level": "unit",
+          "rationale": "Recording a plan-phase decision and asserting unchanged plan bytes and implementation state needs no transport.",
+          "placement": "internal/stele/review_record_test.go, with phase-scoped decision cases",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-24",
+            "digest": "sha256:f3176a6dddc733271463fe3e511cc2c293ac82eb865d5ac201c26385ef6d68f7",
+            "via": "agent-confirmed",
+            "revision": "2dfb8d44b0dc81f5f68508731a81ea82f4ae4dfa"
+          }
+        }
+      ]
+    },
+    "scn.reviewservice.e32a76a85bf4": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.e32a76a85bf4.unit",
+          "level": "unit",
+          "rationale": "Stored evidence and a changed source file in a temporary repository directly prove the two states stay separate.",
+          "placement": "internal/stele/review_test.go, beside execution-state composition cases",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-24",
+            "digest": "sha256:eba65f5427b361cb5d8a06726a3063772bcc62138f4de4cb9cbc8ad1862a5cc8",
+            "via": "agent-confirmed",
+            "revision": "2dfb8d44b0dc81f5f68508731a81ea82f4ae4dfa"
+          }
+        }
+      ]
+    },
+    "scn.reviewservice.e983c5d83728": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.e983c5d83728.unit",
+          "level": "unit",
+          "rationale": "Exact-ID scanning, source locations, sorting, and no-inference behavior are deterministic file-composition rules with injected fixtures.",
+          "placement": "internal/stele/review_links_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-24",
+            "digest": "sha256:6f6fbfb9c62777cab7fd77aac0aaf693a27208d5e8df326d90b6bbba7814ed9a",
+            "via": "agent-confirmed",
+            "revision": "2dfb8d44b0dc81f5f68508731a81ea82f4ae4dfa"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -14,9 +14,21 @@ type planArtifactPath struct {
 // ReviewPlan is the plan-phase body: every planning artifact and every
 // proposed verification entry of a change, bound to one digest.
 type ReviewPlan struct {
-	Artifacts []ReviewPlanArtifact `json:"artifacts"`
+	MarkdownVersion int                     `json:"markdownVersion"`
+	Artifacts       []ReviewPlanArtifact    `json:"artifacts"`
+	Requirements    []ReviewPlanRequirement `json:"requirements"`
+	Scenarios       []ReviewPlanScenario    `json:"scenarios"`
+	Entries         []ReviewPlanEntry       `json:"entries"`
+}
+
+// ReviewPlanRequirement is the structured form of one delta-spec requirement.
+type ReviewPlanRequirement struct {
+	ID        string               `json:"id"`
+	Title     string               `json:"title"`
+	Text      string               `json:"text"`
+	Source    Source               `json:"source"`
+	Links     []ReviewArtifactLink `json:"links,omitempty"`
 	Scenarios []ReviewPlanScenario `json:"scenarios"`
-	Entries   []ReviewPlanEntry    `json:"entries"`
 }
 
 // ReviewPlanArtifact is one planning artifact. Markdown prose is carried as
@@ -33,11 +45,14 @@ type ReviewPlanArtifact struct {
 // ReviewPlanScenario is one scenario of the change's delta specifications and
 // the proposed evidence entries planned for it.
 type ReviewPlanScenario struct {
-	ID            string   `json:"id"`
-	Title         string   `json:"title"`
-	RequirementID string   `json:"requirementId"`
-	Path          string   `json:"path"`
-	EvidenceIDs   []string `json:"evidenceIds"`
+	ID            string         `json:"id"`
+	Title         string         `json:"title"`
+	Text          string         `json:"text"`
+	Steps         []ScenarioStep `json:"steps"`
+	Source        Source         `json:"source"`
+	RequirementID string         `json:"requirementId"`
+	Path          string         `json:"path"`
+	EvidenceIDs   []string       `json:"evidenceIds"`
 }
 
 // ReviewPlanEntry is one proposed verification entry. It is a suggestion
@@ -62,7 +77,8 @@ type ReviewPlanEntry struct {
 // @implements req.reviewservice.09a8452b8e99
 func composePlanReview(context reviewContext) (ReviewSnapshotV1, error) {
 	plan := &ReviewPlan{
-		Artifacts: []ReviewPlanArtifact{}, Scenarios: []ReviewPlanScenario{}, Entries: []ReviewPlanEntry{},
+		MarkdownVersion: 1, Artifacts: []ReviewPlanArtifact{}, Requirements: []ReviewPlanRequirement{},
+		Scenarios: []ReviewPlanScenario{}, Entries: []ReviewPlanEntry{},
 	}
 	for _, artifact := range context.scope.spec().PlanArtifacts(context.root, context.scope) {
 		item, err := reviewPlanArtifact(context, artifact)
@@ -72,9 +88,12 @@ func composePlanReview(context reviewContext) (ReviewSnapshotV1, error) {
 		plan.Artifacts = append(plan.Artifacts, item)
 	}
 	linkagePlan, _ := loadScopePlan(context.root, context.scope)
+	links := reviewRequirementLinks(context)
+	byRequirement := make(map[string][]ReviewPlanScenario, len(context.index.Requirements))
 	for _, scenario := range context.index.Scenarios {
 		planned := ReviewPlanScenario{
 			ID: scenario.ID, Title: scenario.Title, RequirementID: scenario.Requirement,
+			Text: scenario.Text, Steps: append([]ScenarioStep{}, scenario.Steps...), Source: scenario.Source,
 			Path: scenario.Source.Path, EvidenceIDs: []string{},
 		}
 		for _, evidence := range scenario.Evidence {
@@ -91,6 +110,13 @@ func composePlanReview(context reviewContext) (ReviewSnapshotV1, error) {
 			})
 		}
 		plan.Scenarios = append(plan.Scenarios, planned)
+		byRequirement[scenario.Requirement] = append(byRequirement[scenario.Requirement], planned)
+	}
+	for _, requirement := range context.index.Requirements {
+		plan.Requirements = append(plan.Requirements, ReviewPlanRequirement{
+			ID: requirement.ID, Title: requirement.Title, Text: requirement.Text, Source: requirement.Source,
+			Links: links[requirement.ID], Scenarios: byRequirement[requirement.ID],
+		})
 	}
 	return ReviewSnapshotV1{
 		SchemaVersion: reviewSnapshotSchemaVersion, Phase: reviewPhasePlan,
@@ -144,10 +170,29 @@ func aggregatePlanReview(plan ReviewPlan) ReviewAggregate {
 // focusReviewPlan keeps every artifact of the bundle and restricts scenarios
 // and entries to the selection.
 func focusReviewPlan(plan ReviewPlan, selection ReviewSelection) ReviewPlan {
-	focused := ReviewPlan{Artifacts: plan.Artifacts, Scenarios: []ReviewPlanScenario{}, Entries: []ReviewPlanEntry{}}
+	focused := ReviewPlan{
+		MarkdownVersion: plan.MarkdownVersion, Artifacts: plan.Artifacts,
+		Requirements: []ReviewPlanRequirement{}, Scenarios: []ReviewPlanScenario{}, Entries: []ReviewPlanEntry{},
+	}
 	for _, scenario := range plan.Scenarios {
 		if selectionIncludes(selection, scenario.Path, scenario.RequirementID, scenario.ID) {
 			focused.Scenarios = append(focused.Scenarios, scenario)
+		}
+	}
+	for _, requirement := range plan.Requirements {
+		if !selectionIncludes(selection, requirement.Source.Path, requirement.ID, "") &&
+			selection.ScenarioID == "" {
+			continue
+		}
+		item := requirement
+		item.Scenarios = []ReviewPlanScenario{}
+		for _, scenario := range requirement.Scenarios {
+			if selectionIncludes(selection, scenario.Path, requirement.ID, scenario.ID) {
+				item.Scenarios = append(item.Scenarios, scenario)
+			}
+		}
+		if selection.ScenarioID == "" || len(item.Scenarios) > 0 {
+			focused.Requirements = append(focused.Requirements, item)
 		}
 	}
 	for _, entry := range plan.Entries {

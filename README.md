@@ -24,10 +24,12 @@ OpenSpec remains the behavioral source of truth. Stele reports planning, linkage
 
 ## Get started
 
-Install the release candidate and let Stele set up the project:
+The actively developed Stele core is currently distributed privately. Maintainers install an npm-compatible tarball from a private GitHub release or build one from a checkout with `npm pack`. The older RC.7 remains available from npm for existing evaluation installs.
+
+With an authorized private release tarball, install it and let Stele set up the project:
 
 ```bash
-npm install --save-dev stele-spec@next
+npm install --save-dev ./vendor/stele-spec-0.1.0-rc.8.tgz
 npx stele init
 ```
 
@@ -41,7 +43,7 @@ The agent writes the OpenSpec proposal, specifications with Verification-IDs (`s
 
 Prefer OpenSpec's own skills? They keep working: the `stele` schema adds the planning step to new changes. See [Use Stele with OpenSpec](docs/guide/openspec.md).
 
-The installed dependency pins Stele and its compatible OpenSpec CLI for both local use and CI. For reproducible CI builds, pin the exact release candidate version. To test an unreleased checkout without publishing it, create and install a tarball as described in [Use a local package](docs/guide/local-package.md).
+The installed dependency pins Stele and its compatible OpenSpec CLI for both local use and CI. Keep the tarball in private storage and pin its exact digest in CI. To test an unreleased checkout without publishing it, create and install a tarball as described in [Use a local package](docs/guide/local-package.md).
 
 The independent [`stele-examples`](https://github.com/jensvansteen/stele-examples) repository proves this package boundary with a Todo application. It imports no source files from this checkout.
 

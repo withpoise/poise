@@ -1,6 +1,6 @@
 # Review changes through MCP
 
-Stele reviews a change twice: its plan before implementation and its implementation afterwards. Both reviews use the phase-aware `ReviewSnapshotV1` contract composed from the saved repository. RC.7 exposes that contract through structured local MCP tools; the rendered MCP Apps and full-review surfaces are added by the follow-up `embed-review-ui` integration in `stele-ui`.
+Stele reviews a change twice: its plan before implementation and its implementation afterwards. Both reviews use the phase-aware `ReviewSnapshotV1` contract composed from the saved repository. RC.8 exposes the enriched contract through structured local MCP tools; the rendered MCP Apps and full-review surfaces are added by the follow-up `embed-review-ui` integration in `stele-ui`.
 
 ## Start the local server
 
@@ -18,7 +18,7 @@ Stele has no hosted MCP transport. The server runs next to the repository; inter
 |---|---|
 | `stele_list_reviews` | Lists current specifications and active changes with each review phase's digest, states, and attention total. |
 | `stele_get_review` | Returns the canonical snapshot for a phase, scope, and focused selection. |
-| `stele_open_review` | Returns the same canonical snapshot for a client to present. RC.7 does not attach a UI resource. |
+| `stele_open_review` | Returns the same canonical snapshot for a client to present. RC.8 does not attach a UI resource. |
 | `stele_run_evidence` | Runs exactly one run action the snapshot offers, reports progress, and returns the refreshed snapshot. |
 | `stele_approve_plan` | Approves explicitly named verification-plan entries with `via: mcp-ui`. |
 | `stele_record_review` | Records a human `approved` or `changes-requested` decision for the displayed phase and scope. |
@@ -27,9 +27,15 @@ Every tool takes `phase` (`plan` or `implementation`, default `implementation`),
 
 ## Plan and implementation review
 
-A plan snapshot is one revision-bound bundle of proposal, delta specifications, design, tasks, and verification-plan entries. It carries restricted Markdown text, absent artifacts, entry levels, rationale, advisory placement, and approval state. Unapproved entries remain suggestions. It carries no implementation excerpts or execution outcomes.
+A plan snapshot is one revision-bound bundle of proposal, delta specifications, design, tasks, and verification-plan entries. It carries both the unchanged artifact text and structured requirements with nested scenarios. The original flat scenario list remains available for RC.7 consumers. Requirement links point only to exact Verification-ID occurrences in the saved design and tasks; Stele does not infer them from titles or prose. Unapproved entries remain suggestions. A plan snapshot carries no implementation excerpts or execution outcomes.
 
-An implementation snapshot presents implementation sources owned by requirements and evidence sources owned by scenarios. It preserves ordered implementation flows, multiple sources, deterministic summaries, exact stored execution state, source freshness comparisons, attention ordering, human decisions, and repository provenance without inventing pull-request fields.
+An implementation snapshot presents implementation sources owned by requirements and evidence sources owned by scenarios. For change scopes, it also lists files changed from the merge base of `HEAD` and the local default branch through the saved worktree. This includes committed, staged, unstaged, removed, and untracked paths. The default branch must resolve through the local `origin/HEAD`; Stele never contacts a remote or guesses a base, and omits `changedFiles` when the base is unavailable. Focused reviews retain the complete change-level list.
+
+It preserves ordered implementation flows, multiple sources, deterministic summaries, exact stored execution state, source freshness comparisons, attention ordering, human decisions, and repository provenance without inventing pull-request fields.
+
+## Restricted Markdown version 1
+
+Plan snapshots declare `markdownVersion: 1`. Version 1 permits headings, paragraphs, ordered and unordered lists, code spans, fenced code blocks, emphasis, strong emphasis, and block quotes. Links, images, raw HTML, tables, and footnotes are outside the vocabulary and must render as literal text. Stele preserves the source exactly; downstream renderers own presentation and safe literal fallback.
 
 ## Review state and stale actions
 
@@ -39,7 +45,7 @@ Every mutation names the digest it was shown. Stele recomposes the snapshot unde
 
 ## Rendered review integration
 
-The RC.7 contract release intentionally has no renderer pin, browser host, `ui://` resource, or full-review URL. The follow-up `embed-review-ui` change adds those capabilities after `stele-ui` publishes a compatible `@stele/review-ui` build. That change owns exact package verification, offline embedding, MCP Apps rendering, the loopback full-review host, and visual evidence.
+The RC.8 contract release intentionally has no renderer pin, browser host, `ui://` resource, or full-review URL. The follow-up `embed-review-ui` change adds those capabilities after `stele-ui` publishes a compatible `@stele/review-ui` build. That change owns exact package verification, offline embedding, MCP Apps rendering, the loopback full-review host, and visual evidence.
 
 ## Canonical fixtures
 
