@@ -24,7 +24,7 @@ OpenSpec remains the behavioral source of truth. Stele reports planning, linkage
 
 ## Get started
 
-The actively developed Stele core is currently distributed privately. Maintainers install an npm-compatible tarball from a private GitHub release or build one from a checkout with `npm pack`. The older RC.7 remains available from npm for existing evaluation installs.
+The actively developed Stele core is currently distributed privately. Maintainers install an npm-compatible tarball from a private GitHub release or build one from a checkout with `npm pack`. That tarball is the complete bootstrap distribution: it contains the compiled Stele core and canonical fixtures, bundles the compatible OpenSpec CLI, and lets `stele init` install the embedded Stele lifecycle skills and workflow schema. Standalone binaries are only a convenience for repositories that are already initialized. The older RC.7 remains available from npm for existing evaluation installs.
 
 With an authorized private release tarball, install it and let Stele set up the project:
 

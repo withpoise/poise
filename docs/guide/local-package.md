@@ -4,6 +4,8 @@ You can test Stele in another repository without publishing to npm. `npm pack` c
 
 This is also the supported bridge between the private Stele core and `stele-ui`: the UI repository consumes the packaged executable and canonical review fixtures, never the Go source. Private tagged releases attach the same npm-compatible archive to their private GitHub release.
 
+Use the tarball, rather than a standalone binary, to bootstrap a new project. The Stele binary embeds the `stele-propose`, `stele-apply`, `stele-archive`, `stele-plan`, and `stele-verify` templates and installs them into `.agents/skills/`. The tarball also bundles the pinned OpenSpec CLI, which installs its own skills and supplies the base schema that Stele extends. The installed-package integration test exercises this complete initialization path.
+
 ## Pack Stele
 
 From the Stele checkout:
