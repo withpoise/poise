@@ -8,11 +8,11 @@
   "selection": {
     "scenarioId": "scn.checkout.2b3c4d5e6f7a"
   },
-  "revision": "e175f69a55ad7dcd1f22fec05e8c951b4c375007",
-  "digest": "sha256:994ad993234eeb07b93cab9169945f04188251d62d97949cb51d43ee3548f603",
+  "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
+  "digest": "sha256:9ef621a331c11e3c912455dde82c6ccf9ec252d582147c1be6c349f5803b8a28",
   "repository": {
     "dirty": true,
-    "inputDigest": "f56774baf8cc5308fd2fdb613061151b3abf9aee36a5aa41d77f82f2199cf22d"
+    "inputDigest": "17264634047dcc09b85ff49bfa0f38a96a59fa84c525aa902ea3a658bcce9e1d"
   },
   "status": {
     "planApproval": "approved",
@@ -33,6 +33,18 @@
               "path": "openspec/changes/checkout/specs/checkout/spec.md",
               "line": 4
             },
+            "links": [
+              {
+                "kind": "design",
+                "path": "openspec/changes/checkout/design.md",
+                "line": 6
+              },
+              {
+                "kind": "tasks",
+                "path": "openspec/changes/checkout/tasks.md",
+                "line": 3
+              }
+            ],
             "linkage": "linked",
             "implementations": [
               {
@@ -179,7 +191,7 @@
                     "execution": {
                       "status": "passed",
                       "freshness": "stale",
-                      "runRevision": "e175f69a55ad7dcd1f22fec05e8c951b4c375007"
+                      "runRevision": "bc688db1dc1a25860168e9358fac5855c413fab3"
                     },
                     "sourceComparison": {
                       "status": "changed",
@@ -196,7 +208,7 @@
                         "digest": "sha256:748d36a912783419e0d08041bc96a91a7eed8fd2b115627d34e17c277d70516b",
                         "run": {
                           "outcome": "passed",
-                          "revision": "e175f69a55ad7dcd1f22fec05e8c951b4c375007",
+                          "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
                           "comparison": "changed"
                         },
                         "excerpt": {
@@ -239,7 +251,7 @@
                     "execution": {
                       "status": "failed",
                       "freshness": "stale",
-                      "runRevision": "e175f69a55ad7dcd1f22fec05e8c951b4c375007"
+                      "runRevision": "bc688db1dc1a25860168e9358fac5855c413fab3"
                     },
                     "sourceComparison": {
                       "status": "unchanged"
@@ -253,7 +265,7 @@
                         "digest": "sha256:c7fdaffaeeece3de45936c3eeefc551e5d8efff35c6ea5661871c7a2ac4acc76",
                         "run": {
                           "outcome": "failed",
-                          "revision": "e175f69a55ad7dcd1f22fec05e8c951b4c375007",
+                          "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
                           "comparison": "unchanged"
                         },
                         "excerpt": {
@@ -323,6 +335,16 @@
         "humanReview": {
           "status": "not-reviewed"
         }
+      }
+    ],
+    "changedFiles": [
+      {
+        "path": "openspec/changes/checkout/linkage-plan.json",
+        "status": "modified"
+      },
+      {
+        "path": "tests/checkout.test.ts",
+        "status": "modified"
       }
     ]
   },

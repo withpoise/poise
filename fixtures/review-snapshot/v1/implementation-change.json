@@ -6,11 +6,11 @@
     "id": "checkout"
   },
   "selection": {},
-  "revision": "e175f69a55ad7dcd1f22fec05e8c951b4c375007",
-  "digest": "sha256:a960801a8b8103cdab17e8103ec09b553ac062c4f636420c5dfc38f5aa9ffaee",
+  "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
+  "digest": "sha256:6b693172efb4780bc3d6051d0a381547c164e033559977650e0480532e9fdd1c",
   "repository": {
     "dirty": true,
-    "inputDigest": "f56774baf8cc5308fd2fdb613061151b3abf9aee36a5aa41d77f82f2199cf22d"
+    "inputDigest": "17264634047dcc09b85ff49bfa0f38a96a59fa84c525aa902ea3a658bcce9e1d"
   },
   "status": {
     "planApproval": "stale",
@@ -31,6 +31,18 @@
               "path": "openspec/changes/checkout/specs/checkout/spec.md",
               "line": 4
             },
+            "links": [
+              {
+                "kind": "design",
+                "path": "openspec/changes/checkout/design.md",
+                "line": 6
+              },
+              {
+                "kind": "tasks",
+                "path": "openspec/changes/checkout/tasks.md",
+                "line": 3
+              }
+            ],
             "linkage": "linked",
             "implementations": [
               {
@@ -177,7 +189,7 @@
                     "execution": {
                       "status": "passed",
                       "freshness": "stale",
-                      "runRevision": "e175f69a55ad7dcd1f22fec05e8c951b4c375007"
+                      "runRevision": "bc688db1dc1a25860168e9358fac5855c413fab3"
                     },
                     "sourceComparison": {
                       "status": "changed",
@@ -194,7 +206,7 @@
                         "digest": "sha256:748d36a912783419e0d08041bc96a91a7eed8fd2b115627d34e17c277d70516b",
                         "run": {
                           "outcome": "passed",
-                          "revision": "e175f69a55ad7dcd1f22fec05e8c951b4c375007",
+                          "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
                           "comparison": "changed"
                         },
                         "excerpt": {
@@ -237,7 +249,7 @@
                     "execution": {
                       "status": "failed",
                       "freshness": "stale",
-                      "runRevision": "e175f69a55ad7dcd1f22fec05e8c951b4c375007"
+                      "runRevision": "bc688db1dc1a25860168e9358fac5855c413fab3"
                     },
                     "sourceComparison": {
                       "status": "unchanged"
@@ -251,7 +263,7 @@
                         "digest": "sha256:c7fdaffaeeece3de45936c3eeefc551e5d8efff35c6ea5661871c7a2ac4acc76",
                         "run": {
                           "outcome": "failed",
-                          "revision": "e175f69a55ad7dcd1f22fec05e8c951b4c375007",
+                          "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
                           "comparison": "unchanged"
                         },
                         "excerpt": {
@@ -342,7 +354,7 @@
                     "execution": {
                       "status": "passed",
                       "freshness": "stale",
-                      "runRevision": "e175f69a55ad7dcd1f22fec05e8c951b4c375007"
+                      "runRevision": "bc688db1dc1a25860168e9358fac5855c413fab3"
                     },
                     "sourceComparison": {
                       "status": "changed",
@@ -359,7 +371,7 @@
                         "digest": "sha256:748d36a912783419e0d08041bc96a91a7eed8fd2b115627d34e17c277d70516b",
                         "run": {
                           "outcome": "passed",
-                          "revision": "e175f69a55ad7dcd1f22fec05e8c951b4c375007",
+                          "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
                           "comparison": "changed"
                         },
                         "excerpt": {
@@ -408,8 +420,8 @@
                     "date": "2026-09-22T12:30:00Z",
                     "decision": "changes-requested",
                     "note": "Also reject a basket that only contains whitespace names.",
-                    "snapshotDigest": "sha256:c078400c52033ae3b79e4e3695ae0e189f343620cb9910ccebf1cf74a581a842",
-                    "revision": "e175f69a55ad7dcd1f22fec05e8c951b4c375007"
+                    "snapshotDigest": "sha256:0d46e0ac0483a54727dc9a4726bbd621d182778dad9b979a64cb29ea43287791",
+                    "revision": "bc688db1dc1a25860168e9358fac5855c413fab3"
                   },
                   "history": [
                     {
@@ -425,8 +437,8 @@
                       "date": "2026-09-22T12:30:00Z",
                       "decision": "changes-requested",
                       "note": "Also reject a basket that only contains whitespace names.",
-                      "snapshotDigest": "sha256:c078400c52033ae3b79e4e3695ae0e189f343620cb9910ccebf1cf74a581a842",
-                      "revision": "e175f69a55ad7dcd1f22fec05e8c951b4c375007"
+                      "snapshotDigest": "sha256:0d46e0ac0483a54727dc9a4726bbd621d182778dad9b979a64cb29ea43287791",
+                      "revision": "bc688db1dc1a25860168e9358fac5855c413fab3"
                     }
                   ]
                 },
@@ -496,6 +508,18 @@
               "path": "openspec/changes/checkout/specs/payment/spec.md",
               "line": 4
             },
+            "links": [
+              {
+                "kind": "design",
+                "path": "openspec/changes/checkout/design.md",
+                "line": 11
+              },
+              {
+                "kind": "tasks",
+                "path": "openspec/changes/checkout/tasks.md",
+                "line": 5
+              }
+            ],
             "linkage": "linked",
             "implementations": [
               {
@@ -624,6 +648,16 @@
         "humanReview": {
           "status": "not-reviewed"
         }
+      }
+    ],
+    "changedFiles": [
+      {
+        "path": "openspec/changes/checkout/linkage-plan.json",
+        "status": "modified"
+      },
+      {
+        "path": "tests/checkout.test.ts",
+        "status": "modified"
       }
     ]
   },

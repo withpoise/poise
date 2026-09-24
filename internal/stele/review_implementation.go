@@ -55,13 +55,15 @@ func composeImplementationReview(context reviewContext) (ReviewSnapshotV1, error
 	for _, scenario := range context.index.Scenarios {
 		scenarios[scenario.ID] = scenario
 	}
+	links := reviewRequirementLinks(context)
 	specifications := make([]ReviewSpecification, 0, len(context.index.SpecFiles))
 	for _, file := range context.index.SpecFiles {
 		specification := ReviewSpecification{Path: file.Path, Requirements: []ReviewRequirement{}}
 		for _, requirement := range context.index.Requirements {
 			if requirement.Source.Path == file.Path {
+				linksForRequirement := links[requirement.ID]
 				specification.Requirements = append(specification.Requirements,
-					composeReviewRequirement(runs, context.request.Scope, requirement, scenarios))
+					composeReviewRequirement(runs, context.request.Scope, requirement, scenarios, linksForRequirement))
 			}
 		}
 		if len(specification.Requirements) > 0 {
@@ -71,7 +73,9 @@ func composeImplementationReview(context reviewContext) (ReviewSnapshotV1, error
 	return ReviewSnapshotV1{
 		SchemaVersion: reviewSnapshotSchemaVersion, Phase: reviewPhaseImplementation,
 		Scope: context.request.Scope, Repository: ReviewRepository{InputDigest: inputDigest},
-		Implementation: &ReviewImplementation{Specifications: specifications},
+		Implementation: &ReviewImplementation{
+			Specifications: specifications, ChangedFiles: reviewChangedFiles(context.root, context.request.Scope),
+		},
 	}, nil
 }
 
@@ -80,9 +84,10 @@ func composeReviewRequirement(
 	scope ReviewScope,
 	requirement IndexRequirement,
 	scenarios map[string]IndexScenario,
+	links []ReviewArtifactLink,
 ) ReviewRequirement {
 	item := ReviewRequirement{
-		ID: requirement.ID, Title: requirement.Title, Text: requirement.Text, Source: requirement.Source,
+		ID: requirement.ID, Title: requirement.Title, Text: requirement.Text, Source: requirement.Source, Links: links,
 		Implementations:    make([]ReviewSource, 0, len(requirement.Implementations)),
 		ImplementationFlow: requirement.ImplementationFlow,
 		Scenarios:          []ReviewScenario{},

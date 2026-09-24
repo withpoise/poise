@@ -146,7 +146,7 @@ func TestReviewCoversRelativeEscapesFallbackDigestsAndArtifactReads(t *testing.T
 	if _, err := ComposeReviewSnapshot(plan, request); err != nil {
 		t.Fatal(err)
 	}
-	request.files = failingFiles{repoFiles: diskFiles{}, suffix: "design.md", after: *reads - 1, reads: new(int)}
+	request.files = failingFiles{repoFiles: diskFiles{}, suffix: "design.md", after: *reads - 2, reads: new(int)}
 	if _, err := ComposeReviewSnapshot(plan, request); err == nil || !strings.Contains(err.Error(), "read failed") {
 		t.Fatalf("artifact read error = %v", err)
 	}

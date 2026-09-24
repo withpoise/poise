@@ -1,6 +1,6 @@
 {
   "name": "stele-spec",
-  "version": "0.1.0-rc.7",
+  "version": "0.1.0-rc.8",
   "packageManager": "npm@11.13.0",
   "type": "module",
   "bin": {
