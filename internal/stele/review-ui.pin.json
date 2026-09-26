@@ -1,0 +1,313 @@
+{
+  "repository": "jensvansteen/stele-ui",
+  "tag": "review-ui-v0.1.0-rc.2",
+  "asset": "stele-review-ui-0.1.0-rc.2.tgz",
+  "assetSha256": "dceb99282dce421203d8b6b2d397ab5f0a170b12a97c80e5b87a381f7f698f15",
+  "manifest": {
+    "schemaVersion": 1,
+    "package": "@stele/review-ui",
+    "version": "0.1.0-rc.2",
+    "buildRevision": "b85a6230d838dc17d4976f946203b1705482930f",
+    "supportedReviewSnapshotVersions": [
+      1
+    ],
+    "entries": {
+      "compact": {
+        "files": [
+          {
+            "path": "dist/compact/index.js",
+            "sha256": "ed0cb2f860dede302bb299688d8a9f17b9e6153f6ed59f0c337ab8f8ec64c081"
+          },
+          {
+            "path": "dist/compact/stylex.css",
+            "sha256": "7687db3af1f0926b2e0193377200c025e4828ec95e9518467fe4f4e279906b1a"
+          },
+          {
+            "path": "dist/types/contract/snapshot.d.ts",
+            "sha256": "e7aaf53add9ec074e77de2b9718bbcd947148acd7aca809b7d7ae712d86cd856"
+          },
+          {
+            "path": "dist/types/entries/compact.d.ts",
+            "sha256": "6649b04b5335eff107e94bde0966dab268ab53cb5fe93364ea568024a47f2c7d"
+          },
+          {
+            "path": "dist/types/entries/full.d.ts",
+            "sha256": "56c605d81152b0b52a825be5a37eb92f0328746c0bc6f6d6691fbda1cb90e7a9"
+          },
+          {
+            "path": "dist/types/entries/theme.d.ts",
+            "sha256": "f2651608c9481e3ad0ce5395953ef429f4e9e27c8c48bb6da5ee4a9431318914"
+          },
+          {
+            "path": "dist/types/host/bridge.d.ts",
+            "sha256": "060631abac8d1dc74d674685406c4f295d910744b449e55f909e4db5f89e5a52"
+          },
+          {
+            "path": "dist/types/presentation/actions.d.ts",
+            "sha256": "2aa33684701fd9f319efba37035a6298ce4aab95c3228bff3ba787f383450d78"
+          },
+          {
+            "path": "dist/types/presentation/highlight.d.ts",
+            "sha256": "d8e0790ae93e13d569f29e99b18eed9fb5968dc336711efa2fc702ca4d8198e0"
+          },
+          {
+            "path": "dist/types/presentation/overview.d.ts",
+            "sha256": "4b497829b9e284e6e24c55904fbdd8dc37cbf9e53eb97c277ef326a0a3185f95"
+          },
+          {
+            "path": "dist/types/presentation/vocabulary.d.ts",
+            "sha256": "103baf3a9b9f50541625a980dfc5a4cb85254ac0f7b98fbc860bf8620857c9b7"
+          },
+          {
+            "path": "dist/types/web/assets/Mark.d.ts",
+            "sha256": "0363eb12c433500b48a0a5f513d913e20746ec3820063373a80e5a59bc2109d1"
+          },
+          {
+            "path": "dist/types/web/blocks/Attention.d.ts",
+            "sha256": "2d6951cacc0e14fa665cec9d0ca8306c465e2d6a045c47056472a7bc818e7f64"
+          },
+          {
+            "path": "dist/types/web/blocks/Behavior.d.ts",
+            "sha256": "e14a735d6d08621cdec7d50e1fae7e0e0577f2f17311c735e16ded6873d8e8f0"
+          },
+          {
+            "path": "dist/types/web/blocks/DecisionBand.d.ts",
+            "sha256": "494b65aed350a604dd9023a8897f92df271a8f9c74c3cf6147b64e35ee009e16"
+          },
+          {
+            "path": "dist/types/web/blocks/Evidence.d.ts",
+            "sha256": "37ad4bb8a3eeeb5756b6670ec7cb0c91e571e073d651afec7e9a977c9b6a83a8"
+          },
+          {
+            "path": "dist/types/web/blocks/Flow.d.ts",
+            "sha256": "cdbab3b42e7f6bd37d1c28da299ecfd69382495e8842e9a96c8178fc54d326f9"
+          },
+          {
+            "path": "dist/types/web/blocks/Header.d.ts",
+            "sha256": "34f04cfc4cb70887c4f2aad8e8c1f4e3b048477b7ec2867171cf0ba0b530b0ea"
+          },
+          {
+            "path": "dist/types/web/blocks/Map.d.ts",
+            "sha256": "5de18acebbc7b62ec2ee5ea0f73ccd4d97cd13b0a8217dcb5244250322b7b7f8"
+          },
+          {
+            "path": "dist/types/web/blocks/OpenFull.d.ts",
+            "sha256": "3923f698d583e97931627b9d3681c748f7cd188cbe06f5588bb0e12ebc61c1fc"
+          },
+          {
+            "path": "dist/types/web/blocks/Outline.d.ts",
+            "sha256": "d921231813845b249ca0b0be7b7a57cffb15d12c431c0855544716fbf212a47d"
+          },
+          {
+            "path": "dist/types/web/blocks/StateBand.d.ts",
+            "sha256": "06a284c448ab0d303523da5dd5b9e42214d3c33078d39d3b0f65a6f7e621c581"
+          },
+          {
+            "path": "dist/types/web/blocks/Title.d.ts",
+            "sha256": "923304a3cd10c1ffccd717f45117181aa1e565211ca8433841dc573dea6cb91e"
+          },
+          {
+            "path": "dist/types/web/controls/Button.d.ts",
+            "sha256": "51610468a1e0b6bdc53b87e8b5bc2204490614cf4d03e87a60a127caba2d5523"
+          },
+          {
+            "path": "dist/types/web/controls/Tabs.d.ts",
+            "sha256": "510c7e7e8350145e5abd5f5930268b94eed73cb380764c508df205d5ecc9d558"
+          },
+          {
+            "path": "dist/types/web/tokens/tokens.stylex.d.ts",
+            "sha256": "753cb570f8a95e6c862a45310b08c73536ac7d15df474b72a788d8d8a685565c"
+          },
+          {
+            "path": "dist/types/web/tone.d.ts",
+            "sha256": "bf1c4eb54bceb37f1053d0c18e254a8595772e79c4c8a468444cb5843deeb668"
+          },
+          {
+            "path": "dist/types/web/views/FullReview.d.ts",
+            "sha256": "a8197286e8aa3c12fe45d795d4493b39f3a78ef7f106f343e45444807c52113d"
+          },
+          {
+            "path": "dist/types/web/views/ImplementationHighlight.d.ts",
+            "sha256": "215747edd6448b6d670d14151f82ac59b17fd640d9fe771ff004375f98ddcca6"
+          },
+          {
+            "path": "dist/types/web/views/ImplementationOverview.d.ts",
+            "sha256": "d1dfdb05bce7e02798cc6a8be58e1103175725b16d2c915ccf1440bfd505a6dc"
+          },
+          {
+            "path": "dist/types/web/views/Incompatible.d.ts",
+            "sha256": "3441f33cc770e18e621eda135845cccf89748774d4b56f82b3568764268d7557"
+          },
+          {
+            "path": "dist/types/web/views/PlanOverview.d.ts",
+            "sha256": "f9ea3c2f2695c77098f216ddc98a0dabe2c1a74812b72b2c2ccd418cab4a77d4"
+          },
+          {
+            "path": "dist/types/web/views/RestrictedMarkdown.d.ts",
+            "sha256": "bb6932e67a8ea96bff25016c6f88babc625be2ab861c2ccec963482fe95d64f3"
+          },
+          {
+            "path": "dist/types/web/views/Review.d.ts",
+            "sha256": "b331a7ae7e1dad574059e588708f4ae5e5f46cf4cf9a10cfd0c4c86e2a3a4a8b"
+          },
+          {
+            "path": "dist/types/web/views/ReviewDecisions.d.ts",
+            "sha256": "c799ca55bba55a98ad8b43127259972d47865c88996ec4bf6e5fb339a70bed79"
+          }
+        ]
+      },
+      "full": {
+        "files": [
+          {
+            "path": "dist/full/index.js",
+            "sha256": "939a142239ad09e5a456e63e08f6344e3dc93fa89c7b007ef9b307367ded31b1"
+          },
+          {
+            "path": "dist/full/stylex.css",
+            "sha256": "7687db3af1f0926b2e0193377200c025e4828ec95e9518467fe4f4e279906b1a"
+          },
+          {
+            "path": "dist/types/contract/snapshot.d.ts",
+            "sha256": "e7aaf53add9ec074e77de2b9718bbcd947148acd7aca809b7d7ae712d86cd856"
+          },
+          {
+            "path": "dist/types/entries/compact.d.ts",
+            "sha256": "6649b04b5335eff107e94bde0966dab268ab53cb5fe93364ea568024a47f2c7d"
+          },
+          {
+            "path": "dist/types/entries/full.d.ts",
+            "sha256": "56c605d81152b0b52a825be5a37eb92f0328746c0bc6f6d6691fbda1cb90e7a9"
+          },
+          {
+            "path": "dist/types/entries/theme.d.ts",
+            "sha256": "f2651608c9481e3ad0ce5395953ef429f4e9e27c8c48bb6da5ee4a9431318914"
+          },
+          {
+            "path": "dist/types/host/bridge.d.ts",
+            "sha256": "060631abac8d1dc74d674685406c4f295d910744b449e55f909e4db5f89e5a52"
+          },
+          {
+            "path": "dist/types/presentation/actions.d.ts",
+            "sha256": "2aa33684701fd9f319efba37035a6298ce4aab95c3228bff3ba787f383450d78"
+          },
+          {
+            "path": "dist/types/presentation/highlight.d.ts",
+            "sha256": "d8e0790ae93e13d569f29e99b18eed9fb5968dc336711efa2fc702ca4d8198e0"
+          },
+          {
+            "path": "dist/types/presentation/overview.d.ts",
+            "sha256": "4b497829b9e284e6e24c55904fbdd8dc37cbf9e53eb97c277ef326a0a3185f95"
+          },
+          {
+            "path": "dist/types/presentation/vocabulary.d.ts",
+            "sha256": "103baf3a9b9f50541625a980dfc5a4cb85254ac0f7b98fbc860bf8620857c9b7"
+          },
+          {
+            "path": "dist/types/web/assets/Mark.d.ts",
+            "sha256": "0363eb12c433500b48a0a5f513d913e20746ec3820063373a80e5a59bc2109d1"
+          },
+          {
+            "path": "dist/types/web/blocks/Attention.d.ts",
+            "sha256": "2d6951cacc0e14fa665cec9d0ca8306c465e2d6a045c47056472a7bc818e7f64"
+          },
+          {
+            "path": "dist/types/web/blocks/Behavior.d.ts",
+            "sha256": "e14a735d6d08621cdec7d50e1fae7e0e0577f2f17311c735e16ded6873d8e8f0"
+          },
+          {
+            "path": "dist/types/web/blocks/DecisionBand.d.ts",
+            "sha256": "494b65aed350a604dd9023a8897f92df271a8f9c74c3cf6147b64e35ee009e16"
+          },
+          {
+            "path": "dist/types/web/blocks/Evidence.d.ts",
+            "sha256": "37ad4bb8a3eeeb5756b6670ec7cb0c91e571e073d651afec7e9a977c9b6a83a8"
+          },
+          {
+            "path": "dist/types/web/blocks/Flow.d.ts",
+            "sha256": "cdbab3b42e7f6bd37d1c28da299ecfd69382495e8842e9a96c8178fc54d326f9"
+          },
+          {
+            "path": "dist/types/web/blocks/Header.d.ts",
+            "sha256": "34f04cfc4cb70887c4f2aad8e8c1f4e3b048477b7ec2867171cf0ba0b530b0ea"
+          },
+          {
+            "path": "dist/types/web/blocks/Map.d.ts",
+            "sha256": "5de18acebbc7b62ec2ee5ea0f73ccd4d97cd13b0a8217dcb5244250322b7b7f8"
+          },
+          {
+            "path": "dist/types/web/blocks/OpenFull.d.ts",
+            "sha256": "3923f698d583e97931627b9d3681c748f7cd188cbe06f5588bb0e12ebc61c1fc"
+          },
+          {
+            "path": "dist/types/web/blocks/Outline.d.ts",
+            "sha256": "d921231813845b249ca0b0be7b7a57cffb15d12c431c0855544716fbf212a47d"
+          },
+          {
+            "path": "dist/types/web/blocks/StateBand.d.ts",
+            "sha256": "06a284c448ab0d303523da5dd5b9e42214d3c33078d39d3b0f65a6f7e621c581"
+          },
+          {
+            "path": "dist/types/web/blocks/Title.d.ts",
+            "sha256": "923304a3cd10c1ffccd717f45117181aa1e565211ca8433841dc573dea6cb91e"
+          },
+          {
+            "path": "dist/types/web/controls/Button.d.ts",
+            "sha256": "51610468a1e0b6bdc53b87e8b5bc2204490614cf4d03e87a60a127caba2d5523"
+          },
+          {
+            "path": "dist/types/web/controls/Tabs.d.ts",
+            "sha256": "510c7e7e8350145e5abd5f5930268b94eed73cb380764c508df205d5ecc9d558"
+          },
+          {
+            "path": "dist/types/web/tokens/tokens.stylex.d.ts",
+            "sha256": "753cb570f8a95e6c862a45310b08c73536ac7d15df474b72a788d8d8a685565c"
+          },
+          {
+            "path": "dist/types/web/tone.d.ts",
+            "sha256": "bf1c4eb54bceb37f1053d0c18e254a8595772e79c4c8a468444cb5843deeb668"
+          },
+          {
+            "path": "dist/types/web/views/FullReview.d.ts",
+            "sha256": "a8197286e8aa3c12fe45d795d4493b39f3a78ef7f106f343e45444807c52113d"
+          },
+          {
+            "path": "dist/types/web/views/ImplementationHighlight.d.ts",
+            "sha256": "215747edd6448b6d670d14151f82ac59b17fd640d9fe771ff004375f98ddcca6"
+          },
+          {
+            "path": "dist/types/web/views/ImplementationOverview.d.ts",
+            "sha256": "d1dfdb05bce7e02798cc6a8be58e1103175725b16d2c915ccf1440bfd505a6dc"
+          },
+          {
+            "path": "dist/types/web/views/Incompatible.d.ts",
+            "sha256": "3441f33cc770e18e621eda135845cccf89748774d4b56f82b3568764268d7557"
+          },
+          {
+            "path": "dist/types/web/views/PlanOverview.d.ts",
+            "sha256": "f9ea3c2f2695c77098f216ddc98a0dabe2c1a74812b72b2c2ccd418cab4a77d4"
+          },
+          {
+            "path": "dist/types/web/views/RestrictedMarkdown.d.ts",
+            "sha256": "bb6932e67a8ea96bff25016c6f88babc625be2ab861c2ccec963482fe95d64f3"
+          },
+          {
+            "path": "dist/types/web/views/Review.d.ts",
+            "sha256": "b331a7ae7e1dad574059e588708f4ae5e5f46cf4cf9a10cfd0c4c86e2a3a4a8b"
+          },
+          {
+            "path": "dist/types/web/views/ReviewDecisions.d.ts",
+            "sha256": "c799ca55bba55a98ad8b43127259972d47865c88996ec4bf6e5fb339a70bed79"
+          }
+        ]
+      },
+      "mcp": {
+        "files": [
+          {
+            "path": "dist/mcp/index.html",
+            "sha256": "4b96c9eb37c9f5df2d65532617b2baae1bf3485163a7a9605e5218b0c6c5f05b"
+          }
+        ]
+      }
+    }
+  }
+}

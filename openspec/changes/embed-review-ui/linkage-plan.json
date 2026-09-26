@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 2,
+  "changeId": "embed-review-ui",
+  "scenarios": {
+    "scn.mcpreview.0f542a974775": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.0f542a974775.integration",
+          "level": "integration",
+          "rationale": "The MCP action and local host must preserve phase, scope, selection, revision, and digest.",
+          "placement": "internal/stele/review_http_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-26",
+            "digest": "sha256:7fa78b5902934439657648ced1dba919b341a016831eba461ba36f99531f70bf",
+            "via": "agent-confirmed",
+            "revision": "180e2478e6cdf0a8ef661f723c66bf886e8429ef"
+          }
+        }
+      ]
+    },
+    "scn.mcpreview.345c7a257004": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.345c7a257004.e2e",
+          "level": "e2e",
+          "rationale": "The rendered action crosses the bridge, exact runner, progress, persistence, and snapshot refresh.",
+          "placement": "tests/review-ui/mcp-apps.spec.mts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-26",
+            "digest": "sha256:aab78d5e6722b49ee10a6fbcf0fc17b47c95dacd8bf143fa35430ea9fd762a83",
+            "via": "agent-confirmed",
+            "revision": "180e2478e6cdf0a8ef661f723c66bf886e8429ef"
+          }
+        }
+      ]
+    },
+    "scn.mcpreview.4c97750e21ee": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.4c97750e21ee.e2e",
+          "level": "e2e",
+          "rationale": "Only the installed package with npm and network unavailable proves embedded review works for end users.",
+          "placement": "tests/package_install_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-26",
+            "digest": "sha256:e6911d02346a76b1f0a501721ddffbd0f5c734a8e80a0c8a07a3096dc040bd42",
+            "via": "agent-confirmed",
+            "revision": "180e2478e6cdf0a8ef661f723c66bf886e8429ef"
+          }
+        }
+      ]
+    },
+    "scn.mcpreview.56220f85d117": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.56220f85d117.e2e",
+          "level": "e2e",
+          "rationale": "Rendering the complete canonical fixture corpus is the compatibility boundary between Stele and stele-ui.",
+          "placement": "tests/review-ui/fixtures.spec.mts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-26",
+            "digest": "sha256:f8f67dea6114fa8ff09352adf992c5ead22c0550c109278a9f19346d393e91f4",
+            "via": "agent-confirmed",
+            "revision": "180e2478e6cdf0a8ef661f723c66bf886e8429ef"
+          }
+        }
+      ]
+    },
+    "scn.mcpreview.86bfd0f14cdb": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.86bfd0f14cdb.unit",
+          "level": "unit",
+          "rationale": "The shared open action must reject a changed snapshot before issuing a renderer target.",
+          "placement": "internal/stele/review_open_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-26",
+            "digest": "sha256:5759152078db67de565a069f3cf9b45555e231641f54ec1ef5fcf90674ae3536",
+            "via": "agent-confirmed",
+            "revision": "180e2478e6cdf0a8ef661f723c66bf886e8429ef"
+          }
+        }
+      ]
+    },
+    "scn.mcpreview.b20631628495": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.b20631628495.integration",
+          "level": "integration",
+          "rationale": "Token, host, origin, and loopback checks require crafted HTTP requests against the real local host.",
+          "placement": "internal/stele/review_http_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-26",
+            "digest": "sha256:f1cfa82d04d97e5149a4fdd0d6f185b1591d86143955ec1e19476168d2c1b79e",
+            "via": "agent-confirmed",
+            "revision": "180e2478e6cdf0a8ef661f723c66bf886e8429ef"
+          }
+        }
+      ]
+    },
+    "scn.mcpreview.b7f336f20b8c": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.b7f336f20b8c.integration",
+          "level": "integration",
+          "rationale": "Source and packed-package inspection proves presentation remains owned by stele-ui.",
+          "placement": "tests/package_install_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-26",
+            "digest": "sha256:4b3e15f16596ab8c332b595c73b10ca3e3678196b8f70d790d4e234711bd1eec",
+            "via": "agent-confirmed",
+            "revision": "180e2478e6cdf0a8ef661f723c66bf886e8429ef"
+          }
+        }
+      ]
+    },
+    "scn.mcpreview.b848e5375a77": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.b848e5375a77.e2e",
+          "level": "e2e",
+          "rationale": "The installed MCP Apps host must load the actual compact renderer and show the contract together.",
+          "placement": "tests/review-ui/mcp-apps.spec.mts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-26",
+            "digest": "sha256:5a1a8b114fdb07e68af3a719448a77457bb6228f2d1b51aed3d5a4067e79acaf",
+            "via": "agent-confirmed",
+            "revision": "180e2478e6cdf0a8ef661f723c66bf886e8429ef"
+          }
+        }
+      ]
+    },
+    "scn.mcpreview.c3445d2f415a": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.c3445d2f415a.unit",
+          "level": "unit",
+          "rationale": "Manifest and file digest verification is a pure function over the renderer pin and bundle.",
+          "placement": "internal/stele/renderer_bundle_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-26",
+            "digest": "sha256:3a31cbc6a54955884db5cd15554f03382e3d458b2b358aa68461ff0257aaf4e5",
+            "via": "agent-confirmed",
+            "revision": "180e2478e6cdf0a8ef661f723c66bf886e8429ef"
+          }
+        }
+      ]
+    },
+    "scn.mcpreview.f84c1dd59d4a": {
+      "evidence": [
+        {
+          "id": "scn.mcpreview.f84c1dd59d4a.integration",
+          "level": "integration",
+          "rationale": "A real MCP client against a renderer-free build proves structured fallback behavior remains intact.",
+          "placement": "internal/stele/mcp_server_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-26",
+            "digest": "sha256:9f90fde6fd9c3e1bf8067e8ea305a471e4a4cfd9fd3ab5bdb35b495e7d802d11",
+            "via": "agent-confirmed",
+            "revision": "180e2478e6cdf0a8ef661f723c66bf886e8429ef"
+          }
+        }
+      ]
+    }
+  }
+}
