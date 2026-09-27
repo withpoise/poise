@@ -26,6 +26,7 @@ type commandResult struct {
 }
 
 // @verifies scn.init.cbf5781012fa.e2e
+// @verifies scn.distribution.b51579c78185.e2e
 // @verifies scn.validate.10388560c2dc.e2e
 // @verifies scn.terminalreport.cd40642c50e6.e2e
 // @verifies scn.validate.ddff25a243df.e2e
@@ -52,13 +53,12 @@ func TestPackedPackageInitializesAndValidatesSeparateConsumer(t *testing.T) {
 	requireCommandSuccess(t, "initialize consumer project", initResult)
 	requireInstalledMCPReview(t, consumerRoot, steleExecutable)
 
-	var config struct {
-		Change string `json:"change"`
-	}
+	var config map[string]any
 	readJSONFile(t, filepath.Join(consumerRoot, "stele.config.json"), &config)
-	if config.Change != "" {
-		t.Fatalf("expected no default change, got %q", config.Change)
+	if _, named := config["change"]; named {
+		t.Fatalf("expected no change field without --change, got %v", config)
 	}
+	requireConsumerManifest(t, consumerRoot)
 	for _, skill := range []string{
 		"stele-propose",
 		"stele-apply",
@@ -284,6 +284,19 @@ func connectInstalledMCP(t *testing.T, root, steleExecutable string, environment
 	return session
 }
 
+// requireConsumerManifest checks that the installed package.json keeps only
+// the postinstall script, which selected the binary.
+func requireConsumerManifest(t *testing.T, consumerRoot string) {
+	t.Helper()
+	var manifest struct {
+		Scripts map[string]string `json:"scripts"`
+	}
+	readJSONFile(t, filepath.Join(consumerRoot, "node_modules", "stele-spec", "package.json"), &manifest)
+	if len(manifest.Scripts) != 1 || manifest.Scripts["postinstall"] == "" {
+		t.Fatalf("the installed package.json has the scripts %v, want only postinstall", manifest.Scripts)
+	}
+}
+
 // installPackedPackage packs this repository and installs the package into a
 // separate consumer project, returning the consumer and the packed paths.
 func installPackedPackage(t *testing.T, repositoryRoot string) (string, map[string]bool) {
@@ -299,8 +312,16 @@ func installPackedPackage(t *testing.T, repositoryRoot string) (string, map[stri
 	})
 	npmEnvironment := setEnvironmentVariable(testEnvironment(), "NPM_CONFIG_CACHE",
 		filepath.Join(temporaryRoot, "npm-cache"))
+	manifestBefore, err := os.ReadFile(filepath.Join(repositoryRoot, "package.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
 	pack := runCommand(repositoryRoot, npmEnvironment, "npm", "pack", "--json", "--pack-destination", temporaryRoot)
 	requireCommandSuccess(t, "pack Stele", pack)
+	if manifestAfter, err := os.ReadFile(filepath.Join(repositoryRoot, "package.json")); err != nil ||
+		!bytes.Equal(manifestAfter, manifestBefore) {
+		t.Fatalf("packing changed the repository's package.json: %v", err)
+	}
 	var packedFiles []struct {
 		Filename string `json:"filename"`
 		Files    []struct {

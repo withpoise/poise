@@ -167,7 +167,7 @@ func TestUIAnchorsRejectAnAnchorForAnUnplannedScope(t *testing.T) {
 func TestUIAnchorsEdgeCases(t *testing.T) {
 	root := discoveredFixture(t)
 	// An unattached anchor and a behavioral identity of another change.
-	writeFixture(t, root, "src/loose.mts", "// @presents "+uiFlowScope+"\n\nconst loose = 1;\n"+
+	writeFixture(t, root, "src/loose.mts", "// @presents "+uiFlowScope+"\n\nif (loose) start();\n"+
 		"// @presents req.other.aaaaaaaaaaaa\nexport function other() {}\n")
 	writeFixture(t, root, "openspec/changes/other/specs/other/spec.md", "### Requirement: Other\n"+
 		"Verification-ID: req.other.aaaaaaaaaaaa\n")

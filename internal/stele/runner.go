@@ -734,6 +734,9 @@ func nodeBatchCommand(batch testBatch) *exec.Cmd {
 	)...)
 	command.Dir = batch.directory
 	command.Env = nodeTestEnvironment()
+	if batch.prefix != nil {
+		command.Env = configuredEnvironment(batch)
+	}
 	return command
 }
 

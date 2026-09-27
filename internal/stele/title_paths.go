@@ -48,14 +48,14 @@ func describeHeader(line string) (string, bool, bool) {
 // at its start, outermost first. A block ends where the call that opened it
 // closes; blocks that a string, comment, or template literal spells are not
 // blocks.
-func typeScriptDescribeScopes(lines []string) [][]describeBlock {
+func typeScriptDescribeScopes(lines, code []string) [][]describeBlock {
 	lexer := typeScriptLexer{state: lexCode}
 	open := make([]describeBlock, 0)
 	scopes := make([][]describeBlock, len(lines))
 	for index, line := range lines {
 		lexer.beginLine()
 		scopes[index] = slices.Clone(open)
-		if title, exact, found := describeHeader(strings.TrimSpace(line)); found && lexer.state == lexCode {
+		if title, exact, found := describeHeader(typeScriptCallText(code, index)); found && lexer.state == lexCode {
 			open = append(open, describeBlock{title: title, exact: exact, depth: lexer.depth})
 		}
 		for position := 0; position < len(line); {
@@ -91,8 +91,8 @@ func closeDescribeBlocks(open []describeBlock, depth int, continued bool) []desc
 // call inside or on a block without an exact title has no selector.
 //
 // @implements req.testrunners.b2de2f9c99c0 Name anchored calls by their describe title path
-func titlePathSelector(lines []string) func(int, string) string {
-	scopes := typeScriptDescribeScopes(lines)
+func titlePathSelector(lines, code []string) func(int, string) string {
+	scopes := typeScriptDescribeScopes(lines, code)
 	return func(index int, line string) string {
 		own := testSelector(line)
 		if own == "" {

@@ -30,7 +30,10 @@ func Initialize(root, changeID string) ([]string, error) {
 }
 
 // initializeBackend returns the files it created or annotated, and warnings
-// about specification files whose annotation a person has to fix.
+// about specification files whose annotation a person has to fix. A new
+// configuration names the default change only when one is given.
+//
+// @implements req.init.266aa6bd94bd
 func initializeBackend(root, changeID string, backend specificationBackend) ([]string, []string, error) {
 	created := make([]string, 0)
 	configPath := filepath.Join(root, "stele.config.json")
@@ -50,6 +53,11 @@ func initializeBackend(root, changeID string, backend specificationBackend) ([]s
 		return nil, nil, err
 	}
 	created = append(created, installed...)
+	linked, err := linkSkillsIntoClaude(root)
+	if err != nil {
+		return nil, nil, err
+	}
+	created = append(created, linked...)
 	if err := os.MkdirAll(filepath.Join(root, "artifacts"), 0o755); err != nil {
 		return nil, nil, err
 	}
@@ -109,4 +117,36 @@ func installSkills(root string) ([]string, error) {
 		created = append(created, filepath.ToSlash(filepath.Join(".agents", "skills", skill, "SKILL.md")))
 	}
 	return created, nil
+}
+
+// linkSkillsIntoClaude links every skill folder of .agents/skills that an
+// existing .claude/skills directory lacks into it, so Claude Code finds the
+// skills without replacing the project's own. A .claude/skills link, or no
+// .claude/skills at all, is left alone.
+//
+// @implements req.workflowschema.97dec0adc04d
+func linkSkillsIntoClaude(root string) ([]string, error) {
+	directory := filepath.Join(root, ".claude", "skills")
+	if !directoryEntry(directory) {
+		return nil, nil
+	}
+	_, skills := diskFiles{}.children(filepath.Join(root, ".agents", "skills"))
+	linked := make([]string, 0, len(skills))
+	for _, skill := range skills {
+		link := filepath.Join(directory, skill)
+		if _, err := os.Lstat(link); err == nil {
+			continue
+		}
+		if err := os.Symlink(filepath.Join("..", "..", ".agents", "skills", skill), link); err != nil {
+			return nil, err
+		}
+		linked = append(linked, ".claude/skills/"+skill)
+	}
+	return linked, nil
+}
+
+// directoryEntry reports whether a path is a real directory, not a link.
+func directoryEntry(path string) bool {
+	info, err := os.Lstat(path)
+	return err == nil && info.IsDir()
 }

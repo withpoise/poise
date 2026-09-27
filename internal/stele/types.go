@@ -387,7 +387,7 @@ type IdentityResult struct {
 type Config struct {
 	SchemaVersion int    `json:"schemaVersion"`
 	Adapter       string `json:"adapter"`
-	Change        string `json:"change"`
+	Change        string `json:"change,omitempty"`
 	// UnannotatedSpecs is warn or error; empty means the release default.
 	UnannotatedSpecs string `json:"unannotatedSpecs,omitempty"`
 	// Targets maps each target name to its definition.

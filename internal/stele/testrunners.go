@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"path"
 	"path/filepath"
 	"regexp"
@@ -32,7 +33,12 @@ type TestRunnerConfig struct {
 	Command []string `json:"command,omitempty"`
 	Cwd     string   `json:"cwd,omitempty"`
 	Markers []string `json:"markers,omitempty"`
+	// Env adds environment variables to the runner's processes.
+	Env map[string]string `json:"env,omitempty"`
 }
+
+// environmentNamePattern is the form of an environment variable name.
+var environmentNamePattern = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 
 // testRunnerEntry is a validated runners entry with its compiled globs.
 type testRunnerEntry struct {
@@ -144,6 +150,12 @@ func testRunnerProblem(config TestRunnerConfig) string {
 		return `markers need "cwd": "package"`
 	case config.Markers != nil && len(config.Markers) == 0:
 		return "markers must list at least one file name"
+	}
+	for _, name := range slices.Sorted(maps.Keys(config.Env)) {
+		if !environmentNamePattern.MatchString(name) || strings.HasPrefix(name, "STELE_") {
+			return fmt.Sprintf("env name %q must be a letter or underscore followed by letters, digits, or "+
+				"underscores, and must not start with STELE_", name)
+		}
 	}
 	for _, marker := range config.Markers {
 		if marker == "" || strings.ContainsAny(marker, `/\`) {
@@ -319,6 +331,7 @@ func planConfiguredTest(root string, entry *testRunnerEntry, file string) (testB
 		directory: directory,
 		target:    filepath.ToSlash(target),
 		prefix:    command,
+		env:       entry.config.Env,
 		root:      root,
 		file:      absolute,
 	}, exactResult{}, true

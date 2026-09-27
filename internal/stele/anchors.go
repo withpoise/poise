@@ -23,10 +23,25 @@ var (
 		`^(?:(?:void|await)\s+)?(?:test|it)\(\s*(["'\x60])([^"'\x60]+)["'\x60]`,
 	)
 	typeScriptFunctionPattern = regexp.MustCompile(
-		`^(?:export\s+)?(?:async\s+)?function\s+([A-Za-z_$][\w$]*)`,
+		`^(?:export\s+)?(?:default\s+)?(?:async\s+)?function\s*\*?\s*([A-Za-z_$][\w$]*)`,
 	)
 	typeScriptClassPattern = regexp.MustCompile(
-		`^(?:export\s+)?class\s+([A-Za-z_$][\w$]*)`,
+		`^(?:export\s+)?(?:default\s+)?(?:abstract\s+)?class\s+([A-Za-z_$][\w$]*)`,
+	)
+	// typeScriptTypePattern finds a type alias, interface, or enum.
+	typeScriptTypePattern = regexp.MustCompile(
+		`^(?:export\s+)?(?:declare\s+)?(?:type|interface|(?:const\s+)?enum)\s+([A-Za-z_$][\w$]*)`,
+	)
+	// typeScriptVariablePattern finds a variable declaration of one name,
+	// such as an arrow-function component, a schema, a route, or a procedure,
+	// whose initializer may continue on later lines.
+	typeScriptVariablePattern = regexp.MustCompile(
+		`^(?:export\s+)?(?:declare\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*(?:[:=!]|$)`,
+	)
+	// typeScriptOpenCallPattern finds a test or describe call whose title a
+	// formatter wrapped onto the next line.
+	typeScriptOpenCallPattern = regexp.MustCompile(
+		`^(?:(?:void|await)\s+)?(?:test|it|(?:test\.)?describe(?:\.[A-Za-z]+)*)\(\s*$`,
 	)
 	typeScriptMethodPattern = regexp.MustCompile(
 		`^(?:async\s+)?#?([A-Za-z_$][\w$]*)\s*\(`,
@@ -339,16 +354,17 @@ func scanAnchorFileWith(repo repoFiles, root string, file anchorFile, grammar an
 		return scanGoAnchorFileWith(filepath.ToSlash(relative), content, file.kind, grammar)
 	}
 	lines := strings.Split(strings.ReplaceAll(string(content), "\r\n", "\n"), "\n")
+	code := typeScriptCodeText(lines)
 	selector := func(_ int, line string) string { return declarationSelector(line, file.kind) }
 	if file.titlePaths && file.kind == "test" {
-		selector = titlePathSelector(lines)
+		selector = titlePathSelector(lines, code)
 	}
 	anchors := make([]Anchor, 0)
 	for lineIndex, comment := range typeScriptCommentText(lines) {
 		for _, match := range grammar.find(comment) {
 			anchor := match.anchor
 			anchor.offset = match.offset
-			anchor.Selector, anchor.DeclarationLine = adjacentDeclaration(lines, lineIndex, selector)
+			anchor.Selector, anchor.DeclarationLine = adjacentDeclaration(lines, code, lineIndex, selector)
 			anchor.Kind, anchor.Path, anchor.Line = file.kind, filepath.ToSlash(relative), lineIndex+1
 			anchors = append(anchors, anchor)
 		}
@@ -517,17 +533,25 @@ func anchorSortKey(anchor Anchor) string {
 	return fmt.Sprintf("%s:%s:%09d:%s:%09d", anchor.ID, anchor.Path, anchor.Line, anchor.EvidenceID, anchor.offset)
 }
 
-// adjacentDeclaration returns the selector of the first declaration after an
-// anchor, as the selector function reads it from its line index and trimmed
-// text, and the declaration's line number.
-func adjacentDeclaration(lines []string, anchorIndex int, selectorOf func(int, string) string) (*string, *int) {
-	limit := min(anchorIndex+declarationSearchLines+1, len(lines))
-	for index := anchorIndex + 1; index < limit; index++ {
-		line := strings.TrimSpace(lines[index])
-		if isIgnorableDeclarationLine(line) {
+// adjacentDeclaration returns the selector of the first line of code after
+// an anchor, as the selector function reads it from its line index and
+// comment-free call text, and the declaration's line number. Comment lines,
+// such as a JSDoc block of any length, are skipped; at most
+// declarationSearchLines blank lines are.
+//
+// @implements req.tsanchors.094a037d2a72
+func adjacentDeclaration(
+	lines, code []string, anchorIndex int, selectorOf func(int, string) string,
+) (*string, *int) {
+	blank := 0
+	for index := anchorIndex + 1; index < len(code) && blank <= declarationSearchLines; index++ {
+		if strings.TrimSpace(code[index]) == "" {
+			if strings.TrimSpace(lines[index]) == "" {
+				blank++
+			}
 			continue
 		}
-		selector := selectorOf(index, line)
+		selector := selectorOf(index, typeScriptCallText(code, index))
 		if selector == "" {
 			return nil, nil
 		}
@@ -537,6 +561,51 @@ func adjacentDeclaration(lines []string, anchorIndex int, selectorOf func(int, s
 	return nil, nil
 }
 
+// typeScriptCallText returns a line's trimmed code, joined with the next line
+// of code when the line opens a test or describe call whose title a formatter
+// wrapped onto that line.
+//
+// @implements req.tsanchors.924ab6b0992f
+func typeScriptCallText(code []string, index int) string {
+	line := strings.TrimSpace(code[index])
+	if !typeScriptOpenCallPattern.MatchString(line) {
+		return line
+	}
+	for next := index + 1; next < len(code); next++ {
+		if following := strings.TrimSpace(code[next]); following != "" {
+			return line + following
+		}
+	}
+	return line
+}
+
+// typeScriptCodeText returns, for every line, its text without comments, each
+// comment replaced by one space. String and template literals stay.
+func typeScriptCodeText(lines []string) []string {
+	lexer := typeScriptLexer{state: lexCode}
+	code := make([]string, len(lines))
+	for index, line := range lines {
+		lexer.beginLine()
+		var text strings.Builder
+		for position := 0; position < len(line); {
+			before := lexer.state
+			width := lexer.step(line, position)
+			switch {
+			case before == lexLineComment || before == lexBlockComment:
+			case lexer.state == lexLineComment || lexer.state == lexBlockComment:
+				text.WriteByte(' ')
+			default:
+				text.WriteString(line[position:min(position+width, len(line))])
+			}
+			position += width
+		}
+		code[index] = text.String()
+	}
+	return code
+}
+
+// isIgnorableDeclarationLine reports a blank or comment line between a Go
+// anchor and its declaration.
 func isIgnorableDeclarationLine(line string) bool {
 	if line == "" {
 		return true
@@ -567,10 +636,16 @@ func testSelector(line string) string {
 	return match[2]
 }
 
+// codeSelector returns the name of a declaration: a function, class, type,
+// interface, enum, variable, or method.
+//
+// @implements req.tsanchors.e042dc66c215
 func codeSelector(line string) string {
 	patterns := []*regexp.Regexp{
 		typeScriptFunctionPattern,
 		typeScriptClassPattern,
+		typeScriptTypePattern,
+		typeScriptVariablePattern,
 		typeScriptMethodPattern,
 	}
 	for _, pattern := range patterns {

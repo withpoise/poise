@@ -2,6 +2,7 @@ package stele
 
 import (
 	"encoding/json"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -20,8 +21,22 @@ func reportRunner(runner string) bool {
 func commandWith(batch testBatch, arguments ...string) *exec.Cmd {
 	command := exec.Command(batch.prefix[0], append(slices.Clone(batch.prefix[1:]), arguments...)...)
 	command.Dir = batch.directory
-	command.Env = nodeTestEnvironment()
+	command.Env = configuredEnvironment(batch)
 	return command
+}
+
+// configuredEnvironment is the environment of a configured runner's process:
+// the Node test environment, the entry's env in name order, and the test
+// file and exact selectors of the batch, for wrapper commands.
+//
+// @implements req.testrunners.0531332303eb
+func configuredEnvironment(batch testBatch) []string {
+	environment := nodeTestEnvironment()
+	for _, name := range slices.Sorted(maps.Keys(batch.env)) {
+		environment = append(environment, name+"="+batch.env[name])
+	}
+	names, _ := json.Marshal(batch.names())
+	return append(environment, "STELE_TEST_FILE="+batch.path, "STELE_TEST_NAMES="+string(names))
 }
 
 // vitestBatchCommand runs the selected tests of one Vitest file and writes

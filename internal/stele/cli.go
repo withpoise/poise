@@ -669,9 +669,14 @@ func storedExecutions(root string, report Report) []TestExecution {
 // selected ones,
 // merging their outcomes into the stored evidence. A targeted run exits
 // according to the tests it ran.
+//
+// @implements req.execution.8bd0be77daf5
 func testCommand(parsed options, stdout, stderr io.Writer) int {
-	if (len(parsed.selections) > 0 || len(parsed.selectedTargets) > 0) && parsed.evidencePath == "" {
-		parsed.evidencePath = defaultEvidencePath
+	// Without --evidence-file the run merges into the stored evidence, so a
+	// later verify sees it and the outcomes of other scopes stay.
+	merge := parsed.every.mergesEvidence()
+	if parsed.evidencePath == "" {
+		parsed.evidencePath, merge = defaultEvidencePath, true
 	}
 	progress := parsed.progress(stderr)
 	started := now()
@@ -681,7 +686,7 @@ func testCommand(parsed options, stdout, stderr io.Writer) int {
 		scope:        scope,
 		evidencePath: parsed.evidencePath,
 		selections:   parsed.selections,
-		merge:        parsed.every.mergesEvidence(),
+		merge:        merge,
 		observer:     progress,
 	})
 	duration := now().Sub(started)

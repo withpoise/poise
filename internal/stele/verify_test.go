@@ -70,7 +70,7 @@ Verification-ID: req.demo.aaaaaaaaaaaa
 Verification-ID: scn.demo.bbbbbbbbbbbb
 `)
 	writeFixture(t, root, "src/demo.mts", `// @implements req.demo.aaaaaaaaaaaa
-const unresolved = true;
+if (unresolved) start();
 // @implements scn.demo.bbbbbbbbbbbb
 function wrongKind() {}
 // @implements req.demo.cccccccccccc

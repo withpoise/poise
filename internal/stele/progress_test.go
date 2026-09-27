@@ -207,5 +207,7 @@ func (buffer *lockedBuffer) Write(content []byte) (int, error) {
 }
 
 func (buffer *lockedBuffer) String() string {
+	buffer.mutex.Lock()
+	defer buffer.mutex.Unlock()
 	return buffer.buffer.String()
 }

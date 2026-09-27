@@ -141,7 +141,10 @@ func runNode(root, script, environment string) ([]byte, error) {
 // directory, unless the project already has its own .claude/skills.
 func linkClaudeSkills(root string) (string, error) {
 	link := filepath.Join(root, ".claude", "skills")
-	if _, err := os.Lstat(link); err == nil {
+	if info, err := os.Lstat(link); err == nil {
+		if info.IsDir() {
+			return "Kept the existing .claude/skills directory; Stele links each skill into it.", nil
+		}
 		return "Warning: .claude/skills already exists; left it unchanged. " +
 			"Link it to ../.agents/skills to share the skills.", nil
 	}

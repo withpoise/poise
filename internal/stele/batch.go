@@ -48,8 +48,10 @@ type testBatch struct {
 	target    string
 	groups    []testGroup
 	// prefix is a configured runner's program and leading arguments; the
-	// built-in Node runner has none.
+	// built-in Node runner has none. env is the configured runner's
+	// environment variables.
 	prefix []string
+	env    map[string]string
 	// root and file are the repository root and the test file's absolute path.
 	root string
 	file string
@@ -511,6 +513,7 @@ func executeBatch(batch testBatch, executions map[testGroupKey]TestExecution, re
 	for _, group := range batch.groups {
 		reporter.started(group, label)
 	}
+	stopWatching := watchBatch(reporter, label)
 	outcome := runCancellableBatch(reporter.cancel, batch, func(name string, result exactResult) {
 		for _, group := range batch.groups {
 			if group.Key.Selector == name {
@@ -518,6 +521,7 @@ func executeBatch(batch testBatch, executions map[testGroupKey]TestExecution, re
 			}
 		}
 	})
+	stopWatching()
 	unreported := make([]testGroup, 0)
 	for _, group := range batch.groups {
 		execution, done := executions[group.Key]
@@ -539,6 +543,53 @@ func executeBatch(batch testBatch, executions map[testGroupKey]TestExecution, re
 		record(group, outcome.resultOf(group.Key.Selector))
 	}
 	return event
+}
+
+// batchHeartbeatInterval is how often progress reports a batch that is still
+// running, such as a Playwright batch that first provisions an application
+// stack.
+const batchHeartbeatInterval = 30 * time.Second
+
+// batchHeartbeat returns the ticks of a running batch's heartbeat and a stop
+// function; tests replace it.
+var batchHeartbeat = func() (<-chan time.Time, func()) {
+	ticker := time.NewTicker(batchHeartbeatInterval)
+	return ticker.C, ticker.Stop
+}
+
+// batchRunningObserver is an observer that shows that a batch still runs.
+type batchRunningObserver interface {
+	batchRunning(label string, elapsed time.Duration)
+}
+
+// watchBatch reports a running batch to observers that show it, on every
+// heartbeat, until the returned function is called.
+//
+// @implements req.testrunners.c8fee05cc23e
+func watchBatch(reporter groupReporter, label string) func() {
+	observer, shows := reporter.observer.(batchRunningObserver)
+	if !shows {
+		return func() {}
+	}
+	ticks, stopTicks := batchHeartbeat()
+	started := now()
+	done, finished := make(chan struct{}), make(chan struct{})
+	go func() {
+		defer close(finished)
+		for {
+			select {
+			case <-done:
+				return
+			case <-ticks:
+				observer.batchRunning(label, now().Sub(started))
+			}
+		}
+	}()
+	return func() {
+		stopTicks()
+		close(done)
+		<-finished
+	}
 }
 
 // batchCancelGrace is how long a cancelled batch's process group has to end
