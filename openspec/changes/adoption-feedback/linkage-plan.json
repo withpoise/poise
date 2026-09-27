@@ -1,0 +1,329 @@
+{
+  "schemaVersion": 2,
+  "changeId": "adoption-feedback",
+  "scenarios": {
+    "scn.distribution.b51579c78185": {
+      "evidence": [
+        {
+          "id": "scn.distribution.b51579c78185.e2e",
+          "level": "e2e",
+          "rationale": "Only a real `npm pack` and install prove the lifecycle scripts and the restore.",
+          "placement": "tests/package_install_test.go",
+          "approval": {
+            "approver": "Claude (agent) — pending Jens review",
+            "date": "2026-09-27",
+            "digest": "sha256:0a85f2a6362fa44572ac4079733ee5ad8c47055a49f09afa44b23674568a3f16",
+            "via": "cli",
+            "revision": "bab50a2b8e370bde7568a478b5fac4e001d5422d"
+          }
+        }
+      ]
+    },
+    "scn.execution.6ae3bce08aab": {
+      "evidence": [
+        {
+          "id": "scn.execution.6ae3bce08aab.unit",
+          "level": "unit",
+          "rationale": "The CLI flow runs in process with a recording runner; execution itself is covered elsewhere.",
+          "placement": "internal/stele/adoption_test.go",
+          "approval": {
+            "approver": "Claude (agent) — pending Jens review",
+            "date": "2026-09-27",
+            "digest": "sha256:6b18e3fdddba76ffb97534ed6389a58f1ddb40853393cf494fff6cdb9da861ac",
+            "via": "cli",
+            "revision": "bab50a2b8e370bde7568a478b5fac4e001d5422d"
+          }
+        }
+      ]
+    },
+    "scn.init.f14457cb5d02": {
+      "evidence": [
+        {
+          "id": "scn.init.f14457cb5d02.unit",
+          "level": "unit",
+          "rationale": "The written file is checked byte for byte; the packed-package test checks it again.",
+          "placement": "internal/stele/adoption_test.go",
+          "approval": {
+            "approver": "Claude (agent) — pending Jens review",
+            "date": "2026-09-27",
+            "digest": "sha256:7d1bf39cdb45fb455754479d3de96491c1a1f1e7a8ed3106dfea47ef72fc5a4b",
+            "via": "cli",
+            "revision": "bab50a2b8e370bde7568a478b5fac4e001d5422d"
+          }
+        }
+      ]
+    },
+    "scn.terminalreport.8cdd5040b550": {
+      "evidence": [
+        {
+          "id": "scn.terminalreport.8cdd5040b550.unit",
+          "level": "unit",
+          "rationale": "Rendering a report fixture proves the line.",
+          "placement": "internal/stele/adoption_test.go",
+          "approval": {
+            "approver": "Claude (agent) — pending Jens review",
+            "date": "2026-09-27",
+            "digest": "sha256:9e6a9f928aaef7249b0deab9cd908d13a246ab4a60a270f071c380a390da432e",
+            "via": "cli",
+            "revision": "bab50a2b8e370bde7568a478b5fac4e001d5422d"
+          }
+        }
+      ]
+    },
+    "scn.testrunners.11274956e5d9": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.11274956e5d9.unit",
+          "level": "unit",
+          "rationale": "The contract is the planned command's environment.",
+          "placement": "internal/stele/adoption_test.go",
+          "approval": {
+            "approver": "Claude (agent) — pending Jens review",
+            "date": "2026-09-27",
+            "digest": "sha256:fb05eefd8fe07c158e1ca534e1a53b5fb9f6e505d33333d569440b68d9ecdf0b",
+            "via": "cli",
+            "revision": "bab50a2b8e370bde7568a478b5fac4e001d5422d"
+          }
+        }
+      ]
+    },
+    "scn.testrunners.5d7228d6822a": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.5d7228d6822a.unit",
+          "level": "unit",
+          "rationale": "Decoding and exit code run in process.",
+          "placement": "internal/stele/adoption_test.go",
+          "approval": {
+            "approver": "Claude (agent) — pending Jens review",
+            "date": "2026-09-27",
+            "digest": "sha256:e567107ce3cadad6717270af5d6283fed63102e4a85a35f4144db7bc16d5052b",
+            "via": "cli",
+            "revision": "bab50a2b8e370bde7568a478b5fac4e001d5422d"
+          }
+        }
+      ]
+    },
+    "scn.testrunners.f1da8dfa3c16": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.f1da8dfa3c16.unit",
+          "level": "unit",
+          "rationale": "A controlled ticker and process stream make the heartbeat deterministic.",
+          "placement": "internal/stele/adoption_test.go",
+          "approval": {
+            "approver": "Claude (agent) — pending Jens review",
+            "date": "2026-09-27",
+            "digest": "sha256:c76af209e8c719735384344e23638b0dd7ff21d383c6209aab459250148899ae",
+            "via": "cli",
+            "revision": "bab50a2b8e370bde7568a478b5fac4e001d5422d"
+          }
+        }
+      ]
+    },
+    "scn.tsanchors.2ff9c29045b7": {
+      "evidence": [
+        {
+          "id": "scn.tsanchors.2ff9c29045b7.unit",
+          "level": "unit",
+          "rationale": "Scanner logic; keeps the orphan-anchor bound.",
+          "placement": "internal/stele/adoption_test.go",
+          "approval": {
+            "approver": "Claude (agent) — pending Jens review",
+            "date": "2026-09-27",
+            "digest": "sha256:f1af37ea53ea254d33763fc93dbe877cc41e0e5fa3ed61844253c7047678ec85",
+            "via": "cli",
+            "revision": "bab50a2b8e370bde7568a478b5fac4e001d5422d"
+          }
+        }
+      ]
+    },
+    "scn.tsanchors.7e8598c30bdc": {
+      "evidence": [
+        {
+          "id": "scn.tsanchors.7e8598c30bdc.unit",
+          "level": "unit",
+          "rationale": "Scanner logic.",
+          "placement": "internal/stele/adoption_test.go",
+          "approval": {
+            "approver": "Claude (agent) — pending Jens review",
+            "date": "2026-09-27",
+            "digest": "sha256:715792329c9b50ecb9b713382006966f4bf5f2d33e1b9edcb67c5f0a48a03d9d",
+            "via": "cli",
+            "revision": "bab50a2b8e370bde7568a478b5fac4e001d5422d"
+          }
+        }
+      ]
+    },
+    "scn.tsanchors.8b541d74e7dc": {
+      "evidence": [
+        {
+          "id": "scn.tsanchors.8b541d74e7dc.unit",
+          "level": "unit",
+          "rationale": "Scanner logic over comment forms.",
+          "placement": "internal/stele/adoption_test.go",
+          "approval": {
+            "approver": "Claude (agent) — pending Jens review",
+            "date": "2026-09-27",
+            "digest": "sha256:f0d70acac9d7db3ccf500e8f2d8240ce92a9fce301a1a1ee48399bbfba46e855",
+            "via": "cli",
+            "revision": "bab50a2b8e370bde7568a478b5fac4e001d5422d"
+          }
+        }
+      ]
+    },
+    "scn.tsanchors.c07beb72adc3": {
+      "evidence": [
+        {
+          "id": "scn.tsanchors.c07beb72adc3.unit",
+          "level": "unit",
+          "rationale": "Scanner and title-path logic.",
+          "placement": "internal/stele/adoption_test.go",
+          "approval": {
+            "approver": "Claude (agent) — pending Jens review",
+            "date": "2026-09-27",
+            "digest": "sha256:6898a888f3eff85a195014c4338b8b7e7308b8c4a4210a01048a3ab8ed5b9a5b",
+            "via": "cli",
+            "revision": "bab50a2b8e370bde7568a478b5fac4e001d5422d"
+          }
+        }
+      ]
+    },
+    "scn.tsanchors.d9c63d091a3e": {
+      "evidence": [
+        {
+          "id": "scn.tsanchors.d9c63d091a3e.unit",
+          "level": "unit",
+          "rationale": "The scanner is pure over file text.",
+          "placement": "internal/stele/adoption_test.go",
+          "approval": {
+            "approver": "Claude (agent) — pending Jens review",
+            "date": "2026-09-27",
+            "digest": "sha256:70a9d2ab9d7280ea99765ed83f3612187bc934e3b7500c239c4c96b8f09e5da5",
+            "via": "cli",
+            "revision": "bab50a2b8e370bde7568a478b5fac4e001d5422d"
+          }
+        }
+      ]
+    },
+    "scn.tsanchors.f389d6548fcf": {
+      "evidence": [
+        {
+          "id": "scn.tsanchors.f389d6548fcf.unit",
+          "level": "unit",
+          "rationale": "Scanner logic; guards against over-resolution.",
+          "placement": "internal/stele/adoption_test.go",
+          "approval": {
+            "approver": "Claude (agent) — pending Jens review",
+            "date": "2026-09-27",
+            "digest": "sha256:e9c436930a1bb12accc022b2978ff8fabb95c3e8ed57732615489c365eab66b6",
+            "via": "cli",
+            "revision": "bab50a2b8e370bde7568a478b5fac4e001d5422d"
+          }
+        }
+      ]
+    },
+    "scn.verificationstrategy.1a9227d92021": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.1a9227d92021.unit",
+          "level": "unit",
+          "rationale": "The catalogue text is data.",
+          "placement": "internal/stele/adoption_test.go",
+          "approval": {
+            "approver": "Claude (agent) — pending Jens review",
+            "date": "2026-09-27",
+            "digest": "sha256:bfdc608d29be8022417f97867e103a89badf41291e6bacb65d37e60deb433b02",
+            "via": "cli",
+            "revision": "bab50a2b8e370bde7568a478b5fac4e001d5422d"
+          }
+        }
+      ]
+    },
+    "scn.workflowschema.270587f7a4c3": {
+      "evidence": [
+        {
+          "id": "scn.workflowschema.270587f7a4c3.integration",
+          "level": "integration",
+          "rationale": "Unchanged scenario; existing OpenSpec test.",
+          "placement": "internal/stele/workflowschema_test.go",
+          "approval": {
+            "approver": "Claude (agent) — pending Jens review",
+            "date": "2026-09-27",
+            "digest": "sha256:05b99970d2529df4f3bb790c6177a22ec5e0b1368152283acd5f390a1dd9114a",
+            "via": "cli",
+            "revision": "bab50a2b8e370bde7568a478b5fac4e001d5422d"
+          }
+        }
+      ]
+    },
+    "scn.workflowschema.3aef78a653b4": {
+      "evidence": [
+        {
+          "id": "scn.workflowschema.3aef78a653b4.integration",
+          "level": "integration",
+          "rationale": "Unchanged scenario; existing OpenSpec test.",
+          "placement": "internal/stele/workflowschema_test.go",
+          "approval": {
+            "approver": "Claude (agent) — pending Jens review",
+            "date": "2026-09-27",
+            "digest": "sha256:97aa09915c8c7ca060c536f8ae37101f198383754e77f483ab6f6e85f340c6e3",
+            "via": "cli",
+            "revision": "bab50a2b8e370bde7568a478b5fac4e001d5422d"
+          }
+        }
+      ]
+    },
+    "scn.workflowschema.779f1d7cebcb": {
+      "evidence": [
+        {
+          "id": "scn.workflowschema.779f1d7cebcb.integration",
+          "level": "integration",
+          "rationale": "The skill links depend on the real OpenSpec initialization; the existing test now also checks links into an existing `.claude/skills`.",
+          "placement": "internal/stele/workflowschema_test.go",
+          "approval": {
+            "approver": "Claude (agent) — pending Jens review",
+            "date": "2026-09-27",
+            "digest": "sha256:60c26f7eac9cf14741123601ff67a24f52f4bee789b762edf5b8b10308bb24db",
+            "via": "cli",
+            "revision": "bab50a2b8e370bde7568a478b5fac4e001d5422d"
+          }
+        }
+      ]
+    },
+    "scn.workflowschema.a444787573ca": {
+      "evidence": [
+        {
+          "id": "scn.workflowschema.a444787573ca.integration",
+          "level": "integration",
+          "rationale": "Unchanged scenario; existing OpenSpec test.",
+          "placement": "internal/stele/workflowschema_test.go",
+          "approval": {
+            "approver": "Claude (agent) — pending Jens review",
+            "date": "2026-09-27",
+            "digest": "sha256:13c6a57a6defffb7877583c259d55de482ef9434af9f5ee4d7b759fe73505fa8",
+            "via": "cli",
+            "revision": "bab50a2b8e370bde7568a478b5fac4e001d5422d"
+          }
+        }
+      ]
+    },
+    "scn.workflowschema.b4a054dbe512": {
+      "evidence": [
+        {
+          "id": "scn.workflowschema.b4a054dbe512.integration",
+          "level": "integration",
+          "rationale": "Unchanged scenario of the modified requirement; the existing test runs the bundled OpenSpec.",
+          "placement": "internal/stele/workflowschema_test.go",
+          "approval": {
+            "approver": "Claude (agent) — pending Jens review",
+            "date": "2026-09-27",
+            "digest": "sha256:90fef6e210c90a6ba6671a48176a1d408cb2b9d1ae4252d9eef42035c9290de1",
+            "via": "cli",
+            "revision": "bab50a2b8e370bde7568a478b5fac4e001d5422d"
+          }
+        }
+      ]
+    }
+  }
+}
