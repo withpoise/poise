@@ -47,13 +47,37 @@ test("deletes an existing task", () => {
 });
 ```
 
-The runner selects exact named TypeScript tests through Node and exact Go test functions through `go test`. Multiple scenario IDs may point to one test declaration when the test truly exercises each scenario, though smaller evidence units are easier to diagnose. Other consumer languages need dedicated declaration and test-runner adapters.
+The runner selects exact named TypeScript tests through Node, or through Vitest or Playwright when a [test runner](/reference/cli#test-runners) is configured for the file, and exact Go test functions through `go test`. Multiple scenario IDs may point to one test declaration when the test truly exercises each scenario, though smaller evidence units are easier to diagnose. Other consumer languages need dedicated declaration and test-runner adapters.
 
 With a version 2 plan, the anchor names an evidence ID: the scenario ID plus the planned level, such as `.unit` or `.e2e.2`. A bare scenario ID, or a level the plan does not list, fails with `ANCHOR_EVIDENCE_UNPLANNED`. Version 1 plans also accept bare scenario IDs.
 
 The test anchor identifies the intended evidence unit. It becomes behavioral evidence only after Stele confirms that the exact test executed and passed for the current inputs.
 
-A test anchor resolves to the next `test(...)` or `it(...)` call, including calls written as `void test(...)` or `await test(...)`, which typed lint rules require for floating promises. `describe` blocks, `test.each`, and `test.only` are not selectable.
+A test anchor resolves to the next `test(...)` or `it(...)` call, including calls written as `void test(...)` or `await test(...)`, which typed lint rules require for floating promises. In Node test files, `describe` blocks, `test.each`, and `test.only` are not selectable.
+
+## Vitest and Playwright tests
+
+In test files that a `vitest` or `playwright` [runner](/reference/cli#test-runners) runs, a test's selector is its title path: the titles of the enclosing `describe(...)` or `test.describe(...)` blocks, outermost first, then the test's own title, joined by single spaces. That is how Vitest's JSON report and Playwright's `--grep` name a nested test.
+
+```tsx
+describe("Checkout", () => {
+  // @verifies scn.shop.591a3b429cf0.unit
+  describe("Cart", () => {           // selector: Checkout Cart
+    // @verifies scn.shop.0a1b2c3d4e5f.unit
+    it("adds an item", () => {});    // selector: Checkout Cart adds an item
+  });
+});
+
+test.describe("Payment", { tag: "@smoke" }, () => {
+  // @verifies scn.shop.1b2c3d4e5f60.e2e
+  test("pays by card", async ({ page }) => {}); // selector: Payment pays by card
+});
+```
+
+- A `@verifies` anchor may also bind to a `describe(...)` or `test.describe(...)` call, with the modifiers `only`, `skip`, `fixme`, `serial`, `parallel`, `concurrent`, `sequential`, or `shuffle`. It selects every test in the block: the evidence passes when at least one of them passed and none failed.
+- An untitled Playwright block, `test.describe(() => …)`, adds no title, as in Playwright.
+- A block without an exact literal title, such as `describe.each(rows)("row %s", …)`, a variable, or a template literal with an interpolation, leaves every anchor in or on it without a selector, so its tests are reported as not selectable instead of being run by a partial name.
+- The scanner finds a block from the line that starts its call to the parenthesis that closes it. Like the comment scanner, it does not recognize regular-expression literals, so a bracket inside one can end a block too early or too late; the anchored test then fails with `test-not-executed` rather than passing.
 
 ## Go anchors
 

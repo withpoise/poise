@@ -22,7 +22,7 @@ The Go implementation owns parsing, identity validation, anchor scanning, linkag
 
 npm provides familiar installation and executable linking for TypeScript and Go projects. The package exposes the compiled binary directly, removing a JavaScript process from every command invocation. Node remains necessary for npm, the bundled OpenSpec tool, and TypeScript test execution. Go test execution needs the Go toolchain.
 
-Stele supports TypeScript and Go consumers, which lets it verify its own Go implementation. Each additional consumer language needs an explicit declaration scanner and exact test-runner adapter.
+Stele supports TypeScript and Go consumers, which lets it verify its own Go implementation. TypeScript tests run with the built-in Node runner or with a configured Vitest or Playwright runner. Each additional consumer language needs an explicit declaration scanner and exact test-runner adapter, and each additional TypeScript test runner needs an adapter that selects exact names and reads per-test results.
 
 The current `prepack` step builds for the machine creating the archive. A public cross-platform release should move each operating-system and architecture build into its own optional npm package or release artifact.
 
@@ -54,7 +54,7 @@ This specification adapter is separate from language and test-runner adapters. I
 - recognizes a nearby declaration to capture a code symbol or exact test selector;
 - normalizes paths and sorts the result before verification.
 
-TypeScript files go through a small comment-aware lexer and line-based declaration patterns. Go files are parsed with the standard library `go/parser` (`internal/stele/goanchors.go`), and `internal/stele/gorunner.go` builds the `go test -json -count=1` command of a batch, deriving build tags from the file's `//go:build` line. `internal/stele/batch.go` groups the selected tests into one batch per Go package and tag set or per Node file, and reads each test's result and the batch's completion from the streamed output.
+TypeScript files go through a small comment-aware lexer and line-based declaration patterns. In the test files of a configured Vitest or Playwright runner, the lexer also counts code brackets to find the enclosing `describe` blocks, so a test's selector is its title path. Go files are parsed with the standard library `go/parser` (`internal/stele/goanchors.go`), and `internal/stele/gorunner.go` builds the `go test -json -count=1` command of a batch, deriving build tags from the file's `//go:build` line. `internal/stele/batch.go` groups the selected tests into one batch per Go package and tag set or per TypeScript test file, and reads each test's result and the batch's completion from the streamed output. `internal/stele/testrunners.go` decodes the `runners` configuration and chooses each TypeScript file's runner, command, and working directory; `internal/stele/runner_reports.go` builds the Vitest and Playwright commands and reads their JSON reports, which the runners write to a temporary file, once the batch's process ended.
 
 Steps and descriptions are metadata on the physical anchor. Linkage, test grouping, target selection, evidence outcomes, and approval digests use only the canonical IDs; `internal/stele/index.go` derives each requirement's ordered `implementationFlow` from the metadata, and the language server renders that flow without changing definitions or references.
 
