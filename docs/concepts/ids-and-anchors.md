@@ -32,6 +32,22 @@ export function deleteTodo(id: string): void {
 }
 ```
 
+The anchor resolves to the next declaration: a function, including `export default function` and generators; a class; a type alias, interface, or enum; a method; or a variable declared with `const`, `let`, or `var`, whatever its initializer. So React arrow-function components, oRPC or tRPC procedures and routers, zod schemas, middleware, and TanStack routes can carry the anchor directly:
+
+```tsx
+// @implements req.watchlist.0a1b2c3d4e5f
+export const getWatchlist = protectedProcedure
+  .input(watchlistInput)
+  .handler(async ({ input, context }) => context.watchlist.list(input));
+
+// @implements req.watchlist.1b2c3d4e5f60
+export const Route = createFileRoute("/watchlist")({
+  component: WatchlistPage,
+});
+```
+
+The declaration line is the line that names the declaration, however far its initializer continues. Comment lines between the anchor and the declaration, such as a JSDoc block of any length, are skipped, and so are up to six blank lines. A line that declares no name, such as an `if` statement or a destructuring `const { a } = …`, leaves the anchor unresolved (`ANCHOR_TARGET_MISSING`).
+
 The code anchor is a deterministic navigation and ownership link, not proof that the behavior works. It lets a review UI place the plain-English requirement beside the relevant production declaration, open the exact source or pull-request diff, show every component that implements the same requirement, and identify code affected by a future spec change.
 
 This distinction matters when a passing user journey crosses several internal components: the test shows that the journey works, while the implementation anchors show reviewers where each part is owned. A project concerned only with executable acceptance tests may make code anchors optional; Stele requires them when bidirectional spec-to-code traceability is part of the project policy.
@@ -53,7 +69,18 @@ With a version 2 plan, the anchor names an evidence ID: the scenario ID plus the
 
 The test anchor identifies the intended evidence unit. It becomes behavioral evidence only after Stele confirms that the exact test executed and passed for the current inputs.
 
-A test anchor resolves to the next `test(...)` or `it(...)` call, including calls written as `void test(...)` or `await test(...)`, which typed lint rules require for floating promises. In Node test files, `describe` blocks, `test.each`, and `test.only` are not selectable.
+A test anchor resolves to the next `test(...)` or `it(...)` call, including calls written as `void test(...)` or `await test(...)`, which typed lint rules require for floating promises. A title that a formatter wrapped onto the line after `test(`, `it(`, or `describe(` is read as if it were on the line of the call:
+
+```ts
+// @verifies scn.watchlist.591a3b429cf0.unit
+test(
+  "adds a published listing to the member's watchlist",
+  async () => {
+    // ...
+  },
+);
+```
+ In Node test files, `describe` blocks, `test.each`, and `test.only` are not selectable.
 
 ## Vitest and Playwright tests
 
