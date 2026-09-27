@@ -1,0 +1,332 @@
+{
+  "config": {
+    "argv": [
+      "/Users/m1/.local/share/mise/installs/node/24.21.0/bin/node",
+      "ROOT/node_modules/.bin/playwright",
+      "test",
+      "^ROOT/e2e/journeys/checkout\\.spec\\.ts$",
+      "--grep",
+      "(?:^| )(?:Wallet|declines|hidden|pays|refunds)(?: |$)",
+      "--reporter=json"
+    ],
+    "configFile": "ROOT/e2e/playwright.config.ts",
+    "rootDir": "ROOT/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "ROOT/e2e/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "name": "alpha",
+        "testDir": "ROOT/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "ROOT/e2e/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "name": "beta",
+        "testDir": "ROOT/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "workers": 5,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "journeys/checkout.spec.ts",
+      "file": "journeys/checkout.spec.ts",
+      "specs": [
+        {
+          "title": "pays",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "alpha",
+              "projectName": "alpha",
+              "results": [
+                {
+                  "status": "passed",
+                  "errors": [],
+                  "retry": 0,
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "receipt",
+                      "contentType": "application/json",
+                      "path": "ROOT/e2e/test-results/journeys-checkout-pays-alpha/attachments/receipt-7030d0b2f71b999ff89a343de08c414af32fc93a.json"
+                    },
+                    {
+                      "name": "note",
+                      "contentType": "text/plain",
+                      "body": "bm90IGEgZmlsZQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "beta",
+              "projectName": "beta",
+              "results": [
+                {
+                  "status": "passed",
+                  "errors": [],
+                  "retry": 0,
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "receipt",
+                      "contentType": "application/json",
+                      "path": "ROOT/e2e/test-results/journeys-checkout-pays-beta/attachments/receipt-7030d0b2f71b999ff89a343de08c414af32fc93a.json"
+                    },
+                    {
+                      "name": "note",
+                      "contentType": "text/plain",
+                      "body": "bm90IGEgZmlsZQ=="
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "file": "journeys/checkout.spec.ts"
+        },
+        {
+          "title": "declines",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "alpha",
+              "projectName": "alpha",
+              "results": [
+                {
+                  "status": "failed",
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m2\u001b[39m\nReceived: \u001b[31m1\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m2\u001b[39m\nReceived: \u001b[31m1\u001b[39m\n\n  4 |   await info.attach(\"note\", { body: \"not a file\", contentType: \"text/plain\" });\n  5 | });\n> 6 | test(\"declines\", async () => { expect(1).toBe(2); });\n    |                                          ^\n  7 | test(\"refunds\", async () => { test.skip(); });\n  8 | if (process.env.STELE_NEVER_SET) {\n  9 |   test(\"hidden\", async () => {});\n    at ROOT/e2e/journeys/checkout.spec.ts:6:42"
+                    }
+                  ],
+                  "retry": 0,
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "ROOT/e2e/test-results/journeys-checkout-declines-alpha/error-context.md"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "beta",
+              "projectName": "beta",
+              "results": [
+                {
+                  "status": "failed",
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m2\u001b[39m\nReceived: \u001b[31m1\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m2\u001b[39m\nReceived: \u001b[31m1\u001b[39m\n\n  4 |   await info.attach(\"note\", { body: \"not a file\", contentType: \"text/plain\" });\n  5 | });\n> 6 | test(\"declines\", async () => { expect(1).toBe(2); });\n    |                                          ^\n  7 | test(\"refunds\", async () => { test.skip(); });\n  8 | if (process.env.STELE_NEVER_SET) {\n  9 |   test(\"hidden\", async () => {});\n    at ROOT/e2e/journeys/checkout.spec.ts:6:42"
+                    }
+                  ],
+                  "retry": 0,
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "ROOT/e2e/test-results/journeys-checkout-declines-beta/error-context.md"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "file": "journeys/checkout.spec.ts"
+        },
+        {
+          "title": "refunds",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "skip"
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "alpha",
+              "projectName": "alpha",
+              "results": [
+                {
+                  "status": "skipped",
+                  "errors": [],
+                  "retry": 0,
+                  "annotations": [
+                    {
+                      "type": "skip"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "skip"
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "beta",
+              "projectName": "beta",
+              "results": [
+                {
+                  "status": "skipped",
+                  "errors": [],
+                  "retry": 0,
+                  "annotations": [
+                    {
+                      "type": "skip"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "file": "journeys/checkout.spec.ts"
+        }
+      ],
+      "suites": [
+        {
+          "title": "Wallet",
+          "file": "journeys/checkout.spec.ts",
+          "specs": [],
+          "suites": [
+            {
+              "title": "",
+              "file": "journeys/checkout.spec.ts",
+              "specs": [
+                {
+                  "title": "tops up @fast",
+                  "ok": true,
+                  "tags": [
+                    "smoke",
+                    "fast"
+                  ],
+                  "tests": [
+                    {
+                      "timeout": 30000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "alpha",
+                      "projectName": "alpha",
+                      "results": [
+                        {
+                          "status": "passed",
+                          "errors": [],
+                          "retry": 0,
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
+                    },
+                    {
+                      "timeout": 30000,
+                      "annotations": [],
+                      "expectedStatus": "passed",
+                      "projectId": "beta",
+                      "projectName": "beta",
+                      "results": [
+                        {
+                          "status": "passed",
+                          "errors": [],
+                          "retry": 0,
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
+                    }
+                  ],
+                  "file": "journeys/checkout.spec.ts"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "expected": 4,
+    "skipped": 2,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

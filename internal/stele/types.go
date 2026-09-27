@@ -339,6 +339,17 @@ type TestExecution struct {
 	Reason      *string  `json:"reason"`
 	// InputDigest is the input digest of the run that recorded this execution.
 	InputDigest string `json:"inputDigest"`
+	// Attachments are the attachment files a test runner reported for the
+	// test, such as Playwright recordings; never their content.
+	Attachments []TestAttachment `json:"attachments,omitempty"`
+}
+
+// TestAttachment is an attachment file a test runner reported, relative to
+// the repository root.
+type TestAttachment struct {
+	Name        string `json:"name"`
+	ContentType string `json:"contentType,omitempty"`
+	Path        string `json:"path"`
 }
 
 // Evidence is the deterministic execution manifest consumed by verification.
@@ -383,4 +394,6 @@ type Config struct {
 	Targets map[string]json.RawMessage `json:"targets,omitempty"`
 	// UI is the optional UI verification configuration.
 	UI json.RawMessage `json:"ui,omitempty"`
+	// Runners is the optional ordered test-runner configuration.
+	Runners json.RawMessage `json:"runners,omitempty"`
 }

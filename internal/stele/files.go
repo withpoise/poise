@@ -217,6 +217,12 @@ func inputFiles(repo repoFiles, root string) []string {
 			files = append(files, repo.walk(filepath.Join(root, directory), digestSource)...)
 		}
 	}
+	// So are the folders of test runners, without their test output.
+	for _, directory := range configuredTestRunners(repo, root).scanRoots() {
+		if directory != "." {
+			files = append(files, runnerFolderFiles(repo, filepath.Join(root, directory), digestSource)...)
+		}
+	}
 	files = append(files, rootGoFiles(repo, root)...)
 	for _, name := range digestRootFiles {
 		path := filepath.Join(root, name)

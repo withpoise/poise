@@ -69,6 +69,14 @@ func isTestFile(path string) bool {
 type anchorFile struct {
 	path string
 	kind string
+	// titlePaths names the file's test anchors by their title path, for the
+	// test files of a Vitest or Playwright runner.
+	titlePaths bool
+}
+
+// cacheKind is what a cached scan of the file depends on besides its content.
+func (file anchorFile) cacheKind() string {
+	return file.kind + choose(file.titlePaths, "+title-paths", "")
 }
 
 // anchorCache is repository files that keep each file's anchors until the
@@ -129,6 +137,8 @@ func discoverAnchorFiles(repo repoFiles, root string) []anchorFile {
 		}
 	}
 	addTargetAnchorFiles(repo, root, codeSet, testSet)
+	runners := configuredTestRunners(repo, root)
+	addRunnerAnchorFiles(repo, root, runners, codeSet, testSet)
 	for _, file := range rootGoFiles(repo, root) {
 		if isTestFile(file) {
 			testSet[file] = struct{}{}
@@ -143,6 +153,12 @@ func discoverAnchorFiles(repo repoFiles, root string) []anchorFile {
 		}
 	}
 
+	return anchorFileList(root, runners, codeSet, testSet)
+}
+
+// anchorFileList lists the code and test files in scan order, naming the
+// test anchors of Vitest and Playwright files by their title path.
+func anchorFileList(root string, runners *testRunners, codeSet, testSet map[string]struct{}) []anchorFile {
 	files := make([]anchorFile, 0, len(codeSet)+len(testSet))
 	for _, group := range []struct {
 		kind  string
@@ -152,7 +168,12 @@ func discoverAnchorFiles(repo repoFiles, root string) []anchorFile {
 		{kind: "test", files: testSet},
 	} {
 		for path := range group.files {
-			files = append(files, anchorFile{path: path, kind: group.kind})
+			file := anchorFile{path: path, kind: group.kind}
+			if group.kind == "test" {
+				relative, _ := relativePath(root, path)
+				file.titlePaths = runners.titlePaths(filepath.ToSlash(relative))
+			}
+			files = append(files, file)
 		}
 	}
 	sort.Slice(files, func(i, j int) bool {
@@ -171,6 +192,21 @@ func addTargetAnchorFiles(repo repoFiles, root string, codeSet, testSet map[stri
 			case isTestFile(file):
 				testSet[file] = struct{}{}
 			case !strings.HasPrefix(filepath.ToSlash(relative), "tests/"):
+				codeSet[file] = struct{}{}
+			}
+		}
+	}
+}
+
+// addRunnerAnchorFiles adds the files below the runners' folders, which may
+// lie outside the conventional folders, such as apps/ or packages/, except
+// their test output folders.
+func addRunnerAnchorFiles(repo repoFiles, root string, runners *testRunners, codeSet, testSet map[string]struct{}) {
+	for _, directory := range runners.scanRoots() {
+		for _, file := range runnerFolderFiles(repo, filepath.Join(root, directory), supportedSource) {
+			if isTestFile(file) {
+				testSet[file] = struct{}{}
+			} else {
 				codeSet[file] = struct{}{}
 			}
 		}
@@ -303,12 +339,16 @@ func scanAnchorFileWith(repo repoFiles, root string, file anchorFile, grammar an
 		return scanGoAnchorFileWith(filepath.ToSlash(relative), content, file.kind, grammar)
 	}
 	lines := strings.Split(strings.ReplaceAll(string(content), "\r\n", "\n"), "\n")
+	selector := func(_ int, line string) string { return declarationSelector(line, file.kind) }
+	if file.titlePaths && file.kind == "test" {
+		selector = titlePathSelector(lines)
+	}
 	anchors := make([]Anchor, 0)
 	for lineIndex, comment := range typeScriptCommentText(lines) {
 		for _, match := range grammar.find(comment) {
 			anchor := match.anchor
 			anchor.offset = match.offset
-			anchor.Selector, anchor.DeclarationLine = adjacentDeclaration(lines, lineIndex, file.kind)
+			anchor.Selector, anchor.DeclarationLine = adjacentDeclaration(lines, lineIndex, selector)
 			anchor.Kind, anchor.Path, anchor.Line = file.kind, filepath.ToSlash(relative), lineIndex+1
 			anchors = append(anchors, anchor)
 		}
@@ -333,6 +373,8 @@ type typeScriptLexer struct {
 	state     typeScriptLexState
 	templates []int
 	comment   strings.Builder
+	// depth counts the open parentheses, brackets, and braces of code.
+	depth int
 }
 
 // typeScriptCommentText returns, for every line, only the text inside comments,
@@ -430,8 +472,16 @@ func (lexer *typeScriptLexer) stepCode(character byte, pair string) int {
 		lexer.state = lexTemplate
 	case character == '{' && len(lexer.templates) > 0:
 		lexer.templates[len(lexer.templates)-1]++
+		lexer.depth++
 	case character == '}' && len(lexer.templates) > 0:
+		if lexer.templates[len(lexer.templates)-1] > 1 {
+			lexer.depth--
+		}
 		lexer.closeTemplateBrace()
+	case character == '(' || character == '[' || character == '{':
+		lexer.depth++
+	case character == ')' || character == ']' || character == '}':
+		lexer.depth--
 	}
 	return 1
 }
@@ -467,14 +517,17 @@ func anchorSortKey(anchor Anchor) string {
 	return fmt.Sprintf("%s:%s:%09d:%s:%09d", anchor.ID, anchor.Path, anchor.Line, anchor.EvidenceID, anchor.offset)
 }
 
-func adjacentDeclaration(lines []string, anchorIndex int, kind string) (*string, *int) {
+// adjacentDeclaration returns the selector of the first declaration after an
+// anchor, as the selector function reads it from its line index and trimmed
+// text, and the declaration's line number.
+func adjacentDeclaration(lines []string, anchorIndex int, selectorOf func(int, string) string) (*string, *int) {
 	limit := min(anchorIndex+declarationSearchLines+1, len(lines))
 	for index := anchorIndex + 1; index < limit; index++ {
 		line := strings.TrimSpace(lines[index])
 		if isIgnorableDeclarationLine(line) {
 			continue
 		}
-		selector := declarationSelector(line, kind)
+		selector := selectorOf(index, line)
 		if selector == "" {
 			return nil, nil
 		}

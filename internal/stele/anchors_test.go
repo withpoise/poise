@@ -189,7 +189,7 @@ func TestAdjacentDeclarationReturnsNilAfterComments(t *testing.T) {
 	selector, line := adjacentDeclaration(
 		[]string{"// anchor", "// comment", "", "/* note */", "* detail"},
 		0,
-		"code",
+		func(_ int, line string) string { return declarationSelector(line, "code") },
 	)
 	if selector != nil || line != nil {
 		t.Fatalf("adjacentDeclaration = %v, %v", selector, line)

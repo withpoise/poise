@@ -559,9 +559,11 @@ func (list listFlag) Set(value string) error {
 }
 
 // withConfig applies stele.config.json: the default change, the backend, and
-// the target registry that every --target selection is checked against.
+// the target registry that every --target selection is checked against. It
+// rejects an invalid ui object or runners array before any command runs.
 //
 // @implements req.verificationtargets.366797f24e77
+// @implements req.testrunners.2aaaee13ec07 Stop every command on an invalid runners array
 func withConfig(parsed options) (options, error) {
 	config, err := readConfig(parsed.root)
 	if err != nil {
@@ -583,6 +585,9 @@ func withConfig(parsed options) (options, error) {
 		return options{}, err
 	}
 	if parsed.uiConfig, err = parseUIConfig(config.UI); err != nil {
+		return options{}, err
+	}
+	if _, err = parseTestRunners(config.Runners); err != nil {
 		return options{}, err
 	}
 	if parsed.specs || parsed.allScopes {
