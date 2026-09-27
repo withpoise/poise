@@ -27,8 +27,7 @@ function member(archive: string, name: string): Buffer {
 }
 function digest(value: string): boolean { return /^[a-f0-9]{64}$/u.test(value); }
 
-export async function readPin(): Promise<Pin> {
-  const pin = JSON.parse(await readFile(pinPath, "utf8")) as Pin;
+export function validatePin(pin: Pin): Pin {
   if (pin.repository !== "jensvansteen/stele-ui" ||
     !/^review-ui-v\d+\.\d+\.\d+-rc\.\d+$/u.test(pin.tag) ||
     pin.asset !== `stele-review-ui-${pin.manifest.version}.tgz` ||
@@ -40,6 +39,10 @@ export async function readPin(): Promise<Pin> {
     fail("invalid committed renderer pin");
   }
   return pin;
+}
+
+export async function readPin(): Promise<Pin> {
+  return validatePin(JSON.parse(await readFile(pinPath, "utf8")) as Pin);
 }
 
 // @implements req.mcpreview.1b27d18e09f9

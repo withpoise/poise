@@ -8,6 +8,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -23,6 +24,11 @@ var mcpReviewToolNames = []string{
 	"stele_list_reviews", "stele_get_review", "stele_open_review",
 	"stele_run_evidence", "stele_approve_plan", "stele_record_review",
 }
+
+const (
+	reviewUIResourceURI = "ui://stele/review/v1"
+	reviewUIMIMEType    = "text/html;profile=mcp-app"
+)
 
 // mcpReviewSummary is the compact list entry returned before a client asks for
 // one complete snapshot: each reviewable phase's status and attention total.
@@ -429,13 +435,48 @@ func (backend *diskMCPReviewBackend) validateReview(ctx context.Context, input m
 // @implements req.mcpreview.2169075054ac
 // @implements req.mcpreview.b7f336f20b8c
 func newMCPReviewServer(backend mcpReviewBackend, stderr io.Writer) *mcp.Server {
+	return newMCPReviewServerWithRenderer(context.Background(), backend, stderr, reviewUIFiles)
+}
+
+// @implements req.mcpreview.f38699b957ad
+func newMCPReviewServerWithRenderer(
+	ctx context.Context, backend mcpReviewBackend, stderr io.Writer, renderer fs.FS,
+) *mcp.Server {
 	server := mcp.NewServer(&mcp.Implementation{Name: "stele", Version: Version}, nil)
-	addMCPReadTools(server, backend, stderr)
+	addMCPReadTools(server, backend, stderr, renderer)
 	addMCPMutationTools(server, backend, stderr)
+	if renderer != nil {
+		server.AddResource(&mcp.Resource{
+			Name: "stele-review", Title: "Stele review", URI: reviewUIResourceURI,
+			MIMEType: reviewUIMIMEType,
+		}, func(_ context.Context, request *mcp.ReadResourceRequest) (*mcp.ReadResourceResult, error) {
+			content, err := fs.ReadFile(renderer, "reviewui/dist/mcp/index.html")
+			if err != nil {
+				return nil, fmt.Errorf("read embedded Stele review: %w", err)
+			}
+			return &mcp.ReadResourceResult{Contents: []*mcp.ResourceContents{{
+				URI: request.Params.URI, MIMEType: reviewUIMIMEType, Text: string(content),
+			}}}, nil
+		})
+		if makeFullReviewOpener != nil {
+			openFull := readTool("stele_open_full_review",
+				"Open the server-owned loopback full review for the displayed snapshot", openFullReviewInputSchema())
+			openFull.OutputSchema = openFullReviewOutputSchema()
+			opener := makeFullReviewOpener(ctx, renderer)
+			server.AddTool(openFull, mcpToolHandler(stderr, nil,
+				func(callCtx context.Context, _ *mcp.CallToolRequest, raw json.RawMessage) (any, error) {
+					var input mcpOpenFullInput
+					if err := decodeMCPInput(raw, &input); err != nil {
+						return nil, err
+					}
+					return opener(callCtx, backend, input)
+				}))
+		}
+	}
 	return server
 }
 
-func addMCPReadTools(server *mcp.Server, backend mcpReviewBackend, stderr io.Writer) {
+func addMCPReadTools(server *mcp.Server, backend mcpReviewBackend, stderr io.Writer, renderer fs.FS) {
 	list := readTool("stele_list_reviews",
 		"List Stele changes and current specifications with a compact status per review phase", emptyObjectSchema())
 	list.OutputSchema = listReviewsOutputSchema()
@@ -462,7 +503,12 @@ func addMCPReadTools(server *mcp.Server, backend mcpReviewBackend, stderr io.Wri
 	open := readTool("stele_open_review",
 		"Open one structured Stele review snapshot for a phase and scope", reviewInputSchema())
 	open.OutputSchema = reviewOutputSchema()
-	server.AddTool(open, mcpToolHandler(stderr, nil, getReview))
+	var meta mcp.Meta
+	if renderer != nil {
+		meta = mcp.Meta{"ui": map[string]any{"resourceUri": reviewUIResourceURI}}
+		open.Meta = meta
+	}
+	server.AddTool(open, mcpToolHandler(stderr, meta, getReview))
 }
 
 func addMCPMutationTools(server *mcp.Server, backend mcpReviewBackend, stderr io.Writer) {
@@ -597,8 +643,10 @@ func runMCPReviewServer(
 	stdin io.Reader,
 	stdout, stderr io.Writer,
 ) error {
-	server := newMCPReviewServer(backend, stderr)
-	return server.Run(ctx, &mcp.IOTransport{Reader: readerCloser{stdin}, Writer: writerCloser{stdout}})
+	hostCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	server := newMCPReviewServerWithRenderer(hostCtx, backend, stderr, reviewUIFiles)
+	return server.Run(hostCtx, &mcp.IOTransport{Reader: readerCloser{stdin}, Writer: writerCloser{stdout}})
 }
 
 func mcpCommand(arguments []string, stdin io.Reader, stdout, stderr io.Writer) int {

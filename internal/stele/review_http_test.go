@@ -1,4 +1,4 @@
-//go:build localreview
+//go:build localreview || reviewui
 
 package stele
 
@@ -23,6 +23,7 @@ func localReviewRequest(method, path, origin string, body []byte) *http.Request 
 	return request
 }
 
+// @verifies scn.mcpreview.b20631628495.integration
 func TestLocalReviewHostRejectsUnauthorizedRequestsBeforeReadingProject(t *testing.T) {
 	root := reviewFixture(t)
 	backend, err := newDiskMCPReviewBackend(root)

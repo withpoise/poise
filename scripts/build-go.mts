@@ -1,9 +1,12 @@
-import { spawnSync, type SpawnSyncReturns } from "node:child_process";
-import { copyFileSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { execFileSync, spawnSync, type SpawnSyncReturns } from "node:child_process";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
+import { downloadAndVerify, readPin } from "./review-ui-release.mts";
 
 const root: string = path.resolve(import.meta.dirname, "..");
 const dist: string = path.join(root, "dist");
+const embedded: string = path.join(root, "internal/stele/reviewui/dist");
 function readPackageVersion(): string {
   const manifest: unknown = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
   if (typeof manifest !== "object" || manifest === null || !("version" in manifest)) {
@@ -28,23 +31,108 @@ const targets: readonly (readonly [string, string])[] = [
 
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
+rmSync(embedded, { recursive: true, force: true });
 
-for (const [platform, architecture] of targets) {
-  const output: string = path.join(dist, `stele-${platform}-${architecture}`);
+// @implements req.mcpreview.b7f336f20b8c
+function rendererBuildRequested(): boolean {
+  const requested = process.env.STELE_EMBED_REVIEW_UI === "1";
+  if (process.env.STELE_EMBED_REVIEW_UI !== undefined && !requested) {
+    throw new Error("STELE_EMBED_REVIEW_UI must be 1 when set");
+  }
+  return requested;
+}
+
+const withRenderer = rendererBuildRequested();
+
+// @implements req.mcpreview.56220f85d117
+function runRendererFixtureCorpus(): void {
+  if (process.env.STELE_VERIFY_RENDERER_FIXTURES !== "1") {
+    return;
+  }
+  if (!process.env.STELE_UI_SOURCE_CHECKOUT) {
+    throw new Error("STELE_UI_SOURCE_CHECKOUT is required for release fixture verification");
+  }
   const result: SpawnSyncReturns<Buffer> = spawnSync(
-    "go",
-    ["build", "-trimpath", "-ldflags", linkerFlags, "-o", output, "./cmd/stele"],
-    {
-      cwd: root,
-      stdio: "inherit",
-      env: { ...process.env, GOOS: platform, GOARCH: architecture, CGO_ENABLED: "0" },
-    },
+    "go", ["test", "-tags=integration", "-run", "^TestEmbeddedRendererCanonicalFixtures$", "-count=1", "./tests"],
+    { cwd: root, stdio: "inherit", env: { ...process.env, STELE_REVIEW_ASSET_ROOT: embedded } },
   );
   if (result.status !== 0) {
-    process.exitCode = result.status ?? 2;
-    break;
+    throw new Error("embedded renderer fixture compatibility failed");
   }
-  if (platform === process.platform && architecture === hostArchitecture) {
-    copyFileSync(output, path.join(dist, "stele"));
+}
+
+if (withRenderer) {
+  const temporary = mkdtempSync(path.join(tmpdir(), "stele-review-ui-build-"));
+  try {
+    const archive = await downloadAndVerify(temporary);
+    const negative: SpawnSyncReturns<Buffer> = spawnSync(
+      "node", ["--test", "tests/review-ui-release.test.mts"],
+      { cwd: root, stdio: "inherit", env: { ...process.env, STELE_VERIFIED_REVIEW_UI_ARCHIVE: archive } },
+    );
+    if (negative.status !== 0) {
+      throw new Error("release-only renderer rejection tests failed");
+    }
+    const pin = await readPin();
+    const files = ["dist/compact/index.js", "dist/compact/stylex.css", "dist/full/index.js",
+      "dist/full/stylex.css", "dist/mcp/index.html"];
+    for (const file of files) {
+      const destination = path.join(embedded, file.slice("dist/".length));
+      mkdirSync(path.dirname(destination), { recursive: true });
+      const bytes = execFileSync("tar", ["-xOzf", archive, `package/${file}`], { maxBuffer: 64 * 1024 * 1024 });
+      writeFileSync(destination, bytes);
+    }
+    writeFileSync(path.join(embedded, "manifest.json"), `${JSON.stringify(pin.manifest)}\n`);
+    runRendererFixtureCorpus();
+  } catch (error: unknown) {
+    rmSync(embedded, { recursive: true, force: true });
+    throw error;
+  } finally {
+    rmSync(temporary, { recursive: true, force: true });
   }
+}
+
+try {
+  if (withRenderer) {
+    const result: SpawnSyncReturns<Buffer> = spawnSync(
+      "go", ["test", "-tags=reviewui", "-run", "^Test(?:Embedded|LocalReviewHost)", "./internal/stele"],
+      { cwd: root, stdio: "inherit", env: process.env },
+    );
+    if (result.status !== 0) {
+      throw new Error("release-only review UI tests failed");
+    }
+  }
+  for (const [platform, architecture] of targets) {
+    const output: string = path.join(dist, `stele-${platform}-${architecture}`);
+    const result: SpawnSyncReturns<Buffer> = spawnSync(
+      "go",
+      ["build", "-trimpath", ...(withRenderer ? ["-tags", "reviewui"] : []),
+        "-ldflags", linkerFlags, "-o", output, "./cmd/stele"],
+      {
+        cwd: root,
+        stdio: "inherit",
+        env: { ...process.env, GOOS: platform, GOARCH: architecture, CGO_ENABLED: "0" },
+      },
+    );
+    if (result.status !== 0) {
+      process.exitCode = result.status ?? 2;
+      break;
+    }
+    if (platform === process.platform && architecture === hostArchitecture) {
+      copyFileSync(output, path.join(dist, "stele"));
+    }
+  }
+  if (withRenderer && process.exitCode === undefined) {
+    const installedPattern = process.env.STELE_VERIFY_RENDERER_FIXTURES === "1"
+      ? "^TestInstalled(?:EmbeddedReviewWorksWithoutNPMOrNetwork|MCPAppsJourney)$"
+      : "^TestInstalledEmbeddedReviewWorksWithoutNPMOrNetwork$";
+    const installed: SpawnSyncReturns<Buffer> = spawnSync(
+      "go", ["test", "-tags=integration", "-run", installedPattern, "-count=1", "./tests"],
+      { cwd: root, stdio: "inherit", env: process.env },
+    );
+    if (installed.status !== 0) {
+      throw new Error("installed release review UI test failed");
+    }
+  }
+} finally {
+  rmSync(embedded, { recursive: true, force: true });
 }

@@ -384,7 +384,7 @@ func TestPublicSourceAndPackageContainNoProductPresentation(t *testing.T) {
 			t.Errorf("the public source tree contains %s: %s", reason, path)
 		}
 		if strings.HasPrefix(path, "tests/") && strings.Contains(path, "review-ui/") &&
-			!strings.HasSuffix(path, ".mts") {
+			!strings.HasSuffix(path, ".mts") && !strings.HasSuffix(path, ".mjs") {
 			t.Errorf("the compatibility harness contains a non-harness file: %s", path)
 		}
 	}

@@ -72,7 +72,7 @@
     "type-coverage": "type-coverage --at-least 100 --strict --detail --project tsconfig.json",
     "test:go": "go test -race ./cmd/... ./internal/... ./tools/...",
     "test:coverage": "go run ./tools/goquality coverage",
-    "test:node": "node --test --test-concurrency=1 --test-reporter=spec tests/cli.test.mts",
+    "test:node": "node --test --test-concurrency=1 --test-reporter=spec tests/*.test.mts",
     "test:package": "go test -race -tags=integration ./tests",
     "test": "npm run format:check && npm run typecheck && npm run type-coverage && npm run test:coverage && npm run build && npm run test:node && npm run test:package",
     "prepack": "npm run build",

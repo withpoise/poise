@@ -1,4 +1,4 @@
-//go:build localreview
+//go:build localreview || reviewui
 
 package stele
 
@@ -15,6 +15,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -68,15 +69,27 @@ func ServeLocalReview(ctx context.Context, root, change, renderer string, output
 }
 
 type localReviewHandler struct {
-	backend mcpReviewBackend
-	change  string
-	assets  string
-	origin  string
-	token   string
+	backend       mcpReviewBackend
+	scope         ReviewScope
+	selection     ReviewSelection
+	assets        string
+	origin        string
+	token         string
+	initialDigest string
+	initialMu     sync.Mutex
 }
 
 func newLocalReviewHandler(backend mcpReviewBackend, change, assets, origin, token string) http.Handler {
-	return &localReviewHandler{backend: backend, change: change, assets: assets, origin: origin, token: token}
+	return newScopedLocalReviewHandler(backend, ReviewScope{Kind: "change", ID: change},
+		ReviewSelection{}, assets, origin, token, "")
+}
+
+func newScopedLocalReviewHandler(
+	backend mcpReviewBackend, scope ReviewScope, selection ReviewSelection,
+	assets, origin, token, digest string,
+) http.Handler {
+	return &localReviewHandler{backend: backend, scope: scope, selection: selection,
+		assets: assets, origin: origin, token: token, initialDigest: digest}
 }
 
 func (host *localReviewHandler) ServeHTTP(response http.ResponseWriter, request *http.Request) {
@@ -170,8 +183,19 @@ func (host *localReviewHandler) snapshot(response http.ResponseWriter, request *
 		return
 	}
 	snapshot, err := host.backend.GetReview(request.Context(), mcpReviewInput{
-		Phase: phase, Scope: ReviewScope{Kind: "change", ID: host.change},
+		Phase: phase, Scope: host.scope, Selection: host.selection,
 	})
+	if err == nil {
+		host.initialMu.Lock()
+		if host.initialDigest != "" {
+			if snapshot.Digest != host.initialDigest {
+				err = &ReviewConflict{CurrentDigest: snapshot.Digest}
+			} else {
+				host.initialDigest = ""
+			}
+		}
+		host.initialMu.Unlock()
+	}
 	host.writeResult(response, snapshot, err)
 }
 
@@ -198,7 +222,7 @@ func (host *localReviewHandler) action(response http.ResponseWriter, request *ht
 		http.Error(response, "Invalid action", http.StatusBadRequest)
 		return
 	}
-	if input.Scope != (ReviewScope{Kind: "change", ID: host.change}) ||
+	if input.Scope != host.scope || input.Selection != host.selection ||
 		(input.Phase != reviewPhasePlan && input.Phase != reviewPhaseImplementation) {
 		http.Error(response, "Invalid review scope", http.StatusBadRequest)
 		return

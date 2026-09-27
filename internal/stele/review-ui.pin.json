@@ -1,13 +1,13 @@
 {
   "repository": "jensvansteen/stele-ui",
-  "tag": "review-ui-v0.1.0-rc.2",
-  "asset": "stele-review-ui-0.1.0-rc.2.tgz",
-  "assetSha256": "dceb99282dce421203d8b6b2d397ab5f0a170b12a97c80e5b87a381f7f698f15",
+  "tag": "review-ui-v0.1.0-rc.3",
+  "asset": "stele-review-ui-0.1.0-rc.3.tgz",
+  "assetSha256": "2a0629ae98904dca83f8934dfe28aa403d44bd5581f7e690dac069967734b754",
   "manifest": {
     "schemaVersion": 1,
     "package": "@stele/review-ui",
-    "version": "0.1.0-rc.2",
-    "buildRevision": "b85a6230d838dc17d4976f946203b1705482930f",
+    "version": "0.1.0-rc.3",
+    "buildRevision": "cc724841d1bd4a3a42d60037e2fe0a550975f3e2",
     "supportedReviewSnapshotVersions": [
       1
     ],
@@ -304,7 +304,7 @@
         "files": [
           {
             "path": "dist/mcp/index.html",
-            "sha256": "4b96c9eb37c9f5df2d65532617b2baae1bf3485163a7a9605e5218b0c6c5f05b"
+            "sha256": "b527832b7cc1a30c7623eb0b9e164324d517181f00d86ee08237e0e316930d0a"
           }
         ]
       }
