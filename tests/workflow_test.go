@@ -16,15 +16,17 @@ import (
 // carry Stele anchors.
 
 const (
-	selfGateRun   = "run: npm run verify:self"
-	changeGateRun = "run: npm run check:changes"
-	guideCheckRun = "run: npx stele check --all"
-	guideNodeLine = "node-version: 24"
-	linuxRunner   = "runs-on: ubuntu-latest"
-	selfGateJob   = "  self-verify:"
-	changeGateJob = "  check-changes:"
-	stepCondition = "if:"
-	continueOnErr = "continue-on-error"
+	selfGateRun    = "run: npm run verify:self"
+	changeGateRun  = "run: npm run check:changes"
+	guideCheckRun  = "run: npx stele check --all"
+	guideNodeLine  = "node-version: 24"
+	linuxRunner    = "runs-on: ubuntu-latest"
+	selfGateJob    = "  self-verify:"
+	changeGateJob  = "  check-changes:"
+	stepCondition  = "if:"
+	continueOnErr  = "continue-on-error"
+	trustedPRGuard = "if: github.event_name == 'push' || " +
+		"github.event.pull_request.head.repo.full_name == github.repository"
 )
 
 func TestContinuousIntegrationRunsBothGates(t *testing.T) {
@@ -40,8 +42,9 @@ func TestContinuousIntegrationRunsBothGates(t *testing.T) {
 		"without the check job":  strings.Replace(workflow, changeGateJob, "  other:", 1),
 		"on macOS":               replaceInJob(workflow, changeGateJob, linuxRunner, "runs-on: macos-14"),
 		"in a matrix":            replaceInJob(workflow, selfGateJob, linuxRunner, "runs-on: ${{ matrix.os }}"),
-		"with a job condition": replaceInJob(workflow, changeGateJob, linuxRunner,
-			linuxRunner+"\n    if: github.event_name == 'push'"),
+		"with a weaker job condition": replaceInJob(workflow, changeGateJob, trustedPRGuard,
+			"if: github.event_name == 'push'"),
+		"without the fork guard": replaceInJob(workflow, selfGateJob, trustedPRGuard, ""),
 		"allowed to fail": strings.Replace(workflow, changeGateRun,
 			changeGateRun+"\n        continue-on-error: true", 1),
 		"skipped by a condition": strings.Replace(workflow, selfGateRun,
@@ -89,8 +92,9 @@ func replaceInJob(workflow, job, old, replacement string) string {
 }
 
 // ciGateProblems lists what is missing from the two gates of ci.yml: each
-// runs in its own Linux job, for pull requests and pushes to main, and can
-// neither be skipped by a condition nor fail without failing its job.
+// runs in its own Linux job for trusted pull requests and pushes to main.
+// Forked PRs cannot receive the private renderer token, and the gate steps
+// cannot be skipped or allowed to fail without failing their jobs.
 func ciGateProblems(workflow string) []string {
 	problems := make([]string, 0)
 	triggers := block(workflow, "on:")
@@ -126,8 +130,18 @@ func ciGateProblems(workflow string) []string {
 		if !found {
 			problems = append(problems, "the "+strings.TrimSpace(gate.job)+" job does not "+gate.run)
 		}
-		if strings.Contains(strings.SplitN(job, "steps:", 2)[0], stepCondition) {
-			problems = append(problems, "the "+strings.TrimSpace(gate.job)+" job has a condition")
+		jobHeader, _, _ := strings.Cut(job, "steps:")
+		guardCount := 0
+		for line := range strings.SplitSeq(jobHeader, "\n") {
+			if strings.HasPrefix(strings.TrimSpace(line), stepCondition) {
+				if strings.TrimSpace(line) != trustedPRGuard {
+					problems = append(problems, "the "+strings.TrimSpace(gate.job)+" job has an unsafe condition")
+				}
+				guardCount++
+			}
+		}
+		if guardCount != 1 {
+			problems = append(problems, "the "+strings.TrimSpace(gate.job)+" job lacks exactly one trusted PR guard")
 		}
 	}
 	return problems

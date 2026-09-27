@@ -21,6 +21,6 @@ The contract release deliberately stops at canonical `ReviewSnapshotV1` data and
 
 - Adds release-only renderer fetching and embedding to `internal/stele`, build scripts, release CI, and packaged-install tests.
 - Adds the local full-review host and renderer-dependent MCP metadata.
-- Depends on the merged `mcp-review-interface` contract and the private `review-ui-v0.1.0-rc.2` release asset containing `@stele/review-ui` with `ReviewSnapshotV1` support. Release CI alone uses an authenticated read token; users need no GitHub access.
+- Depends on the merged `mcp-review-interface` contract and the private `review-ui-v0.1.0-rc.3` release asset containing `@stele/review-ui` with `ReviewSnapshotV1` support. Release CI and trusted same-repository PR CI use an authenticated read token; users need no GitHub access, and forked PRs do not receive the token.
 - Presentation source, visual design, accessibility, and renderer implementation remain in `stele-ui`.
 - Does not add GitHub persistence, hosted review, or native SwiftUI implementation.

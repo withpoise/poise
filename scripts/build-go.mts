@@ -54,7 +54,7 @@ function runRendererFixtureCorpus(): void {
   }
   const result: SpawnSyncReturns<Buffer> = spawnSync(
     "go", ["test", "-tags=integration", "-run", "^TestEmbeddedRendererCanonicalFixtures$", "-count=1", "./tests"],
-    { cwd: root, stdio: "inherit", env: { ...process.env, STELE_REVIEW_ASSET_ROOT: embedded } },
+    { cwd: root, stdio: ["inherit", 2, 2], env: { ...process.env, STELE_REVIEW_ASSET_ROOT: embedded } },
   );
   if (result.status !== 0) {
     throw new Error("embedded renderer fixture compatibility failed");
@@ -67,7 +67,7 @@ if (withRenderer) {
     const archive = await downloadAndVerify(temporary);
     const negative: SpawnSyncReturns<Buffer> = spawnSync(
       "node", ["--test", "tests/review-ui-release.test.mts"],
-      { cwd: root, stdio: "inherit", env: { ...process.env, STELE_VERIFIED_REVIEW_UI_ARCHIVE: archive } },
+      { cwd: root, stdio: ["inherit", 2, 2], env: { ...process.env, STELE_VERIFIED_REVIEW_UI_ARCHIVE: archive } },
     );
     if (negative.status !== 0) {
       throw new Error("release-only renderer rejection tests failed");
@@ -95,7 +95,7 @@ try {
   if (withRenderer) {
     const result: SpawnSyncReturns<Buffer> = spawnSync(
       "go", ["test", "-tags=reviewui", "-run", "^Test(?:Embedded|LocalReviewHost)", "./internal/stele"],
-      { cwd: root, stdio: "inherit", env: process.env },
+      { cwd: root, stdio: ["inherit", 2, 2], env: process.env },
     );
     if (result.status !== 0) {
       throw new Error("release-only review UI tests failed");
@@ -109,7 +109,7 @@ try {
         "-ldflags", linkerFlags, "-o", output, "./cmd/stele"],
       {
         cwd: root,
-        stdio: "inherit",
+        stdio: ["inherit", 2, 2],
         env: { ...process.env, GOOS: platform, GOARCH: architecture, CGO_ENABLED: "0" },
       },
     );
@@ -127,12 +127,17 @@ try {
       : "^TestInstalledEmbeddedReviewWorksWithoutNPMOrNetwork$";
     const installed: SpawnSyncReturns<Buffer> = spawnSync(
       "go", ["test", "-tags=integration", "-run", installedPattern, "-count=1", "./tests"],
-      { cwd: root, stdio: "inherit", env: process.env },
+      { cwd: root, stdio: ["inherit", 2, 2], env: process.env },
     );
     if (installed.status !== 0) {
       throw new Error("installed release review UI test failed");
     }
   }
 } finally {
-  rmSync(embedded, { recursive: true, force: true });
+  // Stele's self-check runs its anchored tests after this build. Trusted CI
+  // keeps the verified assets available for those tests; ordinary builds and
+  // release packing still remove the temporary source-tree copy.
+  if (process.env.STELE_PRESERVE_EMBEDDED_REVIEW_UI !== "1") {
+    rmSync(embedded, { recursive: true, force: true });
+  }
 }
