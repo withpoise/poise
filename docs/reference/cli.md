@@ -1,6 +1,6 @@
 # CLI reference
 
-The npm package exposes the compiled Go executable directly as the `stele` command. Node remains part of the consumer toolchain because npm installs the package, OpenSpec runs on Node, and Stele executes exact named `.ts` and `.mts` tests through Node, or through Vitest or Playwright, including `.tsx` tests, when `stele.config.json` configures [test runners](#test-runners). Go consumers also need the Go toolchain: Stele resolves Go anchors itself and runs exact Go tests through `go test`.
+The npm package exposes the compiled Go executable directly as the `stele` command. Node remains part of the consumer toolchain because npm installs the package, OpenSpec runs on Node, and Stele executes exact named `.ts` and `.mts` tests through Node, or through Vitest, Jest, or Playwright, including `.tsx` tests, when `stele.config.json` configures [test runners](#test-runners). Go consumers also need the Go toolchain: Stele resolves Go anchors itself and runs exact Go tests through `go test`.
 
 ## Global commands
 
@@ -164,19 +164,19 @@ Stele starts one test process per batch, not one per test, and runs the batches 
 
 - **Go:** the selected tests of one package that need the same build tags run as `go test -json -count=1 -run '^(TestA|TestB)$' [-tags=…] ./pkg`, from the nearest `go.mod`. Tests of a file guarded by `//go:build integration` run in their own batch with `-tags=integration`.
 - **Node:** the selected tests of one `.ts` or `.mts` file run as `node --test --test-reporter=tap --test-name-pattern='^(a|b)$' file`.
-- **Vitest and Playwright:** the selected tests of one test file that a [configured runner](#test-runners) matches run in one process of that runner, which writes a JSON report that Stele reads when the process ends.
+- **Vitest, Jest, and Playwright:** the selected tests of one test file that a [configured runner](#test-runners) matches run in one process of that runner, which writes a JSON report that Stele reads when the process ends.
 
 Names are escaped, so the pattern matches exactly the selected names and nothing else. A test shared by several scenarios still runs once. Each test's outcome comes from its own result in the batch output, never from the process as a whole:
 
 | Result in the batch output | Outcome and reason |
 |---|---|
 | Passed (`pass` event, `ok` line) | `passed`, even when another test of the batch failed |
-| Failed (`fail` event, `not ok` line, including `# TODO`; Vitest `failed`; Playwright `unexpected`) | `failed`, `test-process-failed` |
-| Skipped (`t.Skip`, Node `# SKIP`; Vitest `skipped`, `pending`, or `todo`; Playwright `skipped`) | `failed`, `test-skipped` |
+| Failed (`fail` event, `not ok` line, including `# TODO`; Vitest and Jest `failed`; Playwright `unexpected`) | `failed`, `test-process-failed` |
+| Skipped (`t.Skip`, Node `# SKIP`; Vitest `skipped`, `pending`, or `todo`; Jest `pending`, `skipped`, `todo`, or `disabled`; Playwright `skipped`) | `failed`, `test-skipped` |
 | No result, in a batch that completed | `failed`, `test-not-executed` |
 | No result, in a batch that did not complete | `failed`, `test-process-failed` |
 
-A batch **completes** when its process reports the end of its run: for Go, the test binary's final `PASS` or `FAIL` line; for Node, the TAP `# tests` summary without a failure of the test file itself; for Vitest, a report that lists the test file without a file error; for Playwright, a report without an error other than "No tests found". A batch that crashes, calls `os.Exit` or `process.exit`, fails to build, or is killed does not complete. Its tests that already had a result keep it, the others fail with `test-process-failed`, and they are not re-run on their own. While a batch runs, progress prints `RUNNING <batch> (<elapsed>)` every 30 seconds, or keeps the terminal's progress line moving, so a batch that first provisions an application stack is visibly alive. Progress prints `INCOMPLETE <batch> did not complete (exit status N)`, and the report lists the batch under **Incomplete test processes** with its exit status, the number of tests without a result, and the last 20 lines of its output. Evidence never contains process output.
+A batch **completes** when its process reports the end of its run: for Go, the test binary's final `PASS` or `FAIL` line; for Node, the TAP `# tests` summary without a failure of the test file itself; for Vitest, a report that lists the test file without a file error; for Jest, a report that lists the test file without a `testExecError` and without a failure message that comes with no test results; for Playwright, a report without an error other than "No tests found". A batch that crashes, calls `os.Exit` or `process.exit`, fails to build, or is killed does not complete. Its tests that already had a result keep it, the others fail with `test-process-failed`, and they are not re-run on their own. Stele sets no time limit on a batch, so a Node test that wraps an external end-to-end tool, such as a Maestro flow, may run for minutes. While a batch runs, progress prints `RUNNING <batch> (<elapsed>)` every 30 seconds, or keeps the terminal's progress line moving, so a batch that first provisions an application stack is visibly alive. Progress prints `INCOMPLETE <batch> did not complete (exit status N)`, and the report lists the batch under **Incomplete test processes** with its exit status, the number of tests without a result, and the last 20 lines of its output. Evidence never contains process output.
 
 Tests of one batch share their process, as they do under `go test ./pkg` and `node --test file`: package-level state, `TestMain`, `init`, and Node module state are shared. A test that only passes alone in its process may change outcome. For tests that neither crash nor depend on running alone, the evidence, report files, `--json` output, and final report are identical to those of one process per test.
 
@@ -219,17 +219,17 @@ Tests of one batch share their process, as they do under `go test ./pkg` and `no
 
 | Field | Meaning |
 |---|---|
-| `runner` | `node`, `vitest`, or `playwright`; required |
+| `runner` | `node`, `vitest`, `jest`, or `playwright`; required |
 | `match` | Required, non-empty list of repository-relative globs: `*` matches within a path segment, `**` any number of segments, `{a,b}` either alternative |
-| `command` | The program and leading arguments, run without a shell. Defaults: `["node", "--test"]`, `["npx", "vitest", "run"]`, `["npx", "playwright", "test"]` |
-| `cwd` | `root`, `package`, or a folder relative to the root. Defaults: `root` for Node, `package` for Vitest and Playwright |
+| `command` | The program and leading arguments, run without a shell. Defaults: `["node", "--test"]`, `["npx", "vitest", "run"]`, `["npx", "jest"]`, `["npx", "playwright", "test"]` |
+| `cwd` | `root`, `package`, or a folder relative to the root. Defaults: `root` for Node, `package` for Vitest, Jest, and Playwright |
 | `markers` | With `cwd` `package` only: the file names that mark a package folder |
 | `env` | Environment variables for the runner's processes, as a map of names to strings. A name is a letter or underscore followed by letters, digits, or underscores, and cannot start with `STELE_` |
 
 - **Precedence:** the first entry, in array order, with a glob that matches the test file's repository path runs the file.
-- **Working directory:** `package` is the nearest folder, from the test file's folder up to the root, that contains a marker, or the root when none does. The default markers are `package.json` for Node; `vitest.config.*`, `vite.config.*`, and `package.json` for Vitest; and `playwright.config.*` for Playwright, so a journey folder with its own `package.json` still runs from its Playwright configuration's folder.
-- **Extensions:** Node runs `.ts` and `.mts`; Vitest and Playwright also run `.tsx`. Another extension fails with `unsupported-test-extension`.
-- **Strict decoding:** an unknown field, an invalid `env` name or a value that is not a string, an unsupported runner, an empty `match`, an invalid glob, an empty `command`, an absolute or escaping `cwd`, or `markers` without `cwd` `package` makes every command exit with code `2`, naming the entry, such as `invalid runners in stele.config.json: runners[1]: unsupported runner "jest"`.
+- **Working directory:** `package` is the nearest folder, from the test file's folder up to the root, that contains a marker, or the root when none does. The default markers are `package.json` for Node; `vitest.config.*`, `vite.config.*`, and `package.json` for Vitest; `jest.config.*` and `package.json` for Jest; and `playwright.config.*` for Playwright, so a journey folder with its own `package.json` still runs from its Playwright configuration's folder.
+- **Extensions:** Node runs `.ts` and `.mts`; Vitest, Jest, and Playwright also run `.tsx`. Another extension fails with `unsupported-test-extension`.
+- **Strict decoding:** an unknown field, an invalid `env` name or a value that is not a string, an unsupported runner, an empty `match`, an invalid glob, an empty `command`, an absolute or escaping `cwd`, or `markers` without `cwd` `package` makes every command exit with code `2`, naming the entry, such as `invalid runners in stele.config.json: runners[1]: unsupported runner "mocha"`.
 - **Folders:** the literal folder of every glob, such as `apps` for `apps/**/*.test.tsx`, is scanned for anchors and fingerprinted as an input, like the folders of [targets](/guide/targets). Folders named `test-results`, `playwright-report`, `blob-report`, and `coverage` below it are skipped, so test output never makes evidence stale.
 
 Each runner starts one process per test file, and Stele appends its own arguments to `command`:
@@ -238,13 +238,14 @@ Each runner starts one process per test file, and Stele appends its own argument
 |---|---|
 | `node` | `--test-reporter=tap --test-name-pattern='^(a|b)$' <file>` |
 | `vitest` | `<file> -t '<pattern>' --reporter=json --outputFile=<temporary report>` |
+| `jest` | `--runTestsByPath <file> --testNamePattern '<pattern>' --json --outputFile <temporary report> --ci --watchAll=false` |
 | `playwright` | `'<file pattern>' --grep '<pattern>' --reporter=json`, with `PLAYWRIGHT_JSON_OUTPUT_FILE=<temporary report>` in the environment |
 
 The file is relative to the working directory, except for Playwright, whose file argument is a regular expression that matches exactly the file's absolute path. Stele writes each report to a temporary folder that it removes after the batch. A `command` may be a wrapper, such as a script that ensures the application stack is running before it starts `playwright test`: it must pass the appended arguments and the environment on unchanged. Every process of a configured runner also receives the entry's `env`, `STELE_TEST_FILE`, the repository-relative test file, and `STELE_TEST_NAMES`, a JSON array of the batch's exact selectors, so a wrapper can find the file and tests without parsing the runner's arguments. A relative program path resolves from the batch's working directory, so with the example above, where Playwright runs from `e2e/apps/<app>`, a wrapper in `e2e/tooling` is `["node", "--import", "tsx", "../../tooling/stele-playwright.mts"]`. Include `run` in a Vitest command, as `vitest` alone may start watch mode.
 
-#### Test names in Vitest and Playwright files
+#### Test names in Vitest, Jest, and Playwright files
 
-Vitest and Playwright name a nested test by its title path: the titles of its enclosing `describe` blocks followed by its own title. In files that a Vitest or Playwright entry runs, a test anchor's selector is that title path joined by single spaces:
+Vitest, Jest, and Playwright name a nested test by its title path: the titles of its enclosing `describe` blocks followed by its own title. In files that a Vitest, Jest, or Playwright entry runs, a test anchor's selector is that title path joined by single spaces:
 
 ```ts
 describe("Checkout", () => {
@@ -260,7 +261,7 @@ describe("Checkout", () => {
 - The Vitest `-t` pattern also accepts the ` > ` separator that Vitest 4 and later use for its filter, and the Playwright `--grep` pattern accepts tags between titles, which Playwright inserts after a `describe` block with a `tag` option. These patterns can run a few more tests than the selectors name; Stele reads only the tests whose title path matches.
 - Node files, including files of a configured `node` entry, keep the anchored call's own title as the selector.
 
-See [IDs and anchors](/concepts/ids-and-anchors#vitest-and-playwright-tests) for the declarations an anchor can bind to.
+See [IDs and anchors](/concepts/ids-and-anchors#vitest-jest-and-playwright-tests) for the declarations an anchor can bind to.
 
 #### Attachments
 
@@ -646,7 +647,7 @@ The command line reports test execution in the report's `verdicts` and its test 
 
 `ui` configures [UI verification](/guide/ui-verification) and is decoded strictly: `providers` declares each remote design provider with its `allowedPrefixes` (`file` is built in and cannot be declared), `adapter.command` is the adapter's argument list, run without a shell, and `limits` bounds media metadata with `imageBytes`, `recordingBytes`, `recordingMs`, `imagePixels`, and `captures`, within hard caps. An unknown field or invalid value makes every command exit with code `2`.
 
-`runners` configures [test runners](#test-runners) for Vitest, Playwright, and custom Node commands and is decoded strictly: an unknown field or invalid value makes every command exit with code `2`.
+`runners` configures [test runners](#test-runners) for Vitest, Jest, Playwright, and custom Node commands and is decoded strictly: an unknown field or invalid value makes every command exit with code `2`.
 
 `unannotatedSpecs` sets the severity of `SPEC_ANNOTATION_MISSING` and `SPEC_ANNOTATION_MISPLACED`: `warn` or `error`. Without it, Stele 0.1.x warns; **from 0.2.0 the default is `error`**. Any other value makes every command exit with code `2`. See [Specification format](/concepts/spec-format#the-unannotatedspecs-policy).
 

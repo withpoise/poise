@@ -21,10 +21,16 @@ Verification-ID: scn.testrunners.5d7228d6822a
 ### Requirement: Report long-running batches
 Verification-ID: req.testrunners.c8fee05cc23e
 
-While a test batch's process runs, progress SHALL report the batch every 30 seconds with its label and elapsed time: as a `RUNNING <batch> (<elapsed>)` line in append-only progress, and as a redraw of the progress line on a terminal. The reports SHALL stop when the batch ends and SHALL never reach standard output, reports, or evidence.
+While a test batch's process runs, progress SHALL report the batch every 30 seconds with its label and elapsed time: as a `RUNNING <batch> (<elapsed>)` line in append-only progress, and as a redraw of the progress line on a terminal. The reports SHALL stop when the batch ends and SHALL never reach standard output, reports, or evidence. Stele SHALL NOT limit how long a batch runs, so a Node test that wraps an external end-to-end tool may take minutes.
 
 #### Scenario: Report a batch that provisions a stack
 Verification-ID: scn.testrunners.f1da8dfa3c16
 
 - **WHEN** a Playwright batch runs for more than one heartbeat interval with append-only progress
 - **THEN** progress prints a `RUNNING` line naming the batch and its elapsed time for every interval, and none after the batch ended
+
+#### Scenario: Keep a long Node test running
+Verification-ID: scn.testrunners.d4997f4ed550
+
+- **WHEN** a linked Node test runs for longer than several heartbeat intervals
+- **THEN** it is not stopped, progress prints a `RUNNING` line for each interval, and the test is recorded as passed

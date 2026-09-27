@@ -14,7 +14,7 @@ import (
 // reportRunner reports whether a runner writes its results to a JSON report
 // file instead of streaming them.
 func reportRunner(runner string) bool {
-	return runner == vitestRunner || runner == playwrightRunner
+	return runner == vitestRunner || runner == jestRunner || runner == playwrightRunner
 }
 
 // commandWith starts a batch's configured command with extra arguments.
@@ -72,6 +72,25 @@ func quotedWords(name, separator string) string {
 		words[index] = regexp.QuoteMeta(word)
 	}
 	return strings.Join(words, separator)
+}
+
+// jestBatchCommand runs the selected tests of one Jest file, by its exact
+// path, and writes the JSON report to the batch's report file.
+//
+// @implements req.testrunners.c4fe4e659212
+func jestBatchCommand(batch testBatch) *exec.Cmd {
+	return commandWith(batch, "--runTestsByPath", batch.target, "--testNamePattern", jestNamePattern(batch.names()),
+		"--json", "--outputFile", batch.report, "--ci", "--watchAll=false")
+}
+
+// jestNamePattern matches every test whose full name, its describe titles
+// and its own title joined by spaces, equals a selector or continues it.
+func jestNamePattern(names []string) string {
+	quoted := make([]string, 0, len(names))
+	for _, name := range names {
+		quoted = append(quoted, regexp.QuoteMeta(name))
+	}
+	return "^(?:" + strings.Join(quoted, "|") + ")(?: .*)?$"
 }
 
 // playwrightBatchCommand runs the selected tests of one Playwright file and
@@ -145,9 +164,12 @@ func (reader *reportBatchReader) finish() []batchLine {
 		return nil
 	}
 	var tests []reportedTest
-	if reader.batch.runner == vitestRunner {
+	switch reader.batch.runner {
+	case vitestRunner:
 		tests, reader.done = readVitestReport(content, reader.batch.file)
-	} else {
+	case jestRunner:
+		tests, reader.done = readJestReport(content, reader.batch.file)
+	default:
 		tests, reader.done = readPlaywrightReport(content, reader.batch)
 	}
 	lines := make([]batchLine, 0)
@@ -236,7 +258,48 @@ func readVitestReport(content []byte, file string) ([]reportedTest, bool) {
 	return nil, false
 }
 
-// vitestStatus maps a Vitest test status to a reported status.
+// jestReport is the part of Jest's JSON report that Stele reads.
+type jestReport struct {
+	TestResults []struct {
+		Name             string          `json:"name"`
+		Message          string          `json:"message"`
+		TestExecError    json.RawMessage `json:"testExecError"`
+		AssertionResults []struct {
+			AncestorTitles []string `json:"ancestorTitles"`
+			Title          string   `json:"title"`
+			Status         string   `json:"status"`
+		} `json:"assertionResults"`
+	} `json:"testResults"`
+}
+
+// readJestReport returns the tests of one file from a Jest JSON report, and
+// whether the file ran: it is listed without an execution error, and a
+// failure message comes with test results. Jest reports a file that could
+// not run as failed with a message and no test results.
+//
+// @implements req.testrunners.c4fe4e659212
+func readJestReport(content []byte, file string) ([]reportedTest, bool) {
+	var report jestReport
+	if json.Unmarshal(content, &report) != nil {
+		return nil, false
+	}
+	for _, result := range report.TestResults {
+		if !sameFile(result.Name, file) {
+			continue
+		}
+		tests := make([]reportedTest, 0, len(result.AssertionResults))
+		for _, assertion := range result.AssertionResults {
+			titles := withoutEmptyTitles(append(slices.Clone(assertion.AncestorTitles), assertion.Title))
+			tests = append(tests, reportedTest{titles: titles, status: vitestStatus(assertion.Status)})
+		}
+		executionError := len(result.TestExecError) > 0 && string(result.TestExecError) != "null"
+		return tests, !executionError && (result.Message == "" || len(tests) > 0)
+	}
+	return nil, false
+}
+
+// vitestStatus maps a Vitest or Jest test status to a reported status: any
+// status but passed and failed, such as skipped, pending, or todo, is a skip.
 func vitestStatus(status string) string {
 	switch status {
 	case reportPassed, reportFailed:

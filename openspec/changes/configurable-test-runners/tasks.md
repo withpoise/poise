@@ -13,6 +13,10 @@
 - [x] 3.1 Read Vitest and Playwright JSON reports after the process ends, match selectors by title path, aggregate outcomes, and decide completion; create and remove the report's temporary folder; verify with fixture reports, with real Vitest batches including a file that cannot load, and with a Playwright stand-in that replays a captured Playwright 1.63 report.
 - [x] 3.2 Record repository-relative Playwright attachment files on executions, omitted when empty; verify body, outside, duplicate, and symlinked-root attachments.
 
+## 3b. Jest
+
+- [x] 3.3 Add the `jest` runner: defaults, `--runTestsByPath` command with a title-path `--testNamePattern`, JSON report reading with `testExecError` completion; verify with real Jest 29.7 batches, including a file that cannot run.
+
 ## 4. Scanner
 
 - [x] 4.1 Count code brackets in the TypeScript lexer, track describe blocks, and name anchors in Vitest and Playwright files by their title path, including anchors on describe blocks; leave inexact blocks unresolved and Node files unchanged; cache language-server scans per naming mode.

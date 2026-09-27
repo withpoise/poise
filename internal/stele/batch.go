@@ -94,6 +94,8 @@ func (batch testBatch) command() *exec.Cmd {
 		return goBatchCommand(batch)
 	case vitestRunner:
 		return vitestBatchCommand(batch)
+	case jestRunner:
+		return jestBatchCommand(batch)
 	case playwrightRunner:
 		return playwrightBatchCommand(batch)
 	default:

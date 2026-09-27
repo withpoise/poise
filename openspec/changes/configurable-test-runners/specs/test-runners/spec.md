@@ -4,18 +4,18 @@
 ### Requirement: Configure test runners strictly
 Verification-ID: req.testrunners.2aaaee13ec07
 
-`stele.config.json` MAY declare `runners`, an ordered array of test-runner entries. Each entry SHALL name its `runner`, one of `node`, `vitest`, or `playwright`, and SHALL list at least one repository-relative `match` glob, where `*` matches within one path segment, `**` matches any number of segments, and `{a,b}` matches either alternative. An entry MAY set `command`, the program and leading arguments to start without a shell; `cwd`, which is `root`, `package`, or a repository-relative directory; and, only with `cwd` `package`, `markers`, the file names that identify a package directory. Stele SHALL decode `runners` strictly: an unknown field, an unsupported runner, an empty `match` list, an invalid glob, an empty command, an absolute or escaping `cwd`, or `markers` without `cwd` `package` SHALL make every command exit with code `2` and an error that names the entry.
+`stele.config.json` MAY declare `runners`, an ordered array of test-runner entries. Each entry SHALL name its `runner`, one of `node`, `vitest`, `jest`, or `playwright`, and SHALL list at least one repository-relative `match` glob, where `*` matches within one path segment, `**` matches any number of segments, and `{a,b}` matches either alternative. An entry MAY set `command`, the program and leading arguments to start without a shell; `cwd`, which is `root`, `package`, or a repository-relative directory; and, only with `cwd` `package`, `markers`, the file names that identify a package directory. Stele SHALL decode `runners` strictly: an unknown field, an unsupported runner, an empty `match` list, an invalid glob, an empty command, an absolute or escaping `cwd`, or `markers` without `cwd` `package` SHALL make every command exit with code `2` and an error that names the entry.
 
 #### Scenario: Reject an invalid runner entry
 Verification-ID: scn.testrunners.55900629ded0
 
-- **WHEN** `stele.config.json` declares a runner entry with an unknown field, or a runner entry whose `runner` is `jest`
+- **WHEN** `stele.config.json` declares a runner entry with an unknown field, or a runner entry whose `runner` is `mocha`
 - **THEN** every command exits with code `2` before verifying and names the entry and the problem
 
 ### Requirement: Select the runner of each test file
 Verification-ID: req.testrunners.8872cbba3ee9
 
-The runner of a selected TypeScript test file SHALL be the first `runners` entry, in configuration order, with a `match` glob that matches the file's repository path. A `.ts` or `.mts` test file that no entry matches SHALL run with the built-in Node runner exactly as without configuration: `node --test --test-reporter=tap --test-name-pattern='^(a|b)$' <file>` from the repository root. A `_test.go` file SHALL always run with the Go runner. A file whose extension its runner does not support SHALL fail with reason `unsupported-test-extension`: Node supports `.ts` and `.mts`, Vitest and Playwright also support `.tsx`. The working directory of a batch SHALL be the repository root for `cwd` `root`, the named directory for a directory `cwd`, and for `cwd` `package` the nearest directory from the test file's folder up to the repository root that contains one of the entry's markers, or the repository root when none does. Without `cwd`, Node uses `root` and Vitest and Playwright use `package`. The default markers SHALL be `package.json` for Node, the Vitest and Vite configuration files and `package.json` for Vitest, and the Playwright configuration files for Playwright.
+The runner of a selected TypeScript test file SHALL be the first `runners` entry, in configuration order, with a `match` glob that matches the file's repository path. A `.ts` or `.mts` test file that no entry matches SHALL run with the built-in Node runner exactly as without configuration: `node --test --test-reporter=tap --test-name-pattern='^(a|b)$' <file>` from the repository root. A `_test.go` file SHALL always run with the Go runner. A file whose extension its runner does not support SHALL fail with reason `unsupported-test-extension`: Node supports `.ts` and `.mts`, Vitest, Jest, and Playwright also support `.tsx`. The working directory of a batch SHALL be the repository root for `cwd` `root`, the named directory for a directory `cwd`, and for `cwd` `package` the nearest directory from the test file's folder up to the repository root that contains one of the entry's markers, or the repository root when none does. Without `cwd`, Node uses `root` and Vitest, Jest, and Playwright use `package`. The default markers SHALL be `package.json` for Node, the Vitest and Vite configuration files and `package.json` for Vitest, the Jest configuration files and `package.json` for Jest, and the Playwright configuration files for Playwright.
 
 #### Scenario: Use the first matching entry
 Verification-ID: scn.testrunners.899405d30eff
@@ -35,10 +35,10 @@ Verification-ID: scn.testrunners.a64bfc9970c4
 - **WHEN** a `vitest` entry with `cwd` `package` matches `packages/cart/src/cart.test.ts`, and `packages/cart` contains `package.json` and `vitest.config.ts`
 - **THEN** the batch runs from `packages/cart` with the file argument `src/cart.test.ts`
 
-### Requirement: Name tests by their title path in Vitest and Playwright files
+### Requirement: Name tests by their title path in Vitest, Jest, and Playwright files
 Verification-ID: req.testrunners.b2de2f9c99c0
 
-In a test file that a `vitest` or `playwright` entry matches, a test anchor's selector SHALL be the title path of the anchored call: the titles of the enclosing `describe(...)` or `test.describe(...)` blocks, outermost first, followed by the anchored call's own title, joined by single spaces. A `@verifies` anchor MAY bind to a `test(...)`, `it(...)`, `describe(...)`, or `test.describe(...)` call, with an optional `void` or `await` prefix; the `describe` call MAY carry the modifiers `only`, `skip`, `fixme`, `serial`, `parallel`, `concurrent`, `sequential`, or `shuffle`. A describe block without a title, such as Playwright's `test.describe(() => …)`, SHALL add nothing to the title path. An anchor inside, or on, a describe block whose title is not an exact string literal, such as `describe.each` or an interpolated template literal, SHALL have no selector. Test files that the built-in or a configured Node runner runs SHALL keep the anchored call's own title as the selector.
+In a test file that a `vitest`, `jest`, or `playwright` entry matches, a test anchor's selector SHALL be the title path of the anchored call: the titles of the enclosing `describe(...)` or `test.describe(...)` blocks, outermost first, followed by the anchored call's own title, joined by single spaces. A `@verifies` anchor MAY bind to a `test(...)`, `it(...)`, `describe(...)`, or `test.describe(...)` call, with an optional `void` or `await` prefix; the `describe` call MAY carry the modifiers `only`, `skip`, `fixme`, `serial`, `parallel`, `concurrent`, `sequential`, or `shuffle`. A describe block without a title, such as Playwright's `test.describe(() => …)`, SHALL add nothing to the title path. An anchor inside, or on, a describe block whose title is not an exact string literal, such as `describe.each` or an interpolated template literal, SHALL have no selector. Test files that the built-in or a configured Node runner runs SHALL keep the anchored call's own title as the selector.
 
 #### Scenario: Name a test nested in describe blocks
 Verification-ID: scn.testrunners.e73d7c7f602e
@@ -120,3 +120,20 @@ Verification-ID: scn.testrunners.96344d49ff15
 
 - **WHEN** a `vitest` entry matches `apps/**/*.test.tsx`, and `apps/web/src/cart.test.tsx` holds a test anchor while `apps/web/test-results/report.json` exists
 - **THEN** the scanner records the anchor, and writing another `apps/web/test-results/report.json` does not change the input digest
+
+### Requirement: Run Jest tests exactly
+Verification-ID: req.testrunners.c4fe4e659212
+
+A Jest batch SHALL hold the selected tests of one test file and run as `<command> --runTestsByPath <file> --testNamePattern <pattern> --json --outputFile <temporary report> --ci --watchAll=false`, where the file is relative to the batch's working directory, the pattern matches every full name that equals an escaped selector or continues it with a space, and the default command is `npx jest`. Selectors SHALL match reported tests by title path as for Vitest, from Jest's `ancestorTitles` and `title`, and a test Jest reports as `passed` SHALL count as passed, `failed` as failed, and any other status, such as `pending`, `skipped`, `todo`, or `disabled`, as skipped. The batch SHALL complete when the report lists the test file without a `testExecError` and without a failure message that comes with no test results; a file that cannot run SHALL leave its tests failed with `test-process-failed`.
+
+#### Scenario: Batch the tests of one Jest file
+Verification-ID: scn.testrunners.1a4a2a9243f5
+
+- **WHEN** scenarios link five selectors in one Jest `.test.ts` file: a passing test nested in a describe block, a failing test, a skipped test, a name no test has, and a describe block
+- **THEN** one Jest process runs, and the scenarios are recorded as passed, failed with `test-process-failed`, failed with `test-skipped`, failed with `test-not-executed`, and passed
+
+#### Scenario: Fail the tests of a Jest file that cannot run
+Verification-ID: scn.testrunners.88d817ac5249
+
+- **WHEN** a linked Jest test file throws while it is loaded
+- **THEN** the batch is reported as not completed and its tests fail with `test-process-failed`

@@ -17,6 +17,7 @@ const (
 	nodeRunner       = "node"
 	vitestRunner     = "vitest"
 	playwrightRunner = "playwright"
+	jestRunner       = "jest"
 )
 
 // Working directory modes of a runners entry.
@@ -70,6 +71,12 @@ var runnerDefaults = map[string]struct {
 		command:    []string{"npx", "vitest", "run"},
 		cwd:        runnerCwdPackage,
 		markers:    append(append(configFileNames("vitest"), configFileNames("vite")...), "package.json"),
+		extensions: []string{".mts", ".ts", ".tsx"},
+	},
+	jestRunner: {
+		command:    []string{"npx", "jest"},
+		cwd:        runnerCwdPackage,
+		markers:    append(append(configFileNames("jest"), "jest.config.json"), "package.json"),
 		extensions: []string{".mts", ".ts", ".tsx"},
 	},
 	playwrightRunner: {
@@ -139,7 +146,7 @@ func decodeTestRunner(raw json.RawMessage) (TestRunnerConfig, string) {
 // testRunnerProblem explains why a decoded entry is invalid, or returns "".
 func testRunnerProblem(config TestRunnerConfig) string {
 	if _, supported := runnerDefaults[config.Runner]; !supported {
-		return fmt.Sprintf("unsupported runner %q; supported runners: node, playwright, vitest", config.Runner)
+		return fmt.Sprintf("unsupported runner %q; supported runners: jest, node, playwright, vitest", config.Runner)
 	}
 	switch {
 	case len(config.Match) == 0:
@@ -226,7 +233,7 @@ func (runners *testRunners) entryFor(file string) *testRunnerEntry {
 }
 
 // titlePaths reports whether the test anchors of a repository path are named
-// by their title path: files of a Vitest or Playwright entry.
+// by their title path: files of a Vitest, Jest, or Playwright entry.
 func (runners *testRunners) titlePaths(file string) bool {
 	entry := runners.entryFor(file)
 	return entry != nil && entry.config.Runner != nodeRunner

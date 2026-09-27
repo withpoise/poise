@@ -9,15 +9,17 @@ import (
 )
 
 // runnerNodeModules is the repository's node_modules, which holds the
-// pinned Vitest that the runner fixtures execute.
+// pinned Vitest and Jest that the runner fixtures execute.
 func runnerNodeModules(t *testing.T) string {
 	t.Helper()
 	modules, err := filepath.Abs(filepath.Join("..", "..", "node_modules"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !fileExists(filepath.Join(modules, ".bin", "vitest")) {
-		t.Fatal("vitest is not installed; run npm ci first")
+	for _, tool := range []string{"vitest", "jest"} {
+		if !fileExists(filepath.Join(modules, ".bin", tool)) {
+			t.Fatalf("%s is not installed; run npm ci first", tool)
+		}
 	}
 	return modules
 }
@@ -256,4 +258,59 @@ func TestPlaywrightBatchRunsWithInstalledPlaywright(t *testing.T) {
 	}
 	root, _ := playwrightProject(t, `["`+playwright+`","test"]`)
 	requirePlaywrightOutcomes(t, root)
+}
+
+// jestProject is a consumer project with one Jest package whose tests are
+// JavaScript-compatible TypeScript files, so Jest runs them without a
+// transformer.
+func jestProject(t *testing.T, identities ...string) string {
+	t.Helper()
+	modules := runnerNodeModules(t)
+	root := runnerProject(t, `[{"runner":"jest","match":["apps/**/*.test.{ts,tsx}"],`+
+		`"command":["`+filepath.Join(modules, ".bin", "jest")+`"]}]`, identities...)
+	writeFixture(t, root, "apps/mobile/package.json", `{"name":"mobile","jest":{"transform":{}}}`)
+	return root
+}
+
+// @verifies scn.testrunners.1a4a2a9243f5.integration
+func TestJestBatchRunsExactTests(t *testing.T) {
+	identities := []string{
+		scenarioIdentity(1), scenarioIdentity(2), scenarioIdentity(3), scenarioIdentity(4),
+		scenarioIdentity(5),
+	}
+	root := jestProject(t, identities...)
+	writeFixture(t, root, "apps/mobile/src/contract.test.ts", "describe(\"the resident's contract\", () => {\n"+
+		"  // @verifies "+identities[0]+"\n  it(\"shows the rent\", () => { expect(1).toBe(1); });\n"+
+		"  // @verifies "+identities[1]+"\n  it(\"fails\", () => { expect(1).toBe(2); });\n"+
+		"});\n"+
+		"if (process.env.STELE_NEVER_SET) {\n  // @verifies "+identities[2]+"\n  it(\"skips\", () => {});\n}\n"+
+		"it.skip(\"skips\", () => {});\n"+
+		"if (process.env.STELE_NEVER_SET) {\n  // @verifies "+identities[3]+"\n  it(\"hidden\", () => {});\n}\n"+
+		"// @verifies "+identities[4]+"\ndescribe(\"Totals\", () => {\n"+
+		"  it(\"sums\", () => { expect(2).toBe(2); });\n  it.todo(\"rounds\");\n});\n")
+	processes := countBatchProcesses(t)
+	outcomes, _, _ := runnerOutcomes(t, root, 1)
+	if *processes != 1 {
+		t.Fatalf("started %d processes, want one Jest batch", *processes)
+	}
+	wantOutcomes(t, outcomes, map[string]string{
+		"the resident's contract shows the rent": "passed:",
+		"the resident's contract fails":          "failed:test-process-failed",
+		"skips":                                  "failed:test-skipped",
+		"hidden":                                 "failed:test-not-executed",
+		"Totals":                                 "passed:",
+	})
+}
+
+// @verifies scn.testrunners.88d817ac5249.integration
+func TestJestFileThatCannotRunIsIncomplete(t *testing.T) {
+	identities := []string{scenarioIdentity(1)}
+	root := jestProject(t, identities...)
+	writeFixture(t, root, "apps/mobile/src/broken.test.ts", "// @verifies "+identities[0]+
+		"\nit(\"first\", () => {});\nthrow new Error(\"cannot load\");\n")
+	outcomes, _, output := runnerOutcomes(t, root, 1)
+	wantOutcomes(t, outcomes, map[string]string{"first": "failed:test-process-failed"})
+	if !strings.Contains(output, "INCOMPLETE apps/mobile/src/broken.test.ts did not complete") {
+		t.Fatalf("the batch was not reported as incomplete:\n%s", output)
+	}
 }

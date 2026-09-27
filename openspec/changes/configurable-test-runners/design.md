@@ -70,6 +70,10 @@ Playwright records videos, traces, and screenshots as attachment files. Each exe
 
 A monorepo keeps its tests in `apps/` and `packages/`, outside the conventional folders. The literal folder of every `match` glob is scanned for anchors and included in the input digest, like target folders. Folders named `test-results`, `playwright-report`, `blob-report`, and `coverage` below them are skipped, because a run writes them and would otherwise mark its own evidence stale.
 
+### 7. Jest
+
+The `jest` runner follows the Vitest design: one process per file, `--runTestsByPath` for an exact file argument, `--testNamePattern` matching the space-joined full name that Jest also reports as `fullName`, and `--json --outputFile` to a temporary report. `--ci --watchAll=false` keep Jest from writing snapshots or watching. Jest lists a file that could not run as failed with a message and no test results, or with `testExecError`; either makes the batch incomplete. A failure message alone is not a file error, because Jest also fills it when a test fails. The integration tests pin Jest 29.7, the version of the Expo pilot, and run JavaScript-compatible TypeScript files with `transform: {}`, so no Babel preset is needed.
+
 ## Risks / Trade-offs
 
 - [Title literals with escaped quotes] The scanner reads titles with the existing line-based pattern → unusual titles stay unresolved or mismatch, which shows as `test-not-executed`, never as a false pass.
@@ -99,3 +103,5 @@ Approved by Claude (agent) — pending Jens review.
 | Run Playwright through a wrapper command | unit | `scn.testrunners.9ad39f3ab13d.unit` | `internal/stele/testrunners_test.go` | The contract is the exact arguments and environment given to the wrapper. |
 | Record Playwright attachments in evidence | unit | `scn.testrunners.93c8b324bedb.unit` | `internal/stele/testrunners_test.go` | Report parsing and path filtering over fixture reports cover body, outside, duplicate, and symlinked-root cases deterministically. |
 | Find anchors in a runner folder outside the conventional folders | unit | `scn.testrunners.96344d49ff15.unit` | `internal/stele/testrunners_test.go` | Scanning and digest inputs are file-system logic over a temporary project. |
+| Batch the tests of one Jest file | integration | `scn.testrunners.1a4a2a9243f5.integration` | `internal/stele/runner_integration_test.go` | The risk is the real Jest CLI flags, name filter, and report contract; a pinned Jest 29.7, the version the Expo pilot uses, runs JavaScript-compatible TypeScript tests without a transformer. |
+| Fail the tests of a Jest file that cannot run | integration | `scn.testrunners.88d817ac5249.integration` | `internal/stele/runner_integration_test.go` | The completion rule depends on the real report of a file that fails to load. |

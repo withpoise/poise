@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Jest runner.** `runners` entries accept `"runner": "jest"`, for example for an Expo app tested with `jest-expo`. Each test file runs as `npx jest --runTestsByPath <file> --testNamePattern <pattern> --json --outputFile <temporary report> --ci --watchAll=false` from the nearest folder with a Jest configuration or `package.json`. Tests are named by their describe title path as in Vitest, and a file that cannot run is an incomplete batch.
+- Stele sets no time limit on test batches; a Node test that wraps a long end-to-end tool keeps running, with a `RUNNING` progress line every 30 seconds.
 - **Fix:** a test or describe title in one kind of quotes that contains another quote character, such as `it("shows the resident's contract", …)`, was cut at that character and reported as `test-not-executed`. Titles are now parsed as string literals with escapes resolved, in Node, Vitest, and Playwright files and in wrapped titles, and the Node runner matches names whose `#` or `\` its TAP output escapes.
 - **`@implements` on `const` declarations.** TypeScript code anchors now resolve to `const`, `let`, and `var` declarations, whatever their initializer: arrow-function components, oRPC and tRPC procedures and routers, zod schemas, middleware, and TanStack `createFileRoute(...)` routes, on the line that names them. Type aliases, interfaces, enums, `export default function`, generators, and `abstract` classes resolve too.
 - Comment lines between an anchor and its declaration no longer count against the six-line window, so an anchor above a long JSDoc block attaches. Up to six blank lines are still skipped.

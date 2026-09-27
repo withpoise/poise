@@ -31,8 +31,8 @@ func TestParseTestRunnersRejectsInvalidEntries(t *testing.T) {
 		{`{}`, "runners must be an array of runner entries"},
 		{`[{"runner":"vitest","match":["a/*.ts"],"watch":true}]`, `runners[0]: unknown field "watch"`},
 		{
-			`[{"runner":"vitest","match":["a/*.ts"]},{"runner":"jest","match":["b"]}]`,
-			`runners[1]: unsupported runner "jest"; supported runners: node, playwright, vitest`,
+			`[{"runner":"vitest","match":["a/*.ts"]},{"runner":"mocha","match":["b"]}]`,
+			`runners[1]: unsupported runner "mocha"; supported runners: jest, node, playwright, vitest`,
 		},
 		{`[{"runner":"node"}]`, "runners[0]: match must list at least one glob pattern"},
 		{`[{"runner":"node","match":["a"],"command":[]}]`, "command must list the program and its arguments"},
@@ -71,11 +71,11 @@ func TestParseTestRunnersRejectsInvalidEntries(t *testing.T) {
 
 	root := fixtureRoot(t)
 	writeFixture(t, root, "stele.config.json", `{"schemaVersion":1,"adapter":"openspec","change":"example",`+
-		`"runners":[{"runner":"jest","match":["**/*.test.ts"]}]}`)
+		`"runners":[{"runner":"mocha","match":["**/*.test.ts"]}]}`)
 	for _, command := range [][]string{{"verify"}, {"test"}, {"check"}} {
 		code, _, stderr := runCommand(t, append(command, "--root", root)...)
 		if code != 2 || !strings.Contains(stderr, `invalid runners in stele.config.json: runners[0]: `+
-			`unsupported runner "jest"`) {
+			`unsupported runner "mocha"`) {
 			t.Errorf("%v exit code = %d, stderr %q", command, code, stderr)
 		}
 	}

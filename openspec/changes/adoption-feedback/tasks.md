@@ -13,7 +13,7 @@
 ## 3. Runners
 
 - [x] 3.1 Decode `env` strictly, pass it with `STELE_TEST_FILE` and `STELE_TEST_NAMES` to configured runners; verify environments and invalid names.
-- [x] 3.2 Report running batches every 30 seconds; verify with a controlled ticker.
+- [x] 3.2 Report running batches every 30 seconds without limiting how long they run; verify with a controlled ticker and a real Node test longer than several heartbeats.
 
 ## 4. Init, packaging, and approval text
 
