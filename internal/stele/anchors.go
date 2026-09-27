@@ -18,10 +18,10 @@ const anchorIdentitySource = `((?:req|scn)\.[a-z0-9]+\.[a-f0-9]{12})` +
 var (
 	// anchorPattern finds the identity of a behavioral anchor in a line, for
 	// the editor's spans; scanning uses parseBehavioralAnchors.
-	anchorPattern         = regexp.MustCompile(`@(implements|verifies)\s+` + anchorIdentitySource)
-	typeScriptTestPattern = regexp.MustCompile(
-		`^(?:(?:void|await)\s+)?(?:test|it)\(\s*(["'\x60])([^"'\x60]+)["'\x60]`,
-	)
+	anchorPattern = regexp.MustCompile(`@(implements|verifies)\s+` + anchorIdentitySource)
+	// typeScriptTestPattern finds a test call up to its first argument, whose
+	// title stringLiteralTitle reads.
+	typeScriptTestPattern     = regexp.MustCompile(`^(?:(?:void|await)\s+)?(?:test|it)\(\s*`)
 	typeScriptFunctionPattern = regexp.MustCompile(
 		`^(?:export\s+)?(?:default\s+)?(?:async\s+)?function\s*\*?\s*([A-Za-z_$][\w$]*)`,
 	)
@@ -629,11 +629,58 @@ func declarationSelector(line, kind string) string {
 // @implements req.tsanchors.3529ec7b6931
 // @implements req.linkindex.860a4d91b9fe
 func testSelector(line string) string {
-	match := typeScriptTestPattern.FindStringSubmatch(line)
-	if match == nil || (match[1] == "`" && strings.Contains(match[2], "${")) {
+	prefix := typeScriptTestPattern.FindStringIndex(line)
+	if prefix == nil {
 		return ""
 	}
-	return match[2]
+	return stringLiteralTitle(line[prefix[1]:])
+}
+
+// stringLiteralEscapes are the escape sequences a title may use, with the
+// characters they stand for.
+var stringLiteralEscapes = map[byte]string{
+	'n': "\n", 't': "\t", 'r': "\r", 'b': "\b", 'f': "\f", 'v': "\v", '0': "\x00",
+}
+
+// stringLiteralTitle reads the string literal at the start of text: a
+// single-quoted, double-quoted, or template literal that may contain the
+// other quote characters and escaped quotes, and returns its value. A literal
+// that is empty, does not end on the line, has a hexadecimal or Unicode
+// escape, or is a template literal with an interpolation has no exact value
+// and returns "".
+//
+// @implements req.tsanchors.a6b9da5ec3cb
+func stringLiteralTitle(text string) string {
+	if text == "" || !strings.ContainsRune("'\"`", rune(text[0])) {
+		return ""
+	}
+	quote := text[0]
+	var title strings.Builder
+	for index := 1; index < len(text); index++ {
+		character := text[index]
+		switch {
+		case character == quote:
+			return title.String()
+		case character == '\\' && index+1 < len(text):
+			index++
+			escaped := text[index]
+			if escaped == 'x' || escaped == 'u' {
+				return ""
+			}
+			if value, known := stringLiteralEscapes[escaped]; known {
+				title.WriteString(value)
+			} else {
+				title.WriteByte(escaped)
+			}
+		case character == '\\':
+			return ""
+		case quote == '`' && character == '$' && strings.HasPrefix(text[index:], "${"):
+			return ""
+		default:
+			title.WriteByte(character)
+		}
+	}
+	return ""
 }
 
 // codeSelector returns the name of a declaration: a function, class, type,

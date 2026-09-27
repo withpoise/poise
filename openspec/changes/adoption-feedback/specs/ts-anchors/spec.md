@@ -51,3 +51,26 @@ Verification-ID: scn.tsanchors.c07beb72adc3
 
 - **WHEN** a Vitest file anchors `it(` followed by `'adds a listing',` inside `describe(` followed by `'Watchlist',`
 - **THEN** the anchor's selector is `Watchlist adds a listing`
+
+### Requirement: Read quoted test titles exactly
+Verification-ID: req.tsanchors.a6b9da5ec3cb
+
+The scanner SHALL read a `test(...)`, `it(...)`, `describe(...)`, or `test.describe(...)` title from a single-quoted, double-quoted, or template literal that contains the other quote characters or escaped quotes, with its escape sequences resolved, in Node, Vitest, and Playwright test files and in wrapped titles. An empty title, a title with a hexadecimal or Unicode escape or a line continuation, and a template literal with an interpolation SHALL have no selector. The Node runner SHALL match the names that its TAP output escapes, `\#` and `\\`, with the selectors they stand for.
+
+#### Scenario: Select titles with embedded quotes
+Verification-ID: scn.tsanchors.9d13fb101ff4
+
+- **WHEN** test anchors precede `it("shows the resident's contract", …)`, `it('shows the \'draft\' badge', …)`, a template literal title containing both quote characters, a wrapped title with an apostrophe, and a Vitest describe block titled `the member's watchlist`
+- **THEN** the selectors are the literal titles with their quotes, and the Vitest test's selector starts with `the member's watchlist `
+
+#### Scenario: Run a Node test whose title has quotes and a hash
+Verification-ID: scn.tsanchors.c8f952c6dcbb
+
+- **WHEN** a scenario links a passing Node test titled `shows the resident's "contract" # 2`
+- **THEN** the Node batch runs it and the scenario is recorded as passed
+
+#### Scenario: Run a Vitest test whose title has an apostrophe
+Verification-ID: scn.tsanchors.2b2f3b83692c
+
+- **WHEN** a scenario links a passing Vitest test titled `shows the resident's contract` inside a describe block titled `the member's page`
+- **THEN** the Vitest batch runs it and the scenario is recorded as passed

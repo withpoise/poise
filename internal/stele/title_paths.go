@@ -10,13 +10,15 @@ var (
 	// describeCallPattern finds a line that starts a describe block of any
 	// form, exact or not.
 	describeCallPattern = regexp.MustCompile(`^(?:(?:void|await)\s+)?(?:test\.)?describe\b`)
-	// exactDescribePattern reads the literal title of a describe block, or
-	// the callback of an untitled one.
+	// exactDescribePattern finds a describe call of an exact form up to its
+	// first argument: a title literal or the callback of an untitled block.
 	exactDescribePattern = regexp.MustCompile(
 		`^(?:(?:void|await)\s+)?(?:test\.)?describe` +
 			`(?:\.(?:only|skip|fixme|serial|parallel|concurrent|sequential|shuffle))*` +
-			`\(\s*(?:(["'\x60])([^"'\x60]+)["'\x60]|(\(|async\b|function\b))`,
+			`\(\s*`,
 	)
+	// untitledDescribePattern finds the callback of an untitled describe block.
+	untitledDescribePattern = regexp.MustCompile(`^(?:\(|async\b|function\b)`)
 )
 
 // describeBlock is a describe block that is open at a line: its title, empty
@@ -35,13 +37,16 @@ func describeHeader(line string) (string, bool, bool) {
 	if !describeCallPattern.MatchString(line) {
 		return "", false, false
 	}
-	match := exactDescribePattern.FindStringSubmatch(line)
-	switch {
-	case match == nil || (match[1] == "`" && strings.Contains(match[2], "${")):
+	prefix := exactDescribePattern.FindStringIndex(line)
+	if prefix == nil {
 		return "", false, true
-	default:
-		return match[2], true, true
 	}
+	argument := line[prefix[1]:]
+	if untitledDescribePattern.MatchString(argument) {
+		return "", true, true
+	}
+	title := stringLiteralTitle(argument)
+	return title, title != "", true
 }
 
 // typeScriptDescribeScopes returns, for every line, the describe blocks open

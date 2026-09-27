@@ -3,6 +3,7 @@
 - [x] 1.1 Read declarations from comment-free code, skip comment-only lines, and keep the blank-line bound; verify JSDoc, block comments, and seven blank lines.
 - [x] 1.2 Resolve variable, type, interface, enum, default, generator, and abstract declarations; verify components, procedures, routes, schemas, and unresolved statements.
 - [x] 1.3 Join wrapped test and describe calls with their next code line, in the default and title-path scanners; verify Node and Vitest files.
+- [x] 1.4 Parse quoted test and describe titles with embedded quotes and escapes, and unescape Node TAP names; verify with the scanner and real Node and Vitest runs.
 
 ## 2. Evidence and reports
 

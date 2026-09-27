@@ -69,7 +69,7 @@ With a version 2 plan, the anchor names an evidence ID: the scenario ID plus the
 
 The test anchor identifies the intended evidence unit. It becomes behavioral evidence only after Stele confirms that the exact test executed and passed for the current inputs.
 
-A test anchor resolves to the next `test(...)` or `it(...)` call, including calls written as `void test(...)` or `await test(...)`, which typed lint rules require for floating promises. A title that a formatter wrapped onto the line after `test(`, `it(`, or `describe(` is read as if it were on the line of the call:
+A test anchor resolves to the next `test(...)` or `it(...)` call, including calls written as `void test(...)` or `await test(...)`, which typed lint rules require for floating promises. The title may be a single-quoted, double-quoted, or template literal that contains the other quote characters or escaped quotes, such as `it("shows the resident's contract", …)`; escapes are resolved. An empty title, a hexadecimal or Unicode escape, a line continuation, or an interpolation leaves the anchor without a selector. A title that a formatter wrapped onto the line after `test(`, `it(`, or `describe(` is read as if it were on the line of the call:
 
 ```ts
 // @verifies scn.watchlist.591a3b429cf0.unit

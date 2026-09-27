@@ -42,6 +42,12 @@ Feedback item 10 asks for per-scope digests, so editing one capability does not 
 
 The safe next step is an opt-in per-runner `inputs` glob list (default: the whole repository, as now) with the digest computed over the matched files plus `stele.config.json` and lock files, recorded as `inputScope` on each execution. It should land as its own change with its own compatibility tests.
 
+### 8. Title literals are parsed, not matched
+
+Test and describe titles were read with a pattern that stopped at the first quote character of any kind, so `it("shows the resident's contract", …)` was cut at the apostrophe and reported as `test-not-executed`. A small parser now reads the literal that starts the call's first argument up to its own closing quote, resolving escapes. Titles whose runtime value the scanner cannot know exactly, such as hexadecimal or Unicode escapes, line continuations, and interpolations, stay unresolved. Node's TAP reporter escapes `#` and `\` in names, so the Node batch reader reverses that escaping.
+
+Regular-expression literals are a separate limitation of the comment lexer, not the cause of this defect, and stay as documented: recognizing them needs a division-versus-regex heuristic that could change which comments hold anchors.
+
 ## Risks / Trade-offs
 
 - [Newly resolving anchors] Anchors above `const` declarations or long comments that were reported as `ANCHOR_TARGET_MISSING` now resolve, which is the intent; an anchor meant for a later declaration now binds to the first one.
@@ -73,3 +79,6 @@ Approved by Claude (agent) — pending Jens review.
 | Block apply until the verification plan exists | integration | `scn.workflowschema.a444787573ca.integration` | `internal/stele/workflowschema_test.go` | Unchanged scenario; existing OpenSpec test. |
 | Keep existing changes and customized schemas | integration | `scn.workflowschema.3aef78a653b4.integration` | `internal/stele/workflowschema_test.go` | Unchanged scenario; existing OpenSpec test. |
 | Initialize OpenSpec when missing | integration | `scn.workflowschema.779f1d7cebcb.integration` | `internal/stele/workflowschema_test.go` | The skill links depend on the real OpenSpec initialization; the existing test now also checks links into an existing `.claude/skills`. |
+| Select titles with embedded quotes | unit | `scn.tsanchors.9d13fb101ff4.unit` | `internal/stele/quoted_titles_test.go` | The scanner is pure over file text; one fixture covers every quote kind, escapes, wrapped titles, a Vitest title path, and the literals that must stay unresolved. |
+| Run a Node test whose title has quotes and a hash | integration | `scn.tsanchors.c8f952c6dcbb.integration` | `internal/stele/quoted_titles_test.go` | The risk is Node's TAP escaping of `#` and quotes in the reported name; only a real `node --test` run proves the selector matches it. |
+| Run a Vitest test whose title has an apostrophe | integration | `scn.tsanchors.2b2f3b83692c.integration` | `internal/stele/quoted_titles_test.go` | The risk is the real Vitest name filter and report for titles with apostrophes, the pilot's failure; only a real Vitest run proves it. |

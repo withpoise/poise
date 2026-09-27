@@ -300,7 +300,7 @@ func (reader *nodeBatchReader) read(line string) batchLine {
 	if match == nil {
 		return result
 	}
-	failed, name, directive := match[1] != "", match[2], match[3]
+	failed, name, directive := match[1] != "", unescapeTAPName(match[2]), match[3]
 	if failed && (name == reader.file || strings.HasSuffix(name, "/"+reader.file)) {
 		reader.fileFailed = true
 	}
@@ -318,6 +318,25 @@ func (reader *nodeBatchReader) read(line string) batchLine {
 	reader.reported[name] = true
 	result.name, result.found = name, true
 	return result
+}
+
+// unescapeTAPName reverses the escaping of a TAP test point's name: Node
+// writes a backslash as `\\` and `#` as `\#`, so a title with either
+// character still matches its selector.
+//
+// @implements req.tsanchors.a6b9da5ec3cb Match titles with escaped characters in Node output
+func unescapeTAPName(name string) string {
+	if !strings.Contains(name, "\\") {
+		return name
+	}
+	var unescaped strings.Builder
+	for index := 0; index < len(name); index++ {
+		if name[index] == '\\' && index+1 < len(name) && (name[index+1] == '\\' || name[index+1] == '#') {
+			index++
+		}
+		unescaped.WriteByte(name[index])
+	}
+	return unescaped.String()
 }
 
 func (reader *nodeBatchReader) completed() bool {

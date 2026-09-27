@@ -121,6 +121,23 @@
         }
       ]
     },
+    "scn.tsanchors.2b2f3b83692c": {
+      "evidence": [
+        {
+          "id": "scn.tsanchors.2b2f3b83692c.integration",
+          "level": "integration",
+          "rationale": "The risk is the real Vitest name filter and report for titles with apostrophes, the pilot's failure; only a real Vitest run proves it.",
+          "placement": "internal/stele/quoted_titles_test.go",
+          "approval": {
+            "approver": "Claude (agent) — pending Jens review",
+            "date": "2026-09-27",
+            "digest": "sha256:3db3c9189227f97385cdd8586fb84690fb6111e5fbbcc575f4ff18f3af0275be",
+            "via": "cli",
+            "revision": "c68b9dc667465287e778ef12a9cf6564d4841b97"
+          }
+        }
+      ]
+    },
     "scn.tsanchors.2ff9c29045b7": {
       "evidence": [
         {
@@ -172,6 +189,23 @@
         }
       ]
     },
+    "scn.tsanchors.9d13fb101ff4": {
+      "evidence": [
+        {
+          "id": "scn.tsanchors.9d13fb101ff4.unit",
+          "level": "unit",
+          "rationale": "The scanner is pure over file text; one fixture covers every quote kind, escapes, wrapped titles, a Vitest title path, and the literals that must stay unresolved.",
+          "placement": "internal/stele/quoted_titles_test.go",
+          "approval": {
+            "approver": "Claude (agent) — pending Jens review",
+            "date": "2026-09-27",
+            "digest": "sha256:82ce67ae0471869d1d306775311e1ba155507487ee4ba2e6876959432de3d903",
+            "via": "cli",
+            "revision": "c68b9dc667465287e778ef12a9cf6564d4841b97"
+          }
+        }
+      ]
+    },
     "scn.tsanchors.c07beb72adc3": {
       "evidence": [
         {
@@ -185,6 +219,23 @@
             "digest": "sha256:6898a888f3eff85a195014c4338b8b7e7308b8c4a4210a01048a3ab8ed5b9a5b",
             "via": "cli",
             "revision": "bab50a2b8e370bde7568a478b5fac4e001d5422d"
+          }
+        }
+      ]
+    },
+    "scn.tsanchors.c8f952c6dcbb": {
+      "evidence": [
+        {
+          "id": "scn.tsanchors.c8f952c6dcbb.integration",
+          "level": "integration",
+          "rationale": "The risk is Node's TAP escaping of `#` and quotes in the reported name; only a real `node --test` run proves the selector matches it.",
+          "placement": "internal/stele/quoted_titles_test.go",
+          "approval": {
+            "approver": "Claude (agent) — pending Jens review",
+            "date": "2026-09-27",
+            "digest": "sha256:44c814b483713123754e313c53c153b23e0e6651e97bff74ff6ee848b200cc2a",
+            "via": "cli",
+            "revision": "c68b9dc667465287e778ef12a9cf6564d4841b97"
           }
         }
       ]
