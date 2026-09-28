@@ -71,6 +71,9 @@ jobs:
   # tests: each takes about a minute, and neither needs the other's result.
   self-verify:
     name: Verify archived behavior with the published Stele
+    # A fork must never receive the private renderer read token. Forked PRs
+    # need maintainer review before this release-only evidence can run.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -83,11 +86,23 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Prepare verified private renderer archive
+        env:
+          STELE_RELEASE_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}
+        run: |
+          test -n "$STELE_RELEASE_TOKEN"
+          archive=$(node scripts/review-ui-release.mts download "$RUNNER_TEMP/stele-ui-asset")
+          echo "STELE_VERIFIED_REVIEW_UI_ARCHIVE=$archive" >> "$GITHUB_ENV"
       - name: Verify Stele's archived behavior with the published Stele
+        env:
+          STELE_EMBED_REVIEW_UI: "1"
+          STELE_PRESERVE_EMBEDDED_REVIEW_UI: "1"
+          STELE_RELEASE_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}
         run: npm run verify:self
 
   check-changes:
     name: Check active changes with the Stele built from this commit
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -100,5 +115,26 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Prepare pinned private renderer browser harness
+        env:
+          STELE_RELEASE_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}
+        run: |
+          test -n "$STELE_RELEASE_TOKEN"
+          revision=$(node -p "JSON.parse(require('fs').readFileSync('internal/stele/review-ui.pin.json')).manifest.buildRevision")
+          GH_TOKEN="$STELE_RELEASE_TOKEN" gh repo clone jensvansteen/stele-ui "$RUNNER_TEMP/stele-ui-source" -- --quiet
+          git -C "$RUNNER_TEMP/stele-ui-source" checkout --detach "$revision"
+          cd "$RUNNER_TEMP/stele-ui-source/packages/review-ui"
+          npm ci
+          npx playwright install --with-deps chromium
+          cd "$GITHUB_WORKSPACE"
+          archive=$(node scripts/review-ui-release.mts download "$RUNNER_TEMP/stele-ui-asset")
+          echo "STELE_VERIFIED_REVIEW_UI_ARCHIVE=$archive" >> "$GITHUB_ENV"
       - name: Check every active change with the Stele built from this commit
+        env:
+          STELE_EMBED_REVIEW_UI: "1"
+          STELE_PRESERVE_EMBEDDED_REVIEW_UI: "1"
+          STELE_VERIFY_RENDERER_FIXTURES: "1"
+          STELE_REVIEW_ASSET_ROOT: ${{ github.workspace }}/internal/stele/reviewui/dist
+          STELE_UI_SOURCE_CHECKOUT: ${{ runner.temp }}/stele-ui-source
+          STELE_RELEASE_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}
         run: npm run check:changes

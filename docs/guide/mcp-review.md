@@ -1,6 +1,6 @@
 # Review changes through MCP
 
-Stele reviews a change twice: its plan before implementation and its implementation afterwards. Both reviews use the phase-aware `ReviewSnapshotV1` contract composed from the saved repository. RC.8 exposes the enriched contract through structured local MCP tools; the rendered MCP Apps and full-review surfaces are added by the follow-up `embed-review-ui` integration in `stele-ui`.
+Stele reviews a change twice: its plan before implementation and its implementation afterwards. Both reviews use the phase-aware `ReviewSnapshotV1` contract composed from the saved repository. RC.8 exposes the enriched contract through structured local MCP tools. A renderer-enabled build from the `embed-review-ui` integration also exposes the compact MCP Apps review and server-owned full review.
 
 ## Start the local server
 
@@ -12,16 +12,17 @@ The host starts a standard-input/standard-output MCP server. Standard output car
 
 Stele has no hosted MCP transport. The server runs next to the repository; internet-hosted review, authenticated synchronization, and remote repository authorization are not supported.
 
-## The six structured tools
+## Review tools
 
 | Tool | Result or action |
 |---|---|
 | `stele_list_reviews` | Lists current specifications and active changes with each review phase's digest, states, and attention total. |
 | `stele_get_review` | Returns the canonical snapshot for a phase, scope, and focused selection. |
-| `stele_open_review` | Returns the same canonical snapshot for a client to present. RC.8 does not attach a UI resource. |
+| `stele_open_review` | Returns the same canonical snapshot. Renderer-enabled builds attach the `ui://stele/review/v1` MCP Apps resource. |
 | `stele_run_evidence` | Runs exactly one run action the snapshot offers, reports progress, and returns the refreshed snapshot. |
 | `stele_approve_plan` | Approves explicitly named verification-plan entries with `via: mcp-ui`. |
 | `stele_record_review` | Records a human `approved` or `changes-requested` decision for the displayed phase and scope. |
+| `stele_open_full_review` | Renderer-enabled builds only: exchanges the displayed snapshot digest for an opaque, loopback-only full-review URL. |
 
 Every tool takes `phase` (`plan` or `implementation`, default `implementation`), `scope` (`{"kind":"change","id":"..."}` or `{"kind":"specs","id":"specs"}`), and an optional `selection` with a specification path, requirement ID, or scenario ID. Schemas are closed, so unknown fields are rejected.
 
@@ -45,7 +46,9 @@ Every mutation names the digest it was shown. Stele recomposes the snapshot unde
 
 ## Rendered review integration
 
-The RC.8 contract release intentionally has no renderer pin, browser host, `ui://` resource, or full-review URL. The follow-up `embed-review-ui` change adds those capabilities after `stele-ui` publishes a compatible `@stele/review-ui` build. That change owns exact package verification, offline embedding, MCP Apps rendering, the loopback full-review host, and visual evidence.
+Published RC.8 and ordinary contributor builds have no renderer, `ui://` resource, or full-review URL; their six structured tools remain available. A release build with `STELE_EMBED_REVIEW_UI=1` fetches one pinned private `@stele/review-ui` asset using `STELE_RELEASE_TOKEN`, verifies its tag, manifest, asset digest, and file digests, then embeds it in the native executables. The token and extracted files are build-time inputs only. Installed users need neither the token nor npm/network access to open the review.
+
+In an MCP Apps-capable host, register the installed native executable as a local stdio MCP server with arguments `mcp --root /absolute/path/to/project`, then call `stele_open_review` for a change scope and `plan` or `implementation` phase. The compact surface uses the returned snapshot and calls Stele's declared tools for evidence, plan approval, and review decisions. Its Open full review control asks the server for a fresh digest-checked target; the browser URL is loopback-only and contains an unguessable process token. Restart the host's MCP connection after replacing the executable so it advertises the conditional resource and tool set again.
 
 ## Canonical fixtures
 

@@ -6,11 +6,13 @@ import (
 	"context"
 	"encoding/json"
 	"io"
+	"io/fs"
 	"reflect"
 	"slices"
 	"strings"
 	"sync"
 	"testing"
+	"testing/fstest"
 	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -69,6 +71,94 @@ func fakeSnapshot() ReviewSnapshotV1 {
 		Implementation: &ReviewImplementation{Specifications: []ReviewSpecification{}},
 		Attention:      []ReviewAttentionItem{}, Actions: []ReviewAction{},
 	}
+}
+
+// @verifies scn.mcpreview.0f542a974775.integration
+func TestMCPRendererRegistrationAndResourceFailures(t *testing.T) {
+	previous := makeFullReviewOpener
+	makeFullReviewOpener = func(_ context.Context, _ fs.FS) fullReviewOpener {
+		return func(ctx context.Context, backend mcpReviewBackend, input mcpOpenFullInput) (mcpOpenFullOutput, error) {
+			snapshot, err := currentFullReview(ctx, backend, input)
+			if err != nil {
+				return mcpOpenFullOutput{}, err
+			}
+			return mcpOpenFullOutput{
+				URL: "http://127.0.0.1:1/", Phase: snapshot.Phase,
+				Scope: snapshot.Scope, Selection: snapshot.Selection, Revision: snapshot.Revision,
+				Digest: snapshot.Digest,
+			}, nil
+		}
+	}
+	t.Cleanup(func() { makeFullReviewOpener = previous })
+	snapshot := fakeSnapshot()
+	backend := &fakeMCPBackend{snapshot: snapshot}
+	for _, test := range []struct {
+		name     string
+		renderer fs.FS
+		readOK   bool
+	}{
+		{name: "available", renderer: fstest.MapFS{
+			"reviewui/dist/mcp/index.html": &fstest.MapFile{Data: []byte("Stele UI")},
+		}, readOK: true},
+		{name: "missing resource", renderer: fstest.MapFS{}, readOK: false},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			clientReader, serverWriter := io.Pipe()
+			serverReader, clientWriter := io.Pipe()
+			ctx, cancel := context.WithCancel(context.Background())
+			server := newMCPReviewServerWithRenderer(ctx, backend, io.Discard, test.renderer)
+			done := make(chan error, 1)
+			go func() {
+				done <- server.Run(ctx, &mcp.IOTransport{
+					Reader: readerCloser{serverReader}, Writer: writerCloser{serverWriter},
+				})
+			}()
+			client := mcp.NewClient(&mcp.Implementation{Name: "stele-test", Version: "1"}, nil)
+			session, err := client.Connect(ctx, &mcp.IOTransport{
+				Reader: readerCloser{clientReader}, Writer: writerCloser{clientWriter},
+			}, nil)
+			if err != nil {
+				cancel()
+				t.Fatal(err)
+			}
+			t.Cleanup(func() {
+				_ = session.Close()
+				cancel()
+				_ = clientWriter.Close()
+				select {
+				case <-done:
+				case <-time.After(2 * time.Second):
+					t.Error("MCP server did not stop")
+				}
+			})
+			resources, err := session.ListResources(ctx, nil)
+			if err != nil || len(resources.Resources) != 1 {
+				t.Fatalf("resources = %#v, %v", resources, err)
+			}
+			resource, readErr := session.ReadResource(ctx, &mcp.ReadResourceParams{URI: reviewUIResourceURI})
+			if test.readOK && (readErr != nil || resource.Contents[0].Text != "Stele UI") {
+				t.Fatalf("resource = %#v, %v", resource, readErr)
+			}
+			if !test.readOK && readErr == nil {
+				t.Fatal("missing renderer resource unexpectedly read")
+			}
+			tools := listMCPTools(t, session)
+			if tools["stele_open_review"].Meta == nil || tools["stele_open_full_review"] == nil {
+				t.Fatalf("renderer tool metadata missing: %#v", tools)
+			}
+			opened := callMCPTool(t, session, "stele_open_full_review", map[string]any{
+				"phase": snapshot.Phase, "scope": snapshot.Scope, "digest": snapshot.Digest,
+			})
+			if opened.IsError {
+				t.Fatalf("open full review = %#v", opened)
+			}
+			invalid := callMCPTool(t, session, "stele_open_full_review", map[string]any{"digest": 7})
+			if !invalid.IsError {
+				t.Fatalf("invalid input unexpectedly opened: %#v", invalid)
+			}
+		})
+	}
+	_ = newMCPReviewServer(backend, io.Discard)
 }
 
 func connectMCPOverPipes(t *testing.T, backend mcpReviewBackend, stderr io.Writer) *mcp.ClientSession {
@@ -355,6 +445,7 @@ func TestMCPProgressAndDiagnosticsKeepStandardOutputFramed(t *testing.T) {
 }
 
 // @verifies scn.mcpreview.8ffc69d75a41.integration
+// @verifies scn.mcpreview.f84c1dd59d4a.integration
 func TestMCPStructuredBuildKeepsEveryTool(t *testing.T) {
 	root := reviewFixture(t)
 	backend, err := newDiskMCPReviewBackend(root)
@@ -362,6 +453,10 @@ func TestMCPStructuredBuildKeepsEveryTool(t *testing.T) {
 		t.Fatal(err)
 	}
 	session := connectMCPOverPipesWithOptions(t, backend, io.Discard, nil)
+	resources, err := session.ListResources(context.Background(), nil)
+	if err != nil || len(resources.Resources) != 0 {
+		t.Fatalf("renderer-free resources = %#v, %v", resources, err)
+	}
 	for _, tool := range listMCPTools(t, session) {
 		if tool.Meta != nil {
 			t.Fatalf("%s advertises UI metadata without a renderer: %#v", tool.Name, tool.Meta)

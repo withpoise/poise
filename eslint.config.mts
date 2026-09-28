@@ -8,7 +8,7 @@ export default defineConfig(
   ...tseslint.configs.strictTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,
   {
-    files: ["eslint.config.mts", "docs/.vitepress/**/*.{ts,mts}", "scripts/*.mts", "tests/cli.test.mts"],
+    files: ["eslint.config.mts", "docs/.vitepress/**/*.{ts,mts}", "scripts/*.mts", "tests/*.test.mts"],
     languageOptions: {
       parserOptions: {
         projectService: true,

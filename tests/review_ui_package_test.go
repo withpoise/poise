@@ -1,0 +1,375 @@
+//go:build integration
+
+package tests
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+)
+
+type installedRunAction struct {
+	Kind        string   `json:"kind"`
+	EvidenceIDs []string `json:"evidenceIds"`
+	Targets     []struct {
+		Path     string  `json:"path"`
+		Selector *string `json:"selector"`
+	} `json:"targets"`
+}
+
+type rendererFileDigest struct {
+	Path   string `json:"path"`
+	SHA256 string `json:"sha256"`
+}
+
+// @verifies scn.mcpreview.56220f85d117.e2e
+func TestEmbeddedRendererCanonicalFixtures(t *testing.T) {
+	if os.Getenv("STELE_VERIFY_RENDERER_FIXTURES") != "1" {
+		t.Skip("release-only browser compatibility suite")
+	}
+	if os.Getenv("STELE_UI_SOURCE_CHECKOUT") == "" || os.Getenv("STELE_REVIEW_ASSET_ROOT") == "" {
+		t.Fatal("release fixture suite needs the pinned UI checkout and verified renderer assets")
+	}
+	root := testRepositoryRoot(t)
+	result := runCommand(root, testEnvironment(), "node", "tests/review-ui/fixtures.mjs")
+	requireCommandSuccess(t, "render every canonical Stele fixture in compact and full surfaces", result)
+	if count := strings.Count(result.stdout, "verified "); count != 16 {
+		t.Fatalf("fixture suite covered %d views, want 16:\n%s", count, result.stdout)
+	}
+}
+
+// @verifies scn.mcpreview.4c97750e21ee.e2e
+// @verifies scn.mcpreview.0f542a974775.integration
+// @verifies scn.mcpreview.b7f336f20b8c.integration
+func TestInstalledEmbeddedReviewWorksWithoutNPMOrNetwork(t *testing.T) {
+	if os.Getenv("STELE_EMBED_REVIEW_UI") != "1" {
+		t.Skip("release-only embedded renderer test")
+	}
+	repositoryRoot := testRepositoryRoot(t)
+	working := t.TempDir()
+	npmEnvironment := setEnvironmentVariable(testEnvironment(), "NPM_CONFIG_CACHE", filepath.Join(working, "npm-cache"))
+	pack := runCommand(repositoryRoot, npmEnvironment, "npm", "pack", "--ignore-scripts", "--json",
+		"--pack-destination", working)
+	requireCommandSuccess(t, "pack release-built Stele without rebuilding", pack)
+	var inventory []struct {
+		Filename string `json:"filename"`
+		Files    []struct {
+			Path string `json:"path"`
+		} `json:"files"`
+	}
+	if err := json.Unmarshal([]byte(pack.stdout), &inventory); err != nil || len(inventory) != 1 {
+		t.Fatalf("decode package inventory: %v\n%s", err, pack.stdout)
+	}
+	for _, file := range inventory[0].Files {
+		if strings.HasPrefix(file.Path, "internal/stele/reviewui/") ||
+			strings.HasPrefix(file.Path, "scripts/review-ui-release") ||
+			strings.HasPrefix(file.Path, "tests/") || strings.HasPrefix(file.Path, "node_modules/@stele/") {
+			t.Errorf("release package leaks renderer build material: %s", file.Path)
+		}
+	}
+	consumer := filepath.Join(working, "consumer")
+	mustCreateDirectory(t, consumer)
+	mustWriteFile(t, filepath.Join(consumer, "package.json"), "{\"name\":\"consumer\",\"private\":true}\n")
+	install := runCommand(consumer, npmEnvironment, "npm", "install", "--offline", "--no-audit", "--no-fund",
+		filepath.Join(working, inventory[0].Filename))
+	requireCommandSuccess(t, "install release package offline", install)
+	stele := packageExecutable(consumer, "stele")
+	requireCommandSuccess(t, "initialize installed Stele", runCommand(consumer, npmEnvironment, stele, "init"))
+	writeInstalledReviewProject(t, consumer)
+
+	// The review server's process environment has no npm, node, or network proxy.
+	noTools := filepath.Join(working, "no-tools")
+	mustCreateDirectory(t, noTools)
+	offline := setEnvironmentVariable(npmEnvironment, "PATH", noTools)
+	offline = setEnvironmentVariable(offline, "HTTP_PROXY", "http://127.0.0.1:1")
+	offline = setEnvironmentVariable(offline, "HTTPS_PROXY", "http://127.0.0.1:1")
+	offline = setEnvironmentVariable(offline, "NO_PROXY", "127.0.0.1,localhost")
+	session := connectInstalledMCP(t, consumer, stele, offline)
+	ctx := context.Background()
+	resources, err := session.ListResources(ctx, nil)
+	if err != nil || len(resources.Resources) != 1 || resources.Resources[0].URI != "ui://stele/review/v1" {
+		t.Fatalf("installed UI resources = %#v, %v", resources, err)
+	}
+	resource, err := session.ReadResource(ctx, &mcp.ReadResourceParams{URI: resources.Resources[0].URI})
+	if err != nil || len(resource.Contents) != 1 ||
+		resource.Contents[0].MIMEType != "text/html;profile=mcp-app" ||
+		!strings.Contains(resource.Contents[0].Text, "data-stele-ready") {
+		t.Fatalf("installed embedded compact review = %#v, %v", resource, err)
+	}
+	var pin struct {
+		Manifest struct {
+			Entries map[string]struct {
+				Files []rendererFileDigest `json:"files"`
+			} `json:"entries"`
+		} `json:"manifest"`
+	}
+	readJSONFile(t, filepath.Join(repositoryRoot, "internal/stele/review-ui.pin.json"), &pin)
+	assertEmbeddedDigest(t, pin.Manifest.Entries["mcp"].Files, "dist/mcp/index.html",
+		[]byte(resource.Contents[0].Text))
+	tools := map[string]*mcp.Tool{}
+	for tool, err := range session.Tools(ctx, nil) {
+		if err != nil {
+			t.Fatal(err)
+		}
+		tools[tool.Name] = tool
+	}
+	if len(tools) != 7 || tools["stele_open_review"] == nil ||
+		tools["stele_open_review"].Meta == nil || tools["stele_open_full_review"] == nil {
+		t.Fatalf("installed renderer tool set = %#v", tools)
+	}
+	request := map[string]any{"phase": "plan", "scope": map[string]string{"kind": "change", "id": "example"}}
+	opened := installedCall(t, session, "stele_open_review", request)
+	if opened.IsError || opened.Meta == nil {
+		t.Fatalf("installed compact review = %#v", opened)
+	}
+	var snapshot struct {
+		Snapshot struct {
+			Digest string `json:"digest"`
+			Phase  string `json:"phase"`
+			Plan   struct {
+				Entries []struct {
+					EvidenceID string `json:"evidenceId"`
+					Approval   string `json:"approval"`
+				} `json:"entries"`
+			} `json:"plan"`
+		} `json:"snapshot"`
+	}
+	decodeInstalledResult(t, opened, &snapshot)
+	if snapshot.Snapshot.Digest == "" || snapshot.Snapshot.Phase != "plan" {
+		t.Fatalf("installed snapshot = %#v", snapshot)
+	}
+	full := installedCall(t, session, "stele_open_full_review", map[string]any{
+		"phase": "plan", "scope": request["scope"], "digest": snapshot.Snapshot.Digest,
+	})
+	if full.IsError {
+		t.Fatalf("installed full handoff = %#v", full)
+	}
+	var target struct{ URL, Digest, Phase string }
+	decodeInstalledResult(t, full, &target)
+	if !strings.HasPrefix(target.URL, "http://127.0.0.1:") || target.Digest != snapshot.Snapshot.Digest ||
+		target.Phase != "plan" {
+		t.Fatalf("installed full target = %#v", target)
+	}
+	client := &http.Client{Timeout: 5 * time.Second}
+	response, err := client.Get(target.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, readErr := io.ReadAll(response.Body)
+	_ = response.Body.Close()
+	if readErr != nil || response.StatusCode != http.StatusOK || !strings.Contains(string(page), "Stele") {
+		t.Fatalf("installed full page: %d, %v, %s", response.StatusCode, readErr, page)
+	}
+	base, err := url.Parse(target.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, asset := range []struct{ name, suffix string }{
+		{name: "dist/full/index.js", suffix: "full/index.js"},
+		{name: "dist/full/stylex.css", suffix: "full/stylex.css"},
+	} {
+		assetURL := base.ResolveReference(&url.URL{Path: asset.suffix})
+		assetResponse, assetErr := client.Get(assetURL.String())
+		if assetErr != nil {
+			t.Fatal(assetErr)
+		}
+		body, bodyErr := io.ReadAll(assetResponse.Body)
+		_ = assetResponse.Body.Close()
+		if bodyErr != nil || assetResponse.StatusCode != http.StatusOK {
+			t.Fatalf("embedded asset %s: %d, %v", asset.name, assetResponse.StatusCode, bodyErr)
+		}
+		assertEmbeddedDigest(t, pin.Manifest.Entries["full"].Files, asset.name, body)
+	}
+	stale := installedCall(t, session, "stele_open_full_review", map[string]any{
+		"phase": "plan", "scope": request["scope"], "digest": "sha256:" + strings.Repeat("0", 64),
+	})
+	if !stale.IsError {
+		t.Fatalf("stale installed handoff unexpectedly succeeded: %#v", stale)
+	}
+	if len(snapshot.Snapshot.Plan.Entries) != 1 ||
+		snapshot.Snapshot.Plan.Entries[0].Approval != "unapproved" {
+		t.Fatalf("installed verification plan entries = %#v", snapshot.Snapshot.Plan.Entries)
+	}
+	approved := installedCall(t, session, "stele_approve_plan", map[string]any{
+		"phase": "plan", "scope": request["scope"], "reviewer": "Package test",
+		"evidenceIds":    []string{snapshot.Snapshot.Plan.Entries[0].EvidenceID},
+		"expectedDigest": snapshot.Snapshot.Digest,
+	})
+	if approved.IsError {
+		t.Fatalf("installed plan approval = %#v", approved)
+	}
+	decodeInstalledResult(t, approved, &snapshot)
+	if snapshot.Snapshot.Plan.Entries[0].Approval != "approved" {
+		t.Fatalf("installed refreshed plan = %#v", snapshot)
+	}
+	feedback := installedCall(t, session, "stele_record_review", map[string]any{
+		"phase": "plan", "scope": request["scope"], "reviewer": "Package test",
+		"decision": "changes-requested", "note": "Clarify the example before implementation.",
+		"expectedDigest": snapshot.Snapshot.Digest,
+	})
+	if feedback.IsError {
+		t.Fatalf("installed plan feedback = %#v", feedback)
+	}
+	requireFile(t, filepath.Join(consumer, "artifacts/review.json"))
+	// A second installed server has Node available so the exact scenario runner
+	// can execute; the earlier server proved rendering needs neither Node nor npm.
+	runner := connectInstalledMCP(t, consumer, stele, npmEnvironment)
+	implementation := installedCall(t, runner, "stele_open_review", map[string]any{
+		"phase": "implementation", "scope": request["scope"],
+	})
+	if implementation.IsError {
+		t.Fatalf("installed implementation review = %#v", implementation)
+	}
+	var execution struct {
+		Snapshot struct {
+			Digest  string               `json:"digest"`
+			Actions []installedRunAction `json:"actions"`
+		} `json:"snapshot"`
+	}
+	decodeInstalledResult(t, implementation, &execution)
+	var action installedRunAction
+	for _, offered := range execution.Snapshot.Actions {
+		if offered.Kind == "run" {
+			action = offered
+			break
+		}
+	}
+	if action.Kind != "run" {
+		check := runCommand(consumer, npmEnvironment, stele, "check", "--change", "example", "--json")
+		t.Fatalf("installed implementation has no run action: %#v\ncheck: %s\n%s", implementation.StructuredContent,
+			check.stdout, check.stderr)
+	}
+	run := installedCall(t, runner, "stele_run_evidence", map[string]any{
+		"phase": "implementation", "scope": request["scope"],
+		"evidenceIds": action.EvidenceIDs, "targets": action.Targets,
+		"expectedDigest": execution.Snapshot.Digest,
+	})
+	if run.IsError {
+		t.Fatalf("installed exact evidence run = %#v", run)
+	}
+	var refreshed struct {
+		Snapshot struct {
+			Digest string `json:"digest"`
+		} `json:"snapshot"`
+	}
+	decodeInstalledResult(t, run, &refreshed)
+	if refreshed.Snapshot.Digest == "" || refreshed.Snapshot.Digest == execution.Snapshot.Digest {
+		t.Fatalf("installed exact run did not refresh snapshot: %#v", refreshed)
+	}
+}
+
+// @verifies scn.mcpreview.b848e5375a77.e2e
+// @verifies scn.mcpreview.345c7a257004.e2e
+func TestInstalledMCPAppsJourney(t *testing.T) {
+	if os.Getenv("STELE_VERIFY_RENDERER_FIXTURES") != "1" {
+		t.Skip("release-only MCP Apps browser journey")
+	}
+	if os.Getenv("STELE_UI_SOURCE_CHECKOUT") == "" {
+		t.Fatal("release MCP Apps journey needs pinned browser tooling")
+	}
+	root := testRepositoryRoot(t)
+	working := t.TempDir()
+	environment := setEnvironmentVariable(testEnvironment(), "NPM_CONFIG_CACHE", filepath.Join(working, "npm-cache"))
+	pack := runCommand(root, environment, "npm", "pack", "--ignore-scripts", "--json", "--pack-destination", working)
+	requireCommandSuccess(t, "pack embedded Stele for browser journey", pack)
+	var inventory []struct {
+		Filename string `json:"filename"`
+	}
+	if err := json.Unmarshal([]byte(pack.stdout), &inventory); err != nil || len(inventory) != 1 {
+		t.Fatalf("decode browser journey package: %v\n%s", err, pack.stdout)
+	}
+	consumer := filepath.Join(working, "consumer")
+	mustCreateDirectory(t, consumer)
+	mustWriteFile(t, filepath.Join(consumer, "package.json"), "{\"name\":\"consumer\",\"private\":true}\n")
+	requireCommandSuccess(t, "install embedded Stele for browser journey", runCommand(consumer, environment,
+		"npm", "install", "--offline", "--no-audit", "--no-fund", filepath.Join(working, inventory[0].Filename)))
+	stele := packageExecutable(consumer, "stele")
+	requireCommandSuccess(t, "initialize browser journey project", runCommand(consumer, environment, stele, "init"))
+	writeInstalledReviewProject(t, consumer)
+	environment = setEnvironmentVariable(environment, "STELE_INSTALLED_BINARY", stele)
+	environment = setEnvironmentVariable(environment, "STELE_PROJECT_ROOT", consumer)
+	journey := runCommand(root, environment, "node", "tests/review-ui/mcp-apps.mjs")
+	requireCommandSuccess(t, "run installed MCP Apps browser journey", journey)
+	for _, expected := range []string{
+		"verified installed Plan Review approval and feedback",
+		"verified installed Implementation Review exact run and refresh",
+		"verified server-owned full review from MCP Apps",
+	} {
+		if !strings.Contains(journey.stdout, expected) {
+			t.Errorf("browser journey missed %q:\n%s", expected, journey.stdout)
+		}
+	}
+	requireFile(t, filepath.Join(consumer, "artifacts/review.json"))
+	requireFile(t, filepath.Join(consumer, "artifacts/test-results.json"))
+}
+
+func writeInstalledReviewProject(t *testing.T, consumer string) {
+	t.Helper()
+	writeConsumerFixture(t, consumer)
+	mustWriteFile(t, filepath.Join(consumer, "tests/example.test.mts"), strings.Join([]string{
+		`import assert from "node:assert/strict";`,
+		`import test from "node:test";`,
+		`import { value } from "../src/example.mts";`,
+		"// @verifies scn.example.abcdef012345.unit",
+		`test("returns the supplied value", () => assert.equal(value("proof"), "proof"));`,
+		"",
+	}, "\n"))
+	mustWriteFile(t, filepath.Join(consumer, "openspec/changes/example/linkage-plan.json"), `{
+  "schemaVersion": 2,
+  "changeId": "example",
+  "scenarios": {
+    "scn.example.abcdef012345": {
+      "evidence": [{
+        "id": "scn.example.abcdef012345.unit",
+        "level": "unit",
+        "rationale": "The exact test proves the value is returned.",
+        "placement": "tests/example.test.mts"
+      }]
+    }
+  }
+}`)
+}
+
+func assertEmbeddedDigest(t *testing.T, files []rendererFileDigest, name string, bytes []byte) {
+	t.Helper()
+	for _, file := range files {
+		if file.Path == name {
+			if got := fmt.Sprintf("%x", sha256.Sum256(bytes)); got != file.SHA256 {
+				t.Fatalf("embedded %s digest = %s, want %s", name, got, file.SHA256)
+			}
+			return
+		}
+	}
+	t.Fatalf("embedded %s is not declared in the renderer manifest", name)
+}
+
+func installedCall(t *testing.T, session *mcp.ClientSession, name string, args any) *mcp.CallToolResult {
+	t.Helper()
+	result, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: name, Arguments: args})
+	if err != nil {
+		t.Fatalf("call installed %s: %v", name, err)
+	}
+	return result
+}
+
+func decodeInstalledResult(t *testing.T, result *mcp.CallToolResult, destination any) {
+	t.Helper()
+	bytes, err := json.Marshal(result.StructuredContent)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(bytes, destination); err != nil {
+		t.Fatal(fmt.Errorf("decode installed result: %w", err))
+	}
+}

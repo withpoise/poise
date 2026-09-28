@@ -18,5 +18,5 @@
     "types": ["node"],
     "verbatimModuleSyntax": true
   },
-  "include": ["eslint.config.mts", "docs/.vitepress/**/*.ts", "docs/.vitepress/**/*.mts", "scripts/*.mts", "tests/cli.test.mts"]
+  "include": ["eslint.config.mts", "docs/.vitepress/**/*.ts", "docs/.vitepress/**/*.mts", "scripts/*.mts", "tests/*.test.mts"]
 }

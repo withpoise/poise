@@ -260,8 +260,12 @@ func requireInstalledMCPReview(t *testing.T, consumerRoot, steleExecutable strin
 		}
 		tools++
 	}
-	if tools != 6 {
-		t.Fatalf("installed MCP server has %d tools", tools)
+	wantTools := 6
+	if os.Getenv("STELE_EMBED_REVIEW_UI") == "1" {
+		wantTools = 7 // stele_open_full_review accompanies the verified renderer.
+	}
+	if tools != wantTools {
+		t.Fatalf("installed MCP server has %d tools, want %d", tools, wantTools)
 	}
 }
 
@@ -384,7 +388,7 @@ func TestPublicSourceAndPackageContainNoProductPresentation(t *testing.T) {
 			t.Errorf("the public source tree contains %s: %s", reason, path)
 		}
 		if strings.HasPrefix(path, "tests/") && strings.Contains(path, "review-ui/") &&
-			!strings.HasSuffix(path, ".mts") {
+			!strings.HasSuffix(path, ".mts") && !strings.HasSuffix(path, ".mjs") {
 			t.Errorf("the compatibility harness contains a non-harness file: %s", path)
 		}
 	}

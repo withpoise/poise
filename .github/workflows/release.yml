@@ -41,6 +41,17 @@ jobs:
           install-only: true
       - run: npm run verify
       - run: npm run docs:build
+      - name: Prepare pinned private renderer browser harness
+        env:
+          STELE_RELEASE_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}
+        run: |
+          test -n "$STELE_RELEASE_TOKEN"
+          revision=$(node -p "JSON.parse(require('fs').readFileSync('internal/stele/review-ui.pin.json')).manifest.buildRevision")
+          GH_TOKEN="$STELE_RELEASE_TOKEN" gh repo clone jensvansteen/stele-ui "$RUNNER_TEMP/stele-ui-source" -- --quiet
+          git -C "$RUNNER_TEMP/stele-ui-source" checkout --detach "$revision"
+          cd "$RUNNER_TEMP/stele-ui-source/packages/review-ui"
+          npm ci
+          npx playwright install --with-deps chromium
       - name: Choose GitHub release channel
         id: channel
         shell: bash
@@ -51,6 +62,11 @@ jobs:
             echo 'release_flag=' >> "$GITHUB_OUTPUT"
           fi
       - name: Pack private npm-compatible artifact
+        env:
+          STELE_EMBED_REVIEW_UI: "1"
+          STELE_VERIFY_RENDERER_FIXTURES: "1"
+          STELE_UI_SOURCE_CHECKOUT: ${{ runner.temp }}/stele-ui-source
+          STELE_RELEASE_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}
         run: |
           mkdir -p release
           npm pack --pack-destination release

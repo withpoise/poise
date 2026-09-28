@@ -95,6 +95,22 @@ func recordReviewInputSchema() map[string]any {
 	}, "reviewer", "decision", "expectedDigest")
 }
 
+func openFullReviewInputSchema() map[string]any {
+	return mutationInputSchema(map[string]any{"digest": digestSchema()}, "digest")
+}
+
+func openFullReviewOutputSchema() map[string]any {
+	return map[string]any{
+		"type": "object", "additionalProperties": false,
+		"required": []string{"url", "phase", "scope", "selection", "revision", "digest"},
+		"properties": map[string]any{
+			"url":   map[string]any{"type": "string", "pattern": "^http://127[.]0[.]0[.]1:"},
+			"phase": reviewPhaseSchema(), "scope": reviewScopeSchema(), "selection": reviewSelectionSchema(),
+			"revision": map[string]any{"type": "string"}, "digest": digestSchema(),
+		},
+	}
+}
+
 func reviewStatusSchema() map[string]any {
 	return map[string]any{
 		"type": "object", "additionalProperties": false,
