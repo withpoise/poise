@@ -36,7 +36,7 @@ The adapter reports each requested tag found in a comment with its raw `text`, a
 
 Tests carry their title path, not a runner selector. The selector depends on the runner (a Vitest title path joined by spaces, a Node bare title, `go test -run`), which the project configures in core; the adapter cannot know it. Titles that are templates (`test.each`) or unknown (an interpolated title) are marked instead of guessed, so core can decide later whether to select all rows or leave the anchor unresolved.
 
-Declarations carry a syntactic `kind` and `exported`, which is enough for spec coverage's per-kind rules; semantic traits were left out of version 1 to keep adapters comparable.
+Declarations carry a syntactic `kind` and `exported`, which is enough for spec coverage's per-kind rules; semantic traits were left out of version 1 to keep adapters comparable. Functions declared inside other functions are declarations too, named after their container and never exported: comparing the TypeScript adapter with the built-in scanner on stele-ui, the stele-examples showcase, and Stele itself (107 anchors) found exactly one anchor only the scanner bound, on a handler declared inside a React component.
 
 ### 3. The binding rule is in the protocol
 

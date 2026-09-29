@@ -298,6 +298,34 @@
           "exported": true,
           "line": 1,
           "endLine": 1
+        },
+        {
+          "kind": "function",
+          "name": "checkout",
+          "exported": true,
+          "line": 3,
+          "endLine": 9
+        },
+        {
+          "kind": "function",
+          "name": "checkout.validate",
+          "exported": false,
+          "line": 4,
+          "endLine": 4
+        },
+        {
+          "kind": "function",
+          "name": "checkout.reserve",
+          "exported": false,
+          "line": 5,
+          "endLine": 7
+        },
+        {
+          "kind": "function",
+          "name": "checkout.reserve.lock",
+          "exported": false,
+          "line": 6,
+          "endLine": 6
         }
       ],
       "tests": [],
