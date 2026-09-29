@@ -14,7 +14,9 @@ if (!source || !renderer) {
 const browserModule = path.join(source, "packages/review-ui/node_modules/playwright/index.mjs");
 const { chromium } = await import(pathToFileURL(browserModule).href);
 const pin = JSON.parse(await readFile(path.join(root, "internal/stele/review-ui.pin.json"), "utf8"));
-const revision = execFileSync("git", ["-C", source, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+// Without the GIT_ variables a Git hook exports, -C names the repository Git reads.
+const gitEnvironment = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")));
+const revision = execFileSync("git", ["-C", source, "rev-parse", "HEAD"], { encoding: "utf8", env: gitEnvironment }).trim();
 assert.equal(revision, pin.manifest.buildRevision, "browser harness checkout must match the pinned renderer revision");
 const fixtures = path.join(root, "fixtures/review-snapshot/v1");
 const names = ["plan-change", "plan-scenario", "implementation-change", "implementation-scenario"];

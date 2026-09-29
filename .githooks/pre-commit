@@ -1,6 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Git runs this hook from the top of the work tree being committed, with
+# GIT_DIR, GIT_INDEX_FILE, and other GIT_ variables pointing at that
+# repository. The tests only need the work tree, and every Git command they
+# start in a fixture project would otherwise act on this repository, so clear
+# them all before testing.
+cd "$(git rev-parse --show-toplevel)"
+while IFS= read -r name; do
+  unset "$name"
+done < <(compgen -e | grep '^GIT_' || true)
+
 if command -v npm >/dev/null 2>&1 && [[ -d node_modules ]]; then
   npm test
 fi

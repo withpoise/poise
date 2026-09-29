@@ -35,6 +35,8 @@ Keep `cmd/stele/main.go` as a small composition root. Put private product code i
 
 The package distribution smoke test uses the `integration` build tag because it runs npm and builds a separate consumer project.
 
+Tests never run Git in this repository. Git exports `GIT_DIR`, `GIT_INDEX_FILE`, and other `GIT_` variables to its hooks, pointing at the repository being committed to, and a Git command that inherits them acts on that repository whatever its working directory. The pre-commit hook clears them before `npm test`, each test process clears them on start (`TestMain` in Go, the top of `tests/cli.test.mts`), and Go tests create fixture repositories only through `fixtureGit`, which pins Git to the fixture's own `.git` directory. `TestFixtureGitNeverReachesTheInheritedRepository` reruns the fixture repository tests with these variables pointing at a sentinel repository and requires it to be unchanged.
+
 `npm ci` installs the repository's Git hooks. Use Conventional Commit subjects such as `ci(release): add npm publishing workflow`, and branch names such as `feat/my-change` or `release/0.1.0-rc.1`. The commit hook checks the subject, the push hook checks the branch name, and the required CI lint job checks branch name, pull request title, and commit subjects. The hooks provide early feedback; CI is the merge gate.
 
 Changes to verification behavior need meaningful tests for both success and failure paths. The coverage gate requires 100% statement coverage for the Go core, while assertions and review remain responsible for test quality. `golangci-lint` 2.13.2 enforces Go formatting, correctness, modernization, and readability rules. ESLint, the TypeScript compiler, and `type-coverage` enforce the corresponding MTS quality gates.

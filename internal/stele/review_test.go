@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -61,27 +60,10 @@ func writeStoredRuns(t *testing.T, root, inputDigest, revision string, execution
 // gitCommit records every file of root in a new commit and returns it.
 func gitCommit(t *testing.T, root string) string {
 	t.Helper()
-	for _, arguments := range [][]string{
-		{"init", "--quiet"},
-		{"add", "."},
-		{
-			"-c", "user.name=Stele", "-c", "user.email=stele@example.com", "-c", "commit.gpgsign=false",
-			"commit", "--quiet", "-m", "fixture",
-		},
-	} {
-		command := exec.Command("git", arguments...)
-		command.Dir = root
-		if output, err := command.CombinedOutput(); err != nil {
-			t.Fatalf("git %v: %v\n%s", arguments, err, output)
-		}
-	}
-	command := exec.Command("git", "rev-parse", "HEAD")
-	command.Dir = root
-	head, err := command.Output()
-	if err != nil {
-		t.Fatal(err)
-	}
-	return strings.TrimSpace(string(head))
+	fixtureGit(t, root, "init", "--quiet")
+	fixtureGit(t, root, "add", ".")
+	fixtureGit(t, root, "commit", "--quiet", "--message", "fixture")
+	return strings.TrimSpace(fixtureGit(t, root, "rev-parse", "HEAD"))
 }
 
 func scenarioEvidence(t *testing.T, scenario ReviewScenario, level string) ReviewEvidence {

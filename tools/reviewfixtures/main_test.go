@@ -2,12 +2,24 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"io"
+	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 )
+
+// TestMain clears every GIT_ variable, as main does, so a run from a Git hook
+// never reaches the hook's repository.
+func TestMain(m *testing.M) {
+	unsetGitVariables()
+	os.Exit(m.Run())
+}
 
 // TestCommittedFixturesAreCurrent regenerates every canonical snapshot twice
 // with the real composer and requires the committed bytes both times.
@@ -76,4 +88,105 @@ func TestCheckReportsAndWriteReplacesAStaleFixture(t *testing.T) {
 	if code := run([]string{"--materialize", prepared}, t.TempDir(), io.Discard, io.Discard); code != 2 {
 		t.Fatalf("materialize without a fixture = %d", code)
 	}
+}
+
+// TestFixtureCommitNeverWritesToTheInheritedRepository points every Git
+// location variable at a sentinel repository, as Git does for the hooks of a
+// linked worktree, then commits the fixture project: the commit lands in the
+// prepared project, and the sentinel is unchanged.
+func TestFixtureCommitNeverWritesToTheInheritedRepository(t *testing.T) {
+	sentinel := t.TempDir()
+	if err := os.WriteFile(filepath.Join(sentinel, "tracked.txt"), []byte("sentinel\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, arguments := range [][]string{
+		{"init", "--quiet"},
+		{"add", "."},
+		{"-c", "user.name=Sentinel", "-c", "user.email=sentinel@example.com", "commit", "--quiet", "-m", "sentinel"},
+	} {
+		command := exec.Command("git", append([]string{"-C", sentinel}, arguments...)...)
+		command.Env = append(withoutGitVariables(os.Environ()),
+			"GIT_CONFIG_NOSYSTEM=1", "GIT_CONFIG_GLOBAL="+os.DevNull)
+		if output, err := command.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", arguments, err, output)
+		}
+	}
+	before := treeDigest(t, sentinel)
+	gitDirectory := filepath.Join(sentinel, ".git")
+	for name, redirect := range map[string]map[string]string{
+		"hook": {"GIT_DIR": gitDirectory, "GIT_INDEX_FILE": filepath.Join(gitDirectory, "index")},
+		"every location": {
+			"GIT_DIR": gitDirectory, "GIT_WORK_TREE": sentinel, "GIT_COMMON_DIR": gitDirectory,
+			"GIT_INDEX_FILE":       filepath.Join(gitDirectory, "index"),
+			"GIT_OBJECT_DIRECTORY": filepath.Join(gitDirectory, "objects"),
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			for variable, value := range redirect {
+				t.Setenv(variable, value)
+			}
+			prepared, revision := commitFixtureProject(t)
+			if after := treeDigest(t, sentinel); after != before {
+				t.Fatal("committing the fixture project changed the sentinel repository the environment named")
+			}
+			head, err := os.ReadFile(filepath.Join(prepared, ".git", "refs", "heads", "fixture-change"))
+			if err != nil || strings.TrimSpace(string(head)) != revision {
+				t.Fatalf("the prepared project does not hold the fixture commit %s: %q %v", revision, head, err)
+			}
+		})
+	}
+}
+
+// commitFixtureProject copies the fixture project into a new directory,
+// commits it there, and returns the directory and the commit.
+func commitFixtureProject(t *testing.T) (string, string) {
+	t.Helper()
+	directory := filepath.Join("..", "..", filepath.FromSlash(fixtureDirectory))
+	content, err := os.ReadFile(filepath.Join(directory, "fixture.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fixture script
+	if err := json.Unmarshal(content, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	prepared := t.TempDir()
+	if err := copyTree(filepath.Join(directory, filepath.FromSlash(fixture.Project)), prepared); err != nil {
+		t.Fatal(err)
+	}
+	revision, err := commit(prepared, fixture)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return prepared, revision
+}
+
+// treeDigest hashes the path, mode, and content of every file under root.
+func treeDigest(t *testing.T, root string) string {
+	t.Helper()
+	hash := sha256.New()
+	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		info, err := entry.Info()
+		if err != nil {
+			return err
+		}
+		relative, _ := filepath.Rel(root, path)
+		hash.Write([]byte(relative + "\x00" + info.Mode().String() + "\x00"))
+		if entry.Type().IsRegular() {
+			content, err := os.ReadFile(path)
+			if err != nil {
+				return err
+			}
+			hash.Write(content)
+		}
+		hash.Write([]byte{0})
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return hex.EncodeToString(hash.Sum(nil))
 }
