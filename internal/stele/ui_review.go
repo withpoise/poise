@@ -57,8 +57,10 @@ type UiReviewInventory struct {
 }
 
 // UiReviewCapture is one capture of a member in the implementation phase.
+// Member names the member of a preview capture, which is listed apart.
 type UiReviewCapture struct {
 	ID            string      `json:"id"`
+	Member        string      `json:"member,omitempty"`
 	Variant       string      `json:"variant"`
 	Kind          string      `json:"kind"`
 	State         string      `json:"state"`
@@ -118,6 +120,9 @@ type UiReviewScope struct {
 	Presents         []UiReviewLocation `json:"presents,omitempty"`
 	Producers        []UiReviewLocation `json:"producers,omitempty"`
 	BehaviorEvidence []UiReviewEvidence `json:"behaviorEvidence,omitempty"`
+	// PreviewCaptures are the scope's preview captures, apart from the
+	// counted captures of its members.
+	PreviewCaptures []UiReviewCapture `json:"previewCaptures,omitempty"`
 }
 
 // UiReviewUnavailable names one reason captures are unavailable and how many.
@@ -273,8 +278,26 @@ func reviewScope(state *uiScopeState, behavior map[string]reviewBehavior, phase 
 	}
 	if phase == "implementation" {
 		addImplementation(&view, state, behavior, unavailable)
+		view.PreviewCaptures = reviewPreviews(state, selection)
 	}
 	return view
+}
+
+// reviewPreviews lists a scope's preview captures of the selected members,
+// each naming its member.
+//
+// @implements req.uiverification.77b70cddbee6
+func reviewPreviews(state *uiScopeState, selection uiReviewSelection) []UiReviewCapture {
+	previews := make([]UiReviewCapture, 0, len(state.previews))
+	for _, preview := range state.previews {
+		if len(selection.members) > 0 && !selection.members[state.scope.ID+"."+preview.capture.Member] {
+			continue
+		}
+		view := reviewCapture(preview)
+		view.Member = preview.capture.Member
+		previews = append(previews, view)
+	}
+	return previews
 }
 
 // requestVariants lists a scope's variants with their environments.
@@ -440,6 +463,14 @@ func renderReviewScope(out *strings.Builder, scope UiReviewScope, style reportSt
 		order := choose(member.Order > 0, fmt.Sprintf("%d. ", member.Order), "")
 		fmt.Fprintf(out, "  %s%s  %s  %s\n", order, member.Key, member.Kind, member.Title)
 		for _, capture := range member.Captures {
+			fmt.Fprintf(out, "    %s\n", strings.TrimRight(captureLine(capture, style), " "))
+		}
+	}
+	if len(scope.PreviewCaptures) > 0 {
+		fmt.Fprintf(out, "  Preview captures (%s)\n", choose(scope.Approval.State == "approved",
+			"not counted in the UI verdict", "mapping not approved"))
+		for _, capture := range scope.PreviewCaptures {
+			capture.Variant = capture.Member + " · " + capture.Variant
 			fmt.Fprintf(out, "    %s\n", strings.TrimRight(captureLine(capture, style), " "))
 		}
 	}

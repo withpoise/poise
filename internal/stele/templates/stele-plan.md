@@ -105,6 +105,7 @@ Skip this section unless appearance is part of the behavior the change specifies
 - Leave out `id` and run `stele ui ids --change <change>`. Never write a UI identity by hand.
 - A capture never replaces behavioral evidence. Captures have a kind, not a level: plan the behavior's unit, integration, or e2e evidence in `linkage-plan.json` as usual, and list it under `behaviorEvidence` only to show both side by side.
 - Run `stele ui discover --change <change>`, then show the scopes with `stele ui show --change <change> --phase plan`.
+- To let the human see how the current implementation compares with the design before deciding, run `stele ui capture --preview --change <change>` and point to the "Preview captures" section of `stele ui show --change <change>`. A preview never counts as a capture and never approves a mapping.
 
 UI mapping approval is separate from level approval. After the levels are approved:
 

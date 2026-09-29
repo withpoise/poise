@@ -241,7 +241,7 @@ func TestUIApprovalIsNeverInferred(t *testing.T) {
 		result.InventoryDigest = state.current.Digest
 		stored = append(stored, result)
 	}
-	if err := writeUIResults(root, stored); err != nil {
+	if err := writeUIResultsFile(root, uiResultsPath, stored); err != nil {
 		t.Fatal(err)
 	}
 	if after := readTestFile(t, root, uiPlanPath); after != plan {

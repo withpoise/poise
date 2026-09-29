@@ -64,6 +64,9 @@ type uiScopeState struct {
 	input      string
 	anchors    []Anchor
 	captures   []uiCaptureState
+	// previews are the stored preview captures of the current inventory,
+	// judged like captures and never counted.
+	previews []uiCaptureState
 	// locator is the design locator as shown, redacted when unsafe.
 	locator string
 	unsafe  bool
@@ -174,7 +177,8 @@ func loadUIModel(input uiLoadInput) (*uiModel, error) {
 	if err != nil {
 		return nil, err
 	}
-	results := readUIResults(repo, input.root)
+	results := readUIResultsFile(repo, input.root, uiResultsPath)
+	previews := readUIResultsFile(repo, input.root, uiPreviewResultsPath)
 	refresh := readRefreshRecords(repo, input.root)
 	for _, id := range sortedScopeIDs(model.scopes) {
 		state := model.scopes[id]
@@ -185,6 +189,7 @@ func loadUIModel(input uiLoadInput) (*uiModel, error) {
 			}
 		}
 		model.loadScope(input, state, results)
+		state.previews = model.judgePreviews(state, previews)
 	}
 	model.anchors = uiAnchorInput{
 		anchors: anchors, scopes: model.scopes, declared: declaredUIIdentities(repo, input.root),
@@ -600,6 +605,30 @@ func (model *uiModel) judgeScope(state *uiScopeState, results map[string]UiStore
 		captures = append(captures, judged)
 	}
 	return captures
+}
+
+// judgePreviews judges the stored preview captures of a scope's current
+// inventory like captures, but against the current inventory instead of the
+// approved snapshot, whatever the mapping's approval. A capture without a
+// stored preview is left out. Previews never count toward a verdict.
+//
+// @implements req.uiverification.77b70cddbee6
+func (model *uiModel) judgePreviews(state *uiScopeState, previews map[string]UiStoredCapture) []uiCaptureState {
+	judged := make([]uiCaptureState, 0)
+	for _, capture := range requiredCaptures(state.scope, state.current) {
+		stored, found := previews[capture.ID]
+		if !found {
+			continue
+		}
+		preview := uiCaptureState{capture: capture, result: &stored}
+		preview.state, preview.findings = judgeCapture(uiJudgeContext{
+			root: model.root, scope: state.scope, capture: capture, inventoryDigest: state.current.Digest,
+			mappingDigest: state.mapping, inputDigest: state.input, plan: state.plan.plan,
+			limits: model.config.limits(),
+		}, &stored)
+		judged = append(judged, preview)
+	}
+	return judged
 }
 
 // selectedScopes lists the scopes in the --target selection, in order.

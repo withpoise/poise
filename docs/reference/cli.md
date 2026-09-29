@@ -18,7 +18,7 @@ stele approve [--change ID | --specs] [--evidence ID]... [--scenario ID]... [--a
 stele plan migrate [--change ID | --specs] [--root PATH]
 stele ui ids [--change ID] [--check] [--root PATH] [--json]
 stele ui discover [selections...] [--change ID | --specs] [--expect-digest DIGEST] [--root PATH] [--json]
-stele ui capture [selections...] [--change ID | --specs] [--expect-digest DIGEST] [--root PATH] [--json]
+stele ui capture [selections...] [--change ID | --specs] [--preview] [--expect-digest DIGEST] [--root PATH] [--json]
 stele ui approve [scopes...] [--change ID | --specs] [--all --yes | --confirmed-in-chat] [--by NAME] [--expect-digest DIGEST] [--root PATH]
 stele ui show [selections...] [--change ID | --specs] [--phase plan|implementation] [--color auto|always|never] [--root PATH] [--json]
 stele mcp --root PATH
@@ -446,9 +446,10 @@ The UI verification commands read `ui-verification-plan.json` beside a change's 
 | `stele ui discover` | Ask the adapter for each selected scope's inventory, store valid ones under `artifacts/ui/inventories/`, and report the member changes against the approved snapshot. Exits with code `1` when a scope is unavailable or its inventory is invalid; previous inventories are kept. |
 | `stele ui approve` | Approve pending and stale UI mappings as `stele approve` does: interactive review, `--all --yes`, or `--confirmed-in-chat`, with `--by NAME`. Writes each approved inventory to `ui-inventories/<ui-id>.json` together with the plan, or nothing. A scope without an inventory cannot be approved. |
 | `stele ui capture` | Ask the adapter to capture the selected captures of approved scopes, validate its result manifest, and merge it into `artifacts/ui/results.json`. Exits with code `0` when every selected capture passed and `1` otherwise, including when the provider is unavailable. |
-| `stele ui show` | Print the UI review of the scope: `--phase plan` shows links, design, variants, inventory, member changes, and approval; `--phase implementation`, the default, adds surfaces, producers, captures with their references and currentness, and the linked behavioral evidence. `--json` prints `UiReviewV1`. |
+| `stele ui capture --preview` | Capture the current inventory of approved, pending, or stale scopes for a human to look at before approving. The request carries `"preview": true` and the current inventory's digest; the manifest is validated like a capture's and merged into `artifacts/ui/preview/results.json`. It never writes `artifacts/ui/results.json`, inventories, snapshots, the plan, or approvals, and never changes a UI verdict. Without selections, scopes without a current inventory or with an unsafe design locator are listed as skipped. `--json` prints the outcomes with `"preview": true` and `skipped`. Exit codes as for `ui capture`. |
+| `stele ui show` | Print the UI review of the scope: `--phase plan` shows links, design, variants, inventory, member changes, and approval; `--phase implementation`, the default, adds surfaces, producers, captures with their references and currentness, and the linked behavioral evidence, and a separate "Preview captures (mapping not approved)" section when previews exist. `--json` prints `UiReviewV1`, with previews in the optional scope field `previewCaptures`, whose entries name their `member`. |
 
-Selections are UI scope, member (`<ui-id>.<member>`), or capture identities; `ui show` also accepts linked requirement and scenario IDs. An unknown selection, capturing an unapproved scope, or a scope with an unsafe design locator exits with code `2` before anything runs. `--expect-digest` refuses to act when the review digest changed since it was shown. Requests are written under `artifacts/ui/requests/`.
+Selections are UI scope, member (`<ui-id>.<member>`), or capture identities; `ui show` also accepts linked requirement and scenario IDs. An unknown selection, capturing an unapproved scope without `--preview`, previewing a scope without a current inventory, or a scope with an unsafe design locator exits with code `2` before anything runs. `--expect-digest` refuses to act when the review digest changed since it was shown. Requests are written under `artifacts/ui/requests/`, and preview requests, media, and manifests under `artifacts/ui/preview/`.
 
 ## `stele plan migrate`
 

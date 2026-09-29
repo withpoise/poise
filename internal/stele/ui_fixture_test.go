@@ -343,7 +343,7 @@ func storeMatchedResults(t *testing.T, root string, edit func(*UiStoredCapture))
 		}
 		stored = append(stored, result)
 	}
-	if err := writeUIResults(root, stored); err != nil {
+	if err := writeUIResultsFile(root, uiResultsPath, stored); err != nil {
 		t.Fatal(err)
 	}
 }

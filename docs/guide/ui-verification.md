@@ -78,6 +78,7 @@ test("captures the checkout journey", async () => { … });
 npx stele ui ids --change checkout                 # assign ui.checkout.<hash>; never write one by hand
 npx stele ui discover --change checkout            # the adapter expands each scope into its inventory
 npx stele ui show --change checkout --phase plan   # review links, design, variants, and members
+npx stele ui capture --preview --change checkout   # optional: compare the current state before approving
 npx stele ui approve --change checkout             # record the human decision
 npx stele ui capture --change checkout             # the adapter renders and compares the captures
 npx stele ui show --change checkout                # review states, references, and currentness
@@ -85,6 +86,22 @@ npx stele validate --change checkout               # requires ui: passed when a 
 ```
 
 `stele ui approve` follows the rules of `stele approve`: interactive review in a terminal, `--all --yes` without prompts, and `--confirmed-in-chat` for an agent after an explicit yes. Without one of them it approves nothing and exits with code `2`. Approval writes the reviewed inventory as `ui-inventories/<ui-id>.json` beside the plan, together with the approval, or writes nothing. Commit this snapshot with the plan: it is the durable base every later discovery is compared with, and it lets verification run offline on a clean checkout.
+
+## Previewing before approval
+
+A human deciding whether to approve a mapping often wants to see how the current implementation compares with the design first, and an agent must never approve one itself. `stele ui capture --preview` captures a scope whose mapping is `pending`, `stale`, or `approved` without counting for anything:
+
+```sh
+npx stele ui capture --preview --change checkout                            # every scope with a current inventory
+npx stele ui capture --preview --change checkout ui.checkout.0a1b2c3d4e5f   # one scope, member, or capture
+npx stele ui show --change checkout                                          # the "Preview captures" section
+```
+
+- A preview captures the scope's **current** inventory, the latest discovered one or else the approved snapshot, so run `stele ui discover` first. Without selections, a scope without an inventory or with an unsafe design locator is listed as skipped; naming one exits with code `2`.
+- The adapter receives an ordinary capture request with `"preview": true` and the current inventory's digest, and writes under `artifacts/ui/preview/`. Stele validates the manifest exactly as for a capture and merges it into `artifacts/ui/preview/results.json`.
+- A preview never writes `artifacts/ui/results.json`, an inventory, a `ui-inventories/` snapshot, the plan, or an approval, and never changes the UI verdict or findings of `verify`, `validate`, `check`, `index`, or `show`. The scope stays `UI_MAPPING_UNAPPROVED`, and `stele ui capture` without `--preview` still refuses it.
+- `stele ui show` lists the previews after the scope's members, under "Preview captures (mapping not approved)", or "(not counted in the UI verdict)" for an approved scope, and `--json` adds them as the scope's `previewCaptures`. A later discovery, mapping change, approval, or source change makes a preview `stale`.
+- The command exits with code `0` when every preview capture passed and `1` otherwise, like `stele ui capture`.
 
 ## Choosing scopes
 
@@ -154,6 +171,8 @@ An adapter is any program the project configures. Stele runs it from the project
 
 The request, `UiAdapterRequestV1`, has `schemaVersion: 1`, the `operation`, the change or `currentSpecs`, the repository `revision`, and one entry per selected scope with its links, linked behavior, design, entrypoint, target, variants with their resolved environments, approved inventory digest, and UI input digest.
 
+A preview capture request adds `"preview": true`; other requests never carry the field. The mapping of a preview may not be approved: its scope and capture `inventoryDigest` is the current inventory's, which the manifest must echo, and its `outputDir` and `result` lie under `artifacts/ui/preview/`. Otherwise it is an ordinary capture request, and an adapter that ignores the field produces a valid manifest.
+
 **Discovery.** For every scope, write a `UiAdapterInventoryV1` to the scope's `inventory` path:
 
 ```json
@@ -206,7 +225,7 @@ Keys are stable lowercase names; `sourceDigest` changes whenever the provider ob
 - Every media reference names its digest, media type (`image/png`, `image/jpeg`, `image/webp`, `video/mp4`, `video/webm`, or `application/json`), and byte size, plus pixel dimensions for images or a duration for recordings.
 - Exit with code `3` when the provider is unavailable, such as a missing simulator or license. Another non-zero exit with a manifest keeps the manifest's statuses.
 
-Stele merges the results into `artifacts/ui/results.json` without discarding other captures, so earlier results stay visible.
+Stele merges the results into `artifacts/ui/results.json` without discarding other captures, so earlier results stay visible. Preview results go to `artifacts/ui/preview/results.json` instead, with the same merge rule.
 
 ## Review hosts
 

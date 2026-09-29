@@ -49,6 +49,8 @@ describe the whole project and stay in scope.
 annotate --specs --targets-from DIR copies each capability's targets from an archived change directory.
 stele ui plans, discovers, approves, captures, and shows UI verification scopes through the external adapter
 in ui.adapter.command; only discover and capture run it. UI selections are scope, member, or capture IDs.
+stele ui capture --preview captures the current inventory of scopes that need not be approved, into
+artifacts/ui/preview/results.json, without changing a verdict or an approval.
 stele lsp runs the language server for editors over standard input and output.
 --report and --evidence are deprecated aliases of --report-file and --evidence-file until 0.2.0.
 
@@ -114,6 +116,8 @@ type options struct {
 	// digest a ui action must still match.
 	phase        string
 	expectDigest string
+	// preview is ui capture --preview.
+	preview bool
 }
 
 type validationResult struct {
@@ -533,6 +537,9 @@ func registerUIFlags(flags *flag.FlagSet, command string, parsed *options) bool 
 	default:
 		flags.StringVar(&parsed.expectDigest, "expect-digest", "", "the review digest that was shown")
 		parsed.phase = "implementation"
+		if command == "ui capture" {
+			flags.BoolVar(&parsed.preview, "preview", false, "capture current inventories without counting them")
+		}
 	}
 	return false
 }
