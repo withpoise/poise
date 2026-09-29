@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 2,
+  "changeId": "ui-capture-preview",
+  "scenarios": {
+    "scn.uiverification.14dfab8b1532": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.14dfab8b1532.unit",
+          "level": "unit",
+          "rationale": "Judging stored previews after each change is pure over the project files.",
+          "placement": "internal/stele/ui_preview_test.go",
+          "approval": {
+            "approver": "Claude (agent) — pending Jens review",
+            "date": "2026-09-29",
+            "digest": "sha256:4b5e55698245a617582bf972611c4c9e26089ec07b14fc3caacbea907edaded0",
+            "via": "cli",
+            "revision": "51e9ca40e55753e42468412b6c1e5359d92a5f24"
+          }
+        }
+      ]
+    },
+    "scn.uiverification.562d488f653a": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.562d488f653a.unit",
+          "level": "unit",
+          "rationale": "Composing and rendering the review from stored results needs no adapter.",
+          "placement": "internal/stele/ui_preview_test.go",
+          "approval": {
+            "approver": "Claude (agent) — pending Jens review",
+            "date": "2026-09-29",
+            "digest": "sha256:08b61cd711179d0b47ec888a572a7db62c5b280cc12abf55b7c54ab0d3ae1d25",
+            "via": "cli",
+            "revision": "51e9ca40e55753e42468412b6c1e5359d92a5f24"
+          }
+        }
+      ]
+    },
+    "scn.uiverification.591571e21987": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.591571e21987.integration",
+          "level": "integration",
+          "rationale": "A real preview run followed by verification proves that nothing a verdict reads changed.",
+          "placement": "internal/stele/ui_preview_test.go",
+          "approval": {
+            "approver": "Claude (agent) — pending Jens review",
+            "date": "2026-09-29",
+            "digest": "sha256:ed422eaf07c11f22f1db222a43e17ac7ab23edf72dc7d45f33ca42bcc2a95d5b",
+            "via": "cli",
+            "revision": "51e9ca40e55753e42468412b6c1e5359d92a5f24"
+          }
+        }
+      ]
+    },
+    "scn.uiverification.9b56cfd81246": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.9b56cfd81246.unit",
+          "level": "unit",
+          "rationale": "The embedded skill text is data.",
+          "placement": "internal/stele/ui_preview_test.go",
+          "approval": {
+            "approver": "Claude (agent) — pending Jens review",
+            "date": "2026-09-29",
+            "digest": "sha256:36ede0bb0059f643594445ce0bdcee3ae508b5d026d28a74a5458ae49d2a8b96",
+            "via": "cli",
+            "revision": "51e9ca40e55753e42468412b6c1e5359d92a5f24"
+          }
+        }
+      ]
+    },
+    "scn.uiverification.f86f5df31395": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.f86f5df31395.integration",
+          "level": "integration",
+          "rationale": "The adapter's call log proves that a refused selection runs nothing.",
+          "placement": "internal/stele/ui_preview_test.go",
+          "approval": {
+            "approver": "Claude (agent) — pending Jens review",
+            "date": "2026-09-29",
+            "digest": "sha256:15f9361fa80c4b9a7dd230631811a48a623e1b109c8308400bc65e5c1ab78540",
+            "via": "cli",
+            "revision": "51e9ca40e55753e42468412b6c1e5359d92a5f24"
+          }
+        }
+      ]
+    },
+    "scn.uiverification.fd486743fca9": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.fd486743fca9.integration",
+          "level": "integration",
+          "rationale": "The request file, the synthetic adapter run as a real child process, and the manifest merge meet at the process boundary.",
+          "placement": "internal/stele/ui_preview_test.go",
+          "approval": {
+            "approver": "Claude (agent) — pending Jens review",
+            "date": "2026-09-29",
+            "digest": "sha256:0292d7fe1baf98b62b3c91d13d407728ae90fd865632fb4132f32ea46f90834f",
+            "via": "cli",
+            "revision": "51e9ca40e55753e42468412b6c1e5359d92a5f24"
+          }
+        },
+        {
+          "id": "scn.uiverification.fd486743fca9.e2e",
+          "level": "e2e",
+          "rationale": "Only the built executable proves the option parsing, the journey from discovery to show, and the exit codes.",
+          "placement": "tests/cli.test.mts",
+          "approval": {
+            "approver": "Claude (agent) — pending Jens review",
+            "date": "2026-09-29",
+            "digest": "sha256:48b105477a74212b6f7ba5acff5d5a1fffa7a43b022467b714da0d7eefe797f7",
+            "via": "cli",
+            "revision": "51e9ca40e55753e42468412b6c1e5359d92a5f24"
+          }
+        }
+      ]
+    }
+  }
+}
