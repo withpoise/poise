@@ -42,7 +42,7 @@ func TestUICaptureRunsTheSelectedVariants(t *testing.T) {
 		Capture: "ui.other.0a1b2c3d4e5f.x.y.render",
 		Scope:   "ui.other.0a1b2c3d4e5f", Member: "x", Status: uiStatusMatched,
 	}}
-	if err := writeUIResults(root, []UiStoredCapture{other}); err != nil {
+	if err := writeUIResultsFile(root, uiResultsPath, []UiStoredCapture{other}); err != nil {
 		t.Fatal(err)
 	}
 	before := len(adapterCalls(t, root))
@@ -75,7 +75,7 @@ func TestUICaptureRunsTheSelectedVariants(t *testing.T) {
 		!strings.HasPrefix(request.Result, "artifacts/ui/results/") || request.Scopes[0].Inventory != "" {
 		t.Fatalf("request outputs = %q %q", request.OutputDir, request.Result)
 	}
-	results := readUIResults(diskFiles{}, root)
+	results := readUIResultsFile(diskFiles{}, root, uiResultsPath)
 	if len(results) != 8 || results[other.Capture].Capture == "" {
 		t.Fatalf("stored results = %d", len(results))
 	}

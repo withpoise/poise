@@ -1069,9 +1069,16 @@ function inventoryMember(key: string, order: number, source: string): Record<str
   };
 }
 
-// @verifies scn.uiverification.cc1fe22b46de.e2e
-void test("runs the UI verification journey", async (context: TestContext): Promise<void> => {
-  const root: string = await uiChangeFixture(context, "stele-cli-ui-");
+interface PlannedUIJourney {
+  readonly root: string;
+  readonly scope: string;
+  readonly run: (args: readonly string[]) => SpawnSyncReturns<string>;
+}
+
+// A change whose approved levels, UI plan, anchors, and adapter inventory are
+// in place, with the scope's inventory discovered and its mapping pending.
+async function discoveredUIJourney(context: TestContext, prefix: string): Promise<PlannedUIJourney> {
+  const root: string = await uiChangeFixture(context, prefix);
   const run = (args: readonly string[]): SpawnSyncReturns<string> => cli([...args, "--root", root]);
   const approvedLevels: SpawnSyncReturns<string> = run(["approve", "--change", "checkout", "--all", "--yes", "--by", "Tester"]);
   assert.equal(approvedLevels.status, 0, approvedLevels.stdout + approvedLevels.stderr);
@@ -1100,12 +1107,17 @@ void test("runs the UI verification journey", async (context: TestContext): Prom
   await writeProjectFile(root, "tests/flow.test.mts", [
     'import test from "node:test";', "// @" + `captures ${scope}`, 'void test("captures the checkout", (): void => {});', "",
   ]);
-  const cart: Record<string, unknown> = inventoryMember("cart", 1, "cart v1");
   await writeProjectFile(root, "adapter-inventory.json", [JSON.stringify({
-    [scope]: [cart, inventoryMember("payment", 2, "payment v1")],
+    [scope]: [inventoryMember("cart", 1, "cart v1"), inventoryMember("payment", 2, "payment v1")],
   }), ""]);
   const discovered: SpawnSyncReturns<string> = run(["ui", "discover"]);
   assert.equal(discovered.status, 0, discovered.stdout + discovered.stderr);
+  return { root, scope, run };
+}
+
+// @verifies scn.uiverification.cc1fe22b46de.e2e
+void test("runs the UI verification journey", async (context: TestContext): Promise<void> => {
+  const { root, scope, run }: PlannedUIJourney = await discoveredUIJourney(context, "stele-cli-ui-");
   const approved: SpawnSyncReturns<string> = run(["ui", "approve", "--all", "--yes", "--by", "Tester"]);
   assert.equal(approved.status, 0, approved.stdout + approved.stderr);
   assert.match(approved.stdout, /✓ approved UI mapping ui\.checkout\.[0-9a-f]{12} by Tester \(via cli\)/v);
@@ -1140,6 +1152,33 @@ void test("runs the UI verification journey", async (context: TestContext): Prom
   assert.ok(isRecord(result) && isRecord(result.verdicts));
   assert.equal(result.verdicts.ui, "passed");
   assert.equal(result.verdict, "pass");
+});
+
+// @verifies scn.uiverification.fd486743fca9.e2e
+void test("previews a UI mapping before it is approved", async (context: TestContext): Promise<void> => {
+  const { root, scope, run }: PlannedUIJourney = await discoveredUIJourney(context, "stele-cli-ui-preview-");
+  const refused: SpawnSyncReturns<string> = run(["ui", "capture", scope]);
+  assert.equal(refused.status, 2, refused.stdout + refused.stderr);
+  assert.match(refused.stderr, /review and approve it before capturing, or preview it with --preview/v);
+
+  const previewed: SpawnSyncReturns<string> = run(["ui", "capture", "--preview"]);
+  assert.equal(previewed.status, 0, previewed.stdout + previewed.stderr);
+  assert.match(previewed.stdout, /· ui capture --preview · change checkout\nPreview of current inventories, stored in artifacts\/ui\/preview\/results\.json/v);
+  assert.equal((previewed.stdout.match(/✓ passed {7}preview ui\.checkout\./gv) ?? []).length, 4);
+  const request: string = /Request: (?<path>\S+)/v.exec(previewed.stdout)?.groups?.path ?? "";
+  assert.match(request, /^artifacts\/ui\/preview\/requests\//v);
+  const written: unknown = JSON.parse(await fs.readFile(path.join(root, request), "utf8"));
+  assert.ok(isRecord(written));
+  assert.equal(written.preview, true);
+  await assert.rejects(fs.stat(path.join(root, "artifacts/ui/results.json")));
+
+  const shown: SpawnSyncReturns<string> = run(["ui", "show", "--color", "never"]);
+  assert.equal(shown.status, 0, shown.stderr);
+  assert.match(shown.stdout, /approval {4}pending/v);
+  assert.match(shown.stdout, /Preview captures \(mapping not approved\)\n {4}✓ passed {7}cart · light · render {2}expected artifacts\/ui\/preview\/captures\//v);
+  const verified: SpawnSyncReturns<string> = run(["verify", "--stage", "proposal", "--json"]);
+  assert.equal(verified.status, 1, verified.stdout);
+  assert.match(verified.stdout, /UI_MAPPING_UNAPPROVED/v);
 });
 
 // @verifies scn.uiverification.e0d99391f32f.e2e

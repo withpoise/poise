@@ -17,6 +17,10 @@ const (
 	uiAdapterResults  = "artifacts/ui/results"
 	uiCaptureMedia    = "artifacts/ui/captures"
 	uiUnavailableExit = 3
+	// A preview's request, manifest, and media stay under artifacts/ui/preview/.
+	uiPreviewRequestsDir = "artifacts/ui/preview/requests"
+	uiPreviewResults     = "artifacts/ui/preview/results"
+	uiPreviewMedia       = "artifacts/ui/preview/captures"
 )
 
 // UiRequestVariant is a variant with its resolved environment.
@@ -57,10 +61,12 @@ type UiRequestCapture struct {
 
 // UiAdapterRequestV1 is the request Stele writes for an external adapter: a
 // discovery of selected scopes or a capture of selected captures, with the
-// safe output locations under artifacts/ui/.
+// safe output locations under artifacts/ui/. Preview is set only for a
+// capture of current inventories whose mappings need not be approved.
 type UiAdapterRequestV1 struct {
 	SchemaVersion int                `json:"schemaVersion"`
 	Operation     string             `json:"operation"`
+	Preview       bool               `json:"preview,omitempty"`
 	Change        string             `json:"change,omitempty"`
 	CurrentSpecs  bool               `json:"currentSpecs,omitempty"`
 	Revision      string             `json:"revision"`
@@ -106,11 +112,12 @@ func runUIAdapterProcess(process uiProcess) (int, error) {
 
 // uiServiceRequest selects what the core service discovers or captures.
 // expectDigest, when set, must match the review of phase before anything
-// runs.
+// runs. preview captures current inventories without counting them.
 type uiServiceRequest struct {
 	root         string
 	scope        verificationScope
 	operation    string
+	preview      bool
 	selections   []string
 	expectDigest string
 	phase        string
@@ -125,11 +132,13 @@ type uiOutcome struct {
 }
 
 // uiServiceResult is what a discovery or capture did, and the refreshed
-// review.
+// review. Skipped lists the scopes a preview without selections left out.
 type uiServiceResult struct {
 	Operation string      `json:"operation"`
+	Preview   bool        `json:"preview,omitempty"`
 	Request   string      `json:"request,omitempty"`
 	Outcomes  []uiOutcome `json:"outcomes"`
+	Skipped   []uiOutcome `json:"skipped,omitempty"`
 	Passed    bool        `json:"passed"`
 	Review    UiReviewV1  `json:"review"`
 }
@@ -137,6 +146,7 @@ type uiServiceResult struct {
 var (
 	errUISnapshotStale = errors.New("the UI review changed since it was shown; refresh it and try again")
 	errUINotApproved   = errors.New("UI scope is not approved")
+	errUINoInventory   = errors.New("UI scope has no current inventory")
 )
 
 // loadUIContext verifies a scope in the implementation stage and returns the
@@ -157,7 +167,7 @@ func loadUIContext(root string, scope verificationScope) (Report, *uiModel, erro
 //
 // @implements req.uiverification.60bc8df8a692
 func runUIService(request uiServiceRequest) (uiServiceResult, error) {
-	result := uiServiceResult{Operation: request.operation, Outcomes: []uiOutcome{}}
+	result := uiServiceResult{Operation: request.operation, Preview: request.preview, Outcomes: []uiOutcome{}}
 	report, model, err := loadUIContext(request.root, request.scope)
 	if err != nil {
 		return result, err
@@ -169,10 +179,11 @@ func runUIService(request uiServiceRequest) (uiServiceResult, error) {
 		composeUIReview(report, model, request.scope, request.phase, uiReviewSelection{}).Digest {
 		return result, errUISnapshotStale
 	}
-	adapterRequest, err := buildAdapterRequest(request, report, model)
+	adapterRequest, skipped, err := buildAdapterRequest(request, report, model)
 	if err != nil {
 		return result, err
 	}
+	result.Skipped = skipped
 	path, err := writeAdapterRequest(request.root, &adapterRequest)
 	if err != nil {
 		return result, err
@@ -203,40 +214,57 @@ func runUIService(request uiServiceRequest) (uiServiceResult, error) {
 }
 
 // buildAdapterRequest resolves the selection into the scopes and captures of
-// a request. An unknown selection, an unapproved scope for a capture, or a
-// scope with an unsafe design locator fails before anything runs.
-func buildAdapterRequest(request uiServiceRequest, report Report, model *uiModel) (UiAdapterRequestV1, error) {
+// a request. An unknown selection, an unapproved scope for a capture, a scope
+// without a current inventory for a preview, or a scope with an unsafe design
+// locator fails before anything runs. It also returns the scopes a preview
+// without selections skipped.
+func buildAdapterRequest(request uiServiceRequest, report Report, model *uiModel) (UiAdapterRequestV1,
+	[]uiOutcome, error,
+) {
 	revision, _ := gitState(request.root)
 	adapterRequest := UiAdapterRequestV1{
-		SchemaVersion: uiRequestVersion, Operation: request.operation, Change: request.scope.changeID,
-		CurrentSpecs: request.scope.currentSpecs, Revision: revision, Scopes: []UiRequestScope{},
+		SchemaVersion: uiRequestVersion, Operation: request.operation, Preview: request.preview,
+		Change: request.scope.changeID, CurrentSpecs: request.scope.currentSpecs, Revision: revision,
+		Scopes: []UiRequestScope{},
 	}
-	scopes, captures, err := resolveServiceSelection(model, request.operation, request.selections)
+	selection, err := resolveServiceSelection(model, request.operation, request.preview, request.selections)
 	if err != nil {
-		return adapterRequest, err
+		return adapterRequest, nil, err
 	}
 	behavior := reportBehavior(report)
-	for _, state := range scopes {
+	for _, state := range selection.scopes {
 		if state.unsafe {
-			return adapterRequest, fmt.Errorf("UI scope %s has an unsafe design locator; fix it first", state.scope.ID)
+			return adapterRequest, nil, fmt.Errorf("UI scope %s has an unsafe design locator; fix it first",
+				state.scope.ID)
 		}
-		adapterRequest.Scopes = append(adapterRequest.Scopes, requestScope(state, behavior))
+		adapterRequest.Scopes = append(adapterRequest.Scopes, requestScope(state, behavior, request.preview))
 	}
-	for _, capture := range captures {
+	for _, capture := range selection.captures {
 		state := model.scopes[capture.Scope]
-		member, _ := state.approved.member(capture.Member)
+		inventory := captureInventory(state, request.preview)
+		member, _ := inventory.member(capture.Member)
 		variant, _ := state.scope.variant(capture.Variant)
 		adapterRequest.Captures = append(adapterRequest.Captures, UiRequestCapture{
 			ID: capture.ID, Scope: capture.Scope, Member: capture.Member, Variant: capture.Variant, Kind: capture.Kind,
 			State: member.State, Environment: state.scope.environment(variant), DesignDigest: state.scope.Design.Digest,
-			InventoryDigest: state.approved.Digest, InputDigest: state.input,
+			InventoryDigest: inventory.Digest, InputDigest: state.input,
 		})
 	}
-	return adapterRequest, nil
+	return adapterRequest, selection.skipped, nil
 }
 
-// requestScope is a scope's part of a request.
-func requestScope(state *uiScopeState, behavior map[string]reviewBehavior) UiRequestScope {
+// captureInventory is the inventory a capture request covers: the approved
+// snapshot, or for a preview the current inventory.
+func captureInventory(state *uiScopeState, preview bool) *UiAdapterInventoryV1 {
+	if preview {
+		return state.current
+	}
+	return state.approved
+}
+
+// requestScope is a scope's part of a request. A preview names the current
+// inventory's digest instead of the approved one.
+func requestScope(state *uiScopeState, behavior map[string]reviewBehavior, preview bool) UiRequestScope {
 	scope := state.scope
 	linked := make([]UiReviewBehavior, 0)
 	for _, id := range scope.linkedBehavior() {
@@ -247,52 +275,106 @@ func requestScope(state *uiScopeState, behavior map[string]reviewBehavior) UiReq
 	return UiRequestScope{
 		ID: scope.ID, Kind: scope.Kind, Links: scope.Links, Behavior: linked, Design: design,
 		Entrypoint: scope.Entrypoint, Target: scope.Target, Variants: requestVariants(scope),
-		InventoryDigest: inventoryDigestOf(state.approved), InputDigest: state.input,
+		InventoryDigest: inventoryDigestOf(captureInventory(state, preview)), InputDigest: state.input,
+	}
+}
+
+// uiServiceSelection collects the scopes and captures of a service request,
+// and the scopes a preview skipped.
+type uiServiceSelection struct {
+	operation string
+	preview   bool
+	scopes    []*uiScopeState
+	captures  []uiCapture
+	skipped   []uiOutcome
+	chosen    map[string]bool
+}
+
+// add selects a scope once and, for a capture, the captures of its covered
+// inventory that keep accepts.
+func (selection *uiServiceSelection) add(state *uiScopeState, keep func(uiCapture) bool) {
+	if !selection.chosen[state.scope.ID] {
+		selection.chosen[state.scope.ID] = true
+		selection.scopes = append(selection.scopes, state)
+	}
+	if selection.operation != "capture" {
+		return
+	}
+	for _, capture := range requiredCaptures(state.scope, captureInventory(state, selection.preview)) {
+		if keep(capture) && !contains(captureIDs(selection.captures), capture.ID) {
+			selection.captures = append(selection.captures, capture)
+		}
 	}
 }
 
 // resolveServiceSelection returns the selected scopes and, for a capture,
 // the selected captures. Selections are scope, member, or capture
-// identities; without any, discovery selects every scope and capture every
-// approved scope.
-func resolveServiceSelection(model *uiModel, operation string, selections []string) ([]*uiScopeState,
-	[]uiCapture, error,
+// identities; without any, discovery selects every scope, capture every
+// approved scope, and a preview every scope with a current inventory and a
+// safe design locator, listing the others as skipped.
+//
+// @implements req.uiverification.77b70cddbee6
+func resolveServiceSelection(model *uiModel, operation string, preview bool, selections []string) (
+	uiServiceSelection, error,
 ) {
-	scopes := make([]*uiScopeState, 0)
-	captures := make([]uiCapture, 0)
-	chosen := make(map[string]bool)
-	add := func(state *uiScopeState, keep func(uiCapture) bool) {
-		if !chosen[state.scope.ID] {
-			chosen[state.scope.ID] = true
-			scopes = append(scopes, state)
-		}
-		for _, capture := range requiredCaptures(state.scope, state.approved) {
-			if operation == "capture" && keep(capture) && !contains(captureIDs(captures), capture.ID) {
-				captures = append(captures, capture)
-			}
-		}
+	selection := uiServiceSelection{
+		operation: operation, preview: preview, scopes: make([]*uiScopeState, 0), captures: make([]uiCapture, 0),
+		chosen: make(map[string]bool),
 	}
 	for _, value := range selections {
 		state, keep := selectionScope(model, value)
-		switch {
-		case state == nil:
-			return nil, nil, fmt.Errorf("%w: %s names no UI scope, member, or capture", errUISelection, value)
-		case operation == "capture" && state.approval != "approved":
-			return nil, nil, fmt.Errorf("%w: %s; review and approve it before capturing", errUINotApproved,
-				state.scope.ID)
+		if state == nil {
+			return selection, fmt.Errorf("%w: %s names no UI scope, member, or capture", errUISelection, value)
 		}
-		add(state, keep)
+		if err := selectionProblem(state, operation, preview); err != nil {
+			return selection, err
+		}
+		selection.add(state, keep)
 	}
 	if len(selections) == 0 {
 		for _, state := range model.selectedScopes() {
-			if operation == "discover" || state.approval == "approved" {
-				add(state, func(uiCapture) bool { return true })
+			switch reason := previewSkipReason(state); {
+			case operation == "discover":
+			case preview && reason != "":
+				skipped := uiOutcome{ID: state.scope.ID, State: "skipped", Reason: reason}
+				selection.skipped = append(selection.skipped, skipped)
+				continue
+			case !preview && state.approval != "approved":
+				continue
 			}
+			selection.add(state, func(uiCapture) bool { return true })
 		}
 	}
+	scopes, captures := selection.scopes, selection.captures
 	sort.Slice(scopes, func(i, j int) bool { return scopes[i].scope.ID < scopes[j].scope.ID })
 	sort.Slice(captures, func(i, j int) bool { return captures[i].ID < captures[j].ID })
-	return scopes, captures, nil
+	return selection, nil
+}
+
+// selectionProblem refuses a named scope that a capture cannot cover: one
+// without a current inventory for a preview, and one that is not approved
+// otherwise.
+func selectionProblem(state *uiScopeState, operation string, preview bool) error {
+	switch {
+	case preview && state.current == nil:
+		return fmt.Errorf("%w: %s; run stele ui discover before previewing it", errUINoInventory, state.scope.ID)
+	case operation == "capture" && !preview && state.approval != "approved":
+		return fmt.Errorf("%w: %s; review and approve it before capturing, or preview it with --preview",
+			errUINotApproved, state.scope.ID)
+	}
+	return nil
+}
+
+// previewSkipReason explains why a preview without selections leaves a scope
+// out, or returns "".
+func previewSkipReason(state *uiScopeState) string {
+	switch {
+	case state.current == nil:
+		return "no current inventory; run stele ui discover first"
+	case state.unsafe:
+		return "its design locator is unsafe; fix it first"
+	}
+	return ""
 }
 
 // selectionScope resolves one selection to its scope and the captures it
@@ -325,13 +407,18 @@ func captureIDs(captures []uiCapture) []string {
 }
 
 // writeAdapterRequest names the request by the digest of its canonical form,
-// sets the output locations, and writes it under artifacts/ui/requests/.
+// sets the output locations, and writes it under artifacts/ui/requests/, or
+// a preview's under artifacts/ui/preview/.
 func writeAdapterRequest(root string, request *UiAdapterRequestV1) (string, error) {
 	content, _ := MarshalDeterministic(request)
 	name := strings.TrimPrefix(uiContentDigest(content), "sha256:")[:16]
+	requests, media, results := uiRequestsDir, uiCaptureMedia, uiAdapterResults
+	if request.Preview {
+		requests, media, results = uiPreviewRequestsDir, uiPreviewMedia, uiPreviewResults
+	}
 	if request.Operation == "capture" {
-		request.OutputDir = uiCaptureMedia + "/" + name
-		request.Result = uiAdapterResults + "/" + name + ".json"
+		request.OutputDir = media + "/" + name
+		request.Result = results + "/" + name + ".json"
 	}
 	for index := range request.Scopes {
 		if request.Operation == "discover" {
@@ -341,7 +428,7 @@ func writeAdapterRequest(root string, request *UiAdapterRequestV1) (string, erro
 	for _, output := range requestOutputs(*request) {
 		_ = os.Remove(filepath.Join(root, filepath.FromSlash(output)))
 	}
-	path := uiRequestsDir + "/" + name + ".json"
+	path := requests + "/" + name + ".json"
 	return path, writeJSON(filepath.Join(root, filepath.FromSlash(path)), request)
 }
 
@@ -450,9 +537,10 @@ func writeRefreshRecords(root string, records []UiRefreshRecord) error {
 }
 
 // storeCaptures validates a result manifest and merges its entries into the
-// stored results. Without a manifest every selected capture is recorded as
-// unavailable with the reason; an invalid manifest records them as errors.
-// Entries for captures outside the request are reported and not stored.
+// stored results, a preview's into the stored preview results. Without a
+// manifest every selected capture is recorded as unavailable with the reason;
+// an invalid manifest records them as errors. Entries for captures outside
+// the request are reported and not stored.
 func storeCaptures(root string, model *uiModel, request UiAdapterRequestV1, run adapterRun) ([]uiOutcome, error) {
 	outcomes := make([]uiOutcome, 0)
 	stored := make(map[string]UiStoredCapture)
@@ -506,7 +594,7 @@ func storeCaptures(root string, model *uiModel, request UiAdapterRequestV1, run 
 	for _, capture := range stored {
 		captures = append(captures, capture)
 	}
-	return outcomes, writeUIResults(root, captures)
+	return outcomes, writeUIResultsFile(root, uiResultsPathOf(request.Preview), captures)
 }
 
 // readManifest reads and strictly decodes a result manifest. It returns the
@@ -542,12 +630,17 @@ func readManifest(root, path string, limits UiLimits) (UiAdapterResultV1, bool, 
 }
 
 // judgedOutcomes turns the stored captures of a request into Stele states
-// after the results were stored, keeping the manifest's own findings.
+// after the results were stored, keeping the manifest's own findings. A
+// preview's come from the judged previews.
 func judgedOutcomes(model *uiModel, request UiAdapterRequestV1, findings []uiOutcome) []uiOutcome {
 	outcomes := make([]uiOutcome, 0, len(request.Captures)+len(findings))
 	for _, requested := range request.Captures {
 		outcome := uiOutcome{ID: requested.ID, State: "not-run"}
-		for _, capture := range model.scopes[requested.Scope].captures {
+		judged := model.scopes[requested.Scope].captures
+		if request.Preview {
+			judged = model.scopes[requested.Scope].previews
+		}
+		for _, capture := range judged {
 			if capture.capture.ID != requested.ID {
 				continue
 			}

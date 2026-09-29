@@ -31,10 +31,11 @@ func uiCommand(command string, parsed options, stdout, stderr io.Writer) int {
 // current or passed, 1 otherwise, and 2 for an invalid selection.
 //
 // @implements req.uiverification.60bc8df8a692
+// @implements req.uiverification.77b70cddbee6
 func uiServiceCommand(operation string, parsed options, stdout, stderr io.Writer) int {
 	scope := resolveScope(parsed)
 	result, err := runUIService(uiServiceRequest{
-		root: parsed.root, scope: scope, operation: operation, selections: parsed.selections,
+		root: parsed.root, scope: scope, operation: operation, preview: parsed.preview, selections: parsed.selections,
 		expectDigest: parsed.expectDigest, phase: parsed.phase, output: stderr,
 	})
 	if errors.Is(err, errNoUIPlan) {
@@ -48,8 +49,17 @@ func uiServiceCommand(operation string, parsed options, stdout, stderr io.Writer
 		return resultExitCode(result.Passed)
 	}
 	_, _, label := scopeName(scope)
-	_, _ = fmt.Fprintf(stdout, "stele %s · ui %s · %s\n", Version, operation, label)
-	if len(result.Outcomes) == 0 {
+	_, _ = fmt.Fprintf(stdout, "stele %s · ui %s%s · %s\n", Version, operation,
+		choose(result.Preview, " --preview", ""), label)
+	if result.Preview {
+		_, _ = fmt.Fprintf(stdout, "Preview of current inventories, stored in %s; it never counts toward the UI "+
+			"verdict or approves a mapping.\n", uiPreviewResultsPath)
+	}
+	switch {
+	case len(result.Outcomes) > 0:
+	case result.Preview:
+		_, _ = fmt.Fprintln(stdout, "No UI scope with a current inventory to preview; run stele ui discover first.")
+	default:
 		_, _ = fmt.Fprintf(stdout, "No approved UI scope to %s; run stele ui approve first.\n", operation)
 	}
 	for _, outcome := range result.Outcomes {
@@ -57,8 +67,12 @@ func uiServiceCommand(operation string, parsed options, stdout, stderr io.Writer
 		if outcome.State == "current" {
 			mark = markPass
 		}
-		_, _ = fmt.Fprintf(stdout, "  %s %s  %s%s\n", choose(mark != "", mark, markFail), pad(outcome.State, 11),
-			outcome.ID, choose(outcome.Reason != "", " — "+outcome.Reason, ""))
+		_, _ = fmt.Fprintf(stdout, "  %s %s  %s%s%s\n", choose(mark != "", mark, markFail), pad(outcome.State, 11),
+			choose(result.Preview, "preview ", ""), outcome.ID, choose(outcome.Reason != "", " — "+outcome.Reason, ""))
+	}
+	for _, skipped := range result.Skipped {
+		_, _ = fmt.Fprintf(stdout, "  %s %s  %s — %s\n", uiStateMarks["not-run"], pad(skipped.State, 11), skipped.ID,
+			skipped.Reason)
 	}
 	for _, scope := range result.Review.UiScopes {
 		if summary := scope.Inventory.Delta.summary(); operation == "discover" && summary != "" {

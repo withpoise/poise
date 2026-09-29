@@ -18,6 +18,9 @@ const (
 	uiStatusMissing  = "unavailable"
 )
 
+// uiPreviewResultsPath holds the preview captures, which never count.
+const uiPreviewResultsPath = "artifacts/ui/preview/results.json"
+
 // uiResultStatuses are the statuses a provider may report for a capture.
 var uiResultStatuses = []string{uiStatusMatched, uiStatusMismatch, uiStatusError, uiStatusMissing}
 
@@ -286,11 +289,20 @@ func viewportText(viewport *UiViewport) string {
 	return fmt.Sprintf("%dx%d@%g", viewport.Width, viewport.Height, scale)
 }
 
-// readUIResults reads the stored capture results by capture identity.
-func readUIResults(repo repoFiles, root string) map[string]UiStoredCapture {
+// uiResultsPathOf is the stored results file of captures or of previews.
+func uiResultsPathOf(preview bool) string {
+	if preview {
+		return uiPreviewResultsPath
+	}
+	return uiResultsPath
+}
+
+// readUIResultsFile reads stored capture results by capture identity from
+// the results file at path.
+func readUIResultsFile(repo repoFiles, root, path string) map[string]UiStoredCapture {
 	results := make(map[string]UiStoredCapture)
 	var file UiResultsFile
-	if !readJSONFrom(repo, filepath.Join(root, filepath.FromSlash(uiResultsPath)), &file) {
+	if !readJSONFrom(repo, filepath.Join(root, filepath.FromSlash(path)), &file) {
 		return results
 	}
 	for _, capture := range file.Captures {
@@ -299,10 +311,10 @@ func readUIResults(repo repoFiles, root string) map[string]UiStoredCapture {
 	return results
 }
 
-// writeUIResults merges captures into the stored results, keeping every
-// other capture, and writes them sorted by capture identity.
-func writeUIResults(root string, captures []UiStoredCapture) error {
-	results := readUIResults(diskFiles{}, root)
+// writeUIResultsFile merges captures into the results file at path, keeping
+// every other capture, and writes them sorted by capture identity.
+func writeUIResultsFile(root, path string, captures []UiStoredCapture) error {
+	results := readUIResultsFile(diskFiles{}, root, path)
 	for _, capture := range captures {
 		results[capture.Capture] = capture
 	}
@@ -311,7 +323,7 @@ func writeUIResults(root string, captures []UiStoredCapture) error {
 		file.Captures = append(file.Captures, capture)
 	}
 	sort.Slice(file.Captures, func(i, j int) bool { return file.Captures[i].Capture < file.Captures[j].Capture })
-	return writeJSON(filepath.Join(root, filepath.FromSlash(uiResultsPath)), file)
+	return writeJSON(filepath.Join(root, filepath.FromSlash(path)), file)
 }
 
 // uiStateRank orders capture states by severity, most severe first.
