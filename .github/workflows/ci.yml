@@ -31,11 +31,11 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
-          cache: true
+          # The Mac already holds these; restoring a cache would write into its home.
+          cache: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
       - run: npm ci
       - name: Check branch, pull request, and commit conventions
         if: github.event_name == 'pull_request'
@@ -69,11 +69,12 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
-          cache: true
+          # The Mac already holds these; restoring a cache would write into its home.
+          cache: ${{ matrix.runner == 'linux' }}
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
+          cache: ${{ matrix.runner == 'linux' && 'npm' || '' }}
       - run: npm ci
       - name: Test, race-check, and enforce 100% core coverage
         run: npm test
