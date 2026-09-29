@@ -186,10 +186,11 @@ function demo() {}
 }
 
 func TestAdjacentDeclarationReturnsNilAfterComments(t *testing.T) {
+	lines := []string{"// anchor", "// comment", "", "/* note */", "* detail"}
 	selector, line := adjacentDeclaration(
-		[]string{"// anchor", "// comment", "", "/* note */", "* detail"},
+		lines, typeScriptCodeText(lines),
 		0,
-		"code",
+		func(_ int, line string) string { return declarationSelector(line, "code") },
 	)
 	if selector != nil || line != nil {
 		t.Fatalf("adjacentDeclaration = %v, %v", selector, line)

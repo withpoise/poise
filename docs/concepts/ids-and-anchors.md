@@ -32,6 +32,22 @@ export function deleteTodo(id: string): void {
 }
 ```
 
+The anchor resolves to the next declaration: a function, including `export default function` and generators; a class; a type alias, interface, or enum; a method; or a variable declared with `const`, `let`, or `var`, whatever its initializer. So React arrow-function components, oRPC or tRPC procedures and routers, zod schemas, middleware, and TanStack routes can carry the anchor directly:
+
+```tsx
+// @implements req.watchlist.0a1b2c3d4e5f
+export const getWatchlist = protectedProcedure
+  .input(watchlistInput)
+  .handler(async ({ input, context }) => context.watchlist.list(input));
+
+// @implements req.watchlist.1b2c3d4e5f60
+export const Route = createFileRoute("/watchlist")({
+  component: WatchlistPage,
+});
+```
+
+The declaration line is the line that names the declaration, however far its initializer continues. Comment lines between the anchor and the declaration, such as a JSDoc block of any length, are skipped, and so are up to six blank lines. A line that declares no name, such as an `if` statement or a destructuring `const { a } = …`, leaves the anchor unresolved (`ANCHOR_TARGET_MISSING`).
+
 The code anchor is a deterministic navigation and ownership link, not proof that the behavior works. It lets a review UI place the plain-English requirement beside the relevant production declaration, open the exact source or pull-request diff, show every component that implements the same requirement, and identify code affected by a future spec change.
 
 This distinction matters when a passing user journey crosses several internal components: the test shows that the journey works, while the implementation anchors show reviewers where each part is owned. A project concerned only with executable acceptance tests may make code anchors optional; Stele requires them when bidirectional spec-to-code traceability is part of the project policy.
@@ -47,13 +63,48 @@ test("deletes an existing task", () => {
 });
 ```
 
-The runner selects exact named TypeScript tests through Node and exact Go test functions through `go test`. Multiple scenario IDs may point to one test declaration when the test truly exercises each scenario, though smaller evidence units are easier to diagnose. Other consumer languages need dedicated declaration and test-runner adapters.
+The runner selects exact named TypeScript tests through Node, or through Vitest, Jest, or Playwright when a [test runner](/reference/cli#test-runners) is configured for the file, and exact Go test functions through `go test`. Multiple scenario IDs may point to one test declaration when the test truly exercises each scenario, though smaller evidence units are easier to diagnose. Other consumer languages need dedicated declaration and test-runner adapters.
 
 With a version 2 plan, the anchor names an evidence ID: the scenario ID plus the planned level, such as `.unit` or `.e2e.2`. A bare scenario ID, or a level the plan does not list, fails with `ANCHOR_EVIDENCE_UNPLANNED`. Version 1 plans also accept bare scenario IDs.
 
 The test anchor identifies the intended evidence unit. It becomes behavioral evidence only after Stele confirms that the exact test executed and passed for the current inputs.
 
-A test anchor resolves to the next `test(...)` or `it(...)` call, including calls written as `void test(...)` or `await test(...)`, which typed lint rules require for floating promises. `describe` blocks, `test.each`, and `test.only` are not selectable.
+A test anchor resolves to the next `test(...)` or `it(...)` call, including calls written as `void test(...)` or `await test(...)`, which typed lint rules require for floating promises. The title may be a single-quoted, double-quoted, or template literal that contains the other quote characters or escaped quotes, such as `it("shows the resident's contract", …)`; escapes are resolved. An empty title, a hexadecimal or Unicode escape, a line continuation, or an interpolation leaves the anchor without a selector. A title that a formatter wrapped onto the line after `test(`, `it(`, or `describe(` is read as if it were on the line of the call:
+
+```ts
+// @verifies scn.watchlist.591a3b429cf0.unit
+test(
+  "adds a published listing to the member's watchlist",
+  async () => {
+    // ...
+  },
+);
+```
+ In Node test files, `describe` blocks, `test.each`, and `test.only` are not selectable.
+
+## Vitest, Jest, and Playwright tests
+
+In test files that a `vitest`, `jest`, or `playwright` [runner](/reference/cli#test-runners) runs, a test's selector is its title path: the titles of the enclosing `describe(...)` or `test.describe(...)` blocks, outermost first, then the test's own title, joined by single spaces. That is how the JSON reports of Vitest and Jest and Playwright's `--grep` name a nested test.
+
+```tsx
+describe("Checkout", () => {
+  // @verifies scn.shop.591a3b429cf0.unit
+  describe("Cart", () => {           // selector: Checkout Cart
+    // @verifies scn.shop.0a1b2c3d4e5f.unit
+    it("adds an item", () => {});    // selector: Checkout Cart adds an item
+  });
+});
+
+test.describe("Payment", { tag: "@smoke" }, () => {
+  // @verifies scn.shop.1b2c3d4e5f60.e2e
+  test("pays by card", async ({ page }) => {}); // selector: Payment pays by card
+});
+```
+
+- A `@verifies` anchor may also bind to a `describe(...)` or `test.describe(...)` call, with the modifiers `only`, `skip`, `fixme`, `serial`, `parallel`, `concurrent`, `sequential`, or `shuffle`. It selects every test in the block: the evidence passes when at least one of them passed and none failed.
+- An untitled Playwright block, `test.describe(() => …)`, adds no title, as in Playwright.
+- A block without an exact literal title, such as `describe.each(rows)("row %s", …)`, a variable, or a template literal with an interpolation, leaves every anchor in or on it without a selector, so its tests are reported as not selectable instead of being run by a partial name.
+- The scanner finds a block from the line that starts its call to the parenthesis that closes it. Like the comment scanner, it does not recognize regular-expression literals, so a bracket inside one can end a block too early or too late; the anchored test then fails with `test-not-executed` rather than passing.
 
 ## Go anchors
 

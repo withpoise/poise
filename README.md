@@ -9,7 +9,7 @@ Stele lets teams describe and maintain a codebase in plain English, then determi
 The verifier is written in Go and distributed through an npm package. npm handles installation and pins the bundled OpenSpec CLI; the installed `stele` command invokes the native binary directly.
 The package includes binaries for macOS and Linux on ARM64 and x64; installation selects the matching binary.
 
-[OpenSpec](https://github.com/Fission-AI/OpenSpec) can describe a codebase in any programming language. Stele integrates deterministically with TypeScript and Go: it resolves anchors in `.ts`, `.tsx`, `.mts`, and `.go` source, executes exact named `.ts` and `.mts` tests through Node, and runs exact Go tests through `go test`. Additional execution environments will arrive through later adapters.
+[OpenSpec](https://github.com/Fission-AI/OpenSpec) can describe a codebase in any programming language. Stele integrates deterministically with TypeScript and Go: it resolves anchors in `.ts`, `.tsx`, `.mts`, and `.go` source, executes exact named `.ts` and `.mts` tests through Node, runs exact Go tests through `go test`, and, when `stele.config.json` configures [test runners](https://jensvansteen.github.io/stele/reference/cli#test-runners), runs `.ts`, `.mts`, and `.tsx` tests through Vitest, Jest, or Playwright. Additional execution environments will arrive through later adapters.
 
 ```text
 OpenSpec requirement and scenarios
@@ -29,7 +29,7 @@ The actively developed Stele core is currently distributed privately. Maintainer
 With an authorized private release tarball, install it and let Stele set up the project:
 
 ```bash
-npm install --save-dev ./vendor/stele-spec-0.1.0-rc.8.tgz
+npm install --save-dev ./vendor/stele-spec-0.1.0-rc.12.tgz
 npx stele init
 ```
 

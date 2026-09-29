@@ -16,7 +16,7 @@ Stele verifies that plain-English [OpenSpec](https://github.com/Fission-AI/OpenS
 
 The npm package carries Stele's compiled verifier and the compatible OpenSpec CLI. Node runs the package tooling, OpenSpec, and exact TypeScript tests. Exact Go tests run through `go test`.
 
-Stele scans declarations in `.ts`, `.tsx`, `.mts`, and `.go` files, executes exact named `.ts` and `.mts` tests through Node, and executes exact `Test` functions in `_test.go` files. TSX test execution needs a later configurable runner adapter.
+Stele scans declarations in `.ts`, `.tsx`, `.mts`, and `.go` files, executes exact named `.ts` and `.mts` tests through Node, and executes exact `Test` functions in `_test.go` files. Projects that test with Vitest, Jest, or Playwright, including `.tsx` component tests, declare [test runners](/reference/cli#test-runners) in `stele.config.json`.
 
 OpenSpec itself is not limited to TypeScript. Its Markdown workflow can describe projects in any programming language. TypeScript and Go are the code and test environments supported by Stele's deterministic integration.
 

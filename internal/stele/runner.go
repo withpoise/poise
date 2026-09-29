@@ -720,17 +720,23 @@ func unsupportedExtension(path string) error {
 	)
 }
 
-// nodeBatchCommand runs the selected tests of one Node test file.
+// nodeBatchCommand runs the selected tests of one Node test file, with a
+// configured runner's command or else `node --test`.
 func nodeBatchCommand(batch testBatch) *exec.Cmd {
-	command := exec.Command(
-		"node",
-		"--test",
+	prefix := batch.prefix
+	if prefix == nil {
+		prefix = runnerDefaults[nodeRunner].command
+	}
+	command := exec.Command(prefix[0], append(slices.Clone(prefix[1:]),
 		"--test-reporter=tap",
 		"--test-name-pattern="+namePattern(batch.names()),
 		batch.target,
-	)
+	)...)
 	command.Dir = batch.directory
 	command.Env = nodeTestEnvironment()
+	if batch.prefix != nil {
+		command.Env = configuredEnvironment(batch)
+	}
 	return command
 }
 

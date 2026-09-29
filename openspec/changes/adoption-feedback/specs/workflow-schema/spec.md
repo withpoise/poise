@@ -1,0 +1,37 @@
+<!-- stele: spec v1 -->
+## MODIFIED Requirements
+
+### Requirement: Install the Stele workflow schema
+Verification-ID: req.workflowschema.97dec0adc04d
+
+`stele init` SHALL fork OpenSpec's `spec-driven` schema into a project schema named `stele`, using the bundled OpenSpec CLI. The fork SHALL add a `verification` artifact between `design` and `tasks` that generates the change's `linkage-plan.json`, SHALL make `tasks` and the apply phase require it, SHALL extend the apply instruction with the Stele apply steps, and SHALL select `stele` as the project's default schema when the project still uses `spec-driven`. When the project has no OpenSpec setup, `stele init` SHALL first run the bundled OpenSpec initialization, with the tool-neutral `.agents/skills` target unless `--tools` names other tools, and SHALL link `.claude/skills` to `.agents/skills` for the default target unless `.claude/skills` already exists. Whenever `.claude/skills` is a real directory, `stele init` SHALL link every skill folder of `.agents/skills` that it lacks into it, as `.claude/skills/<skill>` pointing to `../../.agents/skills/<skill>`, and SHALL leave the directory's own entries unchanged; a `.claude/skills` link or file SHALL be left unchanged with a warning. An existing OpenSpec setup, existing changes, and an existing `stele` schema SHALL be left unchanged, except that `--refresh-schema` re-forks and re-patches the `stele` schema.
+
+#### Scenario: Create new changes with the Stele schema
+Verification-ID: scn.workflowschema.b4a054dbe512
+
+- **WHEN** `stele init` runs in a project whose `openspec/config.yaml` selects `spec-driven`, and then `openspec new change demo` runs
+- **THEN** the change uses the `stele` schema, and `openspec status` lists `verification` after `design` and before `tasks`
+
+#### Scenario: Plan verification as a workflow artifact
+Verification-ID: scn.workflowschema.270587f7a4c3
+
+- **WHEN** an agent asks OpenSpec for the instructions of the `verification` artifact
+- **THEN** the instructions tell it to run `stele ids`, propose evidence per scenario with level, rationale, and advisory placement as described in the `stele-plan` skill, write the plan unapproved, run `stele verify --stage proposal`, and finish with "Plan ready. Ask me to apply the change; I'll show the levels to confirm first."
+
+#### Scenario: Block apply until the verification plan exists
+Verification-ID: scn.workflowschema.a444787573ca
+
+- **WHEN** a change on the `stele` schema has `tasks.md` but no `linkage-plan.json`
+- **THEN** OpenSpec's apply instructions report the change as blocked by the missing `verification` artifact. Once the plan exists, they list it among the files to read, and their instruction tells the agent to confirm the verification levels as the `stele-plan` skill describes, add anchors while coding, and run `stele validate --change` before reporting done
+
+#### Scenario: Keep existing changes and customized schemas
+Verification-ID: scn.workflowschema.3aef78a653b4
+
+- **WHEN** `stele init` runs in a project with an active change on `spec-driven`, an already customized `stele` schema, or a default schema other than `spec-driven`
+- **THEN** the change keeps its schema, the existing `stele` schema files are unchanged unless `--refresh-schema` is given, and a non-`spec-driven` default stays selected with a note explaining how to switch
+
+#### Scenario: Initialize OpenSpec when missing
+Verification-ID: scn.workflowschema.779f1d7cebcb
+
+- **WHEN** `stele init` runs in a project without an `openspec/` directory
+- **THEN** it runs the bundled OpenSpec initialization for `.agents/skills`, or for the tools passed with `--tools`, links `.claude/skills` to `.agents/skills` for the default target, links each skill into an existing `.claude/skills` directory beside its own skills, or warns and leaves an existing `.claude/skills` link alone, and then installs the Stele schema, guidance, and skills

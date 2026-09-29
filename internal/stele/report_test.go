@@ -151,7 +151,7 @@ func TestReportGroupsAndTruncatesFindings(t *testing.T) {
 	assertOrdered(t, output,
 		"Errors",
 		"PLAN_UNAPPROVED ×123  Planned evidence has no human approval yet.",
-		"→ Fix: review the levels in design.md, then run `stele approve --specs`",
+		"→ Fix: ask a human to review the levels in design.md and approve them with `stele approve --specs`",
 		"scn.todo.cccccccccccc.unit.2  Reject empty text  openspec/specs/todo/spec.md:100",
 		"scn.todo.cccccccccccc.unit.6  Reject empty text  openspec/specs/todo/spec.md:104",
 		"… 118 more (--details)",

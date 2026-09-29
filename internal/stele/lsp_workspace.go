@@ -17,7 +17,8 @@ type lspFileEntry struct {
 	modTime time.Time
 	content []byte
 	loaded  bool
-	// anchors are the file's anchors once scanned as anchorKind.
+	// anchors are the file's anchors once scanned as anchorKind, the file's
+	// cache kind.
 	anchors    []Anchor
 	anchorKind string
 }
@@ -204,12 +205,12 @@ func (view lspView) cachedAnchors(file anchorFile, scan func() ([]Anchor, error)
 	if _, open := view.overlay(relative); open || entry == nil {
 		return scan()
 	}
-	if entry.anchorKind != file.kind {
+	if entry.anchorKind != file.cacheKind() {
 		anchors, err := scan()
 		if err != nil {
 			return nil, err
 		}
-		entry.anchors, entry.anchorKind = anchors, file.kind
+		entry.anchors, entry.anchorKind = anchors, file.cacheKind()
 	}
 	return entry.anchors, nil
 }

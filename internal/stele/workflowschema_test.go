@@ -263,11 +263,38 @@ func TestInitInitializesOpenSpecWhenMissing(t *testing.T) {
 	existing := fixtureRoot(t)
 	writeFixture(t, existing, ".claude/skills/own/SKILL.md", "own skill\n")
 	output = steleInit(t, existing)
-	if !strings.Contains(output, "Warning: .claude/skills already exists") {
-		t.Fatalf("init did not warn about .claude/skills: %q", output)
+	if !strings.Contains(output, "Kept the existing .claude/skills directory") ||
+		!strings.Contains(output, ".claude/skills/stele-apply") {
+		t.Fatalf("init did not link the skills into .claude/skills: %q", output)
 	}
 	if info, err := os.Lstat(filepath.Join(existing, ".claude", "skills")); err != nil || !info.IsDir() {
 		t.Fatalf(".claude/skills was replaced: %v", err)
+	}
+	if readTestFile(t, existing, ".claude/skills/own/SKILL.md") != "own skill\n" ||
+		!fileExists(filepath.Join(existing, ".claude", "skills", "stele-apply", "SKILL.md")) ||
+		!fileExists(filepath.Join(existing, ".claude", "skills", "openspec-propose", "SKILL.md")) {
+		t.Fatal("the Stele and OpenSpec skills were not linked beside the project's own skill")
+	}
+	if target, err := os.Readlink(filepath.Join(existing, ".claude", "skills", "stele-plan")); err != nil ||
+		target != filepath.Join("..", "..", ".agents", "skills", "stele-plan") {
+		t.Fatalf("stele-plan link = %q, %v", target, err)
+	}
+	if again := steleInit(t, existing); !strings.Contains(again, "Stele is already initialized.") {
+		t.Fatalf("a repeated init linked again: %q", again)
+	}
+
+	linked := fixtureRoot(t)
+	writeFixture(t, linked, ".agents/skills/own/SKILL.md", "own\n")
+	if err := os.MkdirAll(filepath.Join(linked, ".claude"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(linked, ".claude", "skills")
+	if err := os.Symlink(filepath.Join("..", ".agents", "skills"), link); err != nil {
+		t.Fatal(err)
+	}
+	output = steleInit(t, linked)
+	if !strings.Contains(output, "Warning: .claude/skills already exists") {
+		t.Fatalf("init did not warn about a linked .claude/skills: %q", output)
 	}
 
 	claude := fixtureRoot(t)

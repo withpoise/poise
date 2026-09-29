@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
@@ -34,7 +35,8 @@ type exactResult struct {
 }
 
 // testBatch is the selected tests that share one test process: the tests of
-// one Go package with one set of build tags, or of one Node test file.
+// one Go package with one set of build tags, or of one Node, Vitest, or
+// Playwright test file.
 type testBatch struct {
 	runner string
 	// path is the package directory or the test file, relative to the root.
@@ -45,6 +47,17 @@ type testBatch struct {
 	directory string
 	target    string
 	groups    []testGroup
+	// prefix is a configured runner's program and leading arguments; the
+	// built-in Node runner has none. env is the configured runner's
+	// environment variables.
+	prefix []string
+	env    map[string]string
+	// root and file are the repository root and the test file's absolute path.
+	root string
+	file string
+	// report is the JSON report file of a Vitest or Playwright batch, chosen
+	// when the batch starts.
+	report string
 }
 
 // label names the batch in progress and in the human report.
@@ -76,10 +89,18 @@ func namePattern(names []string) string {
 
 // command returns the batch's test process.
 func (batch testBatch) command() *exec.Cmd {
-	if batch.runner == "go" {
+	switch batch.runner {
+	case "go":
 		return goBatchCommand(batch)
+	case vitestRunner:
+		return vitestBatchCommand(batch)
+	case jestRunner:
+		return jestBatchCommand(batch)
+	case playwrightRunner:
+		return playwrightBatchCommand(batch)
+	default:
+		return nodeBatchCommand(batch)
 	}
-	return nodeBatchCommand(batch)
 }
 
 // settledGroup is a selected test whose outcome is known without starting a
@@ -102,12 +123,13 @@ type batchPlan struct {
 func planTestBatches(root string, groups []testGroup) batchPlan {
 	plan := batchPlan{}
 	indexes := make(map[string]int)
+	runners := configuredTestRunners(diskFiles{}, root)
 	for _, group := range groups {
 		if group.Selector == nil {
 			plan.settled = append(plan.settled, settledGroup{group: group})
 			continue
 		}
-		batch, result, batched := planTestGroup(root, group)
+		batch, result, batched := planTestGroup(root, runners, group)
 		if !batched {
 			plan.settled = append(plan.settled, settledGroup{group: group, result: result})
 			continue
@@ -132,15 +154,20 @@ func planTestBatches(root string, groups []testGroup) batchPlan {
 }
 
 // planTestGroup returns the batch a test belongs to, without its groups, or
-// the test's settled result.
-func planTestGroup(root string, group testGroup) (testBatch, exactResult, bool) {
+// the test's settled result. A Go test always runs with Go; any other test
+// runs with the first runners entry that matches its file, or else with the
+// built-in Node runner.
+func planTestGroup(root string, runners *testRunners, group testGroup) (testBatch, exactResult, bool) {
 	path := group.Key.Path
+	entry := runners.entryFor(path)
 	switch {
+	case strings.HasSuffix(path, "_test.go"):
+		return planGoTest(root, path)
+	case entry != nil:
+		return planConfiguredTest(root, entry, path)
 	case filepath.Ext(path) == ".mts" || filepath.Ext(path) == ".ts":
 		file := filepath.ToSlash(path)
 		return testBatch{runner: "node", path: file, directory: root, target: file}, exactResult{}, true
-	case strings.HasSuffix(path, "_test.go"):
-		return planGoTest(root, path)
 	default:
 		return testBatch{}, exactResult{err: unsupportedExtension(path)}, false
 	}
@@ -148,8 +175,10 @@ func planTestGroup(root string, group testGroup) (testBatch, exactResult, bool) 
 
 // batchOutcome is what a batch's process reported.
 type batchOutcome struct {
-	results   map[string]exactResult
-	completed bool
+	results map[string]exactResult
+	// attachments are the attachment files of each reported test.
+	attachments map[string][]TestAttachment
+	completed   bool
 	// status is the exit status, or why the process did not start.
 	status string
 	// tail is the last output lines, for the human report only.
@@ -168,13 +197,15 @@ func (outcome batchOutcome) resultOf(name string) exactResult {
 	return exactResult{err: errBatchIncomplete}
 }
 
-// batchLine is what one output line of a batch reveals.
+// batchLine is what one output line of a batch, or its report, reveals.
 type batchLine struct {
 	name    string
 	result  exactResult
 	found   bool
 	display string
 	shown   bool
+	// attachments are the report's attachment files of the named test.
+	attachments []TestAttachment
 }
 
 // batchReader decides per-test results and completion from a batch's output,
@@ -184,15 +215,25 @@ type batchReader interface {
 	completed() bool
 }
 
+// batchFinisher is a batch reader that decides results from a report once
+// the batch's process ended.
+type batchFinisher interface {
+	finish() []batchLine
+}
+
 func newBatchReader(batch testBatch) batchReader {
 	names := make(map[string]bool)
 	for _, name := range batch.names() {
 		names[name] = name != ""
 	}
-	if batch.runner == "go" {
+	switch {
+	case batch.runner == "go":
 		return &goBatchReader{names: names, reported: map[string]bool{}}
+	case reportRunner(batch.runner):
+		return &reportBatchReader{batch: batch}
+	default:
+		return &nodeBatchReader{file: batch.target, names: names, reported: map[string]bool{}}
 	}
-	return &nodeBatchReader{file: batch.target, names: names, reported: map[string]bool{}}
 }
 
 // goBatchReader reads `go test -json`: the pass, fail, or skip event of each
@@ -261,7 +302,7 @@ func (reader *nodeBatchReader) read(line string) batchLine {
 	if match == nil {
 		return result
 	}
-	failed, name, directive := match[1] != "", match[2], match[3]
+	failed, name, directive := match[1] != "", unescapeTAPName(match[2]), match[3]
 	if failed && (name == reader.file || strings.HasSuffix(name, "/"+reader.file)) {
 		reader.fileFailed = true
 	}
@@ -281,6 +322,25 @@ func (reader *nodeBatchReader) read(line string) batchLine {
 	return result
 }
 
+// unescapeTAPName reverses the escaping of a TAP test point's name: Node
+// writes a backslash as `\\` and `#` as `\#`, so a title with either
+// character still matches its selector.
+//
+// @implements req.tsanchors.a6b9da5ec3cb Match titles with escaped characters in Node output
+func unescapeTAPName(name string) string {
+	if !strings.Contains(name, "\\") {
+		return name
+	}
+	var unescaped strings.Builder
+	for index := 0; index < len(name); index++ {
+		if name[index] == '\\' && index+1 < len(name) && (name[index+1] == '\\' || name[index+1] == '#') {
+			index++
+		}
+		unescaped.WriteByte(name[index])
+	}
+	return unescaped.String()
+}
+
 func (reader *nodeBatchReader) completed() bool {
 	return reader.summary && !reader.fileFailed
 }
@@ -293,6 +353,10 @@ type batchProcess struct {
 	// pid is the process ID, and 0 for a process that is not a real one.
 	pid int
 }
+
+// makeReportDirectory creates the temporary folder of a batch's JSON report;
+// tests replace it.
+var makeReportDirectory = os.MkdirTemp
 
 // startBatchProcess starts a batch's command, with standard error going to
 // the given writer. Tests replace it with a fake output stream.
@@ -326,7 +390,26 @@ func runCancellableBatch(
 	batch testBatch,
 	onResult func(name string, result exactResult),
 ) batchOutcome {
-	outcome := batchOutcome{results: map[string]exactResult{}}
+	if !reportRunner(batch.runner) {
+		return runBatchProcess(cancel, batch, onResult)
+	}
+	directory, err := makeReportDirectory("", "stele-report-")
+	if err != nil {
+		return batchOutcome{results: map[string]exactResult{}, status: err.Error()}
+	}
+	defer func() { _ = os.RemoveAll(directory) }()
+	batch.report = filepath.Join(directory, "report.json")
+	return runBatchProcess(cancel, batch, onResult)
+}
+
+// runBatchProcess starts a batch's process and reads its results from the
+// output as it streams and, for a report runner, from the report at the end.
+func runBatchProcess(
+	cancel context.Context,
+	batch testBatch,
+	onResult func(name string, result exactResult),
+) batchOutcome {
+	outcome := batchOutcome{results: map[string]exactResult{}, attachments: map[string][]TestAttachment{}}
 	var stderr bytes.Buffer
 	command := batch.command()
 	if cancel != nil {
@@ -341,25 +424,16 @@ func runCancellableBatch(
 		defer stopOnCancel(cancel, process.pid)()
 	}
 	reader := newBatchReader(batch)
-	tail := make([]string, 0, batchTailLines)
-	keep := func(line string) {
-		tail = append(tail, line)
-		if len(tail) > batchTailLines {
-			tail = tail[1:]
-		}
-	}
+	tail := outputTail(make([]string, 0, batchTailLines))
 	buffered := bufio.NewReader(process.output)
 	for {
 		line, readErr := buffered.ReadString('\n')
 		if line != "" {
 			read := reader.read(strings.TrimRight(line, "\r\n"))
 			if read.shown {
-				keep(read.display)
+				tail.keep(read.display)
 			}
-			if read.found {
-				outcome.results[read.name] = read.result
-				onResult(read.name, read.result)
-			}
+			outcome.take(read, onResult)
 		}
 		if readErr != nil {
 			break
@@ -368,11 +442,38 @@ func runCancellableBatch(
 	outcome.status = exitStatus(process.wait())
 	for line := range strings.SplitSeq(strings.TrimRight(stderr.String(), "\n"), "\n") {
 		if line != "" {
-			keep(line)
+			tail.keep(line)
+		}
+	}
+	if finisher, reports := reader.(batchFinisher); reports {
+		for _, read := range finisher.finish() {
+			outcome.take(read, onResult)
 		}
 	}
 	outcome.completed, outcome.tail = reader.completed(), tail
 	return outcome
+}
+
+// take records the result a line or report reveals and passes it on.
+func (outcome *batchOutcome) take(read batchLine, onResult func(name string, result exactResult)) {
+	if !read.found {
+		return
+	}
+	outcome.results[read.name] = read.result
+	if len(read.attachments) > 0 {
+		outcome.attachments[read.name] = read.attachments
+	}
+	onResult(read.name, read.result)
+}
+
+// outputTail keeps a batch's last output lines.
+type outputTail []string
+
+func (tail *outputTail) keep(line string) {
+	*tail = append(*tail, line)
+	if len(*tail) > batchTailLines {
+		*tail = (*tail)[1:]
+	}
 }
 
 // exitStatus describes how a process ended.
@@ -433,6 +534,7 @@ func executeBatch(batch testBatch, executions map[testGroupKey]TestExecution, re
 	for _, group := range batch.groups {
 		reporter.started(group, label)
 	}
+	stopWatching := watchBatch(reporter, label)
 	outcome := runCancellableBatch(reporter.cancel, batch, func(name string, result exactResult) {
 		for _, group := range batch.groups {
 			if group.Key.Selector == name {
@@ -440,10 +542,17 @@ func executeBatch(batch testBatch, executions map[testGroupKey]TestExecution, re
 			}
 		}
 	})
+	stopWatching()
 	unreported := make([]testGroup, 0)
 	for _, group := range batch.groups {
-		if _, done := executions[group.Key]; !done {
+		execution, done := executions[group.Key]
+		if !done {
 			unreported = append(unreported, group)
+			continue
+		}
+		if attachments := outcome.attachments[group.Key.Selector]; len(attachments) > 0 {
+			execution.Attachments = attachments
+			executions[group.Key] = execution
 		}
 	}
 	event := batchEvent{
@@ -455,6 +564,53 @@ func executeBatch(batch testBatch, executions map[testGroupKey]TestExecution, re
 		record(group, outcome.resultOf(group.Key.Selector))
 	}
 	return event
+}
+
+// batchHeartbeatInterval is how often progress reports a batch that is still
+// running, such as a Playwright batch that first provisions an application
+// stack.
+const batchHeartbeatInterval = 30 * time.Second
+
+// batchHeartbeat returns the ticks of a running batch's heartbeat and a stop
+// function; tests replace it.
+var batchHeartbeat = func() (<-chan time.Time, func()) {
+	ticker := time.NewTicker(batchHeartbeatInterval)
+	return ticker.C, ticker.Stop
+}
+
+// batchRunningObserver is an observer that shows that a batch still runs.
+type batchRunningObserver interface {
+	batchRunning(label string, elapsed time.Duration)
+}
+
+// watchBatch reports a running batch to observers that show it, on every
+// heartbeat, until the returned function is called.
+//
+// @implements req.testrunners.c8fee05cc23e
+func watchBatch(reporter groupReporter, label string) func() {
+	observer, shows := reporter.observer.(batchRunningObserver)
+	if !shows {
+		return func() {}
+	}
+	ticks, stopTicks := batchHeartbeat()
+	started := now()
+	done, finished := make(chan struct{}), make(chan struct{})
+	go func() {
+		defer close(finished)
+		for {
+			select {
+			case <-done:
+				return
+			case <-ticks:
+				observer.batchRunning(label, now().Sub(started))
+			}
+		}
+	}()
+	return func() {
+		stopTicks()
+		close(done)
+		<-finished
+	}
 }
 
 // batchCancelGrace is how long a cancelled batch's process group has to end

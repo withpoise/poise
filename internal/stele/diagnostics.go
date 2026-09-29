@@ -111,8 +111,8 @@ var diagnosticGuides = map[string]diagnosticGuide{
 	},
 	"PLAN_UNAPPROVED": {
 		stagePlan, "Planned evidence has no human approval yet.", "unapproved",
-		"review the levels in design.md, then run `stele approve {scope}` " +
-			"(agents: after an explicit yes in chat, `stele approve {scope} --confirmed-in-chat`)",
+		"ask a human to review the levels in design.md and approve them with `stele approve {scope}`; " +
+			"an agent never approves without the human's explicit yes",
 	},
 	"PLAN_APPROVAL_STALE": {
 		stagePlan, "The scenario or the entry changed after it was approved.", "stale approval{s}",
@@ -231,8 +231,8 @@ var diagnosticGuides = map[string]diagnosticGuide{
 	},
 	"UI_MAPPING_UNAPPROVED": {
 		stagePlan, "A UI mapping has no human approval yet.", "unapproved UI mapping{s}",
-		"review it with `stele ui show {scope} --phase plan`, then run `stele ui approve {scope}` " +
-			"(agents: after an explicit yes in chat, `stele ui approve {scope} --confirmed-in-chat`)",
+		"ask a human to review it with `stele ui show {scope} --phase plan` and approve it with " +
+			"`stele ui approve {scope}`; an agent never approves without the human's explicit yes",
 	},
 	"UI_MAPPING_APPROVAL_STALE": {
 		stagePlan, "A UI mapping or its inventory changed after it was approved.", "stale UI approval{s}",
@@ -319,7 +319,10 @@ func guideFor(code string) diagnosticGuide {
 	}
 }
 
-// fixFor fills the scope flag into a guide's fix step.
+// fixFor fills the scope flag into a guide's fix step. Approval steps ask a
+// human to approve and never name a command for an agent.
+//
+// @implements req.verificationstrategy.93b7bcbcfbd6
 func (guide diagnosticGuide) fixFor(scopeFlag string) string {
 	return strings.ReplaceAll(guide.fix, "{scope}", scopeFlag)
 }

@@ -1131,6 +1131,8 @@ func danglingAnchorFixture(t *testing.T) string {
 
 // @verifies scn.terminalreport.d9386a6ce84d.unit
 func TestAnnotationsLeaveOutputAndExitCodeUnchanged(t *testing.T) {
+	// A fixed clock keeps the durations of both runs equal under load.
+	fakeClock(t)
 	root := danglingAnchorFixture(t)
 	recordTests(t)
 	arguments := []string{"validate", "--change", "example", "--root", root}

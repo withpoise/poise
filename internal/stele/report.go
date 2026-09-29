@@ -596,6 +596,10 @@ func testExecutionLine(input humanReportInput, tests testSummary) checkLine {
 	if len(tests.stale) > 0 {
 		parts = append(parts, fmt.Sprintf("%d stale", len(tests.stale)))
 	}
+	notRun := notRunScenarios(input.report)
+	if notRun > 0 {
+		parts = append(parts, plural(notRun, "scenario")+" not run")
+	}
 	for _, level := range evidenceLevels {
 		if count := tests.levels[level]; count > 0 {
 			parts = append(parts, fmt.Sprintf("%s %d", level, count))
@@ -608,13 +612,33 @@ func testExecutionLine(input humanReportInput, tests testSummary) checkLine {
 	switch {
 	case len(tests.failed) > 0:
 		mark = markFail
-	case len(tests.stale) > 0:
+	case len(tests.stale) > 0 || notRun > 0:
 		mark = markWarn
 	}
 	return checkLine{
 		mark: mark, name: "Test execution", detail: strings.Join(parts, " · "),
 		reason: plural(len(tests.failed), "failed test"),
 	}
+}
+
+// notRunScenarios counts the scenarios of a report without any execution, so
+// the test line never shows all tests passed next to an execution verdict of
+// not run.
+//
+// @implements req.terminalreport.e3e3dfd49c29
+func notRunScenarios(report *Report) int {
+	if report == nil {
+		return 0
+	}
+	count := 0
+	for _, requirement := range report.Requirements {
+		for _, scenario := range requirement.Scenarios {
+			if scenario.Execution.State == "not-run" {
+				count++
+			}
+		}
+	}
+	return count
 }
 
 // scenarioExecutionLine describes execution from a report's scenario outcomes,

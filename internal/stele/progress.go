@@ -225,6 +225,13 @@ func (progress *terminalProgress) batchEnded(event batchEvent) {
 	progress.redraw()
 }
 
+// batchRunning redraws the progress line, so its elapsed time keeps moving.
+func (progress *terminalProgress) batchRunning(string, time.Duration) {
+	progress.state.mutex.Lock()
+	defer progress.state.mutex.Unlock()
+	progress.redraw()
+}
+
 func (progress *terminalProgress) done() {
 	progress.state.mutex.Lock()
 	defer progress.state.mutex.Unlock()
@@ -336,6 +343,15 @@ func (progress *lineProgress) batchEnded(event batchEvent) {
 	progress.state.mutex.Lock()
 	defer progress.state.mutex.Unlock()
 	progress.state.write(fmt.Sprintf("%s  INCOMPLETE %s\n", progress.state.prefix, incompleteText(event)))
+}
+
+// batchRunning prints that a batch still runs and for how long.
+//
+// @implements req.testrunners.c8fee05cc23e
+func (progress *lineProgress) batchRunning(label string, elapsed time.Duration) {
+	progress.state.mutex.Lock()
+	defer progress.state.mutex.Unlock()
+	progress.state.write(fmt.Sprintf("%s  RUNNING %s (%s)\n", progress.state.prefix, label, formatDuration(elapsed)))
 }
 
 func (progress *lineProgress) done() {}

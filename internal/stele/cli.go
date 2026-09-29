@@ -559,9 +559,11 @@ func (list listFlag) Set(value string) error {
 }
 
 // withConfig applies stele.config.json: the default change, the backend, and
-// the target registry that every --target selection is checked against.
+// the target registry that every --target selection is checked against. It
+// rejects an invalid ui object or runners array before any command runs.
 //
 // @implements req.verificationtargets.366797f24e77
+// @implements req.testrunners.2aaaee13ec07 Stop every command on an invalid runners array
 func withConfig(parsed options) (options, error) {
 	config, err := readConfig(parsed.root)
 	if err != nil {
@@ -583,6 +585,9 @@ func withConfig(parsed options) (options, error) {
 		return options{}, err
 	}
 	if parsed.uiConfig, err = parseUIConfig(config.UI); err != nil {
+		return options{}, err
+	}
+	if _, err = parseTestRunners(config.Runners); err != nil {
 		return options{}, err
 	}
 	if parsed.specs || parsed.allScopes {
@@ -664,9 +669,14 @@ func storedExecutions(root string, report Report) []TestExecution {
 // selected ones,
 // merging their outcomes into the stored evidence. A targeted run exits
 // according to the tests it ran.
+//
+// @implements req.execution.8bd0be77daf5
 func testCommand(parsed options, stdout, stderr io.Writer) int {
-	if (len(parsed.selections) > 0 || len(parsed.selectedTargets) > 0) && parsed.evidencePath == "" {
-		parsed.evidencePath = defaultEvidencePath
+	// Without --evidence-file the run merges into the stored evidence, so a
+	// later verify sees it and the outcomes of other scopes stay.
+	merge := parsed.every.mergesEvidence()
+	if parsed.evidencePath == "" {
+		parsed.evidencePath, merge = defaultEvidencePath, true
 	}
 	progress := parsed.progress(stderr)
 	started := now()
@@ -676,7 +686,7 @@ func testCommand(parsed options, stdout, stderr io.Writer) int {
 		scope:        scope,
 		evidencePath: parsed.evidencePath,
 		selections:   parsed.selections,
-		merge:        parsed.every.mergesEvidence(),
+		merge:        merge,
 		observer:     progress,
 	})
 	duration := now().Sub(started)
