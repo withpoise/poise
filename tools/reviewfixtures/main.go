@@ -64,7 +64,31 @@ type script struct {
 }
 
 func main() {
+	unsetGitVariables()
 	os.Exit(run(os.Args[1:], ".", os.Stdout, os.Stderr))
+}
+
+// unsetGitVariables removes every GIT_ variable from the process. Git exports
+// GIT_DIR, GIT_INDEX_FILE, and others to its hooks, pointing at the repository
+// being committed to, so Stele's own Git reads of a fixture repository would
+// otherwise read that repository instead.
+func unsetGitVariables() {
+	for _, variable := range os.Environ() {
+		if name, _, _ := strings.Cut(variable, "="); strings.HasPrefix(name, "GIT_") {
+			_ = os.Unsetenv(name)
+		}
+	}
+}
+
+// withoutGitVariables returns environment without any GIT_ variable.
+func withoutGitVariables(environment []string) []string {
+	kept := make([]string, 0, len(environment))
+	for _, variable := range environment {
+		if name, _, _ := strings.Cut(variable, "="); !strings.HasPrefix(name, "GIT_") {
+			kept = append(kept, variable)
+		}
+	}
+	return kept
 }
 
 func run(arguments []string, repository string, stdout, stderr io.Writer) int {
@@ -209,10 +233,17 @@ func copyTree(source, target string) error {
 }
 
 // commit records the copied project in one commit whose identity, date, and
-// content are fixed, so its revision is the same on every machine.
+// content are fixed, so its revision is the same on every machine. Git runs
+// without any inherited GIT_ variable and pinned to root's own repository, so
+// it can never write to a repository that a Git hook's environment names.
 func commit(root string, fixture script) (string, error) {
+	root, err := filepath.Abs(root)
+	if err != nil {
+		return "", err
+	}
 	name, email, _ := strings.Cut(strings.TrimSuffix(fixture.Commit.Author, ">"), " <")
-	environment := append(os.Environ(),
+	environment := append(withoutGitVariables(os.Environ()),
+		"GIT_DIR="+filepath.Join(root, ".git"), "GIT_WORK_TREE="+root,
 		"GIT_AUTHOR_NAME="+name, "GIT_AUTHOR_EMAIL="+email, "GIT_AUTHOR_DATE="+fixture.Commit.Date,
 		"GIT_COMMITTER_NAME="+name, "GIT_COMMITTER_EMAIL="+email, "GIT_COMMITTER_DATE="+fixture.Commit.Date,
 		"GIT_CONFIG_GLOBAL="+os.DevNull, "GIT_CONFIG_NOSYSTEM=1",

@@ -2,37 +2,26 @@ package stele
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"testing"
 )
-
-func reviewGitCommand(t *testing.T, root string, arguments ...string) {
-	t.Helper()
-	command := exec.Command("git", arguments...)
-	command.Dir = root
-	if output, err := command.CombinedOutput(); err != nil {
-		t.Fatalf("git %v: %v\n%s", arguments, err, output)
-	}
-}
 
 // @verifies scn.reviewservice.a5654c5ec0aa.integration
 func TestReviewNamesFilesChangedFromDefaultBranchThroughWorktree(t *testing.T) {
 	root := reviewFixture(t)
 	writeFixture(t, root, "removed.txt", "remove me\n")
 	gitCommit(t, root)
-	reviewGitCommand(t, root, "branch", "-M", "main")
-	reviewGitCommand(t, root, "update-ref", "refs/remotes/origin/main", "refs/heads/main")
-	reviewGitCommand(t, root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main")
-	reviewGitCommand(t, root, "switch", "-c", "feature")
+	fixtureGit(t, root, "branch", "-M", "main")
+	fixtureGit(t, root, "update-ref", "refs/remotes/origin/main", "refs/heads/main")
+	fixtureGit(t, root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main")
+	fixtureGit(t, root, "switch", "-c", "feature")
 	writeFixture(t, root, "committed.txt", "committed\n")
-	reviewGitCommand(t, root, "add", "committed.txt")
-	reviewGitCommand(t, root, "-c", "user.name=Stele", "-c", "user.email=stele@example.com",
-		"-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "feature")
+	fixtureGit(t, root, "add", "committed.txt")
+	fixtureGit(t, root, "commit", "--quiet", "--message", "feature")
 	writeFixture(t, root, "src/demo.mts", readTestFile(t, root, "src/demo.mts")+"// unstaged\n")
 	writeFixture(t, root, "staged.txt", "staged\n")
-	reviewGitCommand(t, root, "add", "staged.txt")
+	fixtureGit(t, root, "add", "staged.txt")
 	if err := os.Remove(filepath.Join(root, "removed.txt")); err != nil {
 		t.Fatal(err)
 	}

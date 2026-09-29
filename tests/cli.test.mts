@@ -18,6 +18,15 @@ interface VerificationReport {
 
 const ROOT: string = path.resolve(import.meta.dirname, "..");
 
+// Git exports GIT_DIR, GIT_INDEX_FILE, and others to its hooks, pointing at the
+// repository being committed to. Every process these tests start inherits this
+// environment, so without them Git in a fixture project never reaches it.
+for (const name of Object.keys(process.env)) {
+  if (name.startsWith("GIT_")) {
+    Reflect.deleteProperty(process.env, name);
+  }
+}
+
 // The environment of every binary these tests start, without GitHub Actions,
 // so the output is the same locally and in CI, and failing fixtures print no
 // annotations into this repository's job log.
