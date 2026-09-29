@@ -4,14 +4,26 @@ on:
   push:
     branches: [main]
   pull_request:
-    types: [opened, synchronize, reopened, edited]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+# Lint and verify run on the maintainer's Mac (the self-hosted runner
+# labelled stele-mac), which costs no Actions minutes; verify also runs on
+# GitHub's Linux runner after a merge to main, to keep Linux covered. Draft
+# pull requests skip them, a new push cancels the run it supersedes, and a
+# forked pull request never runs on the Mac. The two Stele gates stay on
+# GitHub's Linux runner, one runner each (ci-gates, decision 4).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft)
+    runs-on: [self-hosted, stele-mac]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,10 +57,13 @@ jobs:
         run: npm run type-coverage
 
   verify:
+    name: verify (${{ matrix.runner }})
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft)
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-14]
-    runs-on: ${{ matrix.os }}
+        runner: ${{ fromJSON(github.event_name == 'push' && '["mac", "linux"]' || '["mac"]') }}
+    runs-on: ${{ matrix.runner == 'mac' && fromJSON('["self-hosted", "stele-mac"]') || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v6
