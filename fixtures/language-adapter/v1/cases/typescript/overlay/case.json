@@ -1,0 +1,24 @@
+{
+  "description": "The content of a request file replaces the file on disk, and a file given only as content need not exist",
+  "language": "typescript",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "implements"
+    ],
+    "files": [
+      {
+        "path": "src/cart.ts",
+        "content": "// @implements req.cart.1a2b3c4d5e6f\nexport function fresh() {}\n\nexport function unsaved() {}\n"
+      },
+      {
+        "path": "src/draft.ts",
+        "content": "export const draft = 1;\n"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

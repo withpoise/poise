@@ -1,0 +1,25 @@
+{
+  "description": "Top-level declarations, class members, object-literal entries, overloads as one declaration, decorators, default exports, and export lists",
+  "language": "typescript",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "implements"
+    ],
+    "files": [
+      {
+        "path": "src/cart.ts"
+      },
+      {
+        "path": "src/handler.ts"
+      },
+      {
+        "path": "src/config.mts"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

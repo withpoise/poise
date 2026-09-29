@@ -30,6 +30,7 @@ type commandResult struct {
 // @verifies scn.validate.10388560c2dc.e2e
 // @verifies scn.terminalreport.cd40642c50e6.e2e
 // @verifies scn.validate.ddff25a243df.e2e
+// @verifies scn.languageadapters.553cf7dbd533.e2e
 func TestPackedPackageInitializesAndValidatesSeparateConsumer(t *testing.T) {
 	repositoryRoot := testRepositoryRoot(t)
 	consumerRoot, packagedPaths := installPackedPackage(t, repositoryRoot)
@@ -41,6 +42,11 @@ func TestPackedPackageInitializesAndValidatesSeparateConsumer(t *testing.T) {
 		"scripts/select-binary.mjs",
 		"fixtures/review-snapshot/v1/plan-change.json",
 		"fixtures/review-snapshot/v1/implementation-change.json",
+		"fixtures/language-adapter/v1/request.schema.json",
+		"fixtures/language-adapter/v1/response.schema.json",
+		"fixtures/language-adapter/v1/cases/protocol/unsupported-file/case.json",
+		"fixtures/language-adapter/v1/cases/go/declarations/expected.json",
+		"fixtures/language-adapter/v1/cases/typescript/tests/project/tests/cart.test.ts",
 	} {
 		if !packagedPaths[path] {
 			t.Errorf("packed package is missing %s", path)
@@ -52,6 +58,7 @@ func TestPackedPackageInitializesAndValidatesSeparateConsumer(t *testing.T) {
 	initResult := runCommand(consumerRoot, testEnvironment(), steleExecutable, "init")
 	requireCommandSuccess(t, "initialize consumer project", initResult)
 	requireInstalledMCPReview(t, consumerRoot, steleExecutable)
+	requireInstalledLanguageConformance(t, repositoryRoot, consumerRoot, steleExecutable)
 
 	var config map[string]any
 	readJSONFile(t, filepath.Join(consumerRoot, "stele.config.json"), &config)
@@ -249,6 +256,25 @@ func writeUIAdapterProject(t *testing.T, root, adapter string) {
 }
 
 // requireInstalledMCPReview starts the installed structured MCP server.
+// requireInstalledLanguageConformance runs the installed conformance command
+// without --fixtures against an adapter that handles no language, so only the
+// shipped protocol cases run.
+func requireInstalledLanguageConformance(t *testing.T, repositoryRoot, consumerRoot, steleExecutable string) {
+	t.Helper()
+	adapter := filepath.Join(repositoryRoot, "tests", "fixtures", "language-adapter.mjs")
+	result := runCommand(consumerRoot, testEnvironment(), steleExecutable, "language", "conformance", "--", "node",
+		adapter)
+	requireCommandSuccess(t, "run the installed language conformance", result)
+	for _, want := range []string{
+		"stele-none 0.0.1", "✓ protocol/unsupported-file", "✓ protocol/unsupported-version",
+		"no canonical cases for none",
+	} {
+		if !strings.Contains(result.stdout, want) {
+			t.Fatalf("installed conformance lacks %q:\n%s", want, result.stdout)
+		}
+	}
+}
+
 func requireInstalledMCPReview(t *testing.T, consumerRoot, steleExecutable string) {
 	t.Helper()
 	session := connectInstalledMCP(t, consumerRoot, steleExecutable, testEnvironment())

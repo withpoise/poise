@@ -1,0 +1,11 @@
+{
+  "description": "Annotations only in comments, their text and position, and the declaration each binds to",
+  "language": "go",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": ["implements", "verifies"],
+    "files": [{ "path": "order/order.go" }]
+  },
+  "expect": { "exitCode": 0 }
+}

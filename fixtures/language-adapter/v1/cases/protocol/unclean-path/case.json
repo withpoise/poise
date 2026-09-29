@@ -1,0 +1,10 @@
+{
+  "description": "A file path that escapes the root is refused before any file is read",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": ["implements"],
+    "files": [{ "path": "src/../../outside.txt" }]
+  },
+  "expect": { "exitCode": 2, "error": "invalid-request" }
+}

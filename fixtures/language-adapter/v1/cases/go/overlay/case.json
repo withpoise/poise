@@ -1,0 +1,24 @@
+{
+  "description": "The content of a request file replaces the file on disk, and a file given only as content need not exist",
+  "language": "go",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "implements"
+    ],
+    "files": [
+      {
+        "path": "cart.go",
+        "content": "package cart\n\n// @implements req.cart.1a2b3c4d5e6f\nfunc New() {}\n\nfunc Unsaved() {}\n"
+      },
+      {
+        "path": "draft.go",
+        "content": "package cart\n\nfunc Draft() {}\n"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

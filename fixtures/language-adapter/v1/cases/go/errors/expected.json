@@ -1,0 +1,47 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "broken.go",
+      "error": {
+        "code": "syntax",
+        "message": "the file does not parse"
+      }
+    },
+    {
+      "path": "missing.go",
+      "error": {
+        "code": "unreadable",
+        "message": "the file does not exist"
+      }
+    },
+    {
+      "path": "ok.go",
+      "language": "go",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "Run",
+          "exported": true,
+          "line": 4,
+          "endLine": 4
+        }
+      ],
+      "tests": [],
+      "annotations": [
+        {
+          "tag": "implements",
+          "text": "req.main.1a2b3c4d5e6f",
+          "line": 3,
+          "column": 4,
+          "binding": {
+            "declaration": 0
+          }
+        }
+      ],
+      "dependencies": []
+    }
+  ],
+  "inputs": []
+}

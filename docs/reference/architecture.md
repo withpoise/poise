@@ -8,6 +8,7 @@ stele-spec npm package
 ├── internal/stele/        parser, scanner, runner, report model, CLI
 ├── cmd/stele/             Go executable entry point
 ├── fixtures/review-snapshot/v1/  canonical ReviewSnapshotV1 fixtures
+├── fixtures/language-adapter/v1/ language-adapter protocol schemas and conformance cases
 ├── OpenSpec dependency    pinned adapter runtime
 └── embedded templates     stele-plan and stele-verify skills
 ```
@@ -41,6 +42,10 @@ Human decisions are stored through a review-record store; the local implementati
 The first adapter reads the standard OpenSpec change layout and invokes the pinned OpenSpec strict validator. OpenSpec remains the authority for proposal, design, task, requirement, scenario, and archive semantics.
 
 This specification adapter is separate from language and test-runner adapters. It explains where behavior is declared; it does not inspect implementation code or execute tests.
+
+## Language adapters
+
+How code is understood moves out of core behind the [language-adapter protocol](/reference/language-adapters): an adapter is an external executable that reports, for requested files, their declarations, tests with title paths, annotations bound to them, and resolved dependencies, as versioned JSON. Core owns the protocol, its strict validation and canonical digest (`internal/stele/language_protocol.go`), and the conformance cases and runner (`internal/stele/language_conformance.go`, `stele language conformance`); adapters live in the `stele-languages` repository and consume the protocol from a pinned Stele release. Core never imports an adapter's source. Until version 1 is frozen and a later change wires adapters into verification, the built-in scanners below remain the only ones Stele uses.
 
 ## Current anchor scanners
 

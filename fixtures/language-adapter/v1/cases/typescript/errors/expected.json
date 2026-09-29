@@ -1,0 +1,48 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "src/broken.ts",
+      "error": {
+        "code": "syntax",
+        "message": "Identifier expected.",
+        "line": 1
+      }
+    },
+    {
+      "path": "src/missing.ts",
+      "error": {
+        "code": "unreadable",
+        "message": "the file does not exist"
+      }
+    },
+    {
+      "path": "src/ok.ts",
+      "language": "typescript",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "run",
+          "exported": true,
+          "line": 2,
+          "endLine": 2
+        }
+      ],
+      "tests": [],
+      "annotations": [
+        {
+          "tag": "implements",
+          "text": "req.main.1a2b3c4d5e6f",
+          "line": 1,
+          "column": 4,
+          "binding": {
+            "declaration": 0
+          }
+        }
+      ],
+      "dependencies": []
+    }
+  ],
+  "inputs": []
+}

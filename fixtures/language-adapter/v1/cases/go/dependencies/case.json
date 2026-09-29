@@ -1,0 +1,11 @@
+{
+  "description": "Imports resolve through the module path in go.mod to directories inside the root; the standard library, missing directories, and other modules do not resolve",
+  "language": "go",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": ["implements"],
+    "files": [{ "path": "shop.go" }, { "path": "api/handler.go" }]
+  },
+  "expect": { "exitCode": 0 }
+}

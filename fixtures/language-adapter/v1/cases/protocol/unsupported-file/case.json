@@ -1,0 +1,10 @@
+{
+  "description": "A file whose extension belongs to none of the adapter's languages is a file error, not a refused request",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": ["implements", "verifies"],
+    "files": [{ "path": "notes.stele-unknown" }]
+  },
+  "expect": { "exitCode": 0 }
+}

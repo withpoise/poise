@@ -1,0 +1,5 @@
+{
+  "description": "An unknown operation is refused",
+  "request": { "protocolVersion": 1, "operation": "format" },
+  "expect": { "exitCode": 2, "error": "unsupported-operation" }
+}

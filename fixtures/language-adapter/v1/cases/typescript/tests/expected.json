@@ -1,0 +1,345 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "tests/cart.test.ts",
+      "language": "typescript",
+      "role": "test",
+      "declarations": [
+        {
+          "kind": "constant",
+          "name": "TITLE",
+          "exported": false,
+          "line": 3,
+          "endLine": 3
+        },
+        {
+          "kind": "function",
+          "name": "helper",
+          "exported": false,
+          "line": 34,
+          "endLine": 34
+        }
+      ],
+      "tests": [
+        {
+          "kind": "suite",
+          "titlePath": [
+            {
+              "title": "cart"
+            }
+          ],
+          "line": 6,
+          "endLine": 22
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "cart"
+            },
+            {
+              "title": "adds an item"
+            }
+          ],
+          "line": 8,
+          "endLine": 10
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "cart"
+            },
+            {
+              "title": "removes an item"
+            }
+          ],
+          "line": 11,
+          "endLine": 11
+        },
+        {
+          "kind": "suite",
+          "titlePath": [
+            {
+              "title": "cart"
+            },
+            {
+              "title": "totals"
+            }
+          ],
+          "line": 12,
+          "endLine": 14
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "cart"
+            },
+            {
+              "title": "totals"
+            },
+            {
+              "title": "sums prices"
+            }
+          ],
+          "line": 13,
+          "endLine": 13
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "cart"
+            },
+            {
+              "title": "reads a constant title"
+            }
+          ],
+          "line": 15,
+          "endLine": 15
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "cart"
+            },
+            {
+              "title": null
+            }
+          ],
+          "line": 16,
+          "endLine": 16
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "cart"
+            },
+            {
+              "title": "adds %i items",
+              "template": true
+            }
+          ],
+          "line": 17,
+          "endLine": 17
+        },
+        {
+          "kind": "suite",
+          "titlePath": [
+            {
+              "title": "cart"
+            },
+            {
+              "title": "with %s",
+              "template": true
+            }
+          ],
+          "line": 18,
+          "endLine": 20
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "cart"
+            },
+            {
+              "title": "with %s",
+              "template": true
+            },
+            {
+              "title": "works"
+            }
+          ],
+          "line": 19,
+          "endLine": 19
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "cart"
+            },
+            {
+              "title": "handles %i",
+              "template": true
+            }
+          ],
+          "line": 21,
+          "endLine": 21
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "inside an untitled group"
+            }
+          ],
+          "line": 25,
+          "endLine": 25
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "void test"
+            }
+          ],
+          "line": 29,
+          "endLine": 29
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "awaited it"
+            }
+          ],
+          "line": 30,
+          "endLine": 30
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "later"
+            }
+          ],
+          "line": 31,
+          "endLine": 31
+        }
+      ],
+      "annotations": [
+        {
+          "tag": "verifies",
+          "text": "scn.cart.1a2b3c4d5e6f.unit",
+          "line": 5,
+          "column": 4,
+          "binding": {
+            "test": 0
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.cart.2b3c4d5e6f7a.unit Adds one item",
+          "line": 7,
+          "column": 6,
+          "binding": {
+            "test": 1
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.cart.3c4d5e6f7a8b.unit",
+          "line": 28,
+          "column": 4,
+          "binding": {
+            "test": 12
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.cart.4d5e6f7a8b9c.unit Not a test",
+          "line": 33,
+          "column": 4,
+          "binding": null
+        }
+      ],
+      "dependencies": [
+        {
+          "specifier": "vitest",
+          "kind": "static",
+          "line": 1,
+          "resolved": null
+        }
+      ]
+    },
+    {
+      "path": "tests/journey.spec.ts",
+      "language": "typescript",
+      "role": "test",
+      "declarations": [],
+      "tests": [
+        {
+          "kind": "suite",
+          "titlePath": [
+            {
+              "title": "checkout"
+            }
+          ],
+          "line": 3,
+          "endLine": 9
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "checkout"
+            },
+            {
+              "title": "pays"
+            }
+          ],
+          "line": 4,
+          "endLine": 8
+        },
+        {
+          "kind": "step",
+          "titlePath": [
+            {
+              "title": "checkout"
+            },
+            {
+              "title": "pays"
+            },
+            {
+              "title": "opens the cart"
+            }
+          ],
+          "line": 6,
+          "endLine": 6
+        },
+        {
+          "kind": "step",
+          "titlePath": [
+            {
+              "title": "checkout"
+            },
+            {
+              "title": "pays"
+            },
+            {
+              "title": null
+            }
+          ],
+          "line": 7,
+          "endLine": 7
+        }
+      ],
+      "annotations": [
+        {
+          "tag": "verifies",
+          "text": "scn.checkout.5e6f7a8b9c0d.e2e",
+          "line": 5,
+          "column": 8,
+          "binding": {
+            "test": 2
+          }
+        }
+      ],
+      "dependencies": [
+        {
+          "specifier": "@playwright/test",
+          "kind": "static",
+          "line": 1,
+          "resolved": null
+        }
+      ]
+    }
+  ],
+  "inputs": []
+}

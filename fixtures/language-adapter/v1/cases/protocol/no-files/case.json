@@ -1,0 +1,5 @@
+{
+  "description": "An analyze request without files is refused",
+  "request": { "protocolVersion": 1, "operation": "analyze", "tags": ["implements"], "files": [] },
+  "expect": { "exitCode": 2, "error": "invalid-request" }
+}

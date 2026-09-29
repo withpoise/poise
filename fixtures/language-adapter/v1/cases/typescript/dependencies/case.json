@@ -1,0 +1,11 @@
+{
+  "description": "Relative, JavaScript-extension, directory, tsconfig paths, and workspace package specifiers resolve inside the root; the configuration files read are inputs",
+  "language": "typescript",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": ["implements"],
+    "files": [{ "path": "src/main.ts" }, { "path": "src/lib/index.ts" }]
+  },
+  "expect": { "exitCode": 0 }
+}

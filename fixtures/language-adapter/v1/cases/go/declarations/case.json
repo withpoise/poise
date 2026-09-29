@@ -1,0 +1,11 @@
+{
+  "description": "Top-level functions, methods named after their receiver's base type, types, variables, and constants; each name of a group is its own declaration",
+  "language": "go",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": ["implements"],
+    "files": [{ "path": "cart/cart.go" }]
+  },
+  "expect": { "exitCode": 0 }
+}

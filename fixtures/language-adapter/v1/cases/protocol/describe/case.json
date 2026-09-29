@@ -1,0 +1,5 @@
+{
+  "description": "A second describe request gets the same description as the first",
+  "request": { "protocolVersion": 1, "operation": "describe" },
+  "expect": { "exitCode": 0 }
+}

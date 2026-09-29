@@ -1,0 +1,11 @@
+{
+  "description": "An analyze request with a field the protocol does not define is refused",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": ["implements"],
+    "files": [{ "path": "notes.txt" }],
+    "depth": 2
+  },
+  "expect": { "exitCode": 2, "error": "invalid-request" }
+}

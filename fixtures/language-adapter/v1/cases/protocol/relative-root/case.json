@@ -1,0 +1,5 @@
+{
+  "description": "An analyze request whose root is not absolute is refused",
+  "rawRequest": "{\"protocolVersion\":1,\"operation\":\"analyze\",\"root\":\"project\",\"tags\":[],\"files\":[{\"path\":\"notes.txt\"}]}",
+  "expect": { "exitCode": 2, "error": "invalid-request" }
+}

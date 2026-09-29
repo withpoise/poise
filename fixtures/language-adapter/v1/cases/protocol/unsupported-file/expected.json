@@ -1,0 +1,13 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "notes.stele-unknown",
+      "error": {
+        "code": "unsupported",
+        "message": "the extension .stele-unknown belongs to no language of the adapter"
+      }
+    }
+  ],
+  "inputs": []
+}

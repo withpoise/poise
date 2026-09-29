@@ -9,7 +9,13 @@ import (
 // themselves behave the same locally and in CI, and failing fixtures print no
 // annotations into this repository's job log. It also clears every GIT_
 // variable, so a run from a Git hook never reaches the hook's repository.
+//
+// With STELE_TEST_LANGUAGE_ADAPTER set, the test binary is a language adapter
+// instead; see language_adapter_stub_test.go.
 func TestMain(m *testing.M) {
+	if mode := os.Getenv(languageStubModeVariable); mode != "" {
+		os.Exit(runLanguageStub(mode, os.Stdin, os.Stdout, os.Stderr))
+	}
 	for _, name := range []string{"GITHUB_ACTIONS", "GITHUB_WORKSPACE"} {
 		if err := os.Unsetenv(name); err != nil {
 			panic(err)

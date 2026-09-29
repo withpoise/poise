@@ -1,0 +1,159 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "cart/cart_test.go",
+      "language": "go",
+      "role": "test",
+      "declarations": [
+        {
+          "kind": "type",
+          "name": "suite",
+          "exported": false,
+          "line": 5,
+          "endLine": 5
+        },
+        {
+          "kind": "function",
+          "name": "TestAdd",
+          "exported": true,
+          "line": 8,
+          "endLine": 10
+        },
+        {
+          "kind": "function",
+          "name": "TestSize",
+          "exported": true,
+          "line": 14,
+          "endLine": 14
+        },
+        {
+          "kind": "function",
+          "name": "Test",
+          "exported": true,
+          "line": 16,
+          "endLine": 16
+        },
+        {
+          "kind": "function",
+          "name": "Testlower",
+          "exported": true,
+          "line": 19,
+          "endLine": 19
+        },
+        {
+          "kind": "function",
+          "name": "TestBenchmarkParameter",
+          "exported": true,
+          "line": 21,
+          "endLine": 21
+        },
+        {
+          "kind": "function",
+          "name": "BenchmarkAdd",
+          "exported": true,
+          "line": 23,
+          "endLine": 23
+        },
+        {
+          "kind": "method",
+          "name": "suite.TestMethod",
+          "exported": true,
+          "line": 25,
+          "endLine": 25
+        },
+        {
+          "kind": "function",
+          "name": "TestGeneric",
+          "exported": true,
+          "line": 27,
+          "endLine": 27
+        },
+        {
+          "kind": "function",
+          "name": "TestTwoParameters",
+          "exported": true,
+          "line": 29,
+          "endLine": 29
+        },
+        {
+          "kind": "function",
+          "name": "helper",
+          "exported": false,
+          "line": 31,
+          "endLine": 31
+        }
+      ],
+      "tests": [
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "TestAdd"
+            }
+          ],
+          "line": 8,
+          "endLine": 10
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "TestSize"
+            }
+          ],
+          "line": 14,
+          "endLine": 14
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "Test"
+            }
+          ],
+          "line": 16,
+          "endLine": 16
+        }
+      ],
+      "annotations": [
+        {
+          "tag": "verifies",
+          "text": "scn.cart.4d5e6f7a8b9c.unit Add trims the item",
+          "line": 7,
+          "column": 4,
+          "binding": {
+            "test": 0
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.cart.5e6f7a8b9c0d.unit",
+          "line": 13,
+          "column": 4,
+          "binding": {
+            "test": 1
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.cart.6f7a8b9c0d1e.unit A lowercase letter after Test is not a test",
+          "line": 18,
+          "column": 4,
+          "binding": null
+        }
+      ],
+      "dependencies": [
+        {
+          "specifier": "testing",
+          "kind": "static",
+          "line": 3,
+          "resolved": null
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    "go.mod"
+  ]
+}

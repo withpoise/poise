@@ -1,0 +1,11 @@
+{
+  "description": "A file that does not parse and a file that does not exist are file errors; the other files are still analyzed",
+  "language": "typescript",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": ["implements"],
+    "files": [{ "path": "src/ok.ts" }, { "path": "src/broken.ts" }, { "path": "src/missing.ts" }]
+  },
+  "expect": { "exitCode": 0 }
+}

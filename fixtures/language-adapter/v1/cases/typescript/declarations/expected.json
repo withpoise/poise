@@ -1,0 +1,309 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "src/cart.ts",
+      "language": "typescript",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "addItem",
+          "exported": true,
+          "line": 1,
+          "endLine": 3
+        },
+        {
+          "kind": "function",
+          "name": "normalize",
+          "exported": false,
+          "line": 5,
+          "endLine": 9
+        },
+        {
+          "kind": "function",
+          "name": "stream",
+          "exported": true,
+          "line": 11,
+          "endLine": 11
+        },
+        {
+          "kind": "class",
+          "name": "Cart",
+          "exported": true,
+          "line": 13,
+          "endLine": 29
+        },
+        {
+          "kind": "field",
+          "name": "Cart.items",
+          "exported": true,
+          "line": 14,
+          "endLine": 14
+        },
+        {
+          "kind": "field",
+          "name": "Cart.#secret",
+          "exported": false,
+          "line": 15,
+          "endLine": 15
+        },
+        {
+          "kind": "field",
+          "name": "Cart.hidden",
+          "exported": false,
+          "line": 16,
+          "endLine": 16
+        },
+        {
+          "kind": "method",
+          "name": "Cart.empty",
+          "exported": true,
+          "line": 17,
+          "endLine": 17
+        },
+        {
+          "kind": "method",
+          "name": "Cart.handle",
+          "exported": true,
+          "line": 18,
+          "endLine": 18
+        },
+        {
+          "kind": "method",
+          "name": "Cart.total",
+          "exported": true,
+          "line": 22,
+          "endLine": 24
+        },
+        {
+          "kind": "method",
+          "name": "Cart.size",
+          "exported": true,
+          "line": 26,
+          "endLine": 28
+        },
+        {
+          "kind": "interface",
+          "name": "Shopper",
+          "exported": true,
+          "line": 31,
+          "endLine": 33
+        },
+        {
+          "kind": "type",
+          "name": "Item",
+          "exported": true,
+          "line": 34,
+          "endLine": 34
+        },
+        {
+          "kind": "enum",
+          "name": "Status",
+          "exported": true,
+          "line": 35,
+          "endLine": 38
+        },
+        {
+          "kind": "enum",
+          "name": "Mode",
+          "exported": true,
+          "line": 39,
+          "endLine": 41
+        },
+        {
+          "kind": "constant",
+          "name": "MAX",
+          "exported": false,
+          "line": 42,
+          "endLine": 42
+        },
+        {
+          "kind": "variable",
+          "name": "counter",
+          "exported": false,
+          "line": 43,
+          "endLine": 43
+        },
+        {
+          "kind": "function",
+          "name": "Button",
+          "exported": true,
+          "line": 44,
+          "endLine": 44
+        },
+        {
+          "kind": "function",
+          "name": "format",
+          "exported": true,
+          "line": 45,
+          "endLine": 47
+        },
+        {
+          "kind": "constant",
+          "name": "first",
+          "exported": true,
+          "line": 48,
+          "endLine": 48
+        },
+        {
+          "kind": "constant",
+          "name": "second",
+          "exported": true,
+          "line": 49,
+          "endLine": 49
+        },
+        {
+          "kind": "constant",
+          "name": "routes",
+          "exported": true,
+          "line": 50,
+          "endLine": 56
+        },
+        {
+          "kind": "property",
+          "name": "routes.home",
+          "exported": true,
+          "line": 51,
+          "endLine": 51
+        },
+        {
+          "kind": "method",
+          "name": "routes.getCart",
+          "exported": true,
+          "line": 52,
+          "endLine": 52
+        },
+        {
+          "kind": "method",
+          "name": "routes.save",
+          "exported": true,
+          "line": 53,
+          "endLine": 55
+        },
+        {
+          "kind": "constant",
+          "name": "appRouter",
+          "exported": true,
+          "line": 57,
+          "endLine": 59
+        },
+        {
+          "kind": "property",
+          "name": "appRouter.getOrder",
+          "exported": true,
+          "line": 58,
+          "endLine": 58
+        },
+        {
+          "kind": "constant",
+          "name": "internal",
+          "exported": true,
+          "line": 60,
+          "endLine": 60
+        },
+        {
+          "kind": "property",
+          "name": "internal.limit",
+          "exported": true,
+          "line": 60,
+          "endLine": 60
+        },
+        {
+          "kind": "namespace",
+          "name": "Legacy",
+          "exported": true,
+          "line": 63,
+          "endLine": 65
+        },
+        {
+          "kind": "class",
+          "name": "Service",
+          "exported": true,
+          "line": 67,
+          "endLine": 70
+        },
+        {
+          "kind": "field",
+          "name": "Service.store",
+          "exported": false,
+          "line": 69,
+          "endLine": 69
+        },
+        {
+          "kind": "function",
+          "name": "router",
+          "exported": false,
+          "line": 72,
+          "endLine": 72
+        },
+        {
+          "kind": "constant",
+          "name": "procedure",
+          "exported": false,
+          "line": 73,
+          "endLine": 73
+        },
+        {
+          "kind": "function",
+          "name": "injectable",
+          "exported": false,
+          "line": 74,
+          "endLine": 74
+        },
+        {
+          "kind": "function",
+          "name": "inject",
+          "exported": false,
+          "line": 75,
+          "endLine": 75
+        }
+      ],
+      "tests": [],
+      "annotations": [],
+      "dependencies": []
+    },
+    {
+      "path": "src/config.mts",
+      "language": "typescript",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "constant",
+          "name": "default",
+          "exported": true,
+          "line": 1,
+          "endLine": 1
+        },
+        {
+          "kind": "function",
+          "name": "defineConfig",
+          "exported": false,
+          "line": 3,
+          "endLine": 3
+        }
+      ],
+      "tests": [],
+      "annotations": [],
+      "dependencies": []
+    },
+    {
+      "path": "src/handler.ts",
+      "language": "typescript",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "default",
+          "exported": true,
+          "line": 1,
+          "endLine": 1
+        }
+      ],
+      "tests": [],
+      "annotations": [],
+      "dependencies": []
+    }
+  ],
+  "inputs": []
+}

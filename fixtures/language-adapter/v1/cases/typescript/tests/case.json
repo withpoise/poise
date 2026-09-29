@@ -1,0 +1,11 @@
+{
+  "description": "Test files by name; suites, tests, and steps with title paths, templates, and unknown titles; annotations bind only to tests",
+  "language": "typescript",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": ["verifies"],
+    "files": [{ "path": "tests/cart.test.ts" }, { "path": "tests/journey.spec.ts" }]
+  },
+  "expect": { "exitCode": 0 }
+}

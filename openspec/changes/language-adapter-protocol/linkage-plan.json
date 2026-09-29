@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 2,
+  "changeId": "language-adapter-protocol",
+  "scenarios": {
+    "scn.languageadapters.1b447280282f": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.1b447280282f.unit",
+          "level": "unit",
+          "rationale": "Pure validation over JSON.",
+          "placement": "internal/stele/language_protocol_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.2d29588109cc": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.2d29588109cc.unit",
+          "level": "unit",
+          "rationale": "The command runs the canonical cases against a stub adapter process that replays the expected responses; real adapters are proven in stele-languages.",
+          "placement": "internal/stele/language_conformance_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.36848aba0b48": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.36848aba0b48.unit",
+          "level": "unit",
+          "rationale": "A stub that exits with code 1 proves the exit code and message.",
+          "placement": "internal/stele/language_conformance_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.3ce596ac3f9a": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.3ce596ac3f9a.unit",
+          "level": "unit",
+          "rationale": "A stub that never answers one case and a two-second timeout prove the kill and that later cases still run.",
+          "placement": "internal/stele/language_conformance_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.553cf7dbd533": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.553cf7dbd533.e2e",
+          "level": "e2e",
+          "rationale": "The risk is packaging: the files and the executable-relative lookup only exist in an installed package, which the existing packed-package test builds.",
+          "placement": "tests/package_install_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.584ffa76fa8c": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.584ffa76fa8c.unit",
+          "level": "unit",
+          "rationale": "A stub whose formatting depends on the request order proves the second run and the byte comparison.",
+          "placement": "internal/stele/language_conformance_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.5eb969a6e60b": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.5eb969a6e60b.unit",
+          "level": "unit",
+          "rationale": "Negotiation is validator logic reached through the command with a stub adapter.",
+          "placement": "internal/stele/language_conformance_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.93d90a2ded34": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.93d90a2ded34.unit",
+          "level": "unit",
+          "rationale": "Pure validation over JSON; a table covers every other finding beside it.",
+          "placement": "internal/stele/language_protocol_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.9bfe5cad8da3": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.9bfe5cad8da3.unit",
+          "level": "unit",
+          "rationale": "The description is read from a real child process (the test binary acting as the stub adapter), which covers the exchange; no outside tool is involved.",
+          "placement": "internal/stele/language_conformance_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.a804a93f3043": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.a804a93f3043.unit",
+          "level": "unit",
+          "rationale": "Pure validation over JSON.",
+          "placement": "internal/stele/language_protocol_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.b1cf3b206d37": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.b1cf3b206d37.unit",
+          "level": "unit",
+          "rationale": "Loads the committed cases with the same loader the command uses; the risk is a malformed case, which needs no process.",
+          "placement": "internal/stele/language_conformance_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.bfaf8bd6e987": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.bfaf8bd6e987.unit",
+          "level": "unit",
+          "rationale": "The digest is a pure function of the decoded response.",
+          "placement": "internal/stele/language_protocol_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.fb4b912c346c": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.fb4b912c346c.unit",
+          "level": "unit",
+          "rationale": "A stub that renames one declaration proves the report's path and values.",
+          "placement": "internal/stele/language_conformance_test.go"
+        }
+      ]
+    }
+  }
+}
