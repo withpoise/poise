@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stele.dev/schemas/ui-adapter/v1/inventory.schema.json",
+  "title": "UiAdapterInventoryV1",
+  "description": "What a UI adapter writes to a scope's inventory path on discovery. Stele computes the inventory digest itself. Flow members are checkpoints ordered 1, 2, …; surface sets hold screen or state members, and component sets component, story, or state members.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "scope", "provider", "providerVersion", "members"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "scope": { "type": "string", "pattern": "^ui\\.[a-z0-9]+\\.[a-f0-9]{12}$" },
+    "provider": { "type": "string", "minLength": 1 },
+    "providerVersion": { "type": "string", "minLength": 1 },
+    "revision": { "type": "string" },
+    "members": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "kind", "title", "sourceDigest", "variants"],
+        "properties": {
+          "key": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+          "kind": { "enum": ["checkpoint", "screen", "state", "component", "story"] },
+          "order": { "type": "integer", "minimum": 1 },
+          "title": { "type": "string" },
+          "sourceDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+          "state": { "type": "string" },
+          "design": { "$ref": "#/$defs/reference" },
+          "implementation": { "$ref": "#/$defs/reference" },
+          "variants": {
+            "type": "object",
+            "description": "The capture kinds of each planned variant the member has.",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "enum": ["render", "recording", "accessibility", "interaction"] }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "digest"],
+      "properties": { "ref": { "type": "string" }, "digest": { "type": "string" } }
+    }
+  }
+}

@@ -8,6 +8,8 @@ stele-spec npm package
 ├── internal/stele/        parser, scanner, runner, report model, CLI
 ├── cmd/stele/             Go executable entry point
 ├── fixtures/review-snapshot/v1/  canonical ReviewSnapshotV1 fixtures
+├── fixtures/test-runner/v1/ Playwright runner contract: schema, invocation, report, outcomes
+├── fixtures/ui-adapter/v1/       UI adapter contract: schemas, requests, adapter output, outcomes
 ├── OpenSpec dependency    pinned adapter runtime
 └── embedded templates     stele-plan and stele-verify skills
 ```

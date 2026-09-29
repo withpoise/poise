@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "operation": "discover",
+  "change": "checkout",
+  "revision": "2a52de98beba261a1e68dc80652e15345970f45e",
+  "scopes": [
+    {
+      "id": "ui.checkout.af0b313a5734",
+      "kind": "flow",
+      "links": {
+        "scenarios": [
+          "scn.checkout.c2a781dfe253"
+        ]
+      },
+      "behavior": [
+        {
+          "id": "scn.checkout.c2a781dfe253",
+          "kind": "scenario",
+          "title": "Move from the basket to payment"
+        }
+      ],
+      "design": {
+        "provider": "file",
+        "locator": "design/checkout.png",
+        "digest": "sha256:c95bc2ebcd22c07a33877efafc656c229d3890e980ffc055f085b875c86ab2c3"
+      },
+      "entrypoint": {
+        "kind": "web-flow",
+        "ref": "checkout"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "environment": {}
+        },
+        {
+          "key": "dark",
+          "environment": {
+            "theme": "dark"
+          }
+        }
+      ],
+      "inputDigest": "sha256:97aa9fe524504a46b37ef58d32284e94730edc063d2a7c397e96bbe9bba89d4d",
+      "inventory": "artifacts/ui/results/957a6cabc37fa812/ui.checkout.af0b313a5734.json"
+    }
+  ]
+}

@@ -30,6 +30,7 @@ type commandResult struct {
 // @verifies scn.validate.10388560c2dc.e2e
 // @verifies scn.terminalreport.cd40642c50e6.e2e
 // @verifies scn.validate.ddff25a243df.e2e
+// @verifies scn.adaptercontracts.8eaba3426a66.e2e
 func TestPackedPackageInitializesAndValidatesSeparateConsumer(t *testing.T) {
 	repositoryRoot := testRepositoryRoot(t)
 	consumerRoot, packagedPaths := installPackedPackage(t, repositoryRoot)
@@ -41,6 +42,14 @@ func TestPackedPackageInitializesAndValidatesSeparateConsumer(t *testing.T) {
 		"scripts/select-binary.mjs",
 		"fixtures/review-snapshot/v1/plan-change.json",
 		"fixtures/review-snapshot/v1/implementation-change.json",
+		"fixtures/test-runner/v1/report.schema.json",
+		"fixtures/test-runner/v1/outcomes.json",
+		"fixtures/test-runner/v1/project/e2e/journeys/checkout.spec.ts",
+		"fixtures/ui-adapter/v1/request.schema.json",
+		"fixtures/ui-adapter/v1/inventory.schema.json",
+		"fixtures/ui-adapter/v1/result.schema.json",
+		"fixtures/ui-adapter/v1/capture-request.json",
+		"fixtures/ui-adapter/v1/project/design/checkout.png",
 	} {
 		if !packagedPaths[path] {
 			t.Errorf("packed package is missing %s", path)

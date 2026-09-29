@@ -1,0 +1,40 @@
+{
+  "members": [
+    {
+      "key": "cart",
+      "kind": "checkpoint",
+      "order": 1,
+      "title": "Cart",
+      "sourceDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "variants": {
+        "light": [
+          "render"
+        ],
+        "dark": [
+          "render"
+        ]
+      }
+    },
+    {
+      "key": "payment",
+      "kind": "checkpoint",
+      "order": 2,
+      "title": "Payment",
+      "sourceDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "variants": {
+        "light": [
+          "render"
+        ],
+        "dark": [
+          "render",
+          "recording"
+        ]
+      }
+    }
+  ],
+  "provider": "file",
+  "providerVersion": "1.0.0",
+  "revision": "fixture-1",
+  "schemaVersion": 1,
+  "scope": "ui.checkout.af0b313a5734"
+}

@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 2,
+  "changeId": "adapter-contracts",
+  "scenarios": {
+    "scn.adaptercontracts.17575e75d615": {
+      "evidence": [
+        {
+          "id": "scn.adaptercontracts.17575e75d615.unit",
+          "level": "unit",
+          "rationale": "Same as the runner fixture.",
+          "placement": "tools/adapterfixtures/main_test.go"
+        }
+      ]
+    },
+    "scn.adaptercontracts.8eaba3426a66": {
+      "evidence": [
+        {
+          "id": "scn.adaptercontracts.8eaba3426a66.e2e",
+          "level": "e2e",
+          "rationale": "Packaging is only real in a packed, installed package.",
+          "placement": "tests/package_install_test.go"
+        }
+      ]
+    },
+    "scn.adaptercontracts.8fd6f41751e4": {
+      "evidence": [
+        {
+          "id": "scn.adaptercontracts.8fd6f41751e4.unit",
+          "level": "unit",
+          "rationale": "Regenerates everything with the real CLI in process and compares bytes.",
+          "placement": "tools/adapterfixtures/main_test.go"
+        }
+      ]
+    },
+    "scn.adaptercontracts.a36d1e99404c": {
+      "evidence": [
+        {
+          "id": "scn.adaptercontracts.a36d1e99404c.unit",
+          "level": "unit",
+          "rationale": "The same sentinel check `tools/reviewfixtures` has for #53.",
+          "placement": "tools/adapterfixtures/main_test.go"
+        }
+      ]
+    },
+    "scn.adaptercontracts.c7af0ba2faef": {
+      "evidence": [
+        {
+          "id": "scn.adaptercontracts.c7af0ba2faef.unit",
+          "level": "unit",
+          "rationale": "Runs the generator on a temporary copy with one stale file.",
+          "placement": "tools/adapterfixtures/main_test.go"
+        }
+      ]
+    },
+    "scn.adaptercontracts.ee9e3872f10a": {
+      "evidence": [
+        {
+          "id": "scn.adaptercontracts.ee9e3872f10a.unit",
+          "level": "unit",
+          "rationale": "The recorded files are checked against the contract in process; `--check` proves they are what Stele records.",
+          "placement": "tools/adapterfixtures/main_test.go"
+        }
+      ]
+    }
+  }
+}
