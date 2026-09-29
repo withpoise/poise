@@ -1,0 +1,156 @@
+{
+  "captures": [
+    {
+      "actual": {
+        "bytes": 108,
+        "digest": "sha256:1c9a1c7452357fa397fbab7ad235068b87cc94af2a5a9d36fc8a1d6f99c9642f",
+        "height": 8,
+        "mediaType": "image/png",
+        "ref": "artifacts/ui/captures/b4544dde797846d6/ui.checkout.af0b313a5734.cart.dark.render.actual.png",
+        "width": 4
+      },
+      "capture": "ui.checkout.af0b313a5734.cart.dark.render",
+      "designDigest": "sha256:c95bc2ebcd22c07a33877efafc656c229d3890e980ffc055f085b875c86ab2c3",
+      "environment": {
+        "platform": "fixture",
+        "theme": "dark"
+      },
+      "expected": {
+        "bytes": 108,
+        "digest": "sha256:1c9a1c7452357fa397fbab7ad235068b87cc94af2a5a9d36fc8a1d6f99c9642f",
+        "height": 8,
+        "mediaType": "image/png",
+        "ref": "artifacts/ui/captures/b4544dde797846d6/ui.checkout.af0b313a5734.cart.dark.render.expected.png",
+        "width": 4
+      },
+      "inputDigest": "sha256:862faedb9495f96562be9ef52df1e0f3a14a8c57c03234ba831a7e36cd33224b",
+      "inventoryDigest": "sha256:0e7f7330fed39f7fa360ce937fd306e9ef777732638630b28fe6c373b2224fcd",
+      "member": "cart",
+      "revision": "2a52de98beba261a1e68dc80652e15345970f45e",
+      "scope": "ui.checkout.af0b313a5734",
+      "status": "matched"
+    },
+    {
+      "actual": {
+        "bytes": 108,
+        "digest": "sha256:1c9a1c7452357fa397fbab7ad235068b87cc94af2a5a9d36fc8a1d6f99c9642f",
+        "height": 8,
+        "mediaType": "image/png",
+        "ref": "artifacts/ui/captures/b4544dde797846d6/ui.checkout.af0b313a5734.cart.light.render.actual.png",
+        "width": 4
+      },
+      "capture": "ui.checkout.af0b313a5734.cart.light.render",
+      "designDigest": "sha256:c95bc2ebcd22c07a33877efafc656c229d3890e980ffc055f085b875c86ab2c3",
+      "environment": {
+        "platform": "fixture"
+      },
+      "expected": {
+        "bytes": 108,
+        "digest": "sha256:1c9a1c7452357fa397fbab7ad235068b87cc94af2a5a9d36fc8a1d6f99c9642f",
+        "height": 8,
+        "mediaType": "image/png",
+        "ref": "artifacts/ui/captures/b4544dde797846d6/ui.checkout.af0b313a5734.cart.light.render.expected.png",
+        "width": 4
+      },
+      "inputDigest": "sha256:862faedb9495f96562be9ef52df1e0f3a14a8c57c03234ba831a7e36cd33224b",
+      "inventoryDigest": "sha256:0e7f7330fed39f7fa360ce937fd306e9ef777732638630b28fe6c373b2224fcd",
+      "member": "cart",
+      "revision": "2a52de98beba261a1e68dc80652e15345970f45e",
+      "scope": "ui.checkout.af0b313a5734",
+      "status": "matched"
+    },
+    {
+      "capture": "ui.checkout.af0b313a5734.payment.dark.recording",
+      "designDigest": "sha256:c95bc2ebcd22c07a33877efafc656c229d3890e980ffc055f085b875c86ab2c3",
+      "environment": {
+        "platform": "fixture",
+        "theme": "dark"
+      },
+      "inputDigest": "sha256:862faedb9495f96562be9ef52df1e0f3a14a8c57c03234ba831a7e36cd33224b",
+      "inventoryDigest": "sha256:0e7f7330fed39f7fa360ce937fd306e9ef777732638630b28fe6c373b2224fcd",
+      "member": "payment",
+      "recording": {
+        "bytes": 4,
+        "digest": "sha256:5fd872525fa77d054b86ca7b50927b4d1f860b21ab2b166fdf6c3ed3c4b5d0bc",
+        "durationMs": 4200,
+        "mediaType": "video/webm",
+        "ref": "artifacts/ui/captures/b4544dde797846d6/ui.checkout.af0b313a5734.payment.dark.recording.webm"
+      },
+      "revision": "2a52de98beba261a1e68dc80652e15345970f45e",
+      "scope": "ui.checkout.af0b313a5734",
+      "status": "matched"
+    },
+    {
+      "actual": {
+        "bytes": 108,
+        "digest": "sha256:16601edf4fa7c8ad03adb56ec7f8b42e7371b1395cea0289ca291aad293e2db4",
+        "height": 8,
+        "mediaType": "image/png",
+        "ref": "artifacts/ui/captures/b4544dde797846d6/ui.checkout.af0b313a5734.payment.dark.render.actual.png",
+        "width": 4
+      },
+      "capture": "ui.checkout.af0b313a5734.payment.dark.render",
+      "designDigest": "sha256:c95bc2ebcd22c07a33877efafc656c229d3890e980ffc055f085b875c86ab2c3",
+      "diff": {
+        "bytes": 108,
+        "digest": "sha256:11b60483ed0cde93574cd3e398f4be075a3dc8733874c7ff38affff3bb338bde",
+        "height": 8,
+        "mediaType": "image/png",
+        "metric": "pixel-ratio",
+        "ref": "artifacts/ui/captures/b4544dde797846d6/ui.checkout.af0b313a5734.payment.dark.render.diff.png",
+        "value": "1.0000",
+        "width": 4
+      },
+      "environment": {
+        "platform": "fixture",
+        "theme": "dark"
+      },
+      "expected": {
+        "bytes": 108,
+        "digest": "sha256:1c9a1c7452357fa397fbab7ad235068b87cc94af2a5a9d36fc8a1d6f99c9642f",
+        "height": 8,
+        "mediaType": "image/png",
+        "ref": "artifacts/ui/captures/b4544dde797846d6/ui.checkout.af0b313a5734.payment.dark.render.expected.png",
+        "width": 4
+      },
+      "inputDigest": "sha256:862faedb9495f96562be9ef52df1e0f3a14a8c57c03234ba831a7e36cd33224b",
+      "inventoryDigest": "sha256:0e7f7330fed39f7fa360ce937fd306e9ef777732638630b28fe6c373b2224fcd",
+      "member": "payment",
+      "revision": "2a52de98beba261a1e68dc80652e15345970f45e",
+      "scope": "ui.checkout.af0b313a5734",
+      "status": "mismatched"
+    },
+    {
+      "actual": {
+        "bytes": 108,
+        "digest": "sha256:1c9a1c7452357fa397fbab7ad235068b87cc94af2a5a9d36fc8a1d6f99c9642f",
+        "height": 8,
+        "mediaType": "image/png",
+        "ref": "artifacts/ui/captures/b4544dde797846d6/ui.checkout.af0b313a5734.payment.light.render.actual.png",
+        "width": 4
+      },
+      "capture": "ui.checkout.af0b313a5734.payment.light.render",
+      "designDigest": "sha256:c95bc2ebcd22c07a33877efafc656c229d3890e980ffc055f085b875c86ab2c3",
+      "environment": {
+        "platform": "fixture"
+      },
+      "expected": {
+        "bytes": 108,
+        "digest": "sha256:1c9a1c7452357fa397fbab7ad235068b87cc94af2a5a9d36fc8a1d6f99c9642f",
+        "height": 8,
+        "mediaType": "image/png",
+        "ref": "artifacts/ui/captures/b4544dde797846d6/ui.checkout.af0b313a5734.payment.light.render.expected.png",
+        "width": 4
+      },
+      "inputDigest": "sha256:862faedb9495f96562be9ef52df1e0f3a14a8c57c03234ba831a7e36cd33224b",
+      "inventoryDigest": "sha256:0e7f7330fed39f7fa360ce937fd306e9ef777732638630b28fe6c373b2224fcd",
+      "member": "payment",
+      "revision": "2a52de98beba261a1e68dc80652e15345970f45e",
+      "scope": "ui.checkout.af0b313a5734",
+      "status": "matched"
+    }
+  ],
+  "provider": "fixture",
+  "providerVersion": "1.0.0",
+  "schemaVersion": 1
+}

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stele.dev/schemas/test-runner/v1/report.schema.json",
+  "title": "The Playwright JSON report a playwright runner hands Stele",
+  "description": "The subset of Playwright's JSON reporter output that Stele reads from PLAYWRIGHT_JSON_OUTPUT_FILE. Other properties are allowed and ignored. A suite whose file ends the selected test file's path is read; nested suites add their titles to the title path, and an untitled suite adds none. A test's status is expected, unexpected, flaky, or skipped. A report error other than one starting with 'Error: No tests found' makes the batch incomplete.",
+  "type": "object",
+  "required": ["suites"],
+  "properties": {
+    "suites": { "type": "array", "items": { "$ref": "#/$defs/suite" } },
+    "errors": {
+      "type": "array",
+      "items": { "type": "object", "properties": { "message": { "type": "string" } } }
+    }
+  },
+  "$defs": {
+    "suite": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "file": { "type": "string", "description": "The test file, relative to the Playwright root directory." },
+        "specs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["title", "tests"],
+            "properties": {
+              "title": { "type": "string" },
+              "tests": {
+                "type": "array",
+                "description": "One entry per Playwright project.",
+                "items": {
+                  "type": "object",
+                  "required": ["status"],
+                  "properties": {
+                    "status": { "enum": ["expected", "unexpected", "flaky", "skipped"] },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "attachments": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": { "type": "string" },
+                                "contentType": { "type": "string" },
+                                "path": {
+                                  "type": "string",
+                                  "description": "An absolute file path; Stele records it relative to the project root, and ignores attachments without a path or outside the root."
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "suites": { "type": "array", "items": { "$ref": "#/$defs/suite" } }
+      }
+    }
+  }
+}

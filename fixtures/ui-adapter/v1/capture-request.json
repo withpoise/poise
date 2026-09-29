@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "operation": "capture",
+  "change": "checkout",
+  "revision": "2a52de98beba261a1e68dc80652e15345970f45e",
+  "outputDir": "artifacts/ui/captures/b4544dde797846d6",
+  "result": "artifacts/ui/results/b4544dde797846d6.json",
+  "scopes": [
+    {
+      "id": "ui.checkout.af0b313a5734",
+      "kind": "flow",
+      "links": {
+        "scenarios": [
+          "scn.checkout.c2a781dfe253"
+        ]
+      },
+      "behavior": [
+        {
+          "id": "scn.checkout.c2a781dfe253",
+          "kind": "scenario",
+          "title": "Move from the basket to payment"
+        }
+      ],
+      "design": {
+        "provider": "file",
+        "locator": "design/checkout.png",
+        "digest": "sha256:c95bc2ebcd22c07a33877efafc656c229d3890e980ffc055f085b875c86ab2c3"
+      },
+      "entrypoint": {
+        "kind": "web-flow",
+        "ref": "checkout"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "environment": {}
+        },
+        {
+          "key": "dark",
+          "environment": {
+            "theme": "dark"
+          }
+        }
+      ],
+      "inventoryDigest": "sha256:0e7f7330fed39f7fa360ce937fd306e9ef777732638630b28fe6c373b2224fcd",
+      "inputDigest": "sha256:862faedb9495f96562be9ef52df1e0f3a14a8c57c03234ba831a7e36cd33224b"
+    }
+  ],
+  "captures": [
+    {
+      "id": "ui.checkout.af0b313a5734.cart.dark.render",
+      "scope": "ui.checkout.af0b313a5734",
+      "member": "cart",
+      "variant": "dark",
+      "kind": "render",
+      "environment": {
+        "theme": "dark"
+      },
+      "designDigest": "sha256:c95bc2ebcd22c07a33877efafc656c229d3890e980ffc055f085b875c86ab2c3",
+      "inventoryDigest": "sha256:0e7f7330fed39f7fa360ce937fd306e9ef777732638630b28fe6c373b2224fcd",
+      "inputDigest": "sha256:862faedb9495f96562be9ef52df1e0f3a14a8c57c03234ba831a7e36cd33224b"
+    },
+    {
+      "id": "ui.checkout.af0b313a5734.cart.light.render",
+      "scope": "ui.checkout.af0b313a5734",
+      "member": "cart",
+      "variant": "light",
+      "kind": "render",
+      "environment": {},
+      "designDigest": "sha256:c95bc2ebcd22c07a33877efafc656c229d3890e980ffc055f085b875c86ab2c3",
+      "inventoryDigest": "sha256:0e7f7330fed39f7fa360ce937fd306e9ef777732638630b28fe6c373b2224fcd",
+      "inputDigest": "sha256:862faedb9495f96562be9ef52df1e0f3a14a8c57c03234ba831a7e36cd33224b"
+    },
+    {
+      "id": "ui.checkout.af0b313a5734.payment.dark.recording",
+      "scope": "ui.checkout.af0b313a5734",
+      "member": "payment",
+      "variant": "dark",
+      "kind": "recording",
+      "environment": {
+        "theme": "dark"
+      },
+      "designDigest": "sha256:c95bc2ebcd22c07a33877efafc656c229d3890e980ffc055f085b875c86ab2c3",
+      "inventoryDigest": "sha256:0e7f7330fed39f7fa360ce937fd306e9ef777732638630b28fe6c373b2224fcd",
+      "inputDigest": "sha256:862faedb9495f96562be9ef52df1e0f3a14a8c57c03234ba831a7e36cd33224b"
+    },
+    {
+      "id": "ui.checkout.af0b313a5734.payment.dark.render",
+      "scope": "ui.checkout.af0b313a5734",
+      "member": "payment",
+      "variant": "dark",
+      "kind": "render",
+      "environment": {
+        "theme": "dark"
+      },
+      "designDigest": "sha256:c95bc2ebcd22c07a33877efafc656c229d3890e980ffc055f085b875c86ab2c3",
+      "inventoryDigest": "sha256:0e7f7330fed39f7fa360ce937fd306e9ef777732638630b28fe6c373b2224fcd",
+      "inputDigest": "sha256:862faedb9495f96562be9ef52df1e0f3a14a8c57c03234ba831a7e36cd33224b"
+    },
+    {
+      "id": "ui.checkout.af0b313a5734.payment.light.render",
+      "scope": "ui.checkout.af0b313a5734",
+      "member": "payment",
+      "variant": "light",
+      "kind": "render",
+      "environment": {},
+      "designDigest": "sha256:c95bc2ebcd22c07a33877efafc656c229d3890e980ffc055f085b875c86ab2c3",
+      "inventoryDigest": "sha256:0e7f7330fed39f7fa360ce937fd306e9ef777732638630b28fe6c373b2224fcd",
+      "inputDigest": "sha256:862faedb9495f96562be9ef52df1e0f3a14a8c57c03234ba831a7e36cd33224b"
+    }
+  ]
+}

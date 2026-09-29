@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "adapter": "openspec",
+  "change": "checkout",
+  "ui": { "adapter": { "command": ["ui-adapter"] } }
+}

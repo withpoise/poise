@@ -244,6 +244,8 @@ Each runner starts one process per test file, and Stele appends its own argument
 
 The file is relative to the working directory, except for Playwright, whose file argument is a regular expression that matches exactly the file's absolute path. Stele writes each report to a temporary folder that it removes after the batch. A `command` may be a wrapper, such as a script that ensures the application stack is running before it starts `playwright test`: it must pass the appended arguments and the environment on unchanged. Every process of a configured runner also receives the entry's `env`, `STELE_TEST_FILE`, the repository-relative test file, and `STELE_TEST_NAMES`, a JSON array of the batch's exact selectors, so a wrapper can find the file and tests without parsing the runner's arguments. A relative program path resolves from the batch's working directory, so with the example above, where Playwright runs from `e2e/apps/<app>`, a wrapper in `e2e/tooling` is `["node", "--import", "tsx", "../../tooling/stele-playwright.mts"]`. Include `run` in a Vitest command, as `vitest` alone may start watch mode.
 
+The package ships the Playwright runner contract in `fixtures/test-runner/v1/`, recorded by `stele test` itself: a fixture project, the invocation Stele makes, the Playwright report it reads, and the outcomes and attachments it stores. A wrapper or runner package can test itself against them.
+
 #### Test names in Vitest, Jest, and Playwright files
 
 Vitest, Jest, and Playwright name a nested test by its title path: the titles of its enclosing `describe` blocks followed by its own title. In files that a Vitest, Jest, or Playwright entry runs, a test anchor's selector is that title path joined by single spaces:

@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "adapter": "openspec",
+  "change": "checkout",
+  "runners": [{ "runner": "playwright", "match": ["e2e/**/*.spec.ts"], "command": ["playwright-runner"], "cwd": "e2e" }]
+}

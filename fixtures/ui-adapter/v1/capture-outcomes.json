@@ -1,0 +1,23 @@
+[
+  {
+    "id": "ui.checkout.af0b313a5734.cart.dark.render",
+    "state": "passed"
+  },
+  {
+    "id": "ui.checkout.af0b313a5734.cart.light.render",
+    "state": "passed"
+  },
+  {
+    "id": "ui.checkout.af0b313a5734.payment.dark.recording",
+    "state": "passed"
+  },
+  {
+    "id": "ui.checkout.af0b313a5734.payment.dark.render",
+    "reason": "UI_RESULT_MISMATCHED: The provider reports a visual difference for ui.checkout.af0b313a5734.payment.dark.render (diff artifacts/ui/captures/b4544dde797846d6/ui.checkout.af0b313a5734.payment.dark.render.diff.png)",
+    "state": "failed"
+  },
+  {
+    "id": "ui.checkout.af0b313a5734.payment.light.render",
+    "state": "passed"
+  }
+]

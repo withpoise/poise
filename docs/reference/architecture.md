@@ -9,6 +9,8 @@ stele-spec npm package
 ├── cmd/stele/             Go executable entry point
 ├── fixtures/review-snapshot/v1/  canonical ReviewSnapshotV1 fixtures
 ├── fixtures/language-adapter/v1/ language-adapter protocol schemas and conformance cases
+├── fixtures/test-runner/v1/      Playwright runner contract: schema, invocation, report, outcomes
+├── fixtures/ui-adapter/v1/       UI adapter contract: schemas, requests, adapter output, outcomes
 ├── OpenSpec dependency    pinned adapter runtime
 └── embedded templates     stele-plan and stele-verify skills
 ```

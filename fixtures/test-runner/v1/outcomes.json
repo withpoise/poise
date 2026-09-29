@@ -1,0 +1,54 @@
+[
+  {
+    "path": "e2e/journeys/checkout.spec.ts",
+    "selector": "Wallet",
+    "outcome": "passed"
+  },
+  {
+    "path": "e2e/journeys/checkout.spec.ts",
+    "selector": "declines",
+    "outcome": "failed",
+    "reason": "test-process-failed",
+    "attachments": [
+      {
+        "name": "error-context",
+        "contentType": "text/markdown",
+        "path": "e2e/test-results/journeys-checkout-declines-alpha/error-context.md"
+      },
+      {
+        "name": "error-context",
+        "contentType": "text/markdown",
+        "path": "e2e/test-results/journeys-checkout-declines-beta/error-context.md"
+      }
+    ]
+  },
+  {
+    "path": "e2e/journeys/checkout.spec.ts",
+    "selector": "hidden",
+    "outcome": "failed",
+    "reason": "test-not-executed"
+  },
+  {
+    "path": "e2e/journeys/checkout.spec.ts",
+    "selector": "pays",
+    "outcome": "passed",
+    "attachments": [
+      {
+        "name": "receipt",
+        "contentType": "application/json",
+        "path": "e2e/test-results/journeys-checkout-pays-alpha/attachments/receipt-7030d0b2f71b999ff89a343de08c414af32fc93a.json"
+      },
+      {
+        "name": "receipt",
+        "contentType": "application/json",
+        "path": "e2e/test-results/journeys-checkout-pays-beta/attachments/receipt-7030d0b2f71b999ff89a343de08c414af32fc93a.json"
+      }
+    ]
+  },
+  {
+    "path": "e2e/journeys/checkout.spec.ts",
+    "selector": "refunds",
+    "outcome": "failed",
+    "reason": "test-skipped"
+  }
+]

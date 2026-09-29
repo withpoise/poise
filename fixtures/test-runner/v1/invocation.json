@@ -1,0 +1,14 @@
+{
+  "arguments": [
+    "^(?:{root}/e2e/journeys/checkout\\.spec\\.ts)$",
+    "--grep",
+    "(?:^| )(?:Wallet|declines|hidden|pays|refunds)(?: |$)",
+    "--reporter=json"
+  ],
+  "directory": "{root}/e2e",
+  "environment": {
+    "PLAYWRIGHT_JSON_OUTPUT_FILE": "{reportDir}/report.json",
+    "STELE_TEST_FILE": "e2e/journeys/checkout.spec.ts",
+    "STELE_TEST_NAMES": "[\"Wallet\",\"declines\",\"hidden\",\"pays\",\"refunds\"]"
+  }
+}

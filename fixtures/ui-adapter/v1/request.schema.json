@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stele.dev/schemas/ui-adapter/v1/request.schema.json",
+  "title": "UiAdapterRequestV1",
+  "description": "The request Stele writes for a UI adapter, passed as --request <path> and in STELE_UI_REQUEST. Paths are relative to the project root, where the adapter runs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "operation", "revision", "scopes"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "operation": { "enum": ["discover", "capture"] },
+    "preview": { "const": true, "description": "Only on a capture of current inventories whose mappings need not be approved." },
+    "change": { "type": "string" },
+    "currentSpecs": { "const": true },
+    "revision": { "type": "string" },
+    "outputDir": { "type": "string", "description": "Capture only: where to write media." },
+    "result": { "type": "string", "description": "Capture only: where to write the UiAdapterResultV1." },
+    "scopes": { "type": "array", "items": { "$ref": "#/$defs/scope" } },
+    "captures": { "type": "array", "items": { "$ref": "#/$defs/capture" } }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "target": { "type": "string" },
+        "theme": { "type": "string" },
+        "viewport": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["width", "height"],
+          "properties": { "width": { "type": "integer" }, "height": { "type": "integer" }, "scale": { "type": "number" } }
+        },
+        "device": { "type": "string" },
+        "locale": { "type": "string" },
+        "fixture": { "type": "string" },
+        "platform": { "type": "string" }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "links", "behavior", "design", "entrypoint", "variants", "inputDigest"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^ui\\.[a-z0-9]+\\.[a-f0-9]{12}$" },
+        "kind": { "enum": ["flow", "surface-set", "component-set"] },
+        "links": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "requirements": { "type": "array", "items": { "type": "string" } },
+            "scenarios": { "type": "array", "items": { "type": "string" } },
+            "behaviorEvidence": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "behavior": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "kind", "title"],
+            "properties": { "id": { "type": "string" }, "kind": { "type": "string" }, "title": { "type": "string" } }
+          }
+        },
+        "design": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["provider", "locator", "digest"],
+          "properties": {
+            "provider": { "type": "string" },
+            "locator": { "type": "string" },
+            "selector": { "type": "string" },
+            "digest": { "type": "string" },
+            "preview": { "type": "string" }
+          }
+        },
+        "entrypoint": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "ref"],
+          "properties": { "kind": { "type": "string" }, "ref": { "type": "string" } }
+        },
+        "target": { "type": "string" },
+        "variants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "environment"],
+            "properties": { "key": { "type": "string" }, "environment": { "$ref": "#/$defs/environment" } }
+          }
+        },
+        "inventoryDigest": { "$ref": "#/$defs/digest" },
+        "inputDigest": { "$ref": "#/$defs/digest" },
+        "inventory": { "type": "string", "description": "Discovery only: where to write this scope's UiAdapterInventoryV1." }
+      }
+    },
+    "capture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "scope", "member", "variant", "kind", "environment", "designDigest", "inventoryDigest", "inputDigest"],
+      "properties": {
+        "id": { "type": "string" },
+        "scope": { "type": "string" },
+        "member": { "type": "string" },
+        "variant": { "type": "string" },
+        "kind": { "enum": ["render", "recording", "accessibility", "interaction"] },
+        "state": { "type": "string" },
+        "environment": { "$ref": "#/$defs/environment" },
+        "designDigest": { "type": "string" },
+        "inventoryDigest": { "$ref": "#/$defs/digest" },
+        "inputDigest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  }
+}
