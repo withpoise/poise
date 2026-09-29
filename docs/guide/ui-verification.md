@@ -227,6 +227,8 @@ Keys are stable lowercase names; `sourceDigest` changes whenever the provider ob
 
 Stele merges the results into `artifacts/ui/results.json` without discarding other captures, so earlier results stay visible. Preview results go to `artifacts/ui/preview/results.json` instead, with the same merge rule.
 
+The package ships the contract in `fixtures/ui-adapter/v1/`: JSON Schemas of the request, the inventory, and the result, and a fixture project with the discovery and capture requests Stele wrote for it, what a scripted adapter answered, and Stele's outcomes, all recorded by Stele's own commands. Test an adapter against them, or run it on a copy of the fixture project.
+
 ## Review hosts
 
 A trusted review host, such as an editor extension or a local review server, may offer discovery and capture as actions in its UI. It calls the same core service as the command line, grants each action explicitly, and requires the selected identities and the digest of the `UiReviewV1` view it showed; a stale digest is refused before the adapter runs. The browser side receives only the refreshed `UiReviewV1`, never the adapter command or provider credentials. `stele ui show --json` prints the same `UiReviewV1` contract.

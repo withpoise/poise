@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "changeId": "checkout",
+  "scopes": [
+    {
+      "id": "ui.checkout.af0b313a5734",
+      "kind": "flow",
+      "links": {
+        "scenarios": [
+          "scn.checkout.c2a781dfe253"
+        ]
+      },
+      "design": {
+        "provider": "file",
+        "locator": "design/checkout.png",
+        "digest": "sha256:c95bc2ebcd22c07a33877efafc656c229d3890e980ffc055f085b875c86ab2c3"
+      },
+      "entrypoint": {
+        "kind": "web-flow",
+        "ref": "checkout"
+      },
+      "variants": [
+        {
+          "key": "light"
+        },
+        {
+          "key": "dark",
+          "theme": "dark"
+        }
+      ]
+    }
+  ]
+}

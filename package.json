@@ -40,6 +40,8 @@
     "dist/",
     "scripts/select-binary.mjs",
     "fixtures/review-snapshot/v1/",
+    "fixtures/test-runner/v1/",
+    "fixtures/ui-adapter/v1/",
     "docs/.vitepress/",
     "docs/concepts/",
     "docs/guide/",
