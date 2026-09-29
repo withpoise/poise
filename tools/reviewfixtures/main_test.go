@@ -106,7 +106,8 @@ func TestFixtureCommitNeverWritesToTheInheritedRepository(t *testing.T) {
 	} {
 		// Auto-maintenance would run detached after the commit and write to the
 		// sentinel while its digest is taken.
-		command := exec.Command("git", append([]string{"-C", sentinel, "-c", "maintenance.auto=false", "-c", "gc.auto=0"}, arguments...)...)
+		setup := []string{"-C", sentinel, "-c", "maintenance.auto=false", "-c", "gc.auto=0"}
+		command := exec.Command("git", append(setup, arguments...)...)
 		command.Env = append(withoutGitVariables(os.Environ()),
 			"GIT_CONFIG_NOSYSTEM=1", "GIT_CONFIG_GLOBAL="+os.DevNull)
 		if output, err := command.CombinedOutput(); err != nil {
