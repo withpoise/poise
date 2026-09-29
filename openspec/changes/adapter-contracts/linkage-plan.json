@@ -8,7 +8,14 @@
           "id": "scn.adaptercontracts.17575e75d615.unit",
           "level": "unit",
           "rationale": "Same as the runner fixture.",
-          "placement": "tools/adapterfixtures/main_test.go"
+          "placement": "tools/adapterfixtures/main_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:279d7ca6bb2460432218b8311140f3ec52b368a1aa8892ea0c1d67f92446460b",
+            "via": "agent-confirmed",
+            "revision": "59ffd763cc425151afbb3ff075195f19d936e7e7"
+          }
         }
       ]
     },
@@ -18,7 +25,14 @@
           "id": "scn.adaptercontracts.8eaba3426a66.e2e",
           "level": "e2e",
           "rationale": "Packaging is only real in a packed, installed package.",
-          "placement": "tests/package_install_test.go"
+          "placement": "tests/package_install_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:9a8840c28fd64c41eee5aa6e062940c8940adaeea67ddde6858799ccf0438b79",
+            "via": "agent-confirmed",
+            "revision": "59ffd763cc425151afbb3ff075195f19d936e7e7"
+          }
         }
       ]
     },
@@ -28,7 +42,14 @@
           "id": "scn.adaptercontracts.8fd6f41751e4.unit",
           "level": "unit",
           "rationale": "Regenerates everything with the real CLI in process and compares bytes.",
-          "placement": "tools/adapterfixtures/main_test.go"
+          "placement": "tools/adapterfixtures/main_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:2dbb6ee5683617d2fc2da5aae190973fe2068f2c15b554b51fe816127f04a0b0",
+            "via": "agent-confirmed",
+            "revision": "59ffd763cc425151afbb3ff075195f19d936e7e7"
+          }
         }
       ]
     },
@@ -38,7 +59,14 @@
           "id": "scn.adaptercontracts.a36d1e99404c.unit",
           "level": "unit",
           "rationale": "The same sentinel check `tools/reviewfixtures` has for #53.",
-          "placement": "tools/adapterfixtures/main_test.go"
+          "placement": "tools/adapterfixtures/main_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:49385acd61f19ffcdd9eede57c6b92889227ab39f8093b7e65da988555e7ab6d",
+            "via": "agent-confirmed",
+            "revision": "59ffd763cc425151afbb3ff075195f19d936e7e7"
+          }
         }
       ]
     },
@@ -48,7 +76,14 @@
           "id": "scn.adaptercontracts.c7af0ba2faef.unit",
           "level": "unit",
           "rationale": "Runs the generator on a temporary copy with one stale file.",
-          "placement": "tools/adapterfixtures/main_test.go"
+          "placement": "tools/adapterfixtures/main_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:612cff9c5d871cdf22172b91ceefadfe42802db03b19bfc773fe5d683d00b77f",
+            "via": "agent-confirmed",
+            "revision": "59ffd763cc425151afbb3ff075195f19d936e7e7"
+          }
         }
       ]
     },
@@ -58,7 +93,14 @@
           "id": "scn.adaptercontracts.ee9e3872f10a.unit",
           "level": "unit",
           "rationale": "The recorded files are checked against the contract in process; `--check` proves they are what Stele records.",
-          "placement": "tools/adapterfixtures/main_test.go"
+          "placement": "tools/adapterfixtures/main_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:e653e6e6353287a71a65738b9cce4307cf33d50b9dabadd6ec90d21ce75d59fd",
+            "via": "agent-confirmed",
+            "revision": "59ffd763cc425151afbb3ff075195f19d936e7e7"
+          }
         }
       ]
     }
