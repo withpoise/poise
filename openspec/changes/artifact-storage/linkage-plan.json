@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 2,
+  "changeId": "artifact-storage",
+  "scenarios": {
+    "scn.artifactstorage.14fd811c0122": {
+      "evidence": [
+        {
+          "id": "scn.artifactstorage.14fd811c0122.unit",
+          "level": "unit",
+          "rationale": "Captured human, JSON, and error output are searched for the test credentials and signature after an injected `403`.",
+          "placement": "internal/stele/artifacts_store_test.go"
+        }
+      ]
+    },
+    "scn.artifactstorage.2a6f83301ab9": {
+      "evidence": [
+        {
+          "id": "scn.artifactstorage.2a6f83301ab9.unit",
+          "level": "unit",
+          "rationale": "The fake verifies the presigned request at injected times before and after expiry, and records no request during signing.",
+          "placement": "internal/stele/artifacts_url_test.go"
+        }
+      ]
+    },
+    "scn.artifactstorage.340c0de00543": {
+      "evidence": [
+        {
+          "id": "scn.artifactstorage.340c0de00543.unit",
+          "level": "unit",
+          "rationale": "Environment handling and the exit code of the in-process command need no server.",
+          "placement": "internal/stele/artifacts_push_test.go"
+        }
+      ]
+    },
+    "scn.artifactstorage.3f9aaf46d076": {
+      "evidence": [
+        {
+          "id": "scn.artifactstorage.3f9aaf46d076.unit",
+          "level": "unit",
+          "rationale": "Signing is a pure function of the published inputs and fixed times.",
+          "placement": "internal/stele/artifacts_sigv4_test.go"
+        }
+      ]
+    },
+    "scn.artifactstorage.4f9692b6a217": {
+      "evidence": [
+        {
+          "id": "scn.artifactstorage.4f9692b6a217.unit",
+          "level": "unit",
+          "rationale": "Strict decoding and message redaction are pure over the configuration bytes.",
+          "placement": "internal/stele/artifacts_config_test.go"
+        }
+      ]
+    },
+    "scn.artifactstorage.921f3c137f31": {
+      "evidence": [
+        {
+          "id": "scn.artifactstorage.921f3c137f31.integration",
+          "level": "integration",
+          "rationale": "The digest must be taken from the file a real runner child process reported, through the same report path as today's attachments.",
+          "placement": "internal/stele/runner_integration_test.go, beside the Playwright attachment tests"
+        }
+      ]
+    },
+    "scn.artifactstorage.a098294b4808": {
+      "evidence": [
+        {
+          "id": "scn.artifactstorage.a098294b4808.unit",
+          "level": "unit",
+          "rationale": "Local checks run before any request; temporary files and the fake's empty log prove it.",
+          "placement": "internal/stele/artifacts_push_test.go"
+        }
+      ]
+    },
+    "scn.artifactstorage.c61df96664e4": {
+      "evidence": [
+        {
+          "id": "scn.artifactstorage.c61df96664e4.unit",
+          "level": "unit",
+          "rationale": "Keys, content types, request sequence, and record updates are checked against the in-process fake S3 with temporary records.",
+          "placement": "internal/stele/artifacts_push_test.go"
+        },
+        {
+          "id": "scn.artifactstorage.c61df96664e4.e2e",
+          "level": "e2e",
+          "rationale": "Distinct risk: the built executable must read environment credentials, parse the command, write records, and exit correctly against a real HTTP server.",
+          "placement": "tests/cli.test.mts"
+        }
+      ]
+    },
+    "scn.artifactstorage.c842bdfd5d1f": {
+      "evidence": [
+        {
+          "id": "scn.artifactstorage.c842bdfd5d1f.unit",
+          "level": "unit",
+          "rationale": "The fake's request log proves no second `PUT` or `DELETE`, including the injected `412` race.",
+          "placement": "internal/stele/artifacts_push_test.go"
+        }
+      ]
+    },
+    "scn.artifactstorage.dc8edb129de7": {
+      "evidence": [
+        {
+          "id": "scn.artifactstorage.dc8edb129de7.unit",
+          "level": "unit",
+          "rationale": "Reading `go.mod`, `go.sum`, and `package.json` is enough to prove the dependency boundary.",
+          "placement": "internal/stele/artifacts_sigv4_test.go"
+        }
+      ]
+    },
+    "scn.artifactstorage.e207579e2674": {
+      "evidence": [
+        {
+          "id": "scn.artifactstorage.e207579e2674.unit",
+          "level": "unit",
+          "rationale": "A dry run with no credentials and an unreachable endpoint must complete and write nothing.",
+          "placement": "internal/stele/artifacts_push_test.go"
+        }
+      ]
+    },
+    "scn.artifactstorage.f3f5124344ac": {
+      "evidence": [
+        {
+          "id": "scn.artifactstorage.f3f5124344ac.e2e",
+          "level": "e2e",
+          "rationale": "Only the built executable run as a CI job, through test, push, url, verify with annotations, and review, shows every file and stream a link could leak into.",
+          "placement": "tests/cli.test.mts"
+        }
+      ]
+    },
+    "scn.artifactstorage.fad26b1731e5": {
+      "evidence": [
+        {
+          "id": "scn.artifactstorage.fad26b1731e5.e2e",
+          "level": "e2e",
+          "rationale": "Only running the installed new executable and the pinned previous release on the same fixture proves byte-identical outputs and no network use.",
+          "placement": "tests/cli.test.mts, beside the release-comparison checks"
+        }
+      ]
+    },
+    "scn.artifactstorage.ff29621e9801": {
+      "evidence": [
+        {
+          "id": "scn.artifactstorage.ff29621e9801.unit",
+          "level": "unit",
+          "rationale": "Failure injection and an injected sleep make the retry count and outcomes deterministic in process.",
+          "placement": "internal/stele/artifacts_store_test.go"
+        }
+      ]
+    }
+  }
+}
