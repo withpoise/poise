@@ -59,6 +59,12 @@ Consumer fixtures use TypeScript or Go. Preserve their existing behavioral IDs. 
 
 See [Build a verified change](docs/guide/verified-change.md) for the complete workflow.
 
+## CI runners
+
+Lint, verify, and the documentation build run on the maintainer's Mac, registered as a self-hosted runner labelled `stele-mac`, which costs no Actions minutes; no job runs on GitHub's macOS runners. GitHub's Linux runner runs the two Stele gates on every trusted pull request and push to `main`, `verify` after a merge to `main`, and the release. Draft pull requests run neither lint nor verify, and a new push cancels the run it supersedes. On the Mac every Actions cache is off (`cache: false`, and `package-manager-cache: false` for `setup-node`): a restore would write into the Mac's own home directory.
+
+GitHub-hosted Linux jobs use `ubuntu-latest` and take a new image when GitHub moves the label; the workflow guard test requires that label for the gates. Before a move, run the Linux jobs once on the new image from a temporary branch with `gh workflow run ci.yml --ref <branch>`, as was done for Ubuntu 26.04 before 19 October 2026. If a job fails there, fix it before the move, or pin the older image in the affected jobs until it is fixed.
+
 ## Releases
 
 Release source changes through a reviewed pull request into `main`. The [release workflow](.github/workflows/release.yml) runs when a version tag such as `v0.1.0-rc.1` points to a commit on `main`. It checks that the tag matches `package.json`, runs the complete verification and documentation build, stages the npm package, and then creates a GitHub Release for the same tag. Prerelease versions use npm's `next` tag and a GitHub prerelease; a stable version uses `latest` and a normal GitHub Release. The package build includes macOS and Linux binaries for ARM64 and x64.
