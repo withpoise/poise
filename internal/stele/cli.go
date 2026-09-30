@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 )
 
 // OpenSpecVersion is the pinned OpenSpec release.
@@ -34,8 +35,12 @@ Usage:
                 [--by NAME] [--root PATH]
   stele review [--change ID | --specs] [--phase plan|implementation] [--path PATH]
                [--requirement ID | --scenario ID] [--root PATH] [--output-file PATH] [--json]
+  stele open [--change ID | --specs] [--phase plan|implementation] [--path PATH]
+             [--requirement ID | --scenario ID] [--no-browser] [--idle-timeout DURATION] [--root PATH]
   stele project [--outline | --capability ID...] [--root PATH] [--output-file PATH] [--json]
   stele mcp --root PATH
+  stele artifacts push [DIGEST...] [--dry-run] [--evidence-file PATH] [--root PATH] [--json]
+  stele artifacts url DIGEST [--expires DURATION] [--evidence-file PATH] [--root PATH] [--json]
   stele plan migrate [--change ID | --specs] [--root PATH]
   stele language conformance [--fixtures DIR] [--cases DIR] [--timeout DURATION] [--json]
                              -- <command> [arguments...]
@@ -57,8 +62,14 @@ stele ui plans, discovers, approves, captures, and shows UI verification scopes 
 in ui.adapter.command; only discover and capture run it. UI selections are scope, member, or capture IDs.
 stele ui capture --preview captures the current inventory of scopes that need not be approved, into
 artifacts/ui/preview/results.json, without changing a verdict or an approval.
+stele artifacts push uploads the artifacts local records reference to artifactStorage, once, by content;
+credentials come only from AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, and AWS_SESSION_TOKEN. stele artifacts
+url prints a presigned link, 15 minutes by default, that is never written anywhere.
 stele language conformance runs a language adapter against the canonical protocol cases shipped in the
 package's fixtures/language-adapter/v1 and any --cases of its own.
+stele open serves the full review from the embedded renderer on 127.0.0.1 only, prints its URL, and opens
+it in the system browser unless --no-browser is given. It runs until Ctrl-C, or until no request arrives for
+--idle-timeout (default 30m; 0 never stops). Plan approvals made there record via local-review.
 stele lsp runs the language server for editors over standard input and output.
 --report and --evidence are deprecated aliases of --report-file and --evidence-file until 0.2.0.
 
@@ -99,6 +110,13 @@ type options struct {
 	selectedTargets []string
 	// uiConfig is the ui object of stele.config.json, nil without one.
 	uiConfig *UiConfig
+	// artifactStorage is the artifactStorage object, nil without one, and
+	// dryRun and expires the options of stele artifacts.
+	artifactStorage *ArtifactStorageConfig
+	dryRun          bool
+	expires         string
+	// withoutScope marks a command that reads no specifications.
+	withoutScope bool
 	// targetsFrom is the archived change directory of annotate --targets-from.
 	targetsFrom      string
 	outputPath       string
@@ -106,6 +124,9 @@ type options struct {
 	reviewPath       string
 	requirementID    string
 	reviewScenarioID string
+	// noBrowser and idleTimeout are the stele open options.
+	noBrowser   bool
+	idleTimeout time.Duration
 	// deprecated lists the deprecated flags that were used.
 	deprecated []deprecatedFlag
 	// every is set while one scope of an --all run executes.
@@ -192,11 +213,11 @@ func Run(arguments []string, stdout, stderr io.Writer) int {
 		return 0
 	case "lsp":
 		return languageServerCommand(rest, stdout, stderr)
-	case "ui":
-		if len(rest) == 0 || !contains(uiSubcommands, rest[0]) {
-			return writeCommandError(stderr, errUnknownUICommand)
+	case "ui", "artifacts":
+		var err error
+		if command, rest, err = subcommandOf(command, rest); err != nil {
+			return writeCommandError(stderr, err)
 		}
-		command, rest = "ui "+rest[0], rest[1:]
 	case "mcp":
 		return mcpCommand(rest, standardInput, stdout, stderr)
 	case "project":
@@ -208,7 +229,7 @@ func Run(arguments []string, stdout, stderr io.Writer) int {
 			return writeCommandError(stderr, errUnknownPlanCommand)
 		}
 		command, rest = "plan migrate", rest[1:]
-	case "init", "ids", "annotate", "verify", "test", "validate", "check", "approve", "index", "review":
+	case "init", "ids", "annotate", "verify", "test", "validate", "check", "approve", "index", "review", "open":
 	default:
 		_, _ = fmt.Fprintf(stderr, "stele: unknown command: %s\n", command)
 		return 2
@@ -226,6 +247,7 @@ func Run(arguments []string, stdout, stderr io.Writer) int {
 		return initCommand(parsed, stdout, stderr)
 	}
 
+	parsed.withoutScope = strings.HasPrefix(command, "artifacts ")
 	parsed, err = withConfig(parsed)
 	if err != nil {
 		return writeCommandError(stderr, err)
@@ -260,11 +282,16 @@ func routeCommand(command string, parsed options, stdout, stderr io.Writer) int 
 	if strings.HasPrefix(command, "ui ") {
 		return uiCommand(command, parsed, stdout, stderr)
 	}
+	if strings.HasPrefix(command, "artifacts ") {
+		return artifactsCommand(command, parsed, stdout, stderr)
+	}
 	switch command {
 	case "index":
 		return indexCommand(parsed, stdout, stderr)
 	case "review":
 		return reviewCommand(parsed, stdout, stderr)
+	case "open":
+		return openCommand(parsed, stdout, stderr)
 	case "annotate":
 		return annotateCommand(parsed, stdout, stderr)
 	case "check":
@@ -430,7 +457,8 @@ func parseArguments(flags *flag.FlagSet, command string, arguments []string, par
 		if flags.NArg() == 0 {
 			return nil
 		}
-		if command != "test" && !strings.HasPrefix(command, "ui ") || command == "ui ids" {
+		if command != "test" && !strings.HasPrefix(command, "ui ") && !strings.HasPrefix(command, "artifacts ") ||
+			command == "ui ids" {
 			return fmt.Errorf("unknown option: %s", flags.Arg(0))
 		}
 		parsed.selections = append(parsed.selections, flags.Arg(0))
@@ -514,6 +542,9 @@ func registerCommandFlags(flags *flag.FlagSet, command string, parsed *options) 
 		flags.BoolVar(&parsed.confirmedInChat, "confirmed-in-chat", false, "record a confirmation given in chat")
 		flags.StringVar(&parsed.approver, "by", "", "approver name")
 	case "plan migrate":
+	case "artifacts push", "artifacts url":
+		registerArtifactFlags(flags, parsed)
+		return
 	case "ui ids", "ui approve", "ui discover", "ui capture", "ui show":
 		if registerUIFlags(flags, command, parsed) {
 			return
@@ -521,11 +552,8 @@ func registerCommandFlags(flags *flag.FlagSet, command string, parsed *options) 
 	case "index":
 		flags.Var(listFlag{&parsed.selectedTargets}, "target", "targets to cover")
 		flags.BoolVar(&parsed.allScopes, "all", false, "check the current specifications and every active change")
-	case "review":
-		flags.StringVar(&parsed.reviewPhase, "phase", reviewPhaseImplementation, "review phase")
-		flags.StringVar(&parsed.reviewPath, "path", "", "specification path")
-		flags.StringVar(&parsed.requirementID, "requirement", "", "requirement ID")
-		flags.StringVar(&parsed.reviewScenarioID, "scenario", "", "scenario ID")
+	case "review", "open":
+		registerReviewFlags(flags, command, parsed)
 	case "verify", "validate", "check":
 		flags.BoolVar(&parsed.strictVersions, "strict-versions", false, "fail on backend version drift")
 		flags.StringVar(&parsed.summaryPath, "summary-file", "", "pull request summary path")
@@ -543,6 +571,20 @@ func registerCommandFlags(flags *flag.FlagSet, command string, parsed *options) 
 		flags.BoolVar(&parsed.allScopes, "all", false, "check the current specifications and every active change")
 	}
 	flags.BoolVar(&parsed.specs, "specs", false, "use the current specifications")
+}
+
+// registerReviewFlags adds the review selection options of stele review and
+// stele open, and the host options of stele open.
+func registerReviewFlags(flags *flag.FlagSet, command string, parsed *options) {
+	flags.StringVar(&parsed.reviewPhase, "phase", reviewPhaseImplementation, "review phase")
+	flags.StringVar(&parsed.reviewPath, "path", "", "specification path")
+	flags.StringVar(&parsed.requirementID, "requirement", "", "requirement ID")
+	flags.StringVar(&parsed.reviewScenarioID, "scenario", "", "scenario ID")
+	if command == "open" {
+		flags.BoolVar(&parsed.noBrowser, "no-browser", false, "print the URL without opening a browser")
+		flags.DurationVar(&parsed.idleTimeout, "idle-timeout", defaultReviewHostIdleTimeout,
+			"stop after this long without a request; 0 never stops")
+	}
 }
 
 // registerUIFlags adds the options of the ui subcommands, and reports
@@ -627,7 +669,10 @@ func withConfig(parsed options) (options, error) {
 	if _, err = parseLanguagesConfig(config.Languages); err != nil {
 		return options{}, err
 	}
-	if parsed.specs || parsed.allScopes {
+	if parsed.artifactStorage, err = parseArtifactStorage(config.ArtifactStorage); err != nil {
+		return options{}, err
+	}
+	if parsed.specs || parsed.allScopes || parsed.withoutScope {
 		return parsed, nil
 	}
 	if parsed.changeID == "" {

@@ -39,6 +39,8 @@ The project composer builds `ProjectSnapshotV1` from the same review building bl
 
 Stele owns no review presentation. RC.8 publishes the enriched structured contract and canonical fixtures without a renderer. The follow-up `embed-review-ui` change integrates the `stele-ui` renderer, MCP Apps resource, and loopback full-review endpoint.
 
+`stele open` and `stele_open_full_review` share one local review host, compiled into every build; only the renderer files it serves are release-only. The host is an adapter like the CLI and MCP server: it renders nothing itself, pins one scope and selection, and routes each action through the same guarded services with the displayed digest.
+
 Human decisions are stored through a review-record store; the local implementation writes the versioned `artifacts/review.json`. The record is separate from `linkage-plan.json` because accepting an evidence plan and signing off on a plan or an implementation answer different questions.
 
 ## OpenSpec adapter
