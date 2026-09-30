@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "changeId": "pr-summary-scope",
+  "scenarios": {
+    "scn.prsummary.83c423f3f24b": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.83c423f3f24b.integration",
+          "level": "integration",
+          "rationale": "Merge-base resolution, committed versus working-tree changes, root-relative paths, and the two tiers could each be wrong; only real Git in a fixture repository shows which files it reports. The golden layout is compared in the same test.",
+          "placement": "internal/stele/summary_base_test.go, with a repository built by fixtureGit"
+        }
+      ]
+    },
+    "scn.prsummary.7e54e08636ff": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.7e54e08636ff.integration",
+          "level": "integration",
+          "rationale": "An empty changed set could render no sections and no statement, or fall back to the full layout. A real branch that changes only README.md produces the empty set.",
+          "placement": "internal/stele/summary_base_test.go"
+        }
+      ]
+    },
+    "scn.prsummary.dffffe849784": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.dffffe849784.integration",
+          "level": "integration",
+          "rationale": "The base could leak into standard output, JSON, or the exit code, or the single-scope shape could break the comment ordering. In-process check twice over a fixture repository with real Git.",
+          "placement": "internal/stele/summary_base_test.go"
+        }
+      ]
+    },
+    "scn.prsummary.22e65f8508d3": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.22e65f8508d3.integration",
+          "level": "integration",
+          "rationale": "Git failure modes (an unknown ref, no merge base in a shallow clone) are only real with Git; a stub would restate the parser. A depth-1 clone of a fixture repository.",
+          "placement": "internal/stele/summary_base_test.go"
+        }
+      ]
+    },
+    "scn.prsummary.07512f1df35e": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.07512f1df35e.integration",
+          "level": "integration",
+          "rationale": "Listing after the run, or without Git ignore rules, would make the summary depend on the run's own output. Needs real ignore rules in a fixture repository.",
+          "placement": "internal/stele/summary_base_test.go"
+        }
+      ]
+    },
+    "scn.prsummary.a1032664f3ea": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.a1032664f3ea.unit",
+          "level": "unit",
+          "rationale": "The requirement text changed but its behavior without a base did not; the existing in-process comparison of two check runs stays the evidence and runs again against the modified requirement.",
+          "placement": "internal/stele/cli_test.go, the existing test"
+        }
+      ]
+    },
+    "scn.prsummary.bc732f9c807a": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.bc732f9c807a.unit",
+          "level": "unit",
+          "rationale": "Guards that the every-scope layout without a base is unchanged by the new layout branch in the renderer. Existing golden file over a temporary project.",
+          "placement": "internal/stele/summary_test.go, the existing test"
+        }
+      ]
+    },
+    "scn.prsummary.616f90d277e2": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.616f90d277e2.unit",
+          "level": "unit",
+          "rationale": "Unchanged behavior of the modified requirement; the existing temporary-directory test stays the evidence.",
+          "placement": "internal/stele/cli_test.go, the existing test"
+        }
+      ]
+    },
+    "scn.prsummary.1a9ee35e170b": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.1a9ee35e170b.unit",
+          "level": "unit",
+          "rationale": "The added content must not bring in order dependence; the existing shuffled-input comparison stays the evidence.",
+          "placement": "internal/stele/summary_test.go, the existing test"
+        }
+      ]
+    },
+    "scn.prsummary.54064b7af02a": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.54064b7af02a.unit",
+          "level": "unit",
+          "rationale": "The allow-list grew by the base reference and its merge base commit; the existing sentinel test stays the evidence for everything left out.",
+          "placement": "internal/stele/summary_test.go, the existing test"
+        }
+      ]
+    },
+    "scn.prsummary.fcd4c194c0e0": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.fcd4c194c0e0.unit",
+          "level": "unit",
+          "rationale": "The base reference goes through the same escaping function as titles; the existing exact-string test stays the evidence.",
+          "placement": "internal/stele/summary_markdown_test.go, the existing test"
+        }
+      ]
+    }
+  }
+}
