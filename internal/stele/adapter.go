@@ -96,6 +96,9 @@ func readConfigFrom(repo repoFiles, root string) (Config, error) {
 	if err := json.Unmarshal(content, &config); err != nil {
 		return config, fmt.Errorf("invalid stele.config.json: %w", err)
 	}
+	if _, err := parseApprovalPolicy(config.Approval); err != nil {
+		return config, err
+	}
 	return config, validateAnnotationPolicy(config.UnannotatedSpecs)
 }
 

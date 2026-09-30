@@ -390,7 +390,7 @@ func TestApproveParsesSpecFailures(t *testing.T) {
 	original := relativePath
 	t.Cleanup(func() { relativePath = original })
 	relativePath = func(string, string) (string, error) { return "", errors.New("relative failed") }
-	if _, _, err := loadApprovalDocuments(root, changeScope("example")); err == nil {
+	if _, err := loadApprovalDocuments(root, changeScope("example")); err == nil {
 		t.Fatal("expected a parse error")
 	}
 }
@@ -405,7 +405,7 @@ func TestApprovalEnvironmentDefaults(t *testing.T) {
 		t.Fatalf("approval date = %q", date)
 	}
 	var output bytes.Buffer
-	renderApprovals(&output, approvalResult{Rejected: []string{"x"}}, approveAll, "A")
+	renderApprovals(&output, approvalResult{Rejected: []string{"x"}}, "cli", "A")
 	if !strings.Contains(output.String(), "Rejected") {
 		t.Fatalf("render = %q", output.String())
 	}
@@ -421,7 +421,7 @@ func TestSharedApprovalServiceValidatesRequestsBeforeMutation(t *testing.T) {
 		{"reviewer", PlanApprovalRequest{Via: "mcp-ui", EvidenceIDs: []string{"entry"}}, "reviewer is required"},
 		{
 			"provenance",
-			PlanApprovalRequest{Approver: "Jens", Via: "cli", EvidenceIDs: []string{"entry"}},
+			PlanApprovalRequest{Approver: "Jens", Via: "email", EvidenceIDs: []string{"entry"}},
 			"unsupported plan approval provenance",
 		},
 		{"entries", PlanApprovalRequest{Approver: "Jens", Via: "mcp-ui"}, "at least one evidence entry"},

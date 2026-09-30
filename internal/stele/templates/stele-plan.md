@@ -95,12 +95,13 @@ Skip this section unless a requirement of the change has a `Relies on:` line, wh
 
 At the start of applying a change, before any implementation:
 
-1. Run `stele verify --stage proposal --change <change>` and collect the entries reported as `PLAN_UNAPPROVED` or `PLAN_APPROVAL_STALE`.
-2. Show them in the conversation as a table: scenario, level, why, and suggested placement.
+1. Run `stele approve --change <change> --show`. It lists every entry reported as `PLAN_UNAPPROVED` or `PLAN_APPROVAL_STALE`, grouped by requirement and scenario, and ends with the review digest. It writes nothing.
+2. Show the entries in the conversation as a table: scenario, level, why, and suggested placement. For a stale entry, show what changed since it was approved. Show the review digest. For a large plan, offer the browser review, `stele open --change <change> --phase plan`, where the human can approve directly.
 3. Ask: "Approve these levels and start implementing?"
-4. Only after an explicit yes, run `stele approve --change <change> --confirmed-in-chat`, and mark the design table approved.
-5. Otherwise, revise the plan with the `openspec-update-change` workflow, run the proposal check again, and ask again.
-6. Never approve silently, and never treat a request to apply or implement as approval.
+4. Only after an explicit yes, run `stele approve --change <change> --confirmed-in-chat --expect-digest <digest>` with the digest you showed, adding `--skip <evidence-id>` for each entry the human left out. Then mark the design table approved.
+5. If Stele refuses because the plan changed since you showed it, show it again and ask again. If it refuses because the project requires a human to approve, ask the human to approve in a terminal with `stele approve --change <change>` or in the browser review, wait, and run the proposal check again. Never work around the refusal.
+6. Otherwise, revise the plan with the `openspec-update-change` workflow, run the proposal check again, and ask again.
+7. Never approve silently, and never treat a request to apply or implement as approval.
 
 Changing a scenario's wording, or an entry's level or rationale, makes its approval stale, so it comes back in step 1.
 

@@ -350,10 +350,16 @@ func TestPlanningSkillDescribesConversationalApproval(t *testing.T) {
 	skill := installedSkill(t, "stele-plan")
 	assertOrdered(t, skill,
 		"## Approval",
+		"Run `stele approve --change <change> --show`",
 		"`PLAN_UNAPPROVED` or `PLAN_APPROVAL_STALE`",
 		"scenario, level, why, and suggested placement",
+		"Show the review digest.",
 		`"Approve these levels and start implementing?"`,
-		"Only after an explicit yes, run `stele approve --change <change> --confirmed-in-chat`",
+		"Only after an explicit yes, run `stele approve --change <change> --confirmed-in-chat "+
+			"--expect-digest <digest>`",
+		"`--skip <evidence-id>`",
+		"requires a human to approve, ask the human to approve",
+		"Never work around the refusal.",
 		"`openspec-update-change` workflow",
 		"ask again",
 		"Never approve silently, and never treat a request to apply or implement as approval.",

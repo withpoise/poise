@@ -75,6 +75,20 @@ type ReviewPlanEntry struct {
 	Approval       string            `json:"approval"`
 	Suggestion     bool              `json:"suggestion"`
 	ApprovalRecord *EvidenceApproval `json:"approvalRecord,omitempty"`
+	// ApprovedAs is what the reviewer approved, for a stale entry whose
+	// approval names a recorded decision.
+	ApprovedAs *ReviewApprovedContent `json:"approvedAs,omitempty"`
+}
+
+// ReviewApprovedContent is the content of a plan entry as a recorded decision
+// approved it: the entry's level, target, and rationale, and the
+// whitespace-normalized wording of its scenario.
+type ReviewApprovedContent struct {
+	Decision     string `json:"decision"`
+	Level        string `json:"level"`
+	Target       string `json:"target,omitempty"`
+	Rationale    string `json:"rationale"`
+	ScenarioText string `json:"scenarioText"`
 }
 
 // composePlanReview composes the plan-phase review of a change: its proposal,
@@ -110,12 +124,19 @@ func composePlanReview(context reviewContext) (ReviewSnapshotV1, error) {
 				continue
 			}
 			planned.EvidenceIDs = append(planned.EvidenceIDs, evidence.ID)
-			plan.Entries = append(plan.Entries, ReviewPlanEntry{
+			item := ReviewPlanEntry{
 				EvidenceID: evidence.ID, ScenarioID: scenario.ID, RequirementID: scenario.Requirement,
 				Path: scenario.Source.Path, Level: entry.Level, Rationale: entry.Rationale,
 				Placement: entry.Placement, Approval: evidence.Approval,
 				Suggestion: evidence.Approval != "approved", ApprovalRecord: entry.Approval,
-			})
+			}
+			if evidence.Approval == "stale" {
+				// An unreadable log leaves the entry without its earlier content;
+				// approving through the log reports it.
+				item.ApprovedAs, _ = approvedContentOf(context.files,
+					filepath.Join(context.root, filepath.FromSlash(linkagePlan.Source)), entry)
+			}
+			plan.Entries = append(plan.Entries, item)
 		}
 		plan.Scenarios = append(plan.Scenarios, planned)
 		byRequirement[scenario.Requirement] = append(byRequirement[scenario.Requirement], planned)

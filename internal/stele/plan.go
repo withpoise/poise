@@ -195,13 +195,16 @@ func evidenceDigest(scenario Scenario, entry EvidenceEntry) string {
 	return "sha256:" + hex.EncodeToString(sum[:])
 }
 
-// approvalState returns "approved", "unapproved", or "stale" for an entry.
+// approvalState returns "approved", "unapproved", or "stale" for an entry. A
+// current approval that the human-only policy refuses counts as unapproved.
 func approvalState(scenario Scenario, entry EvidenceEntry) string {
 	switch {
 	case entry.Approval == nil:
 		return "unapproved"
 	case entry.Approval.Digest != evidenceDigest(scenario, entry):
 		return "stale"
+	case entry.approvalRefused:
+		return "unapproved"
 	default:
 		return "approved"
 	}
@@ -307,11 +310,16 @@ func entryDiagnostics(scenario Scenario, entries []EvidenceEntry, selection targ
 					entry.ID, entry.Target, scenario.ID, targetListText(scenario.Targets))))
 			continue
 		}
-		switch approvalState(scenario, entry) {
-		case "unapproved":
+		state := approvalState(scenario, entry)
+		switch {
+		case state == "unapproved" && entry.approvalRefused:
+			diagnostics = append(diagnostics, report("PLAN_APPROVAL_NOT_ALLOWED", entry.ID, entry.Target,
+				fmt.Sprintf("Evidence %s was approved via agent-confirmed, which this project does not accept.",
+					entry.ID)))
+		case state == "unapproved":
 			diagnostics = append(diagnostics, report("PLAN_UNAPPROVED", entry.ID, entry.Target,
 				fmt.Sprintf("Evidence %s (%s) is not approved.", entry.ID, entry.Level)))
-		case "stale":
+		case state == "stale":
 			diagnostics = append(diagnostics, report("PLAN_APPROVAL_STALE", entry.ID, entry.Target,
 				fmt.Sprintf("Evidence %s changed since it was approved; approve it again.", entry.ID)))
 		}

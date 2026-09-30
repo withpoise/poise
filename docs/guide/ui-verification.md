@@ -85,7 +85,7 @@ npx stele ui show --change checkout                # review states, references, 
 npx stele validate --change checkout               # requires ui: passed when a UI plan exists
 ```
 
-`stele ui approve` follows the rules of `stele approve`: interactive review in a terminal, `--all --yes` without prompts, and `--confirmed-in-chat` for an agent after an explicit yes. Without one of them it approves nothing and exits with code `2`. Approval writes the reviewed inventory as `ui-inventories/<ui-id>.json` beside the plan, together with the approval, or writes nothing. Commit this snapshot with the plan: it is the durable base every later discovery is compared with, and it lets verification run offline on a clean checkout.
+`stele ui approve` follows the rules of `stele approve`: interactive review in a terminal, `--all --yes` without prompts, and `--confirmed-in-chat` for an agent after an explicit yes. Without one of them it approves nothing and exits with code `2`, and a project with [human-only approval](/reference/cli#human-only-approval) accepts only the interactive terminal. Approval writes the reviewed inventory as `ui-inventories/<ui-id>.json` beside the plan, together with the approval, or writes nothing. Commit this snapshot with the plan: it is the durable base every later discovery is compared with, and it lets verification run offline on a clean checkout.
 
 ## Previewing before approval
 

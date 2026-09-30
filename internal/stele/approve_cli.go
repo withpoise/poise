@@ -1,0 +1,293 @@
+package stele
+
+import (
+	"bufio"
+	"errors"
+	"fmt"
+	"io"
+	"strings"
+)
+
+var errApprovalNeedsConfirmation = errors.New(
+	"stele approve needs a human decision: run it in an interactive terminal to review each entry, " +
+		"pass --all --yes to approve every pending entry, or, as an agent, pass --confirmed-in-chat " +
+		"only after the human explicitly confirmed the levels in the conversation; " +
+		"stele approve --show prints the pending entries and their review digest",
+)
+
+// approvalMode says how pending entries are decided.
+type approvalMode uint8
+
+const (
+	approveInteractively approvalMode = iota
+	approveAll
+	approveConfirmedInChat
+	approveShow
+	approveAfterSummary
+)
+
+// decisionView is what `stele approve` shows and decides: the scope's review,
+// its plans, the selected pending entries, and what stale entries were
+// approved as.
+type decisionView struct {
+	scope      verificationScope
+	review     ReviewRequest
+	snapshot   ReviewSnapshotV1
+	loaded     approvalDocuments
+	candidates []pendingEntry
+	previous   map[string]*ReviewApprovedContent
+}
+
+// selectApprovalMode chooses how `stele approve` and `stele ui approve`
+// decide. A human-only project accepts only an interactive terminal and never
+// a confirmation recorded by an agent.
+//
+// @implements req.planapproval.acc9b136f091
+func selectApprovalMode(parsed options) (approvalMode, error) {
+	switch {
+	case parsed.yes && !parsed.all:
+		return 0, errors.New("--yes requires --all")
+	case parsed.confirmedInChat && parsed.all:
+		return 0, errors.New("--confirmed-in-chat cannot be combined with --all")
+	case parsed.approvalPolicy.humanOnly() && (parsed.confirmedInChat || !inputIsTerminal()):
+		return 0, errHumanApprovalRequired
+	case parsed.confirmedInChat:
+		return approveConfirmedInChat, nil
+	case parsed.all && parsed.yes:
+		return approveAll, nil
+	case inputIsTerminal():
+		return approveInteractively, nil
+	default:
+		return 0, errApprovalNeedsConfirmation
+	}
+}
+
+// selectPlanApprovalMode adds the plan-only modes: the read-only summary,
+// approval by a shown digest, and one question after the summary.
+//
+// @implements req.planapproval.6a6a86f7f8e4
+func selectPlanApprovalMode(parsed options) (approvalMode, error) {
+	if parsed.show {
+		if parsed.all || parsed.yes || parsed.confirmedInChat || len(parsed.skipIDs) > 0 || parsed.expectDigest != "" {
+			return 0, errors.New(
+				"--show only prints the entries; it cannot be combined with --all, --yes, --confirmed-in-chat, " +
+					"--skip, or --expect-digest")
+		}
+		return approveShow, nil
+	}
+	if len(parsed.skipIDs) > 0 && !parsed.all && !parsed.confirmedInChat {
+		return 0, errors.New("--skip requires --all or --confirmed-in-chat")
+	}
+	if parsed.all && !parsed.yes && parsed.expectDigest != "" && !parsed.confirmedInChat {
+		parsed.yes = true
+	}
+	mode, err := selectApprovalMode(parsed)
+	if mode == approveInteractively && parsed.all {
+		return approveAfterSummary, err
+	}
+	return mode, err
+}
+
+// approveCommand runs `stele approve`: it shows the selected pending entries
+// and records one decision through the shared decision service.
+//
+// @implements req.planapproval.6a6a86f7f8e4
+// @implements req.planapproval.524b803089d8
+func approveCommand(parsed options, stdout, stderr io.Writer) int {
+	mode, err := selectPlanApprovalMode(parsed)
+	if err != nil {
+		return writeCommandError(stderr, err)
+	}
+	approver := parsed.approver
+	if approver == "" {
+		approver = gitUserName(parsed.root)
+	}
+	if approver == "" && mode != approveShow {
+		return writeCommandError(stderr, errors.New("no approver: set git config user.name or pass --by NAME"))
+	}
+	view, err := loadDecisionView(parsed)
+	if err != nil {
+		return writeCommandError(stderr, err)
+	}
+	if parsed.expectDigest != "" && parsed.expectDigest != view.snapshot.Digest {
+		return writeCommandError(stderr, staleApprovalView(parsed, view.snapshot.Digest))
+	}
+	request := PlanApprovalRequest{
+		Root: parsed.root, Review: view.review, AllShown: true, Skip: parsed.skipIDs,
+		Levels: parsed.levels, RequirementIDs: parsed.requirementIDs, ScenarioIDs: parsed.scenarioIDs,
+		EvidenceFilter: parsed.evidenceIDs, Approver: approver, Date: approvalDate(),
+		Via: choose(mode == approveConfirmedInChat, "agent-confirmed", "cli"), ExpectedDigest: view.snapshot.Digest,
+	}
+	reader := bufio.NewScanner(standardInput)
+	switch mode {
+	case approveShow:
+		renderApprovalSummary(stdout, parsed, view)
+		return 0
+	case approveAfterSummary:
+		renderApprovalSummary(stdout, parsed, view)
+		if len(view.candidates) == 0 {
+			return 0
+		}
+		if !confirmAllShown(reader, stdout, len(view.candidates)) {
+			_, _ = fmt.Fprintln(stdout, "Nothing was approved.")
+			return 0
+		}
+	case approveInteractively:
+		if !reviewEachEntry(reader, stdout, view, &request) {
+			_, _ = fmt.Fprintln(stdout, "No pending or stale evidence entries were decided.")
+			return 0
+		}
+	}
+	result, err := ApprovePlanEntries(request)
+	var conflict *ReviewConflict
+	if errors.As(err, &conflict) {
+		err = staleApprovalView(parsed, conflict.CurrentDigest)
+	}
+	if err != nil {
+		return writeCommandError(stderr, err)
+	}
+	renderApprovals(stdout, result, request.Via, approver)
+	return 0
+}
+
+// staleApprovalView refuses a decision on entries that changed since shown.
+func staleApprovalView(parsed options, current string) error {
+	return fmt.Errorf("the plan changed since it was shown; current review digest is %s; "+
+		"run `stele approve %s --show` to see the current entries", current, scopeFlagOf(parsed))
+}
+
+// scopeFlagOf is the scope option of a command line.
+func scopeFlagOf(parsed options) string {
+	if parsed.specs {
+		return "--specs"
+	}
+	return "--change " + parsed.changeID
+}
+
+// loadDecisionView composes the review of the scope and selects its pending
+// entries.
+func loadDecisionView(parsed options) (decisionView, error) {
+	scope := resolveScope(parsed)
+	loaded, err := loadApprovalDocuments(parsed.root, scope)
+	if err != nil {
+		return decisionView{}, err
+	}
+	review := ReviewRequest{Phase: reviewPhasePlan, Scope: ReviewScope{Kind: "change", ID: parsed.changeID}}
+	if scope.currentSpecs {
+		review = ReviewRequest{Phase: reviewPhaseImplementation, Scope: ReviewScope{Kind: "specs", ID: "specs"}}
+	}
+	snapshot, err := ComposeReviewSnapshot(parsed.root, review)
+	if err != nil {
+		return decisionView{}, err
+	}
+	filters := decisionFilters{
+		evidence: parsed.evidenceIDs, scenarios: parsed.scenarioIDs,
+		requirements: parsed.requirementIDs, levels: parsed.levels,
+	}
+	view := decisionView{
+		scope: scope, review: review, snapshot: snapshot, loaded: loaded,
+		candidates: decisionCandidates(loaded, approvableEvidence(snapshot), filters),
+		previous:   map[string]*ReviewApprovedContent{},
+	}
+	for _, candidate := range view.candidates {
+		if candidate.state != "stale" {
+			continue
+		}
+		previous, err := approvedContentOf(scope.files(), candidate.document.path, *candidate.evidence())
+		if err != nil {
+			return decisionView{}, err
+		}
+		view.previous[candidate.evidence().ID] = previous
+	}
+	return view, nil
+}
+
+// confirmAllShown asks once whether to approve every entry of the summary.
+func confirmAllShown(reader *bufio.Scanner, output io.Writer, count int) bool {
+	_, _ = fmt.Fprintf(output, "Approve all %d entries shown? [y/N] ", count)
+	if !reader.Scan() {
+		_, _ = fmt.Fprintln(output)
+		return false
+	}
+	answer := strings.ToLower(strings.TrimSpace(reader.Text()))
+	return answer == "y" || answer == "yes"
+}
+
+// reviewEachEntry asks about every selected entry and turns the answers into
+// one explicit decision. It reports whether anything was approved or
+// rejected.
+func reviewEachEntry(reader *bufio.Scanner, output io.Writer, view decisionView, request *PlanApprovalRequest) bool {
+	request.AllShown, request.Skip = false, []string{}
+	if len(view.candidates) > 0 {
+		_, _ = fmt.Fprintf(output, "%s\n", summaryCounts(view.candidates))
+	}
+	for _, candidate := range view.candidates {
+		evidence := candidate.evidence()
+		switch askDecision(reader, output, candidate, *evidence, view.previous[evidence.ID]) {
+		case "approve":
+			request.EvidenceIDs = append(request.EvidenceIDs, evidence.ID)
+		case "reject":
+			request.Reject = append(request.Reject, evidence.ID)
+		case "skip":
+			request.Skip = append(request.Skip, evidence.ID)
+		}
+	}
+	return len(request.EvidenceIDs) > 0 || len(request.Reject) > 0
+}
+
+// askDecision shows one entry and reads approve, reject, or skip. The end of
+// input stops the review without deciding the remaining entries.
+func askDecision(
+	reader *bufio.Scanner,
+	output io.Writer,
+	entry pendingEntry,
+	evidence EvidenceEntry,
+	previous *ReviewApprovedContent,
+) string {
+	_, _ = fmt.Fprintf(output, "\n%s %s (%s)\n", entry.scenario.ID, entry.scenario.Title, entry.state)
+	_, _ = fmt.Fprintf(output, "  %s\n", strings.ReplaceAll(strings.TrimSpace(entry.scenario.Text), "\n", "\n  "))
+	_, _ = fmt.Fprintf(output, "Evidence:  %s\nLevel:     %s\nRationale: %s\n", evidence.ID, evidence.Level,
+		evidence.Rationale)
+	if evidence.Placement != "" {
+		_, _ = fmt.Fprintf(output, "Placement: %s (advisory)\n", evidence.Placement)
+	}
+	if entry.state == "stale" {
+		writeApprovedAs(output, "", entry.scenario, evidence, previous)
+	}
+	for {
+		_, _ = fmt.Fprint(output, "Approve, reject, or skip? [a/r/s] ")
+		if !reader.Scan() {
+			_, _ = fmt.Fprintln(output)
+			return "end"
+		}
+		switch strings.ToLower(strings.TrimSpace(reader.Text())) {
+		case "a", "approve", "y", "yes":
+			return "approve"
+		case "r", "reject":
+			return "reject"
+		case "", "s", "skip":
+			return "skip"
+		}
+	}
+}
+
+// renderApprovals names every decided entry of a decision.
+func renderApprovals(stdout io.Writer, result approvalResult, via, approver string) {
+	if len(result.Approved) == 0 && len(result.Rejected) == 0 {
+		_, _ = fmt.Fprintln(stdout, "No pending or stale evidence entries were decided.")
+		return
+	}
+	for _, id := range result.Approved {
+		_, _ = fmt.Fprintf(stdout, "✓ approved %s by %s (via %s)\n", id, approver, via)
+	}
+	if len(result.Rejected) > 0 {
+		_, _ = fmt.Fprintf(stdout, "Rejected, revise these entries and ask again: %s\n",
+			strings.Join(result.Rejected, ", "))
+	}
+	if len(result.Skipped) > 0 {
+		_, _ = fmt.Fprintf(stdout, "Skipped, offered again next time: %s\n", strings.Join(result.Skipped, ", "))
+	}
+	for _, decision := range result.Decisions {
+		_, _ = fmt.Fprintf(stdout, "Recorded decision %s in %s\n", decision.ID, approvalLogFile)
+	}
+}

@@ -144,6 +144,9 @@ type EvidenceApproval struct {
 	Digest   string `json:"digest"`
 	Via      string `json:"via"`
 	Revision string `json:"revision,omitempty"`
+	// Decision is the ID of the recorded decision that approved the entry,
+	// in the approval log beside the plan; empty for earlier approvals.
+	Decision string `json:"decision,omitempty"`
 }
 
 // EvidenceEntry is one planned kind of evidence for a scenario.
@@ -156,6 +159,9 @@ type EvidenceEntry struct {
 	Rationale string            `json:"rationale"`
 	Placement string            `json:"placement,omitempty"`
 	Approval  *EvidenceApproval `json:"approval,omitempty"`
+	// approvalRefused marks an approval that the project's human-only policy
+	// does not accept; such an entry counts as unapproved.
+	approvalRefused bool
 }
 
 // ScenarioEvidence lists the planned evidence of one scenario in a v2 plan.
@@ -421,6 +427,8 @@ type Config struct {
 	Runners json.RawMessage `json:"runners,omitempty"`
 	// Languages maps language adapter names to their entries.
 	Languages json.RawMessage `json:"languages,omitempty"`
+	// Approval is the optional approval policy.
+	Approval json.RawMessage `json:"approval,omitempty"`
 	// ArtifactStorage is the optional S3-compatible artifact storage.
 	ArtifactStorage json.RawMessage `json:"artifactStorage,omitempty"`
 }

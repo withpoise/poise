@@ -31,8 +31,10 @@ Usage:
   stele validate [--change ID | --specs | --all] [--target NAME]... [--root PATH] [--report-file PATH]
                  [--evidence-file PATH] [--json] [--strict-versions] [SUMMARY] [OUTPUT]
   stele index [--change ID | --specs | --all] [--target NAME]... [--root PATH] [--output-file PATH] [--json]
-  stele approve [--change ID | --specs] [--evidence ID]... [--scenario ID]... [--all --yes | --confirmed-in-chat]
-                [--by NAME] [--root PATH]
+  stele approve [--change ID | --specs] [--evidence ID]... [--scenario ID]... [--requirement ID]... [--level LEVEL]...
+                [--show | --all [--yes | --expect-digest DIGEST] [--skip ID]... |
+                 --confirmed-in-chat [--expect-digest DIGEST] [--skip ID]...] [--by NAME] [--root PATH]
+  stele approvals [--change ID | --specs] [--root PATH] [--json]
   stele review [--change ID | --specs] [--phase plan|implementation] [--path PATH]
                [--requirement ID | --scenario ID] [--root PATH] [--output-file PATH] [--json]
   stele open [--change ID | --specs] [--phase plan|implementation] [--path PATH]
@@ -70,6 +72,11 @@ package's fixtures/language-adapter/v1 and any --cases of its own.
 stele open serves the full review from the embedded renderer on 127.0.0.1 only, prints its URL, and opens
 it in the system browser unless --no-browser is given. It runs until Ctrl-C, or until no request arrives for
 --idle-timeout (default 30m; 0 never stops). Plan approvals made there record via local-review.
+stele approve --show prints the pending and stale plan entries with the review digest and writes nothing;
+--all asks once after that summary in a terminal, --expect-digest approves exactly what a summary showed, and
+--skip leaves entries out. Each approval is one decision in approval-log.json beside the plan; stele approvals
+lists them. With "approval": {"agents": false} in stele.config.json, only a human in an interactive terminal or
+the browser review approves.
 stele lsp runs the language server for editors over standard input and output.
 --report and --evidence are deprecated aliases of --report-file and --evidence-file until 0.2.0.
 
@@ -97,6 +104,12 @@ type options struct {
 	yes             bool
 	confirmedInChat bool
 	approver        string
+	show            bool
+	skipIDs         []string
+	requirementIDs  []string
+	levels          []string
+	// approvalPolicy is the approval object of stele.config.json.
+	approvalPolicy approvalPolicy
 	// backend is the specification backend selected by the adapter setting.
 	backend        specificationBackend
 	strictVersions bool
@@ -229,7 +242,8 @@ func Run(arguments []string, stdout, stderr io.Writer) int {
 			return writeCommandError(stderr, errUnknownPlanCommand)
 		}
 		command, rest = "plan migrate", rest[1:]
-	case "init", "ids", "annotate", "verify", "test", "validate", "check", "approve", "index", "review", "open":
+	case "init", "ids", "annotate", "verify", "test", "validate", "check", "approve", "approvals", "index",
+		"review", "open":
 	default:
 		_, _ = fmt.Fprintf(stderr, "stele: unknown command: %s\n", command)
 		return 2
@@ -302,6 +316,8 @@ func routeCommand(command string, parsed options, stdout, stderr io.Writer) int 
 		return identitiesCommand(parsed, stdout, stderr)
 	case "approve":
 		return approveCommand(parsed, stdout, stderr)
+	case "approvals":
+		return approvalsCommand(parsed, stdout, stderr)
 	case "plan migrate":
 		return migrateCommand(parsed, stdout, stderr)
 	case "test":
@@ -535,12 +551,8 @@ func registerCommandFlags(flags *flag.FlagSet, command string, parsed *options) 
 		flags.StringVar(&parsed.targetsFrom, "targets-from", "", "archived change directory to copy targets from")
 		flags.BoolVar(&parsed.allScopes, "all", false, "annotate the current specifications and every active change")
 	case "approve":
-		flags.Var(listFlag{&parsed.evidenceIDs}, "evidence", "evidence IDs to approve")
-		flags.Var(listFlag{&parsed.scenarioIDs}, "scenario", "scenario IDs to approve")
-		flags.BoolVar(&parsed.all, "all", false, "select every pending entry")
-		flags.BoolVar(&parsed.yes, "yes", false, "approve without prompts")
-		flags.BoolVar(&parsed.confirmedInChat, "confirmed-in-chat", false, "record a confirmation given in chat")
-		flags.StringVar(&parsed.approver, "by", "", "approver name")
+		registerApproveFlags(flags, parsed)
+	case "approvals":
 	case "plan migrate":
 	case "artifacts push", "artifacts url":
 		registerArtifactFlags(flags, parsed)
@@ -585,6 +597,21 @@ func registerReviewFlags(flags *flag.FlagSet, command string, parsed *options) {
 		flags.DurationVar(&parsed.idleTimeout, "idle-timeout", defaultReviewHostIdleTimeout,
 			"stop after this long without a request; 0 never stops")
 	}
+}
+
+// registerApproveFlags adds the options of stele approve.
+func registerApproveFlags(flags *flag.FlagSet, parsed *options) {
+	flags.Var(listFlag{&parsed.evidenceIDs}, "evidence", "evidence IDs to approve")
+	flags.Var(listFlag{&parsed.scenarioIDs}, "scenario", "scenario IDs to approve")
+	flags.BoolVar(&parsed.all, "all", false, "select every pending entry")
+	flags.BoolVar(&parsed.yes, "yes", false, "approve without prompts")
+	flags.BoolVar(&parsed.confirmedInChat, "confirmed-in-chat", false, "record a confirmation given in chat")
+	flags.StringVar(&parsed.approver, "by", "", "approver name")
+	flags.BoolVar(&parsed.show, "show", false, "print the pending entries and the review digest")
+	flags.StringVar(&parsed.expectDigest, "expect-digest", "", "the review digest that was shown")
+	flags.Var(listFlag{&parsed.skipIDs}, "skip", "evidence IDs to leave out")
+	flags.Var(listFlag{&parsed.requirementIDs}, "requirement", "requirement IDs to decide")
+	flags.Var(listFlag{&parsed.levels}, "level", "levels to decide")
 }
 
 // registerUIFlags adds the options of the ui subcommands, and reports
@@ -649,6 +676,7 @@ func withConfig(parsed options) (options, error) {
 		parsed.changeID = config.Change
 	}
 	parsed.unannotated = config.UnannotatedSpecs
+	parsed.approvalPolicy, _ = parseApprovalPolicy(config.Approval)
 	parsed.backend, err = resolveBackend(config.Adapter)
 	if err != nil {
 		return options{}, err

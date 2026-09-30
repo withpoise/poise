@@ -15,7 +15,8 @@ stele validate [--change ID | --specs | --all] [--root PATH] [--report-file PATH
 stele index [--change ID | --specs | --all] [--root PATH] [--output-file PATH] [--json]
 stele review [--change ID | --specs] [--phase plan|implementation] [--path SPEC] [--requirement ID | --scenario ID] [--root PATH] [--output-file PATH] [--json]
 stele project [--outline | --capability ID...] [--root PATH] [--output-file PATH] [--json]
-stele approve [--change ID | --specs] [--evidence ID]... [--scenario ID]... [--all --yes | --confirmed-in-chat] [--by NAME] [--root PATH]
+stele approve [--change ID | --specs] [--evidence ID]... [--scenario ID]... [--requirement ID]... [--level LEVEL]... [--show | --all [--yes | --expect-digest DIGEST] [--skip ID]... | --confirmed-in-chat [--expect-digest DIGEST] [--skip ID]...] [--by NAME] [--root PATH]
+stele approvals [--change ID | --specs] [--root PATH] [--json]
 stele plan migrate [--change ID | --specs] [--root PATH]
 stele ui ids [--change ID] [--check] [--root PATH] [--json]
 stele ui discover [selections...] [--change ID | --specs] [--expect-digest DIGEST] [--root PATH] [--json]
@@ -490,20 +491,105 @@ Cells are `✓ passed`, `✗ failed`, `✗ missing`, `! unapproved`, `~ stale`, 
 
 ## `stele approve`
 
-Records approvals for the pending and stale evidence entries of a version 2 plan. Each approval stores the approver, the date, a digest of the entry and the scenario's whitespace-normalized wording, `via`, and the current revision when there is one.
+Records approvals for the pending and stale evidence entries of a version 2 plan. Each approval stores the approver, the date, a digest of the entry and the scenario's whitespace-normalized wording, `via`, the current revision when there is one, and the ID of the decision that approved it.
 
 | Option | Meaning |
 |---|---|
-| (none) | In an interactive terminal, show each entry (scenario text, level, rationale, advisory placement) and ask approve, reject, or skip. Approvals use `via: cli`. |
-| `--all --yes` | Approve every selected entry without prompts, with `via: cli` |
-| `--confirmed-in-chat` | Record a confirmation that a human gave in an agent conversation, with `via: agent-confirmed`. An agent may pass it only after an explicit yes. The output names each approved entry. |
-| `--evidence ID`, `--scenario ID` | Limit the selection; repeat the option or separate IDs with commas |
+| (none) | In an interactive terminal, show each entry (scenario text, level, rationale, advisory placement, and for a stale entry what changed) and ask approve, reject, or skip. The answers are recorded as one decision with `via: cli`. |
+| `--show` | Print the selected pending and stale entries and the review digest, and write nothing. Works without a terminal. |
+| `--all` | In an interactive terminal, print the same summary and ask once whether to approve every entry shown. |
+| `--all --expect-digest DIGEST` | Approve every entry that the summary with this digest showed, without prompts, with `via: cli`. |
+| `--all --yes` | Approve every selected entry without prompts, with `via: cli`, bound to the plan as it is when the command starts. |
+| `--confirmed-in-chat` | Record a confirmation that a human gave in an agent conversation, with `via: agent-confirmed`. An agent may pass it only after an explicit yes, with `--expect-digest` set to the digest it showed. The output names each approved entry. |
+| `--skip ID` | With `--all` or `--confirmed-in-chat`: leave the entry out; the decision records it as skipped. |
+| `--evidence ID`, `--scenario ID`, `--requirement ID`, `--level LEVEL` | Limit the selection; repeat the option or separate values with commas |
 | `--by NAME` | Approver name; defaults to `git config user.name` |
 | `--specs` | Approve entries in the version 2 plans of archived changes |
 
-Without a terminal, `--all --yes`, or `--confirmed-in-chat`, the command approves nothing and exits with code `2`. It also exits with code `2` when no approver name is known or the plan is still version 1. Rejected and skipped entries stay unapproved and are offered again next time.
+Without a terminal, `--all --yes`, `--all --expect-digest`, or `--confirmed-in-chat`, the command approves nothing and exits with code `2`. It also exits with code `2` when no approver name is known, the plan is still version 1, or the plan changed since the summary with the expected digest was shown; the message names the current digest. Rejected and skipped entries stay unapproved and are offered again next time.
 
-Approvals recorded elsewhere carry their own `via`: `mcp-ui` from the MCP approval tool and `local-review` from the browser review of [`stele open`](#stele-open) or `stele_open_full_review`. Verification accepts all four values and reports any other with `PLAN_EVIDENCE_INVALID`.
+`stele approve --show` prints the summary grouped by capability, requirement, and scenario:
+
+```text
+Plan approval, change todo-basics
+3 entries to decide: 2 unapproved, 1 stale · 2 unit, 1 e2e
+
+todo · openspec/changes/todo-basics/specs/todo/spec.md
+  Requirement: Add a todo (req.todo.0123456789ab)
+    Scenario: Save entered text (scn.todo.abcdef012345)
+      - **WHEN** a user enters a todo
+      - **THEN** the todo is saved
+      ~ scn.todo.abcdef012345.unit · unit · stale
+          Rationale: Pure logic and the store adapter.
+          Changed since approval (decision sha256:…):
+            Rationale was: Pure logic.
+            Rationale now: Pure logic and the store adapter.
+      ○ scn.todo.abcdef012345.e2e · e2e · unapproved
+          Rationale: The user journey.
+
+Review digest: sha256:…
+Approve exactly these entries: stele approve --change todo-basics --all --expect-digest sha256:…
+```
+
+The digest is the digest of the plan review, the same one `stele review --phase plan` prints and the browser review sends; for `--specs` it is the implementation review digest. Filters narrow which entries are decided, never what the digest covers. A stale entry shows what its recorded decision approved: each changed field, and a changed scenario wording as `[-removed-]` and `{+added+}` words. An entry approved before decisions were recorded shows that its earlier content was not recorded.
+
+### Decisions and the approval log
+
+Every approval surface records through one decision service: `stele approve`, the MCP `stele_approve_plan` tool (`via: mcp-ui`), and the browser review of [`stele open`](#stele-open) or `stele_open_full_review` (`via: local-review`). The service composes the review again under the project mutation lock and writes nothing when its digest differs from the one the reviewer was shown, when a named entry is not pending or stale in that review, or when an entry is named twice. Otherwise it appends one decision to `approval-log.json` beside the plan, then writes the approvals, each naming the decision:
+
+```json
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:…",
+      "reviewer": "Jens",
+      "date": "2026-09-30",
+      "via": "cli",
+      "scope": { "kind": "change", "id": "todo-basics" },
+      "reviewDigest": "sha256:…",
+      "entries": [
+        { "id": "scn.todo.abcdef012345.e2e", "outcome": "approved", "digest": "sha256:…",
+          "scenario": "scn.todo.abcdef012345", "level": "e2e", "rationale": "The user journey." },
+        { "id": "scn.todo.abcdef012345.unit", "outcome": "skipped", "digest": "sha256:…",
+          "scenario": "scn.todo.abcdef012345", "level": "unit", "rationale": "Pure logic." }
+      ],
+      "scenarios": { "scn.todo.abcdef012345": "Save entered text - **WHEN** a user enters a todo - **THEN** the todo is saved" }
+    }
+  ]
+}
+```
+
+A decision's `id` is the digest of the rest of its content. Outcomes are `approved`, `rejected`, and `skipped`; a decision without an approval or a rejection is not recorded. Only Stele writes the log: a malformed log or another schema version makes a decision fail and is never replaced. With `--specs`, a decision spanning several archived plans is recorded once per plan. Verification does not read the log; an approval is current while its digest matches, as before. Approvals recorded with `via` values `cli`, `agent-confirmed`, `mcp-ui`, and `local-review` all verify; any other value is `PLAN_EVIDENCE_INVALID`.
+
+### Human-only approval
+
+```json
+{ "approval": { "agents": false } }
+```
+
+With this setting in `stele.config.json`, only a human in an interactive terminal or in the browser review approves:
+
+- `stele approve --confirmed-in-chat` and `stele ui approve --confirmed-in-chat` approve nothing and exit with code `2`;
+- `stele approve` and `stele ui approve` approve only in an interactive terminal, whatever other options are given; `--show` still works;
+- the MCP `stele_approve_plan` tool returns an error;
+- verification of a change reports `PLAN_APPROVAL_NOT_ALLOWED` for each current approval recorded with `via: agent-confirmed`, and counts the entry as unapproved. Archived approvals, verified with `--specs`, are history and are not reported.
+
+The refusals address the human and name no command for an agent. `approval.agents` must be `true` or `false`; any other value or key is a configuration error. The setting removes every approval path Stele offers an agent and flags agent records; it does not authenticate a person. A pseudo-terminal or a hand-edited plan can still bypass it, so pair it with required review of plan files.
+
+## `stele approvals`
+
+Lists every recorded decision of the scope's approval logs, newest first by date and then by log order: its date, reviewer, `via`, ID, counts by outcome, review digest, plan, and each entry with its outcome and current state. It writes nothing.
+
+| State | Meaning |
+|---|---|
+| `current` | An approved entry's approval still names this decision and matches; a rejected or skipped entry is unchanged since the decision. |
+| `stale` | The entry or its scenario changed since the decision. |
+| `superseded` | A later decision decided the entry, or its approval names another decision. |
+| `removed` | The plan no longer lists the entry. |
+| `not-applied` | The decision approved the entry, but no approval names it. |
+
+A decision whose ID no longer matches its content is marked `altered`. Approvals that name no recorded decision, such as those made before decisions existed, follow, grouped by approver, date, and `via`. `--json` prints the same as `ApprovalAuditV1`; identical files give identical output. An unknown scope or an unreadable log exits with code `2`.
 
 ## `stele ui`
 
@@ -545,7 +631,8 @@ A **version 2** plan records decisions a person approves, not locations:
             "date": "2026-09-17",
             "digest": "sha256:…",
             "via": "agent-confirmed",
-            "revision": "16f57cf…"
+            "revision": "16f57cf…",
+            "decision": "sha256:…"
           }
         }
       ]
@@ -556,8 +643,10 @@ A **version 2** plan records decisions a person approves, not locations:
 
 | Stage | Version 2 rules |
 |---|---|
-| Both | Every scenario lists at least one entry (`PLAN_EVIDENCE_MISSING`). Entries have a known level, an ID that matches their scenario and level, a rationale, and a unique ID (`PLAN_EVIDENCE_INVALID`). The plan lists only declared scenarios (`PLAN_UNKNOWN_ID`). Every entry is approved (`PLAN_UNAPPROVED`) and unchanged since approval (`PLAN_APPROVAL_STALE`). |
+| Both | Every scenario lists at least one entry (`PLAN_EVIDENCE_MISSING`). Entries have a known level, an ID that matches their scenario and level, a rationale, and a unique ID (`PLAN_EVIDENCE_INVALID`). The plan lists only declared scenarios (`PLAN_UNKNOWN_ID`). Every entry is approved (`PLAN_UNAPPROVED`) and unchanged since approval (`PLAN_APPROVAL_STALE`). In a change of a project that sets `"approval": {"agents": false}`, an approval recorded with `via: agent-confirmed` counts as unapproved (`PLAN_APPROVAL_NOT_ALLOWED`). |
 | Implementation | Every approved entry has a `@verifies <evidence-id>` anchor on a named test (`LINK_EVIDENCE_MISSING`); no test claims an unplanned evidence ID or a bare scenario ID (`ANCHOR_EVIDENCE_UNPLANNED`); every requirement has an `@implements` anchor (`LINK_CODE_MISSING`). Locations are never compared. |
+
+`decision` names the recorded decision in `approval-log.json` beside the plan (see [decisions](#decisions-and-the-approval-log)); approvals made before Stele recorded decisions have none.
 
 A **version 1** plan maps each requirement and scenario to one `path#selector` target. It keeps its earlier rules until Stele 0.2.0 and adds a `PLAN_V1_DEPRECATED` warning, which does not change the verdict.
 
@@ -728,6 +817,7 @@ Every code belongs to one stage, and the report prints its meaning and fix:
 | `SPEC_LINK_TITLE_STALE` | Specifications | A link's title differs from the relied-on requirement's title (warning) |
 | `SPEC_LINK_UPSTREAM_CHANGED` | Specifications | A change modifies a requirement that current requirements it keeps rely on; the report groups them under the modified requirement (warning) |
 | `PLAN_UNAPPROVED`, `PLAN_APPROVAL_STALE` | Plan approval | An entry is not approved, or changed since approval; run `stele approve` |
+| `PLAN_APPROVAL_NOT_ALLOWED` | Plan approval | A human-only project refuses an approval an agent recorded; a human approves again with `stele approve` in a terminal or `stele open` |
 | `PLAN_EVIDENCE_MISSING`, `PLAN_EVIDENCE_INVALID`, `PLAN_UNKNOWN_ID`, `PLAN_CHANGE_MISMATCH` | Plan approval | The plan misses, misstates, or does not belong to its scenarios |
 | `PLAN_CODE_MISSING`, `PLAN_TEST_MISSING`, `PLAN_V1_DEPRECATED` | Plan approval | Version 1 plans; run `stele plan migrate` |
 | `PLAN_ARCHIVE_ORDER_AMBIGUOUS` | Plan approval | Two same-day archives plan an ID differently (warning) |

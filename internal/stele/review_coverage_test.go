@@ -74,13 +74,23 @@ func TestProjectLocksReportEveryFailure(t *testing.T) {
 }
 
 func TestSharedApprovalServiceRejectsRepeatedEntries(t *testing.T) {
+	document := &planDocument{file: evidencePlanFile{Scenarios: map[string]ScenarioEvidence{
+		"s": {Evidence: []EvidenceEntry{{ID: "a"}}},
+	}}}
+	candidates := []pendingEntry{{document: document, scenario: Scenario{ID: "s"}}}
 	snapshot := ReviewSnapshotV1{Plan: &ReviewPlan{Entries: []ReviewPlanEntry{{EvidenceID: "a", Approval: "stale"}}}}
-	if err := requireApprovableEntries(snapshot, []string{"a", "a"}); err == nil ||
-		!strings.Contains(err.Error(), "repeated") {
-		t.Fatalf("repeated error = %v", err)
+	for _, request := range []PlanApprovalRequest{
+		{EvidenceIDs: []string{"a", "a"}},
+		{EvidenceIDs: []string{"a"}, Skip: []string{"a"}},
+	} {
+		if _, err := decisionOutcomes(request, snapshot, candidates); err == nil ||
+			!strings.Contains(err.Error(), "repeated") {
+			t.Fatalf("repeated error = %v", err)
+		}
 	}
-	if err := requireApprovableEntries(snapshot, []string{"a"}); err != nil {
-		t.Fatalf("a stale entry is approvable: %v", err)
+	outcomes, err := decisionOutcomes(PlanApprovalRequest{EvidenceIDs: []string{"a"}}, snapshot, candidates)
+	if err != nil || outcomes["a"] != outcomeApproved {
+		t.Fatalf("a stale entry is approvable: %v, %v", outcomes, err)
 	}
 }
 
