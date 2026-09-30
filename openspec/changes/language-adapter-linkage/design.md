@@ -201,7 +201,7 @@ Rollback is a revert. An older Stele reads version 4 evidence as stale and scans
 
 ## Verification plan
 
-Proposed, awaiting approval.
+Approved by jensvansteen on 2026-09-30, confirmed in chat.
 
 | Scenario | Level | Evidence ID | Placement | Rationale |
 |---|---|---|---|---|
