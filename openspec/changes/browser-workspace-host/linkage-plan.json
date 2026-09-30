@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 2,
+  "changeId": "browser-workspace-host",
+  "scenarios": {
+    "scn.workspacehost.acc24fce3f2f": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.acc24fce3f2f.integration",
+          "level": "integration",
+          "rationale": "A real listener on the requested loopback port and a real HTTP client prove the bind address, the printed URL, the page's entry references, and the session route together; an in-process handler cannot show the port binding.",
+          "placement": "internal/stele/review_open_test.go, beside the existing stele open tests"
+        }
+      ]
+    },
+    "scn.workspacehost.1ff3381b60bd": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.1ff3381b60bd.unit",
+          "level": "unit",
+          "rationale": "Option parsing and the port check run in process; a held listener stands in for another process.",
+          "placement": "internal/stele/review_open_test.go"
+        }
+      ]
+    },
+    "scn.workspacehost.78c70eec691d": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.78c70eec691d.unit",
+          "level": "unit",
+          "rationale": "Renderer validation and asset serving over a temporary directory and an httptest handler are fully decidable in process.",
+          "placement": "internal/stele/review_host_workspace_test.go"
+        }
+      ]
+    },
+    "scn.workspacehost.5d264dc91f82": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.5d264dc91f82.unit",
+          "level": "unit",
+          "rationale": "Each refusal (missing entry, traversal, symbolic link, disallowed type, embedded renderer without a workspace entry) is a pure check over temporary files before listening.",
+          "placement": "internal/stele/review_host_workspace_test.go"
+        }
+      ]
+    },
+    "scn.workspacehost.142259186c8a": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.142259186c8a.unit",
+          "level": "unit",
+          "rationale": "Guards and attribution are request-header logic over a fixture project; the shared approval and review services and proposal verification run in process, so the recorded provenance and its acceptance are proven without Tailscale.",
+          "placement": "internal/stele/review_host_remote_test.go"
+        }
+      ]
+    },
+    "scn.workspacehost.81ee67bec431": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.81ee67bec431.unit",
+          "level": "unit",
+          "rationale": "Each forged or missing identity, Host, Origin, or peer is a handcrafted request to the handler; checking that no file was read or written needs only a recording backend.",
+          "placement": "internal/stele/review_host_remote_test.go"
+        }
+      ]
+    },
+    "scn.workspacehost.c58ae540d1f3": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.c58ae540d1f3.unit",
+          "level": "unit",
+          "rationale": "Ignoring identity headers without an origin is handler logic over a fixture project, checked through the recorded decision.",
+          "placement": "internal/stele/review_host_remote_test.go"
+        }
+      ]
+    },
+    "scn.workspacehost.a4edc8f429fc": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.a4edc8f429fc.unit",
+          "level": "unit",
+          "rationale": "Origin parsing and the people configuration are validated in process before listening.",
+          "placement": "internal/stele/review_open_test.go"
+        }
+      ]
+    },
+    "scn.workspacehost.eb0d86cc67a5": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.eb0d86cc67a5.unit",
+          "level": "unit",
+          "rationale": "The list joins the project snapshot with the archive folders of a temporary project; no outside tool is needed.",
+          "placement": "internal/stele/review_host_workspace_test.go"
+        }
+      ]
+    },
+    "scn.workspacehost.3f51e841fcee": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.3f51e841fcee.unit",
+          "level": "unit",
+          "rationale": "Comparing the host's snapshots with ComposeReviewSnapshot for the same selection on a fixture, and the approval through the shared service, runs in process.",
+          "placement": "internal/stele/review_host_workspace_test.go"
+        }
+      ]
+    },
+    "scn.workspacehost.f43b09a36de5": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.f43b09a36de5.unit",
+          "level": "unit",
+          "rationale": "Unknown targets and stale digests are decided by the handler and the shared services over a fixture project.",
+          "placement": "internal/stele/review_host_workspace_test.go"
+        }
+      ]
+    },
+    "scn.workspacehost.0fa839620063": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.0fa839620063.integration",
+          "level": "integration",
+          "rationale": "Reading a blob at a commit needs a real Git repository with history; a stub would not prove the revision and blob name.",
+          "placement": "internal/stele/review_host_source_test.go, with the git fixture helpers"
+        }
+      ]
+    },
+    "scn.workspacehost.5c71cd0b6e8d": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.5c71cd0b6e8d.integration",
+          "level": "integration",
+          "rationale": "Tracked-at-revision, symbolic link, submodule, and size refusals depend on real Git object modes and the real working tree.",
+          "placement": "internal/stele/review_host_source_test.go"
+        }
+      ]
+    },
+    "scn.workspacehost.608cd4cdcfdc": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.608cd4cdcfdc.integration",
+          "level": "integration",
+          "rationale": "The diff must use the same real merge base as the changed-file list, which only a real repository with a default branch shows.",
+          "placement": "internal/stele/review_host_source_test.go"
+        }
+      ]
+    },
+    "scn.workspacehost.336fda5cbe14": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.336fda5cbe14.integration",
+          "level": "integration",
+          "rationale": "Whether a path is in the changed-file list comes from real Git state of the same fixture as the diff scenario.",
+          "placement": "internal/stele/review_host_source_test.go"
+        }
+      ]
+    },
+    "scn.workspacehost.003b1bf74191": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.003b1bf74191.unit",
+          "level": "unit",
+          "rationale": "Reading documents from a temporary archive folder, including a symbolic link that must not be followed, needs only the file system.",
+          "placement": "internal/stele/review_host_workspace_test.go"
+        }
+      ]
+    },
+    "scn.workspacehost.b86b486ab214": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.b86b486ab214.unit",
+          "level": "unit",
+          "rationale": "Capability history is a scan of temporary archive folders and current specifications.",
+          "placement": "internal/stele/review_host_workspace_test.go"
+        }
+      ]
+    }
+  }
+}
