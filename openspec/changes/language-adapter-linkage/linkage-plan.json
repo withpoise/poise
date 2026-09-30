@@ -1,0 +1,482 @@
+{
+  "schemaVersion": 2,
+  "changeId": "language-adapter-linkage",
+  "scenarios": {
+    "scn.languageadapters.6e1a62b717c1": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.6e1a62b717c1.unit",
+          "level": "unit",
+          "rationale": "Download failure and digest mismatch are decisions of the script's functions, called in process with a fake `gh` on `PATH` and a tampered archive; no real release is needed.",
+          "placement": "tests/languages-release.test.mts, beside review-ui-release.test.mts"
+        }
+      ]
+    },
+    "scn.languageadapters.01c714e75a83": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.01c714e75a83.integration",
+          "level": "integration",
+          "rationale": "Which files are embedded is decided by the Go toolchain's build constraints; `go list` per `GOOS`/`GOARCH` is the lowest level that sees it, and cross-built executables cannot run on the host.",
+          "placement": "tests/languages_builtin_test.go (integration tag), run by build-go.mts"
+        }
+      ]
+    },
+    "scn.languageadapters.7c853725fcb6": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.7c853725fcb6.integration",
+          "level": "integration",
+          "rationale": "The risk is that the pinned adapters answer differently than core's cases and recordings expect; only running the real adapters with the real conformance runner shows it.",
+          "placement": "tests/languages_builtin_test.go, run by build-go.mts"
+        }
+      ]
+    },
+    "scn.languageadapters.561dae8a096b": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.561dae8a096b.e2e",
+          "level": "e2e",
+          "rationale": "Extraction from the embedded files, the user cache path, and running Node and the Go binary exist only in the installed executable.",
+          "placement": "tests/package_install_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.f1563d135390": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.f1563d135390.unit",
+          "level": "unit",
+          "rationale": "Extraction and digest checks run in process over an injected embedded FS whose adapter is the test binary's stub; the file system is a temporary directory.",
+          "placement": "internal/stele/language_runtime_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.1582bdb9d6ee": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.1582bdb9d6ee.unit",
+          "level": "unit",
+          "rationale": "Command construction and the error path need only an empty `PATH` and a stub Go adapter; no real Node is involved.",
+          "placement": "internal/stele/language_runtime_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.9d783d783dec": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.9d783d783dec.unit",
+          "level": "unit",
+          "rationale": "The stub adapter (test binary) describes `python`; routing and mapping are in-process logic.",
+          "placement": "internal/stele/language_config_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.c4d29a45a413": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.c4d29a45a413.unit",
+          "level": "unit",
+          "rationale": "A stub named `stele-go` proves the override is chosen over the embedded file.",
+          "placement": "internal/stele/language_config_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.832d1cdd1d60": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.832d1cdd1d60.unit",
+          "level": "unit",
+          "rationale": "Routing without the TypeScript adapter is pure; an empty `PATH` proves Node is not started.",
+          "placement": "internal/stele/language_config_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.cd56181c0787": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.cd56181c0787.unit",
+          "level": "unit",
+          "rationale": "Strict decoding and the exit code are pure configuration logic.",
+          "placement": "internal/stele/language_config_test.go, like the runners decoding tests"
+        }
+      ]
+    },
+    "scn.languageadapters.f4f4187cc049": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.f4f4187cc049.unit",
+          "level": "unit",
+          "rationale": "Conflict detection over described extensions is pure logic with a stub description.",
+          "placement": "internal/stele/language_config_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.8d31422c0a50": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.8d31422c0a50.unit",
+          "level": "unit",
+          "rationale": "Routing with narrowed extensions is pure logic.",
+          "placement": "internal/stele/language_config_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.f835630cac67": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.f835630cac67.unit",
+          "level": "unit",
+          "rationale": "Checked against the pinned description in process.",
+          "placement": "internal/stele/language_config_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.ef43545fbba3": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.ef43545fbba3.unit",
+          "level": "unit",
+          "rationale": "Recording stub adapters prove the number of requests, their files, and their tags without a real adapter.",
+          "placement": "internal/stele/language_anchors_test.go"
+        },
+        {
+          "id": "scn.languageadapters.ef43545fbba3.integration",
+          "level": "integration",
+          "rationale": "A distinct risk: the real adapters must accept core's actual request and bind UI tags in TSX files the way the mapping expects, which stubs cannot show.",
+          "placement": "tests/languages_builtin_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.6220e425f50a": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.6220e425f50a.unit",
+          "level": "unit",
+          "rationale": "Selector composition from recorded responses and the runner configuration is pure.",
+          "placement": "internal/stele/language_anchors_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.d3f293f438c0": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.d3f293f438c0.unit",
+          "level": "unit",
+          "rationale": "A stub that drops a file proves the validation path and the exit code.",
+          "placement": "internal/stele/language_anchors_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.ce70589417a3": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.ce70589417a3.unit",
+          "level": "unit",
+          "rationale": "A recorded `syntax` file error proves the message and exit code in process.",
+          "placement": "internal/stele/language_anchors_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.ffeb29026d1f": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.ffeb29026d1f.unit",
+          "level": "unit",
+          "rationale": "The server runs in process with a recording stub adapter, so the overlay content and the hover are both visible.",
+          "placement": "internal/stele/lsp_workspace_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.14b2db005f4a": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.14b2db005f4a.unit",
+          "level": "unit",
+          "rationale": "Cache keys and the full-rebuild comparison are in-process logic over stub responses.",
+          "placement": "internal/stele/lsp_workspace_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.de5c86886dfa": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.de5c86886dfa.unit",
+          "level": "unit",
+          "rationale": "A stub file error proves the diagnostic and that other files keep their anchors.",
+          "placement": "internal/stele/lsp_workspace_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.1d62c0fc9823": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.1d62c0fc9823.unit",
+          "level": "unit",
+          "rationale": "Evidence assembly from an analysis with injected built-in stubs is pure; no test process is needed to list adapters.",
+          "placement": "internal/stele/runner_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.205f5315b4a0": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.205f5315b4a0.unit",
+          "level": "unit",
+          "rationale": "A stub whose described version changes proves the digest and the stale verdict in process.",
+          "placement": "internal/stele/verify_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.68816f943f6e": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.68816f943f6e.unit",
+          "level": "unit",
+          "rationale": "Decoding a version 3 file and its verdict is pure.",
+          "placement": "internal/stele/verify_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.54e4b28dd69c": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.54e4b28dd69c.unit",
+          "level": "unit",
+          "rationale": "The conformance command already runs against the stub adapter in process.",
+          "placement": "internal/stele/language_conformance_test.go"
+        }
+      ]
+    },
+    "scn.languageadapters.a45835c34fa3": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.a45835c34fa3.unit",
+          "level": "unit",
+          "rationale": "A digest comparison of committed files.",
+          "placement": "internal/stele/language_protocol_test.go"
+        }
+      ]
+    },
+    "scn.verify.36f0ef1f337f": {
+      "evidence": [
+        {
+          "id": "scn.verify.36f0ef1f337f.unit",
+          "level": "unit",
+          "rationale": "Mapping a recorded TypeScript response is pure; the build proves the recording is what the pinned adapter answers.",
+          "placement": "internal/stele/language_anchors_test.go"
+        }
+      ]
+    },
+    "scn.verify.c853db214ee5": {
+      "evidence": [
+        {
+          "id": "scn.verify.c853db214ee5.unit",
+          "level": "unit",
+          "rationale": "Routing uses the committed pin's JavaScript extensions and a recorded response; both are in process.",
+          "placement": "internal/stele/language_anchors_test.go"
+        }
+      ]
+    },
+    "scn.verify.0d43596abe4a": {
+      "evidence": [
+        {
+          "id": "scn.verify.0d43596abe4a.unit",
+          "level": "unit",
+          "rationale": "Discovery without an adapter for `.py` is pure.",
+          "placement": "internal/stele/language_anchors_test.go"
+        }
+      ]
+    },
+    "scn.gosupport.7798d2c7e562": {
+      "evidence": [
+        {
+          "id": "scn.gosupport.7798d2c7e562.unit",
+          "level": "unit",
+          "rationale": "Mapping a recorded Go response; the recording is proven by the build.",
+          "placement": "internal/stele/language_anchors_test.go"
+        }
+      ]
+    },
+    "scn.gosupport.b462eec88fa7": {
+      "evidence": [
+        {
+          "id": "scn.gosupport.b462eec88fa7.unit",
+          "level": "unit",
+          "rationale": "Same two-link proof over a recorded Go case.",
+          "placement": "internal/stele/language_anchors_test.go"
+        }
+      ]
+    },
+    "scn.gosupport.43ffb660c8c2": {
+      "evidence": [
+        {
+          "id": "scn.gosupport.43ffb660c8c2.unit",
+          "level": "unit",
+          "rationale": "Same two-link proof over a recorded Go case.",
+          "placement": "internal/stele/language_anchors_test.go"
+        }
+      ]
+    },
+    "scn.gosupport.9bd4f6844031": {
+      "evidence": [
+        {
+          "id": "scn.gosupport.9bd4f6844031.unit",
+          "level": "unit",
+          "rationale": "Same two-link proof; the test selector is composed by core.",
+          "placement": "internal/stele/language_anchors_test.go"
+        }
+      ]
+    },
+    "scn.gosupport.e5be73998aa9": {
+      "evidence": [
+        {
+          "id": "scn.gosupport.e5be73998aa9.unit",
+          "level": "unit",
+          "rationale": "Same two-link proof over a recorded Go case.",
+          "placement": "internal/stele/language_anchors_test.go"
+        }
+      ]
+    },
+    "scn.gosupport.351e919a25ad": {
+      "evidence": [
+        {
+          "id": "scn.gosupport.351e919a25ad.unit",
+          "level": "unit",
+          "rationale": "Same two-link proof over a recorded Go case.",
+          "placement": "internal/stele/language_anchors_test.go"
+        }
+      ]
+    },
+    "scn.gosupport.29a77eab096c": {
+      "evidence": [
+        {
+          "id": "scn.gosupport.29a77eab096c.unit",
+          "level": "unit",
+          "rationale": "A `null` binding and the resulting `ANCHOR_TARGET_MISSING` are core logic over a recorded response.",
+          "placement": "internal/stele/language_anchors_test.go"
+        }
+      ]
+    },
+    "scn.gosupport.8954a51cba0f": {
+      "evidence": [
+        {
+          "id": "scn.gosupport.8954a51cba0f.unit",
+          "level": "unit",
+          "rationale": "A recorded `syntax` error proves the exit code and the named file.",
+          "placement": "internal/stele/language_anchors_test.go"
+        }
+      ]
+    },
+    "scn.tsanchors.d9c63d091a3e": {
+      "evidence": [
+        {
+          "id": "scn.tsanchors.d9c63d091a3e.unit",
+          "level": "unit",
+          "rationale": "Same two-link proof over a recorded TypeScript case.",
+          "placement": "internal/stele/language_anchors_test.go"
+        }
+      ]
+    },
+    "scn.tsanchors.46ad1ddc24c1": {
+      "evidence": [
+        {
+          "id": "scn.tsanchors.46ad1ddc24c1.unit",
+          "level": "unit",
+          "rationale": "Same two-link proof; this case pins the breaking names.",
+          "placement": "internal/stele/language_anchors_test.go"
+        }
+      ]
+    },
+    "scn.tsanchors.f389d6548fcf": {
+      "evidence": [
+        {
+          "id": "scn.tsanchors.f389d6548fcf.unit",
+          "level": "unit",
+          "rationale": "Same two-link proof over a recorded TypeScript case.",
+          "placement": "internal/stele/language_anchors_test.go"
+        }
+      ]
+    },
+    "scn.tsanchors.9d13fb101ff4": {
+      "evidence": [
+        {
+          "id": "scn.tsanchors.9d13fb101ff4.unit",
+          "level": "unit",
+          "rationale": "Same two-link proof; the title path is composed by core.",
+          "placement": "internal/stele/language_anchors_test.go"
+        }
+      ]
+    },
+    "scn.tsanchors.e865b460e65c": {
+      "evidence": [
+        {
+          "id": "scn.tsanchors.e865b460e65c.unit",
+          "level": "unit",
+          "rationale": "Same two-link proof over a recorded TypeScript case.",
+          "placement": "internal/stele/language_anchors_test.go"
+        }
+      ]
+    },
+    "scn.tsanchors.c8f952c6dcbb": {
+      "evidence": [
+        {
+          "id": "scn.tsanchors.c8f952c6dcbb.integration",
+          "level": "integration",
+          "rationale": "The TAP escaping is only visible when the real Node test runner runs the test.",
+          "placement": "internal/stele/quoted_titles_test.go, where it is today"
+        }
+      ]
+    },
+    "scn.tsanchors.2b2f3b83692c": {
+      "evidence": [
+        {
+          "id": "scn.tsanchors.2b2f3b83692c.integration",
+          "level": "integration",
+          "rationale": "Only the real Vitest run proves the pattern matches the reported name.",
+          "placement": "internal/stele/quoted_titles_test.go, where it is today"
+        }
+      ]
+    },
+    "scn.testrunners.e73d7c7f602e": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.e73d7c7f602e.unit",
+          "level": "unit",
+          "rationale": "Composition from a recorded title path and the runner entry is pure.",
+          "placement": "internal/stele/language_anchors_test.go"
+        }
+      ]
+    },
+    "scn.testrunners.fdbb5ad11325": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.fdbb5ad11325.unit",
+          "level": "unit",
+          "rationale": "Same composition over a recorded Playwright suite.",
+          "placement": "internal/stele/language_anchors_test.go"
+        }
+      ]
+    },
+    "scn.testrunners.3928e42140d3": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.3928e42140d3.unit",
+          "level": "unit",
+          "rationale": "A recorded template title proves the anchor has no selector.",
+          "placement": "internal/stele/language_anchors_test.go"
+        }
+      ]
+    },
+    "scn.testrunners.891bc7efce2d": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.891bc7efce2d.unit",
+          "level": "unit",
+          "rationale": "Composition for a Node file is pure.",
+          "placement": "internal/stele/language_anchors_test.go"
+        }
+      ]
+    }
+  }
+}
