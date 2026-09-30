@@ -9,7 +9,7 @@ Read the change's proposal, delta specs, and design before planning.
 
 ## Identities
 
-Run `stele ids --change <change>`. Never write or edit a `Verification-ID` by hand: an ID names the behavior, not its wording.
+Run `stele ids --change <change>`. Never write or edit a `Verification-ID` by hand: an ID names the behavior, not its wording. A version 2 specification (`<!-- stele: spec v2 -->`) keeps each ID in an `<!-- id: … -->` comment below its heading, so rendered Markdown reads as prose; a version 1 specification keeps it on a visible `Verification-ID:` line. `stele ids` writes the form of the file.
 
 ## Levels
 
@@ -60,7 +60,7 @@ Skip this section unless the change's specifications declare targets on their fi
 
 Where differences between targets belong:
 
-- **Behavior differences go in the specification**, as separate scenarios narrowed with a `Targets:` line under one shared requirement. Put `Targets:` directly below the heading, next to `Verification-ID:`. It may only narrow its parent, never widen it.
+- **Behavior differences go in the specification**, as separate scenarios narrowed with a `Targets:` line under one shared requirement. Put `Targets:` directly below the heading, next to its Verification-ID. It stays a visible line in both versions, because it changes what the behavior means for a reader. It may only narrow its parent, never widen it.
 - **Testing differences go in the plan**, as evidence levels per target: iOS may prove a scenario with a unit test while Android uses an integration test.
 
 A scenario of a targeted specification needs one or more entries for every target it applies to. Each entry has a `target`, and its evidence ID puts the target between the scenario and the level: `scn.share.3c4d5e6f7a8b.ios.unit`, then `….ios.unit.2`. Ordinals count per scenario, target, and level. Do not plan a target a scenario does not apply to (`PLAN_TARGET_NOT_APPLICABLE`).
@@ -85,7 +85,7 @@ Run `stele verify --stage proposal --change <change>` and fix what it reports. U
 
 ## Links
 
-Skip this section unless a requirement of the change has a `Relies on:` line, which names a requirement it builds on, such as a Rents screen relying on a billing rule.
+Skip this section unless a requirement of the change has a link, which names a requirement it builds on, such as a Rents screen relying on a billing rule. A version 2 specification writes it as `<!-- relies-on: <requirement-id> (<title>) -->` below the heading, and version 1 as a `Relies on:` line.
 
 - A requirement proves its own behavior, and the relied-on rule stays proven in its own capability. Plan evidence for the relying behavior only, for example that the screen shows the charges the billing rule produces, with the billing computation real or stubbed. Never plan a second proof of the relied-on rule.
 - A change that modifies a relied-on requirement reports each relying requirement it keeps as `SPEC_LINK_UPSTREAM_CHANGED`. Tell the human which requirements rely on it; change them in the same change only if their behavior changes too.

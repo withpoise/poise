@@ -1,6 +1,6 @@
 # This project layers Stele-style identity onto OpenSpec rather than docs/spec tables.
-requirement_pattern = "^Verification-ID:\\s*(req\\.[a-z0-9]+\\.[a-f0-9]{12})$"
-scenario_pattern = "^Verification-ID:\\s*(scn\\.[a-z0-9]+\\.[a-f0-9]{12})$"
+requirement_pattern = "^(?:Verification-ID:\\s*|<!--\\s*id:\\s*)(req\\.[a-z0-9]+\\.[a-f0-9]{12})(?:\\s*-->)?$"
+scenario_pattern = "^(?:Verification-ID:\\s*|<!--\\s*id:\\s*)(scn\\.[a-z0-9]+\\.[a-f0-9]{12})(?:\\s*-->)?$"
 spec_file_layout = "openspec/{specs,changes/*/specs}/**/spec.md"
 
 [rules]

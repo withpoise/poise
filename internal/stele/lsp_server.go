@@ -230,6 +230,7 @@ var lspHandlers = map[string]lspHandler{
 	"textDocument/references":  (*lspServer).references,
 	"textDocument/codeLens":    (*lspServer).codeLens,
 	"textDocument/codeAction":  (*lspServer).codeAction,
+	"textDocument/inlayHint":   (*lspServer).inlayHint,
 	"workspace/executeCommand": (*lspServer).executeCommand,
 	"stele/index":              (*lspServer).steleIndex,
 }
@@ -272,6 +273,7 @@ func (server *lspServer) initialize(raw json.RawMessage) any {
 			"hoverProvider":      true,
 			"definitionProvider": true,
 			"referencesProvider": true,
+			"inlayHintProvider":  true,
 			"codeLensProvider":   map[string]any{"resolveProvider": false},
 			"codeActionProvider": codeActions,
 			"executeCommandProvider": map[string]any{

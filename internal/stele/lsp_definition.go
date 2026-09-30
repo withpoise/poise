@@ -59,12 +59,15 @@ func lspTargetAt(index Index, path string, lines []string, position lspPosition,
 	return specTargetAt(index, path, lines, position.Line, encoding)
 }
 
-// specTargetAt finds a heading or Verification-ID line of a specification.
+// specTargetAt finds a heading or Verification-ID line of a specification, in
+// either metadata form.
+//
+// @implements req.languageserver.696723f6204d
 func specTargetAt(index Index, path string, lines []string, line int, encoding string) (lspTarget, bool) {
 	text := lines[line]
 	declared := ""
-	if match := verificationIDPattern.FindStringSubmatch(text); match != nil {
-		declared = match[1]
+	if meta, isMetadata := readMetadataLine(text); isMetadata && meta.key == metadataID {
+		declared = meta.value
 	}
 	matches := func(id string, source Source) bool {
 		if source.Path != path {

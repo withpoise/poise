@@ -58,30 +58,37 @@ When `init` forks or refreshes the `stele` schema, the schema's specification te
 
 ## `stele ids`
 
-Inserts a `Verification-ID` line below every requirement and scenario heading of the change's delta specs that has none. Existing IDs and every other byte, including line endings and a missing final newline, are preserved. Headings in `REMOVED` and `RENAMED` sections are skipped, and `MODIFIED` headings reuse their ID from `openspec/specs/<capability>/spec.md`.
+Inserts a Verification-ID below every requirement and scenario heading of the change's delta specs that has none, in the form of the file's [format version](/concepts/spec-format#version-2-hidden-identities-and-links): an `<!-- id: … -->` comment in version 2, and a `Verification-ID:` line in version 1. Existing IDs and every other byte, including line endings and a missing final newline, are preserved. Headings in `REMOVED` and `RENAMED` sections are skipped, and `MODIFIED` headings reuse their ID from `openspec/specs/<capability>/spec.md`.
 
 | Option | Meaning |
 |---|---|
 | `--change ID` | Override the configured change |
-| `--check` | Write nothing; exit with code `1` while an ID is missing |
+| `--check` | Write nothing; exit with code `1` while an ID is missing, or with `--migrate`, while a file would change |
+| `--migrate` | Convert the current specifications and every active change to format version 2 instead; cannot be combined with `--change` |
 | `--json` | Print the inserted or missing IDs with their kind, title, file, and line, and each delta spec's annotation in `annotations` |
 
-`stele ids` also adds the annotation to every delta spec that lacks one, in the same write, and reports ID line numbers as they are in the written file. A delta spec with a malformed or unsupported annotation is left unchanged, is reported, and makes the command exit with code `1`, because a newer format may have other ID rules. With `--check`, a missing annotation is listed next to missing IDs and fails the check only when `unannotatedSpecs` is `error`. Each `annotations` entry has `path`, `state`, `version`, and `changed`, as in [`stele annotate`](#stele-annotate).
+`stele ids` also adds the annotation to every delta spec that lacks one, in the same write, with the version `stele annotate` would choose, and reports ID line numbers as they are in the written file. A delta spec with a malformed or unsupported annotation is left unchanged, is reported, and makes the command exit with code `1`, because a newer format may have other ID rules. With `--check`, a missing annotation is listed next to missing IDs and fails the check only when `unannotatedSpecs` is `error`. Each `annotations` entry has `path`, `state`, `version`, and `changed`, as in [`stele annotate`](#stele-annotate).
+
+### Migrate to hidden identities
+
+`stele ids --migrate` converts the current specifications and the delta specs of every active change to [format version 2](/concepts/spec-format#version-2-hidden-identities-and-links), and never touches archived changes. In each file it replaces every `Verification-ID:` and `Relies on:` line that verification reads as metadata with its comment on the same line, keeping the line ending, sets the annotation's version to `v2`, or adds `<!-- stele: spec v2 -->` to a file without an annotation, and changes no other byte. Requirement and scenario text, IDs, and source lines stay the same, so no plan approval, UI mapping approval, or test result becomes stale; a recorded human review decision does, because the review snapshot carries the Markdown.
+
+A file with a malformed, unsupported, or misplaced annotation, or with a value containing `--`, is left unchanged and reported with its reason and line, and the command exits with code `1` after converting the other files. A second run changes nothing. With `--json`, each file has `scope`, `path`, `state` (`migrated`, `unchanged`, or `left`), and for a left file `reason` and `line`. With `--change`, the command writes nothing and exits with code `2`.
 
 ## `stele annotate`
 
-Adds `<!-- stele: spec v1 -->` as the first line of every specification file in the scope that lacks a valid [annotation](/concepts/spec-format). Without a scope option it uses the configured change, and exits with code `2` when there is none. `--all` covers the current specifications and the delta specs of every active change, never archived changes.
+Adds `<!-- stele: spec v2 -->` or `<!-- stele: spec v1 -->` as the first line of every specification file in the scope that lacks a valid [annotation](/concepts/spec-format): `v1` for a file whose first Verification-ID or link is a visible line, `v2` for one whose first is a comment, and for a file without either, the version of its capability's current specification, or `v2` when there is none. Without a scope option it uses the configured change, and exits with code `2` when there is none. `--all` covers the current specifications and the delta specs of every active change, never archived changes.
 
 - The annotation goes at byte 0, or after a byte order mark. It ends with the file's first line ending, or with a line feed when the file has none. Every other byte is preserved.
-- A file that already starts with a valid annotation is not changed, so a second run changes nothing.
+- A file that already starts with a valid annotation is not changed, except that a Verification-ID or link line in the other version's form is rewritten into the file's form (`normalized` in JSON). A value containing `--` cannot become a comment: the file is left unchanged, its lines are listed in `unconvertedLines`, and the command exits with code `1`. A second run changes nothing.
 - A file with a misplaced, malformed, or unsupported annotation is never edited. It is named in the output and the command exits with code `1`, but the other files are still annotated.
 - Every file of the scope is read before any file is written.
-- A delta spec of a capability whose current specification declares [targets](/guide/targets) gets the same `targets` field, such as `<!-- stele: spec v1; targets: ios, android -->`.
+- A delta spec of a capability whose current specification declares [targets](/guide/targets) gets the same `targets` field, such as `<!-- stele: spec v2; targets: ios, android -->`.
 
 | Option | Meaning |
 |---|---|
 | `--change ID`, `--specs`, `--all` | The scope to annotate |
-| `--check` | Write nothing; exit with code `1` while any file lacks a valid annotation |
+| `--check` | Write nothing; exit with code `1` while any file lacks a valid annotation or holds a line of the other form |
 | `--targets-from DIR` | With `--specs` only: set each current specification's `targets` field to that of the same capability's delta spec in the archived change directory `DIR`, adding the annotation when it is missing and removing the field when the delta spec has none |
 | `--json` | Print the files of the scope with their state |
 
@@ -904,11 +911,12 @@ Every code belongs to one stage, and the report prints its meaning and fix:
 | `ID_FORMAT`, `ID_MULTIPLE`, `ID_DUPLICATE` | Specifications | A malformed, repeated, or duplicated Verification-ID |
 | `SCENARIO_MISSING` | Specifications | A requirement has no scenarios |
 | `SPEC_ANNOTATION_MISSING`, `SPEC_ANNOTATION_MISPLACED`, `SPEC_ANNOTATION_MALFORMED`, `SPEC_ANNOTATION_UNSUPPORTED`, `SPEC_ANNOTATION_FIELD_IGNORED` | Specifications | See [Specification format](/concepts/spec-format) |
+| `SPEC_METADATA_FORM` | Specifications | A Verification-ID or link is written in the other format version's form, such as a `Verification-ID:` line in a version 2 specification; run `stele ids --migrate` or `stele annotate`. See [Version 2](/concepts/spec-format#version-2-hidden-identities-and-links) |
 | `SPEC_REMOVED_UNMATCHED` | Specifications | A removed requirement name matches no current requirement |
 | `SPEC_TARGETS_MALFORMED`, `SPEC_TARGET_UNKNOWN` | Specifications | A target list is empty, repeats a name, holds an invalid name, or names a target `stele.config.json` does not configure |
 | `SPEC_TARGETS_WIDENED`, `SPEC_TARGETS_MISPLACED`, `SPEC_TARGETS_UNDECLARED` | Specifications | A `Targets:` line widens its parent, is outside a heading's metadata block, or appears in a specification without a `targets` field |
 | `SPEC_TARGETS_MISMATCH`, `SPEC_TARGETS_CHANGE_UNCOVERED` | Specifications | A delta spec declares targets differently from its current specification, or changes them without listing every affected requirement; see [Targets](/guide/targets) |
-| `SPEC_LINK_MALFORMED`, `SPEC_LINK_MISPLACED` | Specifications | A `Relies on:` line does not name one distinct other requirement ID with an optional title in parentheses, or lies outside a requirement heading's metadata block; see [Specification links](/guide/spec-links) |
+| `SPEC_LINK_MALFORMED`, `SPEC_LINK_MISPLACED` | Specifications | A link (`<!-- relies-on: … -->`, or `Relies on:` in version 1) does not name one distinct other requirement ID with an optional title in parentheses, or lies outside a requirement heading's metadata block; see [Specification links](/guide/spec-links) |
 | `SPEC_LINK_UNKNOWN` | Specifications | A `Relies on:` line names a requirement the scope does not declare; the message names the active change that alone declares it |
 | `SPEC_LINK_REMOVED` | Specifications | A change removes a requirement that current requirements rely on without changing them |
 | `SPEC_LINK_TITLE_STALE` | Specifications | A link's title differs from the relied-on requirement's title (warning) |

@@ -57,18 +57,18 @@ var diagnosticGuides = map[string]diagnosticGuide{
 	},
 	"SPEC_ANNOTATION_MISPLACED": {
 		stageSpecifications, "The Stele annotation is not on the first line.",
-		"misplaced annotation{s}", "move `<!-- stele: spec v1 -->` to line 1",
+		"misplaced annotation{s}", "move `<!-- stele: spec v2 -->` to line 1",
 	},
 	"SPEC_ANNOTATION_MALFORMED": {
 		stageSpecifications, "The first-line Stele annotation is malformed.",
-		"malformed annotation{s}", "write the first line as `<!-- stele: spec v1 -->`",
+		"malformed annotation{s}", "write the first line as `<!-- stele: spec v2 -->`",
 	},
 	"SPEC_ANNOTATION_UNSUPPORTED": {
 		stageSpecifications, "The annotation declares an unsupported format version.",
-		"unsupported annotation{s}", "upgrade Stele, or write `<!-- stele: spec v1 -->`",
+		"unsupported annotation{s}", "upgrade Stele, or write `<!-- stele: spec v2 -->`",
 	},
 	"SPEC_ANNOTATION_FIELD_IGNORED": {
-		stageSpecifications, "The annotation has a field that format v1 ignores.",
+		stageSpecifications, "The annotation has a field that the format ignores.",
 		"ignored field{s}", "remove the field from the annotation",
 	},
 	"SPEC_TARGETS_MALFORMED": {
@@ -86,21 +86,30 @@ var diagnosticGuides = map[string]diagnosticGuide{
 	},
 	"SPEC_TARGETS_MISPLACED": {
 		stageSpecifications, "A Targets: line is not in a heading's metadata block.", "misplaced Targets: line{s}",
-		"move it directly below the heading, next to `Verification-ID:`",
+		"move it directly below the heading, next to its Verification-ID",
 	},
 	"SPEC_TARGETS_UNDECLARED": {
 		stageSpecifications, "A Targets: line appears in a specification without a targets field.",
 		"undeclared Targets: line{s}", "add `; targets: …` to the first line, or remove the line",
 	},
+	"SPEC_METADATA_FORM": {
+		stageSpecifications,
+		"A Verification-ID or link is written in the other format version's form: a visible line in a " +
+			"version 2 specification, or a hidden comment in a version 1 one.",
+		"metadata line{s} of the other form",
+		"run `stele ids --migrate` to move the project to version 2, or `stele annotate {scope}` to rewrite the line",
+	},
 	"SPEC_LINK_MALFORMED": {
 		stageSpecifications,
 		"A Relies on: line names no requirement ID, has an unclosed title, names its own requirement, " +
 			"or repeats an ID.",
-		"malformed link{s}", "write `Relies on: <requirement-id> (<title>)`, one distinct requirement per line",
+		"malformed link{s}",
+		"write `<!-- relies-on: <requirement-id> (<title>) -->` (`Relies on:` in version 1), " +
+			"one distinct requirement per line",
 	},
 	"SPEC_LINK_MISPLACED": {
 		stageSpecifications, "A Relies on: line is not in a requirement heading's metadata block.",
-		"misplaced link{s}", "move it directly below the requirement heading, next to `Verification-ID:`",
+		"misplaced link{s}", "move it directly below the requirement heading, next to its Verification-ID",
 	},
 	"SPEC_LINK_UNKNOWN": {
 		stageSpecifications, "A Relies on: line names a requirement the scope does not declare.",

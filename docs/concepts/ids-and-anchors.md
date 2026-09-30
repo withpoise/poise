@@ -13,12 +13,14 @@ An ID names behavior, not a heading, ticket, function, file, or test framework. 
 
 `stele ids --change <change>` inserts the missing IDs of a change. It derives each new token from the change, capability, and heading, avoids every ID already declared under `openspec/` or named by an anchor, and reuses the current ID for headings in a `MODIFIED Requirements` section. `stele ids --check` only reports missing IDs.
 
+A [version 2 specification](/concepts/spec-format#version-2-hidden-identities-and-links) keeps each ID in an HTML comment directly below its heading, so the rendered Markdown shows only the behavior; a version 1 specification keeps it on a visible `Verification-ID:` line. `stele ids` writes the form of the file, and `stele ids --migrate` converts a whole project to version 2 without changing any ID or approval. The editor shows each ID in an inlay hint after its heading and in the heading's hover.
+
 ```markdown
 ### Requirement: Delete a task
-Verification-ID: req.todo.ea4d4f29a1c7
+<!-- id: req.todo.ea4d4f29a1c7 -->
 
 #### Scenario: Delete an existing task
-Verification-ID: scn.todo.591a3b429cf0
+<!-- id: scn.todo.591a3b429cf0 -->
 ```
 
 ## Code anchors

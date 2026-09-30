@@ -435,7 +435,7 @@ func TestSpecTemplateStartsWithTheAnnotation(t *testing.T) {
 		Template string `json:"template"`
 	}
 	openSpecJSON(t, root, &instructions, "instructions", "specs", "--change", "demo")
-	if !strings.HasPrefix(instructions.Template, annotationCanonical+"\n## Purpose") {
+	if !strings.HasPrefix(instructions.Template, annotationCanonicalV2+"\n## Purpose") {
 		t.Fatalf("spec template = %q", instructions.Template)
 	}
 	templatePath := "openspec/schemas/stele/templates/spec.md"

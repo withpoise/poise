@@ -34,9 +34,10 @@ vim.lsp.start({ name = "stele", cmd = { "npx", "stele", "lsp" }, root_dir = vim.
 
 | Feature | Method | Where |
 |---|---|---|
-| Hover card | `textDocument/hover` | The ID of an anchor; a requirement or scenario heading or its `Verification-ID` line |
+| Hover card | `textDocument/hover` | The ID of an anchor; a requirement or scenario heading or its Verification-ID line or comment. A heading's card starts with its Verification-ID and, for a requirement, the requirements it relies on and those that rely on it |
 | Definition | `textDocument/definition` | From an anchor to the heading that declares its ID in every scope; from a requirement to its `@implements` anchors; from a scenario to the `@verifies` anchors of its evidence |
 | References | `textDocument/references` | A requirement's `@implements` anchors and its scenarios' `@verifies` anchors; for a scenario or an evidence ID, the scenario's `@verifies` anchors; with `includeDeclaration`, the headings in every scope |
+| Inlay hints | `textDocument/inlayHint` | The Verification-ID at the end of every requirement and scenario heading that has one, with `· relies on n` and `· relied on by m` for a requirement's links; the tooltip lists the links |
 | CodeLens | `textDocument/codeLens` | A status lens on every heading with planned evidence or tests, and a summary lens on every anchor |
 | Quick fix | `textDocument/codeAction` | "Add Stele annotation" on a `SPEC_ANNOTATION_MISSING` diagnostic |
 | Diagnostics | `textDocument/publishDiagnostics` | Every file with a finding |
@@ -117,7 +118,11 @@ Fix: add `@verifies <evidence-id>` above the test the plan's placement names
 
 ### The annotation quick fix
 
-For a `SPEC_ANNOTATION_MISSING` diagnostic, `textDocument/codeAction` offers one preferred `quickfix`, "Add Stele annotation", linked to the diagnostic. Its edit inserts `<!-- stele: spec v1 -->` as the first line, after a byte order mark if there is one, ended with the file's first line ending, or a line feed without one: exactly the bytes `stele annotate` writes. The edit uses `documentChanges` with the open document's version when the client supports it, and `changes` otherwise. A file with a malformed, unsupported, or misplaced annotation gets no fix; `stele annotate` leaves those to a person too.
+For a `SPEC_ANNOTATION_MISSING` diagnostic, `textDocument/codeAction` offers one preferred `quickfix`, "Add Stele annotation", linked to the diagnostic. Its edit inserts the annotation `stele annotate` would write, `<!-- stele: spec v2 -->` or, for a file that writes visible IDs or belongs to a version 1 capability, `<!-- stele: spec v1 -->`, as the first line, after a byte order mark if there is one, ended with the file's first line ending, or a line feed without one: exactly the bytes `stele annotate` writes. The edit uses `documentChanges` with the open document's version when the client supports it, and `changes` otherwise. A file with a malformed, unsupported, or misplaced annotation gets no fix; `stele annotate` leaves those to a person too.
+
+### IDs and links in a version 2 specification
+
+A [version 2 specification](/concepts/spec-format#version-2-hidden-identities-and-links) hides its Verification-IDs and links in HTML comments, so its Markdown preview reads as prose. The server shows them instead: an inlay hint after each heading shows its ID, and the heading's hover shows the ID and the links in both directions. Hover, definition, and references answer on the comment line as on its heading, and definition from an anchor lands on the heading line, never on the comment. The hints are the same for version 1 specifications. Clients that do not ask for inlay hints, or that turn them off, still get the hover.
 
 ## Commands
 
