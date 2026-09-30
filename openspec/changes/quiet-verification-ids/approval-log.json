@@ -1,0 +1,469 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8",
+      "reviewer": "jensvansteen",
+      "date": "2026-09-30",
+      "via": "agent-confirmed",
+      "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+      "scope": {
+        "kind": "change",
+        "id": "quiet-verification-ids"
+      },
+      "reviewDigest": "sha256:b875a76336d1668d46453eb6e135446d124f0244996571bc2e80d7ffaaadefc3",
+      "entries": [
+        {
+          "id": "scn.ids.0db6a666b9d4.unit",
+          "outcome": "approved",
+          "digest": "sha256:c0b95138add7782911980a3aceca6078c3be8a917e10519849b55af0fa5c71e8",
+          "scenario": "scn.ids.0db6a666b9d4",
+          "level": "unit",
+          "rationale": "JSON output is deterministic in-process output."
+        },
+        {
+          "id": "scn.ids.1f44342aea82.unit",
+          "outcome": "approved",
+          "digest": "sha256:7ba1b83d2f0e6bf333c0c5ab2ab3b612e925a099d5dc5df47f99b39a9e3420c5",
+          "scenario": "scn.ids.1f44342aea82",
+          "level": "unit",
+          "rationale": "Byte preservation is in-process over temporary files."
+        },
+        {
+          "id": "scn.ids.2428e33398d4.unit",
+          "outcome": "approved",
+          "digest": "sha256:270d69f60647f8644f846b1422a94ddab6134eb5376df4bc978fefcd1008bf39",
+          "scenario": "scn.ids.2428e33398d4",
+          "level": "unit",
+          "rationale": "Byte-level conversion, archive exclusion, and idempotence are in-process over a temporary project."
+        },
+        {
+          "id": "scn.ids.4d28dc7c702b.unit",
+          "outcome": "approved",
+          "digest": "sha256:5828417bdeb23ed0f7d1561172a72389a7afe214876f2a2a19c573db96a251e2",
+          "scenario": "scn.ids.4d28dc7c702b",
+          "level": "unit",
+          "rationale": "Refusing --change is argument validation in the CLI entry point."
+        },
+        {
+          "id": "scn.ids.4f8911cdd5c5.unit",
+          "outcome": "approved",
+          "digest": "sha256:dabe4064601633dd31c2e24473dfaebe58d4c9cd82ba165f8bd4f8be8009edf9",
+          "scenario": "scn.ids.4f8911cdd5c5",
+          "level": "unit",
+          "rationale": "Check mode and its exit codes run in process through the CLI entry point."
+        },
+        {
+          "id": "scn.ids.5db1e2400079.unit",
+          "outcome": "approved",
+          "digest": "sha256:0327ae28e1557eb52e5e1f5acf300ba978665b0ae3dd718ef3ef55a7d09c702b",
+          "scenario": "scn.ids.5db1e2400079",
+          "level": "unit",
+          "rationale": "Leaving files with a broken annotation or a -- value and still converting the rest is deterministic in-process logic."
+        },
+        {
+          "id": "scn.ids.83b2e0efd623.unit",
+          "outcome": "approved",
+          "digest": "sha256:d4f81283bae898d549218a5cffc888cc46ddb03a3a12e1a9b2ed8f8e01db9b57",
+          "scenario": "scn.ids.83b2e0efd623",
+          "level": "unit",
+          "rationale": "Insertion in both forms is in-process over a temporary change."
+        },
+        {
+          "id": "scn.ids.83b2e0efd623.e2e",
+          "outcome": "approved",
+          "digest": "sha256:6569c2d9486dc9353f3ed1eebef6cf6f0d4075d2d476fee7253c36d8d8b8f23d",
+          "scenario": "scn.ids.83b2e0efd623",
+          "level": "e2e",
+          "rationale": "Distinct risk: what the installed CLI prints and exits with after inserting."
+        },
+        {
+          "id": "scn.ids.9211a14a8ec9.unit",
+          "outcome": "approved",
+          "digest": "sha256:36c2e2d5c94ae576cd49479dc01fcf8ec7a9be69c8b3462ccfbcc8814acc0cb6",
+          "scenario": "scn.ids.9211a14a8ec9",
+          "level": "unit",
+          "rationale": "Check mode is in-process logic."
+        },
+        {
+          "id": "scn.ids.f66a12f01e2d.e2e",
+          "outcome": "approved",
+          "digest": "sha256:feedb76392340740d3559e68c09f2cb040c99aa8c377070767e8ef448ff1e8e0",
+          "scenario": "scn.ids.f66a12f01e2d",
+          "level": "e2e",
+          "rationale": "The promise is that the installed CLI reports the same approvals, freshness, and index before and after; only running the real executable end to end proves no digest path moved."
+        },
+        {
+          "id": "scn.languageserver.106cfbc87c5b.unit",
+          "outcome": "approved",
+          "digest": "sha256:ac2eae66ab39441a75015562f5ef9378a4d773f936b0b60538bf596acbc504ac",
+          "scenario": "scn.languageserver.106cfbc87c5b",
+          "level": "unit",
+          "rationale": "An in-process session clears the diagnostic after an edit."
+        },
+        {
+          "id": "scn.languageserver.132776ebe7c1.unit",
+          "outcome": "approved",
+          "digest": "sha256:fa3dcad9f164e0a6fb761ccecf9e4f6474c37d589ec4769a77bb9f37e4a13c19",
+          "scenario": "scn.languageserver.132776ebe7c1",
+          "level": "unit",
+          "rationale": "Definition from an anchor and from a comment line runs in an in-process session."
+        },
+        {
+          "id": "scn.languageserver.2d35637c302f.unit",
+          "outcome": "approved",
+          "digest": "sha256:cabe15d829023eec81c5322b53d68f6f83355447895af6c542880621f401bde3",
+          "scenario": "scn.languageserver.2d35637c302f",
+          "level": "unit",
+          "rationale": "Annotation diagnostics in an in-process session; the unsupported example moves from v2 to v3."
+        },
+        {
+          "id": "scn.languageserver.3e1017373b19.unit",
+          "outcome": "approved",
+          "digest": "sha256:571f78e79627e5fe75c37786fa74647dfb234ebbb3bbb7673272ea1a3f4c53ba",
+          "scenario": "scn.languageserver.3e1017373b19",
+          "level": "unit",
+          "rationale": "The fix's version must equal the annotate writer's choice; comparing both in process covers it."
+        },
+        {
+          "id": "scn.languageserver.3efdcf7c5cf2.unit",
+          "outcome": "approved",
+          "digest": "sha256:dd415aceef130dc76c4870d7e0a64674a66ef5b01fe9bc8a948182da5f1dc82a",
+          "scenario": "scn.languageserver.3efdcf7c5cf2",
+          "level": "unit",
+          "rationale": "The message composition from the catalogue is in-process."
+        },
+        {
+          "id": "scn.languageserver.4b2f05995999.unit",
+          "outcome": "approved",
+          "digest": "sha256:0a6a5f820c668ac4d287d3c7a8e4d432bd7265c15c631138b81ef1a6ecbbe09a",
+          "scenario": "scn.languageserver.4b2f05995999",
+          "level": "unit",
+          "rationale": "Refusing the fix for broken annotations is in-process; the unsupported example moves to v3."
+        },
+        {
+          "id": "scn.languageserver.4edc5f1a06b4.unit",
+          "outcome": "approved",
+          "digest": "sha256:b9a85c8813630144001056a5f3ed00d2a5f298c923bc61b4b89df965c616d6bd",
+          "scenario": "scn.languageserver.4edc5f1a06b4",
+          "level": "unit",
+          "rationale": "Code actions are answered in an in-process session."
+        },
+        {
+          "id": "scn.languageserver.4ff8b9cb33d7.unit",
+          "outcome": "approved",
+          "digest": "sha256:5e6b3055a6b180dd3159cee05908b93a9d7af738a2bb56ea4361629e07ebf194",
+          "scenario": "scn.languageserver.4ff8b9cb33d7",
+          "level": "unit",
+          "rationale": "The inlay hint request, range filtering, and labels run in an in-process session."
+        },
+        {
+          "id": "scn.languageserver.53c81eb42bf4.unit",
+          "outcome": "approved",
+          "digest": "sha256:b29793b190f5826e87e0fcb5943347a037e6439688f640abde5c4d8c93a82d54",
+          "scenario": "scn.languageserver.53c81eb42bf4",
+          "level": "unit",
+          "rationale": "The command fallback runs in an in-process session."
+        },
+        {
+          "id": "scn.languageserver.5df656e62280.unit",
+          "outcome": "approved",
+          "digest": "sha256:21265366b4bc3e42a55dc436143a85f6a63183d8d65971d60b5f9649a0acc5e6",
+          "scenario": "scn.languageserver.5df656e62280",
+          "level": "unit",
+          "rationale": "Stage selection is in-process logic of the session."
+        },
+        {
+          "id": "scn.languageserver.72a3e3ef9ecb.unit",
+          "outcome": "approved",
+          "digest": "sha256:a3ad935e670dffdce01cf7f046817b41229fccbadeb610ee91ce90b3794e2108",
+          "scenario": "scn.languageserver.72a3e3ef9ecb",
+          "level": "unit",
+          "rationale": "An in-process session publishes the stale information."
+        },
+        {
+          "id": "scn.languageserver.8431050348d1.unit",
+          "outcome": "approved",
+          "digest": "sha256:b4da8c0b201f9f6168df55d61eb147c23cc70364dd91f5b8313be0fbef8c5f5e",
+          "scenario": "scn.languageserver.8431050348d1",
+          "level": "unit",
+          "rationale": "An in-process session publishes the removed-behavior error."
+        },
+        {
+          "id": "scn.languageserver.a38c78f74cd4.unit",
+          "outcome": "approved",
+          "digest": "sha256:eba975e0346f131bc0822cdfc2b39b1279dfad54e029c7ac432fdcc602efa485",
+          "scenario": "scn.languageserver.a38c78f74cd4",
+          "level": "unit",
+          "rationale": "The card is composed from an in-process index with links in both directions."
+        },
+        {
+          "id": "scn.languageserver.e33a998bdf85.unit",
+          "outcome": "approved",
+          "digest": "sha256:411106317d165ca85ebe62a29edd71ff69dbc2b09e5878bf4df83b79efbffc5b",
+          "scenario": "scn.languageserver.e33a998bdf85",
+          "level": "unit",
+          "rationale": "An in-process session publishes the diagnostic."
+        },
+        {
+          "id": "scn.languageserver.e6a664740343.unit",
+          "outcome": "approved",
+          "digest": "sha256:8c74aed5f2f5ed1309775868fa04c478d5067d965a3e35707730c8be19daba65",
+          "scenario": "scn.languageserver.e6a664740343",
+          "level": "unit",
+          "rationale": "An in-process session publishes the diagnostic."
+        },
+        {
+          "id": "scn.languageserver.fe68c635aa85.unit",
+          "outcome": "approved",
+          "digest": "sha256:18580a63df2d3e784a08e5288f99d8f5f358377933a12907dad9778457ca721b",
+          "scenario": "scn.languageserver.fe68c635aa85",
+          "level": "unit",
+          "rationale": "Comparing the edit's bytes with the annotate writer is in-process."
+        },
+        {
+          "id": "scn.specannotation.0d7c07caa518.unit",
+          "outcome": "approved",
+          "digest": "sha256:f5b8b705dfad922a13dfdcbbc42f7ee7f0e44594651ba3956873badb4ba437d9",
+          "scenario": "scn.specannotation.0d7c07caa518",
+          "level": "unit",
+          "rationale": "Whitespace, CRLF, and byte order mark tolerance is pure parsing of one line."
+        },
+        {
+          "id": "scn.specannotation.0de8bd2cbe54.unit",
+          "outcome": "approved",
+          "digest": "sha256:a84cf6cc04f9c8c47842e6dad287337a49ff13eb2f643cd094d6ffac149f6a62",
+          "scenario": "scn.specannotation.0de8bd2cbe54",
+          "level": "unit",
+          "rationale": "Classifying a first line as version 1 or 2 is a pure function of the line; no I/O is needed."
+        },
+        {
+          "id": "scn.specannotation.10178af5c550.unit",
+          "outcome": "approved",
+          "digest": "sha256:db1bd4acc7ec2c41689e0b2cc30c8252494a0695425ec837fa92356c02f4267a",
+          "scenario": "scn.specannotation.10178af5c550",
+          "level": "unit",
+          "rationale": "Malformed annotation detection is pure parsing."
+        },
+        {
+          "id": "scn.specannotation.1aaf0a9528b5.unit",
+          "outcome": "approved",
+          "digest": "sha256:a87302834efb08920e5b5505c270c37a2aba998267b1b30f0897dabd0a806247",
+          "scenario": "scn.specannotation.1aaf0a9528b5",
+          "level": "unit",
+          "rationale": "Carrying a version 1 capability's targets and version is in-process over temporary files; proves the version 1 path still works."
+        },
+        {
+          "id": "scn.specannotation.2681b7fc2880.unit",
+          "outcome": "approved",
+          "digest": "sha256:f961a5b575b9d5eff75b3fc859e001c86603bd6e8d7e35c215e83e786a2326fa",
+          "scenario": "scn.specannotation.2681b7fc2880",
+          "level": "unit",
+          "rationale": "Misplaced annotation detection and its policy severity are pure logic over file lines."
+        },
+        {
+          "id": "scn.specannotation.4306024a55c2.integration",
+          "outcome": "approved",
+          "digest": "sha256:b0adc4ac65dc0d04e6a23321c5ec1b823e1a926d9d420c8e6b3f9c3229673544",
+          "scenario": "scn.specannotation.4306024a55c2",
+          "level": "integration",
+          "rationale": "Strict validation, delta parsing, and archive merging belong to the real bundled OpenSpec; the risk is OpenSpec rejecting or dropping a comment."
+        },
+        {
+          "id": "scn.specannotation.6434ff2d493c.unit",
+          "outcome": "approved",
+          "digest": "sha256:bcc092bfeefe60a84f7572b61b00d1a86d9bb86af3bdf8b3f210a9cb7fe0a695",
+          "scenario": "scn.specannotation.6434ff2d493c",
+          "level": "unit",
+          "rationale": "Field parsing and the warning are pure logic over the first line and a configuration value."
+        },
+        {
+          "id": "scn.specannotation.6bd9c9356646.unit",
+          "outcome": "approved",
+          "digest": "sha256:127e7f76647703f3e70737623202cb4557343aaba029e4c01491c3a7a9f645db",
+          "scenario": "scn.specannotation.6bd9c9356646",
+          "level": "unit",
+          "rationale": "Idempotence of annotate with normalization is in-process over a temporary project."
+        },
+        {
+          "id": "scn.specannotation.79f9cdfa9110.unit",
+          "outcome": "approved",
+          "digest": "sha256:78e635e6689fce37327bbb908f7af38296f6ce6d6dcc85e30b9f50dc047fab68",
+          "scenario": "scn.specannotation.79f9cdfa9110",
+          "level": "unit",
+          "rationale": "Form checking against the file's version is a pure parser case with exact codes and lines."
+        },
+        {
+          "id": "scn.specannotation.7a12f1bf3cf0.unit",
+          "outcome": "approved",
+          "digest": "sha256:0689683243798ad82b9a09bee854133bbb08e8830d606ebff5271a24eb08dcad",
+          "scenario": "scn.specannotation.7a12f1bf3cf0",
+          "level": "unit",
+          "rationale": "Annotating a new capability's delta in version 2 with ID comments and matching line numbers is in-process over a temporary change."
+        },
+        {
+          "id": "scn.specannotation.83d1cca317e3.integration",
+          "outcome": "approved",
+          "digest": "sha256:c0f1d74098ae862d82e939d46768727f7cd43d9bfa4d9bf9d3fb9a3a393a7c59",
+          "scenario": "scn.specannotation.83d1cca317e3",
+          "level": "integration",
+          "rationale": "The template reaches the agent only through the real bundled OpenSpec printing its instructions; a unit test of the template string cannot show that."
+        },
+        {
+          "id": "scn.specannotation.891dc5981a64.unit",
+          "outcome": "approved",
+          "digest": "sha256:4efdf70fbfec0d08dc15780b4a1e659cbb17c921e0ef583b13952057d310b72b",
+          "scenario": "scn.specannotation.891dc5981a64",
+          "level": "unit",
+          "rationale": "Malformed and misplaced comments are pure parser cases; the same table as the version 1 lines proves identical diagnostics."
+        },
+        {
+          "id": "scn.specannotation.8c8c986f5527.unit",
+          "outcome": "approved",
+          "digest": "sha256:2bc51ca896cea51e76b490eb9e7473c74e35fc7665d34d60a94a5a3ff4c67e51",
+          "scenario": "scn.specannotation.8c8c986f5527",
+          "level": "unit",
+          "rationale": "The inserted version is a pure function of the file's first metadata line and its capability's current annotation; a table covers each branch."
+        },
+        {
+          "id": "scn.specannotation.a4d928d777c6.unit",
+          "outcome": "approved",
+          "digest": "sha256:9384f3c6545224a31587a9d72e8460c7d13c4581f0ab6c7ce8115ab3fcd739b3",
+          "scenario": "scn.specannotation.a4d928d777c6",
+          "level": "unit",
+          "rationale": "Rewriting lines of the other form, leaving an unconvertible title, and keeping text and IDs are in-process over temporary files."
+        },
+        {
+          "id": "scn.specannotation.a518efc1ddd8.unit",
+          "outcome": "approved",
+          "digest": "sha256:bdbebeab7de6002542fbe6cad7091eb41ce5ceb7164754460aad5a8a20b809c0",
+          "scenario": "scn.specannotation.a518efc1ddd8",
+          "level": "unit",
+          "rationale": "Check mode writing nothing and its JSON are in-process through the CLI entry point."
+        },
+        {
+          "id": "scn.specannotation.a518efc1ddd8.e2e",
+          "outcome": "approved",
+          "digest": "sha256:562ff6efe73c9ec38c16be165d13b360a20b83baca3870f8aa81dabf5432c6f5",
+          "scenario": "scn.specannotation.a518efc1ddd8",
+          "level": "e2e",
+          "rationale": "Distinct risk: the installed executable's exit code and JSON on standard output, which the in-process test cannot show."
+        },
+        {
+          "id": "scn.specannotation.b5089df30606.unit",
+          "outcome": "approved",
+          "digest": "sha256:12fffb505cd2347bc854f584db71038125a4bc7e4791e8d69a6ba9f03d99aaad",
+          "scenario": "scn.specannotation.b5089df30606",
+          "level": "unit",
+          "rationale": "Parser, verification, and index run in process; comparing the index JSON of a version 1 and a version 2 copy of one fixture is the direct proof that both forms mean the same."
+        },
+        {
+          "id": "scn.specannotation.c1a89d2bc235.unit",
+          "outcome": "approved",
+          "digest": "sha256:feef376e1b4b47a071123f38f463704b764b959a257e13d40e8ecaa89894f1a7",
+          "scenario": "scn.specannotation.c1a89d2bc235",
+          "level": "unit",
+          "rationale": "The set of supported versions is pure logic; the risk is still accepting an unknown version after v2 became valid."
+        },
+        {
+          "id": "scn.specannotation.c1e6a83408c6.unit",
+          "outcome": "approved",
+          "digest": "sha256:df950c779576fd56e7a574a6269bdbedb1c5aea4f55a8ed3f00597bc35c439fa",
+          "scenario": "scn.specannotation.c1e6a83408c6",
+          "level": "unit",
+          "rationale": "Byte preservation of the insert is in-process logic over temporary files; the risk is the chosen version or line ending."
+        },
+        {
+          "id": "scn.specannotation.cef3e06a8ba8.integration",
+          "outcome": "approved",
+          "digest": "sha256:df42e311cdbec3acf276f3ae9a6aa88ae6e56217e431a8f35c010f565092f892",
+          "scenario": "scn.specannotation.cef3e06a8ba8",
+          "level": "integration",
+          "rationale": "The risk is a real Markdown renderer showing the comments; only rendering with the documentation site's own renderer (VitePress createMarkdownRenderer) can show it."
+        },
+        {
+          "id": "scn.specannotation.db2f08beff7a.unit",
+          "outcome": "approved",
+          "digest": "sha256:c93b7de9194a0a3d7f4fd6c5e7a558d43455d9b89ddb173db27c1c4e383128c9",
+          "scenario": "scn.specannotation.db2f08beff7a",
+          "level": "unit",
+          "rationale": "Leaving broken files and still annotating others is in-process over temporary files."
+        },
+        {
+          "id": "scn.specannotation.dfe775967c44.unit",
+          "outcome": "approved",
+          "digest": "sha256:b11b382b24b664a36583c2021cf65a987f6c2faac30854d883adcee0666f6ea0",
+          "scenario": "scn.specannotation.dfe775967c44",
+          "level": "unit",
+          "rationale": "Init annotating once and leaving archives alone is in-process over a temporary project."
+        },
+        {
+          "id": "scn.specannotation.e419861e4e50.unit",
+          "outcome": "approved",
+          "digest": "sha256:c19ac684ecd4d85044cc839b61a2f19cc45f5381b48e8848274824282d085db7",
+          "scenario": "scn.specannotation.e419861e4e50",
+          "level": "unit",
+          "rationale": "Carrying targets and the current specification's version is in-process logic over temporary files."
+        },
+        {
+          "id": "scn.specannotation.f0d8e6fbaa2d.unit",
+          "outcome": "approved",
+          "digest": "sha256:2ae05e168db1b4e9bc331d20aba417049ce8e49676bde89eae2bb210be8ca4c2",
+          "scenario": "scn.specannotation.f0d8e6fbaa2d",
+          "level": "unit",
+          "rationale": "Policy-dependent exit codes of ids --check are in-process logic."
+        }
+      ],
+      "scenarios": {
+        "scn.ids.0db6a666b9d4": "Report IDs as JSON - **WHEN** `stele ids --json` runs - **THEN** it prints deterministic JSON listing each ID with its kind, title, file, and line",
+        "scn.ids.1f44342aea82": "Preserve existing IDs and every other byte - **WHEN** a delta spec uses CRLF line endings, has no final newline, and already has some IDs, including an invalid one - **THEN** only missing IDs are added, existing lines are unchanged, and a second run changes nothing",
+        "scn.ids.2428e33398d4": "Migrate current specifications and active changes - **WHEN** `stele ids --migrate` runs in a project with a version 1 current specification that has a `Targets:` line and a `Relies on:` line, an unannotated current specification, a version 1 active change with CRLF line endings, and an archived change - **THEN** both current specifications and the change's delta specs start with a version 2 annotation, keep their `targets` field and their `Targets:` line, have every ID and link as a metadata comment on the line that held the visible line, keep their line endings and every other byte, the archived change is byte-for-byte unchanged, and a second run changes no file",
+        "scn.ids.4d28dc7c702b": "Refuse a migration narrowed to one change - **WHEN** `stele ids --migrate --change \u003cid\u003e` runs - **THEN** it writes nothing, says that a migration covers the current specifications and every active change together, and exits with `2`",
+        "scn.ids.4f8911cdd5c5": "Check the migration without writing - **WHEN** `stele ids --migrate --check` runs in a project with one version 1 current specification, and then runs again after `stele ids --migrate` - **THEN** the first run writes nothing, lists the file, and exits with `1`, and the second run exits with `0`",
+        "scn.ids.5db1e2400079": "Leave a file that cannot be converted - **WHEN** `stele ids --migrate --json` runs in a project where one delta spec starts with `\u003c!-- stele: spec v3 --\u003e`, one current specification has a `Relies on:` line whose title contains `--`, and the other files are version 1 - **THEN** the two files are unchanged and listed as `left` with their reasons and lines, the other files are listed as `migrated` and converted, and the command exits with `1`",
+        "scn.ids.83b2e0efd623": "Insert IDs below headings that lack them - **WHEN** `stele ids` runs for a change with a version 2 delta spec and a version 1 delta spec whose requirement and scenario headings have no IDs - **THEN** each heading of the version 2 file gets an `\u003c!-- id: … --\u003e` line directly below it, each heading of the version 1 file gets a `Verification-ID:` line directly below it, the command reports each ID with its file and line, and proposal verification then finds no missing ID",
+        "scn.ids.9211a14a8ec9": "Check for missing IDs without writing - **WHEN** `stele ids --check` runs while a heading lacks an ID - **THEN** no file changes, the command lists each missing heading, and it exits with code `1`, or with code `0` once none is missing",
+        "scn.ids.f66a12f01e2d": "Keep approvals, digests, and locations through migration - **WHEN** `stele ids --migrate` runs in a version 1 project whose active change has approved plan entries, an approved UI mapping, and a recorded passing execution - **THEN** afterwards the plan entries and the UI mapping are still approved, the execution is not stale, and `stele index --all` gives the same requirements, scenarios, texts, links, and source lines as before, differing only in each file's and item's version",
+        "scn.languageserver.106cfbc87c5b": "Clear a fixed problem - **WHEN** the unknown ID in an anchor is corrected to a declared ID - **THEN** the diagnostic on that line is removed",
+        "scn.languageserver.132776ebe7c1": "Navigate from anchors and hidden IDs in a version 2 specification - **WHEN** go to definition is requested on an `@verifies scn.….unit` anchor of a scenario declared in a version 2 specification, and then on that scenario's `\u003c!-- id: … --\u003e` line - **THEN** the first result is the scenario heading's line, not the comment's line, and the second result is the anchor's location, as from the heading",
+        "scn.languageserver.2d35637c302f": "Show annotation problems in a specification - **WHEN** one delta spec of an active change has no Stele annotation and another starts with `\u003c!-- stele: spec v3 --\u003e`, in a project without an `unannotatedSpecs` policy - **THEN** the first file has a `SPEC_ANNOTATION_MISSING` warning on line 1 whose fix names `stele annotate --change` with the change ID, and the second has a `SPEC_ANNOTATION_UNSUPPORTED` error on line 1",
+        "scn.languageserver.3e1017373b19": "Offer the version that stele annotate chooses - **WHEN** code actions are requested for an unannotated delta spec of a new capability whose headings carry `\u003c!-- id: … --\u003e` comments, and for one whose headings carry `Verification-ID:` lines - **THEN** the first fix inserts `\u003c!-- stele: spec v2 --\u003e` and the second `\u003c!-- stele: spec v1 --\u003e`, each byte-for-byte what `stele annotate` writes for the file",
+        "scn.languageserver.3efdcf7c5cf2": "Explain a finding with the diagnostic catalogue - **WHEN** an active change has approved evidence without a test anchor - **THEN** the diagnostic's message contains the finding's message, the catalogue's meaning for `LINK_EVIDENCE_MISSING`, and its fix step, and the fix names `--change` with the change ID",
+        "scn.languageserver.4b2f05995999": "Leave broken annotations to a person - **WHEN** code actions are requested for a specification whose first line is `\u003c!-- stele: spec --\u003e`, one whose first line is `\u003c!-- stele: spec v3 --\u003e`, and one with the annotation on line 3 - **THEN** no \"Add Stele annotation\" fix is offered for any of them",
+        "scn.languageserver.4edc5f1a06b4": "Offer the annotation quick fix - **WHEN** code actions are requested for line 1 of an open delta spec that has no annotation - **THEN** the result contains one preferred quick fix \"Add Stele annotation\" linked to the `SPEC_ANNOTATION_MISSING` diagnostic, whose edit inserts the annotation at the start of the file",
+        "scn.languageserver.4ff8b9cb33d7": "Show IDs as inlay hints - **WHEN** inlay hints are requested for the full range of a version 2 specification with a requirement that relies on one requirement and is relied on by two, one of its scenarios with an ID, and one scenario without an ID, and then for a range holding only the scenario heading with an ID - **THEN** the first answer has a hint at the end of the requirement heading labelled with its ID, `· relies on 1`, and `· relied on by 2`, and one at the end of the scenario heading labelled with the scenario's ID, and none for the scenario without an ID, and the second answer has only the scenario's hint",
+        "scn.languageserver.53c81eb42bf4": "Apply the fix through a command - **WHEN** the client does not declare support for code action literals and executes the offered \"Add Stele annotation\" command - **THEN** the server asks the client to apply the same edit to the file",
+        "scn.languageserver.5df656e62280": "Check a change in planning at the proposal stage - **WHEN** an active change has requirements without code anchors and a linkage plan with no approved entry, and then one entry is approved - **THEN** before the approval neither `LINK_CODE_MISSING` nor `PLAN_UNAPPROVED` is published for the change, and after it the requirement headings have `LINK_CODE_MISSING` diagnostics and still no `PLAN_UNAPPROVED`",
+        "scn.languageserver.72a3e3ef9ecb": "Flag stale results - **WHEN** a scenario's stored outcome was recorded before one of the verified inputs changed - **THEN** the scenario heading and its test anchor have an informational diagnostic that says the result is stale",
+        "scn.languageserver.8431050348d1": "Flag a test anchored to removed behavior - **WHEN** an active change with an approved plan entry removes a requirement, and a test still carries `@verifies` for one of that requirement's scenarios - **THEN** the anchor line has a `LINK_REMOVED_BEHAVIOR_ANCHORED` error",
+        "scn.languageserver.a38c78f74cd4": "Hover a requirement heading of a version 2 specification - **WHEN** the cursor is on the heading of a version 2 requirement that relies on a `domain/billing` requirement and on an ID no specification declares, and that a `community/rents` requirement relies on - **THEN** the hover shows the requirement's ID first, the billing requirement's ID, title, capability path, and scope, the undeclared ID marked unknown, the relying rents requirement with its ID, title, capability path, and scope, and then the implementation and test locations",
+        "scn.languageserver.e33a998bdf85": "Flag approved evidence without a test - **WHEN** a scenario's e2e evidence entry is approved and no test carries `@verifies` for it - **THEN** the scenario heading has a `LINK_EVIDENCE_MISSING` diagnostic with the severity `stele verify` reports, naming the missing evidence ID",
+        "scn.languageserver.e6a664740343": "Flag an unknown ID in an anchor - **WHEN** a source file contains `// @implements req.todo.000000000000` and no specification declares that ID - **THEN** that line has an error diagnostic with the code `stele verify` reports for an undeclared anchor",
+        "scn.languageserver.fe68c635aa85": "Write the same bytes as stele annotate - **WHEN** the quick fix's edit is applied to a specification with CRLF line endings and no final newline, and to one that starts with a byte order mark - **THEN** each result is byte-for-byte what `stele annotate` writes for the same file",
+        "scn.specannotation.0d7c07caa518": "Tolerate whitespace, line endings, and a byte order mark - **WHEN** a specification starts with a byte order mark and its first line is ` \u003c!--stele: spec v1--\u003e` followed by a CRLF line ending - **THEN** Stele recognizes version `v1` exactly as for the canonical form",
+        "scn.specannotation.0de8bd2cbe54": "Recognize the canonical annotation - **WHEN** one specification's first line is `\u003c!-- stele: spec v1 --\u003e` and another's is `\u003c!-- stele: spec v2 --\u003e` - **THEN** Stele treats them as Stele specifications of versions `v1` and `v2` and reports no annotation diagnostic",
+        "scn.specannotation.10178af5c550": "Reject a malformed annotation - **WHEN** the first line is `\u003c!-- stele: spec --\u003e` or `\u003c!-- stele: specification v1 --\u003e` - **THEN** verification reports a `SPEC_ANNOTATION_MALFORMED` error naming the file, and fails",
+        "scn.specannotation.1aaf0a9528b5": "Carry the capability's targets into a new delta spec annotation - **WHEN** `stele ids --change \u003cid\u003e` runs for an unannotated delta spec of capability `share`, whose current specification starts with `\u003c!-- stele: spec v1; targets: ios, android --\u003e` - **THEN** the delta spec starts with `\u003c!-- stele: spec v1; targets: ios, android --\u003e`, and a second run changes nothing",
+        "scn.specannotation.2681b7fc2880": "Report an annotation below the first line - **WHEN** a specification's first line is a heading and its third line is `\u003c!-- stele: spec v1 --\u003e` - **THEN** Stele does not treat the file as annotated and reports `SPEC_ANNOTATION_MISPLACED` for line 3 instead of `SPEC_ANNOTATION_MISSING`, with the severity that the project's policy gives a missing annotation",
+        "scn.specannotation.4306024a55c2": "Validate and archive a version 2 change with OpenSpec - **WHEN** a version 2 change that adds a requirement with a link, modifies an existing requirement of a version 2 current specification, renames another, removes a third, and creates a new capability is validated strictly and archived with the bundled OpenSpec, and `stele annotate --specs --targets-from` runs with the archive directory - **THEN** strict validation passes, every requirement and scenario of both current specifications has its `\u003c!-- id: … --\u003e` comment directly below its heading with the IDs the change declared, the link's comment is kept, the new capability's specification starts with `\u003c!-- stele: spec v2 --\u003e`, and `stele validate --specs` passes",
+        "scn.specannotation.6434ff2d493c": "Ignore fields with a warning - **WHEN** the first line is `\u003c!-- stele: spec v1; targets: vscode, zed; owner --\u003e` in a project that configures `vscode` and `zed` - **THEN** Stele recognizes version `v1` with the targets `vscode` and `zed`, reports one `SPEC_ANNOTATION_FIELD_IGNORED` warning for `owner`, and reports no warning for `targets`",
+        "scn.specannotation.6bd9c9356646": "Change nothing on a second run - **WHEN** `stele annotate --all` runs twice on the same project - **THEN** the second run writes no file, reports every file as already annotated, and exits with `0`",
+        "scn.specannotation.79f9cdfa9110": "Report a metadata line in the other version's form - **WHEN** a version 2 delta spec has a `Verification-ID:` line below one scenario heading, and a version 1 delta spec has an `\u003c!-- id: … --\u003e` comment below one requirement heading - **THEN** verification reports `SPEC_METADATA_FORM` for both lines with their files and lines and the fix `stele ids --migrate`, both headings keep their IDs, no missing-ID error is reported, and verification fails",
+        "scn.specannotation.7a12f1bf3cf0": "Add the annotation together with missing IDs - **WHEN** `stele ids --change \u003cid\u003e` runs for a delta spec of a new capability without an annotation and without IDs - **THEN** the file starts with `\u003c!-- stele: spec v2 --\u003e`, every heading has an `\u003c!-- id: … --\u003e` comment directly below it, the reported ID line numbers match the written file, and a second run changes nothing",
+        "scn.specannotation.83d1cca317e3": "Start new delta specs from an annotated template - **WHEN** `stele init` installs the `stele` schema and OpenSpec prints the instructions for a change's `specs` artifact - **THEN** the specification template in those instructions starts with `\u003c!-- stele: spec v2 --\u003e`",
+        "scn.specannotation.891dc5981a64": "Reject malformed metadata comments - **WHEN** a version 2 specification has `\u003c!-- id: scn.cart.3c4d5e6f7a8b --\u003e` below a requirement heading, `\u003c!-- relies-on: scn.cart.3c4d5e6f7a8b --\u003e` below a requirement heading, `\u003c!-- relies-on: req.cart.2b3c4d5e6f7a --\u003e` below a scenario heading, and `\u003c!-- note: keep this short --\u003e` below another requirement heading - **THEN** verification reports the same codes as for the equivalent version 1 lines, `ID_FORMAT`, `SPEC_LINK_MALFORMED`, and `SPEC_LINK_MISPLACED`, with their lines, and treats the `note` comment as requirement text",
+        "scn.specannotation.8c8c986f5527": "Choose the version from the file's metadata - **WHEN** `stele annotate --change \u003cid\u003e` runs for three unannotated delta specs of capabilities whose current specifications are version 1: one whose first metadata line is `Verification-ID: req.cart.2b3c4d5e6f7a`, one whose first metadata line is `\u003c!-- id: req.cart.2b3c4d5e6f7a --\u003e`, and one without metadata lines - **THEN** the first and third files start with `\u003c!-- stele: spec v1 --\u003e` and the second with `\u003c!-- stele: spec v2 --\u003e`",
+        "scn.specannotation.a4d928d777c6": "Normalize metadata lines to the file's version - **WHEN** `stele annotate --specs` runs after an archive merged a version 1 requirement block, with a `Verification-ID:` line and a `Relies on:` line, into a current specification annotated `\u003c!-- stele: spec v2 --\u003e`, and a second current specification holds a `Relies on:` line whose title contains `--` in a version 2 file - **THEN** the first file's two lines become `\u003c!-- id: … --\u003e` and `\u003c!-- relies-on: … --\u003e` comments on the same lines with every other byte unchanged, the second file is unchanged and reported with the line, the command exits with `1`, and every requirement and scenario of the first file keeps its text and ID",
+        "scn.specannotation.a518efc1ddd8": "Check annotations without writing - **WHEN** `stele annotate --specs --check --json` runs while one current specification lacks an annotation - **THEN** no file changes, the JSON output lists that file as missing and the others as annotated, and the command exits with `1`, or with `0` once every file is annotated",
+        "scn.specannotation.b5089df30606": "Read hidden identities and links like visible ones - **WHEN** the same current specification and active change are verified and indexed once in version 1 and once in version 2, where the version 2 files replace each `Verification-ID:` and `Relies on:` line with its metadata comment on the same line and keep a `Targets:` line - **THEN** `stele verify` reports the same findings and `stele index --all` gives the same requirements, scenarios, texts, digests, links, targets, and source lines, differing only in each file's and item's version",
+        "scn.specannotation.c1a89d2bc235": "Reject an unsupported version - **WHEN** the first line is `\u003c!-- stele: spec v3 --\u003e` - **THEN** verification reports a `SPEC_ANNOTATION_UNSUPPORTED` error naming the file and the version, and fails",
+        "scn.specannotation.c1e6a83408c6": "Annotate the files of a scope and preserve every other byte - **WHEN** `stele annotate --change \u003cid\u003e` runs for a change with one delta spec of a new capability, without metadata lines, using CRLF line endings without a final newline, and one delta spec that is already annotated - **THEN** the first file gains `\u003c!-- stele: spec v2 --\u003e` followed by CRLF as its first line with every other byte unchanged, the second file is unchanged, and the command reports the annotated file",
+        "scn.specannotation.cef3e06a8ba8": "Render a version 2 specification as prose - **WHEN** a version 2 specification with IDs, a link, and a `Targets:` line is rendered by the Markdown renderer of the documentation site - **THEN** the rendered text contains the headings, the requirement and scenario text, and the `Targets:` line, and contains no ID and no `relies-on` value",
+        "scn.specannotation.db2f08beff7a": "Leave broken annotations for a person to fix - **WHEN** `stele annotate --all` finds one file with a malformed first-line annotation, one with an unsupported version, and one with an annotation on a later line - **THEN** it leaves all three files unchanged, names each with its problem, still annotates the other files that lack an annotation, and exits with `1`",
+        "scn.specannotation.dfe775967c44": "Annotate existing specifications once - **WHEN** `stele init` runs in an OpenSpec project with an unannotated current specification, an unannotated active change, and an archived change, and then runs again - **THEN** the first run annotates the current specification and the active change's delta specs and lists them, the archived change is unchanged, and the second run changes no specification",
+        "scn.specannotation.e419861e4e50": "Annotate a delta spec with its capability's targets - **WHEN** `stele annotate --change \u003cid\u003e` runs for an unannotated delta spec without metadata lines of a capability whose current specification starts with `\u003c!-- stele: spec v1; targets: api, web --\u003e` - **THEN** the delta spec's new first line is `\u003c!-- stele: spec v1; targets: api, web --\u003e`",
+        "scn.specannotation.f0d8e6fbaa2d": "Check a missing annotation according to the policy - **WHEN** `stele ids --check` runs for a change whose delta specs have every ID but one lacks an annotation - **THEN** it lists the unannotated file and exits with `0` under the default `warn` policy, and with `1` when `unannotatedSpecs` is `error`"
+      }
+    }
+  ]
+}

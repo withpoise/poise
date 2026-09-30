@@ -8,7 +8,15 @@
           "id": "scn.ids.0db6a666b9d4.unit",
           "level": "unit",
           "rationale": "JSON output is deterministic in-process output.",
-          "placement": "internal/stele/ids_test.go, existing test"
+          "placement": "internal/stele/ids_test.go, existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:c0b95138add7782911980a3aceca6078c3be8a917e10519849b55af0fa5c71e8",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -18,7 +26,15 @@
           "id": "scn.ids.1f44342aea82.unit",
           "level": "unit",
           "rationale": "Byte preservation is in-process over temporary files.",
-          "placement": "internal/stele/ids_test.go, existing test"
+          "placement": "internal/stele/ids_test.go, existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:7ba1b83d2f0e6bf333c0c5ab2ab3b612e925a099d5dc5df47f99b39a9e3420c5",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -28,7 +44,15 @@
           "id": "scn.ids.2428e33398d4.unit",
           "level": "unit",
           "rationale": "Byte-level conversion, archive exclusion, and idempotence are in-process over a temporary project.",
-          "placement": "internal/stele/ids_migrate_test.go, a new test file beside ids_test.go"
+          "placement": "internal/stele/ids_migrate_test.go, a new test file beside ids_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:270d69f60647f8644f846b1422a94ddab6134eb5376df4bc978fefcd1008bf39",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -38,7 +62,15 @@
           "id": "scn.ids.4d28dc7c702b.unit",
           "level": "unit",
           "rationale": "Refusing --change is argument validation in the CLI entry point.",
-          "placement": "internal/stele/cli_test.go"
+          "placement": "internal/stele/cli_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:5828417bdeb23ed0f7d1561172a72389a7afe214876f2a2a19c573db96a251e2",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -48,7 +80,15 @@
           "id": "scn.ids.4f8911cdd5c5.unit",
           "level": "unit",
           "rationale": "Check mode and its exit codes run in process through the CLI entry point.",
-          "placement": "internal/stele/cli_test.go, beside the ids check tests"
+          "placement": "internal/stele/cli_test.go, beside the ids check tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:dabe4064601633dd31c2e24473dfaebe58d4c9cd82ba165f8bd4f8be8009edf9",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -58,7 +98,15 @@
           "id": "scn.ids.5db1e2400079.unit",
           "level": "unit",
           "rationale": "Leaving files with a broken annotation or a -- value and still converting the rest is deterministic in-process logic.",
-          "placement": "internal/stele/ids_migrate_test.go"
+          "placement": "internal/stele/ids_migrate_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:0327ae28e1557eb52e5e1f5acf300ba978665b0ae3dd718ef3ef55a7d09c702b",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -68,13 +116,29 @@
           "id": "scn.ids.83b2e0efd623.unit",
           "level": "unit",
           "rationale": "Insertion in both forms is in-process over a temporary change.",
-          "placement": "internal/stele/ids_test.go, existing test extended to a version 2 delta"
+          "placement": "internal/stele/ids_test.go, existing test extended to a version 2 delta",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:d4f81283bae898d549218a5cffc888cc46ddb03a3a12e1a9b2ed8f8e01db9b57",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         },
         {
           "id": "scn.ids.83b2e0efd623.e2e",
           "level": "e2e",
           "rationale": "Distinct risk: what the installed CLI prints and exits with after inserting.",
-          "placement": "tests/cli.test.mts, existing test"
+          "placement": "tests/cli.test.mts, existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:6569c2d9486dc9353f3ed1eebef6cf6f0d4075d2d476fee7253c36d8d8b8f23d",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -84,7 +148,15 @@
           "id": "scn.ids.9211a14a8ec9.unit",
           "level": "unit",
           "rationale": "Check mode is in-process logic.",
-          "placement": "internal/stele/ids_test.go, existing test"
+          "placement": "internal/stele/ids_test.go, existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:36c2e2d5c94ae576cd49479dc01fcf8ec7a9be69c8b3462ccfbcc8814acc0cb6",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -94,7 +166,15 @@
           "id": "scn.ids.f66a12f01e2d.e2e",
           "level": "e2e",
           "rationale": "The promise is that the installed CLI reports the same approvals, freshness, and index before and after; only running the real executable end to end proves no digest path moved.",
-          "placement": "tests/cli.test.mts, on a temporary project with an approved plan, UI mapping, and evidence"
+          "placement": "tests/cli.test.mts, on a temporary project with an approved plan, UI mapping, and evidence",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:feedb76392340740d3559e68c09f2cb040c99aa8c377070767e8ef448ff1e8e0",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -104,7 +184,15 @@
           "id": "scn.languageserver.106cfbc87c5b.unit",
           "level": "unit",
           "rationale": "An in-process session clears the diagnostic after an edit.",
-          "placement": "internal/stele/lsp_diagnostics_test.go, existing test"
+          "placement": "internal/stele/lsp_diagnostics_test.go, existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:ac2eae66ab39441a75015562f5ef9378a4d773f936b0b60538bf596acbc504ac",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -114,7 +202,15 @@
           "id": "scn.languageserver.132776ebe7c1.unit",
           "level": "unit",
           "rationale": "Definition from an anchor and from a comment line runs in an in-process session.",
-          "placement": "internal/stele/lsp_definition_test.go"
+          "placement": "internal/stele/lsp_definition_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:fa3dcad9f164e0a6fb761ccecf9e4f6474c37d589ec4769a77bb9f37e4a13c19",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -124,7 +220,15 @@
           "id": "scn.languageserver.2d35637c302f.unit",
           "level": "unit",
           "rationale": "Annotation diagnostics in an in-process session; the unsupported example moves from v2 to v3.",
-          "placement": "internal/stele/lsp_diagnostics_test.go, existing test"
+          "placement": "internal/stele/lsp_diagnostics_test.go, existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:cabe15d829023eec81c5322b53d68f6f83355447895af6c542880621f401bde3",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -134,7 +238,15 @@
           "id": "scn.languageserver.3e1017373b19.unit",
           "level": "unit",
           "rationale": "The fix's version must equal the annotate writer's choice; comparing both in process covers it.",
-          "placement": "internal/stele/lsp_codeaction_test.go"
+          "placement": "internal/stele/lsp_codeaction_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:571f78e79627e5fe75c37786fa74647dfb234ebbb3bbb7673272ea1a3f4c53ba",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -144,7 +256,15 @@
           "id": "scn.languageserver.3efdcf7c5cf2.unit",
           "level": "unit",
           "rationale": "The message composition from the catalogue is in-process.",
-          "placement": "internal/stele/lsp_diagnostics_test.go, existing test"
+          "placement": "internal/stele/lsp_diagnostics_test.go, existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:dd415aceef130dc76c4870d7e0a64674a66ef5b01fe9bc8a948182da5f1dc82a",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -154,7 +274,15 @@
           "id": "scn.languageserver.4b2f05995999.unit",
           "level": "unit",
           "rationale": "Refusing the fix for broken annotations is in-process; the unsupported example moves to v3.",
-          "placement": "internal/stele/lsp_codeaction_test.go, existing test"
+          "placement": "internal/stele/lsp_codeaction_test.go, existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:0a6a5f820c668ac4d287d3c7a8e4d432bd7265c15c631138b81ef1a6ecbbe09a",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -164,7 +292,15 @@
           "id": "scn.languageserver.4edc5f1a06b4.unit",
           "level": "unit",
           "rationale": "Code actions are answered in an in-process session.",
-          "placement": "internal/stele/lsp_codeaction_test.go, existing test"
+          "placement": "internal/stele/lsp_codeaction_test.go, existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:b9a85c8813630144001056a5f3ed00d2a5f298c923bc61b4b89df965c616d6bd",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -174,7 +310,15 @@
           "id": "scn.languageserver.4ff8b9cb33d7.unit",
           "level": "unit",
           "rationale": "The inlay hint request, range filtering, and labels run in an in-process session.",
-          "placement": "internal/stele/lsp_inlay_test.go, a new test file with an in-process session"
+          "placement": "internal/stele/lsp_inlay_test.go, a new test file with an in-process session",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:5e6b3055a6b180dd3159cee05908b93a9d7af738a2bb56ea4361629e07ebf194",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -184,7 +328,15 @@
           "id": "scn.languageserver.53c81eb42bf4.unit",
           "level": "unit",
           "rationale": "The command fallback runs in an in-process session.",
-          "placement": "internal/stele/lsp_codeaction_test.go, existing test"
+          "placement": "internal/stele/lsp_codeaction_test.go, existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:b29793b190f5826e87e0fcb5943347a037e6439688f640abde5c4d8c93a82d54",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -194,7 +346,15 @@
           "id": "scn.languageserver.5df656e62280.unit",
           "level": "unit",
           "rationale": "Stage selection is in-process logic of the session.",
-          "placement": "internal/stele/lsp_diagnostics_test.go, existing test"
+          "placement": "internal/stele/lsp_diagnostics_test.go, existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:21265366b4bc3e42a55dc436143a85f6a63183d8d65971d60b5f9649a0acc5e6",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -204,7 +364,15 @@
           "id": "scn.languageserver.72a3e3ef9ecb.unit",
           "level": "unit",
           "rationale": "An in-process session publishes the stale information.",
-          "placement": "internal/stele/lsp_diagnostics_test.go, existing test"
+          "placement": "internal/stele/lsp_diagnostics_test.go, existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:a3ad935e670dffdce01cf7f046817b41229fccbadeb610ee91ce90b3794e2108",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -214,7 +382,15 @@
           "id": "scn.languageserver.8431050348d1.unit",
           "level": "unit",
           "rationale": "An in-process session publishes the removed-behavior error.",
-          "placement": "internal/stele/lsp_diagnostics_test.go, existing test"
+          "placement": "internal/stele/lsp_diagnostics_test.go, existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:b4da8c0b201f9f6168df55d61eb147c23cc70364dd91f5b8313be0fbef8c5f5e",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -224,7 +400,15 @@
           "id": "scn.languageserver.a38c78f74cd4.unit",
           "level": "unit",
           "rationale": "The card is composed from an in-process index with links in both directions.",
-          "placement": "internal/stele/lsp_hover_test.go"
+          "placement": "internal/stele/lsp_hover_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:eba975e0346f131bc0822cdfc2b39b1279dfad54e029c7ac432fdcc602efa485",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -234,7 +418,15 @@
           "id": "scn.languageserver.e33a998bdf85.unit",
           "level": "unit",
           "rationale": "An in-process session publishes the diagnostic.",
-          "placement": "internal/stele/lsp_diagnostics_test.go, existing test"
+          "placement": "internal/stele/lsp_diagnostics_test.go, existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:411106317d165ca85ebe62a29edd71ff69dbc2b09e5878bf4df83b79efbffc5b",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -244,7 +436,15 @@
           "id": "scn.languageserver.e6a664740343.unit",
           "level": "unit",
           "rationale": "An in-process session publishes the diagnostic.",
-          "placement": "internal/stele/lsp_diagnostics_test.go, existing test"
+          "placement": "internal/stele/lsp_diagnostics_test.go, existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:8c74aed5f2f5ed1309775868fa04c478d5067d965a3e35707730c8be19daba65",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -254,7 +454,15 @@
           "id": "scn.languageserver.fe68c635aa85.unit",
           "level": "unit",
           "rationale": "Comparing the edit's bytes with the annotate writer is in-process.",
-          "placement": "internal/stele/lsp_codeaction_test.go, existing test"
+          "placement": "internal/stele/lsp_codeaction_test.go, existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:18580a63df2d3e784a08e5288f99d8f5f358377933a12907dad9778457ca721b",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -264,7 +472,15 @@
           "id": "scn.specannotation.0d7c07caa518.unit",
           "level": "unit",
           "rationale": "Whitespace, CRLF, and byte order mark tolerance is pure parsing of one line.",
-          "placement": "internal/stele/annotation_test.go, existing test"
+          "placement": "internal/stele/annotation_test.go, existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:f5b8b705dfad922a13dfdcbbc42f7ee7f0e44594651ba3956873badb4ba437d9",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -274,7 +490,15 @@
           "id": "scn.specannotation.0de8bd2cbe54.unit",
           "level": "unit",
           "rationale": "Classifying a first line as version 1 or 2 is a pure function of the line; no I/O is needed.",
-          "placement": "internal/stele/annotation_test.go, beside the existing classifier tests"
+          "placement": "internal/stele/annotation_test.go, beside the existing classifier tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:a84cf6cc04f9c8c47842e6dad287337a49ff13eb2f643cd094d6ffac149f6a62",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -284,7 +508,15 @@
           "id": "scn.specannotation.10178af5c550.unit",
           "level": "unit",
           "rationale": "Malformed annotation detection is pure parsing.",
-          "placement": "internal/stele/annotation_test.go, existing test"
+          "placement": "internal/stele/annotation_test.go, existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:db1bd4acc7ec2c41689e0b2cc30c8252494a0695425ec837fa92356c02f4267a",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -294,7 +526,15 @@
           "id": "scn.specannotation.1aaf0a9528b5.unit",
           "level": "unit",
           "rationale": "Carrying a version 1 capability's targets and version is in-process over temporary files; proves the version 1 path still works.",
-          "placement": "internal/stele/ids_test.go, existing test"
+          "placement": "internal/stele/ids_test.go, existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:a87302834efb08920e5b5505c270c37a2aba998267b1b30f0897dabd0a806247",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -304,7 +544,15 @@
           "id": "scn.specannotation.2681b7fc2880.unit",
           "level": "unit",
           "rationale": "Misplaced annotation detection and its policy severity are pure logic over file lines.",
-          "placement": "internal/stele/annotation_test.go, existing test"
+          "placement": "internal/stele/annotation_test.go, existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:f961a5b575b9d5eff75b3fc859e001c86603bd6e8d7e35c215e83e786a2326fa",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -314,7 +562,15 @@
           "id": "scn.specannotation.4306024a55c2.integration",
           "level": "integration",
           "rationale": "Strict validation, delta parsing, and archive merging belong to the real bundled OpenSpec; the risk is OpenSpec rejecting or dropping a comment.",
-          "placement": "internal/stele/annotation_test.go, using the openSpec helper of workflowschema_test.go"
+          "placement": "internal/stele/annotation_test.go, using the openSpec helper of workflowschema_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:b0adc4ac65dc0d04e6a23321c5ec1b823e1a926d9d420c8e6b3f9c3229673544",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -324,7 +580,15 @@
           "id": "scn.specannotation.6434ff2d493c.unit",
           "level": "unit",
           "rationale": "Field parsing and the warning are pure logic over the first line and a configuration value.",
-          "placement": "internal/stele/annotation_test.go, existing test"
+          "placement": "internal/stele/annotation_test.go, existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:bcc092bfeefe60a84f7572b61b00d1a86d9bb86af3bdf8b3f210a9cb7fe0a695",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -334,7 +598,15 @@
           "id": "scn.specannotation.6bd9c9356646.unit",
           "level": "unit",
           "rationale": "Idempotence of annotate with normalization is in-process over a temporary project.",
-          "placement": "internal/stele/annotation_test.go, existing test"
+          "placement": "internal/stele/annotation_test.go, existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:127e7f76647703f3e70737623202cb4557343aaba029e4c01491c3a7a9f645db",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -344,7 +616,15 @@
           "id": "scn.specannotation.79f9cdfa9110.unit",
           "level": "unit",
           "rationale": "Form checking against the file's version is a pure parser case with exact codes and lines.",
-          "placement": "internal/stele/specs_test.go"
+          "placement": "internal/stele/specs_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:78e635e6689fce37327bbb908f7af38296f6ce6d6dcc85e30b9f50dc047fab68",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -354,7 +634,15 @@
           "id": "scn.specannotation.7a12f1bf3cf0.unit",
           "level": "unit",
           "rationale": "Annotating a new capability's delta in version 2 with ID comments and matching line numbers is in-process over a temporary change.",
-          "placement": "internal/stele/ids_test.go, existing test updated to expect v2 comments"
+          "placement": "internal/stele/ids_test.go, existing test updated to expect v2 comments",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:0689683243798ad82b9a09bee854133bbb08e8830d606ebff5271a24eb08dcad",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -364,7 +652,15 @@
           "id": "scn.specannotation.83d1cca317e3.integration",
           "level": "integration",
           "rationale": "The template reaches the agent only through the real bundled OpenSpec printing its instructions; a unit test of the template string cannot show that.",
-          "placement": "internal/stele/workflowschema_test.go, existing test updated to expect v2"
+          "placement": "internal/stele/workflowschema_test.go, existing test updated to expect v2",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:c0f1d74098ae862d82e939d46768727f7cd43d9bfa4d9bf9d3fb9a3a393a7c59",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -374,7 +670,15 @@
           "id": "scn.specannotation.891dc5981a64.unit",
           "level": "unit",
           "rationale": "Malformed and misplaced comments are pure parser cases; the same table as the version 1 lines proves identical diagnostics.",
-          "placement": "internal/stele/specs_test.go and speclinks_test.go, table-driven"
+          "placement": "internal/stele/specs_test.go and speclinks_test.go, table-driven",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:4efdf70fbfec0d08dc15780b4a1e659cbb17c921e0ef583b13952057d310b72b",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -384,7 +688,15 @@
           "id": "scn.specannotation.8c8c986f5527.unit",
           "level": "unit",
           "rationale": "The inserted version is a pure function of the file's first metadata line and its capability's current annotation; a table covers each branch.",
-          "placement": "internal/stele/annotation_test.go, table-driven"
+          "placement": "internal/stele/annotation_test.go, table-driven",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:2bc51ca896cea51e76b490eb9e7473c74e35fc7665d34d60a94a5a3ff4c67e51",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -394,7 +706,15 @@
           "id": "scn.specannotation.a4d928d777c6.unit",
           "level": "unit",
           "rationale": "Rewriting lines of the other form, leaving an unconvertible title, and keeping text and IDs are in-process over temporary files.",
-          "placement": "internal/stele/annotation_test.go, beside the scope tests"
+          "placement": "internal/stele/annotation_test.go, beside the scope tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:9384f3c6545224a31587a9d72e8460c7d13c4581f0ab6c7ce8115ab3fcd739b3",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -404,13 +724,29 @@
           "id": "scn.specannotation.a518efc1ddd8.unit",
           "level": "unit",
           "rationale": "Check mode writing nothing and its JSON are in-process through the CLI entry point.",
-          "placement": "internal/stele/cli_test.go, existing test"
+          "placement": "internal/stele/cli_test.go, existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:bdbebeab7de6002542fbe6cad7091eb41ce5ceb7164754460aad5a8a20b809c0",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         },
         {
           "id": "scn.specannotation.a518efc1ddd8.e2e",
           "level": "e2e",
           "rationale": "Distinct risk: the installed executable's exit code and JSON on standard output, which the in-process test cannot show.",
-          "placement": "tests/cli.test.mts, existing test"
+          "placement": "tests/cli.test.mts, existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:562ff6efe73c9ec38c16be165d13b360a20b83baca3870f8aa81dabf5432c6f5",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -420,7 +756,15 @@
           "id": "scn.specannotation.b5089df30606.unit",
           "level": "unit",
           "rationale": "Parser, verification, and index run in process; comparing the index JSON of a version 1 and a version 2 copy of one fixture is the direct proof that both forms mean the same.",
-          "placement": "internal/stele/specs_test.go, with a v1 and a v2 copy of one fixture"
+          "placement": "internal/stele/specs_test.go, with a v1 and a v2 copy of one fixture",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:12fffb505cd2347bc854f584db71038125a4bc7e4791e8d69a6ba9f03d99aaad",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -430,7 +774,15 @@
           "id": "scn.specannotation.c1a89d2bc235.unit",
           "level": "unit",
           "rationale": "The set of supported versions is pure logic; the risk is still accepting an unknown version after v2 became valid.",
-          "placement": "internal/stele/annotation_test.go, existing test moved from v2 to v3"
+          "placement": "internal/stele/annotation_test.go, existing test moved from v2 to v3",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:feef376e1b4b47a071123f38f463704b764b959a257e13d40e8ecaa89894f1a7",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -440,7 +792,15 @@
           "id": "scn.specannotation.c1e6a83408c6.unit",
           "level": "unit",
           "rationale": "Byte preservation of the insert is in-process logic over temporary files; the risk is the chosen version or line ending.",
-          "placement": "internal/stele/annotation_test.go, existing test updated to expect v2"
+          "placement": "internal/stele/annotation_test.go, existing test updated to expect v2",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:df950c779576fd56e7a574a6269bdbedb1c5aea4f55a8ed3f00597bc35c439fa",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -450,7 +810,15 @@
           "id": "scn.specannotation.cef3e06a8ba8.integration",
           "level": "integration",
           "rationale": "The risk is a real Markdown renderer showing the comments; only rendering with the documentation site's own renderer (VitePress createMarkdownRenderer) can show it.",
-          "placement": "tests/spec-format.test.mts, a new Node test"
+          "placement": "tests/spec-format.test.mts, a new Node test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:df42e311cdbec3acf276f3ae9a6aa88ae6e56217e431a8f35c010f565092f892",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -460,7 +828,15 @@
           "id": "scn.specannotation.db2f08beff7a.unit",
           "level": "unit",
           "rationale": "Leaving broken files and still annotating others is in-process over temporary files.",
-          "placement": "internal/stele/annotation_test.go, existing test"
+          "placement": "internal/stele/annotation_test.go, existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:c93b7de9194a0a3d7f4fd6c5e7a558d43455d9b89ddb173db27c1c4e383128c9",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -470,7 +846,15 @@
           "id": "scn.specannotation.dfe775967c44.unit",
           "level": "unit",
           "rationale": "Init annotating once and leaving archives alone is in-process over a temporary project.",
-          "placement": "internal/stele/init_test.go, existing test"
+          "placement": "internal/stele/init_test.go, existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:b11b382b24b664a36583c2021cf65a987f6c2faac30854d883adcee0666f6ea0",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -480,7 +864,15 @@
           "id": "scn.specannotation.e419861e4e50.unit",
           "level": "unit",
           "rationale": "Carrying targets and the current specification's version is in-process logic over temporary files.",
-          "placement": "internal/stele/annotation_test.go, beside the annotate scope tests"
+          "placement": "internal/stele/annotation_test.go, beside the annotate scope tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:c19ac684ecd4d85044cc839b61a2f19cc45f5381b48e8848274824282d085db7",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     },
@@ -490,7 +882,15 @@
           "id": "scn.specannotation.f0d8e6fbaa2d.unit",
           "level": "unit",
           "rationale": "Policy-dependent exit codes of ids --check are in-process logic.",
-          "placement": "internal/stele/ids_test.go, existing test"
+          "placement": "internal/stele/ids_test.go, existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:2ae05e168db1b4e9bc331d20aba417049ce8e49676bde89eae2bb210be8ca4c2",
+            "via": "agent-confirmed",
+            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
+            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+          }
         }
       ]
     }
