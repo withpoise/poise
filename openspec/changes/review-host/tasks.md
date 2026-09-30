@@ -27,4 +27,4 @@
 ## 6. Documentation and gates
 
 - [x] 6.1 Document `stele open` in `docs/reference/cli.md`, the browser review and host routes in `docs/guide/mcp-review.md`, the new provenance where approvals are described, and `CHANGELOG.md` under Unreleased (referencing #77); verify `npm run docs:build`.
-- [ ] 6.2 Anchor every requirement and planned evidence entry; verify `npm run verify`, `npm run stele -- check --change review-host`, and the release-only renderer tests.
+- [x] 6.2 Anchor every requirement and planned evidence entry; verify `npm run verify`, `npm run stele -- check --change review-host`, and the release-only renderer tests.
