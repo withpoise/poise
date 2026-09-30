@@ -28,7 +28,7 @@ stele help
 stele version
 ```
 
-`OUTPUT` is `[--details] [--quiet] [--color auto|always|never] [--annotations auto|github|never]`; see [Terminal output](#terminal-output). `SUMMARY` is `[--summary-file PATH] [--step-summary auto|never]`; see [Pull request summary](#pull-request-summary). `stele --version` prints the version of the npm package that contains the binary, such as `0.1.0-rc.4`; a binary built outside the package build prints `0.0.0-dev`.
+`OUTPUT` is `[--details] [--quiet] [--color auto|always|never] [--annotations auto|github|never]`; see [Terminal output](#terminal-output). `SUMMARY` is `[--summary-file PATH] [--step-summary auto|never] [--summary-base REF]`; see [Pull request summary](#pull-request-summary). `stele --version` prints the version of the npm package that contains the binary, such as `0.1.0-rc.4`; a binary built outside the package build prints `0.0.0-dev`.
 
 ## `stele init`
 
@@ -618,10 +618,11 @@ When annotations are on, `validate`, `verify`, `test`, and `check` write one [wo
 | `--summary-file PATH` | Write the summary to `PATH`, resolved from the project root; missing directories are created. A file that cannot be written exits with code `2` |
 | `--step-summary auto` | Default. In GitHub Actions (`GITHUB_ACTIONS=true` and `GITHUB_STEP_SUMMARY` set), append the summary to the step summary after the run |
 | `--step-summary never` | Never write the step summary |
+| `--summary-base REF` | Lead the summary with the changes the branch changes since its merge base with the Git revision `REF`, such as `origin/main`; see [Against a base](#against-a-base). An empty `REF` is no base |
 
 Any other `--step-summary` value exits with code `2` before running anything. Standard output, JSON output, report and evidence files, annotations, and exit codes are the same with and without these options, and `--quiet` and `--json` keep the summary.
 
-For one scope, the summary starts with a heading naming the scope and its verdict. With `--all` it starts with a table of every scope and its verdict, then a section per active change, then the current specifications in a collapsed section. A section has:
+For one scope, the summary starts with a heading naming the scope and its verdict. With `--all` it starts with a table of every scope and its verdict, then a section per active change, then the current specifications in a collapsed section; [against a base](#against-a-base), only the changes a pull request changes get a section. A section has:
 
 - **the verdict line**, with the same reasons and notes as the terminal verdict line, and for `check` a failed ID or annotation step;
 - **a status line**: the linkage, test execution, and UI verdicts, approved plan entries out of all, and the human review state of the change's implementation review (`not reviewed`, `approved`, `changes requested`, or `stale`, with the reviewed revision), which never changes a verdict;
@@ -640,9 +641,20 @@ The marks compare the change with the current specification of the same capabili
 
 Removed requirements and scenarios are also listed as breaking changes. A scenario row shows its plan approval (`approved`, `N of M approved`, or `stale`) and each evidence entry's target, level, and status: `passed`, `failed`, `stale` when it ran with other repository inputs, `not run`, or `missing` when no test anchor names it.
 
+#### Against a base
+
+With `--summary-base REF`, Stele asks Git once, before the run, which files changed: the files that differ between the working tree and the merge base of `REF` and `HEAD`, and the untracked files Git does not ignore, relative to the project root. Files the run writes, and ignored files, never count.
+
+- A change is **changed by the pull request** when one of those files lies in its `openspec/changes/<name>/` directory.
+- A change has **touched anchors** when one of those files holds one of its resolved `@implements` or `@verifies` anchors. It is not led with: shared files carry the anchors of many changes.
+
+With `--all`, the summary starts with the verdict of the whole run and the base it compared with, such as ``**PASSED** all 5 scopes passed · compared with `origin/main` at `2aa8470c1d3e` ``. The sections of the changed changes follow, or "This pull request changes no active change.", then **Other active changes**, one line each with its verdict and the failed stages, those with touched anchors first with the number of changed files holding their anchors, and last the current specifications in their collapsed section. With `--change`, a changed change's summary is the same as without a base, and any other change's summary is one line: ``- change `todo` · **PASSED** · not changed by this pull request``. With `--specs`, the base changes nothing.
+
+Git must know the merge base: in GitHub Actions, check out with `fetch-depth: 0`. When the project is not in a Git work tree, `REF` names no commit, `HEAD` has no commit, or `REF` and `HEAD` have no merge base, as in a shallow clone, the summary is the one without a base, preceded by a line saying that the pull request's changes could not be determined from `REF`, and a warning goes to standard error. The exit code never depends on the base. The same commits, working tree, and `REF` give a byte-identical summary.
+
 **Size.** A summary is at most 64,000 bytes, so it fits a GitHub comment (65,536 characters) with a marker line. When it would be larger, rows are left out from the end, then attention entries, then capability lines, then scope sections, each time the most that fit; every section that lost something says how many and names the command that shows them in full. Verdict lines stay. In GitHub Actions, a summary that would make the step summary larger than 1 MiB is replaced by its verdict lines, or left out with a warning when even they do not fit; a step summary that cannot be written is a warning and never changes the exit code.
 
-**What it never contains.** Only Stele's own verdicts, states, counts, diagnostic codes and meanings, IDs, requirement and scenario titles, test names, repository paths with line numbers, the revision, and the Stele version. Test output and failure reasons, UI findings, references, and media, test attachment paths, human review notes, environment values, and URLs are left out, so the summary can be posted publicly. Text from specifications and tests is escaped: it cannot open HTML, form links or images, break a table, or mention a user or team.
+**What it never contains.** Only Stele's own verdicts, states, counts, diagnostic codes and meanings, IDs, requirement and scenario titles, test names, repository paths with line numbers, the revision, the Stele version, and with a base its `REF` and the abbreviated merge base commit. Test output and failure reasons, UI findings, references, and media, test attachment paths, human review notes, environment values, Git's own messages, and URLs are left out, so the summary can be posted publicly. Text from specifications, tests, and `REF` is escaped: it cannot open HTML, form links or images, break a table, or mention a user or team.
 
 [Continuous integration](/guide/continuous-integration#summary-on-the-pull-request) has a workflow step that posts the summary as one pull request comment and updates it on every push.
 

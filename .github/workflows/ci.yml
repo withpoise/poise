@@ -135,7 +135,11 @@ jobs:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
+      # The pull request summaries compare with the base branch, which
+      # needs the history back to the merge base.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
@@ -208,7 +212,12 @@ jobs:
           shopt -s nullglob
           files=("$SUMMARIES"/*.md)
           if [ ${#files[@]} -eq 0 ]; then echo "No Stele summary to post."; exit 0; fi
-          { echo "$marker"; for file in "${files[@]}"; do cat "$file"; echo; done; } > "$COMMENT"
+          # The changes this pull request changes have a full summary with a
+          # heading; the other changes follow as one line each.
+          { echo "$marker"
+            for file in "${files[@]}"; do if grep -q '^### ' "$file"; then cat "$file"; echo; fi; done
+            for file in "${files[@]}"; do if ! grep -q '^### ' "$file"; then cat "$file"; fi; done
+          } > "$COMMENT"
           # A comment holds at most 65,536 characters; keep each change's
           # heading and verdict when all summaries together are longer.
           if [ "$(wc -c < "$COMMENT")" -gt 65000 ]; then

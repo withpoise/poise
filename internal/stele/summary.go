@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -31,7 +32,11 @@ type summarySink struct {
 	// step summary file, each empty when not written.
 	file, step string
 	all        bool
-	scopes     []summaryScope
+	// root is the project root, and base what --summary-base found before
+	// the run; nil without a base or for the current specifications.
+	root   string
+	base   *summaryBase
+	scopes []summaryScope
 	// checks are the failed steps of stele check before validation.
 	checks []string
 }
@@ -42,7 +47,7 @@ func newSummarySink(command string, parsed options) *summarySink {
 	if !summaryCommands[command] {
 		return nil
 	}
-	sink := &summarySink{all: parsed.allScopes}
+	sink := &summarySink{all: parsed.allScopes, root: parsed.root}
 	if parsed.summaryPath != "" {
 		sink.file = resolveWithin(parsed.root, parsed.summaryPath)
 	}
@@ -55,6 +60,9 @@ func newSummarySink(command string, parsed options) *summarySink {
 	}
 	if sink.file == "" && sink.step == "" {
 		return nil
+	}
+	if parsed.summaryBase != "" && !parsed.specs {
+		sink.base = resolveSummaryBase(parsed.root, parsed.summaryBase)
 	}
 	return sink
 }
@@ -80,6 +88,7 @@ func (sink *summarySink) addUnchecked(scope verificationScope) {
 		name, kind, label := scopeName(scope)
 		sink.scopes = append(sink.scopes, summaryScope{
 			name: name, kind: kind, label: label, verdict: " — could not be checked; see the job log",
+			directory: changeDirectory(sink.root, scope),
 		})
 	}
 }
@@ -104,6 +113,7 @@ func (sink *summarySink) flush(stderr io.Writer) error {
 	if sink == nil || len(sink.scopes) == 0 {
 		return nil
 	}
+	sink.base.warn(stderr)
 	document := sink.document()
 	content := boundedSummary(document, summaryByteLimit)
 	if sink.file != "" {
@@ -171,6 +181,14 @@ type summaryScope struct {
 	ui           []string
 	revision     string
 	dirty        bool
+	// directory is a change's directory and anchored the files of its
+	// resolved anchors, both relative to the root; changed and touched say
+	// whether a pull request changes its directory and how many changed
+	// files hold its anchors.
+	directory string
+	anchored  []string
+	changed   bool
+	touched   int
 }
 
 // summaryEntry is one attention item with its sub-items.
@@ -181,13 +199,26 @@ type summaryEntry struct {
 
 // document assembles the recorded scopes in the order they are shown: for
 // --all, every change in run order and then the current specifications.
+// Against a base, only the changes the pull request changes get a section,
+// and the others follow as lines, those with touched anchors first.
 func (sink *summarySink) document() summaryDocument {
-	document := summaryDocument{all: sink.all, table: sink.scopes, checks: sink.checks}
+	document := summaryDocument{all: sink.all, table: sink.scopes, checks: sink.checks, base: sink.base}
 	for _, scope := range sink.scopes {
-		if scope.kind == "change" {
-			document.sections = append(document.sections, scope)
+		if scope.kind != "change" {
+			continue
 		}
+		if sink.base.compared() {
+			sink.base.classify(&scope)
+		}
+		if sink.all && sink.base.compared() && !scope.changed {
+			document.others = append(document.others, scope)
+			continue
+		}
+		document.sections = append(document.sections, scope)
 	}
+	slices.SortStableFunc(document.others, func(a, b summaryScope) int {
+		return boolCount(b.touched > 0) - boolCount(a.touched > 0)
+	})
 	for _, scope := range sink.scopes {
 		if scope.kind == "specs" {
 			document.sections = append(document.sections, scope)
@@ -215,6 +246,7 @@ func newSummaryScope(root string, input humanReportInput) summaryScope {
 		verdict:  strings.TrimPrefix(human.verdict, choose(input.passed, "PASSED  ", "FAILED  ")+label),
 		revision: choose(report.Repository.Revision == "uncommitted", "", report.Repository.Revision),
 		dirty:    report.Repository.Dirty,
+		anchored: anchoredFiles(report),
 	}
 	index := newReportIndex(input)
 	tests := classifyTests(input, index)
@@ -230,7 +262,7 @@ func newSummaryScope(root string, input humanReportInput) summaryScope {
 		scope.capabilities = specsCapabilities(report)
 	} else {
 		parsed, _ := parseScopeSpecs(root, input.scope)
-		scope.delta = true
+		scope.delta, scope.directory = true, changeDirectory(root, input.scope)
 		scope.capabilities, breaking = changeDelta(deltaInput{
 			root: root, scope: input.scope, parsed: parsed, scenarios: scenarios,
 			evidence: func(scenario ScenarioReport) (string, string) {
