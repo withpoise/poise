@@ -545,3 +545,91 @@ func TestReviewAcceptsAbsoluteInScopePathAndPropagatesRelativeFailure(t *testing
 		t.Fatalf("error = %v", err)
 	}
 }
+
+// linkedPlan writes a change's plan with one unapproved unit entry per
+// scenario.
+func linkedPlan(t *testing.T, root, change string, scenarios ...string) {
+	t.Helper()
+	planned := make(map[string]any, len(scenarios))
+	for _, scenario := range scenarios {
+		planned[scenario] = map[string]any{"evidence": []EvidenceEntry{entry(scenario, "unit", "Pure logic.")}}
+	}
+	changeID := strings.TrimPrefix(change, "archive/2026-01-01-")
+	writeFixture(t, root, "openspec/changes/"+change+"/linkage-plan.json", mustJSON(t, map[string]any{
+		"schemaVersion": 2, "changeId": changeID, "scenarios": planned,
+	}))
+}
+
+// upstreamItems returns the upstream-changed attention items of a snapshot,
+// and fails when one comes before a failure, staleness, or missing item.
+func upstreamItems(t *testing.T, snapshot ReviewSnapshotV1) []ReviewAttentionItem {
+	t.Helper()
+	found := make([]ReviewAttentionItem, 0)
+	for _, item := range snapshot.Attention {
+		switch {
+		case item.Code == "upstream-changed":
+			found = append(found, item)
+		case len(found) > 0 && slices.Contains([]string{attentionFailure, attentionStaleness, attentionMissing},
+			item.Class):
+			t.Fatalf("%s comes after an upstream-changed item: %#v", item.Code, snapshot.Attention)
+		}
+	}
+	return found
+}
+
+// @verifies scn.reviewservice.eb8639ec8e30.unit
+func TestReviewShowsTheImpactOfModifyingAReliedOnRequirement(t *testing.T) {
+	root := linkedFixture(t)
+	modifyBilling(t, root, "reprice", "charge rent on the fifth day of the month")
+	linkedPlan(t, root, "reprice", billingScenario)
+	scope := ReviewScope{Kind: "change", ID: "reprice"}
+	relying := []string{adminRentsID + " admin/rents", communityRentsID + " community/rents"}
+	ends := func(values []IndexSpecLinkEnd) []string {
+		listed := make([]string, 0, len(values))
+		for _, end := range values {
+			listed = append(listed, end.ID+" "+end.Capability)
+		}
+		return listed
+	}
+	digests := make([]string, 0)
+	for _, phase := range []string{reviewPhasePlan, reviewPhaseImplementation} {
+		snapshot, err := ComposeReviewSnapshot(root, ReviewRequest{Phase: phase, Scope: scope})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var reliedOnBy, impact []IndexSpecLinkEnd
+		if snapshot.Plan != nil {
+			reliedOnBy, impact = snapshot.Plan.Requirements[0].ReliedOnBy, snapshot.Plan.Requirements[0].Impact
+		} else {
+			requirement := snapshot.Implementation.Specifications[0].Requirements[0]
+			reliedOnBy, impact = requirement.ReliedOnBy, requirement.Impact
+			digests = append(digests, snapshot.Digest)
+		}
+		if !slices.Equal(ends(reliedOnBy), relying) || !slices.Equal(ends(impact), relying) {
+			t.Fatalf("%s: reliedOnBy %v, impact %v", phase, ends(reliedOnBy), ends(impact))
+		}
+		items := upstreamItems(t, snapshot)
+		if len(items) != 2 || items[0].Class != attentionDecision || items[0].Target.RequirementID != billingID ||
+			!strings.Contains(items[1].Reason, communityRentsID+` "Show the rents of a tenant" in community/rents`) {
+			t.Fatalf("%s: upstream items = %#v", phase, items)
+		}
+		focused, err := ComposeReviewSnapshot(root, ReviewRequest{
+			Phase: phase, Scope: scope, Selection: ReviewSelection{ScenarioID: billingScenario},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(upstreamItems(t, focused)) != 2 {
+			t.Fatalf("%s: the scenario lens lost the upstream items: %#v", phase, focused.Attention)
+		}
+	}
+	writeFixture(t, root, adminSpec, currentLinkSpec("admin/rents",
+		linkRequirement("List overdue rents", adminRentsID, "list overdue rents")))
+	snapshot, err := ComposeReviewSnapshot(root, ReviewRequest{Phase: reviewPhaseImplementation, Scope: scope})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if snapshot.Digest == digests[0] || len(snapshot.Implementation.Specifications[0].Requirements[0].Impact) != 1 {
+		t.Fatalf("dropping a link did not change the review: %s", snapshot.Digest)
+	}
+}

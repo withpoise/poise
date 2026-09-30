@@ -165,7 +165,7 @@ Nothing to migrate. Existing specifications have no `Relies on:` lines and produ
 - Should a later version offer `stele links --fix-titles` to rewrite stale titles? It changes no semantics here.
 - Should the human report group `SPEC_LINK_UPSTREAM_CHANGED` warnings by relied-on requirement rather than list them flat? The JSON and review shapes do not depend on it.
 
-## Verification plan (proposed, awaiting approval)
+## Verification plan (approved on 2026-09-30)
 
 | Scenario | Level | Evidence ID | Advisory placement | Rationale |
 |---|---|---|---|---|

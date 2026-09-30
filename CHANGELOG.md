@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Specification links.** A requirement declares the requirements it relies on with `Relies on: <requirement-id> (<title>)` lines in its metadata block, next to `Verification-ID:` and `Targets:`. The lines are metadata: they never enter requirement or scenario text or approval digests. Links may cross capabilities, nested capability paths such as `domain/billing`, and targets, and may form cycles. See [Specification links](https://jensvansteen.github.io/stele/guide/spec-links).
+- Links resolve against the specifications as they will be after the change. A dangling link is `SPEC_LINK_UNKNOWN`, naming the active change that alone declares the ID; a malformed or misplaced line is `SPEC_LINK_MALFORMED` or `SPEC_LINK_MISPLACED`; a stale title is the warning `SPEC_LINK_TITLE_STALE`.
+- A change that removes a requirement that current requirements rely on fails with `SPEC_LINK_REMOVED`, one per relying requirement, unless the same change modifies or removes them.
+- A change that modifies a relied-on requirement reports each current requirement that directly relies on it as the warning `SPEC_LINK_UPSTREAM_CHANGED`, grouped under the modified requirement in the human report. Nothing becomes stale.
+- `stele index` adds `reliesOn` and `reliedOnBy` to requirements with links, and plan and implementation review snapshots add them too, with `impact` on a modified requirement and one `upstream-changed` attention item of class `pending-decision` per relying requirement. All fields are absent without links, so existing output is unchanged.
+- The `stele-plan` skill tells agents to plan evidence only for the relying behavior, never a second proof of a relied-on rule.
+
 ## 0.1.0-rc.14 — Release candidate
 
 Everything below, up to 0.1.0-rc.6, is new since that release: 0.1.0-rc.7 and rc.8 were published without their own notes, and rc.9–rc.13 were never published.

@@ -625,6 +625,11 @@ Every code belongs to one stage, and the report prints its meaning and fix:
 | `SPEC_TARGETS_MALFORMED`, `SPEC_TARGET_UNKNOWN` | Specifications | A target list is empty, repeats a name, holds an invalid name, or names a target `stele.config.json` does not configure |
 | `SPEC_TARGETS_WIDENED`, `SPEC_TARGETS_MISPLACED`, `SPEC_TARGETS_UNDECLARED` | Specifications | A `Targets:` line widens its parent, is outside a heading's metadata block, or appears in a specification without a `targets` field |
 | `SPEC_TARGETS_MISMATCH`, `SPEC_TARGETS_CHANGE_UNCOVERED` | Specifications | A delta spec declares targets differently from its current specification, or changes them without listing every affected requirement; see [Targets](/guide/targets) |
+| `SPEC_LINK_MALFORMED`, `SPEC_LINK_MISPLACED` | Specifications | A `Relies on:` line does not name one distinct other requirement ID with an optional title in parentheses, or lies outside a requirement heading's metadata block; see [Specification links](/guide/spec-links) |
+| `SPEC_LINK_UNKNOWN` | Specifications | A `Relies on:` line names a requirement the scope does not declare; the message names the active change that alone declares it |
+| `SPEC_LINK_REMOVED` | Specifications | A change removes a requirement that current requirements rely on without changing them |
+| `SPEC_LINK_TITLE_STALE` | Specifications | A link's title differs from the relied-on requirement's title (warning) |
+| `SPEC_LINK_UPSTREAM_CHANGED` | Specifications | A change modifies a requirement that current requirements it keeps rely on; the report groups them under the modified requirement (warning) |
 | `PLAN_UNAPPROVED`, `PLAN_APPROVAL_STALE` | Plan approval | An entry is not approved, or changed since approval; run `stele approve` |
 | `PLAN_EVIDENCE_MISSING`, `PLAN_EVIDENCE_INVALID`, `PLAN_UNKNOWN_ID`, `PLAN_CHANGE_MISMATCH` | Plan approval | The plan misses, misstates, or does not belong to its scenarios |
 | `PLAN_CODE_MISSING`, `PLAN_TEST_MISSING`, `PLAN_V1_DEPRECATED` | Plan approval | Version 1 plans; run `stele plan migrate` |

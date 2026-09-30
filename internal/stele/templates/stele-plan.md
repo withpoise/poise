@@ -83,6 +83,14 @@ Three patterns:
 
 Run `stele verify --stage proposal --change <change>` and fix what it reports. Until the human approves, it reports `PLAN_UNAPPROVED` for every new entry; that is expected and is resolved only by the approval step.
 
+## Links
+
+Skip this section unless a requirement of the change has a `Relies on:` line, which names a requirement it builds on, such as a Rents screen relying on a billing rule.
+
+- A requirement proves its own behavior, and the relied-on rule stays proven in its own capability. Plan evidence for the relying behavior only, for example that the screen shows the charges the billing rule produces, with the billing computation real or stubbed. Never plan a second proof of the relied-on rule.
+- A change that modifies a relied-on requirement reports each relying requirement it keeps as `SPEC_LINK_UPSTREAM_CHANGED`. Tell the human which requirements rely on it; change them in the same change only if their behavior changes too.
+- A change that removes a relied-on requirement fails with `SPEC_LINK_REMOVED` until it modifies or removes each relying requirement.
+
 ## Approval
 
 At the start of applying a change, before any implementation:

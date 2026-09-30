@@ -29,6 +29,10 @@ type ReviewPlanRequirement struct {
 	Source    Source               `json:"source"`
 	Links     []ReviewArtifactLink `json:"links,omitempty"`
 	Scenarios []ReviewPlanScenario `json:"scenarios"`
+	// ReliesOn, ReliedOnBy, and Impact are as for an implementation review.
+	ReliesOn   []IndexSpecLink    `json:"reliesOn,omitempty"`
+	ReliedOnBy []IndexSpecLinkEnd `json:"reliedOnBy,omitempty"`
+	Impact     []IndexSpecLinkEnd `json:"impact,omitempty"`
 }
 
 // ReviewPlanArtifact is one planning artifact. Markdown prose is carried as
@@ -116,6 +120,7 @@ func composePlanReview(context reviewContext) (ReviewSnapshotV1, error) {
 		plan.Requirements = append(plan.Requirements, ReviewPlanRequirement{
 			ID: requirement.ID, Title: requirement.Title, Text: requirement.Text, Source: requirement.Source,
 			Links: links[requirement.ID], Scenarios: byRequirement[requirement.ID],
+			ReliesOn: requirement.ReliesOn, ReliedOnBy: requirement.ReliedOnBy, Impact: requirement.impact,
 		})
 	}
 	return ReviewSnapshotV1{

@@ -125,6 +125,38 @@ type IndexRequirement struct {
 	// have neither.
 	DeclaredTargets   json.RawMessage `json:"declaredTargets,omitempty"`
 	ApplicableTargets []string        `json:"applicableTargets,omitempty"`
+	// ReliesOn lists the requirement's `Relies on:` links in line order, and
+	// ReliedOnBy the indexed links that resolve to it; both are absent when
+	// empty.
+	ReliesOn   []IndexSpecLink    `json:"reliesOn,omitempty"`
+	ReliedOnBy []IndexSpecLinkEnd `json:"reliedOnBy,omitempty"`
+	// impact lists, for a requirement a change modifies, the current
+	// requirements that directly rely on it and that the change keeps.
+	impact []IndexSpecLinkEnd
+}
+
+// IndexSpecLink is one `Relies on:` link: the named ID, the title written on
+// the line or null, and its status, linked or unknown. A linked entry also
+// names the relied-on requirement's scope, capability path, title, and
+// location.
+type IndexSpecLink struct {
+	ID               string  `json:"id"`
+	Title            *string `json:"title"`
+	Status           string  `json:"status"`
+	Scope            string  `json:"scope,omitempty"`
+	Capability       string  `json:"capability,omitempty"`
+	RequirementTitle string  `json:"requirementTitle,omitempty"`
+	Source           *Source `json:"source,omitempty"`
+}
+
+// IndexSpecLinkEnd names a requirement at the other end of a link, with its
+// scope, capability path, title, and location.
+type IndexSpecLinkEnd struct {
+	ID         string `json:"id"`
+	Scope      string `json:"scope"`
+	Capability string `json:"capability"`
+	Title      string `json:"title"`
+	Source     Source `json:"source"`
 }
 
 // IndexScenario is one scenario of one scope with its evidence.
@@ -215,6 +247,7 @@ func BuildIndex(input IndexInput) Index {
 	}
 	input.Anchors = resolvableAnchors(input.Anchors)
 	executions := indexExecutions(input.Evidence)
+	reliedOnBy := indexReliedOnBy(input.Scopes)
 	for _, scope := range input.Scopes {
 		indexed := scope.Scope
 		indexed.Matrix = buildTargetMatrix(matrixInput{
@@ -241,6 +274,9 @@ func BuildIndex(input IndexInput) Index {
 			}
 			entry.DeclaredTargets, entry.ApplicableTargets = indexItemTargets(requirement.Targeted,
 				requirement.targetsDeclared, requirement.DeclaredTargets, requirement.Targets)
+			entry.ReliesOn = indexReliesOn(requirement)
+			entry.ReliedOnBy = reliedOnBy[specLinkKey(scope.Scope.ID, requirement.ID)]
+			entry.impact = indexLinkEnds(scope.Parsed.links.impact[requirement.ID])
 			for _, scenario := range requirement.Scenarios {
 				if !input.Selection.appliesTo(scenario.Targeted, scenario.Targets) {
 					continue
