@@ -51,6 +51,11 @@ type specFileParser struct {
 	// metadata is set while the lines directly below a heading can still be
 	// its Verification-ID and Targets: lines.
 	metadata bool
+	// form is the metadata form the file's version selects, or, for a file
+	// without a supported annotation, the form of its first metadata line.
+	form string
+	// consumed lists the lines read as a Verification-ID or a link.
+	consumed []consumedMetadata
 }
 
 func diagnostic(code, severity, message, path string, line int, identity string) Diagnostic {
@@ -144,6 +149,9 @@ func parseSpecFile(repo repoFiles, path, relativePath, fix string) ([]Requiremen
 	for scanner.Scan() {
 		parser.line++
 		classifier.line(parser.line, scanner.Text())
+		if parser.line == 1 {
+			parser.form = annotationForm(classifier.result())
+		}
 		parser.parseLine(scanner.Text())
 	}
 	finishSpecText(parser.requirements)
@@ -222,10 +230,13 @@ func (parser *specFileParser) parseLine(line string) {
 	if match := targetsLinePattern.FindStringSubmatch(line); match != nil && parser.parseTargetsLine(match[1]) {
 		return
 	}
-	if match := reliesOnLinePattern.FindStringSubmatch(line); match != nil && parser.parseReliesOnLine(match[1]) {
+	meta, isMetadata := readMetadataLine(line)
+	if isMetadata && meta.key == metadataLink && parser.parseReliesOnLine(meta.value) {
+		parser.consume(meta)
 		return
 	}
-	if strings.TrimSpace(line) != "" && !verificationIDPattern.MatchString(line) &&
+	isIdentity := isMetadata && meta.key == metadataID
+	if strings.TrimSpace(line) != "" && !isIdentity &&
 		requirementPattern.FindStringSubmatch(line) == nil && scenarioPattern.FindStringSubmatch(line) == nil {
 		parser.metadata = false
 	}
@@ -237,8 +248,11 @@ func (parser *specFileParser) parseLine(line string) {
 		parser.beginScenario(match[1])
 		return
 	}
-	if match := verificationIDPattern.FindStringSubmatch(line); match != nil {
-		parser.assignIdentity(match[1])
+	if isIdentity {
+		if parser.target != noIdentityTarget {
+			parser.consume(meta)
+		}
+		parser.assignIdentity(meta.value)
 		return
 	}
 	if parser.scenarioText != nil {
@@ -247,6 +261,30 @@ func (parser *specFileParser) parseLine(line string) {
 	if parser.requirementText != nil {
 		*parser.requirementText += "\n" + line
 	}
+}
+
+// consume records a metadata line that verification reads, and reports it
+// when its form is not the one of its file. The line stays metadata, so one
+// line of the wrong form never hides an ID or enters text.
+//
+// @implements req.specannotation.cd84e5e20199
+func (parser *specFileParser) consume(meta metadataLine) {
+	parser.consumed = append(parser.consumed, consumedMetadata{index: parser.line - 1, line: meta})
+	if parser.form == "" {
+		parser.form = meta.form
+		return
+	}
+	if meta.form == parser.form {
+		return
+	}
+	written := choose(meta.form == metadataVisible,
+		"a visible "+choose(meta.key == metadataID, "`Verification-ID:`", "`Relies on:`")+" line",
+		"an `<!-- "+meta.key+": … -->` comment")
+	parser.diagnostics = append(parser.diagnostics, diagnostic("SPEC_METADATA_FORM", "error",
+		fmt.Sprintf("Line %d is %s, but this specification is format %s, which writes %s; "+
+			"run `stele ids --migrate` or `stele annotate` to rewrite it.", parser.line, written,
+			formVersion(parser.form), choose(parser.form == metadataVisible, "visible lines", "hidden comments")),
+		parser.path, parser.line, ""))
 }
 
 // parseRemovedLine records a removed requirement, written as a header or as a

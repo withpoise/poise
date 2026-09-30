@@ -2,6 +2,7 @@ package stele
 
 import (
 	"encoding/json"
+	"path/filepath"
 	"slices"
 	"strings"
 )
@@ -10,18 +11,20 @@ import (
 const annotationActionTitle = "Add Stele annotation"
 
 // annotationEdit returns the edit that adds the Stele annotation to a
-// specification's text: the bytes `stele annotate` inserts, at the start of
-// the file or after its byte order mark. It reports false unless the text has
-// no annotation at all; broken annotations are left to a person.
+// specification's text: the bytes `stele annotate` inserts, with the version
+// it chooses from the text and the annotation of the capability's current
+// specification, at the start of the file or after its byte order mark. It
+// reports false unless the text has no annotation at all; broken annotations
+// are left to a person.
 //
 // @implements req.languageserver.c37c196d0a2e
-func annotationEdit(path, text, encoding string) (lspTextEdit, bool) {
+func annotationEdit(path, text, encoding string, current SpecAnnotation) (lspTextEdit, bool) {
 	if classifyAnnotation(path, text).result().State != annotationMissing {
 		return lspTextEdit{}, false
 	}
 	body := strings.TrimPrefix(text, byteOrderMark)
 	bom := len(text) - len(body)
-	annotated := insertAnnotation(text)
+	annotated := insertAnnotation(text, chooseAnnotationVersion(text, current))
 	inserted := annotated[bom : len(annotated)-len(body)]
 	first, _, _ := strings.Cut(text, "\n")
 	position := lspPosition{Character: lspColumn(first, bom, encoding)}
@@ -62,7 +65,8 @@ func (server *lspServer) codeAction(raw json.RawMessage) ([]byte, error) {
 	if !found || !wantsQuickFix(params.Context.Only) {
 		return []byte("[]"), nil
 	}
-	edit, missing := annotationEdit(relative, server.text(project, relative), server.encoding)
+	edit, missing := annotationEdit(relative, server.text(project, relative), server.encoding,
+		currentSpecAnnotation(project.root, relative))
 	for _, diagnostic := range lspDiagnostics(project.build.findings[relative], lines, server.encoding) {
 		if !missing || diagnostic.Code != "SPEC_ANNOTATION_MISSING" ||
 			params.Range.Start.Line > diagnostic.Range.End.Line || params.Range.End.Line < diagnostic.Range.Start.Line {
@@ -103,7 +107,8 @@ func (server *lspServer) addAnnotation(uri string) ([]byte, error) {
 	}) {
 		return nil, newRPCError(rpcInvalidParams, "%s is not a specification of a served Stele project", uri)
 	}
-	edit, missing := annotationEdit(relative, server.text(project, relative), server.encoding)
+	edit, missing := annotationEdit(relative, server.text(project, relative), server.encoding,
+		currentSpecAnnotation(project.root, relative))
 	if !missing {
 		return nil, newRPCError(rpcRequestFailed, "%s does not lack a Stele annotation", relative)
 	}
@@ -111,4 +116,20 @@ func (server *lspServer) addAnnotation(uri string) ([]byte, error) {
 		"label": annotationActionTitle, "edit": server.annotationWorkspaceEdit(uri, edit),
 	})
 	return []byte("null"), nil
+}
+
+// currentSpecAnnotation returns, for a delta spec of an active change, the
+// annotation of its capability's current specification, and otherwise a
+// missing annotation.
+func currentSpecAnnotation(root, relative string) SpecAnnotation {
+	const changes = "openspec/changes/"
+	if !strings.HasPrefix(relative, changes) || strings.HasPrefix(relative, changes+"archive/") {
+		return SpecAnnotation{State: annotationMissing}
+	}
+	content, err := readSpecFile(filepath.Join(root, "openspec", "specs", filepath.FromSlash(capabilityOf(relative)),
+		"spec.md"))
+	if err != nil {
+		return SpecAnnotation{State: annotationMissing}
+	}
+	return classifyAnnotation("", string(content)).result()
 }

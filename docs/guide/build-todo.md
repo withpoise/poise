@@ -40,7 +40,7 @@ The following steps show what to review in each artifact. You can also write the
 
 ## 3. Review the behavior and its identities
 
-The delta specification should contain behavior like this, with a `Verification-ID` that `stele ids` inserted below every heading:
+The delta specification should contain behavior like this, with a Verification-ID that `stele ids` inserted below every heading, as an HTML comment that rendered Markdown hides:
 
 ```markdown
 ## Purpose
@@ -50,18 +50,18 @@ Provide the basic creation behavior for a small Todo application.
 ## ADDED Requirements
 
 ### Requirement: Create a todo
-Verification-ID: req.todo.1a2b3c4d5e6f
+<!-- id: req.todo.1a2b3c4d5e6f -->
 
 The application SHALL create an open todo from non-empty text.
 
 #### Scenario: Add non-empty todo
-Verification-ID: scn.todo.0a1b2c3d4e5f
+<!-- id: scn.todo.0a1b2c3d4e5f -->
 
 - **WHEN** the user submits non-empty todo text
 - **THEN** an open todo is added with surrounding whitespace removed
 
 #### Scenario: Reject blank todo
-Verification-ID: scn.todo.1b2c3d4e5f60
+<!-- id: scn.todo.1b2c3d4e5f60 -->
 
 - **WHEN** the user submits blank or whitespace-only text
 - **THEN** no todo is created and validation fails

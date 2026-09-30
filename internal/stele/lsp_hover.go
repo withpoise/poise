@@ -66,20 +66,29 @@ func lspHoverText(index Index, target lspTarget, markdown bool) string {
 			card.rule()
 		}
 		first = false
-		scenarioCard(card, scenario)
-		switch {
-		case target.heading():
-			card.rule()
-			card.add(card.bold("Tests"))
-			evidenceLines(card, scenario, "")
-		case target.evidence != "" || !isRequirementID(target.id):
-			evidenceStatusLines(card, scenario, choose(target.evidence == "", target.id, target.evidence))
-		}
+		scenarioHoverCard(card, scenario, target)
 	}
 	if !first && !target.heading() {
 		anchorFlowLines(card, index, target)
 	}
 	return card.String()
+}
+
+// scenarioHoverCard adds a scenario's card: on its heading with its
+// Verification-ID and tests, and on an anchor with the evidence's status.
+func scenarioHoverCard(card *lspCard, scenario IndexScenario, target lspTarget) {
+	if target.heading() {
+		identityLine(card, scenario.ID)
+	}
+	scenarioCard(card, scenario)
+	switch {
+	case target.heading():
+		card.rule()
+		card.add(card.bold("Tests"))
+		evidenceLines(card, scenario, "")
+	case target.evidence != "" || !isRequirementID(target.id):
+		evidenceStatusLines(card, scenario, choose(target.evidence == "", target.id, target.evidence))
+	}
 }
 
 // anchorFlowLines adds the step and description of the anchor under the
@@ -122,10 +131,17 @@ func flowText(card *lspCard, step *int, description string) string {
 // requirementCard adds a requirement's title, scope, and text, and on its
 // heading where it is implemented and tested.
 func requirementCard(card *lspCard, index Index, requirement IndexRequirement, heading bool) {
+	if heading {
+		identityLine(card, requirement.ID)
+	}
 	card.add(card.bold("Requirement:")+" "+requirement.Title+" · "+card.code(requirement.Scope), "",
 		requirement.Text)
 	if !heading {
 		return
+	}
+	if len(requirement.ReliesOn) > 0 || len(requirement.ReliedOnBy) > 0 {
+		card.rule()
+		linkLines(card, requirement)
 	}
 	card.rule()
 	if requirement.ImplementationFlow != nil {
@@ -145,6 +161,49 @@ func requirementCard(card *lspCard, index Index, requirement IndexRequirement, h
 			evidenceLines(card, scenario, scenario.Title+": ")
 		}
 	}
+}
+
+// identityLine shows a heading's Verification-ID, which a version 2
+// specification keeps out of its rendered text.
+//
+// @implements req.languageserver.696723f6204d
+func identityLine(card *lspCard, id string) {
+	card.add(card.bold("Verification-ID:")+" "+card.code(id), "")
+}
+
+// linkLines lists the requirements a requirement relies on, in line order,
+// and those that rely on it, each with its ID, title, capability path, and
+// scope; a link the index cannot resolve is marked unknown.
+//
+// @implements req.languageserver.696723f6204d
+func linkLines(card *lspCard, requirement IndexRequirement) {
+	if len(requirement.ReliesOn) > 0 {
+		card.add(card.bold("Relies on"))
+		for _, link := range requirement.ReliesOn {
+			if link.Status != "linked" {
+				written := ""
+				if link.Title != nil {
+					written = " (" + *link.Title + ")"
+				}
+				card.add(card.item(card.code(link.ID) + written + " · unknown"))
+				continue
+			}
+			card.add(card.item(linkEndText(card, link.ID, link.RequirementTitle, link.Capability, link.Scope)))
+		}
+	}
+	if len(requirement.ReliedOnBy) > 0 {
+		if len(requirement.ReliesOn) > 0 {
+			card.add("")
+		}
+		card.add(card.bold("Relied on by"))
+		for _, end := range requirement.ReliedOnBy {
+			card.add(card.item(linkEndText(card, end.ID, end.Title, end.Capability, end.Scope)))
+		}
+	}
+}
+
+func linkEndText(card *lspCard, id, title, capability, scope string) string {
+	return card.code(id) + " " + title + " · " + capability + " · " + card.code(scope)
 }
 
 // implementationFlowLines adds a requirement's implementation flow: each step

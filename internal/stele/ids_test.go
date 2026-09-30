@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"strings"
 	"testing"
@@ -32,7 +33,9 @@ The application SHALL add a task with non-empty text.
 - **THEN** no task is added
 `
 
-var derivedIdentityLine = regexp.MustCompile(`(?m)^Verification-ID: ((?:req|scn)\.tasks\.[a-f0-9]{12})\r?$`)
+// derivedIdentityLine matches a derived tasks ID in either metadata form.
+var derivedIdentityLine = regexp.MustCompile(
+	`(?m)^(?:Verification-ID: |<!-- id: )((?:req|scn)\.tasks\.[a-f0-9]{12})(?: -->)?\r?$`)
 
 func readTestFile(t *testing.T, root, relative string) string {
 	t.Helper()
@@ -53,10 +56,12 @@ func runIdentities(t *testing.T, arguments ...string) (int, string, string) {
 // @verifies scn.ids.83b2e0efd623.unit
 func TestIdsInsertsMissingIdentities(t *testing.T) {
 	root := fixtureRoot(t)
-	writeFixture(t, root, draftSpecPath, draftSpec)
+	writeFixture(t, root, draftSpecPath, annotationCanonicalV2+"\n"+draftSpec)
+	legacyPath := "openspec/changes/draft/specs/legacy/spec.md"
+	writeFixture(t, root, legacyPath, annotationCanonical+"\n"+draftSpec)
 
 	code, stdout, stderr := runIdentities(t, "--root", root, "--change", "draft")
-	if code != 0 || !strings.Contains(stdout, "inserted 3 Verification-IDs") {
+	if code != 0 || !strings.Contains(stdout, "inserted 6 Verification-IDs") {
 		t.Fatalf("stele ids = %d, %q, %q", code, stdout, stderr)
 	}
 	content := readTestFile(t, root, draftSpecPath)
@@ -67,8 +72,16 @@ func TestIdsInsertsMissingIdentities(t *testing.T) {
 	lines := strings.Split(content, "\n")
 	for _, heading := range []string{"### Requirement: Add a task", "#### Scenario: Ignore blank text"} {
 		index := indexOfLine(lines, heading)
-		if index < 0 || !strings.HasPrefix(lines[index+1], "Verification-ID: ") {
-			t.Fatalf("no ID directly below %q:\n%s", heading, content)
+		if index < 0 || !hiddenMetadataPattern.MatchString(lines[index+1]) {
+			t.Fatalf("no ID comment directly below %q:\n%s", heading, content)
+		}
+	}
+	legacy := strings.Split(readTestFile(t, root, legacyPath), "\n")
+	for _, heading := range []string{"### Requirement: Add a task", "#### Scenario: Ignore blank text"} {
+		index := indexOfLine(legacy, heading)
+		if index < 0 || !strings.HasPrefix(legacy[index+1], "Verification-ID: ") {
+			t.Fatalf("no Verification-ID line directly below %q in the version 1 file:\n%s", heading,
+				strings.Join(legacy, "\n"))
 		}
 	}
 	for _, identity := range identities {
@@ -380,7 +393,7 @@ func TestIdsSkipRemovedAndRenamedSections(t *testing.T) {
 	}
 	content := readTestFile(t, root, draftSpecPath)
 	untouched, _, _ := strings.Cut(original, "## ADDED")
-	if !strings.HasPrefix(content, annotationCanonical+"\n"+untouched) {
+	if !strings.HasPrefix(content, annotationCanonicalV2+"\n"+untouched) {
 		t.Fatalf("removed or renamed sections changed:\n%s", content)
 	}
 }
@@ -473,7 +486,8 @@ func TestIdentityHelpers(t *testing.T) {
 	if got := splitLinesKeepEnds(""); len(got) != 0 {
 		t.Fatalf("splitLinesKeepEnds(\"\") = %#v", got)
 	}
-	if got := insertIdentityLines([]string{"### Requirement: Only"}, map[int]string{0: "req.x.aaaaaaaaaaaa"}); got !=
+	only := map[int]string{0: "req.x.aaaaaaaaaaaa"}
+	if got := insertIdentityLines([]string{"### Requirement: Only"}, only, metadataVisible); got !=
 		"### Requirement: Only\nVerification-ID: req.x.aaaaaaaaaaaa" {
 		t.Fatalf("insert without terminators = %q", got)
 	}
@@ -503,11 +517,11 @@ func TestIdsAddTheAnnotationWithMissingIdentities(t *testing.T) {
 		t.Fatalf("ids = %d, %v, %q", code, err, stderr)
 	}
 	content := readTestFile(t, root, draftSpecPath)
-	if !strings.HasPrefix(content, annotationCanonical+"\n## ADDED Requirements\n") ||
-		strings.Count(content, annotationCanonical) != 1 {
+	if !strings.HasPrefix(content, annotationCanonicalV2+"\n## ADDED Requirements\n") ||
+		strings.Count(content, "<!-- stele:") != 1 {
 		t.Fatalf("the annotation was not added once:\n%s", content)
 	}
-	if len(result.Annotations) != 1 || result.Annotations[0] != (AnnotationFile{
+	if len(result.Annotations) != 1 || !reflect.DeepEqual(result.Annotations[0], AnnotationFile{
 		Path: draftSpecPath, State: annotationMissing, Changed: true,
 	}) {
 		t.Fatalf("annotations = %#v", result.Annotations)
@@ -517,7 +531,7 @@ func TestIdsAddTheAnnotationWithMissingIdentities(t *testing.T) {
 		t.Fatalf("insertions = %#v", result.Insertions)
 	}
 	for _, insertion := range result.Insertions {
-		if lines[insertion.Line-1] != "Verification-ID: "+insertion.ID {
+		if lines[insertion.Line-1] != "<!-- id: "+insertion.ID+" -->" {
 			t.Fatalf("line %d of the written file is %q, not the ID of %#v", insertion.Line,
 				lines[insertion.Line-1], insertion)
 		}
@@ -536,7 +550,7 @@ func TestIdsCheckAppliesTheAnnotationPolicy(t *testing.T) {
 	if _, err := AssignIdentities(root, "draft", false); err != nil {
 		t.Fatal(err)
 	}
-	withIDs := strings.TrimPrefix(readTestFile(t, root, draftSpecPath), annotationCanonical+"\n")
+	withIDs := strings.TrimPrefix(readTestFile(t, root, draftSpecPath), annotationCanonicalV2+"\n")
 	writeFixture(t, root, draftSpecPath, withIDs)
 
 	code, stdout, stderr := runIdentities(t, "--root", root, "--change", "draft", "--check")
@@ -555,7 +569,7 @@ func TestIdsCheckAppliesTheAnnotationPolicy(t *testing.T) {
 
 func TestIdsLeaveBrokenAnnotationsUnchanged(t *testing.T) {
 	root := fixtureRoot(t)
-	for _, head := range []string{"<!-- stele: spec -->\n", "<!-- stele: spec v2 -->\n"} {
+	for _, head := range []string{"<!-- stele: spec -->\n", "<!-- stele: spec v3 -->\n"} {
 		writeFixture(t, root, draftSpecPath, head+draftSpec)
 		for _, check := range []bool{false, true} {
 			result, err := AssignIdentities(root, "draft", check)
