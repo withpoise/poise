@@ -1,6 +1,6 @@
 # CLI reference
 
-The npm package exposes the compiled Go executable directly as the `stele` command. Node remains part of the consumer toolchain because npm installs the package, OpenSpec runs on Node, and Stele executes exact named `.ts` and `.mts` tests through Node, or through Vitest, Jest, or Playwright, including `.tsx` tests, when `stele.config.json` configures [test runners](#test-runners). Go consumers also need the Go toolchain: Stele resolves Go anchors itself and runs exact Go tests through `go test`.
+The npm package exposes the compiled Go executable directly as the `stele` command. Node remains part of the consumer toolchain because npm installs the package, OpenSpec runs on Node, and Stele executes exact named `.ts` and `.mts` tests through Node, or through Vitest, Jest, or Playwright, including `.tsx` tests, when `stele.config.json` configures [test runners](#test-runners). Stele reads anchors through [language adapters](/reference/language-adapters): every executable embeds the TypeScript and JavaScript adapter, which runs on Node.js 24 or newer, and a Go adapter, and `stele.config.json` can add or replace adapters with [`languages`](/reference/language-adapters#configuring-adapters). Go consumers also need the Go toolchain to run exact Go tests through `go test`; reading Go anchors needs no toolchain.
 
 ## Global commands
 
@@ -270,9 +270,11 @@ See [IDs and anchors](/concepts/ids-and-anchors#vitest-jest-and-playwright-tests
 
 Executions of Playwright tests record the attachment files their reports list, such as videos, traces, and screenshots, as `attachments`: `{ "name", "contentType", "path" }` with the path relative to the repository root, in report order without duplicates. Attachments with an inline body or outside the repository are left out, and evidence never contains attachment content. Executions without attachments omit the field.
 
-### Evidence schema 3
+### Evidence schema 4
 
-Evidence files have schema version `3`. Every execution records the `inputDigest` of the run that produced it, next to its `path`, `selector`, `scenarioIds`, `evidenceIds`, `outcome`, and `reason`, so an execution is stale when its digest differs from the current one. The digest covers the whole repository, so any input change marks every outcome stale. Readers of `outcome` and `scenarios` are unaffected; schema 2 files are still read, with the file's digest for every execution.
+Evidence files have schema version `4`. `languageAdapters` lists every [language adapter](/reference/language-adapters#how-stele-uses-an-analysis) that analyzed a file of the run, ordered by name, with its `name`, `version`, `source` (`built-in` or `configured`), `artifactSha256`, and `outputDigest`. The input digest includes each such adapter's name, version, and artifact digest, so evidence recorded with another adapter is stale. Files of schema versions 1 to 3 are still read; their digest never matches, so their outcomes are stale until the next `stele test`.
+
+Every execution records the `inputDigest` of the run that produced it, next to its `path`, `selector`, `scenarioIds`, `evidenceIds`, `outcome`, and `reason`, so an execution is stale when its digest differs from the current one. The digest covers the whole repository, so any input change marks every outcome stale. Readers of `outcome` and `scenarios` are unaffected; schema 2 files are still read, with the file's digest for every execution.
 
 ## `stele validate`
 
@@ -634,6 +636,7 @@ Every code belongs to one stage, and the report prints its meaning and fix:
 | `LINK_TARGET_IMPLEMENTATION_MISSING` | Linkage | A requirement has no `@implements` anchor within the paths of a target it applies to |
 | `ANCHOR_TARGET_OUTSIDE_PATHS` | Linkage | A `@verifies` anchor for a target lives outside that target's paths |
 | `ANCHOR_DANGLING`, `ANCHOR_KIND`, `ANCHOR_TARGET_MISSING`, `ANCHOR_EVIDENCE_UNPLANNED` | Linkage | An anchor names an undeclared ID, has the wrong kind, is not above a declaration, or claims unplanned evidence |
+| `LANGUAGE_FILE_ERROR` | Linkage | In the language server, a language adapter could not analyze an open or saved file, which then has no anchors; the command line exits with code `2` instead |
 | `ANCHOR_FLOW_INVALID` | Linkage | An `@implements` anchor has a malformed step suffix; see [Implementation flows](#implementation-flows) |
 | `UI_PLAN_INVALID`, `UI_PLAN_UNSUPPORTED`, `UI_PLAN_UNKNOWN_ID` | Plan approval | A UI plan, scope, variant, or inventory is malformed, uses an unsupported version, or links behavior, evidence, or a target the scope does not declare; see [UI verification](/guide/ui-verification) |
 | `UI_INVENTORY_MISSING`, `UI_MAPPING_UNAPPROVED`, `UI_MAPPING_APPROVAL_STALE` | Plan approval | A UI scope has no inventory, its mapping is not approved, or it changed since approval; run `stele ui discover` and `stele ui approve` |

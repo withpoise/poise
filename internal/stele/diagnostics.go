@@ -201,6 +201,10 @@ var diagnosticGuides = map[string]diagnosticGuide{
 		stageLinkage, "An `@implements` anchor has a malformed step suffix.", "malformed flow step{s}",
 		"write the step as a positive number without a leading zero, such as `.2`, or remove the suffix",
 	},
+	"LANGUAGE_FILE_ERROR": {
+		stageLinkage, "A language adapter could not analyze a source file, so it has no anchors.",
+		"unanalyzed file{s}", "fix the syntax error the adapter names; the file's anchors return once it parses",
+	},
 	"ANCHOR_TARGET_MISSING": {
 		stageLinkage, "An anchor is not directly above a declaration or named test.",
 		"unattached anchor{s}", "put the anchor comment directly above the declaration or test with an exact name",

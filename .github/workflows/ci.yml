@@ -46,6 +46,12 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: node scripts/check-conventions.mts ci
+      # The Go packages embed the pinned stele-languages release, which the
+      # token must be able to read; stage it before anything compiles Go.
+      - name: Stage the pinned language adapters
+        env:
+          STELE_RELEASE_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}
+        run: npm run languages:stage
       - uses: golangci/golangci-lint-action@v9
         with:
           version: v2.13.2
@@ -78,11 +84,17 @@ jobs:
           cache: ${{ matrix.runner == 'linux' && 'npm' || '' }}
           package-manager-cache: ${{ matrix.runner == 'linux' }}
       - run: npm ci
+      # Every build embeds the pinned stele-languages release, which the
+      # token must be able to read.
       - name: Test, race-check, and enforce 100% core coverage
+        env:
+          STELE_RELEASE_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}
         run: npm test
       - name: Build documentation
         run: npm run docs:build
       - name: Verify packed npm boundary
+        env:
+          STELE_RELEASE_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}
         run: npm pack --dry-run
 
   # The two Stele gates run as their own Linux jobs, in parallel with the

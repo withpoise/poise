@@ -1,0 +1,54 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "internal/fixtures/fixtures.go",
+      "language": "go",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "constant",
+          "name": "raw",
+          "exported": false,
+          "line": 3,
+          "endLine": 6
+        },
+        {
+          "kind": "variable",
+          "name": "quoted",
+          "exported": false,
+          "line": 8,
+          "endLine": 8
+        },
+        {
+          "kind": "variable",
+          "name": "character",
+          "exported": false,
+          "line": 10,
+          "endLine": 10
+        },
+        {
+          "kind": "function",
+          "name": "Real",
+          "exported": true,
+          "line": 11,
+          "endLine": 11
+        }
+      ],
+      "tests": [],
+      "annotations": [
+        {
+          "tag": "implements",
+          "text": "req.demo.333333333333",
+          "line": 10,
+          "column": 24,
+          "binding": {
+            "declaration": 3
+          }
+        }
+      ],
+      "dependencies": []
+    }
+  ],
+  "inputs": []
+}

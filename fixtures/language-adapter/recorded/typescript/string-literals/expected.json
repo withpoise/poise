@@ -1,0 +1,61 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "src/strings.mts",
+      "language": "typescript",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "constant",
+          "name": "single",
+          "exported": false,
+          "line": 1,
+          "endLine": 1
+        },
+        {
+          "kind": "constant",
+          "name": "double",
+          "exported": false,
+          "line": 2,
+          "endLine": 2
+        },
+        {
+          "kind": "constant",
+          "name": "escaped",
+          "exported": false,
+          "line": 3,
+          "endLine": 3
+        },
+        {
+          "kind": "constant",
+          "name": "template",
+          "exported": false,
+          "line": 4,
+          "endLine": 7
+        },
+        {
+          "kind": "function",
+          "name": "after",
+          "exported": true,
+          "line": 9,
+          "endLine": 9
+        }
+      ],
+      "tests": [],
+      "annotations": [
+        {
+          "tag": "implements",
+          "text": "req.demo.888888888888",
+          "line": 8,
+          "column": 4,
+          "binding": {
+            "declaration": 4
+          }
+        }
+      ],
+      "dependencies": []
+    }
+  ],
+  "inputs": []
+}

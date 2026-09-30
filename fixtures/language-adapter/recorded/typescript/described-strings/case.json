@@ -1,0 +1,22 @@
+{
+  "description": "Described anchor syntax in strings is not an annotation; the same syntax in a comment is",
+  "language": "typescript",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "captures",
+      "implements",
+      "presents",
+      "verifies"
+    ],
+    "files": [
+      {
+        "path": "tests/strings.test.ts"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

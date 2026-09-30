@@ -17,10 +17,6 @@ type lspFileEntry struct {
 	modTime time.Time
 	content []byte
 	loaded  bool
-	// anchors are the file's anchors once scanned as anchorKind, the file's
-	// cache kind.
-	anchors    []Anchor
-	anchorKind string
 }
 
 // lspFiles is the server's snapshot of a project's input files: every file
@@ -31,11 +27,37 @@ type lspFiles struct {
 	entries  map[string]*lspFileEntry
 	overlays map[string][]byte
 	sorted   []string
+	// sources reports the files a language adapter of the project handles.
+	sources func(string) bool
+	// analyses keeps each file's analysis by adapter, path, and content.
+	analyses map[string]LanguageFileResult
 }
 
 // newLSPFiles lists a project's input files.
 func newLSPFiles(root string) *lspFiles {
-	return &lspFiles{root: root, entries: scanLSPFiles(root), overlays: map[string][]byte{}}
+	sources := languageSources(root)
+	return &lspFiles{
+		root: root, entries: scanLSPFiles(root, sources), overlays: map[string][]byte{}, sources: sources,
+		analyses: map[string]LanguageFileResult{},
+	}
+}
+
+// languageSources reports the files that the project's enabled language
+// adapters handle, or, while its configuration cannot be resolved, those of
+// the built-in adapters.
+func languageSources(root string) func(string) bool {
+	set, err := resolveLanguageAdapters(diskFiles{}, root)
+	if err != nil {
+		set = languageSet{byExtension: map[string]*languageAdapter{}}
+		for _, builtIn := range builtInLanguageAdapters() {
+			adapter := builtInAdapter(builtIn)
+			_ = adapter.narrow(nil) // Every built-in adapter handles the extensions it describes.
+			for _, extension := range adapter.extensions {
+				set.byExtension[extension] = adapter
+			}
+		}
+	}
+	return set.handles
 }
 
 // lspTrackedRoots are the top-level directories whose files the snapshot keeps.
@@ -50,7 +72,7 @@ func lspTrackedRoots() []string {
 // directory, a file in the root, or one of the listed artifacts.
 //
 // @implements req.languageserver.ab7fbe14be03
-func trackedPath(relative string) bool {
+func trackedPath(relative string, sources func(string) bool) bool {
 	parts := strings.Split(relative, "/")
 	if slices.ContainsFunc(parts[:len(parts)-1], ignoredScanDirectory) {
 		return false
@@ -61,7 +83,7 @@ func trackedPath(relative string) bool {
 	case parts[0] == "openspec":
 		return true
 	case slices.Contains(lspTrackedRoots(), parts[0]):
-		return digestSource(relative) || supportedSource(relative)
+		return digestSource(relative) || sources(relative)
 	default:
 		return relative == defaultEvidencePath || slices.Contains(digestRootFiles, relative)
 	}
@@ -69,11 +91,11 @@ func trackedPath(relative string) bool {
 
 // scanLSPFiles lists the tracked files of a project with their size and
 // modification time.
-func scanLSPFiles(root string) map[string]*lspFileEntry {
+func scanLSPFiles(root string, sources func(string) bool) map[string]*lspFileEntry {
 	entries := make(map[string]*lspFileEntry)
 	add := func(path string) {
 		relative := repositoryPath(root, path)
-		if info, err := os.Stat(path); err == nil && info.Mode().IsRegular() && trackedPath(relative) {
+		if info, err := os.Stat(path); err == nil && info.Mode().IsRegular() && trackedPath(relative, sources) {
 			entries[relative] = &lspFileEntry{size: info.Size(), modTime: info.ModTime()}
 		}
 	}
@@ -126,7 +148,7 @@ func (files *lspFiles) update(relative string) {
 		for _, file := range walkFiles(path, func(string) bool { return true }) {
 			files.update(repositoryPath(files.root, file))
 		}
-	case err == nil && trackedPath(relative):
+	case err == nil && trackedPath(relative, files.sources):
 		files.entries[relative] = &lspFileEntry{size: info.Size(), modTime: info.ModTime()}
 	default:
 		delete(files.entries, relative)
@@ -141,7 +163,8 @@ func (files *lspFiles) update(relative string) {
 // refresh compares the listing with the disk by size and modification time
 // and reports whether anything changed.
 func (files *lspFiles) refresh() bool {
-	fresh := scanLSPFiles(files.root)
+	files.sources = languageSources(files.root)
+	fresh := scanLSPFiles(files.root, files.sources)
 	changed := len(fresh) != len(files.entries)
 	for key, entry := range fresh {
 		old, listed := files.entries[key]
@@ -197,22 +220,14 @@ func (view lspView) readFile(path string) ([]byte, error) {
 	return entry.content, nil
 }
 
-// cachedAnchors returns a saved file's anchors from its last scan, and scans
-// open documents and changed files again.
-func (view lspView) cachedAnchors(file anchorFile, scan func() ([]Anchor, error)) ([]Anchor, error) {
-	relative, _ := view.files.relative(file.path)
-	entry := view.files.entries[relative]
-	if _, open := view.overlay(relative); open || entry == nil {
-		return scan()
-	}
-	if entry.anchorKind != file.cacheKind() {
-		anchors, err := scan()
-		if err != nil {
-			return nil, err
-		}
-		entry.anchors, entry.anchorKind = anchors, file.cacheKind()
-	}
-	return entry.anchors, nil
+// cachedLanguageFiles returns the kept analyses of the snapshot's files.
+func (view lspView) cachedLanguageFiles() map[string]LanguageFileResult {
+	return view.files.analyses
+}
+
+// keepLanguageFiles keeps the analyses of the latest scan, and only those.
+func (view lspView) keepLanguageFiles(results map[string]LanguageFileResult) {
+	view.files.analyses = results
 }
 
 func (view lspView) isFile(path string) bool {

@@ -1,0 +1,25 @@
+{
+  "description": "Titles with embedded and escaped quotes are read exactly; an empty or interpolated title is not exact",
+  "language": "typescript",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "captures",
+      "implements",
+      "presents",
+      "verifies"
+    ],
+    "files": [
+      {
+        "path": "tests/contract.test.ts"
+      },
+      {
+        "path": "tests/unit/watchlist.test.ts"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

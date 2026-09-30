@@ -148,13 +148,12 @@ func (files rootedDiskFiles) children(directory string) ([]string, []string) {
 		if resolveErr != nil {
 			continue
 		}
+		// An entry that disappeared after it was resolved is neither.
 		info, statErr := os.Stat(child)
 		switch {
-		case statErr != nil:
-			// The entry disappeared after it was resolved.
-		case info.IsDir():
+		case statErr == nil && info.IsDir():
 			directories = append(directories, entry.Name())
-		case info.Mode().IsRegular():
+		case statErr == nil && info.Mode().IsRegular():
 			regular = append(regular, entry.Name())
 		}
 	}
@@ -234,13 +233,28 @@ func inputFiles(repo repoFiles, root string) []string {
 	return slices.Compact(files)
 }
 
+// rootGoFiles lists Go files directly in the repository root, without recursing.
+func rootGoFiles(repo repoFiles, root string) []string {
+	names, _ := repo.children(root)
+	files := make([]string, 0)
+	for _, name := range names {
+		if strings.HasSuffix(name, ".go") {
+			files = append(files, filepath.Join(root, name))
+		}
+	}
+	return files
+}
+
 // @implements req.execution.7e4755bd8f60
 func ComputeInputDigest(root string) (string, error) {
 	return computeInputDigest(diskFiles{}, root)
 }
 
 // computeInputDigest fingerprints the verified inputs as the repository
-// files give them.
+// files give them, and the identity of every language adapter that handles
+// one of them.
+//
+// @implements req.languageadapters.1c9e7e6da7a2 Make results stale when an adapter changes
 func computeInputDigest(repo repoFiles, root string) (string, error) {
 	hash := sha256.New()
 	for _, file := range inputFiles(repo, root) {
@@ -256,6 +270,14 @@ func computeInputDigest(repo repoFiles, root string) (string, error) {
 		_, _ = hash.Write([]byte{0})
 		_, _ = hash.Write(content)
 		_, _ = hash.Write([]byte{0})
+	}
+	adapters, err := usedLanguageAdapters(repo, root)
+	if err != nil {
+		return "", err
+	}
+	for _, adapter := range adapters {
+		_, _ = fmt.Fprintf(hash, "language-adapter\x00%s\x00%s\x00%s\x00", adapter.identity.Name,
+			adapter.identity.Version, adapter.artifact)
 	}
 	return hex.EncodeToString(hash.Sum(nil)), nil
 }

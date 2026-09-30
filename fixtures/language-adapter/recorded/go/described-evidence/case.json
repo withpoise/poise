@@ -1,0 +1,22 @@
+{
+  "description": "A described targeted evidence anchor binds to its test function",
+  "language": "go",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "captures",
+      "implements",
+      "presents",
+      "verifies"
+    ],
+    "files": [
+      {
+        "path": "internal/checkout/checkout_test.go"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

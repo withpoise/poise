@@ -22,5 +22,12 @@ func TestMain(m *testing.M) {
 		}
 	}
 	unsetGitVariables()
-	os.Exit(m.Run())
+	cache, err := os.MkdirTemp("", "stele-language-cache-")
+	if err != nil {
+		panic(err)
+	}
+	languageCacheDirectory = func() string { return cache }
+	code := m.Run()
+	_ = os.RemoveAll(cache) // The run's result is known; cleanup is best-effort.
+	os.Exit(code)
 }

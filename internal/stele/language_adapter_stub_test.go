@@ -1,12 +1,17 @@
 package stele
 
 import (
+	"bytes"
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
+	"testing"
 	"time"
 )
 
@@ -34,6 +39,9 @@ var languageStubExtensions = map[string][]string{
 //   - fail-describe exits with code 1 on the describe request;
 //   - v2 describes an adapter that supports only protocol version 2.
 func runLanguageStub(mode string, stdin io.Reader, stdout, stderr io.Writer) int {
+	if generic, found := strings.CutPrefix(mode, "generic-"); found {
+		return runGenericLanguageStub(generic, stdin, stdout, stderr)
+	}
 	input, _ := io.ReadAll(stdin)
 	request, problem := decodeLanguageRequest(input)
 	if problem != nil {
@@ -124,4 +132,169 @@ func stubRequestKey(request LanguageAnalyzeRequest) string {
 func writeStubJSON(stdout io.Writer, value any) {
 	content, _ := json.MarshalIndent(value, "", "  ")
 	_, _ = stdout.Write(append(content, '\n'))
+}
+
+const (
+	// languageStubNameVariable and languageStubVersionVariable name the
+	// adapter the generic stub describes.
+	languageStubNameVariable    = "STELE_TEST_LANGUAGE_NAME"
+	languageStubVersionVariable = "STELE_TEST_LANGUAGE_VERSION"
+	// languageStubLogVariable is a file the generic stub appends each
+	// request to, one JSON line per request.
+	languageStubLogVariable = "STELE_TEST_LANGUAGE_LOG"
+)
+
+var (
+	stubAnnotationPattern  = regexp.MustCompile(`(?:#|//)\s*@(captures|implements|presents|verifies)\s+(\S.*?)\s*$`)
+	stubDeclarationPattern = regexp.MustCompile(`^\s*(?:def|func|function|class)\s+([A-Za-z_]\w*)`)
+	stubTestPattern        = regexp.MustCompile(`^\s*(?:def|func|function|test\()\s*"?((?:test|Test)\w*)`)
+)
+
+// runGenericLanguageStub is an adapter for any language: it describes the
+// name, version, and languages its environment gives, logs every request,
+// and reports every commented annotation, binding it to a function or class
+// on the next line. Modes: generic answers; drop leaves out the last file;
+// fail exits with code 1 on analyze; syntax reports a file that contains
+// SYNTAX as a syntax error.
+func runGenericLanguageStub(mode string, stdin io.Reader, stdout, stderr io.Writer) int {
+	input, _ := io.ReadAll(stdin)
+	if log := os.Getenv(languageStubLogVariable); log != "" {
+		file, _ := os.OpenFile(log, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+		_, _ = file.Write(append(bytes.TrimSpace(input), '\n'))
+		_ = file.Close()
+	}
+	request, _ := decodeLanguageRequest(input)
+	name, described := os.Getenv(languageStubNameVariable), os.Getenv(languageStubLanguagesVariable)
+	for _, argument := range os.Args[1:] {
+		if spec, found := strings.CutPrefix(argument, "stub="); found {
+			name, described, _ = strings.Cut(spec, ":")
+		}
+	}
+	identity := LanguageAdapterIdentity{Name: name, Version: cmp.Or(os.Getenv(languageStubVersionVariable), "0.0.1")}
+	languages := make([]LanguageDescription, 0)
+	for id := range strings.SplitSeq(described, ",") {
+		languages = append(languages, LanguageDescription{ID: id, Extensions: genericStubExtensions[id]})
+	}
+	if request.Operation == "describe" {
+		writeStubJSON(stdout, LanguageDescribeResponse{
+			ProtocolVersion: 1, Adapter: identity, ProtocolVersions: []int{1}, Languages: languages,
+		})
+		return 0
+	}
+	if mode == "fail" {
+		_, _ = fmt.Fprintln(stderr, "the stub adapter failed")
+		return 1
+	}
+	response := LanguageAnalyzeResponse{ProtocolVersion: 1, Adapter: identity, Inputs: []string{}}
+	files := slices.Clone(request.Files)
+	slices.SortFunc(files, func(a, b LanguageRequestFile) int { return strings.Compare(a.Path, b.Path) })
+	for _, file := range files {
+		response.Files = append(response.Files, genericStubFile(mode, request.Root, file, languages))
+	}
+	if mode == "drop" {
+		response.Files = response.Files[:len(response.Files)-1]
+	}
+	writeStubJSON(stdout, response)
+	return 0
+}
+
+var genericStubExtensions = map[string][]string{
+	"go":         {".go"},
+	"javascript": {".js"},
+	"python":     {".py"},
+	"typescript": {".ts", ".tsx"},
+}
+
+func genericStubFile(mode, root string, file LanguageRequestFile, languages []LanguageDescription) LanguageFileResult {
+	text := ""
+	if file.Content != nil {
+		text = *file.Content
+	} else {
+		content, _ := os.ReadFile(filepath.Join(root, filepath.FromSlash(file.Path)))
+		text = string(content)
+	}
+	if mode == "syntax" && strings.Contains(text, "SYNTAX") {
+		return LanguageFileResult{Path: file.Path, Error: &LanguageFileError{
+			Code: "syntax", Message: "unexpected SYNTAX",
+			Line: 2,
+		}}
+	}
+	result := LanguageFileResult{Path: file.Path, Role: "code"}
+	for _, language := range languages {
+		if slices.Contains(language.Extensions, filepath.Ext(file.Path)) {
+			result.Language = language.ID
+		}
+	}
+	if strings.Contains(filepath.Base(file.Path), "test") {
+		result.Role = "test"
+	}
+	lines := strings.Split(text, "\n")
+	for index, line := range lines {
+		number := index + 1
+		if match := stubDeclarationPattern.FindStringSubmatch(line); match != nil && result.Role == "code" {
+			result.Declarations = append(result.Declarations, LanguageDeclaration{
+				Kind: "function", Name: match[1], Exported: true, Line: number, EndLine: number,
+			})
+		}
+		if match := stubTestPattern.FindStringSubmatch(line); match != nil && result.Role == "test" {
+			title := match[1]
+			result.Tests = append(result.Tests, LanguageTest{
+				Kind: "test", TitlePath: []LanguageTitle{{Title: &title}}, Line: number, EndLine: number,
+			})
+		}
+	}
+	for index, line := range lines {
+		match := stubAnnotationPattern.FindStringSubmatchIndex(line)
+		if match == nil {
+			continue
+		}
+		annotation := LanguageAnnotation{
+			Tag: line[match[2]:match[3]], Text: line[match[4]:match[5]], Line: index + 1, Column: match[2],
+		}
+		for position, declaration := range result.Declarations {
+			if declaration.Line == index+2 {
+				annotation.Binding = &LanguageBinding{Declaration: &position}
+			}
+		}
+		for position, test := range result.Tests {
+			if test.Line == index+2 {
+				annotation.Binding = &LanguageBinding{Test: &position}
+			}
+		}
+		result.Annotations = append(result.Annotations, annotation)
+	}
+	return result
+}
+
+// configureLanguageStub makes the test binary the generic stub adapter for
+// the rest of the test, describing name and languages, and returns its
+// command and the file its requests are logged to.
+func configureLanguageStub(t *testing.T, mode, name, languages string) ([]string, string) {
+	t.Helper()
+	log := filepath.Join(t.TempDir(), "requests.jsonl")
+	t.Setenv(languageStubModeVariable, "generic-"+mode)
+	t.Setenv(languageStubNameVariable, name)
+	t.Setenv(languageStubLanguagesVariable, languages)
+	t.Setenv(languageStubLogVariable, log)
+	return []string{os.Args[0]}, log
+}
+
+// loggedLanguageRequests reads the requests the generic stub logged.
+func loggedLanguageRequests(t *testing.T, log string) []LanguageAnalyzeRequest {
+	t.Helper()
+	content, err := os.ReadFile(log)
+	if err != nil {
+		return nil
+	}
+	requests := make([]LanguageAnalyzeRequest, 0)
+	for line := range strings.SplitSeq(strings.TrimSpace(string(content)), "\n") {
+		var request LanguageAnalyzeRequest
+		if err := json.Unmarshal([]byte(line), &request); err != nil {
+			t.Fatal(err)
+		}
+		if request.Operation == "analyze" {
+			requests = append(requests, request)
+		}
+	}
+	return requests
 }

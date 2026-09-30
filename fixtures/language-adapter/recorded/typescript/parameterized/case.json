@@ -1,0 +1,22 @@
+{
+  "description": "An interpolated template title and a test.each table title are not exact; a template literal without substitutions is",
+  "language": "typescript",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "captures",
+      "implements",
+      "presents",
+      "verifies"
+    ],
+    "files": [
+      {
+        "path": "tests/names.test.mts"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

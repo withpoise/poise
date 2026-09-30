@@ -1,0 +1,47 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "src/far.ts",
+      "language": "typescript",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "far",
+          "exported": true,
+          "line": 9,
+          "endLine": 9
+        },
+        {
+          "kind": "function",
+          "name": "near",
+          "exported": true,
+          "line": 18,
+          "endLine": 18
+        }
+      ],
+      "tests": [],
+      "annotations": [
+        {
+          "tag": "implements",
+          "text": "req.demo.000000000001",
+          "line": 1,
+          "column": 4,
+          "binding": null
+        },
+        {
+          "tag": "implements",
+          "text": "req.demo.000000000002",
+          "line": 10,
+          "column": 4,
+          "binding": {
+            "declaration": 1
+          }
+        }
+      ],
+      "dependencies": []
+    }
+  ],
+  "inputs": []
+}

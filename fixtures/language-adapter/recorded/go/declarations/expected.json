@@ -1,0 +1,197 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "internal/store/store.go",
+      "language": "go",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "type",
+          "name": "Store",
+          "exported": true,
+          "line": 6,
+          "endLine": 6
+        },
+        {
+          "kind": "method",
+          "name": "Store.Save",
+          "exported": true,
+          "line": 9,
+          "endLine": 9
+        },
+        {
+          "kind": "function",
+          "name": "Load",
+          "exported": true,
+          "line": 12,
+          "endLine": 12
+        },
+        {
+          "kind": "method",
+          "name": "Plain.Name",
+          "exported": true,
+          "line": 15,
+          "endLine": 15
+        },
+        {
+          "kind": "type",
+          "name": "Plain",
+          "exported": true,
+          "line": 17,
+          "endLine": 17
+        },
+        {
+          "kind": "method",
+          "name": "Plain.Paren",
+          "exported": true,
+          "line": 20,
+          "endLine": 20
+        },
+        {
+          "kind": "method",
+          "name": "Pair.Keys",
+          "exported": true,
+          "line": 23,
+          "endLine": 23
+        },
+        {
+          "kind": "type",
+          "name": "Pair",
+          "exported": true,
+          "line": 25,
+          "endLine": 25
+        },
+        {
+          "kind": "function",
+          "name": "Multi",
+          "exported": true,
+          "line": 31,
+          "endLine": 31
+        }
+      ],
+      "tests": [],
+      "annotations": [
+        {
+          "tag": "implements",
+          "text": "req.demo.111111111111",
+          "line": 5,
+          "column": 4,
+          "binding": {
+            "declaration": 0
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.demo.222222222222",
+          "line": 8,
+          "column": 4,
+          "binding": {
+            "declaration": 1
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.demo.333333333333",
+          "line": 11,
+          "column": 4,
+          "binding": {
+            "declaration": 2
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.demo.444444444444",
+          "line": 14,
+          "column": 4,
+          "binding": {
+            "declaration": 3
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.demo.555555555555",
+          "line": 19,
+          "column": 4,
+          "binding": {
+            "declaration": 5
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.demo.666666666666",
+          "line": 22,
+          "column": 4,
+          "binding": {
+            "declaration": 6
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.demo.777777777777",
+          "line": 29,
+          "column": 1,
+          "binding": {
+            "declaration": 8
+          }
+        }
+      ],
+      "dependencies": []
+    },
+    {
+      "path": "main.go",
+      "language": "go",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "main",
+          "exported": false,
+          "line": 4,
+          "endLine": 4
+        }
+      ],
+      "tests": [],
+      "annotations": [
+        {
+          "tag": "implements",
+          "text": "req.demo.bbbbbbbbbbbb",
+          "line": 3,
+          "column": 4,
+          "binding": {
+            "declaration": 0
+          }
+        }
+      ],
+      "dependencies": []
+    },
+    {
+      "path": "pkg/api/api.go",
+      "language": "go",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "Serve",
+          "exported": true,
+          "line": 4,
+          "endLine": 4
+        }
+      ],
+      "tests": [],
+      "annotations": [
+        {
+          "tag": "implements",
+          "text": "req.demo.aaaaaaaaaaaa",
+          "line": 3,
+          "column": 4,
+          "binding": {
+            "declaration": 0
+          }
+        }
+      ],
+      "dependencies": []
+    }
+  ],
+  "inputs": []
+}

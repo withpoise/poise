@@ -1,0 +1,22 @@
+{
+  "description": "A test anchor binds to a test or it call that stands alone or is prefixed with void or await",
+  "language": "typescript",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "captures",
+      "implements",
+      "presents",
+      "verifies"
+    ],
+    "files": [
+      {
+        "path": "tests/todos.test.mts"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

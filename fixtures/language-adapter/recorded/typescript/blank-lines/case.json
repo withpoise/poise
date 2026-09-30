@@ -1,0 +1,22 @@
+{
+  "description": "More than six blank lines leave an anchor unbound; comment lines do not count",
+  "language": "typescript",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "captures",
+      "implements",
+      "presents",
+      "verifies"
+    ],
+    "files": [
+      {
+        "path": "src/far.ts"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

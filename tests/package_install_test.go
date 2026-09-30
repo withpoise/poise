@@ -30,7 +30,7 @@ type commandResult struct {
 // @verifies scn.validate.10388560c2dc.e2e
 // @verifies scn.terminalreport.cd40642c50e6.e2e
 // @verifies scn.validate.ddff25a243df.e2e
-// @verifies scn.languageadapters.553cf7dbd533.e2e
+// @verifies scn.languageadapters.553cf7dbd533.e2e @verifies scn.languageadapters.561dae8a096b.e2e
 func TestPackedPackageInitializesAndValidatesSeparateConsumer(t *testing.T) {
 	repositoryRoot := testRepositoryRoot(t)
 	consumerRoot, packagedPaths := installPackedPackage(t, repositoryRoot)
@@ -59,6 +59,7 @@ func TestPackedPackageInitializesAndValidatesSeparateConsumer(t *testing.T) {
 	requireCommandSuccess(t, "initialize consumer project", initResult)
 	requireInstalledMCPReview(t, consumerRoot, steleExecutable)
 	requireInstalledLanguageConformance(t, repositoryRoot, consumerRoot, steleExecutable)
+	requireInstalledBuiltInLanguages(t, repositoryRoot, steleExecutable)
 
 	var config map[string]any
 	readJSONFile(t, filepath.Join(consumerRoot, "stele.config.json"), &config)
@@ -303,6 +304,61 @@ func requireInstalledLanguageConformance(t *testing.T, repositoryRoot, consumerR
 	} {
 		if !strings.Contains(result.stdout, want) {
 			t.Fatalf("installed conformance lacks %q:\n%s", want, result.stdout)
+		}
+	}
+}
+
+// requireInstalledBuiltInLanguages indexes a Go and TypeScript project with
+// the installed package from an empty user cache, without a languages
+// configuration, and requires the anchors of both languages and the adapters
+// extracted into directories named by their SHA-256.
+func requireInstalledBuiltInLanguages(t *testing.T, repositoryRoot, steleExecutable string) {
+	t.Helper()
+	project := t.TempDir()
+	for name, content := range map[string]string{
+		"openspec/specs/demo/spec.md": "# demo\n\n## Purpose\nDemo.\n\n## Requirements\n\n### Requirement: Demo\n" +
+			"Verification-ID: req.demo.aaaaaaaaaaaa\n\n#### Scenario: Works\n" +
+			"Verification-ID: scn.demo.bbbbbbbbbbbb\n\n" +
+			"- **WHEN** it runs\n- **THEN** it works\n",
+		"internal/demo/demo.go": "package demo\n\n// @implements req.demo.aaaaaaaaaaaa\nfunc Demo() {}\n",
+		"src/demo.ts":           "// @implements req.demo.aaaaaaaaaaaa\nexport function demo() {}\n",
+	} {
+		mustCreateDirectory(t, filepath.Dir(filepath.Join(project, name)))
+		if err := os.WriteFile(filepath.Join(project, name), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	home := t.TempDir()
+	environment := setEnvironmentVariable(setEnvironmentVariable(setEnvironmentVariable(testEnvironment(),
+		"HOME", home), "XDG_CACHE_HOME", filepath.Join(home, "cache")),
+		"PATH", realNodeDirectory(t)+string(os.PathListSeparator)+os.Getenv("PATH"))
+	result := runCommand(project, environment, steleExecutable, "index", "--specs", "--json")
+	requireCommandSuccess(t, "index a Go and TypeScript project with the installed package", result)
+	var index struct {
+		Requirements []struct {
+			Implementations []struct {
+				Path     string  `json:"path"`
+				Selector *string `json:"selector"`
+			} `json:"implementations"`
+		} `json:"requirements"`
+	}
+	if err := json.Unmarshal([]byte(result.stdout), &index); err != nil || len(index.Requirements) != 1 {
+		t.Fatalf("decode the installed index: %v\n%s", err, result.stdout)
+	}
+	found := map[string]string{}
+	for _, implementation := range index.Requirements[0].Implementations {
+		if implementation.Selector != nil {
+			found[implementation.Path] = *implementation.Selector
+		}
+	}
+	if found["internal/demo/demo.go"] != "Demo" || found["src/demo.ts"] != "demo" {
+		t.Fatalf("installed anchors = %v", found)
+	}
+	for _, adapter := range readLanguagePin(t, repositoryRoot).Manifest.Adapters {
+		for _, file := range adapter.Files {
+			if file.Executable && (file.Platform == "any" || file.Platform == hostPlatform()) {
+				extractedLanguageFile(t, home, file.Sha256, filepath.Base(file.Path))
+			}
 		}
 	}
 }

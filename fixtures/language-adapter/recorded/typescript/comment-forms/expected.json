@@ -1,0 +1,81 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "src/comments.ts",
+      "language": "typescript",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "constant",
+          "name": "value",
+          "exported": false,
+          "line": 1,
+          "endLine": 1
+        },
+        {
+          "kind": "constant",
+          "name": "other",
+          "exported": false,
+          "line": 2,
+          "endLine": 2
+        },
+        {
+          "kind": "function",
+          "name": "store",
+          "exported": true,
+          "line": 7,
+          "endLine": 7
+        },
+        {
+          "kind": "class",
+          "name": "Box",
+          "exported": true,
+          "line": 9,
+          "endLine": 9
+        }
+      ],
+      "tests": [],
+      "annotations": [
+        {
+          "tag": "implements",
+          "text": "req.demo.111111111111",
+          "line": 1,
+          "column": 21,
+          "binding": {
+            "declaration": 1
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.demo.222222222222",
+          "line": 2,
+          "column": 4,
+          "binding": {
+            "declaration": 2
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.demo.333333333333",
+          "line": 5,
+          "column": 4,
+          "binding": {
+            "declaration": 2
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.demo.444444444444",
+          "line": 8,
+          "column": 16,
+          "binding": {
+            "declaration": 3
+          }
+        }
+      ],
+      "dependencies": []
+    }
+  ],
+  "inputs": []
+}

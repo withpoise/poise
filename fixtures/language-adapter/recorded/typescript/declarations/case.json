@@ -1,0 +1,37 @@
+{
+  "description": "Code anchors bind to the adjacent function or class, and test anchors to the adjacent named test, in .ts and .mts files",
+  "language": "typescript",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "captures",
+      "implements",
+      "presents",
+      "verifies"
+    ],
+    "files": [
+      {
+        "path": "src/module.mts"
+      },
+      {
+        "path": "src/store.ts"
+      },
+      {
+        "path": "src/view.ts"
+      },
+      {
+        "path": "tests/module.test.mts"
+      },
+      {
+        "path": "tests/store.test.ts"
+      },
+      {
+        "path": "tests/view.spec.ts"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

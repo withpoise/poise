@@ -1,0 +1,22 @@
+{
+  "description": "Escape sequences in a title are resolved, and an identifier naming a top-level string constant is an exact title",
+  "language": "typescript",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "captures",
+      "implements",
+      "presents",
+      "verifies"
+    ],
+    "files": [
+      {
+        "path": "tests/menu.test.ts"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

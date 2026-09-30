@@ -1,0 +1,31 @@
+{
+  "description": "Title paths of nested suites, describe blocks with modifiers and tags, templated suites, and steps",
+  "language": "typescript",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "captures",
+      "implements",
+      "presents",
+      "verifies"
+    ],
+    "files": [
+      {
+        "path": "tests/e2e/checkout.spec.ts"
+      },
+      {
+        "path": "tests/node/cart.test.ts"
+      },
+      {
+        "path": "tests/unit/cart.test.ts"
+      },
+      {
+        "path": "tests/unit/rows.test.ts"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

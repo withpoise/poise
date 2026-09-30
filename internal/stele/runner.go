@@ -33,6 +33,12 @@ var (
 	computeScenarioDigest = ComputeInputDigest
 	parseScenarioSpecs    = parseScopeSpecs
 	scanScenarioAnchors   = ScanAnchors
+	// scanScenarioLanguages lists the language adapters that analyzed the
+	// scan; the analysis of the anchor scan is reused.
+	scanScenarioLanguages = func(root string) ([]EvidenceLanguageAdapter, error) {
+		scan, err := analyzeLanguages(diskFiles{}, root)
+		return scan.adapters, err
+	}
 )
 
 func DiscoverScenarioTests(root, changeID string) ([]Anchor, error) {
@@ -71,8 +77,9 @@ func scenarioAnchorSortKey(anchor Anchor) string {
 }
 
 // evidenceSchemaVersion is the evidence file format: version 3 records the
-// input digest of every execution.
-const evidenceSchemaVersion = 3
+// input digest of every execution, and version 4 the language adapters that
+// analyzed the run, whose identity the input digest now includes.
+const evidenceSchemaVersion = 4
 
 // testRequest selects what `stele test` runs and where its evidence goes.
 type testRequest struct {
@@ -133,6 +140,10 @@ func runScopeTests(request testRequest) (testRun, error) {
 	if err != nil {
 		return testRun{}, err
 	}
+	adapters, err := scanScenarioLanguages(root)
+	if err != nil {
+		return testRun{}, err
+	}
 	scopeTests := selectScenarioTests(parsed, anchors)
 	groups := groupScenarioTests(scopeTests)
 	run := testRun{targeted: len(request.selections) > 0 || request.scope.selected.active()}
@@ -163,6 +174,7 @@ func runScopeTests(request testRequest) (testRun, error) {
 		executions = withStoredExecutions(groups, executions, stored)
 	}
 	run.evidence = assembleEvidence(root, inputDigest, parsed, groups, executions)
+	run.evidence.LanguageAdapters = adapters
 	if request.evidencePath == "" {
 		return run, nil
 	}
@@ -610,13 +622,14 @@ func assembleEvidence(
 	scenarios := scenarioOutcomes(parsed, groups, executions, inputDigest)
 	revision, _ := gitState(root)
 	return Evidence{
-		SchemaVersion:  evidenceSchemaVersion,
-		Runner:         "stele-go/exact-scenario",
-		TestedRevision: revision,
-		InputDigest:    inputDigest,
-		Outcome:        aggregateScenarioOutcome(scenarios),
-		Scenarios:      scenarios,
-		Executions:     executions,
+		SchemaVersion:    evidenceSchemaVersion,
+		Runner:           "stele-go/exact-scenario",
+		TestedRevision:   revision,
+		InputDigest:      inputDigest,
+		Outcome:          aggregateScenarioOutcome(scenarios),
+		Scenarios:        scenarios,
+		Executions:       executions,
+		LanguageAdapters: []EvidenceLanguageAdapter{},
 	}
 }
 

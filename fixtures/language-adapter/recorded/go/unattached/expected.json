@@ -1,0 +1,45 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "internal/demo/demo.go",
+      "language": "go",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "Outer",
+          "exported": true,
+          "line": 3,
+          "endLine": 6
+        },
+        {
+          "kind": "function",
+          "name": "TooFar",
+          "exported": true,
+          "line": 16,
+          "endLine": 16
+        }
+      ],
+      "tests": [],
+      "annotations": [
+        {
+          "tag": "implements",
+          "text": "req.demo.111111111111",
+          "line": 4,
+          "column": 5,
+          "binding": null
+        },
+        {
+          "tag": "implements",
+          "text": "req.demo.333333333333",
+          "line": 8,
+          "column": 4,
+          "binding": null
+        }
+      ],
+      "dependencies": []
+    }
+  ],
+  "inputs": []
+}

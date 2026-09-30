@@ -1,0 +1,81 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "tests/todos.test.mts",
+      "language": "typescript",
+      "role": "test",
+      "declarations": [],
+      "tests": [
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "adds a todo"
+            }
+          ],
+          "line": 3,
+          "endLine": 3
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "removes a todo"
+            }
+          ],
+          "line": 5,
+          "endLine": 5
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "lists todos"
+            }
+          ],
+          "line": 7,
+          "endLine": 7
+        }
+      ],
+      "annotations": [
+        {
+          "tag": "verifies",
+          "text": "scn.demo.aaaaaaaaaaaa",
+          "line": 2,
+          "column": 4,
+          "binding": {
+            "test": 0
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.bbbbbbbbbbbb",
+          "line": 4,
+          "column": 4,
+          "binding": {
+            "test": 1
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.cccccccccccc",
+          "line": 6,
+          "column": 4,
+          "binding": {
+            "test": 2
+          }
+        }
+      ],
+      "dependencies": [
+        {
+          "specifier": "node:test",
+          "kind": "static",
+          "line": 1,
+          "resolved": null
+        }
+      ]
+    }
+  ],
+  "inputs": []
+}

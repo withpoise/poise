@@ -1,0 +1,207 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "tests/contract.test.ts",
+      "language": "typescript",
+      "role": "test",
+      "declarations": [],
+      "tests": [
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "shows the resident's contract"
+            }
+          ],
+          "line": 3,
+          "endLine": 3
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "shows the 'draft' badge"
+            }
+          ],
+          "line": 5,
+          "endLine": 5
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "quotes \"double\" and 'single' `tick`"
+            }
+          ],
+          "line": 7,
+          "endLine": 7
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "lists the member's listings"
+            }
+          ],
+          "line": 9,
+          "endLine": 12
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "escapes \\ a backslash, a \"quote\", and a\ttab"
+            }
+          ],
+          "line": 14,
+          "endLine": 14
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": null
+            }
+          ],
+          "line": 16,
+          "endLine": 16
+        }
+      ],
+      "annotations": [
+        {
+          "tag": "verifies",
+          "text": "scn.demo.000000000001",
+          "line": 2,
+          "column": 4,
+          "binding": {
+            "test": 0
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.000000000002",
+          "line": 4,
+          "column": 4,
+          "binding": {
+            "test": 1
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.000000000003",
+          "line": 6,
+          "column": 4,
+          "binding": {
+            "test": 2
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.000000000004",
+          "line": 8,
+          "column": 4,
+          "binding": {
+            "test": 3
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.000000000005",
+          "line": 13,
+          "column": 4,
+          "binding": {
+            "test": 4
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.000000000006",
+          "line": 15,
+          "column": 4,
+          "binding": {
+            "test": 5
+          }
+        }
+      ],
+      "dependencies": [
+        {
+          "specifier": "node:test",
+          "kind": "static",
+          "line": 1,
+          "resolved": null
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/watchlist.test.ts",
+      "language": "typescript",
+      "role": "test",
+      "declarations": [],
+      "tests": [
+        {
+          "kind": "suite",
+          "titlePath": [
+            {
+              "title": "the member's watchlist"
+            }
+          ],
+          "line": 2,
+          "endLine": 5
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "the member's watchlist"
+            },
+            {
+              "title": "shows \"saved\" listings"
+            }
+          ],
+          "line": 4,
+          "endLine": 4
+        },
+        {
+          "kind": "suite",
+          "titlePath": [
+            {
+              "title": null
+            }
+          ],
+          "line": 7,
+          "endLine": 7
+        }
+      ],
+      "annotations": [
+        {
+          "tag": "verifies",
+          "text": "scn.demo.00000000000a",
+          "line": 3,
+          "column": 6,
+          "binding": {
+            "test": 1
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.00000000000b",
+          "line": 6,
+          "column": 4,
+          "binding": {
+            "test": 2
+          }
+        }
+      ],
+      "dependencies": [
+        {
+          "specifier": "vitest",
+          "kind": "static",
+          "line": 1,
+          "resolved": null
+        }
+      ]
+    }
+  ],
+  "inputs": []
+}

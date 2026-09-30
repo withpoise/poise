@@ -1,0 +1,22 @@
+{
+  "description": "Test anchors bind only to the top-level test functions go test runs",
+  "language": "go",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "captures",
+      "implements",
+      "presents",
+      "verifies"
+    ],
+    "files": [
+      {
+        "path": "internal/store/store_test.go"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

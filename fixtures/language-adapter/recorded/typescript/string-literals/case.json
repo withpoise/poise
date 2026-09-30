@@ -1,0 +1,22 @@
+{
+  "description": "Annotation text inside single-quoted, double-quoted, and template literals, including one that spans lines, is not an annotation",
+  "language": "typescript",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "captures",
+      "implements",
+      "presents",
+      "verifies"
+    ],
+    "files": [
+      {
+        "path": "src/strings.mts"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

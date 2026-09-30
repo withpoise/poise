@@ -32,7 +32,7 @@ export function deleteTodo(id: string): void {
 }
 ```
 
-The anchor resolves to the next declaration: a function, including `export default function` and generators; a class; a type alias, interface, or enum; a method; or a variable declared with `const`, `let`, or `var`, whatever its initializer. So React arrow-function components, oRPC or tRPC procedures and routers, zod schemas, middleware, and TanStack routes can carry the anchor directly:
+The anchor resolves to the next declaration, as the built-in TypeScript [language adapter](/reference/language-adapters) reports it: a function, including generators; a class; a type alias, interface, enum, or namespace; each name that `const`, `let`, or `var` declares, whatever its initializer; a class member as `Class.member`; a method or property of an object literal that initializes a top-level variable as `variable.key`; and a function declared inside another declaration's body as `Outer.inner`. A named `export default function` keeps its name, and an anonymous default export is `default`. The same rules apply to JavaScript files (`.js`, `.jsx`, `.mjs`, `.cjs`). So React arrow-function components, oRPC or tRPC procedures and routers, zod schemas, middleware, and TanStack routes can carry the anchor directly:
 
 ```tsx
 // @implements req.watchlist.0a1b2c3d4e5f
@@ -46,7 +46,7 @@ export const Route = createFileRoute("/watchlist")({
 });
 ```
 
-The declaration line is the line that names the declaration, however far its initializer continues. Comment lines between the anchor and the declaration, such as a JSDoc block of any length, are skipped, and so are up to six blank lines. A line that declares no name, such as an `if` statement or a destructuring `const { a } = …`, leaves the anchor unresolved (`ANCHOR_TARGET_MISSING`).
+The declaration line is the line of the declaration's first token, including `export` and other modifiers, however far its initializer continues. Comment lines between the anchor and the declaration, such as a JSDoc block of any length, are skipped, and so are up to six blank lines. A line that declares no name, such as an `if` statement or a destructuring `const { a } = …`, leaves the anchor unresolved (`ANCHOR_TARGET_MISSING`).
 
 The code anchor is a deterministic navigation and ownership link, not proof that the behavior works. It lets a review UI place the plain-English requirement beside the relevant production declaration, open the exact source or pull-request diff, show every component that implements the same requirement, and identify code affected by a future spec change.
 
@@ -69,7 +69,7 @@ With a version 2 plan, the anchor names an evidence ID: the scenario ID plus the
 
 The test anchor identifies the intended evidence unit. It becomes behavioral evidence only after Stele confirms that the exact test executed and passed for the current inputs.
 
-A test anchor resolves to the next `test(...)` or `it(...)` call, including calls written as `void test(...)` or `await test(...)`, which typed lint rules require for floating promises. The title may be a single-quoted, double-quoted, or template literal that contains the other quote characters or escaped quotes, such as `it("shows the resident's contract", …)`; escapes are resolved. An empty title, a hexadecimal or Unicode escape, a line continuation, or an interpolation leaves the anchor without a selector. A title that a formatter wrapped onto the line after `test(`, `it(`, or `describe(` is read as if it were on the line of the call:
+A test anchor resolves to the next `test(...)` or `it(...)` call, including calls written as `void test(...)` or `await test(...)`, which typed lint rules require for floating promises. The title may be a single-quoted, double-quoted, or template literal that contains the other quote characters or escaped quotes, such as `it("shows the resident's contract", …)`, or an identifier naming a top-level `const` initialized with one; escape sequences are resolved. An empty title, an interpolation, and any other expression leave the anchor without a selector. A title that a formatter wrapped onto the line after `test(`, `it(`, or `describe(` is read as if it were on the line of the call:
 
 ```ts
 // @verifies scn.watchlist.591a3b429cf0.unit
@@ -80,7 +80,8 @@ test(
   },
 );
 ```
- In Node test files, `describe` blocks, `test.each`, and `test.only` are not selectable.
+
+Modifiers such as `test.only` or `it.skip` do not change the title. In Node test files, `describe` blocks, `test.each` tables, and `test.step` steps are not selectable.
 
 ## Vitest, Jest, and Playwright tests
 
@@ -101,10 +102,9 @@ test.describe("Payment", { tag: "@smoke" }, () => {
 });
 ```
 
-- A `@verifies` anchor may also bind to a `describe(...)` or `test.describe(...)` call, with the modifiers `only`, `skip`, `fixme`, `serial`, `parallel`, `concurrent`, `sequential`, or `shuffle`. It selects every test in the block: the evidence passes when at least one of them passed and none failed.
+- A `@verifies` anchor may also bind to a `describe(...)` or `test.describe(...)` call, with any chain of modifiers such as `only`, `skip`, `fixme`, `serial`, `parallel`, `concurrent`, `sequential`, or `shuffle`. It selects every test in the block: the evidence passes when at least one of them passed and none failed.
 - An untitled Playwright block, `test.describe(() => …)`, adds no title, as in Playwright.
-- A block without an exact literal title, such as `describe.each(rows)("row %s", …)`, a variable, or a template literal with an interpolation, leaves every anchor in or on it without a selector, so its tests are reported as not selectable instead of being run by a partial name.
-- The scanner finds a block from the line that starts its call to the parenthesis that closes it. Like the comment scanner, it does not recognize regular-expression literals, so a bracket inside one can end a block too early or too late; the anchored test then fails with `test-not-executed` rather than passing.
+- A block without an exact title, such as `describe.each(rows)("row %s", …)` or a template literal with an interpolation, leaves every anchor in or on it without a selector, so its tests are reported as not selectable instead of being run by a partial name. An anchor on a step, `test.step(...)`, has no selector either.
 
 ## Go anchors
 
@@ -124,11 +124,11 @@ func TestDeleteExistingTask(t *testing.T) {
 }
 ```
 
-A code anchor resolves to a function (`DeleteTodo`), a method (`Store.Delete`, without pointer or type parameters), or a single type declaration. A test anchor in a `_test.go` file resolves only to a top-level `TestXxx(t *testing.T)` function. Subtests, examples, benchmarks, and fuzz targets are not selectable. Stele runs the linked tests of one package and build tag set together with `go test -json -count=1 -run '^(NameA|NameB)$'`, from the nearest `go.mod`, passes the custom tags named by the file's `//go:build` line, and decides each test's outcome from its own events. A skipped test is not a pass. A Go file that does not parse stops verification with exit code `2`.
+A code anchor resolves, through the built-in Go [language adapter](/reference/language-adapters), to a function (`DeleteTodo`), a method (`Store.Delete`, without pointer or type parameters), a type or interface, a variable, or a constant; each name of a grouped or multi-name specification is its own declaration. Comment lines between the anchor and the declaration are skipped, and so are up to six blank lines. A test anchor in a `_test.go` file resolves only to a top-level test function that `go test` runs, such as `TestXxx(t *testing.T)`, whatever name the file imports `testing` under. Subtests, examples, benchmarks, and fuzz targets are not selectable. Stele runs the linked tests of one package and build tag set together with `go test -json -count=1 -run '^(NameA|NameB)$'`, from the nearest `go.mod`, passes the custom tags named by the file's `//go:build` line, and decides each test's outcome from its own events. A skipped test is not a pass. A Go file that does not parse stops verification with exit code `2`.
 
 ## Anchors live in comments
 
-Stele reads annotations only from `//` comments, `/* */` comments, and JSDoc lines. Text inside string and template literals is ignored, so test fixtures can contain anchor text without creating anchors. The scanner does not recognize regular-expression literals; a quote or `//` inside one can hide a comment that follows it on the same line.
+Stele reads annotations only from `//` comments, `/* */` comments, and JSDoc lines. Text inside string, template, and regular-expression literals and JSX text is ignored, so test fixtures can contain anchor text without creating anchors. A file whose language no adapter handles is not read at all.
 
 ## Why nearby declarations matter
 

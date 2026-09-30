@@ -1,0 +1,14 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "src/broken.ts",
+      "error": {
+        "code": "syntax",
+        "message": "':' expected.",
+        "line": 2
+      }
+    }
+  ],
+  "inputs": []
+}

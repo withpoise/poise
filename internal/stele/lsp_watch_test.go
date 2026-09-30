@@ -286,8 +286,8 @@ func TestLSPFiles(t *testing.T) {
 		files.view(false).isFile(filepath.Join(root, "docs/guide.md")) {
 		t.Fatalf("tracked files = %v", files.keys())
 	}
-	if trackedPath("node_modules/x/spec.md") || !trackedPath(defaultEvidencePath) || trackedPath("tests/a.txt") ||
-		!trackedPath("go.mod") {
+	if trackedPath("node_modules/x/spec.md", files.sources) || !trackedPath(defaultEvidencePath, files.sources) ||
+		trackedPath("tests/a.txt", files.sources) || !trackedPath("go.mod", files.sources) {
 		t.Fatal("tracked paths")
 	}
 	if files.refresh() {

@@ -1,0 +1,51 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "internal/checkout/checkout_test.go",
+      "language": "go",
+      "role": "test",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "TestDeclinedCard",
+          "exported": true,
+          "line": 6,
+          "endLine": 6
+        }
+      ],
+      "tests": [
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "TestDeclinedCard"
+            }
+          ],
+          "line": 6,
+          "endLine": 6
+        }
+      ],
+      "annotations": [
+        {
+          "tag": "verifies",
+          "text": "scn.checkout.abcdef012345.ios.unit.2 Covers the declined-card case",
+          "line": 5,
+          "column": 4,
+          "binding": {
+            "test": 0
+          }
+        }
+      ],
+      "dependencies": [
+        {
+          "specifier": "testing",
+          "kind": "static",
+          "line": 3,
+          "resolved": null
+        }
+      ]
+    }
+  ],
+  "inputs": []
+}

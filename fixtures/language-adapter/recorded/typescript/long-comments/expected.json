@@ -1,0 +1,49 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "src/watchlist.ts",
+      "language": "typescript",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "addToWatchlist",
+          "exported": true,
+          "line": 14,
+          "endLine": 14
+        },
+        {
+          "kind": "function",
+          "name": "clear",
+          "exported": true,
+          "line": 18,
+          "endLine": 18
+        }
+      ],
+      "tests": [],
+      "annotations": [
+        {
+          "tag": "implements",
+          "text": "req.demo.000000000001",
+          "line": 1,
+          "column": 4,
+          "binding": {
+            "declaration": 0
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.demo.000000000003",
+          "line": 16,
+          "column": 4,
+          "binding": {
+            "declaration": 1
+          }
+        }
+      ],
+      "dependencies": []
+    }
+  ],
+  "inputs": []
+}

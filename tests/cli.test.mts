@@ -618,6 +618,19 @@ void test("checks one target in CI", async (context: TestContext): Promise<void>
   assert.match(human.stdout, /· change checkout-promo · target web\n/v);
 });
 
+/**
+ * Masks what evidence schema 4 changed on purpose: the input digest, which
+ * now covers the language adapters, the evidence schema version, and the
+ * adapters the evidence lists. Everything else must equal the previous
+ * release.
+ */
+function withoutLanguageAdapterChanges(output: string): string {
+  return output
+    .replaceAll(/"inputDigest": "[0-9a-f]{64}"/gv, '"inputDigest": "<input digest>"')
+    .replace(/"schemaVersion": [34],(\n\s+"runner")/v, '"schemaVersion": "<evidence schema>",$1')
+    .replace(/,\n\s+"languageAdapters": \[[^\]]*\]/v, "");
+}
+
 // @verifies scn.verificationtargets.add73aad6d42.e2e
 void test("produces the output of the previous release without targets", async (context: TestContext): Promise<void> => {
   const root: string = await fs.mkdtemp(path.join(os.tmpdir(), "stele-cli-compatible-"));
@@ -676,8 +689,8 @@ void test("produces the output of the previous release without targets", async (
     ].map((result: SpawnSyncReturns<string>): string =>
       `${String(result.status)}\n${result.stdout.replaceAll(version, "<version>")}`);
   };
-  const previous: readonly string[] = outputs(published);
-  const current: readonly string[] = outputs(path.join(ROOT, "dist/stele"));
+  const previous: readonly string[] = outputs(published).map(withoutLanguageAdapterChanges);
+  const current: readonly string[] = outputs(path.join(ROOT, "dist/stele")).map(withoutLanguageAdapterChanges);
   assert.deepEqual(current, previous);
   assert.match(current[0] ?? "", /^0\n/v);
   assert.match(current[3] ?? "", /"approval": "approved"/v);
@@ -1203,8 +1216,8 @@ void test("produces the output of the previous release without a UI plan", async
     ].map((result: SpawnSyncReturns<string>): string =>
       `${String(result.status)}\n${result.stdout.replaceAll(version, "<version>")}`);
   };
-  const previous: readonly string[] = await outputs(published);
-  const current: readonly string[] = await outputs(path.join(ROOT, "dist/stele"));
+  const previous: readonly string[] = (await outputs(published)).map(withoutLanguageAdapterChanges);
+  const current: readonly string[] = (await outputs(path.join(ROOT, "dist/stele"))).map(withoutLanguageAdapterChanges);
   assert.deepEqual(current, previous);
   assert.match(current[3] ?? "", /^0\n/v);
   assert.doesNotMatch(current.join("\n"), /"ui"|uiScopes|UI captures/v);

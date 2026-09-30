@@ -1,0 +1,22 @@
+{
+  "description": "Comment-only lines of any length between an anchor and its declaration are skipped",
+  "language": "typescript",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "captures",
+      "implements",
+      "presents",
+      "verifies"
+    ],
+    "files": [
+      {
+        "path": "src/watchlist.ts"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

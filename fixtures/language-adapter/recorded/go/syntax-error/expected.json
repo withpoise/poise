@@ -1,0 +1,14 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "internal/broken/broken.go",
+      "error": {
+        "code": "syntax",
+        "message": "expected ')', found '{'",
+        "line": 3
+      }
+    }
+  ],
+  "inputs": []
+}

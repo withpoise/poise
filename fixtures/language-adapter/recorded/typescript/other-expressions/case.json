@@ -1,0 +1,22 @@
+{
+  "description": "A test anchor before another call has no binding",
+  "language": "typescript",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "captures",
+      "implements",
+      "presents",
+      "verifies"
+    ],
+    "files": [
+      {
+        "path": "tests/other.test.mts"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "description": "A Go file that does not parse is a syntax error",
+  "language": "go",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "captures",
+      "implements",
+      "presents",
+      "verifies"
+    ],
+    "files": [
+      {
+        "path": "internal/broken/broken.go"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

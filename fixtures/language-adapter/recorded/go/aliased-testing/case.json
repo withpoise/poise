@@ -1,0 +1,22 @@
+{
+  "description": "A test function whose testing import is aliased is a test",
+  "language": "go",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "captures",
+      "implements",
+      "presents",
+      "verifies"
+    ],
+    "files": [
+      {
+        "path": "cart/cart_test.go"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

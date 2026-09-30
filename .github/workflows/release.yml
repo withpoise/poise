@@ -39,7 +39,11 @@ jobs:
         with:
           version: v2.13.2
           install-only: true
+      # Every build embeds the pinned stele-languages release, which the
+      # token must be able to read.
       - run: npm run verify
+        env:
+          STELE_RELEASE_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}
       - run: npm run docs:build
       - name: Prepare pinned private renderer browser harness
         env:

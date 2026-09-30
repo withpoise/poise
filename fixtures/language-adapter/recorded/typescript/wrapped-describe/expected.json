@@ -1,0 +1,75 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "tests/unit/watchlist.test.ts",
+      "language": "typescript",
+      "role": "test",
+      "declarations": [],
+      "tests": [
+        {
+          "kind": "suite",
+          "titlePath": [
+            {
+              "title": "Watchlist"
+            }
+          ],
+          "line": 2,
+          "endLine": 11
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "Watchlist"
+            },
+            {
+              "title": "adds a listing"
+            }
+          ],
+          "line": 6,
+          "endLine": 9
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "after the block"
+            }
+          ],
+          "line": 13,
+          "endLine": 13
+        }
+      ],
+      "annotations": [
+        {
+          "tag": "verifies",
+          "text": "scn.demo.000000000001",
+          "line": 5,
+          "column": 8,
+          "binding": {
+            "test": 1
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.000000000002",
+          "line": 12,
+          "column": 4,
+          "binding": {
+            "test": 2
+          }
+        }
+      ],
+      "dependencies": [
+        {
+          "specifier": "vitest",
+          "kind": "static",
+          "line": 1,
+          "resolved": null
+        }
+      ]
+    }
+  ],
+  "inputs": []
+}

@@ -1,0 +1,58 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "internal/checkout/checkout.go",
+      "language": "go",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "Checkout",
+          "exported": true,
+          "line": 7,
+          "endLine": 7
+        },
+        {
+          "kind": "function",
+          "name": "Confirm",
+          "exported": true,
+          "line": 10,
+          "endLine": 10
+        }
+      ],
+      "tests": [],
+      "annotations": [
+        {
+          "tag": "implements",
+          "text": "req.checkout.123456789abc.2 Reserve inventory",
+          "line": 5,
+          "column": 4,
+          "binding": {
+            "declaration": 0
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.payment.abcdef012345.1 Authorize the card",
+          "line": 6,
+          "column": 4,
+          "binding": {
+            "declaration": 0
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.checkout.123456789abc.3 Confirm the order",
+          "line": 9,
+          "column": 4,
+          "binding": {
+            "declaration": 1
+          }
+        }
+      ],
+      "dependencies": []
+    }
+  ],
+  "inputs": []
+}

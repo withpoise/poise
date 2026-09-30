@@ -9,10 +9,10 @@
     "scenarioId": "scn.checkout.2b3c4d5e6f7a"
   },
   "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
-  "digest": "sha256:9ef621a331c11e3c912455dde82c6ccf9ec252d582147c1be6c349f5803b8a28",
+  "digest": "sha256:fa741490f684adc4ad2da01a87e1ceffef4841934c377d74d91947fe1c7366e5",
   "repository": {
     "dirty": true,
-    "inputDigest": "17264634047dcc09b85ff49bfa0f38a96a59fa84c525aa902ea3a658bcce9e1d"
+    "inputDigest": "cd48fa961563c57850418f0d3e29994c14d4a516650c52b81e2b2e206fbc6d20"
   },
   "status": {
     "planApproval": "approved",

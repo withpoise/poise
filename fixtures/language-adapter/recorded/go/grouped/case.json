@@ -1,0 +1,22 @@
+{
+  "description": "Code anchors bind to variables, constants, interfaces, and each name of a grouped specification",
+  "language": "go",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "captures",
+      "implements",
+      "presents",
+      "verifies"
+    ],
+    "files": [
+      {
+        "path": "cart/cart.go"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}
