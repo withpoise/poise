@@ -1220,6 +1220,39 @@ void test("previews a UI mapping before it is approved", async (context: TestCon
   assert.match(verified.stdout, /UI_MAPPING_UNAPPROVED/v);
 });
 
+// @verifies scn.designcoverage.8b6d6fac6613.e2e
+void test("shows design coverage at plan review", async (context: TestContext): Promise<void> => {
+  const { root, scope, run }: PlannedUIJourney = await discoveredUIJourney(context, "stele-cli-ui-coverage-");
+  await writeProjectFile(root, "design/cart-light.png", ["cart light"]);
+  const cartLight: string = "sha256:" + createHash("sha256").update("cart light").digest("hex");
+  await writeProjectFile(root, "adapter-inventory.json", [JSON.stringify({
+    [scope]: [
+      { ...inventoryMember("cart", 1, "cart v1"), designs: { light: { locator: "design/cart-light.png", digest: cartLight } } },
+      { ...inventoryMember("payment", 2, "payment v1"), designs: { dark: { notApplicable: "Payment has one theme." } } },
+    ],
+  }), ""]);
+  const discovered: SpawnSyncReturns<string> = run(["ui", "discover"]);
+  assert.equal(discovered.status, 0, discovered.stdout + discovered.stderr);
+
+  const shown: SpawnSyncReturns<string> = run(["ui", "show", "--phase", "plan", "--json"]);
+  assert.equal(shown.status, 0, shown.stderr);
+  const review: unknown = JSON.parse(shown.stdout);
+  assert.ok(isRecord(review) && isArray(review.uiScopes));
+  const shownScope: unknown = review.uiScopes[0];
+  assert.ok(isRecord(shownScope) && isRecord(shownScope.designCoverage));
+  const coverage: Record<string, unknown> = shownScope.designCoverage;
+  assert.deepEqual(coverage.counts, { present: 1, missingRequired: 0, missingOptional: 2, notApplicable: 1 });
+  assert.ok(isArray(coverage.rows) && coverage.rows.length === 2);
+  assert.ok(isRecord(coverage.recording));
+  assert.doesNotMatch(shown.stdout, /"captures"/v);
+
+  const human: SpawnSyncReturns<string> = run(["ui", "show", "--phase", "plan", "--color", "never"]);
+  assert.equal(human.status, 0, human.stderr);
+  assert.match(human.stdout, /\n {4}1\. cart {2}light ✓ present · dark ○ missing-optional\n/v);
+  assert.match(human.stdout, /\n {4}2\. payment {2}light ○ missing-optional · dark – not-applicable \(Payment has one theme\.\)\n/v);
+  assert.match(human.stdout, /\n {4}recording {2}light – not-applicable · dark – not-applicable · design design\/checkout\.png\n/v);
+});
+
 // @verifies scn.uiverification.e0d99391f32f.e2e
 void test("produces the output of the previous release without a UI plan", async (context: TestContext): Promise<void> => {
   const root: string = await uiChangeFixture(context, "stele-cli-no-ui-");

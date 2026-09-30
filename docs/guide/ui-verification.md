@@ -132,6 +132,45 @@ Stele never watches files or polls providers. A trusted host decides when to run
 
 The provider-specific watching and fetching live in the host and the adapter. `stele verify`, `stele validate`, and `stele ui show` never run the adapter and never reach the network.
 
+## Design coverage
+
+Every UI scope shows, per member and planned variant, whether a design exists. Stele derives this *design coverage matrix* from the stored inventories only; it never runs the adapter for it or fetches a design. Rows are the current inventory's members, a flow's checkpoints in order and other scopes' members by key, and columns are the scope's variants in plan order. Each cell is:
+
+| State | Meaning |
+|---|---|
+| `present` | The member declares a design for the variant, or has a member-wide `design` and declares nothing else for it. The cell shows the locator, selector, digest, and a thumbnail when one is stored. |
+| `missing-required` | The member lists the variant without a design, and the variant's policy is `required`. |
+| `missing-optional` | The same gap under the `optional` policy. It is shown and never fails. |
+| `not-applicable` | The member does not list the variant, or declares a reason the variant needs no design of its own. |
+
+The scope's own design source never makes a cell `present`. Each row carries its change against the approved snapshot (`added`, `moved` with the approved position, or `changed`), and approved members the current inventory lacks follow as `removed` rows. A flow adds a **recording row**: per variant, the checkpoints whose `recording` capture the inventory plans, against the flow's design source, or `not-applicable` when there are none. A scope without an inventory says that coverage is available after `stele ui discover`.
+
+`stele ui show` prints the matrix in both phases after the inventory line:
+
+```text
+  coverage    3 present · 1 missing-required · 2 missing-optional · 2 not-applicable (light-wide required, dark-compact optional)
+    1. cart  light-wide ✓ present · dark-compact ○ missing-optional
+    2. payment (moved from 3)  light-wide ✗ missing-required · dark-compact ✓ present [render failed, recording passed]
+    recording  light-wide – not-applicable · dark-compact ✓ present (payment) [recording passed] · design design/checkout.png
+    4. confirmation  removed
+  ✗ missing design ui.checkout.0a1b2c3d4e5f · payment · light-wide — required by the scope policy
+```
+
+In the implementation phase each cell adds the state of its member's captures in that variant, with their references, and the recording row the state of its recordings. These are the states the UI verdict uses; coverage never changes a capture state or the verdict. `--json` adds the matrix as `designCoverage` to each scope of `UiReviewV1`, the verification report adds it without thumbnails to each scope of its `ui` object, and [review snapshots](/guide/mcp-review) carry it in their `plan` or `implementation` body.
+
+**Policy.** Whether a missing design matters is a policy, resolved per variant: the scope's `designCoverage.variants` value, else the scope's `designCoverage.missing`, else `ui.designCoverage.missing` in `stele.config.json`, else `optional`:
+
+```json
+{
+  "kind": "component-set",
+  "designCoverage": { "missing": "required", "variants": { "dark": "optional" } }
+}
+```
+
+Each `missing-required` cell is the error `UI_DESIGN_MISSING` in both stages, naming the scope, member, and variant, and a `design-missing` attention item in review snapshots. Without a policy nothing is required, so existing projects gain no finding. An unknown value, or a variant the scope does not plan, is `UI_PLAN_INVALID`; an invalid `ui.designCoverage` makes every command exit with code `2`.
+
+**Approval.** Designs are approved with the UI mapping; there is no separate approval. The per-variant designs are canonical inventory fields, so the inventory digest the mapping approval binds covers them, and a scope's `designCoverage` object joins its mapping digest when the scope declares one. The project policy is not bound: tightening it shows new gaps without making approvals stale. `stele ui approve` shows each scope's matrix before asking.
+
 ## Verdicts
 
 When a scope has a UI plan, reports add a `ui` verdict from the required captures of approved scopes: `failed`, then `stale`, `unavailable`, `not-run`, and only then `passed`. In the implementation stage a failed capture fails the overall verdict, and any other UI verdict but `passed` keeps it `incomplete`. The UI verdict never changes `execution` or any scenario's outcome. `stele verify` still exits on linkage; `stele validate` also requires `ui: passed`.
@@ -192,6 +231,24 @@ A preview capture request adds `"preview": true`; other requests never carry the
 ```
 
 Keys are stable lowercase names; `sourceDigest` changes whenever the provider object changes. Flow checkpoints carry `order` 1, 2, …; surface sets hold `screen` or `state` members, and component sets `component`, `story`, or `state` members. A member may add an interaction `state` and contained `design` and `implementation` references with digests. Stele computes the inventory digest itself.
+
+To report [design coverage](#design-coverage), a member declares a design per variant in `designs`, for variants it lists in `variants`:
+
+```json
+"designs": {
+  "light-wide": { "locator": "design/cart-light.png", "digest": "sha256:…",
+    "thumbnail": { "ref": "artifacts/ui/thumbnails/cart-light.png", "digest": "sha256:…", "mediaType": "image/png",
+      "bytes": 2048, "width": 320, "height": 240 } },
+  "dark-compact": { "notApplicable": "The cart is identical in both themes." }
+}
+```
+
+- A declaration is either a design, with a `locator`, an optional `selector`, and a `digest`, or a `notApplicable` reason, never both. A member-wide `design` counts for every listed variant without its own declaration.
+- A locator follows the scope's provider: a `file` locator is a contained path whose bytes match the digest when discovery stores the inventory; a remote locator starts with an allowed prefix and carries no credential.
+- A thumbnail is optional, display only, and must be an image under `artifacts/ui/` within `ui.limits` whose bytes match. It is not part of the inventory digest, so re-encoding one never makes an approval stale, and the approved snapshot is written without it.
+- A malformed declaration makes the inventory invalid, and an unsafe locator or thumbnail is reported as `UI_REFERENCE_UNSAFE`; discovery then keeps the previous inventories.
+- Adding `designs` changes the inventory digest once, so a mapping approval becomes stale and a human approves the coverage they see. An inventory without `designs` keeps its digest.
+- A component set's members may come from the design tool's own component-to-code mapping, such as Figma Code Connect, with the mapped code as the member's `implementation` and its per-variant frames as `designs`. The contract stays provider-neutral.
 
 **Capture.** The request lists each capture with its scope, member, variant, kind, member state, environment, and the design, inventory, and input digests. Write media under the request's `outputDir` and a `UiAdapterResultV1` to its `result` path:
 

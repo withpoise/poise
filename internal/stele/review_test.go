@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -543,5 +544,68 @@ func TestReviewAcceptsAbsoluteInScopePathAndPropagatesRelativeFailure(t *testing
 	_, err = validatedReviewPath(root, []IndexSpecFile{{Path: relative}}, filepath.Join(root, relative))
 	if err == nil || !strings.Contains(err.Error(), "outside the project") {
 		t.Fatalf("error = %v", err)
+	}
+}
+
+// @verifies scn.designcoverage.29c81f77ea5e.unit
+func TestImplementationReviewCarriesDesignCoverageWithCaptures(t *testing.T) {
+	root := coverageReviewFixture(t)
+	storeMatchedResults(t, root, nil)
+	snapshot := checkoutReview(t, root, reviewPhaseImplementation, ReviewSelection{})
+	code, stdout, _ := runUI(t, root, "show", "--change", "checkout", "--phase", "implementation", "--json")
+	var review UiReviewV1
+	mustJSONUnmarshal(t, stdout, &review)
+	coverage := snapshot.Implementation.DesignCoverage
+	if code != 0 || len(coverage) != 2 || len(review.UiScopes) != 2 {
+		t.Fatalf("coverage = %#v", coverage)
+	}
+	for index, scope := range review.UiScopes {
+		if !reflect.DeepEqual(*scope.DesignCoverage, coverage[index]) {
+			t.Fatalf("snapshot coverage of %s differs from ui show", scope.ID)
+		}
+	}
+	if captures := coverage[0].Rows[0].Cells[0].Captures; len(captures) != 1 || captures[0].State != "passed" {
+		t.Fatalf("cart light-wide captures = %#v", captures)
+	}
+	if items := designAttention(snapshot); len(items) != 1 || items[0].Target.Path !=
+		"openspec/changes/checkout/specs/checkout/spec.md" {
+		t.Fatalf("design attention = %#v", items)
+	}
+	if path := requirementPath(snapshot, "req.checkout.000000000000"); path != "" {
+		t.Fatalf("unknown requirement path = %q", path)
+	}
+	storeMatchedResults(t, root, func(result *UiStoredCapture) {
+		if result.Capture == uiFlowScope+".cart.light-wide.render" {
+			result.Status = uiStatusMismatch
+			result.Diff = writeMedia(t, root, "artifacts/ui/captures/cart.diff.png", "image/png", pngBytes(390, 844, 3))
+		}
+	})
+	changed := checkoutReview(t, root, reviewPhaseImplementation, ReviewSelection{})
+	if changed.Digest == snapshot.Digest ||
+		changed.Implementation.DesignCoverage[0].Rows[0].Cells[0].Captures[0].State != "failed" {
+		t.Fatalf("a capture state change kept the digest %s", changed.Digest)
+	}
+}
+
+func TestReviewPropagatesADesignCoverageFailure(t *testing.T) {
+	root := coverageReviewFixture(t)
+	original := scanUIAnchorFiles
+	t.Cleanup(func() { scanUIAnchorFiles = original })
+	// The index scans first and succeeds; the coverage scan fails.
+	calls := 0
+	scanUIAnchorFiles = func(files repoFiles, root string) ([]Anchor, error) {
+		calls++
+		if calls%2 == 0 {
+			return nil, errors.New("scan failed")
+		}
+		return original(files, root)
+	}
+	for _, phase := range []string{reviewPhasePlan, reviewPhaseImplementation} {
+		_, err := ComposeReviewSnapshot(root, ReviewRequest{
+			Phase: phase, Scope: ReviewScope{Kind: "change", ID: "checkout"},
+		})
+		if err == nil || err.Error() != "scan failed" {
+			t.Fatalf("%s error = %v", phase, err)
+		}
 	}
 }

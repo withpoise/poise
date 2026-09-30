@@ -15,6 +15,8 @@ type UiReportScope struct {
 	Approval string            `json:"approval"`
 	Verdict  string            `json:"verdict"`
 	Captures []UiReportCapture `json:"captures"`
+	// DesignCoverage is the scope's design coverage without thumbnails.
+	DesignCoverage *UiDesignCoverage `json:"designCoverage,omitempty"`
 }
 
 // UiReportCapture is one required capture of a report with its state and,
@@ -52,6 +54,9 @@ func foldUIVerdict(verdicts ReportVerdicts, mode, ui string) ReportVerdicts {
 
 // foldUIReport adds the UI section and verdicts to a report, and folds the
 // UI verdict of every target with UI scopes into that target's verdicts.
+// Each scope carries its design coverage without thumbnails.
+//
+// @implements req.designcoverage.b1c072b65888
 func foldUIReport(report *Report, model *uiModel, mode string) {
 	section := &UiReportSection{Verdict: model.verdict(""), Scopes: []UiReportScope{}}
 	for _, state := range model.selectedScopes() {
@@ -59,6 +64,9 @@ func foldUIReport(report *Report, model *uiModel, mode string) {
 			ID: state.scope.ID, Kind: state.scope.Kind, Target: state.scope.Target, Approval: state.approval,
 			Verdict: state.verdict(), Captures: []UiReportCapture{},
 		}
+		coverage := withoutCoverageThumbnails(designCoverage(state, model.config,
+			choose(mode == "implementation", reviewPhaseImplementation, reviewPhasePlan), nil))
+		scope.DesignCoverage = &coverage
 		for _, capture := range state.captures {
 			scope.Captures = append(scope.Captures, UiReportCapture{
 				ID: capture.capture.ID, Member: capture.capture.Member, Variant: capture.capture.Variant,

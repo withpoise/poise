@@ -105,11 +105,12 @@ Skip this section unless appearance is part of the behavior the change specifies
 - Leave out `id` and run `stele ui ids --change <change>`. Never write a UI identity by hand.
 - A capture never replaces behavioral evidence. Captures have a kind, not a level: plan the behavior's unit, integration, or e2e evidence in `linkage-plan.json` as usual, and list it under `behaviorEvidence` only to show both side by side.
 - Run `stele ui discover --change <change>`, then show the scopes with `stele ui show --change <change> --phase plan`.
+- If some designs must exist before approval, set `designCoverage` on the scope (`{"missing": "required"}`, with per-variant `variants` exceptions) or `ui.designCoverage.missing` in `stele.config.json`. Each `missing-required` cell is `UI_DESIGN_MISSING`. Never ask the adapter to mark a gap `notApplicable` to silence it; only the human decides that a variant needs no design.
 - To let the human see how the current implementation compares with the design before deciding, run `stele ui capture --preview --change <change>` and point to the "Preview captures" section of `stele ui show --change <change>`. A preview never counts as a capture and never approves a mapping.
 
 UI mapping approval is separate from level approval. After the levels are approved:
 
-1. Show each pending or stale UI mapping in the conversation: linked behavior, kind, design locator, variants, and the inventory's members and changes.
+1. Show each pending or stale UI mapping in the conversation: linked behavior, kind, design locator, variants, the inventory's members and changes, and its design coverage: per member and variant `present`, `missing-required`, `missing-optional`, or `not-applicable`, a flow's recording row, and every `missing-required` gap.
 2. Ask: "Approve these UI mappings?"
 3. Only after an explicit yes, run `stele ui approve --change <change> --confirmed-in-chat`.
 4. A level approval never approves a UI mapping, and neither does a matching capture.

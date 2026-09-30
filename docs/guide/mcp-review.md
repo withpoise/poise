@@ -34,6 +34,8 @@ An implementation snapshot presents implementation sources owned by requirements
 
 It preserves ordered implementation flows, multiple sources, deterministic summaries, exact stored execution state, source freshness comparisons, attention ordering, human decisions, and repository provenance without inventing pull-request fields.
 
+When the scope has a [UI plan](/guide/ui-verification), the `plan` body adds `designCoverage` in the plan phase and the `implementation` body adds it in the implementation phase: one [design coverage matrix](/guide/ui-verification#design-coverage) per selected UI scope, in plan scope order, equal to the `designCoverage` of `stele ui show --json` for that phase. Implementation-phase cells carry their capture states and references; plan-phase cells carry none. Each matrix names the scope and its linked `behavior`. Every `missing-required` cell adds an attention item of class `missing` and code `design-missing`, whose target has kind `ui-design`, the ID `<ui-id>.<member>.<variant>`, and the scope's first linked requirement and scenario; optional gaps add none. A focused review keeps the coverage and design items of the UI scopes that link its selected scenario or that scenario's requirement, its selected requirement or one of its scenarios, or behavior in its selected specification file. Without a UI plan these fields are absent, and `schemaVersion` stays `1`: a renderer that ignores `designCoverage` keeps working. The coverage is part of the snapshot digest, so a human decision recorded before upgrading to a release with design coverage shows as stale once for a change with a UI plan.
+
 ## Restricted Markdown version 1
 
 Plan snapshots declare `markdownVersion: 1`. Version 1 permits headings, paragraphs, ordered and unordered lists, code spans, fenced code blocks, emphasis, strong emphasis, and block quotes. Links, images, raw HTML, tables, and footnotes are outside the vocabulary and must render as literal text. Stele preserves the source exactly; downstream renderers own presentation and safe literal fallback.
@@ -52,7 +54,7 @@ In an MCP Apps-capable host, register the installed native executable as a local
 
 ## Canonical fixtures
 
-`fixtures/review-snapshot/v1/` holds plan and implementation snapshots for change-wide and focused scopes, composed by the real composer from committed fixture projects. The fixtures ship in `stele-spec` so `stele-ui` can pin the contract by Stele version.
+`fixtures/review-snapshot/v1/` holds plan and implementation snapshots for change-wide and focused scopes, composed by the real composer from committed fixture projects. `plan-design-coverage.json` and `implementation-design-coverage.json` review the `checkout-ui` project, whose UI plan has a flow and a component set with present, missing, and not-applicable cells, a moved and a removed checkpoint, and stored captures. The fixtures ship in `stele-spec` so `stele-ui` can pin the contract by Stele version.
 
 Regenerate them with:
 

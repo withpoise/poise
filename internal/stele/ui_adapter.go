@@ -498,9 +498,10 @@ func storeDiscovery(root string, model *uiModel, request UiAdapterRequestV1, run
 		case run.unavailable || err != nil:
 			record.Status, record.Reason = "unavailable", run.missing("inventory")
 		default:
-			inventory, problem = parseUIInventory(content, model.scopes[requested.ID].scope)
+			scope := model.scopes[requested.ID].scope
+			inventory, problem = parseUIInventory(content, scope)
 			if problem == "" {
-				problem = inventoryReferenceProblem(root, inventory)
+				problem = inventoryReferenceProblem(root, model.config, scope, inventory)
 			}
 		}
 		if problem != "" {

@@ -33,10 +33,12 @@ type uiApprovalRequest struct {
 
 // approveUIMappings records approvals for the pending and stale mappings of
 // the selected scopes, and writes each approved scope's current inventory as
-// its durable snapshot beside the plan. The plans and snapshots are written
-// together or not at all. Only this function writes UI approvals.
+// its durable snapshot, without thumbnails, beside the plan. The plans and
+// snapshots are written together or not at all. Only this function writes UI
+// approvals.
 //
 // @implements req.uiverification.54c3d4cf9e98
+// @implements req.designcoverage.613b1f4c22b9
 func approveUIMappings(request uiApprovalRequest) (approvalResult, error) {
 	result := approvalResult{Approved: []string{}, Rejected: []string{}}
 	report, model, err := loadUIContext(request.root, request.scope)
@@ -65,13 +67,13 @@ func approveUIMappings(request uiApprovalRequest) (approvalResult, error) {
 	for _, state := range pending {
 		decision := "approve"
 		if request.mode == approveInteractively {
-			decision = askUIDecision(reader, request.output, state, behavior)
+			decision = askUIDecision(reader, request.output, state, behavior, model.config)
 		}
 		switch decision {
 		case "approve":
 			approveUIScope(state, request)
 			snapshot := filepath.Join(filepath.Dir(state.plan.path), uiInventoriesDir, state.scope.ID+".json")
-			files[snapshot], _ = MarshalDeterministic(state.current)
+			files[snapshot], _ = MarshalDeterministic(withoutThumbnails(*state.current))
 			files[state.plan.path] = nil
 			result.Approved = append(result.Approved, state.scope.ID)
 		case "reject":
@@ -126,8 +128,10 @@ func approveUIScope(state *uiScopeState, request uiApprovalRequest) {
 
 // askUIDecision shows one mapping with its inventory changes and reads
 // approve, reject, or skip. The end of input skips the rest.
+//
+// @implements req.designcoverage.613b1f4c22b9
 func askUIDecision(reader *bufio.Scanner, output io.Writer, state *uiScopeState,
-	behavior map[string]reviewBehavior,
+	behavior map[string]reviewBehavior, config *UiConfig,
 ) string {
 	scope := state.scope
 	_, _ = fmt.Fprintf(output, "\n%s %s%s (%s)\n", scope.ID, scope.Kind, choose(scope.Title != "", " "+scope.Title, ""),
@@ -150,6 +154,9 @@ func askUIDecision(reader *bufio.Scanner, output io.Writer, state *uiScopeState,
 	if summary := state.delta.summary(); summary != "" {
 		_, _ = fmt.Fprintf(output, "  changes:    %s\n", summary)
 	}
+	var coverage strings.Builder
+	renderDesignCoverage(&coverage, designCoverage(state, config, reviewPhasePlan, nil), reportStyle{})
+	_, _ = io.WriteString(output, coverage.String())
 	for {
 		_, _ = fmt.Fprint(output, "Approve, reject, or skip? [a/r/s] ")
 		if !reader.Scan() {

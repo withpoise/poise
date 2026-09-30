@@ -34,6 +34,11 @@
               "type": "array",
               "items": { "enum": ["render", "recording", "accessibility", "interaction"] }
             }
+          },
+          "designs": {
+            "type": "object",
+            "description": "The design of each listed variant: a design reference, or why the variant needs no design of its own. A member-wide design counts for every listed variant without a declaration.",
+            "additionalProperties": { "$ref": "#/$defs/designCell" }
           }
         }
       }
@@ -45,6 +50,41 @@
       "additionalProperties": false,
       "required": ["ref", "digest"],
       "properties": { "ref": { "type": "string" }, "digest": { "type": "string" } }
+    },
+    "designCell": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["locator", "digest"],
+          "properties": {
+            "locator": { "type": "string", "minLength": 1 },
+            "selector": { "type": "string" },
+            "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+            "thumbnail": { "$ref": "#/$defs/thumbnail" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["notApplicable"],
+          "properties": { "notApplicable": { "type": "string", "minLength": 1 } }
+        }
+      ]
+    },
+    "thumbnail": {
+      "type": "object",
+      "description": "A display-only image under artifacts/ui/, outside the inventory digest.",
+      "additionalProperties": false,
+      "required": ["ref", "digest", "mediaType", "bytes", "width", "height"],
+      "properties": {
+        "ref": { "type": "string", "pattern": "^artifacts/ui/" },
+        "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "mediaType": { "enum": ["image/png", "image/jpeg", "image/webp"] },
+        "bytes": { "type": "integer", "minimum": 1 },
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 }
+      }
     }
   }
 }

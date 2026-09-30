@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "scope": "ui.storefront.701e258f646e",
+  "provider": "file",
+  "providerVersion": "1.0.0",
+  "members": [
+    {
+      "key": "cart",
+      "kind": "checkpoint",
+      "order": 1,
+      "title": "Cart",
+      "sourceDigest": "sha256:1c42ddc0285b9c25135be3bf345e6a041271b784b22a6f6cab6588dab93c5980",
+      "variants": {
+        "desktop": [
+          "render"
+        ],
+        "mobile": [
+          "render"
+        ]
+      },
+      "designs": {
+        "desktop": {
+          "locator": "design/cart-desktop.png",
+          "digest": "sha256:9a51cad88590be2af572eeb2238f438f6925a6c369307cff77b071946d1e9f61"
+        },
+        "mobile": {
+          "locator": "design/cart-mobile.png",
+          "digest": "sha256:6dc2233ac13aafb00577a79a71b76d786d3d3ca73734421f9ed663c6afbd98f9"
+        }
+      }
+    },
+    {
+      "key": "address",
+      "kind": "checkpoint",
+      "order": 2,
+      "title": "Address",
+      "sourceDigest": "sha256:d80c9bf910f144738ef983724bc04bd6bd3f17c5c83ed57bedee1b1b9278e811",
+      "variants": {
+        "desktop": [
+          "render"
+        ]
+      },
+      "designs": {
+        "desktop": {
+          "locator": "design/address-desktop.png",
+          "digest": "sha256:f4999313ae630c0799a1cfde648685582cf2e11227c2cece962876e48f8d04d3"
+        }
+      }
+    },
+    {
+      "key": "payment",
+      "kind": "checkpoint",
+      "order": 3,
+      "title": "Payment",
+      "sourceDigest": "sha256:040ffd5925d40e11c67b7238a7fc9957850b8b9a46e9729fab88c24d6a98aff2",
+      "variants": {
+        "desktop": [
+          "render"
+        ],
+        "mobile": [
+          "render"
+        ]
+      },
+      "designs": {
+        "desktop": {
+          "locator": "design/payment-desktop.png",
+          "digest": "sha256:f05ff4ba8c4b9e3811f2ee66e579b4f50c49e101045050703e2c58d0c4b961b6"
+        },
+        "mobile": {
+          "locator": "design/payment-mobile.png",
+          "digest": "sha256:3813db33fd7db01c21f3bcfc716586e336d1f43e14adf50ae79e96b24658baa3"
+        }
+      }
+    },
+    {
+      "key": "confirmation",
+      "kind": "checkpoint",
+      "order": 4,
+      "title": "Confirmation",
+      "sourceDigest": "sha256:93cdccc66f8c7f8e670f513593663b243eb1e219766844ba75472272e01a2d6f",
+      "variants": {
+        "desktop": [
+          "render",
+          "recording"
+        ]
+      },
+      "designs": {
+        "desktop": {
+          "locator": "design/confirmation-desktop.png",
+          "digest": "sha256:b00b4553af051082d34eef4d10e19f39b353eedba3a216b76a911e89bc7dd884"
+        }
+      }
+    }
+  ],
+  "digest": "sha256:76607c72ebca3cb9c158153840d1dddb598802de70ba4e587225a6a580c69f37"
+}
