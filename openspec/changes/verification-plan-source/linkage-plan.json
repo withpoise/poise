@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 2,
+  "changeId": "verification-plan-source",
+  "scenarios": {
+    "scn.reviewservice.0b0ea0e12cac": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.0b0ea0e12cac.unit",
+          "level": "unit",
+          "rationale": "Plan snapshot composition over a temporary targeted change, with an approval written by the approval service, is in process.",
+          "placement": "internal/stele/review_plan_test.go, beside the plan bundle tests"
+        }
+      ]
+    },
+    "scn.reviewservice.5a08b0bb34ed": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.5a08b0bb34ed.unit",
+          "level": "unit",
+          "rationale": "Implementation snapshot composition over temporary targeted and untargeted scopes is in process; no test needs to run.",
+          "placement": "internal/stele/review_test.go, beside the scenario evidence tests"
+        }
+      ]
+    },
+    "scn.reviewservice.d48d9f27b11d": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.d48d9f27b11d.unit",
+          "level": "unit",
+          "rationale": "Entries and attention of a temporary change whose design disagrees with its plan are asserted in process.",
+          "placement": "internal/stele/review_plan_test.go"
+        }
+      ]
+    },
+    "scn.verificationstrategy.17786fd23375": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.17786fd23375.unit",
+          "level": "unit",
+          "rationale": "Removing step 4's table marking must keep the approval step intact. Embedded template text, in process.",
+          "placement": "internal/stele/init_test.go (existing)"
+        }
+      ]
+    },
+    "scn.verificationstrategy.1ca6af4620e9": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.1ca6af4620e9.unit",
+          "level": "unit",
+          "rationale": "The target section sits between the rewritten plan and approval sections and could lose its order. Embedded template text, in process.",
+          "placement": "internal/stele/init_test.go (existing)"
+        }
+      ]
+    },
+    "scn.verificationstrategy.417f1b5fbda8": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.417f1b5fbda8.unit",
+          "level": "unit",
+          "rationale": "A future reader of design Markdown could leak into findings or rewrite the file. Proposal verification of a temporary change with and without the table, compared in process.",
+          "placement": "internal/stele/plan_test.go, beside the PLAN_UNAPPROVED tests"
+        }
+      ]
+    },
+    "scn.verificationstrategy.4377fdfc72bc": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.4377fdfc72bc.unit",
+          "level": "unit",
+          "rationale": "The skill could still ask for a table or for marking it approved. The installed text is asserted in process.",
+          "placement": "internal/stele/init_test.go, beside the planning guidance tests"
+        }
+      ]
+    },
+    "scn.verificationstrategy.9dad8263a6c0": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.9dad8263a6c0.unit",
+          "level": "unit",
+          "rationale": "The new template must not make init overwrite installed skills. Temporary project in process.",
+          "placement": "internal/stele/init_test.go (existing)"
+        }
+      ]
+    },
+    "scn.verificationstrategy.db32a6eec740": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.db32a6eec740.unit",
+          "level": "unit",
+          "rationale": "The fix line is a catalogue string rendered in process.",
+          "placement": "internal/stele/adoption_test.go, beside TestApprovalGuidanceAsksAHuman"
+        }
+      ]
+    },
+    "scn.verificationstrategy.f60e81cbfa96": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.f60e81cbfa96.unit",
+          "level": "unit",
+          "rationale": "Rewriting \"The plan\" could drop the level, rationale, placement, or format guidance. Embedded template text, in process.",
+          "placement": "internal/stele/init_test.go (existing)"
+        }
+      ]
+    },
+    "scn.workflowschema.61671da05c73": {
+      "evidence": [
+        {
+          "id": "scn.workflowschema.61671da05c73.integration",
+          "level": "integration",
+          "rationale": "A second run with the new rule must stay byte-for-byte unchanged; only the real merge script proves it.",
+          "placement": "internal/stele/workflowschema_test.go (existing)"
+        }
+      ]
+    },
+    "scn.workflowschema.6ffeeaa11cce": {
+      "evidence": [
+        {
+          "id": "scn.workflowschema.6ffeeaa11cce.integration",
+          "level": "integration",
+          "rationale": "The new design rule is merged by the real Node script with OpenSpec's YAML parser; comments and user rules must survive.",
+          "placement": "internal/stele/workflowschema_test.go (existing)"
+        }
+      ]
+    },
+    "scn.workflowschema.b184c4d2986a": {
+      "evidence": [
+        {
+          "id": "scn.workflowschema.b184c4d2986a.integration",
+          "level": "integration",
+          "rationale": "Apply and archive guidance must still reach agents through the bundled OpenSpec CLI.",
+          "placement": "internal/stele/workflowschema_test.go (existing)"
+        }
+      ]
+    },
+    "scn.workflowschema.d0bd5c9ec410": {
+      "evidence": [
+        {
+          "id": "scn.workflowschema.d0bd5c9ec410.integration",
+          "level": "integration",
+          "rationale": "Only the bundled OpenSpec CLI proves that openspec instructions design --json returns the rule to an agent.",
+          "placement": "internal/stele/workflowschema_test.go, beside the operationGuidance test"
+        }
+      ]
+    }
+  }
+}
