@@ -150,6 +150,12 @@ type ReviewRequirement struct {
 	ImplementationFlow *IndexImplementationFlow `json:"implementationFlow,omitempty"`
 	Scenarios          []ReviewScenario         `json:"scenarios"`
 	HumanReview        HumanReviewState         `json:"humanReview"`
+	// ReliesOn, ReliedOnBy, and Impact are the requirement's specification
+	// links, as the link index gives them, and the relying requirements a
+	// change's modification affects; each is absent when empty.
+	ReliesOn   []IndexSpecLink    `json:"reliesOn,omitempty"`
+	ReliedOnBy []IndexSpecLinkEnd `json:"reliedOnBy,omitempty"`
+	Impact     []IndexSpecLinkEnd `json:"impact,omitempty"`
 }
 
 // ReviewSpecification groups canonical requirements by their source Markdown file.

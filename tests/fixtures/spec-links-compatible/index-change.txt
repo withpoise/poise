@@ -1,0 +1,200 @@
+0
+{
+  "schemaVersion": 1,
+  "scopes": [
+    {
+      "id": "todo-edit",
+      "kind": "change"
+    },
+    {
+      "id": "specs",
+      "kind": "specs"
+    }
+  ],
+  "specFiles": [
+    {
+      "scope": "todo-edit",
+      "path": "openspec/changes/todo-edit/specs/todo/spec.md",
+      "annotation": "annotated",
+      "version": "v1"
+    },
+    {
+      "scope": "specs",
+      "path": "openspec/specs/todo/spec.md",
+      "annotation": "annotated",
+      "version": "v1"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "req.todo.0123456789ab",
+      "scope": "todo-edit",
+      "title": "Add a todo",
+      "text": "The application SHALL add a todo from entered text without surrounding whitespace.",
+      "source": {
+        "path": "openspec/changes/todo-edit/specs/todo/spec.md",
+        "line": 4
+      },
+      "specVersion": "v1",
+      "scenarios": [
+        "scn.todo.abcdef012345"
+      ],
+      "implementations": [
+        {
+          "path": "src/todo.mts",
+          "line": 1,
+          "selector": "addTodo"
+        }
+      ]
+    },
+    {
+      "id": "req.todo.0123456789ab",
+      "scope": "specs",
+      "title": "Add a todo",
+      "text": "The application SHALL add a todo from entered text.",
+      "source": {
+        "path": "openspec/specs/todo/spec.md",
+        "line": 9
+      },
+      "specVersion": "v1",
+      "scenarios": [
+        "scn.todo.abcdef012345"
+      ],
+      "implementations": [
+        {
+          "path": "src/todo.mts",
+          "line": 1,
+          "selector": "addTodo"
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "scn.todo.abcdef012345",
+      "scope": "todo-edit",
+      "requirement": "req.todo.0123456789ab",
+      "title": "Save entered text",
+      "text": "- **WHEN** a user enters a todo\n- **THEN** the todo is saved",
+      "steps": [
+        {
+          "keyword": "WHEN",
+          "text": "a user enters a todo"
+        },
+        {
+          "keyword": "THEN",
+          "text": "the todo is saved"
+        }
+      ],
+      "source": {
+        "path": "openspec/changes/todo-edit/specs/todo/spec.md",
+        "line": 9
+      },
+      "specVersion": "v1",
+      "evidence": [
+        {
+          "id": "scn.todo.abcdef012345.unit",
+          "level": "unit",
+          "approval": "unapproved",
+          "tests": [
+            {
+              "path": "tests/todo.test.mts",
+              "line": 4,
+              "selector": "saves entered text"
+            }
+          ],
+          "execution": {
+            "state": "executed",
+            "outcome": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "scn.todo.abcdef012345",
+      "scope": "specs",
+      "requirement": "req.todo.0123456789ab",
+      "title": "Save entered text",
+      "text": "- **WHEN** a user enters a todo\n- **THEN** the todo is saved",
+      "steps": [
+        {
+          "keyword": "WHEN",
+          "text": "a user enters a todo"
+        },
+        {
+          "keyword": "THEN",
+          "text": "the todo is saved"
+        }
+      ],
+      "source": {
+        "path": "openspec/specs/todo/spec.md",
+        "line": 14
+      },
+      "specVersion": "v1",
+      "evidence": [
+        {
+          "id": "scn.todo.abcdef012345.unit",
+          "level": "unit",
+          "approval": "unapproved",
+          "tests": [
+            {
+              "path": "tests/todo.test.mts",
+              "line": 4,
+              "selector": "saves entered text"
+            }
+          ],
+          "execution": {
+            "state": "executed",
+            "outcome": "passed"
+          }
+        }
+      ]
+    }
+  ],
+  "anchors": [
+    {
+      "id": "req.todo.0123456789ab",
+      "scope": "todo-edit",
+      "annotation": "implements",
+      "kind": "code",
+      "path": "src/todo.mts",
+      "line": 1,
+      "selector": "addTodo",
+      "status": "linked"
+    },
+    {
+      "id": "scn.todo.abcdef012345",
+      "scope": "todo-edit",
+      "annotation": "verifies",
+      "kind": "test",
+      "path": "tests/todo.test.mts",
+      "line": 4,
+      "selector": "saves entered text",
+      "evidenceId": "scn.todo.abcdef012345.unit",
+      "level": "unit",
+      "status": "linked"
+    },
+    {
+      "id": "req.todo.0123456789ab",
+      "scope": "specs",
+      "annotation": "implements",
+      "kind": "code",
+      "path": "src/todo.mts",
+      "line": 1,
+      "selector": "addTodo",
+      "status": "linked"
+    },
+    {
+      "id": "scn.todo.abcdef012345",
+      "scope": "specs",
+      "annotation": "verifies",
+      "kind": "test",
+      "path": "tests/todo.test.mts",
+      "line": 4,
+      "selector": "saves entered text",
+      "evidenceId": "scn.todo.abcdef012345.unit",
+      "level": "unit",
+      "status": "linked"
+    }
+  ]
+}

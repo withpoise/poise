@@ -88,8 +88,11 @@ type problemGroup struct {
 // problemItem is one finding; path and line locate it for annotations.
 type problemItem struct {
 	id, title, location string
-	path                string
-	line                int
+	// detail is shown on its own line below the finding; findings with a
+	// detail that share an identity and location are shown under one line.
+	detail string
+	path   string
+	line   int
 }
 
 // testLine is one failed or stale test; path and line locate it for
@@ -702,15 +705,20 @@ func problemGroups(index reportIndex, diagnostics []Diagnostic, flag string) []p
 		group := *byCode[key]
 		sort.SliceStable(group.items, func(i, j int) bool {
 			left, right := group.items[i], group.items[j]
-			return left.location+"\x00"+left.id < right.location+"\x00"+right.id
+			return problemItemKey(left) < problemItemKey(right)
 		})
 		groups = append(groups, group)
 	}
 	return groups
 }
 
+// problemItemKey orders findings by location, identity, and detail.
+func problemItemKey(item problemItem) string {
+	return item.location + "\x00" + item.id + "\x00" + item.detail
+}
+
 func problemItemOf(index reportIndex, item Diagnostic) problemItem {
-	result := problemItem{}
+	result := problemItem{detail: item.detail}
 	var found behavior
 	if item.IdentityID != nil {
 		result.id = *item.IdentityID
@@ -860,16 +868,30 @@ func renderGroups(out *strings.Builder, title, severity string, groups []problem
 			idWidth = max(idWidth, utf8.RuneCountInString(item.id))
 			titleWidth = max(titleWidth, utf8.RuneCountInString(truncate(item.title, 48)))
 		}
-		for _, item := range group.items[:shown] {
+		for position, item := range group.items[:shown] {
 			line := "    " + style.dim(item.location) + "  " + item.title
 			if item.id != "" {
 				line = "    " + pad(item.id, idWidth) + "  " + pad(truncate(item.title, 48), titleWidth) + "  " +
 					style.dim(item.location)
 			}
-			out.WriteString(strings.TrimRight(line, " ") + "\n")
+			if position == 0 || !sameFinding(group.items[position-1], item) {
+				out.WriteString(strings.TrimRight(line, " ") + "\n")
+			}
+			if item.detail != "" {
+				out.WriteString("      " + item.detail + "\n")
+			}
 		}
 		writeMore(out, len(group.items)-shown, "    ")
 	}
+}
+
+// sameFinding reports whether two findings with details belong under one
+// line: the same identity at the same location, such as one changed
+// requirement that several requirements rely on.
+//
+// @implements req.speclinks.fd9c08be768c
+func sameFinding(previous, item problemItem) bool {
+	return item.detail != "" && previous.detail != "" && previous.id == item.id && previous.location == item.location
 }
 
 func renderTests(out *strings.Builder, title, mark string, lines []testLine, style reportStyle) {
