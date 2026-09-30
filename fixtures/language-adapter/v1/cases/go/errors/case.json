@@ -1,0 +1,11 @@
+{
+  "description": "A file that does not parse and a file that does not exist are file errors; the other files are still analyzed",
+  "language": "go",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": ["implements"],
+    "files": [{ "path": "ok.go" }, { "path": "broken.go" }, { "path": "missing.go" }]
+  },
+  "expect": { "exitCode": 0 }
+}

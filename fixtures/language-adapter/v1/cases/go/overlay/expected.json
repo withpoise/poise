@@ -1,0 +1,57 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "cart.go",
+      "language": "go",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "New",
+          "exported": true,
+          "line": 4,
+          "endLine": 4
+        },
+        {
+          "kind": "function",
+          "name": "Unsaved",
+          "exported": true,
+          "line": 6,
+          "endLine": 6
+        }
+      ],
+      "tests": [],
+      "annotations": [
+        {
+          "tag": "implements",
+          "text": "req.cart.1a2b3c4d5e6f",
+          "line": 3,
+          "column": 4,
+          "binding": {
+            "declaration": 0
+          }
+        }
+      ],
+      "dependencies": []
+    },
+    {
+      "path": "draft.go",
+      "language": "go",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "Draft",
+          "exported": true,
+          "line": 3,
+          "endLine": 3
+        }
+      ],
+      "tests": [],
+      "annotations": [],
+      "dependencies": []
+    }
+  ],
+  "inputs": []
+}

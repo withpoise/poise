@@ -36,6 +36,8 @@ Usage:
                [--requirement ID | --scenario ID] [--root PATH] [--output-file PATH] [--json]
   stele mcp --root PATH
   stele plan migrate [--change ID | --specs] [--root PATH]
+  stele language conformance [--fixtures DIR] [--cases DIR] [--timeout DURATION] [--json]
+                             -- <command> [arguments...]
   stele lsp
 
 OUTPUT is [--details] [--quiet] [--color auto|always|never] [--annotations auto|github|never]: --details
@@ -51,6 +53,8 @@ stele ui plans, discovers, approves, captures, and shows UI verification scopes 
 in ui.adapter.command; only discover and capture run it. UI selections are scope, member, or capture IDs.
 stele ui capture --preview captures the current inventory of scopes that need not be approved, into
 artifacts/ui/preview/results.json, without changing a verdict or an approval.
+stele language conformance runs a language adapter against the canonical protocol cases shipped in the
+package's fixtures/language-adapter/v1 and any --cases of its own.
 stele lsp runs the language server for editors over standard input and output.
 --report and --evidence are deprecated aliases of --report-file and --evidence-file until 0.2.0.
 
@@ -186,6 +190,8 @@ func Run(arguments []string, stdout, stderr io.Writer) int {
 		command, rest = "ui "+rest[0], rest[1:]
 	case "mcp":
 		return mcpCommand(rest, standardInput, stdout, stderr)
+	case "language":
+		return languageCommand(rest, stdout, stderr)
 	case "plan":
 		if len(rest) == 0 || rest[0] != "migrate" {
 			return writeCommandError(stderr, errUnknownPlanCommand)

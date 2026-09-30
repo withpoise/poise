@@ -1,0 +1,75 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "api/handler.go",
+      "language": "go",
+      "role": "code",
+      "declarations": [],
+      "tests": [],
+      "annotations": [],
+      "dependencies": [
+        {
+          "specifier": "fmt",
+          "kind": "static",
+          "line": 4,
+          "resolved": null
+        },
+        {
+          "specifier": "net/http",
+          "kind": "static",
+          "line": 5,
+          "resolved": null
+        },
+        {
+          "specifier": "example.com/shop",
+          "kind": "static",
+          "line": 7,
+          "resolved": "."
+        },
+        {
+          "specifier": "example.com/shop/cart",
+          "kind": "static",
+          "line": 8,
+          "resolved": "cart"
+        },
+        {
+          "specifier": "example.com/shop/internal/store",
+          "kind": "static",
+          "line": 9,
+          "resolved": "internal/store"
+        },
+        {
+          "specifier": "example.com/shop/internal/missing",
+          "kind": "static",
+          "line": 10,
+          "resolved": null
+        },
+        {
+          "specifier": "example.com/shopping/other",
+          "kind": "static",
+          "line": 11,
+          "resolved": null
+        },
+        {
+          "specifier": "strings",
+          "kind": "static",
+          "line": 14,
+          "resolved": null
+        }
+      ]
+    },
+    {
+      "path": "shop.go",
+      "language": "go",
+      "role": "code",
+      "declarations": [],
+      "tests": [],
+      "annotations": [],
+      "dependencies": []
+    }
+  ],
+  "inputs": [
+    "go.mod"
+  ]
+}

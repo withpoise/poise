@@ -1,0 +1,20 @@
+{
+  "description": "Annotations only in comments, never in strings, templates, or regular expressions, and the declaration each binds to",
+  "language": "typescript",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "implements",
+      "verifies"
+    ],
+    "files": [
+      {
+        "path": "src/checkout.ts"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 2,
+  "changeId": "language-adapter-protocol",
+  "scenarios": {
+    "scn.languageadapters.1b447280282f": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.1b447280282f.unit",
+          "level": "unit",
+          "rationale": "Pure validation over JSON.",
+          "placement": "internal/stele/language_protocol_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:0a3c2e3a7a41dd3209d4a62d22bb7c4e956841ba26d1a36c3c991f2858382ad0",
+            "via": "agent-confirmed",
+            "revision": "1a783f6c43a1ac27cf999bcce60b82282664cf2c"
+          }
+        }
+      ]
+    },
+    "scn.languageadapters.2d29588109cc": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.2d29588109cc.unit",
+          "level": "unit",
+          "rationale": "The command runs the canonical cases against a stub adapter process that replays the expected responses; real adapters are proven in stele-languages.",
+          "placement": "internal/stele/language_conformance_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:7fd3a72e248bc434082eef7b14ae4167406cabf6c48d5fb3140b4b41be702466",
+            "via": "agent-confirmed",
+            "revision": "1a783f6c43a1ac27cf999bcce60b82282664cf2c"
+          }
+        }
+      ]
+    },
+    "scn.languageadapters.36848aba0b48": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.36848aba0b48.unit",
+          "level": "unit",
+          "rationale": "A stub that exits with code 1 proves the exit code and message.",
+          "placement": "internal/stele/language_conformance_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:36c47cbb4a40ecfa16dd95b03763a65b71cb3d5f1c6237657489def6bd00117f",
+            "via": "agent-confirmed",
+            "revision": "1a783f6c43a1ac27cf999bcce60b82282664cf2c"
+          }
+        }
+      ]
+    },
+    "scn.languageadapters.3ce596ac3f9a": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.3ce596ac3f9a.unit",
+          "level": "unit",
+          "rationale": "A stub that never answers one case and a two-second timeout prove the kill and that later cases still run.",
+          "placement": "internal/stele/language_conformance_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:40634316b02a84ad2398947ebfcbff26dd7b77a4b90ee984315d0aff8d58c0dc",
+            "via": "agent-confirmed",
+            "revision": "1a783f6c43a1ac27cf999bcce60b82282664cf2c"
+          }
+        }
+      ]
+    },
+    "scn.languageadapters.553cf7dbd533": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.553cf7dbd533.e2e",
+          "level": "e2e",
+          "rationale": "The risk is packaging: the files and the executable-relative lookup only exist in an installed package, which the existing packed-package test builds.",
+          "placement": "tests/package_install_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:0593a02976431f60d83658b37a0891ba5469ea16c18ef6b8ddc6e08829845092",
+            "via": "agent-confirmed",
+            "revision": "1a783f6c43a1ac27cf999bcce60b82282664cf2c"
+          }
+        }
+      ]
+    },
+    "scn.languageadapters.584ffa76fa8c": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.584ffa76fa8c.unit",
+          "level": "unit",
+          "rationale": "A stub whose formatting depends on the request order proves the second run and the byte comparison.",
+          "placement": "internal/stele/language_conformance_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:0a07582f01f4d65c46adc81ddde8c00222c467141ae3eb72e5e9e6b20162f324",
+            "via": "agent-confirmed",
+            "revision": "1a783f6c43a1ac27cf999bcce60b82282664cf2c"
+          }
+        }
+      ]
+    },
+    "scn.languageadapters.5eb969a6e60b": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.5eb969a6e60b.unit",
+          "level": "unit",
+          "rationale": "Negotiation is validator logic reached through the command with a stub adapter.",
+          "placement": "internal/stele/language_conformance_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:297ba654ab1839a44b45e60cab370cc6e9036b9e5e2ec3c7ef3c2dab2bf5838a",
+            "via": "agent-confirmed",
+            "revision": "1a783f6c43a1ac27cf999bcce60b82282664cf2c"
+          }
+        }
+      ]
+    },
+    "scn.languageadapters.93d90a2ded34": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.93d90a2ded34.unit",
+          "level": "unit",
+          "rationale": "Pure validation over JSON; a table covers every other finding beside it.",
+          "placement": "internal/stele/language_protocol_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:8732eb7392ce6c06245b94150bbfab52bac202fe46d1ec55636eea2e0e8a6455",
+            "via": "agent-confirmed",
+            "revision": "1a783f6c43a1ac27cf999bcce60b82282664cf2c"
+          }
+        }
+      ]
+    },
+    "scn.languageadapters.9bfe5cad8da3": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.9bfe5cad8da3.unit",
+          "level": "unit",
+          "rationale": "The description is read from a real child process (the test binary acting as the stub adapter), which covers the exchange; no outside tool is involved.",
+          "placement": "internal/stele/language_conformance_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:09b0e89056b54f98f8c24d4d739b42a7dad0c7edbefe8362d8c490d392538d1e",
+            "via": "agent-confirmed",
+            "revision": "1a783f6c43a1ac27cf999bcce60b82282664cf2c"
+          }
+        }
+      ]
+    },
+    "scn.languageadapters.a804a93f3043": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.a804a93f3043.unit",
+          "level": "unit",
+          "rationale": "Pure validation over JSON.",
+          "placement": "internal/stele/language_protocol_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:21333d3faad4f56f36c082f6904c030dccf8613b97e8cc98964e89a8a457801d",
+            "via": "agent-confirmed",
+            "revision": "1a783f6c43a1ac27cf999bcce60b82282664cf2c"
+          }
+        }
+      ]
+    },
+    "scn.languageadapters.b1cf3b206d37": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.b1cf3b206d37.unit",
+          "level": "unit",
+          "rationale": "Loads the committed cases with the same loader the command uses; the risk is a malformed case, which needs no process.",
+          "placement": "internal/stele/language_conformance_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:87b3f175ce5a98cfb1abd8cee52e9e3049b621b45e2418b5ed670db0f36c1d99",
+            "via": "agent-confirmed",
+            "revision": "1a783f6c43a1ac27cf999bcce60b82282664cf2c"
+          }
+        }
+      ]
+    },
+    "scn.languageadapters.bfaf8bd6e987": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.bfaf8bd6e987.unit",
+          "level": "unit",
+          "rationale": "The digest is a pure function of the decoded response.",
+          "placement": "internal/stele/language_protocol_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:722018bb8f21a1a13b654b9342f50ac68f6314f7dd38fd64c7158e6b644c9905",
+            "via": "agent-confirmed",
+            "revision": "1a783f6c43a1ac27cf999bcce60b82282664cf2c"
+          }
+        }
+      ]
+    },
+    "scn.languageadapters.fb4b912c346c": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.fb4b912c346c.unit",
+          "level": "unit",
+          "rationale": "A stub that renames one declaration proves the report's path and values.",
+          "placement": "internal/stele/language_conformance_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-29",
+            "digest": "sha256:d6253cd6d5e0b4f86c3b1a8c81fff01b3d90ca8c246f8c0715ceec03d0b5fec6",
+            "via": "agent-confirmed",
+            "revision": "1a783f6c43a1ac27cf999bcce60b82282664cf2c"
+          }
+        }
+      ]
+    }
+  }
+}

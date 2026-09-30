@@ -22,6 +22,7 @@ stele ui capture [selections...] [--change ID | --specs] [--preview] [--expect-d
 stele ui approve [scopes...] [--change ID | --specs] [--all --yes | --confirmed-in-chat] [--by NAME] [--expect-digest DIGEST] [--root PATH]
 stele ui show [selections...] [--change ID | --specs] [--phase plan|implementation] [--color auto|always|never] [--root PATH] [--json]
 stele mcp --root PATH
+stele language conformance [--fixtures DIR] [--cases DIR] [--timeout DURATION] [--json] -- <command> [arguments...]
 stele lsp
 stele help
 stele version
@@ -363,6 +364,10 @@ The digest covers the phase, scope, and selection and the reviewed saved inputs:
 Runs a local MCP server over standard input and output for one required `--root PATH`. Standard output contains only MCP protocol messages and logs use standard error. The canonical root is fixed for the session; tool arguments cannot choose another project.
 
 The published RC.8 server exposes `stele_list_reviews`, `stele_get_review`, `stele_open_review`, `stele_run_evidence`, `stele_approve_plan`, and `stele_record_review`. It returns structured review data without requiring a renderer. Renderer-enabled builds additionally expose the `ui://stele/review/v1` MCP Apps resource and `stele_open_full_review` for a digest-checked loopback full review. Mutations require the phase, explicit IDs or targets, reviewer identity where applicable, and the current review digest. See [MCP review](/guide/mcp-review) for host setup, persistence, and the distinction between plan approval and human sign-off.
+
+## `stele language conformance`
+
+Proves that a language adapter implements the [language-adapter protocol](/reference/language-adapters). It describes the adapter, then runs every protocol case and every case of a language the adapter describes from the package's `fixtures/language-adapter/v1`, or from `--fixtures DIR`, and the cases in `--cases DIR`. Each case runs in a fresh copy of its project; an analyze case must answer with the expected response and, run again with its files in reverse order, with the same bytes. The adapter command runs without a shell from the current directory, and is stopped after `--timeout` (default `60s`). It exits with `0` when every case passes, `1` when any fails, and `2` for invalid arguments or an adapter that cannot be described. `--json` writes the results, with each passed analyze case's output digest. The command reads no project and ignores `stele.config.json`.
 
 ## `stele lsp`
 

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stele.dev/schemas/language-adapter/v1/request.schema.json",
+  "title": "Stele language-adapter request, protocol version 1",
+  "description": "What Stele writes to an adapter's standard input. See docs/reference/language-adapters.md.",
+  "oneOf": [{ "$ref": "#/$defs/describe" }, { "$ref": "#/$defs/analyze" }],
+  "$defs": {
+    "describe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocolVersion", "operation"],
+      "properties": {
+        "protocolVersion": { "const": 1 },
+        "operation": { "const": "describe" }
+      }
+    },
+    "analyze": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocolVersion", "operation", "root", "tags", "files"],
+      "properties": {
+        "protocolVersion": { "const": 1 },
+        "operation": { "const": "analyze" },
+        "root": { "type": "string", "pattern": "^/", "description": "The absolute path of the project root." },
+        "tags": {
+          "description": "The annotation tags to report, sorted and unique.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z][a-z-]*$" }
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path"],
+            "properties": {
+              "path": { "$ref": "#/$defs/path" },
+              "content": { "type": "string", "description": "Text to analyze instead of the file on disk." }
+            }
+          }
+        }
+      }
+    },
+    "path": {
+      "description": "A clean path relative to the root, with / separators.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!\\.\\.?(/|$))(?!.*/\\.\\.?(/|$))(?!.*//)(?!.*/$)[^\\\\]+$"
+    }
+  }
+}

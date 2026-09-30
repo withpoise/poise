@@ -1,0 +1,11 @@
+{
+  "description": "A _test.go file is a test file whose tests are the functions go test runs; annotations bind only to tests",
+  "language": "go",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": ["implements", "verifies"],
+    "files": [{ "path": "cart/cart_test.go" }]
+  },
+  "expect": { "exitCode": 0 }
+}

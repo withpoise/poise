@@ -1,0 +1,172 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "cart/cart.go",
+      "language": "go",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "type",
+          "name": "Cart",
+          "exported": true,
+          "line": 6,
+          "endLine": 8
+        },
+        {
+          "kind": "interface",
+          "name": "Shopper",
+          "exported": true,
+          "line": 11,
+          "endLine": 13
+        },
+        {
+          "kind": "type",
+          "name": "Item",
+          "exported": true,
+          "line": 18,
+          "endLine": 18
+        },
+        {
+          "kind": "type",
+          "name": "count",
+          "exported": false,
+          "line": 19,
+          "endLine": 19
+        },
+        {
+          "kind": "constant",
+          "name": "MaxItems",
+          "exported": true,
+          "line": 23,
+          "endLine": 23
+        },
+        {
+          "kind": "constant",
+          "name": "minItems",
+          "exported": false,
+          "line": 26,
+          "endLine": 26
+        },
+        {
+          "kind": "constant",
+          "name": "spare",
+          "exported": false,
+          "line": 26,
+          "endLine": 26
+        },
+        {
+          "kind": "variable",
+          "name": "defaultCart",
+          "exported": false,
+          "line": 29,
+          "endLine": 29
+        },
+        {
+          "kind": "variable",
+          "name": "ErrFull",
+          "exported": true,
+          "line": 32,
+          "endLine": 32
+        },
+        {
+          "kind": "function",
+          "name": "New",
+          "exported": true,
+          "line": 37,
+          "endLine": 39
+        },
+        {
+          "kind": "method",
+          "name": "Cart.Add",
+          "exported": true,
+          "line": 44,
+          "endLine": 46
+        },
+        {
+          "kind": "method",
+          "name": "Cart.size",
+          "exported": false,
+          "line": 48,
+          "endLine": 48
+        },
+        {
+          "kind": "function",
+          "name": "errorText",
+          "exported": false,
+          "line": 50,
+          "endLine": 50
+        },
+        {
+          "kind": "function",
+          "name": "Map",
+          "exported": true,
+          "line": 53,
+          "endLine": 53
+        },
+        {
+          "kind": "type",
+          "name": "Box",
+          "exported": true,
+          "line": 56,
+          "endLine": 56
+        },
+        {
+          "kind": "method",
+          "name": "Box.Get",
+          "exported": true,
+          "line": 59,
+          "endLine": 59
+        },
+        {
+          "kind": "function",
+          "name": "init",
+          "exported": false,
+          "line": 61,
+          "endLine": 61
+        }
+      ],
+      "tests": [],
+      "annotations": [
+        {
+          "tag": "implements",
+          "text": "req.cart.1a2b3c4d5e6f Name the lines of a cart",
+          "line": 17,
+          "column": 5,
+          "binding": {
+            "declaration": 2
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.cart.2b3c4d5e6f7a",
+          "line": 43,
+          "column": 4,
+          "binding": {
+            "declaration": 10
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.cart.3c4d5e6f7a8b Read a boxed value",
+          "line": 58,
+          "column": 4,
+          "binding": {
+            "declaration": 15
+          }
+        }
+      ],
+      "dependencies": [
+        {
+          "specifier": "strings",
+          "kind": "static",
+          "line": 3,
+          "resolved": null
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    "go.mod"
+  ]
+}

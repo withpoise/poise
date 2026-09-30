@@ -1,0 +1,5 @@
+{
+  "description": "Standard input that is not one JSON value is refused",
+  "rawRequest": "{\"protocolVersion\": 1, \"operation\": ",
+  "expect": { "exitCode": 2, "error": "invalid-request" }
+}

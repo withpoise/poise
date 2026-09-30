@@ -1,0 +1,258 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "order/order.go",
+      "language": "go",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "Place",
+          "exported": true,
+          "line": 6,
+          "endLine": 6
+        },
+        {
+          "kind": "type",
+          "name": "Order",
+          "exported": true,
+          "line": 9,
+          "endLine": 9
+        },
+        {
+          "kind": "function",
+          "name": "Submit",
+          "exported": true,
+          "line": 15,
+          "endLine": 18
+        },
+        {
+          "kind": "function",
+          "name": "Allowed",
+          "exported": true,
+          "line": 27,
+          "endLine": 27
+        },
+        {
+          "kind": "function",
+          "name": "TooFar",
+          "exported": true,
+          "line": 37,
+          "endLine": 37
+        },
+        {
+          "kind": "variable",
+          "name": "message",
+          "exported": false,
+          "line": 39,
+          "endLine": 39
+        },
+        {
+          "kind": "variable",
+          "name": "raw",
+          "exported": false,
+          "line": 41,
+          "endLine": 43
+        },
+        {
+          "kind": "function",
+          "name": "Both",
+          "exported": true,
+          "line": 46,
+          "endLine": 46
+        },
+        {
+          "kind": "function",
+          "name": "Spaced",
+          "exported": true,
+          "line": 50,
+          "endLine": 50
+        },
+        {
+          "kind": "function",
+          "name": "NoText",
+          "exported": true,
+          "line": 54,
+          "endLine": 54
+        },
+        {
+          "kind": "variable",
+          "name": "Grouped",
+          "exported": true,
+          "line": 58,
+          "endLine": 58
+        },
+        {
+          "kind": "variable",
+          "name": "First",
+          "exported": true,
+          "line": 63,
+          "endLine": 63
+        },
+        {
+          "kind": "function",
+          "name": "Legacy",
+          "exported": true,
+          "line": 69,
+          "endLine": 69
+        },
+        {
+          "kind": "variable",
+          "name": "greeting",
+          "exported": false,
+          "line": 71,
+          "endLine": 71
+        },
+        {
+          "kind": "function",
+          "name": "Greet",
+          "exported": true,
+          "line": 73,
+          "endLine": 73
+        }
+      ],
+      "tests": [],
+      "annotations": [
+        {
+          "tag": "implements",
+          "text": "req.order.1a2b3c4d5e6f Place an order",
+          "line": 5,
+          "column": 4,
+          "binding": {
+            "declaration": 0
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.order.2b3c4d5e6f7a",
+          "line": 8,
+          "column": 4,
+          "binding": {
+            "declaration": 1
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.order.3c4d5e6f7a8b.1 Validate the basket",
+          "line": 13,
+          "column": 4,
+          "binding": {
+            "declaration": 2
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.order.3c4d5e6f7a8b.2 Reserve the stock",
+          "line": 14,
+          "column": 4,
+          "binding": {
+            "declaration": 2
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.order.4d5e6f7a8b9c Inside a body",
+          "line": 16,
+          "column": 16,
+          "binding": null
+        },
+        {
+          "tag": "implements",
+          "text": "req.order.5e6f7a8b9c0d Six blank lines are allowed",
+          "line": 20,
+          "column": 4,
+          "binding": {
+            "declaration": 3
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.order.6f7a8b9c0d1e Seven blank lines are too many",
+          "line": 29,
+          "column": 4,
+          "binding": null
+        },
+        {
+          "tag": "implements",
+          "text": "req.order.9c0d1e2f3a4b First",
+          "line": 45,
+          "column": 4,
+          "binding": {
+            "declaration": 7
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.order.0d1e2f3a4b5c.unit Second on one line",
+          "line": 45,
+          "column": 45,
+          "binding": {
+            "declaration": 7
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.order.2f3a4b5c6d7e   Spaces around the text",
+          "line": 49,
+          "column": 4,
+          "binding": {
+            "declaration": 8
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.order.4b5c6d7e8f9a",
+          "line": 57,
+          "column": 5,
+          "binding": {
+            "declaration": 10
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.order.5c6d7e8f9a0b Before a group",
+          "line": 61,
+          "column": 4,
+          "binding": null
+        },
+        {
+          "tag": "implements",
+          "text": "req.order.6d7e8f9a0b1c Multi-line block",
+          "line": 68,
+          "column": 1,
+          "binding": {
+            "declaration": 12
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.order.8f9a0b1c2d3e After multi-byte text",
+          "line": 71,
+          "column": 33,
+          "binding": {
+            "declaration": 14
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.order.7e8f9a0b1c2d At the end of the file",
+          "line": 75,
+          "column": 4,
+          "binding": null
+        }
+      ],
+      "dependencies": [
+        {
+          "specifier": "fmt",
+          "kind": "static",
+          "line": 3,
+          "resolved": null
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    "go.mod"
+  ]
+}

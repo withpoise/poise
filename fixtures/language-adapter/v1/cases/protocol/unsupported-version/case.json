@@ -1,0 +1,11 @@
+{
+  "description": "A request for a protocol version the adapter does not support is refused before its fields are read",
+  "request": {
+    "protocolVersion": 999,
+    "operation": "analyze",
+    "tags": [],
+    "files": [{ "path": "notes.txt" }],
+    "fieldOfAFutureVersion": true
+  },
+  "expect": { "exitCode": 2, "error": "unsupported-version" }
+}

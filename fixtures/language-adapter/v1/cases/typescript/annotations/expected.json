@@ -1,0 +1,249 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "src/checkout.ts",
+      "language": "typescript",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "place",
+          "exported": true,
+          "line": 2,
+          "endLine": 2
+        },
+        {
+          "kind": "class",
+          "name": "Order",
+          "exported": true,
+          "line": 5,
+          "endLine": 5
+        },
+        {
+          "kind": "function",
+          "name": "submit",
+          "exported": true,
+          "line": 13,
+          "endLine": 16
+        },
+        {
+          "kind": "constant",
+          "name": "single",
+          "exported": false,
+          "line": 18,
+          "endLine": 18
+        },
+        {
+          "kind": "constant",
+          "name": "double",
+          "exported": false,
+          "line": 19,
+          "endLine": 19
+        },
+        {
+          "kind": "constant",
+          "name": "template",
+          "exported": false,
+          "line": 20,
+          "endLine": 22
+        },
+        {
+          "kind": "constant",
+          "name": "pattern",
+          "exported": false,
+          "line": 23,
+          "endLine": 23
+        },
+        {
+          "kind": "constant",
+          "name": "quoted",
+          "exported": true,
+          "line": 24,
+          "endLine": 24
+        },
+        {
+          "kind": "function",
+          "name": "both",
+          "exported": true,
+          "line": 27,
+          "endLine": 27
+        },
+        {
+          "kind": "function",
+          "name": "parse",
+          "exported": true,
+          "line": 30,
+          "endLine": 34
+        },
+        {
+          "kind": "class",
+          "name": "Sealed",
+          "exported": true,
+          "line": 37,
+          "endLine": 38
+        },
+        {
+          "kind": "class",
+          "name": "Basket",
+          "exported": true,
+          "line": 40,
+          "endLine": 43
+        },
+        {
+          "kind": "method",
+          "name": "Basket.add",
+          "exported": true,
+          "line": 42,
+          "endLine": 42
+        },
+        {
+          "kind": "function",
+          "name": "tooFar",
+          "exported": true,
+          "line": 53,
+          "endLine": 53
+        },
+        {
+          "kind": "function",
+          "name": "sealed",
+          "exported": false,
+          "line": 55,
+          "endLine": 55
+        },
+        {
+          "kind": "constant",
+          "name": "greeting",
+          "exported": false,
+          "line": 57,
+          "endLine": 57
+        },
+        {
+          "kind": "function",
+          "name": "greet",
+          "exported": true,
+          "line": 58,
+          "endLine": 58
+        }
+      ],
+      "tests": [],
+      "annotations": [
+        {
+          "tag": "implements",
+          "text": "req.checkout.1a2b3c4d5e6f Line comment",
+          "line": 1,
+          "column": 4,
+          "binding": {
+            "declaration": 0
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.checkout.2b3c4d5e6f7a",
+          "line": 4,
+          "column": 4,
+          "binding": {
+            "declaration": 1
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.checkout.3c4d5e6f7a8b.1 Validate the basket",
+          "line": 10,
+          "column": 4,
+          "binding": {
+            "declaration": 2
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.checkout.3c4d5e6f7a8b.2 Reserve the stock",
+          "line": 11,
+          "column": 4,
+          "binding": {
+            "declaration": 2
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.checkout.4d5e6f7a8b9c Inside a body",
+          "line": 14,
+          "column": 23,
+          "binding": null
+        },
+        {
+          "tag": "implements",
+          "text": "req.checkout.8b9c0d1e2f3a After a regular expression",
+          "line": 23,
+          "column": 25,
+          "binding": {
+            "declaration": 7
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.checkout.9c0d1e2f3a4b First",
+          "line": 26,
+          "column": 4,
+          "binding": {
+            "declaration": 8
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.checkout.0d1e2f3a4b5c.unit Second",
+          "line": 26,
+          "column": 48,
+          "binding": {
+            "declaration": 8
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.checkout.1e2f3a4b5c6d Overloads",
+          "line": 29,
+          "column": 5,
+          "binding": {
+            "declaration": 9
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.checkout.2f3a4b5c6d7e Decorated",
+          "line": 36,
+          "column": 4,
+          "binding": {
+            "declaration": 10
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.checkout.3a4b5c6d7e8f A method",
+          "line": 41,
+          "column": 6,
+          "binding": {
+            "declaration": 12
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.checkout.4b5c6d7e8f9a Seven blank lines are too many",
+          "line": 45,
+          "column": 4,
+          "binding": null
+        },
+        {
+          "tag": "implements",
+          "text": "req.checkout.5c6d7e8f9a0b After multi-byte text",
+          "line": 57,
+          "column": 36,
+          "binding": {
+            "declaration": 16
+          }
+        }
+      ],
+      "dependencies": []
+    }
+  ],
+  "inputs": []
+}
