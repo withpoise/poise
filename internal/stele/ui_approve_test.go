@@ -445,3 +445,69 @@ func TestUIApprovalWritesPlanAndSnapshotsTogether(t *testing.T) {
 		t.Fatal("writing a closed temporary file succeeded")
 	}
 }
+
+// @verifies scn.designcoverage.2783f32b4f10.unit
+func TestUIApprovalGoesStaleWhenADesignIsAdded(t *testing.T) {
+	root := discoveredFixture(t)
+	before := readUIPlanFile(t, root).Scopes[0].Approval.InventoryDigest
+	members := flowMembers()
+	members[0].Designs = map[string]UiDesignCell{"dark-compact": {
+		Locator: "design/cart-dark.png", Digest: digestOf("cart dark"),
+	}}
+	writeCurrentInventory(t, root, inventoryOf(uiFlowScope, "file", members))
+	_, model := uiContext(t, root)
+	if state := model.scopes[uiFlowScope]; state.current.Digest == before || state.approval != "stale" {
+		t.Fatalf("inventory %s approval %s", state.current.Digest, state.approval)
+	}
+	found := uiDiagnostics(verifyUI(t, root, "proposal", nil), "UI_MAPPING_APPROVAL_STALE")
+	if len(found) != 1 || !strings.Contains(found[0].Message, "changed cart") {
+		t.Fatalf("findings = %#v", found)
+	}
+	stubApprovalEnvironment(t, true, "s\n")
+	code, stdout, _ := runUI(t, root, "approve", "--change", "checkout")
+	for _, want := range []string{
+		"  coverage    1 present · 0 missing-required · 5 missing-optional · 2 not-applicable " +
+			"(light-wide optional, dark-compact optional)\n",
+		"    1. cart (changed)  light-wide ○ missing-optional · dark-compact ✓ present\n",
+		"    recording  light-wide – not-applicable · dark-compact ✓ present (payment) · design " + uiDesignPath + "\n",
+	} {
+		if !strings.Contains(stdout, want) {
+			t.Fatalf("approval review lacks %q:\n%s", want, stdout)
+		}
+	}
+	if code != 0 || readUIPlanFile(t, root).Scopes[0].Approval.InventoryDigest != before {
+		t.Fatalf("skipping changed the approval: %d\n%s", code, stdout)
+	}
+}
+
+// @verifies scn.designcoverage.f4e84b08fe64.unit
+func TestUIApprovalBindsADeclaredScopePolicy(t *testing.T) {
+	root := twoScopeFixture(t)
+	plan := readUIPlanFile(t, root)
+	flowBefore, componentBefore := plan.Scopes[0].Approval.Digest, plan.Scopes[1].Approval.Digest
+	plan.Scopes[0].DesignCoverage = &UiDesignCoveragePolicy{Variants: map[string]string{"light-wide": "optional"}}
+	writeUIPlan(t, root, plan)
+	writeFixture(t, root, "stele.config.json", `{"schemaVersion": 1, "adapter": "openspec", "change": "checkout", `+
+		`"ui": {"designCoverage": {"missing": "required"}}}`)
+	_, model := uiContext(t, root)
+	flow, component := model.scopes[uiFlowScope], model.scopes[uiComponentScope]
+	if flow.approval != "stale" || flow.mapping == flowBefore {
+		t.Fatalf("flow %s %s", flow.approval, flow.mapping)
+	}
+	if component.approval != "approved" || component.mapping != componentBefore {
+		t.Fatalf("component %s %s", component.approval, component.mapping)
+	}
+	report := verifyUI(t, root, "proposal", nil)
+	stale := uiDiagnostics(report, "UI_MAPPING_APPROVAL_STALE")
+	if len(stale) != 1 || pointerValue(stale[0].IdentityID) != uiFlowScope {
+		t.Fatalf("stale findings = %#v", stale)
+	}
+	if cells := cellStates(designCoverage(component, model.config, reviewPhasePlan, nil)); cells[0] !=
+		"button: light=missing-required" {
+		t.Fatalf("component cells = %v", cells)
+	}
+	missing := uiDiagnostics(report, "UI_DESIGN_MISSING")
+	if len(missing) != 3 || !strings.Contains(missing[len(missing)-1].Message, "member button in variant light") {
+		t.Fatalf("design findings = %#v", missing)
+	}
+}

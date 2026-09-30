@@ -751,3 +751,50 @@ func TestIndexOmitsEmptyFlowMetadata(t *testing.T) {
 		t.Fatalf("invalid anchor indexed: %#v", index)
 	}
 }
+
+// @verifies scn.linkindex.b2a2eb482b8f.unit
+func TestIndexListsLinksInBothDirections(t *testing.T) {
+	root := linkedFixture(t)
+	paidID := "req.communitypaid.ffffffffffff"
+	writeFixture(t, root, "openspec/changes/rents/specs/community/paid/spec.md", deltaLinkSpec("ADDED",
+		linkRequirement("Show paid rents", paidID, "show paid rents",
+			"Relies on: "+billingID+" ("+billingTitle+")", "Relies on: req.nothing.123456789abc")))
+	index, err := loadIndex(root, []verificationScope{changeScope("rents"), specsScope()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	requirements := make(map[string]IndexRequirement)
+	for _, requirement := range index.Requirements {
+		requirements[requirement.Scope+" "+requirement.ID] = requirement
+	}
+	paid := requirements["rents "+paidID]
+	title := billingTitle
+	if want := []IndexSpecLink{
+		{
+			ID: billingID, Title: &title, Status: "linked", Scope: "specs", Capability: "domain/billing",
+			RequirementTitle: billingTitle, Source: &Source{Path: billingSpecPath, Line: 9},
+		},
+		{ID: "req.nothing.123456789abc", Status: "unknown"},
+	}; mustJSON(t, paid.ReliesOn) != mustJSON(t, want) {
+		t.Fatalf("reliesOn = %s", mustJSON(t, paid.ReliesOn))
+	}
+	billing := requirements["specs "+billingID]
+	relying := make([]string, 0)
+	for _, end := range billing.ReliedOnBy {
+		relying = append(relying, end.Scope+" "+end.ID+" "+end.Capability)
+	}
+	if !slices.Equal(relying, []string{
+		"rents " + paidID + " community/paid",
+		"specs " + adminRentsID + " admin/rents",
+		"specs " + communityRentsID + " community/rents",
+	}) {
+		t.Fatalf("reliedOnBy = %v", relying)
+	}
+	if billing.ReliesOn != nil || paid.ReliedOnBy != nil {
+		t.Fatalf("unexpected links: %#v %#v", billing.ReliesOn, paid.ReliedOnBy)
+	}
+	document := mustJSON(t, index)
+	if !strings.Contains(document, `"title": null`) && !strings.Contains(document, `"title":null`) {
+		t.Fatalf("an untitled link has no null title:\n%s", document)
+	}
+}

@@ -150,6 +150,12 @@ type ReviewRequirement struct {
 	ImplementationFlow *IndexImplementationFlow `json:"implementationFlow,omitempty"`
 	Scenarios          []ReviewScenario         `json:"scenarios"`
 	HumanReview        HumanReviewState         `json:"humanReview"`
+	// ReliesOn, ReliedOnBy, and Impact are the requirement's specification
+	// links, as the link index gives them, and the relying requirements a
+	// change's modification affects; each is absent when empty.
+	ReliesOn   []IndexSpecLink    `json:"reliesOn,omitempty"`
+	ReliedOnBy []IndexSpecLinkEnd `json:"reliedOnBy,omitempty"`
+	Impact     []IndexSpecLinkEnd `json:"impact,omitempty"`
 }
 
 // ReviewSpecification groups canonical requirements by their source Markdown file.
@@ -163,6 +169,9 @@ type ReviewSpecification struct {
 type ReviewImplementation struct {
 	Specifications []ReviewSpecification `json:"specifications"`
 	ChangedFiles   []ReviewChangedFile   `json:"changedFiles,omitempty"`
+	// DesignCoverage is the implementation-phase design coverage of the UI
+	// scopes, only when the scope has a UI plan.
+	DesignCoverage []UiDesignCoverage `json:"designCoverage,omitempty"`
 }
 
 // ReviewChangedFile is one repository path changed from the local default
@@ -454,9 +463,11 @@ func focusReview(full ReviewSnapshotV1, selection ReviewSelection) ReviewSnapsho
 		focused.Plan = &plan
 	}
 	if full.Implementation != nil {
+		specifications := filterReviewSpecifications(full.Implementation.Specifications, selection)
 		focused.Implementation = &ReviewImplementation{
-			Specifications: filterReviewSpecifications(full.Implementation.Specifications, selection),
+			Specifications: specifications,
 			ChangedFiles:   full.Implementation.ChangedFiles,
+			DesignCoverage: focusDesignCoverage(full.Implementation.DesignCoverage, reviewedBehavior(specifications)),
 		}
 	}
 	focused.Actions = reviewSnapshotActions(focused)

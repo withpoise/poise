@@ -172,3 +172,40 @@ func TestReviewAttentionCoversEveryReason(t *testing.T) {
 		t.Fatalf("requirement focus = %q", attentionSummary(byRequirement))
 	}
 }
+
+// @verifies scn.designcoverage.ae3c18490107.unit
+func TestFocusedReviewKeepsTheCoverageOfLinkedScopes(t *testing.T) {
+	root := coverageReviewFixture(t)
+	for _, phase := range []string{reviewPhasePlan, reviewPhaseImplementation} {
+		full := checkoutReview(t, root, phase, ReviewSelection{})
+		coverageOf := func(snapshot ReviewSnapshotV1) []UiDesignCoverage {
+			if snapshot.Plan != nil {
+				return snapshot.Plan.DesignCoverage
+			}
+			return snapshot.Implementation.DesignCoverage
+		}
+		for _, test := range []struct {
+			selection ReviewSelection
+			scopes    []UiDesignCoverage
+			items     int
+		}{
+			{ReviewSelection{ScenarioID: uiJourneyScn}, coverageOf(full)[:1], 1},
+			{ReviewSelection{ScenarioID: uiSystemScn}, coverageOf(full)[1:], 0},
+			{ReviewSelection{RequirementID: uiSystemReq}, coverageOf(full)[1:], 0},
+			{ReviewSelection{ScenarioID: uiReceiptScn}, []UiDesignCoverage{}, 0},
+			{ReviewSelection{Path: "openspec/changes/checkout/specs/checkout/spec.md"}, coverageOf(full), 1},
+		} {
+			focused := checkoutReview(t, root, phase, test.selection)
+			if !reflect.DeepEqual(coverageOf(focused), test.scopes) {
+				t.Fatalf("%s %#v: coverage = %#v", phase, test.selection, coverageOf(focused))
+			}
+			items := designAttention(focused)
+			if len(items) != test.items || (test.items == 1 && items[0] != designAttention(full)[0]) {
+				t.Fatalf("%s %#v: design attention = %#v", phase, test.selection, items)
+			}
+		}
+	}
+	if focusDesignCoverage(nil, map[string]bool{uiJourneyScn: true}) != nil {
+		t.Fatal("focusing a review without coverage added coverage")
+	}
+}
