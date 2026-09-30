@@ -106,7 +106,7 @@ The guide's checkout gets `fetch-depth: 0` and the check line becomes:
 
 ## Verification plan
 
-Proposed, awaiting approval.
+Approved by jensvansteen on 2026-09-30, confirmed in chat.
 
 | Scenario | Level | Evidence ID | Placement (advisory) | Rationale |
 |---|---|---|---|---|
