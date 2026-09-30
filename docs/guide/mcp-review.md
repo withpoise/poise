@@ -82,6 +82,30 @@ Besides the page, the renderer files, and the review actions, the host serves re
 | `api/project` | The project's canonical [`ProjectSnapshotV1`](/reference/project-snapshot), the same bytes as `stele project --json`. `outline=1` returns the outline and each `capability=ID` presents that capability in full; an unknown capability is rejected with no snapshot. No renderer view uses it yet. |
 | `media/<sha256 hex>` | A capture's screenshot, diff, recording, or JSON attachment, with its declared media type and byte ranges. Only a digest that a stored capture or preview result of the scope references is served, from a file inside `artifacts/ui/` that still matches the digest and its declared size; anything else is `404`. The host reads only local files: a reference whose file exists only in [artifact storage](/reference/cli#stele-artifacts) is `404`. |
 
+## The browser workspace
+
+`stele open --workspace` serves the whole project, not one review, to the `workspace` entry of `@stele/review-ui`: the change list, the plan and implementation review of any change or of the current specifications, and the project snapshot. The host keeps every guard of a review host (loopback peer, exact `Host` and `Origin`, the session token, same-origin JSON `POST`, the content security policy, no CORS) and acts only through the same services.
+
+```bash
+npx stele open --workspace --port 7420 --renderer ../stele-ui/packages/review-ui/dist --no-browser
+```
+
+Until a pinned renderer release contains the workspace entry, pass `--renderer` with a local build; the embedded renderer without a workspace entry is refused with exit code `2`. The renderer directory's `workspace/` holds `index.js`, `stylex.css`, and an optional `manifest.json` whose `assets` lists further files, each `assets/<name>` with a `.js`, `.css`, `.woff2`, `.svg`, or `.png` extension. The host serves exactly these files; anything else, or a file that leaves the directory through a symbolic link, is refused before listening or answered `404`.
+
+The page loads `workspace/stylex.css` and a host-written module that calls `mount(element, { baseUrl })` from `workspace/index.js`. The renderer requests everything relative to `baseUrl`:
+
+| Route | Result |
+|---|---|
+| `api/session` | `{ schemaVersion: 1, mode: "workspace", remote, viewer?, routes }`: whether the request is remote, the viewer of a remote request, and every route the host grants, so a renderer shows an honest unavailable state for a missing one. |
+| `api/changes` | `{ revision, dirty, changes: [{ id, stage, tasks: { done, total }, archived: false }], archived: [{ id, archivedAs, date, capabilities }] }`: the active changes of the project snapshot by identity and the folders under `openspec/changes/archive/`, newest first. |
+| `api/snapshot?change=ID&phase=` | The `ReviewSnapshotV1` of a change, or of the current specifications with `specs=1`, with optional `path`, `requirement`, or `scenario`. |
+| `api/ui?change=ID&phase=` | The change's `UiReviewV1`. |
+| `media/<sha256 hex>?change=ID` | A capture's media within the named change, as for a review host. |
+| `api/project` | The project snapshot, as for a review host. |
+| `api/record`, `api/approve`, `api/run` | The review actions; the body's `scope` and `selection` name the reviewed change or the current specifications. |
+
+Workspace errors are JSON `{ "error": { "code", "message" } }`. A change that does not exist, an unsupported phase, or a change without a UI plan is `404` with code `unavailable`; a stale digest is `409` with code `stale` and `currentDigest`; a refused guard is `403` with code `forbidden`. A review host started for one scope keeps its own responses.
+
 ## Canonical fixtures
 
 `fixtures/review-snapshot/v1/` holds plan and implementation snapshots for change-wide and focused scopes, composed by the real composer from committed fixture projects. `plan-design-coverage.json` and `implementation-design-coverage.json` review the `checkout-ui` project, whose UI plan has a flow and a component set with present, missing, and not-applicable cells, a moved and a removed checkpoint, and stored captures. The fixtures ship in `stele-spec` so `stele-ui` can pin the contract by Stele version.
