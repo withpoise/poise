@@ -1,0 +1,253 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:983ba8a01d14cbe86da9a8915bc13cc28c929fdc428bf6a9404372dfe0438722",
+      "reviewer": "jensvansteen",
+      "date": "2026-09-30",
+      "via": "agent-confirmed",
+      "revision": "ccc19a218d39979a7b3bc9283e020e754b77d980",
+      "scope": {
+        "kind": "change",
+        "id": "stored-media"
+      },
+      "reviewDigest": "sha256:6d9c11efc20ed41a6a0e7c22fa410c17be6ee1efb5a6d6fd0aea7df3b6780eb4",
+      "entries": [
+        {
+          "id": "scn.artifactstorage.0485b26effd9.unit",
+          "outcome": "approved",
+          "digest": "sha256:b67931b28b61962891215f614f0d0efaf84238e38d8714008959bf85984fa520",
+          "scenario": "scn.artifactstorage.0485b26effd9",
+          "level": "unit",
+          "rationale": "The exit code under `required` and the absence of requests under `manual` are decidable in process with the fake S3 request log."
+        },
+        {
+          "id": "scn.artifactstorage.0f9bb0886221.unit",
+          "outcome": "approved",
+          "digest": "sha256:44512441d3a725bd05f54c47e9a05e27a6581f06cb7e1c17d48d5eb95e08591d",
+          "scenario": "scn.artifactstorage.0f9bb0886221",
+          "level": "unit",
+          "rationale": "UI discovery and capture write their records through in-process functions with a stub adapter manifest; the fake S3 log and the record files prove what was uploaded and that committed files are unchanged."
+        },
+        {
+          "id": "scn.artifactstorage.2b7515b374bd.unit",
+          "outcome": "approved",
+          "digest": "sha256:da46b0a63c94298dc4975d2888d17449159fc9a668cd6bee5e136b419a73fa14",
+          "scenario": "scn.artifactstorage.2b7515b374bd",
+          "level": "unit",
+          "rationale": "Collecting thumbnails, committed baselines, and file design images and leaving committed files byte-identical is checked with temporary records and plans against the in-process fake S3."
+        },
+        {
+          "id": "scn.artifactstorage.4ab7cd6bcebf.unit",
+          "outcome": "approved",
+          "digest": "sha256:b3f7d8b75a9b85a008eac7822e46ee9efbcbf772945d6713ee5030ddb49d3517",
+          "scenario": "scn.artifactstorage.4ab7cd6bcebf",
+          "level": "unit",
+          "rationale": "A fake S3 mode that ignores If-None-Match records the headers of each request and the stored bytes, proving the plain form and that an existing key receives no PUT."
+        },
+        {
+          "id": "scn.artifactstorage.4f9692b6a217.unit",
+          "outcome": "approved",
+          "digest": "sha256:44381373d307d3954e179e81c59ce567716ed695f359fa9bd1fcdcbec025aed8",
+          "scenario": "scn.artifactstorage.4f9692b6a217",
+          "level": "unit",
+          "rationale": "Strict decoding and message redaction are pure over the configuration bytes."
+        },
+        {
+          "id": "scn.artifactstorage.7083bbca8261.unit",
+          "outcome": "approved",
+          "digest": "sha256:50516a293b6d3112c23b8a00aff362ea946fdf83a129ef887511f77a04e451c7",
+          "scenario": "scn.artifactstorage.7083bbca8261",
+          "level": "unit",
+          "rationale": "A fake S3 that answers 503, a stubbed environment lookup without the secret, and captured standard error and GITHUB_ACTIONS output prove the warnings, the unchanged exit code, and the later push."
+        },
+        {
+          "id": "scn.artifactstorage.8758fd405b8c.unit",
+          "outcome": "approved",
+          "digest": "sha256:484283e973042daac772f7d5e0fa43f6d371257cd78c58977a3b36755dbb0c0f",
+          "scenario": "scn.artifactstorage.8758fd405b8c",
+          "level": "unit",
+          "rationale": "Accepting, defaulting, and rejecting `upload` and `compatibility` values is pure over the configuration bytes."
+        },
+        {
+          "id": "scn.artifactstorage.9c9bd279f8c6.unit",
+          "outcome": "approved",
+          "digest": "sha256:e3b13730b0f14ff459b8e00722e85d9fa523496fb6ad3c01bf6e3733a46e2034",
+          "scenario": "scn.artifactstorage.9c9bd279f8c6",
+          "level": "unit",
+          "rationale": "The automatic upload after a test run, narrowed to the digests it recorded, is decidable in process with a stubbed runner report and the in-process fake S3, including the second run sending only HEAD."
+        },
+        {
+          "id": "scn.artifactstorage.9c9bd279f8c6.e2e",
+          "outcome": "approved",
+          "digest": "sha256:2e2e029495be90b90d0fcbb91c94758d8af5d6d891eaf3b6efda0967eccab589",
+          "scenario": "scn.artifactstorage.9c9bd279f8c6",
+          "level": "e2e",
+          "rationale": "Distinct risk: the built executable must wire the upload into `stele test` after the evidence is written, read environment credentials, and keep the exit code, against a real HTTP fake; only the installed CLI proves that wiring."
+        },
+        {
+          "id": "scn.artifactstorage.a098294b4808.unit",
+          "outcome": "approved",
+          "digest": "sha256:03fca1d2a133171aa4368050fb254ab60257a6c485da46c434a8ffdf72e3e02f",
+          "scenario": "scn.artifactstorage.a098294b4808",
+          "level": "unit",
+          "rationale": "Local checks run before any request; temporary files and the fake's empty log prove it."
+        },
+        {
+          "id": "scn.artifactstorage.c61df96664e4.unit",
+          "outcome": "approved",
+          "digest": "sha256:13add517e325159c7cc8dc620ad24098fd72b78478f2381bff4567c2c9d12574",
+          "scenario": "scn.artifactstorage.c61df96664e4",
+          "level": "unit",
+          "rationale": "Keys, content types, request sequence, and record updates are checked against the in-process fake S3 with temporary records."
+        },
+        {
+          "id": "scn.artifactstorage.c61df96664e4.e2e",
+          "outcome": "approved",
+          "digest": "sha256:ae612a338b253a84e400f355f6f92665277c8ed30cea3fc873866be2bbdb3363",
+          "scenario": "scn.artifactstorage.c61df96664e4",
+          "level": "e2e",
+          "rationale": "Distinct risk: the built executable must read environment credentials, parse the command, write records, and exit correctly against a real HTTP server."
+        },
+        {
+          "id": "scn.artifactstorage.c842bdfd5d1f.unit",
+          "outcome": "approved",
+          "digest": "sha256:93a3c324742e4bd69d480ed929f9a34c3e6c74cac39b2f9b7e4d25057fb09990",
+          "scenario": "scn.artifactstorage.c842bdfd5d1f",
+          "level": "unit",
+          "rationale": "The fake's request log proves no second `PUT` or `DELETE`, including the injected `412` race."
+        },
+        {
+          "id": "scn.artifactstorage.cb9ef6ff770d.unit",
+          "outcome": "approved",
+          "digest": "sha256:fe4bb0df19811983a3fc2b0cdbb49f31ff412f9e8d44534ba46d82297040a11e",
+          "scenario": "scn.artifactstorage.cb9ef6ff770d",
+          "level": "unit",
+          "rationale": "A fake S3 mode that rejects conditional headers with 501, and stores an object between two requests, proves the exact fallback request sequence and the strict failure; no real service is needed."
+        },
+        {
+          "id": "scn.artifactstorage.e207579e2674.unit",
+          "outcome": "approved",
+          "digest": "sha256:f1640fe2fb9b679c97dd7fe23690b32ee9824855810305dabcc7c2ed1b059012",
+          "scenario": "scn.artifactstorage.e207579e2674",
+          "level": "unit",
+          "rationale": "A dry run with no credentials and an unreachable endpoint must complete and write nothing."
+        },
+        {
+          "id": "scn.artifactstorage.fad26b1731e5.e2e",
+          "outcome": "approved",
+          "digest": "sha256:35e029d5db60812c3297e560b7047d905ea178a8ee9048134e11edc1ceb05dae",
+          "scenario": "scn.artifactstorage.fad26b1731e5",
+          "level": "e2e",
+          "rationale": "Only running the installed new executable and the pinned previous release on the same fixture proves byte-identical outputs and no network use."
+        },
+        {
+          "id": "scn.reviewhost.2be8f46fc1c7.unit",
+          "outcome": "approved",
+          "digest": "sha256:c6e1a1593687e48672e942fbc3c04b0ddca1c307027a0da13ec8bb78113102c9",
+          "scenario": "scn.reviewhost.2be8f46fc1c7",
+          "level": "unit",
+          "rationale": "Resolution over temporary files, `..` references, symbolic links, and altered bytes is decidable in process."
+        },
+        {
+          "id": "scn.reviewhost.3e06008f2a5b.unit",
+          "outcome": "approved",
+          "digest": "sha256:c6456ee1491a3c5134f4486572eb5560d09c492b4135986322571cc71e173f8c",
+          "scenario": "scn.reviewhost.3e06008f2a5b",
+          "level": "unit",
+          "rationale": "The host handler against the in-process fake S3 proves one fetch per object, verified bytes, ranges, the unchanged policy, no link in responses or logs, and removal of the session directory on stop."
+        },
+        {
+          "id": "scn.reviewhost.7f72355bd0fc.unit",
+          "outcome": "approved",
+          "digest": "sha256:de32b9f6f050779deb454e7236877ed8833df15664bbfb47134ac2c1d66b95f7",
+          "scenario": "scn.reviewhost.7f72355bd0fc",
+          "level": "unit",
+          "rationale": "Media types, the download disposition for non-media attachments, byte ranges, and refusing an undigested attachment are checked through the host handler over temporary evidence and files."
+        },
+        {
+          "id": "scn.reviewhost.82e084e925ff.integration",
+          "outcome": "approved",
+          "digest": "sha256:f50898df15d069da171c11cc18a194c5eb47e8d46cafbef957a8aa4d4b9254bb",
+          "scenario": "scn.reviewhost.82e084e925ff",
+          "level": "integration",
+          "rationale": "Real HTTP with a `Range` header against stored capture results proves type, bytes, and partial content."
+        },
+        {
+          "id": "scn.reviewhost.83b8f5164aa1.unit",
+          "outcome": "approved",
+          "digest": "sha256:362d55d70aa0dddd8ce4404cb7e72a33f954785b887419d4542314e2e322bfbe",
+          "scenario": "scn.reviewhost.83b8f5164aa1",
+          "level": "unit",
+          "rationale": "Serving thumbnails, committed baselines, and file design images with their types, and refusing a non-image design file, is checked through the host handler over temporary project files."
+        },
+        {
+          "id": "scn.reviewhost.c51a4d4b967d.unit",
+          "outcome": "approved",
+          "digest": "sha256:245ce94ea6ac574a25a078aa7d54c236e46e8dbbb043232593ca7a80e5ba587f",
+          "scenario": "scn.reviewhost.c51a4d4b967d",
+          "level": "unit",
+          "rationale": "Fake S3 answers with altered bytes, an oversized body, and a redirect prove the host serves nothing, follows no redirect, and keeps nothing for the digest."
+        },
+        {
+          "id": "scn.reviewhost.e51b5a39c0fb.unit",
+          "outcome": "approved",
+          "digest": "sha256:dd882f30d059297f2946372a07ab910f6cee299a9e5394eefa8ae145fb2ebae2",
+          "scenario": "scn.reviewhost.e51b5a39c0fb",
+          "level": "unit",
+          "rationale": "With a local file present and no credentials, an empty fake S3 request log proves the host stays offline."
+        },
+        {
+          "id": "scn.reviewhost.f7c06ea0d96d.unit",
+          "outcome": "approved",
+          "digest": "sha256:b0af5c3a9b2fd9358818b74e60276919399736138db9f8b0c0cb7802d4ac4261",
+          "scenario": "scn.reviewhost.f7c06ea0d96d",
+          "level": "unit",
+          "rationale": "Each status reason follows from configuration, a stubbed environment, and fake S3 answers of 404 and 403; the fake log proves no request reaches another endpoint."
+        },
+        {
+          "id": "scn.reviewservice.9d9b2be674c8.unit",
+          "outcome": "approved",
+          "digest": "sha256:67a20b4b7097f2479255098dd852ecad15ee6a373ff31973b1e5f3bb003bd928",
+          "scenario": "scn.reviewservice.9d9b2be674c8",
+          "level": "unit",
+          "rationale": "Recomposing the canonical fixtures and comparing bytes and digests is the existing fixture check, run in process."
+        },
+        {
+          "id": "scn.reviewservice.db23fa27cea1.unit",
+          "outcome": "approved",
+          "digest": "sha256:85ef39c3430f73adc4e4acb414c0754fb0a94ce34e76389551068db85de9a135",
+          "scenario": "scn.reviewservice.db23fa27cea1",
+          "level": "unit",
+          "rationale": "Composing implementation and plan snapshots from temporary evidence with and without attachment digests is pure over stored state."
+        }
+      ],
+      "scenarios": {
+        "scn.artifactstorage.0485b26effd9": "Fail the run when storing is required, and stay manual on request - **WHEN** a passing `stele test` runs with `upload` `required` and without credentials, and again with `upload` `manual` and credentials set - **THEN** the first run writes its evidence with the passing outcome, reports the attachments not stored, and exits with code `1`, and the second makes no storage request and exits with code `0`",
+        "scn.artifactstorage.0f9bb0886221": "Store what UI discovery and capture record - **WHEN** `stele ui discover` stores an inventory with a design coverage thumbnail for a scope whose design image has provider `file`, and `stele ui capture` then records an actual image, a diff, a recording, and accessibility and interaction outputs against a committed baseline - **THEN** discovery uploads the thumbnail and the design image, capture uploads the five capture outputs and the committed expected image, the stored inventory and the UI results gain `remote` references, and no committed file changes",
+        "scn.artifactstorage.2b7515b374bd": "Store thumbnails, committed baselines, and design images - **WHEN** `stele artifacts push` runs for a project whose stored inventory has a design coverage thumbnail, whose UI plan commits baselines and names a PNG design image of provider `file`, and whose UI results reference a committed expected image - **THEN** the thumbnail, the committed expected image, and the design image are each uploaded once with their image type, the stored inventory and the UI results gain `remote` references for their digests, and the UI plan, the committed baseline, and the design image file are byte-identical afterwards",
+        "scn.artifactstorage.4ab7cd6bcebf": "Upload with HEAD then PUT in plain mode - **WHEN** `stele artifacts push` runs with `compatibility` `plain` against a storage server that ignores `If-None-Match`, for one new artifact and one whose key already holds an object - **THEN** it sends one `HEAD` and one `PUT` without `If-None-Match` and `x-amz-checksum-sha256` but with the signed payload hash for the new artifact, sends no `PUT` for the existing key, reports `uploaded` and `present`, and leaves the existing object's bytes unchanged",
+        "scn.artifactstorage.4f9692b6a217": "Reject invalid storage configuration without echoing secrets - **WHEN** `artifactStorage` has an `http` endpoint for a non-loopback host, a prefix with a `..` segment, a `maxObjectBytes` above 5368709120, or a `secretAccessKey` field with a value - **THEN** every command exits with code `2` naming the field, the credential case says that credentials come from the environment, and no output contains the secret value",
+        "scn.artifactstorage.7083bbca8261": "Warn and keep the outcome when storing fails - **WHEN** `stele test` runs a passing test with a video attachment in GitHub Actions while the storage server answers every request with `503`, and again without `AWS_SECRET_ACCESS_KEY`, both with `upload` omitted - **THEN** both runs exit with code `0` and record the passing outcome, the first reports the video `failed` with `503` on standard error and writes one `::warning` workflow command with the count, the second names `AWS_SECRET_ACCESS_KEY` as missing and sends no request, and a later `stele artifacts push` with credentials stores the video",
+        "scn.artifactstorage.8758fd405b8c": "Choose when and how Stele uploads - **WHEN** `artifactStorage` omits `upload` and `compatibility`, then sets `upload` to `auto`, `required`, or `manual` and `compatibility` to `auto`, `strict`, or `plain`, and then sets `upload` to `always` or `compatibility` to `conditional` - **THEN** omission means `auto` for both, the listed values are accepted, and each of the last two exits with code `2` naming the field and its allowed values",
+        "scn.artifactstorage.9c9bd279f8c6": "Store what a test run records - **WHEN** `stele test` runs a passing Playwright test with a video, a screenshot, and a trace attachment in a project whose `artifactStorage` points at the fake storage server, with credentials set, and runs again with unchanged attachments - **THEN** the first run uploads the three attachments once, records their `remote` references in the evidence, and exits with code `0`, the second run sends only `HEAD` requests for them, and both runs record the same test outcome",
+        "scn.artifactstorage.a098294b4808": "Refuse local files that no longer match their records - **WHEN** one attachment file was overwritten after the run that recorded it, another exceeds `maxObjectBytes`, and a third no longer exists - **THEN** they are reported as `changed`, `too-large`, and `missing` without any request for their keys, their records stay without `remote`, the other artifacts are uploaded, and the command exits with code `1`",
+        "scn.artifactstorage.c61df96664e4": "Upload new artifacts once - **WHEN** `stele artifacts push` runs twice against an empty bucket for evidence with a video and a trace attachment and UI results with an actual and a diff image - **THEN** the first run sends one `HEAD` and one `PUT` per artifact to keys `\u003cprefix\u003e/sha256/\u003chex\u003e` with each record's content type, records the `remote` reference in every record of those digests, and exits with code `0`, and the second run sends only `HEAD` requests, reports every artifact `present`, and leaves the records byte-identical",
+        "scn.artifactstorage.c842bdfd5d1f": "Never overwrite an existing object - **WHEN** an artifact's key already holds an object, and another artifact's `PUT` is answered `412 Precondition Failed` because a concurrent job stored it first - **THEN** Stele sends no `PUT` for the first artifact, reports both as `present`, records both `remote` references, and never sends a `DELETE` or a second `PUT` for either key",
+        "scn.artifactstorage.cb9ef6ff770d": "Fall back when the service rejects conditional headers - **WHEN** `stele artifacts push` runs with the default `compatibility` against a storage server that answers any `PUT` carrying `If-None-Match` or `x-amz-checksum-sha256` with `501 NotImplemented`, for three new artifacts, one of which a concurrent job stores between the first `PUT` and the fallback `HEAD`, and then runs again with `compatibility` `strict` - **THEN** the first run sends one rejected conditional `PUT`, a second `HEAD`, and one plain `PUT` for the first artifact, reports the concurrently stored one `present` without a plain `PUT`, sends only `HEAD` and a plain `PUT` for the rest, states that it fell back, records every `remote` reference, and exits with code `0`, and the `strict` run reports a new artifact `failed` with `501` and `NotImplemented` and sends no plain `PUT`",
+        "scn.artifactstorage.e207579e2674": "Plan a push without network access - **WHEN** `stele artifacts push --dry-run` runs without credentials in the environment - **THEN** it lists every selected artifact with its key and local check outcome, makes no network request, writes no record, and exits with code `0` when every local check passed",
+        "scn.artifactstorage.fad26b1731e5": "Keep projects without storage configuration unchanged - **WHEN** a project without `artifactStorage` runs `stele test` with Playwright attachments, `stele ui capture`, and `stele verify`, and then `stele artifacts push` - **THEN** the evidence, UI results, and report are byte-identical to the previous release apart from the verifier version string, no network request is made, and `stele artifacts push` exits with code `2` stating that artifact storage is not configured",
+        "scn.reviewhost.2be8f46fc1c7": "Refuse unknown or unsafe media - **WHEN** a media request names a malformed digest, a digest no stored result of the scope references, a reference that resolves outside `artifacts/ui/` through `..` or a symbolic link, or a file whose bytes no longer match its digest - **THEN** the host answers not found and serves no bytes",
+        "scn.reviewhost.3e06008f2a5b": "Serve media that exist only in storage - **WHEN** the scope's stored capture results reference a PNG screenshot and an MP4 recording and its stored evidence a WebM attachment, whose local files are all missing and whose objects are in the configured bucket, credentials are set, and the renderer requests the screenshot, then two byte ranges of the recording, then the attachment - **THEN** the host fetches each object once from the storage server, answers with the screenshot's bytes as `image/png`, the requested ranges of the recording as `video/mp4`, and the attachment as `video/webm`, every response carries the same-origin content security policy, the media status reports `storage` for all three, no response, log, or standard error contains an `X-Amz-Signature` or `X-Amz-Credential` value, and the session directory is gone after the host stops",
+        "scn.reviewhost.7f72355bd0fc": "Serve Playwright attachments without rendering them as pages - **WHEN** stored evidence of a scenario of the scope lists a WebM video, a trace ZIP, and an HTML report attachment, each with a digest, and one attachment without a digest, and the renderer requests each digest, the video with a byte range - **THEN** the host returns the requested range of the video as `video/webm`, the trace and the HTML report as `application/octet-stream` with `Content-Disposition: attachment`, and serves nothing for the attachment without a digest",
+        "scn.reviewhost.82e084e925ff": "Serve a screenshot and a recording by digest - **WHEN** the scope's stored capture results reference a PNG screenshot and an MP4 recording and the renderer requests both by digest, the recording with a byte range - **THEN** the host returns the screenshot's bytes as `image/png` and the requested range of the recording as `video/mp4`",
+        "scn.reviewhost.83b8f5164aa1": "Serve thumbnails, committed baselines, and design images - **WHEN** the scope's stored inventory has a design coverage thumbnail, its plan commits baselines under `baselineDir` and a capture's expected image lies there, and a design of provider `file` names a PNG image in the repository, and the renderer requests each by digest - **THEN** the host returns the thumbnail with its declared type, the committed expected image as `image/png`, and the design image as `image/png`, and answers not found for a design file whose leading bytes are not PNG, JPEG, or WebP",
+        "scn.reviewhost.c51a4d4b967d": "Refuse stored bytes that do not match the reference - **WHEN** the storage server answers a stored media fetch with bytes whose digest differs, with more bytes than the reference's size bound, or with a redirect - **THEN** the host serves no bytes, answers not found, follows no redirect, reports `storage-failed`, and keeps nothing in its session directory for that digest",
+        "scn.reviewhost.e51b5a39c0fb": "Prefer the local file and stay offline - **WHEN** a referenced media file exists locally and matches its digest, and its reference also carries a `remote` reference, with credentials unset - **THEN** the host serves the local file, the media status reports `local`, and no storage request is sent",
+        "scn.reviewhost.f7c06ea0d96d": "Explain media that cannot be shown - **WHEN** the renderer asks for the status of media whose local files are missing while `artifactStorage` is not configured, then while `AWS_SECRET_ACCESS_KEY` is unset, and then with credentials set after fetches that the storage server answered with `404` for one digest and `403 AccessDenied` for another - **THEN** the media route answers not found for each, the statuses are `storage-not-configured`, `credentials-missing`, `not-stored`, and `storage-failed` with `403` and `AccessDenied`, each with a message, and no request reaches any endpoint but the configured one, even for a reference whose `remote` names another endpoint",
+        "scn.reviewservice.9d9b2be674c8": "Keep snapshots without attachments unchanged - **WHEN** the canonical review snapshot fixtures, whose evidence has no attachments, are composed again - **THEN** they are byte-identical to the committed fixtures, digests included",
+        "scn.reviewservice.db23fa27cea1": "Show a Playwright video and trace beside the test that recorded them - **WHEN** an implementation-phase review is requested for a scenario whose stored evidence has one Playwright execution with a video and a trace attachment that carry digests, and another execution whose attachment has none - **THEN** the first execution presents both attachments with name, content type, path, digest, and bytes in the evidence's order, the second presents its attachment without a digest, no `remote` object or URL appears, and the plan-phase review of the same change presents no attachments"
+      }
+    }
+  ]
+}
