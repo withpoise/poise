@@ -49,10 +49,10 @@ func TestArtifactStoreRetriesTransientFailures(t *testing.T) {
 	// A client error other than a denial is final.
 	fake.with(func() { fake.failures["HEAD "+dropping] = []int{404} })
 	fake.with(func() { fake.failures["PUT "+dropping] = []int{400} })
-	fake.with(func() { fake.codes[400] = "InvalidArgument" })
+	fake.with(func() { fake.codes[400] = "BadDigest" })
 	_, stdout, _ = runArtifacts(t, root, fake.config(), "push")
 	if !strings.Contains(stdout, "✗ failed") ||
-		!strings.Contains(stdout, "HTTP 400 InvalidArgument after 1 attempt\n") {
+		!strings.Contains(stdout, "HTTP 400 BadDigest after 1 attempt\n") {
 		t.Fatalf("client error push:\n%s", stdout)
 	}
 }

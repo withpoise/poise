@@ -76,6 +76,20 @@ type ReviewSourceRun struct {
 	Outcome    string `json:"outcome"`
 	Revision   string `json:"revision,omitempty"`
 	Comparison string `json:"comparison"`
+	// Attachments are the files the stored execution recorded, such as
+	// Playwright videos and traces, in the evidence's order.
+	Attachments []ReviewAttachment `json:"attachments,omitempty"`
+}
+
+// ReviewAttachment is one attachment of a stored execution: never its
+// content, a link, or where storage keeps it. Without a digest it cannot be
+// requested by digest.
+type ReviewAttachment struct {
+	Name        string `json:"name"`
+	ContentType string `json:"contentType,omitempty"`
+	Path        string `json:"path"`
+	Digest      string `json:"digest,omitempty"`
+	Bytes       int64  `json:"bytes,omitempty"`
 }
 
 // ReviewRunTarget is an exact test target owned by the snapshot.
@@ -348,8 +362,13 @@ func reviewVerificationScope(root string, files repoFiles, selected ReviewScope)
 	if err != nil {
 		return verificationScope{}, err
 	}
+	storage, err := parseArtifactStorage(config.ArtifactStorage)
+	if err != nil {
+		return verificationScope{}, err
+	}
 	scope := verificationScope{
 		backend: backendWithFiles(adapter, files), unannotated: config.UnannotatedSpecs, targets: targets, ui: ui,
+		storage: storage,
 	}
 	if selected.Kind == "specs" {
 		scope.currentSpecs = true

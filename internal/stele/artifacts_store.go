@@ -45,6 +45,8 @@ type storeAnswer struct {
 	code     string
 	attempts int
 	reason   string
+	// created tells whether a PUT stored the object.
+	created bool
 }
 
 // denied tells whether the service refused the credentials or the access.
@@ -83,19 +85,45 @@ const sha256Empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b785
 //
 // @implements req.artifactstorage.bd85c6dc64cb
 func (store artifactStore) upload(key, path, digest, contentType string, size int64) storeAnswer {
+	return store.send(store.putRequest(key, path, digest, contentType, size, true))
+}
+
+// putRequest builds the PUT of a file: in the conditional form with the
+// checksum header and If-None-Match, in the plain form with neither. Both
+// sign the payload hash, so the service rejects other bytes.
+func (store artifactStore) putRequest(key, path, digest, contentType string, size int64,
+	conditional bool,
+) func() (*http.Request, error) {
 	hexDigest := strings.TrimPrefix(digest, "sha256:")
-	raw, _ := hex.DecodeString(hexDigest)
-	headers := map[string]string{
-		"content-type": contentType, "if-none-match": "*",
-		"x-amz-checksum-sha256": base64.StdEncoding.EncodeToString(raw),
+	headers := map[string]string{"content-type": contentType}
+	if conditional {
+		raw, _ := hex.DecodeString(hexDigest)
+		headers["if-none-match"] = "*"
+		headers["x-amz-checksum-sha256"] = base64.StdEncoding.EncodeToString(raw)
 	}
-	return store.send(func() (*http.Request, error) {
+	return func() (*http.Request, error) {
 		file, err := os.Open(path)
 		if err != nil {
 			return nil, err
 		}
 		return store.request(http.MethodPut, key, file, headers, size, hexDigest)
-	})
+	}
+}
+
+// once makes a single attempt, without retries, as a fallback request does.
+func (store artifactStore) once(build func() (*http.Request, error)) storeAnswer {
+	answer := store.attempt(build)
+	answer.attempts = 1
+	return answer
+}
+
+// rejectsConditional tells whether an answer to a conditional PUT says the
+// service does not support its conditional or checksum header.
+//
+// @implements req.artifactstorage.bd85c6dc64cb
+func (answer storeAnswer) rejectsConditional() bool {
+	return answer.status == http.StatusNotImplemented || (answer.status == http.StatusBadRequest &&
+		contains([]string{"NotImplemented", "InvalidArgument", "InvalidRequest"}, answer.code))
 }
 
 // request builds and signs one request for a key.

@@ -349,7 +349,7 @@ func TestPlaywrightAttachmentDigestsNeedArtifactStorage(t *testing.T) {
 		if storage {
 			config := readTestFile(t, root, "stele.config.json")
 			writeFixture(t, root, "stele.config.json", strings.TrimSuffix(config, "}")+
-				`,"artifactStorage":{"type":"s3","region":"eu-west-1","bucket":"stele-artifacts"}}`)
+				`,"artifactStorage":{"type":"s3","region":"eu-west-1","bucket":"stele-artifacts","upload":"manual"}}`)
 		}
 		outcomes, evidence, _ := runnerOutcomes(t, root, 1)
 		for _, execution := range evidence.Executions {

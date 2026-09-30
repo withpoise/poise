@@ -30,19 +30,32 @@ type fakeS3 struct {
 	mutex   sync.Mutex
 	objects map[string][]byte
 	types   map[string]string
-	log     []string
+	// puts holds the headers of the last PUT of each key.
+	puts map[string]http.Header
+	log  []string
 	// failures maps "METHOD key" to answers given before the real one: a
 	// status code, or 0 to drop the connection.
 	failures map[string][]int
 	// codes maps a status to the error code of an injected answer.
 	codes map[int]string
 	clock time.Time
+	// rejectConditional answers a PUT with If-None-Match or a checksum
+	// header 501 NotImplemented, as a service without them may;
+	// ignoreIfNoneMatch stores over an existing object anyway.
+	rejectConditional, ignoreIfNoneMatch bool
+	// hook runs under the lock after a request is logged, to change the
+	// bucket between requests.
+	hook func(method, key string)
+	// answerGet, when set, answers a presigned GET instead of the bucket
+	// when it returns true.
+	answerGet func(writer http.ResponseWriter, key string) bool
 }
 
 func newFakeS3(t *testing.T) *fakeS3 {
 	t.Helper()
 	fake := &fakeS3{
 		objects: map[string][]byte{}, types: map[string]string{}, failures: map[string][]int{},
+		puts:  map[string]http.Header{},
 		codes: map[int]string{}, clock: time.Date(2026, 9, 22, 12, 0, 0, 0, time.UTC),
 	}
 	fake.server = httptest.NewServer(http.HandlerFunc(fake.serve))
@@ -106,6 +119,9 @@ func (fake *fakeS3) serve(writer http.ResponseWriter, request *http.Request) {
 	defer fake.mutex.Unlock()
 	key := strings.TrimPrefix(request.URL.Path, "/"+fakeBucket+"/")
 	fake.log = append(fake.log, request.Method+" "+key)
+	if fake.hook != nil {
+		fake.hook(request.Method, key)
+	}
 	if pending := fake.failures[request.Method+" "+key]; len(pending) > 0 {
 		fake.failures[request.Method+" "+key] = pending[1:]
 		fake.fail(writer, pending[0])
@@ -127,12 +143,17 @@ func (fake *fakeS3) serve(writer http.ResponseWriter, request *http.Request) {
 		}
 		writer.WriteHeader(http.StatusOK)
 	case http.MethodPut:
+		fake.puts[key] = request.Header.Clone()
 		body, _ := io.ReadAll(request.Body)
 		sum := sha256.Sum256(body)
 		switch {
 		case hex.EncodeToString(sum[:]) != request.Header.Get("X-Amz-Content-Sha256"):
 			fake.fail(writer, http.StatusBadRequest)
-		case request.Header.Get("If-None-Match") == "*" && fake.objects[key] != nil:
+		case fake.rejectConditional && (request.Header.Get("If-None-Match") != "" ||
+			request.Header.Get("X-Amz-Checksum-Sha256") != ""):
+			fake.codes[http.StatusNotImplemented] = "NotImplemented"
+			fake.fail(writer, http.StatusNotImplemented)
+		case !fake.ignoreIfNoneMatch && request.Header.Get("If-None-Match") == "*" && fake.objects[key] != nil:
 			writer.WriteHeader(http.StatusPreconditionFailed)
 		default:
 			fake.objects[key], fake.types[key] = body, request.Header.Get("Content-Type")
@@ -206,6 +227,7 @@ func (fake *fakeS3) serveLink(writer http.ResponseWriter, request *http.Request,
 	switch {
 	case signature.Signature != query.Get("X-Amz-Signature"):
 		fake.fail(writer, http.StatusForbidden)
+	case fake.answerGet != nil && fake.answerGet(writer, key):
 	case !found:
 		writer.WriteHeader(http.StatusNotFound)
 	default:

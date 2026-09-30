@@ -46,7 +46,7 @@ func uiServiceCommand(operation string, parsed options, stdout, stderr io.Writer
 	}
 	if parsed.json {
 		writeMachineJSON(stdout, result)
-		return resultExitCode(result.Passed)
+		return result.storage.exitCode(resultExitCode(result.Passed))
 	}
 	_, _, label := scopeName(scope)
 	_, _ = fmt.Fprintf(stdout, "stele %s · ui %s%s · %s\n", Version, operation,
@@ -80,7 +80,7 @@ func uiServiceCommand(operation string, parsed options, stdout, stderr io.Writer
 		}
 	}
 	_, _ = fmt.Fprintf(stdout, "Request: %s\n", result.Request)
-	return resultExitCode(result.Passed && len(result.Outcomes) > 0)
+	return result.storage.exitCode(resultExitCode(result.Passed && len(result.Outcomes) > 0))
 }
 
 // uiShowCommand prints the UI review of a scope: UiReviewV1 with --json, or
