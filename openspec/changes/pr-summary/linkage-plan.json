@@ -1,0 +1,202 @@
+{
+  "schemaVersion": 2,
+  "changeId": "pr-summary",
+  "scenarios": {
+    "scn.prsummary.a1032664f3ea": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.a1032664f3ea.unit",
+          "level": "unit",
+          "rationale": "A failing run could skip the file, or the flag could change stdout, JSON, or the exit code. Two in-process check runs with a stubbed test runner compare exactly.",
+          "placement": "internal/stele/cli_test.go, beside the annotation comparison tests"
+        }
+      ]
+    },
+    "scn.prsummary.bc732f9c807a": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.bc732f9c807a.unit",
+          "level": "unit",
+          "rationale": "Every-scope runs could write one file per scope, overwrite earlier scopes, or misorder them. In process over a temporary project with a golden file.",
+          "placement": "internal/stele/summary_test.go"
+        }
+      ]
+    },
+    "scn.prsummary.616f90d277e2": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.616f90d277e2.unit",
+          "level": "unit",
+          "rationale": "A write error could be swallowed and the gate pass without its summary. Temporary directory as the target path.",
+          "placement": "internal/stele/cli_test.go"
+        }
+      ]
+    },
+    "scn.prsummary.e48fca9f84ce": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.e48fca9f84ce.unit",
+          "level": "unit",
+          "rationale": "Identity comparison could misclassify a changed scenario, miss a dropped one, or count requirements wrongly. Pure over temporary spec files.",
+          "placement": "internal/stele/summary_delta_test.go"
+        }
+      ]
+    },
+    "scn.prsummary.fcfb242e6ee7": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.fcfb242e6ee7.unit",
+          "level": "unit",
+          "rationale": "Removed behavior could appear only in the collapsed rows, where reviewers miss it. Rendering from a built model.",
+          "placement": "internal/stele/summary_test.go"
+        }
+      ]
+    },
+    "scn.prsummary.f561d62ea0be": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.f561d62ea0be.unit",
+          "level": "unit",
+          "rationale": "The specs scope could be compared with itself and show marks. Rendering from a built model.",
+          "placement": "internal/stele/summary_test.go"
+        }
+      ]
+    },
+    "scn.prsummary.ab2dcab542ff": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.ab2dcab542ff.unit",
+          "level": "unit",
+          "rationale": "Stale could read as passed, or approvals be counted per scenario instead of per entry. Synthetic report and executions.",
+          "placement": "internal/stele/summary_test.go"
+        }
+      ]
+    },
+    "scn.prsummary.53be7a503206": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.53be7a503206.unit",
+          "level": "unit",
+          "rationale": "The summary could state other reasons than the terminal verdict. Built from the same humanReport input.",
+          "placement": "internal/stele/summary_test.go"
+        }
+      ]
+    },
+    "scn.prsummary.8b286767c22d": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.8b286767c22d.unit",
+          "level": "unit",
+          "rationale": "Counts by state could be wrong, or references and findings leak. Synthetic UI section.",
+          "placement": "internal/stele/summary_test.go"
+        }
+      ]
+    },
+    "scn.prsummary.2978c6135fe4": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.2978c6135fe4.unit",
+          "level": "unit",
+          "rationale": "The review state could be dropped or change the verdict. Temporary project with a review record, in process.",
+          "placement": "internal/stele/summary_test.go"
+        }
+      ]
+    },
+    "scn.prsummary.1f214289c70a": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.1f214289c70a.unit",
+          "level": "unit",
+          "rationale": "Rows could render outside <details> or a spurious truncation line appear. Golden file.",
+          "placement": "internal/stele/summary_markdown_test.go"
+        }
+      ]
+    },
+    "scn.prsummary.ba17098ae383": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.ba17098ae383.unit",
+          "level": "unit",
+          "rationale": "The bound could be exceeded, the count be off, or Markdown left open. Pure over 2,000 synthetic scenarios.",
+          "placement": "internal/stele/summary_markdown_test.go"
+        }
+      ]
+    },
+    "scn.prsummary.1a9ee35e170b": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.1a9ee35e170b.unit",
+          "level": "unit",
+          "rationale": "Map iteration or collection order could leak into the output. Shuffled inputs, compared bytes.",
+          "placement": "internal/stele/summary_test.go"
+        }
+      ]
+    },
+    "scn.prsummary.54064b7af02a": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.54064b7af02a.unit",
+          "level": "unit",
+          "rationale": "A reason, finding, attachment, or note could reach a public comment. Synthetic inputs with sentinel strings.",
+          "placement": "internal/stele/summary_test.go"
+        }
+      ]
+    },
+    "scn.prsummary.fcd4c194c0e0": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.fcd4c194c0e0.unit",
+          "level": "unit",
+          "rationale": "A title could open HTML, a link, a mention, or break a table. Exact expected string; GitHub's renderer is not available offline.",
+          "placement": "internal/stele/summary_markdown_test.go"
+        }
+      ]
+    },
+    "scn.prsummary.b1e49f1433b5": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.b1e49f1433b5.unit",
+          "level": "unit",
+          "rationale": "Appending could replace earlier content or differ from --summary-file. In process with a stubbed environment.",
+          "placement": "internal/stele/cli_test.go"
+        },
+        {
+          "id": "scn.prsummary.b1e49f1433b5.e2e",
+          "level": "e2e",
+          "rationale": "Distinct risk: the environment handoff and the flush at exit in the real executable, which in-process tests stub. Runs the built CLI with GITHUB_ACTIONS=true and a temporary GITHUB_STEP_SUMMARY.",
+          "placement": "tests/cli.test.mts, beside the annotation tests"
+        }
+      ]
+    },
+    "scn.prsummary.2d136a203996": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.2d136a203996.unit",
+          "level": "unit",
+          "rationale": "Detection could fire outside Actions or ignore never. Stubbed environment.",
+          "placement": "internal/stele/cli_test.go"
+        }
+      ]
+    },
+    "scn.prsummary.a41d9ee95d8e": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.a41d9ee95d8e.unit",
+          "level": "unit",
+          "rationale": "A typo could be accepted and silently change output. Option parsing.",
+          "placement": "internal/stele/cli_test.go, beside the unknown annotation mode test"
+        }
+      ]
+    },
+    "scn.prsummary.6dbe24610cfc": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.6dbe24610cfc.unit",
+          "level": "unit",
+          "rationale": "The 1 MiB limit could be exceeded, silently truncating GitHub's view, or the exit code change. Temporary files of set sizes.",
+          "placement": "internal/stele/summary_test.go"
+        }
+      ]
+    }
+  }
+}
