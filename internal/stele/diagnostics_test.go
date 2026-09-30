@@ -16,6 +16,7 @@ var notDiagnostics = map[string]bool{
 	"NO_COLOR":         true,
 	"STELE_CHILD_TEST": true, "STELE_FAKE_EXIT": true, "STELE_FAKE_OPENSPEC_VERSION": true,
 	"STELE_OPENSPEC_EXTEND": true, "STELE_UI_REQUEST": true,
+	"AWS_ACCESS_KEY_ID": true, "AWS_SECRET_ACCESS_KEY": true, "AWS_SESSION_TOKEN": true,
 }
 
 // @verifies scn.terminalreport.78fda44eee93.unit

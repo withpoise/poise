@@ -264,6 +264,8 @@ func designCellProblem(member UiInventoryMember, variant string, cell UiDesignCe
 		return field + ".locator is empty"
 	case design && !uiDigestPattern.MatchString(cell.Digest):
 		return field + ".digest must be sha256:<64 lowercase hex>"
+	case cell.Thumbnail != nil && cell.Thumbnail.Remote != nil:
+		return field + ".thumbnail carries remote, which only Stele writes"
 	}
 	return ""
 }
