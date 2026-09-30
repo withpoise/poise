@@ -7,10 +7,10 @@
   },
   "selection": {},
   "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
-  "digest": "sha256:aaafb114d51fea5ebea8db305dc25b091ee026e34d4864e746fab0560626e12f",
+  "digest": "sha256:507d36d48aee9f0698022b9d7c5b5c5783a642a6fb5b774bcb78b5a8ac0a57ac",
   "repository": {
     "dirty": true,
-    "inputDigest": "edcf419a37e09e41ff93c00aad695063b6aa9336e6e6f81aee96cdacd5bfb96a"
+    "inputDigest": "sha256:41b183acb017e44caa644d39420be9b0ceca3230f8f4244eb22d0cd873f064e2"
   },
   "status": {
     "planApproval": "stale",
@@ -189,7 +189,18 @@
                     "execution": {
                       "status": "passed",
                       "freshness": "stale",
-                      "runRevision": "bc688db1dc1a25860168e9358fac5855c413fab3"
+                      "runRevision": "bc688db1dc1a25860168e9358fac5855c413fab3",
+                      "staleReason": {
+                        "codes": [
+                          "inputs-changed"
+                        ],
+                        "changed": {
+                          "files": [
+                            "tests/checkout.test.ts"
+                          ],
+                          "total": 1
+                        }
+                      }
                     },
                     "sourceComparison": {
                       "status": "changed",
@@ -248,7 +259,7 @@
                     "linkage": "linked",
                     "execution": {
                       "status": "failed",
-                      "freshness": "stale",
+                      "freshness": "current",
                       "runRevision": "bc688db1dc1a25860168e9358fac5855c413fab3"
                     },
                     "sourceComparison": {
@@ -354,7 +365,18 @@
                     "execution": {
                       "status": "passed",
                       "freshness": "stale",
-                      "runRevision": "bc688db1dc1a25860168e9358fac5855c413fab3"
+                      "runRevision": "bc688db1dc1a25860168e9358fac5855c413fab3",
+                      "staleReason": {
+                        "codes": [
+                          "inputs-changed"
+                        ],
+                        "changed": {
+                          "files": [
+                            "tests/checkout.test.ts"
+                          ],
+                          "total": 1
+                        }
+                      }
                     },
                     "sourceComparison": {
                       "status": "changed",
@@ -420,7 +442,7 @@
                     "date": "2026-09-22T12:30:00Z",
                     "decision": "changes-requested",
                     "note": "Also reject a basket that only contains whitespace names.",
-                    "snapshotDigest": "sha256:d08c79461c2fd661689ba7c2f19dbbb1793446782d7e15c237b44cf157597861",
+                    "snapshotDigest": "sha256:142cc91473550bf4c37d39ff2d175f90446732caa80a2b618425acd7e6d71af9",
                     "revision": "bc688db1dc1a25860168e9358fac5855c413fab3"
                   },
                   "history": [
@@ -437,7 +459,7 @@
                       "date": "2026-09-22T12:30:00Z",
                       "decision": "changes-requested",
                       "note": "Also reject a basket that only contains whitespace names.",
-                      "snapshotDigest": "sha256:d08c79461c2fd661689ba7c2f19dbbb1793446782d7e15c237b44cf157597861",
+                      "snapshotDigest": "sha256:142cc91473550bf4c37d39ff2d175f90446732caa80a2b618425acd7e6d71af9",
                       "revision": "bc688db1dc1a25860168e9358fac5855c413fab3"
                     }
                   ]
@@ -692,18 +714,6 @@
     },
     {
       "class": "staleness",
-      "code": "execution-stale",
-      "reason": "scn.checkout.2b3c4d5e6f7a.e2e last ran with repository inputs that have changed since",
-      "target": {
-        "kind": "evidence",
-        "id": "scn.checkout.2b3c4d5e6f7a.e2e",
-        "path": "openspec/changes/checkout/specs/checkout/spec.md",
-        "requirementId": "req.checkout.1a2b3c4d5e6f",
-        "scenarioId": "scn.checkout.2b3c4d5e6f7a"
-      }
-    },
-    {
-      "class": "staleness",
       "code": "plan-approval-stale",
       "reason": "The approval of scn.checkout.3c4d5e6f7a8b.unit no longer matches the entry or its scenario",
       "target": {
@@ -784,7 +794,7 @@
       }
     }
   ],
-  "attentionTotal": 10,
+  "attentionTotal": 9,
   "humanReview": {
     "status": "not-reviewed"
   },

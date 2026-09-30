@@ -190,7 +190,7 @@ func TestConfiguredAdaptersMustDescribeThemselves(t *testing.T) {
 	if _, err := resolveLanguageAdapters(diskFiles{}, root); err == nil {
 		t.Fatal("an unreadable configuration resolved")
 	}
-	if _, err := usedLanguageAdapters(diskFiles{}, root); err == nil {
+	if _, err := newInputContext(diskFiles{}, root); err == nil {
 		t.Fatal("an unreadable configuration listed adapters")
 	}
 }

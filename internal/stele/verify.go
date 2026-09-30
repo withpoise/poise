@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -79,6 +80,8 @@ type reportBuildInput struct {
 	ChangeID    string
 	Mode        string
 	InputDigest string
+	// Freshness is why stored executions are stale.
+	Freshness   inputFreshness
 	Parsed      ParsedSpecs
 	Anchors     []Anchor
 	Plan        LinkagePlan
@@ -145,6 +148,7 @@ type verifyInput struct {
 	changeID    string
 	inputDigest string
 	evidence    *Evidence
+	freshness   inputFreshness
 	revision    string
 	dirty       bool
 	// ui is the scope's UI verification, nil without a UI plan.
@@ -160,6 +164,10 @@ type sharedVerifyInput struct {
 	retired     map[string]bool
 	inputDigest string
 	evidence    *Evidence
+	// inputs computes input sets over the saved files, and freshness is why
+	// the stored executions are stale.
+	inputs    *inputContext
+	freshness inputFreshness
 	// languageErrors are the files the language server could not analyze.
 	languageErrors []Diagnostic
 }
@@ -178,6 +186,9 @@ func loadVerifyInput(request verifyRequest) (verifyInput, error) {
 	}
 	if request.evidence != nil {
 		shared.evidence = request.evidence
+		if shared.freshness, err = shared.inputs.judge(request.evidence); err != nil {
+			return verifyInput{}, err
+		}
 	}
 	input, err := scopeVerifyInput(request.root, request.scope, request.mode, shared)
 	if err != nil {
@@ -201,19 +212,21 @@ func loadSharedVerifyInput(root string, scope verificationScope, saved repoFiles
 	if err != nil {
 		return sharedVerifyInput{}, err
 	}
-	inputDigest, err := computeInputDigest(saved, root)
+	inputs, err := newInputContext(saved, root)
 	if err != nil {
 		return sharedVerifyInput{}, err
 	}
 	shared := sharedVerifyInput{
 		anchors: resolvableAnchors(anchors), flowInvalid: flowInvalidAnchors(anchors), declared: declared,
-		retired: retired, inputDigest: inputDigest, languageErrors: scan.fileErrors,
+		retired: retired, inputDigest: inputs.repositorySet().Digest, languageErrors: scan.fileErrors,
+		inputs: inputs,
 	}
 	var evidence Evidence
 	if readJSONFrom(files, filepath.Join(root, defaultEvidencePath), &evidence) {
 		shared.evidence = &evidence
 	}
-	return shared, nil
+	shared.freshness, err = inputs.judge(shared.evidence)
+	return shared, err
 }
 
 // scopeVerifyInput reads one scope's specifications, removed behavior, and
@@ -257,6 +270,7 @@ func scopeVerifyInput(root string, scope verificationScope, mode string, shared 
 		changeID:    scope.changeID,
 		inputDigest: shared.inputDigest,
 		evidence:    shared.evidence,
+		freshness:   shared.freshness,
 	}, nil
 }
 
@@ -275,6 +289,7 @@ func verifyLoaded(input verifyInput) Report {
 		ChangeID:    input.changeID,
 		Mode:        input.linkage.Mode,
 		InputDigest: input.inputDigest,
+		Freshness:   input.freshness,
 		Parsed:      input.linkage.Parsed,
 		Anchors:     input.linkage.Anchors,
 		Plan:        input.linkage.Plan,
@@ -536,6 +551,7 @@ func BuildReport(
 		ChangeID:    changeID,
 		Mode:        mode,
 		InputDigest: inputDigest,
+		Freshness:   digestFreshness(evidence, inputDigest),
 		Parsed:      parsed,
 		Anchors:     anchors,
 		Plan:        plan,
@@ -547,7 +563,7 @@ func BuildReport(
 }
 
 func buildReport(input reportBuildInput) Report {
-	outcomes := evidenceOutcomes(input.Evidence, input.InputDigest)
+	outcomes := evidenceOutcomes(input.Evidence, input.Freshness)
 	report := initialReport(input, input.Revision, input.Dirty)
 	report.Summary.Errors, report.Summary.Warnings, report.Verdict = diagnosticSummary(input.Diagnostics)
 	report.Stages.Proposal.Status, report.Stages.Linkage.Status = stageSummary(
@@ -592,7 +608,7 @@ func buildReport(input reportBuildInput) Report {
 func (input reportBuildInput) matrixInput() matrixInput {
 	return matrixInput{
 		parsed: input.Parsed, plan: input.Plan, anchors: input.Anchors,
-		executions: indexExecutions(input.Evidence), inputDigest: input.InputDigest,
+		executions: indexExecutions(input.Evidence), freshness: input.Freshness,
 		targets: input.Targets, selection: input.Selection,
 	}
 }
@@ -618,17 +634,39 @@ func reportVerdicts(mode, linkage, execution string) ReportVerdicts {
 	return verdicts
 }
 
-func evidenceOutcomes(evidence *Evidence, inputDigest string) map[string]string {
+// evidenceOutcomes decides each stored scenario's outcome now: every
+// scenario of a stale file is stale; otherwise the worst of its recorded
+// outcome when not run and its executions' outcomes, an execution whose
+// inputs changed counting as stale.
+func evidenceOutcomes(evidence *Evidence, freshness inputFreshness) map[string]string {
 	outcomes := make(map[string]string)
 	if evidence == nil {
 		return outcomes
 	}
-	executionCurrent := evidence.InputDigest == inputDigest
+	executions := make(map[string][]TestExecution)
+	for _, execution := range evidence.Executions {
+		for _, id := range execution.ScenarioIDs {
+			executions[id] = append(executions[id], execution)
+		}
+	}
 	for _, scenario := range evidence.Scenarios {
-		if executionCurrent {
-			outcomes[scenario.ID] = scenario.Outcome
-		} else {
+		switch {
+		case freshness.file != nil:
 			outcomes[scenario.ID] = "stale"
+		case len(executions[scenario.ID]) == 0:
+			outcomes[scenario.ID] = scenario.Outcome
+		default:
+			outcome := choose(scenario.Outcome == "not-run", "not-run", "")
+			for _, execution := range executions[scenario.ID] {
+				current := choose(execution.Outcome == "passed", "passed", "failed")
+				if freshness.stale(execution) {
+					current = "stale"
+				}
+				if outcomeRank[current] > outcomeRank[outcome] {
+					outcome = current
+				}
+			}
+			outcomes[scenario.ID] = outcome
 		}
 	}
 	return outcomes
@@ -649,6 +687,7 @@ func initialReport(input reportBuildInput, revision string, dirty bool) Report {
 	report.Repository.Revision = revision
 	report.Repository.Dirty = dirty
 	report.Repository.InputDigest = input.InputDigest
+	report.freshness = input.Freshness
 	report.Stages.Review.Status = "not-reviewed"
 	report.Stages.Review.ReviewedRevision = nil
 	if input.Evidence != nil {
@@ -741,9 +780,30 @@ func buildScenarioReport(
 		Source:    scenario.Source,
 		TestLinks: testLinks,
 		Linkage:   linkage,
-		Execution: executionState(outcome),
+		Execution: scenarioExecutionState(input, scenario.ID, outcome),
 		Evidence:  evidence,
 	}, outcome
+}
+
+// scenarioExecutionState is a scenario's execution state, and for a stale
+// one the reasons of its stale executions, or of the stale evidence file.
+//
+// @implements req.execution.1940e05730f9 Give the reason of a stale scenario in the report
+func scenarioExecutionState(input reportBuildInput, scenarioID, outcome string) ExecutionState {
+	state := executionState(outcome)
+	if state.State != "stale" || input.Evidence == nil {
+		return state
+	}
+	reasons := make([]*StaleReason, 0)
+	for _, execution := range input.Evidence.Executions {
+		if slices.Contains(execution.ScenarioIDs, scenarioID) {
+			reasons = append(reasons, input.Freshness.reason(execution))
+		}
+	}
+	if state.Reason = mergeStaleReasons(reasons); state.Reason == nil {
+		state.Reason = input.Freshness.file
+	}
+	return state
 }
 
 func linksForMode(mode, kind string, anchors []Anchor, planned string) ([]Link, string) {

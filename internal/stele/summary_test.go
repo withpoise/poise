@@ -87,7 +87,7 @@ func summaryInput(root string) humanReportInput {
 	duration := 3 * time.Second
 	return humanReportInput{
 		command: "validate", scope: changeScope("example"), report: &report, testsRelevant: true,
-		openSpec: &openSpec, duration: &duration, currentDigest: "sha256:now",
+		openSpec: &openSpec, duration: &duration,
 		executions: []TestExecution{{
 			Path: "tests/demo.test.mts", Selector: &selector, ScenarioIDs: []string{scenario.ID},
 			EvidenceIDs: []string{"scn.demo.bbbbbbbbbbbb.unit"}, Outcome: "failed", Reason: &reason,
@@ -130,11 +130,13 @@ func TestSummaryShowsEachScenariosEvidenceAndApproval(t *testing.T) {
 			{ID: "scn.demo.bbbbbbbbbbbb.integration", Level: "integration", Approval: "unapproved"},
 		},
 	}
-	input := humanReportInput{currentDigest: "sha256:now", executions: []TestExecution{
+	executions := []TestExecution{
 		{Path: "a", EvidenceIDs: []string{"scn.demo.bbbbbbbbbbbb.unit"}, Outcome: "passed", InputDigest: "sha256:now"},
 		{Path: "b", EvidenceIDs: []string{"scn.demo.bbbbbbbbbbbb.e2e"}, Outcome: "failed", InputDigest: "sha256:old"},
 		{Path: "c", EvidenceIDs: []string{"scn.demo.bbbbbbbbbbbb.unit"}, Outcome: "passed", InputDigest: "sha256:old"},
-	}}
+	}
+	input := humanReportInput{executions: executions, freshness: digestFreshness(
+		&Evidence{InputDigest: "sha256:now", Executions: executions}, "sha256:now")}
 	statuses := evidenceStatuses(classifyTests(input, reportIndex{}))
 	if approval := scenarioApproval(scenario.Evidence); approval != "2 of 3 approved" {
 		t.Fatalf("approval = %q", approval)

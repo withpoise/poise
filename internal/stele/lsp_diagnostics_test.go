@@ -300,7 +300,7 @@ func TestLSPBuildErrors(t *testing.T) {
 		view, saved repoFiles
 	}{
 		{failingFiles{repoFiles: files.view(true), suffix: "src/demo.mts", reads: new(int)}, files.view(false)},
-		{files.view(true), failingFiles{repoFiles: files.view(false), suffix: "package.json", reads: new(int)}},
+		{files.view(true), failingFiles{repoFiles: files.view(false), suffix: "stele.config.json", reads: new(int)}},
 		{
 			failingFiles{repoFiles: files.view(true), suffix: "demo/spec.md", after: 1, reads: new(int)},
 			files.view(false),

@@ -174,6 +174,11 @@ func TestSummaryEscapesTitlesTakenFromSpecifications(t *testing.T) {
 			t.Fatalf("summaryCode(%q) = %q, want %q", value, got, want)
 		}
 	}
+	notice := (&summaryBase{ref: "x`@team <b>", reason: "it names no commit in this clone"}).notice()
+	if !strings.HasPrefix(notice, "> Stele could not determine the changes of this pull request from "+
+		"x\\`@&#8203;team &lt;b&gt;: ") {
+		t.Fatalf("an escaped base reference = %q", notice)
+	}
 	if summaryHTML("<a@b:c&>") != "&lt;a@&#8203;b&#58;c&amp;&gt;" || summaryCodeOrEmpty("") != "" {
 		t.Fatal("HTML escaping")
 	}

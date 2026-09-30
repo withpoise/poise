@@ -33,7 +33,7 @@ stele help
 stele version
 ```
 
-`OUTPUT` is `[--details] [--quiet] [--color auto|always|never] [--annotations auto|github|never]`; see [Terminal output](#terminal-output). `SUMMARY` is `[--summary-file PATH] [--step-summary auto|never]`; see [Pull request summary](#pull-request-summary). `stele --version` prints the version of the npm package that contains the binary, such as `0.1.0-rc.4`; a binary built outside the package build prints `0.0.0-dev`.
+`OUTPUT` is `[--details] [--quiet] [--color auto|always|never] [--annotations auto|github|never]`; see [Terminal output](#terminal-output). `SUMMARY` is `[--summary-file PATH] [--step-summary auto|never] [--summary-base REF]`; see [Pull request summary](#pull-request-summary). `stele --version` prints the version of the npm package that contains the binary, such as `0.1.0-rc.4`; a binary built outside the package build prints `0.0.0-dev`.
 
 ## `stele init`
 
@@ -275,13 +275,69 @@ See [IDs and anchors](/concepts/ids-and-anchors#vitest-jest-and-playwright-tests
 
 Executions of Playwright tests record the attachment files their reports list, such as videos, traces, and screenshots, as `attachments`: `{ "name", "contentType", "path" }` with the path relative to the repository root, in report order without duplicates. Attachments with an inline body or outside the repository are left out, and evidence never contains attachment content. Executions without attachments omit the field.
 
-### Evidence schema 4
+### Inputs of an execution
 
-Evidence files have schema version `4`. `languageAdapters` lists every [language adapter](/reference/language-adapters#how-stele-uses-an-analysis) that analyzed a file of the run, ordered by name, with its `name`, `version`, `source` (`built-in` or `configured`), `artifactSha256`, and `outputDigest`. The input digest includes each such adapter's name, version, and artifact digest, so evidence recorded with another adapter is stale. Files of schema versions 1 to 3 are still read; their digest never matches, so their outcomes are stale until the next `stele test`.
+Every execution is bound to its own **input set**: the files and language adapters that can change its result. An execution is stale exactly when the digest of its input set, computed from the current repository, differs from the recorded one, so editing a guide, a specification, or a module no test reaches leaves every outcome current.
+
+An execution's input set is computed when its test runs, from its **seed files**: the test file and the files of every `@implements` anchor of the requirements whose scenarios it proves. With scope `scoped`, it contains:
+
+- the seed files and every file they reach through the dependencies the [language adapters](/reference/language-adapters#dependencies) resolve, of every kind (`static`, `dynamic`, and `type`), following import cycles once;
+- for a Go file, every file of its package's folder, with the subfolders that are not packages themselves, such as `testdata` and embedded assets; a resolved folder that is not a Go package brings its whole tree, without `.git`, `dist`, and `node_modules`;
+- the configuration that affects the run: `stele.config.json`; every `package.json`, `package-lock.json`, `npm-shrinkwrap.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `yarn.lock`, `bun.lock`, and `bun.lockb` from each member's folder up to the root; the `tsconfig*.json` and `jsconfig*.json` files there when the set has a TypeScript or JavaScript file, and `go.mod`, `go.sum`, `go.work`, `go.work.sum`, and `vendor/modules.txt` when it has a Go file; the configuration files of the test's runner in the root and the runner's working directory (`vitest.config.*`, `vitest.workspace.*`, and `vite.config.*` for Vitest, `jest.config.*`, `babel.config.*`, and `.babelrc` for Jest, `playwright.config.*` for Playwright), and the `.env` and `.env.*` files there; files that a configured runner's `command` names; and the files the adapters report reading;
+- the files that a matching [`inputs`](#declared-inputs) entry declares;
+- the name, version, and artifact digest of every adapter that analyzed a member.
+
+A file reached this way that anchor discovery does not scan is analyzed only for its dependencies and never contributes anchors. Each file is analyzed and read at most once per command, however many executions share it.
+
+When the import graph cannot bound what a test reaches, the execution uses the **repository input set**, with scope `repository`, and records each reason as `widened`:
+
+| Code | When |
+|---|---|
+| `unresolved-dependency` | A member has a dependency that resolves to no repository path and is not external. External means a Node.js built-in module (`node:fs`, `fs/promises`), a package that a `package.json` of the file's folder or above declares in `dependencies`, `devDependencies`, `peerDependencies`, or `optionalDependencies`, the Go standard library, or a module the root `go.mod` requires that no local `replace` and no `go.work` redirects. A dependency of another language is never external. The reason names the file, line, and specifier, such as a bundler alias `@/lib/format` that no `tsconfig.json` `paths` entry resolves |
+| `unanalyzed-file` | A member could not be analyzed |
+| `undeclared-e2e` | The evidence is `e2e`, or has no level, and no `inputs` entry matches the test file: such a test reaches the product through its entry point, not its imports |
+
+The repository input set holds the files below `bin`, `cmd`, `internal`, `pkg`, `src`, `public`, `tools`, `tests`, and `scripts`, the target folders, and the test runners' folders, without test output, whose extension an enabled language adapter handles (so `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, `.cjs`, and `.go` with the built-in adapters) or that are `.json`, `.yaml`, `.yml`, or `.md` files; the Go files and `server.mjs`, `package.json`, `package-lock.json`, `go.mod`, `go.sum`, `docs/.stele/config.toml`, and `stele.config.json` in the root; and every adapter that handles one of them. It never contains `openspec/`: a specification or plan edit changes no test result, and [plan approvals](#stele-approve) go stale on their own digest. The report's `repository.inputDigest` is its digest.
+
+What Stele cannot see: protocol version 1 does not report a dependency whose specifier is not a literal (`import(name)`), files a test reads at runtime, processes it starts, or services it calls. Declare them.
+
+#### Declared inputs
+
+`stele.config.json` may list `inputs`, each entry an object with `tests`, globs that select test files, and `files`, globs that select repository files, in the glob syntax of `runners` `match`:
+
+```json
+{
+  "inputs": [
+    { "tests": ["e2e/**/*.spec.ts"], "files": ["apps/web/**", "packages/ui/**", "docker-compose.yml"] },
+    { "tests": ["internal/**/*_test.go"], "files": ["fixtures/**"] }
+  ]
+}
+```
+
+For every execution whose test file a `tests` glob matches, the existing files the entry's `files` globs match are members of its input set, and end-to-end evidence stays scoped instead of using the repository input set. `"files": ["**"]` makes the matching tests depend on every repository file. An unknown field, a missing or empty list, an absolute glob or one that leaves the root, or a value of the wrong type makes every command exit with code `2`, such as `invalid inputs in stele.config.json: inputs[0]: files must list at least one glob pattern`.
+
+#### Why evidence is stale
+
+Wherever Stele shows a stale execution, it also says why, from the recorded input set and the current one: the JSON report (`execution.reason` of a scenario), the human report's stale tests, the [link index](/reference/link-index), the language server's diagnostic and hover, the [review snapshot](/guide/mcp-review) (`execution.staleReason` of an evidence entry and the `execution-stale` attention item), and the project snapshot. A reason lists its `codes` in this order, with their details:
+
+| Code | Details |
+|---|---|
+| `inputs-changed` | `changed`, `added`, and `removed`: the member files whose content changed, that entered, and that left the set, each `{ "files", "total" }` with at most fifty files in path order |
+| `adapters-changed` | `adapters`: each adapter whose name, version, or artifact digest differs, with its `recorded` and `current` identity |
+| `scope-changed` | `scope`: the `recorded` and `current` scope and the current `widened` reasons |
+| `evidence-format` | `schemaVersion`: the version of evidence recorded before scoped inputs |
+
+People read it in one line that names at most three files: `stale: src/money.ts changed`, `stale: src/a.ts, src/b.ts, src/c.ts and 4 more inputs changed`, `stale: stele-go changed from 0.1.0 to 0.2.0`, or `stale: recorded before scoped inputs (evidence schema 4)`. A reason never changes a verdict.
+
+### Evidence schema 5
+
+Evidence files have schema version `5`. Each execution records, next to its `path`, `selector`, `scenarioIds`, `evidenceIds`, `outcome`, and `reason`: `inputDigest`, the digest of its input set; `seeds`, its seed files other than the test file; `endToEnd` when its evidence is end-to-end or has no level; `widened` when it uses the repository input set; and `testedRevision`, the revision it ran at. `inputSets` lists every input set an execution uses, once, ordered by digest: its `digest`, `scope`, `files` as a map from path to the SHA-256 of the file's content (or `absent`), and `adapters`. The file-level `inputDigest` is the digest of the repository input set. A digest is `sha256:` and the SHA-256 of the canonical JSON of the recipe `stele-inputs/1`, the scope, every file with its content digest, and every adapter identity, in byte order.
+
+`languageAdapters` lists every [language adapter](/reference/language-adapters#how-stele-uses-an-analysis) that analyzed a file of the run, ordered by name, with its `name`, `version`, `source` (`built-in` or `configured`), `artifactSha256`, and `outputDigest`.
+
+Files of schema versions 1 to 4 are still read, and every one of their executions is stale with reason `evidence-format` until the next `stele test`. A `stele test` that merges into such a file writes version 5. An older Stele that reads version 5 evidence reports it stale, never current.
 
 With [`artifactStorage`](#artifact-storage) configured, each attachment of an execution also records the `digest` and `bytes` of its file as the run left it, and gains `remote` once `stele artifacts push` stored it; an attachment whose file cannot be read has no digest. Without it, attachments carry only `name`, `contentType`, and `path`.
-
-Every execution records the `inputDigest` of the run that produced it, next to its `path`, `selector`, `scenarioIds`, `evidenceIds`, `outcome`, and `reason`, so an execution is stale when its digest differs from the current one. The digest covers the whole repository, so any input change marks every outcome stale. Readers of `outcome` and `scenarios` are unaffected; schema 2 files are still read, with the file's digest for every execution.
 
 ## `stele validate`
 
@@ -686,7 +742,7 @@ Without `--json`, `validate`, `verify`, `test`, and `check` print a report for p
 - **Overview**: one row per capability in specification order, with its scenario count, its test outcomes, its plan approval, and a status mark (`✓` passed, `✗` failed, `!` warnings, stale, or not run).
 - **Check lines**: one per stage, each named for what it checks: OpenSpec strict validation (`validate`), Specifications (IDs and annotations), Plan approval, Linkage (anchors), and Test execution with passed and total tests, counts by level, and the duration. A problem fails only the line of its own stage, so an unapproved plan never reads as a linkage failure. `test` shows only the test execution line.
 - **Errors, then Warnings**: grouped by diagnostic code, with the number of findings, the code's meaning, a `→ Fix:` line with the next step for this scope, and the first five findings with their ID, title, and `file:line`; `… N more (--details)` counts the rest.
-- **Failed tests and Stale tests**: by name and location, with their evidence IDs and reason; a stale test names the `stele test` command that runs it again.
+- **Failed tests and Stale tests**: by name and location, with their evidence IDs and reason; a stale test says [why it is stale](#why-evidence-is-stale), such as `stale: src/money.ts changed`, and names the `stele test` command that runs it again.
 - **Incomplete test processes**: each test batch whose process did not complete, with its exit status, its tests without a result, and its last output lines (see [Batches](#batches)).
 - **Verdict**: `✓ PASSED` or `✗ FAILED`, the scope, the failing stages, and the number of warnings.
 
@@ -765,10 +821,11 @@ When annotations are on, `validate`, `verify`, `test`, and `check` write one [wo
 | `--summary-file PATH` | Write the summary to `PATH`, resolved from the project root; missing directories are created. A file that cannot be written exits with code `2` |
 | `--step-summary auto` | Default. In GitHub Actions (`GITHUB_ACTIONS=true` and `GITHUB_STEP_SUMMARY` set), append the summary to the step summary after the run |
 | `--step-summary never` | Never write the step summary |
+| `--summary-base REF` | Lead the summary with the changes the branch changes since its merge base with the Git revision `REF`, such as `origin/main`; see [Against a base](#against-a-base). An empty `REF` is no base |
 
 Any other `--step-summary` value exits with code `2` before running anything. Standard output, JSON output, report and evidence files, annotations, and exit codes are the same with and without these options, and `--quiet` and `--json` keep the summary.
 
-For one scope, the summary starts with a heading naming the scope and its verdict. With `--all` it starts with a table of every scope and its verdict, then a section per active change, then the current specifications in a collapsed section. A section has:
+For one scope, the summary starts with a heading naming the scope and its verdict. With `--all` it starts with a table of every scope and its verdict, then a section per active change, then the current specifications in a collapsed section; [against a base](#against-a-base), only the changes a pull request changes get a section. A section has:
 
 - **the verdict line**, with the same reasons and notes as the terminal verdict line, and for `check` a failed ID or annotation step;
 - **a status line**: the linkage, test execution, and UI verdicts, approved plan entries out of all, and the human review state of the change's implementation review (`not reviewed`, `approved`, `changes requested`, or `stale`, with the reviewed revision), which never changes a verdict;
@@ -787,9 +844,20 @@ The marks compare the change with the current specification of the same capabili
 
 Removed requirements and scenarios are also listed as breaking changes. A scenario row shows its plan approval (`approved`, `N of M approved`, or `stale`) and each evidence entry's target, level, and status: `passed`, `failed`, `stale` when it ran with other repository inputs, `not run`, or `missing` when no test anchor names it.
 
+#### Against a base
+
+With `--summary-base REF`, Stele asks Git once, before the run, which files changed: the files that differ between the working tree and the merge base of `REF` and `HEAD`, and the untracked files Git does not ignore, relative to the project root. Files the run writes, and ignored files, never count.
+
+- A change is **changed by the pull request** when one of those files lies in its `openspec/changes/<name>/` directory.
+- A change has **touched anchors** when one of those files holds one of its resolved `@implements` or `@verifies` anchors. It is not led with: shared files carry the anchors of many changes.
+
+With `--all`, the summary starts with the verdict of the whole run and the base it compared with, such as ``**PASSED** all 5 scopes passed · compared with `origin/main` at `2aa8470c1d3e` ``. The sections of the changed changes follow, or "This pull request changes no active change.", then **Other active changes**, one line each with its verdict and the failed stages, those with touched anchors first with the number of changed files holding their anchors, and last the current specifications in their collapsed section. With `--change`, a changed change's summary is the same as without a base, and any other change's summary is one line: ``- change `todo` · **PASSED** · not changed by this pull request``. With `--specs`, the base changes nothing.
+
+Git must know the merge base: in GitHub Actions, check out with `fetch-depth: 0`. When the project is not in a Git work tree, `REF` names no commit, `HEAD` has no commit, or `REF` and `HEAD` have no merge base, as in a shallow clone, the summary is the one without a base, preceded by a line saying that the pull request's changes could not be determined from `REF`, and a warning goes to standard error. The exit code never depends on the base. The same commits, working tree, and `REF` give a byte-identical summary.
+
 **Size.** A summary is at most 64,000 bytes, so it fits a GitHub comment (65,536 characters) with a marker line. When it would be larger, rows are left out from the end, then attention entries, then capability lines, then scope sections, each time the most that fit; every section that lost something says how many and names the command that shows them in full. Verdict lines stay. In GitHub Actions, a summary that would make the step summary larger than 1 MiB is replaced by its verdict lines, or left out with a warning when even they do not fit; a step summary that cannot be written is a warning and never changes the exit code.
 
-**What it never contains.** Only Stele's own verdicts, states, counts, diagnostic codes and meanings, IDs, requirement and scenario titles, test names, repository paths with line numbers, the revision, and the Stele version. Test output and failure reasons, UI findings, references, and media, test attachment paths, human review notes, environment values, and URLs are left out, so the summary can be posted publicly. Text from specifications and tests is escaped: it cannot open HTML, form links or images, break a table, or mention a user or team.
+**What it never contains.** Only Stele's own verdicts, states, counts, diagnostic codes and meanings, IDs, requirement and scenario titles, test names, repository paths with line numbers, the revision, the Stele version, and with a base its `REF` and the abbreviated merge base commit. Test output and failure reasons, UI findings, references, and media, test attachment paths, human review notes, environment values, Git's own messages, and URLs are left out, so the summary can be posted publicly. Text from specifications, tests, and `REF` is escaped: it cannot open HTML, form links or images, break a table, or mention a user or team.
 
 [Continuous integration](/guide/continuous-integration#summary-on-the-pull-request) has a workflow step that posts the summary as one pull request comment and updates it on every push.
 

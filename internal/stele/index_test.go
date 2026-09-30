@@ -192,23 +192,24 @@ func TestIndexMarksStaleOutcomes(t *testing.T) {
 	scopes := []IndexScopeInput{{Scope: IndexScope{ID: "example", Kind: "change"}, Parsed: parsed, Plan: plan}}
 	build := func(digest string) []IndexEvidence {
 		index := BuildIndex(IndexInput{
-			Scopes:      scopes,
-			Anchors:     anchors,
-			Declared:    map[string]bool{},
-			Evidence:    evidence,
-			InputDigest: digest,
+			Scopes:    scopes,
+			Anchors:   anchors,
+			Declared:  map[string]bool{},
+			Evidence:  evidence,
+			freshness: digestFreshness(evidence, digest),
 		})
 		return index.Scenarios[0].Evidence
 	}
 	items := build("current")
 	if items[0].ID != scenario.ID+".e2e" || items[0].Approval != "v1" || items[0].Target != "a.test.ts#first" ||
-		items[0].Execution != (ExecutionState{State: "executed", Outcome: "failed"}) {
+		items[0].Execution.State != "executed" || items[0].Execution.Outcome != "failed" {
 		t.Fatalf("current e2e = %#v", items[0])
 	}
-	if items[1].ID != scenario.ID+".unit" || items[1].Execution != (ExecutionState{State: "stale", Outcome: "passed"}) {
+	if items[1].ID != scenario.ID+".unit" ||
+		(items[1].Execution.State != "stale" || items[1].Execution.Outcome != "passed") {
 		t.Fatalf("stale unit = %#v", items[1])
 	}
-	if items := build("newer"); items[0].Execution != (ExecutionState{State: "stale", Outcome: "failed"}) {
+	if items := build("newer"); items[0].Execution.State != "stale" || items[0].Execution.Outcome != "failed" {
 		t.Fatalf("every outcome is stale after a change: %#v", items)
 	}
 
@@ -348,16 +349,9 @@ func TestIndexReportsFailures(t *testing.T) {
 	if _, err := loadIndex(root, []verificationScope{{changeID: "example", backend: failing}}); err == nil {
 		t.Fatal("expected a declaration error")
 	}
-	original := relativePath
-	t.Cleanup(func() { relativePath = original })
-	relativePath = func(base, target string) (string, error) {
-		if strings.HasSuffix(target, "package.json") {
-			return "", errors.New("relative failed")
-		}
-		return original(base, target)
-	}
+	writeFixture(t, root, "stele.config.json", `{"inputs":[{"tests":[]}]}`)
 	if _, err := loadIndex(root, []verificationScope{changeScope("example")}); err == nil {
-		t.Fatal("expected a digest error")
+		t.Fatal("expected an inputs error")
 	}
 }
 
@@ -443,12 +437,12 @@ func TestIndexListsTargetsAndTheMatrix(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	stored, _ := MarshalDeterministic(Evidence{
+	stored, _ := MarshalDeterministic(recordedNow(t, root, Evidence{
 		SchemaVersion: evidenceSchemaVersion, InputDigest: digest,
 		Executions: []TestExecution{
 			execution("ios/share.test.mts", "ios share text", shareTextID+".ios.unit", "passed", digest),
 		},
-	})
+	}))
 	writeFixture(t, root, defaultEvidencePath, string(stored))
 	index := runIndex(t, "--change", "example", "--root", root)
 	if len(index.Targets) != 3 || index.Targets[0].Name != "android" ||

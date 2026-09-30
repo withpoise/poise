@@ -140,12 +140,16 @@ func TestReviewCoversRelativeEscapesFallbackDigestsAndArtifactReads(t *testing.T
 		t.Fatalf("relative escape error = %v", err)
 	}
 	root := reviewFixture(t)
-	current := mustChangeReview(t, root, ReviewSelection{})
 	run := storedRun("tests/value.test.mts", "returns the value", "passed", "")
-	writeStoredRuns(t, root, current.Repository.InputDigest, "latest-run", run)
+	if err := writeJSON(filepath.Join(root, defaultEvidencePath), Evidence{
+		SchemaVersion: 2, InputDigest: "older", TestedRevision: "latest-run", Executions: []TestExecution{run},
+	}); err != nil {
+		t.Fatal(err)
+	}
 	unit := scenarioEvidence(t, mustChangeReview(t, root, ReviewSelection{}).
 		Implementation.Specifications[0].Requirements[0].Scenarios[0], "unit")
-	if unit.Execution != (ReviewExecution{Status: "passed", Freshness: "current", RunRevision: "latest-run"}) {
+	if unit.Execution.Status != "passed" || unit.Execution.Freshness != "stale" ||
+		unit.Execution.RunRevision != "latest-run" || unit.Execution.StaleReason.SchemaVersion != 2 {
 		t.Fatalf("execution without its own digest = %#v", unit.Execution)
 	}
 
@@ -179,15 +183,5 @@ func TestCatFileBatchParsingKeepsOnlyCompleteBlobs(t *testing.T) {
 	}
 	if files := revisionFiles(t.TempDir(), "HEAD", paths); len(files) != 0 {
 		t.Fatalf("outside a repository = %q", files)
-	}
-}
-
-func TestImplementationReviewPropagatesInputDigestFailures(t *testing.T) {
-	root := reviewFixture(t)
-	_, err := composeImplementationReview(reviewContext{
-		root: root, files: failingFiles{repoFiles: diskFiles{}, suffix: "spec.md", after: 0, reads: new(int)},
-	})
-	if err == nil || !strings.Contains(err.Error(), "read failed") {
-		t.Fatalf("input digest error = %v", err)
 	}
 }

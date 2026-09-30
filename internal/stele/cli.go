@@ -52,9 +52,10 @@ OUTPUT is [--details] [--quiet] [--color auto|always|never] [--annotations auto|
 lists every finding, --quiet prints only the verdict line, --color auto colors terminals unless NO_COLOR
 is set, and --annotations auto writes GitHub Actions annotations when GITHUB_ACTIONS is true. Progress and
 annotations go to standard error; --json output on standard output is unchanged.
-SUMMARY is [--summary-file PATH] [--step-summary auto|never]: --summary-file writes a Markdown pull request
-summary of the run, led by each change's behavior delta, and --step-summary auto appends it to
-GITHUB_STEP_SUMMARY when GITHUB_ACTIONS is true.
+SUMMARY is [--summary-file PATH] [--step-summary auto|never] [--summary-base REF]: --summary-file writes a
+Markdown pull request summary of the run, led by each change's behavior delta, --step-summary auto appends
+it to GITHUB_STEP_SUMMARY when GITHUB_ACTIONS is true, and --summary-base leads it with the changes the
+branch changes since its merge base with REF, showing the other changes as one line each.
 stele check runs stele ids --check, stele annotate --check, and stele validate, and exits with the worst code.
 Test selections are requirement, scenario, or evidence IDs, or spec.md files under openspec/.
 --target NAME covers one target of stele.config.json and is repeatable; specifications without targets
@@ -159,6 +160,9 @@ type options struct {
 	summaryPath     string
 	stepSummaryMode string
 	summary         *summarySink
+	// summaryBase is --summary-base, the Git revision a pull request
+	// summary compares the branch with; empty compares nothing.
+	summaryBase string
 	// phase is the review phase of ui show, and expectDigest the review
 	// digest a ui action must still match.
 	phase        string
@@ -535,6 +539,14 @@ func registerOutputFlags(flags *flag.FlagSet, command string, parsed *options) {
 	}
 }
 
+// registerSummaryFlags adds the pull request summary options of check,
+// validate, and verify.
+func registerSummaryFlags(flags *flag.FlagSet, parsed *options) {
+	flags.StringVar(&parsed.summaryPath, "summary-file", "", "pull request summary path")
+	flags.StringVar(&parsed.stepSummaryMode, "step-summary", "auto", "GitHub Actions step summary: auto or never")
+	flags.StringVar(&parsed.summaryBase, "summary-base", "", "Git revision the pull request summary compares with")
+}
+
 // registerCommandFlags adds the options that only some commands accept.
 func registerCommandFlags(flags *flag.FlagSet, command string, parsed *options) {
 	switch command {
@@ -568,8 +580,7 @@ func registerCommandFlags(flags *flag.FlagSet, command string, parsed *options) 
 		registerReviewFlags(flags, command, parsed)
 	case "verify", "validate", "check":
 		flags.BoolVar(&parsed.strictVersions, "strict-versions", false, "fail on backend version drift")
-		flags.StringVar(&parsed.summaryPath, "summary-file", "", "pull request summary path")
-		flags.StringVar(&parsed.stepSummaryMode, "step-summary", "auto", "GitHub Actions step summary: auto or never")
+		registerSummaryFlags(flags, parsed)
 		fallthrough
 	case "test":
 		flags.Var(listFlag{&parsed.selectedTargets}, "target", "targets to cover")
@@ -697,6 +708,9 @@ func withConfig(parsed options) (options, error) {
 	if _, err = parseLanguagesConfig(config.Languages); err != nil {
 		return options{}, err
 	}
+	if _, err = parseInputsConfig(config.Inputs); err != nil {
+		return options{}, err
+	}
 	if parsed.artifactStorage, err = parseArtifactStorage(config.ArtifactStorage); err != nil {
 		return options{}, err
 	}
@@ -732,7 +746,7 @@ func verifyCommand(parsed options, stdout, stderr io.Writer) int {
 	if report.Mode == "implementation" {
 		input.testsRelevant = true
 		input.executions = storedExecutions(parsed.root, report)
-		input.currentDigest = report.Repository.InputDigest
+		input.freshness = report.freshness
 		if report.Verdicts.Overall != "pass" {
 			input.notes = append(input.notes, "overall "+report.Verdicts.Overall+
 				" (test execution "+strings.ReplaceAll(report.Verdicts.Execution, "-", " ")+
@@ -813,7 +827,7 @@ func testCommand(parsed options, stdout, stderr io.Writer) int {
 	}
 	input := humanReportInput{
 		command: "test", scope: scope, specs: run.parsed.Requirements,
-		executions: executions, currentDigest: run.evidence.InputDigest, testsRelevant: true,
+		executions: executions, freshness: run.freshness, testsRelevant: true,
 		duration: &duration, passed: passed, incomplete: run.incomplete,
 	}
 	if run.targeted {
@@ -829,12 +843,12 @@ func testCommand(parsed options, stdout, stderr io.Writer) int {
 	return resultExitCode(passed)
 }
 
-// staleExecutions returns the stored executions of a targeted run's scope that
-// ran with other inputs.
+// staleExecutions returns the stored executions of a targeted run's scope
+// whose inputs changed.
 func staleExecutions(run testRun) []TestExecution {
 	stale := make([]TestExecution, 0)
 	for _, execution := range run.evidence.Executions {
-		if execution.InputDigest != run.evidence.InputDigest {
+		if run.freshness.stale(execution) {
 			stale = append(stale, execution)
 		}
 	}
@@ -902,7 +916,7 @@ func validateCommand(parsed options, stdout, stderr io.Writer) int {
 		(report.UI == nil || report.Verdicts.UI == "passed")
 	input := humanReportInput{
 		command: "validate", scope: scope, report: &report,
-		executions: evidence.Executions, currentDigest: evidence.InputDigest, testsRelevant: true,
+		executions: evidence.Executions, freshness: run.freshness, testsRelevant: true,
 		openSpec: &openSpecPassed, duration: &duration, passed: passed, incomplete: run.incomplete,
 	}
 	if parsed.json {

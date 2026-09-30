@@ -368,12 +368,12 @@ func TestRunScenarioTestsReturnsInputAndWriteErrors(t *testing.T) {
 }
 
 func TestRunScenarioTestsDependencyErrorsAndOrdering(t *testing.T) {
-	originalDigest := computeScenarioDigest
+	originalInputs := newScenarioInputs
 	originalParse := parseScenarioSpecs
 	originalScan := scanScenarioAnchors
 	originalRun := runExactTest
 	t.Cleanup(func() {
-		computeScenarioDigest = originalDigest
+		newScenarioInputs = originalInputs
 		parseScenarioSpecs = originalParse
 		scanScenarioAnchors = originalScan
 		runExactTest = originalRun
@@ -381,7 +381,11 @@ func TestRunScenarioTestsDependencyErrorsAndOrdering(t *testing.T) {
 	runOneByOne(t)
 	root := fixtureRoot(t)
 	writeFixture(t, root, "openspec/changes/example/specs/demo/spec.md", "### Requirement: Demo\n")
-	computeScenarioDigest = func(string) (string, error) { return "digest", nil }
+	newScenarioInputs = func(string) (*inputContext, error) { return nil, errors.New("inputs failed") }
+	if _, err := RunScenarioTests(root, "example", ""); err == nil {
+		t.Fatal("expected injected input error")
+	}
+	newScenarioInputs = originalInputs
 	parseScenarioSpecs = func(string, verificationScope) (ParsedSpecs, error) {
 		return ParsedSpecs{}, errors.New("parse failed")
 	}
@@ -914,7 +918,7 @@ func TestEvidenceRecordsTheLanguageAdaptersOfARun(t *testing.T) {
 		}
 		names = append(names, adapter.Name)
 	}
-	if stored.SchemaVersion != 4 || !slices.Equal(names, []string{"stele-go", "stele-typescript"}) {
+	if stored.SchemaVersion != 5 || !slices.Equal(names, []string{"stele-go", "stele-typescript"}) {
 		t.Fatalf("evidence = %#v", stored)
 	}
 }
@@ -926,5 +930,49 @@ func TestTestsStopWhenTheLanguagesCannotBeAnalyzed(t *testing.T) {
 	scanScenarioLanguages = func(string) ([]EvidenceLanguageAdapter, error) { return nil, errors.New("no adapters") }
 	if _, err := runScopeTests(testRequest{root: root, scope: changeScope("example")}); err == nil {
 		t.Fatal("tests ran without the language adapters")
+	}
+}
+
+// @verifies scn.execution.c70fddeb1cbc.unit
+func TestATargetedRunKeepsUntouchedOutcomesCurrent(t *testing.T) {
+	root := behaviorFixture(t)
+	for _, name := range []string{"c", "f"} {
+		writeFixture(t, root, "src/"+name+".mts", "export const "+name+" = 1;\n")
+		writeFixture(t, root, "tests/"+name+".test.mts", "import test from \"node:test\";\n"+
+			"import { "+name+" } from \"../src/"+name+".mts\";\n"+
+			"// @verifies scn.demo."+strings.Repeat(name, 12)+".unit\n"+
+			"void test(\""+name+" unit\", () => { void "+name+"; });\n")
+	}
+	recordTests(t)
+	runTargets(t, root)
+	writeFixture(t, root, "src/c.mts", "export const c = 2;\n")
+	ran := recordTests(t)
+	run := runTargets(t, root, "scn.demo.cccccccccccc")
+	if slices.Sort(*ran); !slices.Equal(*ran, []string{"c unit", "shared"}) {
+		t.Fatalf("ran %v", *ran)
+	}
+	stored := storedEvidence(t, root)
+	for id, want := range map[string]string{
+		"scn.demo.cccccccccccc": "passed", "scn.demo.eeeeeeeeeeee": "passed", "scn.demo.ffffffffffff": "passed",
+		"scn.other.222222222222": "passed", "scn.demo.bbbbbbbbbbbb": "stale",
+	} {
+		if got := scenarioOutcome(stored, id); got != want {
+			t.Fatalf("%s = %s, want %s: %#v", id, got, want, stored.Scenarios)
+		}
+	}
+	if stale := staleExecutions(run); len(stale) != 1 || stale[0].Path != "tests/e2e/b.test.mts" {
+		t.Fatalf("stale executions = %#v", stale)
+	}
+	report, err := RunVerification(root, "example", "implementation", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, requirement := range report.Requirements {
+		for _, scenario := range requirement.Scenarios {
+			want := choose(scenario.ID == "scn.demo.bbbbbbbbbbbb", "stale", "passed")
+			if scenario.Execution.Outcome != want {
+				t.Fatalf("%s = %#v", scenario.ID, scenario.Execution)
+			}
+		}
 	}
 }

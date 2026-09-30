@@ -772,6 +772,7 @@ func TestVerdictsArePerTarget(t *testing.T) {
 			test.outcome, digest))
 	}
 	evidence.Scenarios = []ScenarioOutcome{{ID: shareTextID, Outcome: "failed"}, {ID: shareSheetID, Outcome: "passed"}}
+	evidence = recordedNow(t, root, evidence)
 	report, err := verifyScope(verifyRequest{
 		root: root, scope: configuredScope(t, root, changeScope("example")), mode: "implementation",
 		evidence: &evidence,
@@ -897,6 +898,7 @@ Verification-ID: scn.share.eeeeeeeeeeee
 		execution("android/share.test.mts", "android share text", shareTextID+".android.unit", "passed", digest),
 		execution("ios/share.test.mts", "ios share text", shareTextID+".ios.unit", "failed", "older"),
 	}}
+	evidence = recordedNow(t, root, evidence)
 	report, err := verifyScope(verifyRequest{
 		root: root, scope: configuredScope(t, root, changeScope("example"), "android"), mode: "implementation",
 		evidence: &evidence,
@@ -922,7 +924,7 @@ Verification-ID: scn.share.eeeeeeeeeeee
 				ID: shareTextID, Kind: "test", Path: "ios/share.test.mts", EvidenceID: shareTextID + ".ios.unit",
 				Target: "ios", Selector: stringPointer("ios share text"),
 			}},
-			executions: indexExecutions(&evidence), inputDigest: digest,
+			executions: indexExecutions(&evidence), freshness: digestFreshness(&evidence, digest),
 			targets: testTargets(t, map[string]string{"ios": "ios/**"}),
 		}
 	}

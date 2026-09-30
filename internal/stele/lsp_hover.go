@@ -242,7 +242,7 @@ func evidenceLines(card *lspCard, scenario IndexScenario, prefix string) {
 func evidenceStatus(card *lspCard, evidence IndexEvidence) string {
 	outcome := strings.ReplaceAll(evidence.Execution.Outcome, "-", " ")
 	if evidence.Execution.State == "stale" {
-		outcome += " (stale)"
+		outcome += " (" + staleSummary(evidence.Execution.Reason) + ")"
 	}
 	return evidenceLevel(card, evidence) + " · " + approvalLabel(evidence.Approval) + " · " + outcome
 }

@@ -16,9 +16,11 @@ import (
 // carry Stele anchors.
 
 const (
-	selfGateRun    = "run: npm run verify:self"
-	changeGateRun  = "run: npm run check:changes"
-	guideCheckRun  = "run: npx stele check --all --summary-file artifacts/stele-summary.md"
+	selfGateRun   = "run: npm run verify:self"
+	changeGateRun = "run: npm run check:changes"
+	guideCheckRun = "run: npx stele check --all --summary-file artifacts/stele-summary.md " +
+		"--summary-base \"${GITHUB_BASE_REF:+origin/$GITHUB_BASE_REF}\""
+	fullHistory    = "fetch-depth: 0"
 	guideNodeLine  = "node-version: 24"
 	linuxRunner    = "runs-on: ubuntu-latest"
 	selfGateJob    = "  self-verify:"
@@ -38,6 +40,9 @@ const (
 	summaryOptOut     = "--step-summary=never"
 	macRunner         = "runs-on: [self-hosted, stele-mac]"
 	summaryPermission = "pull-requests: write"
+	summaryOrdering   = `for file in "${files[@]}"; do if grep -q '^### ' "$file"; then cat "$file"; echo; fi; done`
+	scriptBase        = "--summary-base"
+	scriptBaseBranch  = "process.env.GITHUB_BASE_REF"
 )
 
 func TestContinuousIntegrationRunsBothGates(t *testing.T) {
@@ -74,9 +79,25 @@ func TestContinuousIntegrationRunsBothGates(t *testing.T) {
 		"without the summary upload": replaceInJob(workflow, changeGateJob, summaryArtifact, "name: other"),
 		"with an old download": replaceInJob(workflow, summaryJob, summaryDownload,
 			"uses: actions/download-artifact@v4"),
+		"checking out one commit": replaceInJob(workflow, changeGateJob, fullHistory, "fetch-depth: 1"),
+		"posting summaries in name order": replaceInJob(workflow, summaryJob, summaryOrdering,
+			`for file in "${files[@]}"; do cat "$file"; echo; done`),
 	} {
 		if len(ciGateProblems(broken)) == 0 {
 			t.Errorf("the ci.yml guard misses a workflow %s", name)
+		}
+	}
+
+	script := readText(t, filepath.Join(root, "scripts", "check-changes.mjs"))
+	if problems := checkChangesScriptProblems(script); len(problems) > 0 {
+		t.Fatalf("check-changes.mjs: %s", strings.Join(problems, "; "))
+	}
+	for name, broken := range map[string]string{
+		"without the base":        strings.ReplaceAll(script, scriptBase, "--other"),
+		"without the base branch": strings.ReplaceAll(script, scriptBaseBranch, "process.env.OTHER"),
+	} {
+		if len(checkChangesScriptProblems(broken)) == 0 {
+			t.Errorf("the check-changes.mjs guard misses a script %s", name)
 		}
 	}
 
@@ -98,12 +119,13 @@ func TestContinuousIntegrationGuideOffersTheGate(t *testing.T) {
 		t.Fatalf("continuous-integration.md: %s", strings.Join(problems, "; "))
 	}
 	for name, broken := range map[string]string{
-		"without the check":  strings.Replace(guide, guideCheckRun, "run: npm test", 1),
-		"with another Node":  strings.Replace(guide, guideNodeLine, "node-version: 22", 1),
-		"with no YAML block": strings.ReplaceAll(guide, "```yaml", "```text"),
-		"without the marker": strings.ReplaceAll(guide, summaryMarker, "<!-- other -->"),
-		"without permission": strings.Replace(guide, "  "+summaryPermission, "  pull-requests: read", 1),
-		"posting from forks": strings.Replace(guide, " && "+summaryForkGuard, "", 1),
+		"without the check":   strings.Replace(guide, guideCheckRun, "run: npm test", 1),
+		"with another Node":   strings.Replace(guide, guideNodeLine, "node-version: 22", 1),
+		"with no YAML block":  strings.ReplaceAll(guide, "```yaml", "```text"),
+		"without the marker":  strings.ReplaceAll(guide, summaryMarker, "<!-- other -->"),
+		"without permission":  strings.Replace(guide, "  "+summaryPermission, "  pull-requests: read", 1),
+		"posting from forks":  strings.Replace(guide, " && "+summaryForkGuard, "", 1),
+		"without the history": strings.Replace(guide, fullHistory, "fetch-depth: 1", 1),
 	} {
 		if len(guideWorkflowProblems(broken)) == 0 {
 			t.Errorf("the guide guard misses a workflow %s", name)
@@ -186,6 +208,9 @@ func summaryJobProblems(jobs string) []string {
 		!containsLine(block(jobs, changeGateJob), summaryArtifact) {
 		problems = append(problems, "check-changes does not upload the pull request summaries")
 	}
+	if !containsLine(block(jobs, changeGateJob), fullHistory) {
+		problems = append(problems, "check-changes checks out without the history its summaries compare with")
+	}
 	job := block(jobs, summaryJob)
 	if job == "" {
 		return append(problems, "no pr-summary job")
@@ -207,7 +232,20 @@ func summaryJobProblems(jobs string) []string {
 	if !containsLine(job, summaryDownload) || !strings.Contains(job, summaryMarker) {
 		problems = append(problems, "the pr-summary job does not download the summaries and post them with the marker")
 	}
+	if !containsLine(job, summaryOrdering) {
+		problems = append(problems, "the pr-summary job does not post the full summaries before the one-line ones")
+	}
 	return problems
+}
+
+// checkChangesScriptProblems lists what is missing from the script of the
+// check-changes gate: in a pull request, it compares each change's summary
+// with the base branch.
+func checkChangesScriptProblems(script string) []string {
+	if !strings.Contains(script, scriptBase) || !strings.Contains(script, scriptBaseBranch) {
+		return []string{"the script does not compare the summaries with the pull request's base branch"}
+	}
+	return nil
 }
 
 // guideWorkflowProblems lists what is missing from the guide's workflow.
@@ -220,6 +258,9 @@ func guideWorkflowProblems(guide string) []string {
 	problems := make([]string, 0)
 	if !containsLine(workflow, guideCheckRun) {
 		problems = append(problems, "the workflow does not run npx stele check --all")
+	}
+	if !containsLine(workflow, fullHistory) {
+		problems = append(problems, "the workflow does not check out the history the summary compares with")
 	}
 	if !containsLine(workflow, guideNodeLine) {
 		problems = append(problems, "the workflow does not use Node 24")

@@ -33,10 +33,10 @@ type humanReportInput struct {
 	report *Report
 	// specs replaces the report's requirements when there is no report.
 	specs []Requirement
-	// executions are the tests to count, and currentDigest decides which of
-	// them are stale.
+	// executions are the tests to count, and freshness decides which of them
+	// are stale and why.
 	executions    []TestExecution
-	currentDigest string
+	freshness     inputFreshness
 	testsRelevant bool
 	// openSpec is the OpenSpec result of validate, and duration the time the
 	// tests took, when they ran in this command.
@@ -243,13 +243,16 @@ func levelOf(id string) string {
 // testSummary classifies the counted tests.
 type testSummary struct {
 	passed, failed, stale []TestExecution
+	freshness             inputFreshness
 	levels                map[string]int
 	ran                   bool
 	lines                 map[string]int
 }
 
 func classifyTests(input humanReportInput, index reportIndex) testSummary {
-	summary := testSummary{levels: map[string]int{}, ran: len(input.executions) > 0, lines: index.tests}
+	summary := testSummary{
+		levels: map[string]int{}, ran: len(input.executions) > 0, lines: index.tests, freshness: input.freshness,
+	}
 	executions := append([]TestExecution{}, input.executions...)
 	sort.Slice(executions, func(i, j int) bool {
 		left, right := executionKey(executions[i]), executionKey(executions[j])
@@ -257,7 +260,7 @@ func classifyTests(input humanReportInput, index reportIndex) testSummary {
 	})
 	for _, execution := range executions {
 		switch {
-		case input.currentDigest != "" && execution.InputDigest != input.currentDigest:
+		case input.freshness.stale(execution):
 			summary.stale = append(summary.stale, execution)
 		case execution.Outcome == "passed":
 			summary.passed = append(summary.passed, execution)
@@ -309,7 +312,8 @@ func (summary testSummary) staleLines(index reportIndex) []testLine {
 	lines := make([]testLine, 0, len(summary.stale))
 	for _, execution := range summary.stale {
 		target := firstOf(execution.EvidenceIDs, firstOf(execution.ScenarioIDs, execution.Path))
-		lines = append(lines, summary.line(index, execution, "run again: stele test "+target))
+		lines = append(lines, summary.line(index, execution,
+			staleSummary(summary.freshness.reason(execution))+"; run again: stele test "+target))
 	}
 	return lines
 }

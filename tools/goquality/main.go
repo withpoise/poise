@@ -79,7 +79,9 @@ func checkCoverage(stdout, stderr io.Writer) int {
 	}()
 
 	profile := filepath.Join(temporaryDirectory, "core.coverage")
-	arguments := append([]string{"test", "-race", "-coverprofile=" + profile}, coveragePackages...)
+	// The race detector slows the suite several times over; a loaded machine
+	// must not fail it on go test's default ten-minute limit.
+	arguments := append([]string{"test", "-race", "-timeout=30m", "-coverprofile=" + profile}, coveragePackages...)
 	command := exec.Command("go", arguments...)
 	command.Stdout = stdout
 	command.Stderr = stderr
