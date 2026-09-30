@@ -169,6 +169,9 @@ type ReviewSpecification struct {
 type ReviewImplementation struct {
 	Specifications []ReviewSpecification `json:"specifications"`
 	ChangedFiles   []ReviewChangedFile   `json:"changedFiles,omitempty"`
+	// DesignCoverage is the implementation-phase design coverage of the UI
+	// scopes, only when the scope has a UI plan.
+	DesignCoverage []UiDesignCoverage `json:"designCoverage,omitempty"`
 }
 
 // ReviewChangedFile is one repository path changed from the local default
@@ -460,9 +463,11 @@ func focusReview(full ReviewSnapshotV1, selection ReviewSelection) ReviewSnapsho
 		focused.Plan = &plan
 	}
 	if full.Implementation != nil {
+		specifications := filterReviewSpecifications(full.Implementation.Specifications, selection)
 		focused.Implementation = &ReviewImplementation{
-			Specifications: filterReviewSpecifications(full.Implementation.Specifications, selection),
+			Specifications: specifications,
 			ChangedFiles:   full.Implementation.ChangedFiles,
+			DesignCoverage: focusDesignCoverage(full.Implementation.DesignCoverage, reviewedBehavior(specifications)),
 		}
 	}
 	focused.Actions = reviewSnapshotActions(focused)

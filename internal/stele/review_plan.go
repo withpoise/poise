@@ -19,6 +19,9 @@ type ReviewPlan struct {
 	Requirements    []ReviewPlanRequirement `json:"requirements"`
 	Scenarios       []ReviewPlanScenario    `json:"scenarios"`
 	Entries         []ReviewPlanEntry       `json:"entries"`
+	// DesignCoverage is the plan-phase design coverage of the UI scopes,
+	// only when the scope has a UI plan.
+	DesignCoverage []UiDesignCoverage `json:"designCoverage,omitempty"`
 }
 
 // ReviewPlanRequirement is the structured form of one delta-spec requirement.
@@ -80,13 +83,14 @@ type ReviewPlanEntry struct {
 //
 // @implements req.reviewservice.09a8452b8e99
 func composePlanReview(context reviewContext) (ReviewSnapshotV1, error) {
+	var err error
 	plan := &ReviewPlan{
 		MarkdownVersion: 1, Artifacts: []ReviewPlanArtifact{}, Requirements: []ReviewPlanRequirement{},
 		Scenarios: []ReviewPlanScenario{}, Entries: []ReviewPlanEntry{},
 	}
 	for _, artifact := range context.scope.spec().PlanArtifacts(context.root, context.scope) {
-		item, err := reviewPlanArtifact(context, artifact)
-		if err != nil {
+		item, artifactErr := reviewPlanArtifact(context, artifact)
+		if err = artifactErr; err != nil {
 			return ReviewSnapshotV1{}, err
 		}
 		plan.Artifacts = append(plan.Artifacts, item)
@@ -123,10 +127,35 @@ func composePlanReview(context reviewContext) (ReviewSnapshotV1, error) {
 			ReliesOn: requirement.ReliesOn, ReliedOnBy: requirement.ReliedOnBy, Impact: requirement.impact,
 		})
 	}
+	if plan.DesignCoverage, err = reviewDesignCoverage(context, reviewPhasePlan); err != nil {
+		return ReviewSnapshotV1{}, err
+	}
 	return ReviewSnapshotV1{
 		SchemaVersion: reviewSnapshotSchemaVersion, Phase: reviewPhasePlan,
 		Scope: context.request.Scope, Plan: plan,
 	}, nil
+}
+
+// reviewDesignCoverage composes the design coverage of the selected UI scopes
+// of a review's scope for a phase, in plan scope order, or nil without a UI
+// plan. It reads stored files only.
+//
+// @implements req.designcoverage.c9cfcfe19184
+func reviewDesignCoverage(context reviewContext, phase string) ([]UiDesignCoverage, error) {
+	parsed, err := parseScopeSpecs(context.root, context.scope)
+	linkage, _ := loadScopePlan(context.root, context.scope)
+	var model *uiModel
+	if err == nil {
+		model, err = loadUIModel(uiLoadInput{root: context.root, scope: context.scope, parsed: parsed, plan: linkage})
+	}
+	if err != nil || model == nil {
+		return nil, err
+	}
+	coverage := make([]UiDesignCoverage, 0)
+	for _, state := range model.selectedScopes() {
+		coverage = append(coverage, designCoverage(state, model.config, phase, nil))
+	}
+	return coverage, nil
 }
 
 // reviewPlanArtifact reads one planning artifact, or marks it absent.
@@ -203,6 +232,34 @@ func focusReviewPlan(plan ReviewPlan, selection ReviewSelection) ReviewPlan {
 	for _, entry := range plan.Entries {
 		if selectionIncludes(selection, entry.Path, entry.RequirementID, entry.ScenarioID) {
 			focused.Entries = append(focused.Entries, entry)
+		}
+	}
+	selected := make(map[string]bool)
+	for _, requirement := range focused.Requirements {
+		selected[requirement.ID] = true
+	}
+	for _, scenario := range focused.Scenarios {
+		selected[scenario.ID] = true
+	}
+	focused.DesignCoverage = focusDesignCoverage(plan.DesignCoverage, selected)
+	return focused
+}
+
+// focusDesignCoverage keeps the coverage of the UI scopes that link selected
+// behavior, or nil when the whole review has none.
+//
+// @implements req.designcoverage.c9cfcfe19184
+func focusDesignCoverage(coverage []UiDesignCoverage, selected map[string]bool) []UiDesignCoverage {
+	if coverage == nil {
+		return nil
+	}
+	focused := make([]UiDesignCoverage, 0)
+	for _, scope := range coverage {
+		for _, id := range scope.Behavior {
+			if selected[id] {
+				focused = append(focused, scope)
+				break
+			}
 		}
 	}
 	return focused

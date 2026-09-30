@@ -1,6 +1,9 @@
 package stele
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 // Attention classes, in the fixed order a review lists them.
 const (
@@ -63,6 +66,7 @@ func deriveReviewAttention(snapshot ReviewSnapshotV1) []ReviewAttentionItem {
 		snapshot.HumanReview, true)
 	if snapshot.Plan != nil {
 		addPlanAttention(list, *snapshot.Plan)
+		addDesignAttention(list, snapshot, snapshot.Plan.DesignCoverage)
 		return list.ordered()
 	}
 	for _, specification := range snapshot.Implementation.Specifications {
@@ -72,7 +76,57 @@ func deriveReviewAttention(snapshot ReviewSnapshotV1) []ReviewAttentionItem {
 			addRequirementAttention(list, specification.Path, requirement)
 		}
 	}
+	addDesignAttention(list, snapshot, snapshot.Implementation.DesignCoverage)
 	return list.ordered()
+}
+
+// addDesignAttention adds a design-missing item for every missing-required
+// cell, pointing at the cell and the scope's first linked requirement and
+// scenario. Optional gaps add nothing.
+//
+// @implements req.designcoverage.c9cfcfe19184
+func addDesignAttention(list attentionList, snapshot ReviewSnapshotV1, coverage []UiDesignCoverage) {
+	for _, scope := range coverage {
+		target := ReviewTarget{Kind: "ui-design"}
+		for _, id := range scope.Behavior {
+			switch {
+			case strings.HasPrefix(id, "req.") && target.RequirementID == "":
+				target.RequirementID = id
+			case strings.HasPrefix(id, "scn.") && target.ScenarioID == "":
+				target.ScenarioID = id
+			}
+		}
+		if target.RequirementID == "" {
+			target.RequirementID = scenarioOwner(snapshot, target.ScenarioID)
+		}
+		target.Path = requirementPath(snapshot, target.RequirementID)
+		for _, gap := range scope.requiredGaps() {
+			target.ID = strings.Join([]string{scope.Scope, gap.member, gap.variant}, ".")
+			list.add(attentionMissing, "design-missing", target,
+				"%s has no %s design for %s, which the %s policy requires", scope.Scope, gap.variant, gap.member,
+				gap.source)
+		}
+	}
+}
+
+// requirementPath is the specification file of a requirement of a review.
+func requirementPath(snapshot ReviewSnapshotV1, requirementID string) string {
+	if snapshot.Plan != nil {
+		for _, requirement := range snapshot.Plan.Requirements {
+			if requirement.ID == requirementID {
+				return requirement.Source.Path
+			}
+		}
+		return ""
+	}
+	for _, specification := range snapshot.Implementation.Specifications {
+		for _, requirement := range specification.Requirements {
+			if requirement.ID == requirementID {
+				return specification.Path
+			}
+		}
+	}
+	return ""
 }
 
 // addHumanReviewAttention surfaces a stale or change-requesting decision, and
@@ -197,13 +251,15 @@ func addPlanAttention(list attentionList, plan ReviewPlan) {
 
 // focusReviewAttention keeps the items within a focused selection. A scenario
 // focus also keeps the items of its owning requirement itself; items about
-// the whole scope or the plan's artifacts stay with the whole review.
+// the whole scope or the plan's artifacts stay with the whole review. Design
+// items follow the coverage the focus keeps.
 func focusReviewAttention(
 	items []ReviewAttentionItem,
 	full ReviewSnapshotV1,
 	selection ReviewSelection,
 ) []ReviewAttentionItem {
 	owner := scenarioOwner(full, selection.ScenarioID)
+	designScopes := focusedDesignScopes(full, selection)
 	focused := make([]ReviewAttentionItem, 0, len(items))
 	for _, item := range items {
 		target := item.Target
@@ -211,6 +267,8 @@ func focusReviewAttention(
 		switch {
 		case target.Kind == "artifact" || target.Kind == full.Scope.Kind:
 			keep = false
+		case target.Kind == "ui-design":
+			keep = designScopes[strings.Join(strings.SplitN(target.ID, ".", 4)[:3], ".")]
 		case selection.ScenarioID != "":
 			keep = target.ScenarioID == selection.ScenarioID ||
 				target.Kind == "requirement" && target.RequirementID == owner
@@ -246,4 +304,21 @@ func scenarioOwner(snapshot ReviewSnapshotV1, scenarioID string) string {
 		}
 	}
 	return ""
+}
+
+// focusedDesignScopes lists the UI scopes whose coverage a focused review
+// keeps.
+func focusedDesignScopes(full ReviewSnapshotV1, selection ReviewSelection) map[string]bool {
+	focused := focusReview(full, selection)
+	var coverage []UiDesignCoverage
+	if focused.Plan != nil {
+		coverage = focused.Plan.DesignCoverage
+	} else {
+		coverage = focused.Implementation.DesignCoverage
+	}
+	scopes := make(map[string]bool, len(coverage))
+	for _, scope := range coverage {
+		scopes[scope.Scope] = true
+	}
+	return scopes
 }

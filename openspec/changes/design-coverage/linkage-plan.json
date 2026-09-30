@@ -1,0 +1,325 @@
+{
+  "schemaVersion": 2,
+  "changeId": "design-coverage",
+  "scenarios": {
+    "scn.designcoverage.15e776814244": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.15e776814244.unit",
+          "level": "unit",
+          "rationale": "Cell classification is a pure function of inventory, variants, and policy.",
+          "placement": "internal/stele/ui_coverage_test.go (new, beside ui_coverage.go)",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:fca1b877c126b5e989a0aac74f2d1aa1ed048164754084db4f85118bcfe467cf",
+            "via": "agent-confirmed",
+            "revision": "832e138649ba2301fd175391022f29deb9b01ab4"
+          }
+        }
+      ]
+    },
+    "scn.designcoverage.2783f32b4f10": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.2783f32b4f10.unit",
+          "level": "unit",
+          "rationale": "Digest staleness and the rendered approval summary are computed from files, like the existing approval tests.",
+          "placement": "internal/stele/ui_approve_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:f13492cd226b5f29900e1cc0ed8b7974780a23a2ac6b7a08d41c2ca7fed85840",
+            "via": "agent-confirmed",
+            "revision": "832e138649ba2301fd175391022f29deb9b01ab4"
+          }
+        }
+      ]
+    },
+    "scn.designcoverage.29c81f77ea5e": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.29c81f77ea5e.unit",
+          "level": "unit",
+          "rationale": "Equality with `UiReviewV1` and digest sensitivity are comparisons of two in-process compositions.",
+          "placement": "internal/stele/review_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:747fa2959ae36200a9bd36cb4b994b7acb68b7595bb6d53ffe1b053d9264bebf",
+            "via": "agent-confirmed",
+            "revision": "832e138649ba2301fd175391022f29deb9b01ab4"
+          }
+        }
+      ]
+    },
+    "scn.designcoverage.415140a7d4b9": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.415140a7d4b9.unit",
+          "level": "unit",
+          "rationale": "Canonicalization and digest are pure; comparing with a pinned pre-change digest proves compatibility without an adapter.",
+          "placement": "internal/stele/ui_inventory_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:7ddee66f6e020e2ea2bba04208ca0437b93a8c3cad0ce8f75c85ef8e0f2ee9f2",
+            "via": "agent-confirmed",
+            "revision": "832e138649ba2301fd175391022f29deb9b01ab4"
+          }
+        }
+      ]
+    },
+    "scn.designcoverage.6466d97ff123": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.6466d97ff123.integration",
+          "level": "integration",
+          "rationale": "The failure must happen at the real discovery boundary: a synthetic adapter child process writes the inventory, and the preserved previous inventories and refresh record are files.",
+          "placement": "internal/stele/ui_discover_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:75c9cdb25a4773aadbbb671ad25ca51e7a2c61ff994ee3831ef7f40fa2672d4e",
+            "via": "agent-confirmed",
+            "revision": "832e138649ba2301fd175391022f29deb9b01ab4"
+          }
+        }
+      ]
+    },
+    "scn.designcoverage.85c7c73cef73": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.85c7c73cef73.unit",
+          "level": "unit",
+          "rationale": "Order, delta marks, removed rows, and the recording row derive from two stored inventories.",
+          "placement": "internal/stele/ui_coverage_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:f7e26754787f735bce64a597e95ae858be5584cba8d2d7e44b6a2377cbeab98e",
+            "via": "agent-confirmed",
+            "revision": "832e138649ba2301fd175391022f29deb9b01ab4"
+          }
+        }
+      ]
+    },
+    "scn.designcoverage.8740b069c049": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.8740b069c049.unit",
+          "level": "unit",
+          "rationale": "Strict decoding of the config and the plan, and the exit code of the in-process command, need no outside tool.",
+          "placement": "internal/stele/ui_config_test.go (new, beside ui_config.go)",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:f0976e37da4347d6baf027dd8f7c1bf9567a49e99352239828d2ca748e43f8d4",
+            "via": "agent-confirmed",
+            "revision": "832e138649ba2301fd175391022f29deb9b01ab4"
+          }
+        }
+      ]
+    },
+    "scn.designcoverage.8b6d6fac6613": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.8b6d6fac6613.unit",
+          "level": "unit",
+          "rationale": "Composing and rendering `UiReviewV1` from stored inventories needs no adapter.",
+          "placement": "internal/stele/ui_show_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:32ad57ee12e375b1b7181ff3631f77de5ef8ec74e61c0be53eac807dca121bce",
+            "via": "agent-confirmed",
+            "revision": "832e138649ba2301fd175391022f29deb9b01ab4"
+          }
+        },
+        {
+          "id": "scn.designcoverage.8b6d6fac6613.e2e",
+          "level": "e2e",
+          "rationale": "Distinct risk: only the built executable proves the journey from `ui discover` with a synthetic adapter to `ui show --phase plan --json` and its human output.",
+          "placement": "tests/cli.test.mts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:aa1f13fabd051d77e33a3cd6f0003e5a3e1a75b6411167b8a36e7ae9438466ae",
+            "via": "agent-confirmed",
+            "revision": "832e138649ba2301fd175391022f29deb9b01ab4"
+          }
+        }
+      ]
+    },
+    "scn.designcoverage.94b351106ed7": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.94b351106ed7.integration",
+          "level": "integration",
+          "rationale": "The generator commits fixture projects with real Git and runs the real composer; byte identity of the committed corpus is only provable there.",
+          "placement": "tools/reviewfixtures/main_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:050501d5089121fd14fad5191a3de00d217636a0f9a89c14b32020aa7944edcd",
+            "via": "agent-confirmed",
+            "revision": "832e138649ba2301fd175391022f29deb9b01ab4"
+          }
+        }
+      ]
+    },
+    "scn.designcoverage.962e73d50ec5": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.962e73d50ec5.unit",
+          "level": "unit",
+          "rationale": "The absent-inventory branch needs only a plan.",
+          "placement": "internal/stele/ui_coverage_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:3b645f526084ddcdea637e98147f086748963e58c6b66433a68333bedbb677b1",
+            "via": "agent-confirmed",
+            "revision": "832e138649ba2301fd175391022f29deb9b01ab4"
+          }
+        }
+      ]
+    },
+    "scn.designcoverage.ae3c18490107": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.ae3c18490107.unit",
+          "level": "unit",
+          "rationale": "The lens is pure over the full snapshot.",
+          "placement": "internal/stele/review_attention_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:ead83616ba1303d3fca17f939e7694e1bd3628e9ff14032a271509564931e370",
+            "via": "agent-confirmed",
+            "revision": "832e138649ba2301fd175391022f29deb9b01ab4"
+          }
+        }
+      ]
+    },
+    "scn.designcoverage.d723d99d08c2": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.d723d99d08c2.unit",
+          "level": "unit",
+          "rationale": "Policy resolution and findings in both stages run in process over temporary files.",
+          "placement": "internal/stele/ui_coverage_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:b798e8ae264abc8f4e77dd436f49294c94c68eeb8572737481793b4b7cc75d66",
+            "via": "agent-confirmed",
+            "revision": "832e138649ba2301fd175391022f29deb9b01ab4"
+          }
+        }
+      ]
+    },
+    "scn.designcoverage.e08fcffddf7c": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.e08fcffddf7c.integration",
+          "level": "integration",
+          "rationale": "Capture results come from a real adapter child process and the stored manifest; joining them into cells must match the verdict path.",
+          "placement": "internal/stele/ui_capture_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:ff1ea6bcf6c6922806ed72fe13774869cb7c90000b92a63c76c0c58d699321f4",
+            "via": "agent-confirmed",
+            "revision": "832e138649ba2301fd175391022f29deb9b01ab4"
+          }
+        }
+      ]
+    },
+    "scn.designcoverage.e4b28e7991fd": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.e4b28e7991fd.unit",
+          "level": "unit",
+          "rationale": "Plan snapshot composition and attention over a temporary project are in process.",
+          "placement": "internal/stele/review_plan_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:f90ac015ad999f30f66c7eb02e377ce27960781d259db559def5a1892134e89b",
+            "via": "agent-confirmed",
+            "revision": "832e138649ba2301fd175391022f29deb9b01ab4"
+          }
+        }
+      ]
+    },
+    "scn.designcoverage.e91d41ace01d": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.e91d41ace01d.unit",
+          "level": "unit",
+          "rationale": "In-process verification of a temporary project proves no finding and an unchanged verdict and exit code.",
+          "placement": "internal/stele/ui_coverage_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:4ec65c7ca28edb3b79d51338ac376b26e6994fdc517fafd438f15850d791614b",
+            "via": "agent-confirmed",
+            "revision": "832e138649ba2301fd175391022f29deb9b01ab4"
+          }
+        }
+      ]
+    },
+    "scn.designcoverage.ecabd908a0d8": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.ecabd908a0d8.unit",
+          "level": "unit",
+          "rationale": "The report section and diagnostics are composed in process.",
+          "placement": "internal/stele/ui_coverage_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:9a2ddd3a4b3c1efb5efe3c7ecc1e3b11e3f6d0a396f40ed1b5314749f24c64fe",
+            "via": "agent-confirmed",
+            "revision": "832e138649ba2301fd175391022f29deb9b01ab4"
+          }
+        }
+      ]
+    },
+    "scn.designcoverage.f4e84b08fe64": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.f4e84b08fe64.unit",
+          "level": "unit",
+          "rationale": "Mapping digests of two scopes before and after edits are pure.",
+          "placement": "internal/stele/ui_approve_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:a9cc47429302f984630d69992b3317bf481f5b00099678481de8bc0b324c2f15",
+            "via": "agent-confirmed",
+            "revision": "832e138649ba2301fd175391022f29deb9b01ab4"
+          }
+        }
+      ]
+    },
+    "scn.designcoverage.f6612f525f2a": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.f6612f525f2a.unit",
+          "level": "unit",
+          "rationale": "Digest and delta over two in-memory inventories are pure.",
+          "placement": "internal/stele/ui_inventory_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:7e8149badebae02c06bb9175136a67c1617fb4dc893f46fbf4c8d74e08a568a6",
+            "via": "agent-confirmed",
+            "revision": "832e138649ba2301fd175391022f29deb9b01ab4"
+          }
+        }
+      ]
+    }
+  }
+}

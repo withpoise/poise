@@ -270,6 +270,12 @@ var diagnosticGuides = map[string]diagnosticGuide{
 		stagePlan, "A UI mapping or its inventory changed after it was approved.", "stale UI approval{s}",
 		"review the member changes with `stele ui show {scope} --phase plan`, then run `stele ui approve {scope}`",
 	},
+	"UI_DESIGN_MISSING": {
+		stagePlan, "A UI member has no design for a variant whose design coverage policy requires one.",
+		"missing required design{s}",
+		"add the design in the design tool and run `stele ui discover {scope}`, or make the variant optional in " +
+			"the scope's `designCoverage` or `ui.designCoverage` of stele.config.json",
+	},
 	"UI_REFERENCE_UNSAFE": {
 		stageLinkage, "A UI reference leaves the project, sits outside artifacts/ui/, or carries a secret.",
 		"unsafe UI reference{s}", "use a workspace-relative path, or an allowlisted locator without credentials",
