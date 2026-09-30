@@ -137,6 +137,9 @@ func loadChangePlan(root string, scope verificationScope) (LinkagePlan, []Diagno
 	if plan.SchemaVersion != evidencePlanVersion {
 		return plan, []Diagnostic{deprecatedPlanDiagnostic(source)}
 	}
+	if projectApprovalPolicy(scope.files(), root).humanOnly() {
+		refuseAgentApprovals(plan.Evidence)
+	}
 	return plan, nil
 }
 

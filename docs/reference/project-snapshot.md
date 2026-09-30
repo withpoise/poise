@@ -85,7 +85,7 @@ The stage is derived from saved state only, never recorded. It is the highest st
 | Stage | Condition |
 |---|---|
 | `planned` | The change exists. |
-| `approved` | Every planned evidence entry has a current approval. A change without planned entries meets this condition. |
+| `approved` | Every planned evidence entry has a current approval. A change without planned entries meets this condition. An entry that an approval decision [skipped or rejected](/reference/cli#decisions-and-the-approval-log) is unapproved, so a partly approved change stays `planned` with `plan-unapproved`. |
 | `implementing` | A task in `tasks.md` is checked, or a requirement or scenario of the change has a resolved anchor. |
 | `verified` | `tasks.md` has at least one task and none unchecked, and the change's implementation verdict from its stored evidence is `pass`. A change without delta specifications has nothing to verify: it meets this condition and reports its verdicts as `none`. |
 | `reviewed` | A current, not stale, implementation-phase change-level human `approved` decision exists. |

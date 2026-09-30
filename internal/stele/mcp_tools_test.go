@@ -400,3 +400,30 @@ func TestMCPCurrentDigestErrorCarriesRefreshState(t *testing.T) {
 		t.Fatalf("payload = %#v", payload)
 	}
 }
+
+// @verifies scn.planapproval.fb2ae0af0b16.unit
+func TestMCPPlanApprovalIsRefusedInAHumanOnlyProject(t *testing.T) {
+	root := planReviewFixture(t)
+	writeFixture(t, root, "stele.config.json", humanOnlyConfig)
+	before := readTestFile(t, root, changePlanPath)
+	_, session := mcpRealBackend(t, root)
+	scope := ReviewScope{Kind: "change", ID: "example"}
+	current := toolSnapshot(t, callMCPTool(t, session, "stele_get_review",
+		map[string]any{"phase": reviewPhasePlan, "scope": scope}))
+	result := callMCPTool(t, session, "stele_approve_plan", map[string]any{
+		"phase": reviewPhasePlan, "scope": scope, "evidenceIds": []string{otherScenarioID + ".unit"},
+		"reviewer": "Jens", "expectedDigest": current.Digest,
+	})
+	text := ""
+	for _, content := range result.Content {
+		if item, ok := content.(*mcp.TextContent); ok {
+			text += item.Text
+		}
+	}
+	if !result.IsError || !strings.Contains(text, "requires a human to approve") {
+		t.Fatalf("result = %#v, %q", result, text)
+	}
+	if readTestFile(t, root, changePlanPath) != before {
+		t.Fatal("a refused MCP approval changed the plan")
+	}
+}

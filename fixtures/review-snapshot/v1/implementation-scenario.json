@@ -9,10 +9,10 @@
     "scenarioId": "scn.checkout.2b3c4d5e6f7a"
   },
   "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
-  "digest": "sha256:6da132c796e6ffa7d8b7c1bbe4de4346e31371d357a1d92fa4fd10878fb561a6",
+  "digest": "sha256:5c707221b3fcd5412aac6b5c7575611f0954e4c3610c397d0284abc5ea64bd01",
   "repository": {
     "dirty": true,
-    "inputDigest": "sha256:dd387b783bdea9fc6311dd727d89bd18a8e2d11764baaa9831e206ddf92004ee"
+    "inputDigest": "sha256:41b183acb017e44caa644d39420be9b0ceca3230f8f4244eb22d0cd873f064e2"
   },
   "status": {
     "planApproval": "approved",
@@ -349,6 +349,10 @@
       }
     ],
     "changedFiles": [
+      {
+        "path": "openspec/changes/checkout/approval-log.json",
+        "status": "added"
+      },
       {
         "path": "openspec/changes/checkout/linkage-plan.json",
         "status": "modified"

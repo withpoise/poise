@@ -21,7 +21,7 @@ Stele has no hosted MCP transport. The server runs next to the repository; inter
 | `stele_open_review` | Returns the same canonical snapshot. Renderer-enabled builds attach the `ui://stele/review/v1` MCP Apps resource. |
 | `stele_get_project` | Read-only: returns the [project snapshot](/reference/project-snapshot) of the whole project, optionally as an outline or for selected capabilities. |
 | `stele_run_evidence` | Runs exactly one run action the snapshot offers, reports progress, and returns the refreshed snapshot. |
-| `stele_approve_plan` | Approves explicitly named verification-plan entries with `via: mcp-ui`. Verification accepts these approvals. |
+| `stele_approve_plan` | Approves explicitly named verification-plan entries with `via: mcp-ui`, as one [recorded decision](/reference/cli#decisions-and-the-approval-log). Verification accepts these approvals. A project with `"approval": {"agents": false}` refuses this tool; approve in the browser review or a terminal instead. |
 | `stele_record_review` | Records a human `approved` or `changes-requested` decision for the displayed phase and scope. |
 | `stele_open_full_review` | Renderer-enabled builds only: exchanges the displayed snapshot digest for an opaque, loopback-only full-review URL. |
 
@@ -29,7 +29,7 @@ Every review tool takes `phase` (`plan` or `implementation`, default `implementa
 
 ## Plan and implementation review
 
-A plan snapshot is one revision-bound bundle of proposal, delta specifications, design, tasks, and verification-plan entries. It carries both the unchanged artifact text and structured requirements with nested scenarios. The original flat scenario list remains available for RC.7 consumers. Requirement links point only to exact Verification-ID occurrences in the saved design and tasks; Stele does not infer them from titles or prose. Unapproved entries remain suggestions. A plan snapshot carries no implementation excerpts or execution outcomes.
+A plan snapshot is one revision-bound bundle of proposal, delta specifications, design, tasks, and verification-plan entries. It carries both the unchanged artifact text and structured requirements with nested scenarios. The original flat scenario list remains available for RC.7 consumers. Requirement links point only to exact Verification-ID occurrences in the saved design and tasks; Stele does not infer them from titles or prose. Unapproved entries remain suggestions. A stale entry whose approval names a recorded decision carries `approvedAs`: the decision's ID and the level, target, rationale, and scenario wording it approved, so a renderer can show what changed before the entry is approved again. A plan snapshot carries no implementation excerpts or execution outcomes.
 
 An implementation snapshot presents implementation sources owned by requirements and evidence sources owned by scenarios. For change scopes, it also lists files changed from the merge base of `HEAD` and the local default branch through the saved worktree. This includes committed, staged, unstaged, removed, and untracked paths. The default branch must resolve through the local `origin/HEAD`; Stele never contacts a remote or guesses a base, and omits `changedFiles` when the base is unavailable. Focused reviews retain the complete change-level list.
 

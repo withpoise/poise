@@ -9,7 +9,7 @@
     "scenarioId": "scn.checkout.2b3c4d5e6f7a"
   },
   "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
-  "digest": "sha256:2b39f06dd8d2d53803d10db7ba8f142cd01e4c6cb09fef3fc0afa8194352ce4d",
+  "digest": "sha256:689bce783be24942093e57290ed5209315019f774e3b305535d4548c6dee9705",
   "repository": {
     "dirty": true
   },
@@ -67,7 +67,7 @@
         "path": "openspec/changes/checkout/linkage-plan.json",
         "presence": "present",
         "format": "json",
-        "digest": "sha256:501f2b80633f010c6759f40b1754a15a4ce936528c7f5130f5678ec8b879503e"
+        "digest": "sha256:e464db3602a98616d63d3f3d8579d9e2a70b0fef213b20d880b6624b555e467d"
       }
     ],
     "requirements": [
@@ -163,7 +163,8 @@
           "date": "2026-09-22",
           "digest": "sha256:15d4561a838f062c7caf38d0d7e5f409e66fda0698801def6febae39172bc308",
           "via": "mcp-ui",
-          "revision": "bc688db1dc1a25860168e9358fac5855c413fab3"
+          "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
+          "decision": "sha256:6747d5597d9261ed4fa219abcebdbc0bab8eb98014b21fd23e84efe67aad2b6d"
         }
       },
       {
@@ -181,7 +182,8 @@
           "date": "2026-09-22",
           "digest": "sha256:36439cf0b86ae4a933deaf41e6e42cfc96984ea8145999b3e1537369203202a1",
           "via": "mcp-ui",
-          "revision": "bc688db1dc1a25860168e9358fac5855c413fab3"
+          "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
+          "decision": "sha256:6747d5597d9261ed4fa219abcebdbc0bab8eb98014b21fd23e84efe67aad2b6d"
         }
       }
     ]

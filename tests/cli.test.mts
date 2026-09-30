@@ -710,6 +710,79 @@ void test("runs the approved evidence workflow end to end", async (context: Test
   assert.deepEqual(evidence.scenarios, [{ id: scenario, outcome: "passed" }]);
 });
 
+// pendingPlanProject writes a change "todo-basics" with two unapproved
+// evidence entries and the given THEN step.
+async function pendingPlanProject(context: TestContext, prefix: string): Promise<string> {
+  const root: string = await fs.mkdtemp(path.join(os.tmpdir(), prefix));
+  context.after((): Promise<void> => fs.rm(root, { recursive: true }));
+  await writeProjectFile(root, "package.json", ['{ "type": "module" }', ""]);
+  await writePendingPlanSpec(root, "the todo is saved");
+  const scenario = "scn.todo.abcdef012345";
+  await writeProjectFile(root, "openspec/changes/todo-basics/linkage-plan.json", [JSON.stringify({
+    schemaVersion: 2,
+    changeId: "todo-basics",
+    scenarios: {
+      [scenario]: {
+        evidence: [
+          { id: `${scenario}.unit`, level: "unit", rationale: "Pure logic." },
+          { id: `${scenario}.e2e`, level: "e2e", rationale: "The user journey." },
+        ],
+      },
+    },
+  }, null, 2), ""]);
+  return root;
+}
+
+async function writePendingPlanSpec(root: string, outcome: string): Promise<void> {
+  await writeProjectFile(root, "openspec/changes/todo-basics/specs/todo/spec.md", [
+    "## ADDED Requirements", "",
+    "### Requirement: Add a todo", "Verification-ID: req.todo.0123456789ab", "",
+    "The application SHALL add a todo from entered text.", "",
+    "#### Scenario: Save entered text", "Verification-ID: scn.todo.abcdef012345", "",
+    "- **WHEN** a user enters a todo", `- **THEN** ${outcome}`, "",
+  ]);
+}
+
+function shownDigest(output: string): string {
+  const digest: string | undefined = /Review digest: (sha256:[0-9a-f]{64})/v.exec(output)?.[1];
+  assert.ok(digest !== undefined, output);
+  return digest;
+}
+
+// @verifies scn.planapproval.f73750782b1f.e2e
+void test("approves exactly what the summary showed", async (context: TestContext): Promise<void> => {
+  const root: string = await pendingPlanProject(context, "stele-cli-summary-");
+  const scope: readonly string[] = ["--root", root, "--change", "todo-basics"];
+  const shown: SpawnSyncReturns<string> = cli(["approve", ...scope, "--show"]);
+  assert.equal(shown.status, 0, shown.stderr);
+  assert.match(shown.stdout, /2 entries to decide: 2 unapproved · 1 unit, 1 e2e/v);
+  const digest: string = shownDigest(shown.stdout);
+  assert.match(shown.stdout, new RegExp(`stele approve --change todo-basics --all --expect-digest ${digest}`, "v"));
+
+  const approved: SpawnSyncReturns<string> = cli(["approve", ...scope, "--all", "--expect-digest", digest, "--by", "Tester"]);
+  assert.equal(approved.status, 0, approved.stderr);
+  assert.match(approved.stdout, /approved scn\.todo\.abcdef012345\.unit by Tester \(via cli\)/v);
+  assert.match(approved.stdout, /Recorded decision sha256:[0-9a-f]{64} in approval-log\.json/v);
+  const planned: SpawnSyncReturns<string> = cli(["verify", ...scope, "--stage", "proposal", "--json"]);
+  assert.doesNotMatch(planned.stdout, /PLAN_UNAPPROVED/v);
+  const log: string = await fs.readFile(path.join(root, "openspec/changes/todo-basics/approval-log.json"), "utf8");
+  assert.match(log, new RegExp(`"reviewDigest": "${digest}"`, "v"));
+
+  const other: string = await pendingPlanProject(context, "stele-cli-summary-stale-");
+  const otherScope: readonly string[] = ["--root", other, "--change", "todo-basics"];
+  const otherShown: SpawnSyncReturns<string> = cli(["approve", ...otherScope, "--show"]);
+  assert.equal(otherShown.status, 0, otherShown.stderr);
+  await writePendingPlanSpec(other, "the todo is saved at once");
+  const refused: SpawnSyncReturns<string> = cli([
+    "approve", ...otherScope, "--all", "--expect-digest", shownDigest(otherShown.stdout), "--by", "Tester",
+  ]);
+  assert.equal(refused.status, 2, refused.stdout);
+  assert.match(refused.stderr, /the plan changed since it was shown; current review digest is sha256:[0-9a-f]{64}/v);
+  await assert.rejects(fs.stat(path.join(other, "openspec/changes/todo-basics/approval-log.json")));
+  const unchanged: string = await fs.readFile(path.join(other, "openspec/changes/todo-basics/linkage-plan.json"), "utf8");
+  assert.doesNotMatch(unchanged, /approval/v);
+});
+
 // @verifies scn.verificationtargets.db222c63967d.e2e
 void test("checks one target in CI", async (context: TestContext): Promise<void> => {
   const root: string = await fs.mkdtemp(path.join(os.tmpdir(), "stele-cli-target-"));
