@@ -1,13 +1,13 @@
 ## 1. Workspace mode and renderer
 
-- [ ] 1.1 Add `workspace`, `port`, and renderer directory to `reviewHostConfig`; `listenReviewHost(port)`; parse `--workspace`, `--port`, `--renderer` in `stele open` with the option conflicts; verify `scn.workspacehost.1ff3381b60bd.unit` and the existing `stele open` tests.
-- [ ] 1.2 Validate renderer entry files and `workspace/manifest.json` assets before listening; serve only validated paths; refuse an embedded renderer without a workspace entry; verify `scn.workspacehost.78c70eec691d.unit` and `scn.workspacehost.5d264dc91f82.unit`.
-- [ ] 1.3 Serve the workspace page, `workspace-boot.js`, and `api/session`; add the `workspaceHostRoutes` registration point and helpers; verify `scn.workspacehost.acc24fce3f2f.integration`.
+- [x] 1.1 Add `workspace`, `port`, and renderer directory to `reviewHostConfig`; `listenReviewHost(port)`; parse `--workspace`, `--port`, `--renderer` in `stele open` with the option conflicts; verify `scn.workspacehost.1ff3381b60bd.unit` and the existing `stele open` tests.
+- [x] 1.2 Validate renderer entry files and `workspace/manifest.json` assets before listening; serve only validated paths; refuse an embedded renderer without a workspace entry; verify `scn.workspacehost.78c70eec691d.unit` and `scn.workspacehost.5d264dc91f82.unit`.
+- [x] 1.3 Serve the workspace page, `workspace-boot.js`, and `api/session`; add the `workspaceHostRoutes` registration point and helpers; verify `scn.workspacehost.acc24fce3f2f.integration`.
 
 ## 2. Reviewing any change
 
-- [ ] 2.1 Take scope and selection from the request for `api/snapshot`, `api/ui`, `media/<digest>`, and the actions in workspace mode; structured workspace errors with `unavailable`, `stale`, and `forbidden`; verify `scn.workspacehost.3f51e841fcee.unit` and `scn.workspacehost.f43b09a36de5.unit`, and the unchanged scoped host tests.
-- [ ] 2.2 Add `api/changes` from the project snapshot and the archive folders; verify `scn.workspacehost.eb0d86cc67a5.unit`.
+- [x] 2.1 Take scope and selection from the request for `api/snapshot`, `api/ui`, `media/<digest>`, and the actions in workspace mode; structured workspace errors with `unavailable`, `stale`, and `forbidden`; verify `scn.workspacehost.3f51e841fcee.unit` and `scn.workspacehost.f43b09a36de5.unit`, and the unchanged scoped host tests.
+- [x] 2.2 Add `api/changes` from the project snapshot and the archive folders; verify `scn.workspacehost.eb0d86cc67a5.unit`.
 
 ## 3. Source, diff, history
 

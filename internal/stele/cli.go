@@ -38,7 +38,9 @@ Usage:
   stele review [--change ID | --specs] [--phase plan|implementation] [--path PATH]
                [--requirement ID | --scenario ID] [--root PATH] [--output-file PATH] [--json]
   stele open [--change ID | --specs] [--phase plan|implementation] [--path PATH]
-             [--requirement ID | --scenario ID] [--no-browser] [--idle-timeout DURATION] [--root PATH]
+             [--requirement ID | --scenario ID] [--no-browser] [--idle-timeout DURATION] [--port N]
+             [--renderer DIR] [--root PATH]
+  stele open --workspace [--port N] [--renderer DIR] [--no-browser] [--idle-timeout DURATION] [--root PATH]
   stele project [--outline | --capability ID...] [--root PATH] [--output-file PATH] [--json]
   stele mcp --root PATH
   stele artifacts push [DIGEST...] [--dry-run] [--evidence-file PATH] [--root PATH] [--json]
@@ -73,6 +75,8 @@ package's fixtures/language-adapter/v1 and any --cases of its own.
 stele open serves the full review from the embedded renderer on 127.0.0.1 only, prints its URL, and opens
 it in the system browser unless --no-browser is given. It runs until Ctrl-C, or until no request arrives for
 --idle-timeout (default 30m; 0 never stops). Plan approvals made there record via local-review.
+stele open --workspace serves the whole project to the browser workspace instead of one review. --port N
+listens on 127.0.0.1:N, and --renderer DIR serves the renderer from a local @stele/review-ui build.
 stele approve --show prints the pending and stale plan entries with the review digest and writes nothing;
 --all asks once after that summary in a terminal, --expect-digest approves exactly what a summary showed, and
 --skip leaves entries out. Each approval is one decision in approval-log.json beside the plan; stele approvals
@@ -141,9 +145,13 @@ type options struct {
 	reviewPath       string
 	requirementID    string
 	reviewScenarioID string
-	// noBrowser and idleTimeout are the stele open options.
+	// noBrowser, idleTimeout, workspace, port, and rendererDir are the stele
+	// open options.
 	noBrowser   bool
 	idleTimeout time.Duration
+	workspace   bool
+	port        int
+	rendererDir string
 	// deprecated lists the deprecated flags that were used.
 	deprecated []deprecatedFlag
 	// every is set while one scope of an --all run executes.
@@ -439,6 +447,9 @@ func parseOptions(command string, arguments []string) (options, error) {
 	if err := parseArguments(flags, command, arguments, &parsed); err != nil {
 		return options{}, err
 	}
+	if err := checkOpenOptions(flags, &parsed); err != nil {
+		return options{}, err
+	}
 
 	absolute, err := absolutePath(parsed.root)
 	if err != nil {
@@ -634,6 +645,9 @@ func registerReviewFlags(flags *flag.FlagSet, command string, parsed *options) {
 		flags.BoolVar(&parsed.noBrowser, "no-browser", false, "print the URL without opening a browser")
 		flags.DurationVar(&parsed.idleTimeout, "idle-timeout", defaultReviewHostIdleTimeout,
 			"stop after this long without a request; 0 never stops")
+		flags.BoolVar(&parsed.workspace, "workspace", false, "serve the whole project to the browser workspace")
+		flags.IntVar(&parsed.port, "port", 0, "loopback port to listen on")
+		flags.StringVar(&parsed.rendererDir, "renderer", "", "serve the renderer from this local build directory")
 	}
 }
 

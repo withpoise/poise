@@ -295,7 +295,7 @@ func countListens(t *testing.T) *int {
 	previous := listenReviewHost
 	t.Cleanup(func() { listenReviewHost = previous })
 	count := 0
-	listenReviewHost = func() (net.Listener, error) {
+	listenReviewHost = func(int) (net.Listener, error) {
 		count++
 		return nil, errors.New("listen refused")
 	}
@@ -904,7 +904,7 @@ func TestReviewHostLifecycleEdges(t *testing.T) {
 	}
 	previous := listenReviewHost
 	t.Cleanup(func() { listenReviewHost = previous })
-	listenReviewHost = func() (net.Listener, error) { return failingListener{}, nil }
+	listenReviewHost = func(int) (net.Listener, error) { return failingListener{}, nil }
 	host, err := startReviewHost(context.Background(), reviewHostConfig{
 		backend: backend, renderer: fullReviewRenderer(fakeRendererFiles()),
 	})

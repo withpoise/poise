@@ -16,6 +16,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -47,9 +48,12 @@ var reviewHostPolicy = strings.Join([]string{
 // reviewMediaDigestPattern is the hexadecimal digest of a media request.
 var reviewMediaDigestPattern = regexp.MustCompile(`^[0-9a-f]{64}$`)
 
-// listenReviewHost opens the host's listener: IPv4 loopback only, at a port
-// the operating system chooses. Tests replace it.
-var listenReviewHost = func() (net.Listener, error) { return net.Listen("tcp4", "127.0.0.1:0") }
+// listenReviewHost opens the host's listener: IPv4 loopback only, at the
+// given port, or one the operating system chooses for port 0. Tests replace
+// it.
+var listenReviewHost = func(port int) (net.Listener, error) {
+	return net.Listen("tcp4", net.JoinHostPort("127.0.0.1", strconv.Itoa(port)))
+}
 
 // reviewHostData is what the disk backend adds for the host's read-only
 // routes. A backend without it serves no UI review, media, or project
@@ -61,16 +65,24 @@ type reviewHostData interface {
 }
 
 // reviewHostConfig selects what one host serves: one scope and selection
-// of the backend's project, from the full review files of a renderer. The
-// initial digest, when set, is the snapshot the first load must still show.
-// A zero idle timeout never stops the host for inactivity.
+// of the backend's project, from the full review files of a renderer, or,
+// for a workspace host, the whole project at root, with the scope of each
+// request taken from the request, from the workspace files of a renderer.
+// rendererDir is the resolved directory of a renderer read from disk, empty
+// for the embedded one. The initial digest, when set, is the snapshot the
+// first load must still show. A zero idle timeout never stops the host for
+// inactivity, and a zero port lets the operating system choose.
 type reviewHostConfig struct {
 	backend       mcpReviewBackend
 	scope         ReviewScope
 	selection     ReviewSelection
 	renderer      fs.FS
+	rendererDir   string
 	initialDigest string
 	idleTimeout   time.Duration
+	workspace     bool
+	root          string
+	port          int
 }
 
 // reviewHost is a running host. done closes after it stopped, and reason
@@ -85,6 +97,11 @@ type reviewHost struct {
 // pageURL is the host's page for a review phase.
 func (host *reviewHost) pageURL(phase string) string {
 	return host.origin + "/" + host.token + "/?phase=" + url.QueryEscape(phase)
+}
+
+// workspaceURL is the page of a workspace host.
+func (host *reviewHost) workspaceURL() string {
+	return host.origin + "/" + host.token + "/"
 }
 
 // fullReviewRenderer returns the full review entry of the embedded renderer
@@ -105,12 +122,10 @@ func fullReviewRenderer(files fs.FS) fs.FS {
 // @implements req.reviewhost.427521c61f79
 // @implements req.reviewhost.a6a545131bdd
 func startReviewHost(ctx context.Context, config reviewHostConfig) (*reviewHost, error) {
-	for _, asset := range reviewHostAssets {
-		if info, err := fs.Stat(config.renderer, asset[0]); err != nil || !info.Mode().IsRegular() {
-			return nil, fmt.Errorf("the review renderer has no regular %s", asset[0])
-		}
+	if err := checkReviewRenderer(config); err != nil {
+		return nil, err
 	}
-	listener, err := listenReviewHost()
+	listener, err := listenReviewHost(config.port)
 	if err != nil {
 		return nil, fmt.Errorf("listen on the loopback address: %w", err)
 	}
@@ -224,8 +239,15 @@ func (host *reviewHostHandler) ServeHTTP(response http.ResponseWriter, request *
 	header.Set("X-Content-Type-Options", "nosniff")
 	header.Set("X-Frame-Options", "DENY")
 	path, authorized := host.authorize(request)
-	if !authorized {
+	switch {
+	case !authorized && host.config.workspace:
+		writeWorkspaceError(response, http.StatusForbidden, "forbidden", "Forbidden.")
+		return
+	case !authorized:
 		http.Error(response, "Forbidden", http.StatusForbidden)
+		return
+	case host.config.workspace:
+		host.routeWorkspace(response, request, path)
 		return
 	}
 	switch {
@@ -280,18 +302,38 @@ func (host *reviewHostHandler) authorize(request *http.Request) (string, bool) {
 	return path, true
 }
 
-func allowGet(response http.ResponseWriter, request *http.Request) bool {
-	if request.Method != http.MethodGet && request.Method != http.MethodHead {
-		http.Error(response, "Method not allowed", http.StatusMethodNotAllowed)
-		return false
+// allowGet accepts only GET and HEAD requests.
+func (host *reviewHostHandler) allowGet(response http.ResponseWriter, request *http.Request) bool {
+	if request.Method == http.MethodGet || request.Method == http.MethodHead {
+		return true
 	}
-	return true
+	host.methodNotAllowed(response)
+	return false
+}
+
+// methodNotAllowed refuses a request's method.
+func (host *reviewHostHandler) methodNotAllowed(response http.ResponseWriter) {
+	if host.config.workspace {
+		writeWorkspaceError(response, http.StatusMethodNotAllowed, "method_not_allowed", "Method not allowed.")
+		return
+	}
+	http.Error(response, "Method not allowed", http.StatusMethodNotAllowed)
+}
+
+// fail writes an error: a scoped host's message, or a workspace host's code
+// and message.
+func (host *reviewHostHandler) fail(response http.ResponseWriter, status int, code, message string) {
+	if host.config.workspace {
+		writeWorkspaceError(response, status, code, message)
+		return
+	}
+	writeHostError(response, status, message)
 }
 
 func (host *reviewHostHandler) serveText(
 	response http.ResponseWriter, request *http.Request, contentType, body string,
 ) {
-	if !allowGet(response, request) {
+	if !host.allowGet(response, request) {
 		return
 	}
 	response.Header().Set("Content-Type", contentType)
@@ -299,7 +341,7 @@ func (host *reviewHostHandler) serveText(
 }
 
 func (host *reviewHostHandler) serveAsset(response http.ResponseWriter, request *http.Request, asset [2]string) {
-	if !allowGet(response, request) {
+	if !host.allowGet(response, request) {
 		return
 	}
 	content, err := fs.ReadFile(host.config.renderer, asset[0])
@@ -316,16 +358,23 @@ func validReviewPhase(phase string) bool {
 }
 
 func (host *reviewHostHandler) snapshot(response http.ResponseWriter, request *http.Request) {
-	if !allowGet(response, request) {
+	if !host.allowGet(response, request) {
 		return
 	}
-	phase := request.URL.Query().Get("phase")
+	query := request.URL.Query()
+	phase := query.Get("phase")
 	if !validReviewPhase(phase) {
-		writeHostError(response, http.StatusBadRequest, "Unknown review phase.")
+		host.fail(response, choose2(host.config.workspace, http.StatusNotFound, http.StatusBadRequest),
+			"unavailable", "Unknown review phase.")
+		return
+	}
+	scope, selection, known := host.requestScope(query)
+	if !known {
+		host.fail(response, http.StatusNotFound, "unavailable", "No such change in this project.")
 		return
 	}
 	snapshot, err := host.config.backend.GetReview(request.Context(), mcpReviewInput{
-		Phase: phase, Scope: host.config.scope, Selection: host.config.selection,
+		Phase: phase, Scope: scope, Selection: selection,
 	})
 	if err == nil {
 		host.initialMu.Lock()
@@ -357,19 +406,16 @@ type hostActionInput struct {
 // the shared service. Plan approvals record the local review provenance.
 func (host *reviewHostHandler) action(response http.ResponseWriter, request *http.Request, path string) {
 	if request.Method != http.MethodPost {
-		http.Error(response, "Method not allowed", http.StatusMethodNotAllowed)
+		host.methodNotAllowed(response)
 		return
 	}
-	request.Body = http.MaxBytesReader(response, request.Body, 64*1024)
-	decoder := json.NewDecoder(request.Body)
-	decoder.DisallowUnknownFields()
 	var input hostActionInput
-	if err := decoder.Decode(&input); err != nil || !errors.Is(decoder.Decode(&struct{}{}), io.EOF) {
-		writeHostError(response, http.StatusBadRequest, "Invalid action.")
+	if !decodeHostJSON(response, request, &input) {
+		host.fail(response, http.StatusBadRequest, "bad_request", "Invalid action.")
 		return
 	}
-	if input.Scope != host.config.scope || input.Selection != host.config.selection || !validReviewPhase(input.Phase) {
-		writeHostError(response, http.StatusBadRequest, "Invalid review scope.")
+	if !host.actionScope(input) || !validReviewPhase(input.Phase) {
+		host.fail(response, http.StatusBadRequest, "bad_request", "Invalid review scope.")
 		return
 	}
 	backend := host.config.backend
@@ -399,6 +445,10 @@ func (host *reviewHostHandler) action(response http.ResponseWriter, request *htt
 func (host *reviewHostHandler) writeResult(response http.ResponseWriter, snapshot ReviewSnapshotV1, err error) {
 	var conflict *ReviewConflict
 	switch {
+	case errors.As(err, &conflict) && host.config.workspace:
+		writeWorkspaceConflict(response, conflict.CurrentDigest)
+	case err != nil && host.config.workspace:
+		writeWorkspaceError(response, http.StatusBadRequest, "bad_request", err.Error())
 	case errors.As(err, &conflict):
 		response.Header().Set("Content-Type", "application/json; charset=utf-8")
 		response.WriteHeader(http.StatusConflict)
@@ -428,20 +478,22 @@ func writeHostError(response http.ResponseWriter, status int, message string) {
 // @implements req.reviewhost.1c321682351e
 func (host *reviewHostHandler) uiReview(response http.ResponseWriter, request *http.Request) {
 	data, served := host.config.backend.(reviewHostData)
-	if !allowGet(response, request) {
+	if !host.allowGet(response, request) {
 		return
 	}
-	phase := request.URL.Query().Get("phase")
-	if !served || !validReviewPhase(phase) {
-		writeHostError(response, http.StatusNotFound, "No UI review.")
+	query := request.URL.Query()
+	phase := query.Get("phase")
+	scope, _, known := host.requestScope(query)
+	if !served || !validReviewPhase(phase) || !known {
+		host.fail(response, http.StatusNotFound, "unavailable", "No UI review.")
 		return
 	}
-	review, err := data.UIReview(request.Context(), mcpReviewInput{Phase: phase, Scope: host.config.scope})
+	review, err := data.UIReview(request.Context(), mcpReviewInput{Phase: phase, Scope: scope})
 	switch {
 	case errors.Is(err, errNoUIPlan):
-		writeHostError(response, http.StatusNotFound, "This scope has no UI verification plan.")
+		host.fail(response, http.StatusNotFound, "unavailable", "This scope has no UI verification plan.")
 	case err != nil:
-		writeHostError(response, http.StatusBadRequest, err.Error())
+		host.fail(response, http.StatusBadRequest, "bad_request", err.Error())
 	default:
 		writeHostJSON(response, review)
 	}
@@ -453,14 +505,15 @@ func (host *reviewHostHandler) uiReview(response http.ResponseWriter, request *h
 // @implements req.reviewhost.1c321682351e
 func (host *reviewHostHandler) media(response http.ResponseWriter, request *http.Request, digest string) {
 	data, served := host.config.backend.(reviewHostData)
-	if !allowGet(response, request) {
+	if !host.allowGet(response, request) {
 		return
 	}
-	if !served || !reviewMediaDigestPattern.MatchString(digest) {
+	scope, _, known := host.requestScope(request.URL.Query())
+	if !served || !known || !reviewMediaDigestPattern.MatchString(digest) {
 		http.NotFound(response, request)
 		return
 	}
-	media, content, err := data.ReviewMedia(request.Context(), host.config.scope, "sha256:"+digest)
+	media, content, err := data.ReviewMedia(request.Context(), scope, "sha256:"+digest)
 	if err != nil {
 		http.NotFound(response, request)
 		return
@@ -475,11 +528,11 @@ func (host *reviewHostHandler) media(response http.ResponseWriter, request *http
 // @implements req.reviewhost.91f8a20df2c9
 func (host *reviewHostHandler) project(response http.ResponseWriter, request *http.Request) {
 	data, served := host.config.backend.(reviewHostData)
-	if !allowGet(response, request) {
+	if !host.allowGet(response, request) {
 		return
 	}
 	if !served {
-		writeHostError(response, http.StatusNotFound, "No project snapshot.")
+		host.fail(response, http.StatusNotFound, "unavailable", "No project snapshot.")
 		return
 	}
 	query := request.URL.Query()
@@ -487,7 +540,7 @@ func (host *reviewHostHandler) project(response http.ResponseWriter, request *ht
 		Outline: query.Has("outline"), Capabilities: query["capability"],
 	})
 	if err != nil {
-		writeHostError(response, http.StatusBadRequest, err.Error())
+		host.fail(response, http.StatusBadRequest, "bad_request", err.Error())
 		return
 	}
 	response.Header().Set("Content-Type", "application/json; charset=utf-8")

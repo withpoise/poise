@@ -23,7 +23,8 @@ stele ui discover [selections...] [--change ID | --specs] [--expect-digest DIGES
 stele ui capture [selections...] [--change ID | --specs] [--preview] [--expect-digest DIGEST] [--root PATH] [--json]
 stele ui approve [scopes...] [--change ID | --specs] [--all --yes | --confirmed-in-chat] [--by NAME] [--expect-digest DIGEST] [--root PATH]
 stele ui show [selections...] [--change ID | --specs] [--phase plan|implementation] [--color auto|always|never] [--root PATH] [--json]
-stele open [--change ID | --specs] [--phase plan|implementation] [--path SPEC] [--requirement ID | --scenario ID] [--no-browser] [--idle-timeout DURATION] [--root PATH]
+stele open [--change ID | --specs] [--phase plan|implementation] [--path SPEC] [--requirement ID | --scenario ID] [--no-browser] [--idle-timeout DURATION] [--port N] [--renderer DIR] [--root PATH]
+stele open --workspace [--port N] [--renderer DIR] [--no-browser] [--idle-timeout DURATION] [--root PATH]
 stele mcp --root PATH
 stele artifacts push [DIGEST...] [--dry-run] [--evidence-file PATH] [--root PATH] [--json]
 stele artifacts url DIGEST [--expires DURATION] [--evidence-file PATH] [--root PATH] [--json]
@@ -443,6 +444,9 @@ It then starts a local review host on `127.0.0.1` at a port the operating system
 |---|---|
 | `--no-browser` | Print the URL without starting a browser. When the browser cannot be started, Stele says so and keeps serving. |
 | `--idle-timeout DURATION` | Stop after this long without a request, such as `10m` (default `30m`). `0` never stops. A request in progress, such as an evidence run, keeps the host running. |
+| `--port N` | Listen on `127.0.0.1:N` (1 to 65535) instead of a port the operating system chooses. A port in use exits with code `2`. |
+| `--renderer DIR` | Serve the renderer from `DIR`, the `dist` directory of a local `@stele/review-ui` build, instead of the embedded renderer: `full/` for a review, `workspace/` for `--workspace`. Every file is checked before listening. |
+| `--workspace` | Serve the whole project to the browser workspace instead of one review. It cannot be combined with `--change`, `--specs`, `--phase`, `--path`, `--requirement`, or `--scenario`. See [The browser workspace](/guide/mcp-review#the-browser-workspace). |
 
 The browser review can switch between the plan and implementation phases, refresh, run an offered run action, approve explicitly chosen plan entries, and record an `approved` or `changes-requested` decision. Every action names the digest the reviewer saw and goes through the same services as `stele approve` and MCP: a stale digest writes nothing. Plan approvals record the reviewer's name and `via: local-review`.
 
