@@ -28,29 +28,39 @@ See `proposal.md` for the motivation.
 
 ### 1. Deliver the adapters as one pinned private release, embedded in every build
 
-`jensvansteen/stele-languages` publishes a GitHub release with the tag `languages-v<version>` and one asset, `stele-languages-<version>.tgz`. Core commits `internal/stele/languages.pin.json`, modeled on `review-ui.pin.json`: repository, tag, asset name, asset SHA-256, and the full manifest.
+`jensvansteen/stele-languages` publishes a GitHub release with the tag `languages-v<version>` and the asset `stele-languages-<version>.tgz`, with `stele-languages-<version>.tgz.sha256` beside it. Core commits `internal/stele/languages.pin.json`, modeled on `review-ui.pin.json`: repository, tag, asset name, asset SHA-256, and the full manifest. The pin is the authority. The `.sha256` file is only compared with it, as a check that the right asset was fetched.
 
 **What the `stele-languages` release must contain** (this is the dependency; implementation starts only after the first such release exists):
 
 - A private release with tag `languages-v<version>` in `jensvansteen/stele-languages`, readable with the token CI already uses (`STELE_RELEASE_TOKEN`) or with `gh` authentication.
-- One gzip tarball whose members are all regular files under `package/`, with no links, no `..`, and no duplicates:
-  - `package/manifest.json` with:
-    - `schemaVersion: 1`, `version`, `buildRevision` (the 40-hex commit), and `protocolVersions: [1]`;
-    - `conformedTo`: the Stele version whose canonical cases the adapters passed;
-    - `adapters`, keyed by described name:
-      - `stele-typescript`: `version`, `languages` exactly as its describe response lists them (including the JavaScript extensions), `runtime: {"node": ">=24"}`, and one file;
-      - `stele-go`: `version`, `languages`, and four files, one per platform `darwin-arm64`, `darwin-amd64`, `linux-arm64`, `linux-amd64`.
-    - Each file has `path`, `sha256`, and, for platform binaries, `platform`.
-  - `package/typescript/<bundle>.cjs`: the single bundled TypeScript adapter, with its third-party license notices beside it.
-  - `package/go/<os>-<arch>/stele-go`: static binaries (`CGO_ENABLED=0`, `-trimpath`), executable.
-  - `package/LICENSE`.
+- The asset `stele-languages-<version>.tgz`, with `stele-languages-<version>.tgz.sha256` beside it.
+- A gzip tarball whose members are all regular files under `package/`, with no links, no `..`, and no duplicates:
+  - `package/LICENSE`;
+  - `package/manifest.json`;
+  - `package/go/LICENSE.golang`;
+  - `package/go/stele-language-go-darwin-amd64`, `-darwin-arm64`, `-linux-amd64`, and `-linux-arm64`: static binaries;
+  - `package/typescript/stele-language-typescript.cjs`, the single bundled TypeScript adapter;
+  - `package/typescript/stele-language-typescript.cjs.LEGAL.txt`.
+- `manifest.json` has:
+  - `schemaVersion: 1` and `package: "@stele/languages"`;
+  - `version`, and `buildRevision`, the 40-hex commit;
+  - `protocolVersions: [1]`;
+  - `conformedTo`: the `stele-spec` version whose canonical cases the adapters passed;
+  - `adapters`, an array of entries named `stele-go` and `stele-typescript`.
+- Each adapter entry has:
+  - `name` and `version`;
+  - `languages`, exactly as its describe response reports them, each language with its extensions;
+  - `runtime: {"node": ">=24"}`, for the TypeScript adapter only;
+  - `files`, each with `path`, `sha256`, `platform` (`darwin-arm64`, `darwin-amd64`, `linux-arm64`, `linux-amd64`, or `any`), and `executable`.
 - The release workflow must run `stele language conformance` for each adapter against the Stele named in `conformedTo`, on every platform binary it can run. It must also check that each adapter's describe output equals its manifest entry, and that its output is byte-deterministic. File names inside the tarball are free; core reads them from the manifest.
 
-**Build.** A new `scripts/languages-release.mts` reads and validates the pin. It downloads the asset once with `gh release download` into the gitignored `.cache/stele-languages/<assetSha256>/`, using `GH_TOKEN` or `STELE_RELEASE_TOKEN` when set and `gh`'s own login otherwise. It verifies the asset SHA-256, member safety, manifest equality with the pin, and every file's SHA-256, then stages the files gzip-compressed into `internal/stele/languages/dist/` with the pinned manifest. `build-go.mts` always stages before `go build`, unlike the renderer's opt-in `STELE_EMBED_REVIEW_UI`. When staging fails it stops with an error naming the pin and saying how to authenticate: `gh auth login`, or a token that can read `jensvansteen/stele-languages`. Four files, `languages_embedded_<goos>_<goarch>.go`, each embed the common TypeScript files and only their own platform's Go directory. Go's file-name build constraints select them, so a cross-build cannot embed another platform's binary. Committed placeholder files keep each embedded directory non-empty, so `go vet`, `go test`, and editors compile a fresh checkout. An executable whose embedded files lack the manifest (a plain `go build`, or an unsupported platform) exits with code `2` and says it was built without its language adapters, the first time it needs one.
+**Selection by manifest, never by file name.** For each adapter and each target platform, core selects the one file with `executable: true` whose `platform` is that target or `any`. That is `stele-go`'s binary for the target, and `stele-typescript`'s `.cjs` with platform `any`. Pin validation fails when an adapter has no such file, or more than one, for any of the four targets. The adapter's other files, the license and legal notices, are selected the same way (`executable: false`, same platform or `any`) and travel with it. Core never derives a path from a file name or a directory layout. It stages every selected file under its SHA-256, and the embedded manifest maps adapters to those digests.
+
+**Build.** A new `scripts/languages-release.mts` reads and validates the pin. It downloads the asset once with `gh release download` into the gitignored `.cache/stele-languages/<assetSha256>/`, using `GH_TOKEN` or `STELE_RELEASE_TOKEN` when set and `gh`'s own login otherwise. It verifies the asset SHA-256 against the pin (and the `.sha256` file against the pin), member safety, manifest equality with the pin, that the tarball holds exactly the manifest's files plus `package/manifest.json` and `package/LICENSE`, and the SHA-256 of every file the manifest lists. It then stages the selected files gzip-compressed, named by their SHA-256, into `internal/stele/languages/dist/any/` and `internal/stele/languages/dist/<platform>/`, following each file's `platform`, together with the pinned manifest. `build-go.mts` always stages before `go build`, unlike the renderer's opt-in `STELE_EMBED_REVIEW_UI`. When staging fails it stops with an error naming the pin and saying how to authenticate: `gh auth login`, or a token that can read `jensvansteen/stele-languages`. Four files, `languages_embedded_<goos>_<goarch>.go`, each embed `dist/any/` and only their own platform's directory. Go's file-name build constraints select them, so a cross-build cannot embed another platform's binary. Committed placeholder files keep each embedded directory non-empty, so `go vet`, `go test`, and editors compile a fresh checkout. An executable whose embedded files lack the manifest (a plain `go build`, or an unsupported platform) exits with code `2` and says it was built without its language adapters, the first time it needs one.
 
 After the host executable is built, `build-go.mts` runs two integration tests. One lists each target's embedded files with `go list` and `GOOS`/`GOARCH`. The other runs `stele language conformance` against the built-in adapters, with `--cases fixtures/language-adapter/recorded` for Stele's own recorded cases (Decision 7).
 
-**Runtime.** A built-in adapter's name, version, and languages come from the pinned manifest compiled into the executable, so a run starts no describe process for it. The build already proved that each adapter describes itself that way. The file is decompressed into `<user cache dir>/stele/languages/<sha256>/<name>`, falling back to the system temporary directory when the user cache is not writable. It is written to a temporary file and renamed, so concurrent runs are safe. Before every run the extracted file is hashed and compared with the pin, and replaced when it differs. `stele-go` runs directly. `stele-typescript` runs as `node <file>` from the project root. A missing `node`, or an adapter that fails before answering, is reported with the Node.js 24 requirement. Adapters that no routed file needs are never started.
+**Runtime.** A built-in adapter's name, version, and languages come from the pinned manifest compiled into the executable, so a run starts no describe process for it. The build already proved that each adapter describes itself that way. The adapter's selected files are decompressed into `<user cache dir>/stele/languages/<sha256 of the executable file>/`, each under its manifest `path` base name, with notices beside the executable, falling back to the system temporary directory when the user cache is not writable. Each file is written to a temporary file and renamed, so concurrent runs are safe. Before every run the extracted executable file is hashed and compared with the pin, and replaced when it differs. An adapter whose manifest entry declares `runtime.node` runs as `node <file>`, and any other adapter runs its file directly, both from the project root. A missing `node`, or an adapter that fails before answering, is reported with the Node.js 24 requirement. Adapters that no routed file needs are never started.
 
 Alternatives considered:
 
@@ -58,6 +68,7 @@ Alternatives considered:
 - *Download adapters at run time.* Rejected: the release is private, verification must work offline, and a run must not depend on the network.
 - *Keep the embedding optional behind a build tag, like the renderer.* Rejected: without adapters Stele cannot read a single anchor, so every build needs them.
 - *Separate npm packages per platform.* Rejected: the same private-access problem, and it would split the verified artifact from the executable.
+- *Select files by name or a fixed `go/<os>-<arch>/` layout.* Rejected: the manifest's `platform` and `executable` fields are the release's contract, so a renamed file in a later release cannot silently select the wrong binary.
 - *Embed uncompressed.* Rejected for size: every platform executable carries the TypeScript bundle, which is about 3.6 MB uncompressed. Only Go's standard `compress/gzip` is needed.
 
 ### 2. A strict `languages` map keyed by adapter name
@@ -187,10 +198,6 @@ The built-in TypeScript adapter describes JavaScript, so routing sends `.js`, `.
 5. Bump `stele-published` to that release, so `verify:self` also uses adapters.
 
 Rollback is a revert. An older Stele reads version 4 evidence as stale and scans with its built-in scanners again.
-
-## Open Questions
-
-- The exact file names inside the release tarball (`stele-go` or `stele-language-go`, and the bundle name) are the release's choice. Core reads them from the manifest, so nothing here depends on them.
 
 ## Verification plan
 
