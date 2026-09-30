@@ -1,0 +1,13 @@
+1
+{
+  "schemaVersion": 1,
+  "verdict": "fail",
+  "openspec": "pass",
+  "execution": "passed",
+  "verification": "fail",
+  "verdicts": {
+    "linkage": "fail",
+    "execution": "passed",
+    "overall": "fail"
+  }
+}

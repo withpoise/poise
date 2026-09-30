@@ -34,6 +34,7 @@ Usage:
                 [--by NAME] [--root PATH]
   stele review [--change ID | --specs] [--phase plan|implementation] [--path PATH]
                [--requirement ID | --scenario ID] [--root PATH] [--output-file PATH] [--json]
+  stele project [--outline | --capability ID...] [--root PATH] [--output-file PATH] [--json]
   stele mcp --root PATH
   stele artifacts push [DIGEST...] [--dry-run] [--evidence-file PATH] [--root PATH] [--json]
   stele artifacts url DIGEST [--expires DURATION] [--evidence-file PATH] [--root PATH] [--json]
@@ -210,6 +211,8 @@ func Run(arguments []string, stdout, stderr io.Writer) int {
 		}
 	case "mcp":
 		return mcpCommand(rest, standardInput, stdout, stderr)
+	case "project":
+		return projectCommand(rest, stdout, stderr)
 	case "language":
 		return languageCommand(rest, stdout, stderr)
 	case "plan":

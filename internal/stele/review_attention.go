@@ -152,6 +152,7 @@ func addRequirementAttention(list attentionList, path string, requirement Review
 			"%s has no resolved implementation anchor", requirement.ID)
 	}
 	addHumanReviewAttention(list, target, requirement.HumanReview, false)
+	addImpactAttention(list, target, requirement.Impact)
 	for _, scenario := range requirement.Scenarios {
 		scenarioTarget := ReviewTarget{
 			Kind: "scenario", ID: scenario.ID, Path: path, RequirementID: requirement.ID, ScenarioID: scenario.ID,
@@ -165,6 +166,18 @@ func addRequirementAttention(list attentionList, path string, requirement Review
 			evidenceTarget.Kind, evidenceTarget.ID = "evidence", evidence.ID
 			addEvidenceAttention(list, evidenceTarget, evidence)
 		}
+	}
+}
+
+// addImpactAttention asks the reviewer to decide, for each requirement that
+// directly relies on a modified requirement, whether it still holds.
+//
+// @implements req.reviewservice.173dddbaa6c2
+func addImpactAttention(list attentionList, target ReviewTarget, impact []IndexSpecLinkEnd) {
+	for _, relying := range impact {
+		list.add(attentionDecision, "upstream-changed", target,
+			"This change modifies %s, and %s %q in %s relies on it; decide whether it still holds",
+			target.RequirementID, relying.ID, relying.Title, relying.Capability)
 	}
 }
 
@@ -206,6 +219,11 @@ func addPlanAttention(list attentionList, plan ReviewPlan) {
 				Path: artifact.Path,
 			}, "The change has no %s at %s", artifact.Kind, artifact.Path)
 		}
+	}
+	for _, requirement := range plan.Requirements {
+		addImpactAttention(list, ReviewTarget{
+			Kind: "requirement", ID: requirement.ID, Path: requirement.Source.Path, RequirementID: requirement.ID,
+		}, requirement.Impact)
 	}
 	for _, scenario := range plan.Scenarios {
 		if len(scenario.EvidenceIDs) == 0 {

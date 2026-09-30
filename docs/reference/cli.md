@@ -14,6 +14,7 @@ stele test [targets...] [--change ID | --specs | --all] [--root PATH] [--evidenc
 stele validate [--change ID | --specs | --all] [--root PATH] [--report-file PATH] [--evidence-file PATH] [--json] [--strict-versions] [SUMMARY] [OUTPUT]
 stele index [--change ID | --specs | --all] [--root PATH] [--output-file PATH] [--json]
 stele review [--change ID | --specs] [--phase plan|implementation] [--path SPEC] [--requirement ID | --scenario ID] [--root PATH] [--output-file PATH] [--json]
+stele project [--outline | --capability ID...] [--root PATH] [--output-file PATH] [--json]
 stele approve [--change ID | --specs] [--evidence ID]... [--scenario ID]... [--all --yes | --confirmed-in-chat] [--by NAME] [--root PATH]
 stele plan migrate [--change ID | --specs] [--root PATH]
 stele ui ids [--change ID] [--check] [--root PATH] [--json]
@@ -367,11 +368,22 @@ Choose exactly one owning scope with `--change ID` or `--specs`. Without either 
 
 The digest covers the phase, scope, and selection and the reviewed saved inputs: for a plan, every planning artifact and the verification plan; for an implementation, specification prose, plan entries and approvals, anchors, excerpts and the digest of every linked source file, execution evidence, and the repository input digest. It excludes the digest field itself, the revision, the worktree state, attention, and human review records. Identical inputs produce byte-identical output and the same digest. See [MCP review](/guide/mcp-review) for the contract.
 
+## `stele project`
+
+Prints the canonical [`ProjectSnapshotV1`](/reference/project-snapshot) of the whole project: every current capability with its requirements, scenarios, implementation and test locations, and evidence state, every active change with its lifecycle stage and what blocks the next one, the ordered project attention, and a UI verification summary when UI plans exist. It writes JSON to standard output or the same bytes to `--output-file PATH`; `--json` is accepted for consistency. Composing it never runs a test or writes anything else.
+
+| Option | Meaning |
+|---|---|
+| `--outline` | List every capability with its purpose, changes, and counts, without requirements. |
+| `--capability ID` | Present this capability, a directory under `openspec/specs`, in full and the others as in the outline. Repeatable. |
+
+Every page carries the same digest for the same repository state. An unknown capability, `--outline` with `--capability`, and `--change`, `--specs`, or `--all` exit with code `2` and print no snapshot.
+
 ## `stele mcp`
 
 Runs a local MCP server over standard input and output for one required `--root PATH`. Standard output contains only MCP protocol messages and logs use standard error. The canonical root is fixed for the session; tool arguments cannot choose another project.
 
-The published RC.8 server exposes `stele_list_reviews`, `stele_get_review`, `stele_open_review`, `stele_run_evidence`, `stele_approve_plan`, and `stele_record_review`. It returns structured review data without requiring a renderer. Renderer-enabled builds additionally expose the `ui://stele/review/v1` MCP Apps resource and `stele_open_full_review` for a digest-checked loopback full review. Mutations require the phase, explicit IDs or targets, reviewer identity where applicable, and the current review digest. See [MCP review](/guide/mcp-review) for host setup, persistence, and the distinction between plan approval and human sign-off.
+The server exposes `stele_list_reviews`, `stele_get_review`, `stele_open_review`, `stele_get_project`, `stele_run_evidence`, `stele_approve_plan`, and `stele_record_review`. It returns structured review data without requiring a renderer. Renderer-enabled builds additionally expose the `ui://stele/review/v1` MCP Apps resource and `stele_open_full_review` for a digest-checked loopback full review. Mutations require the phase, explicit IDs or targets, reviewer identity where applicable, and the current review digest. See [MCP review](/guide/mcp-review) for host setup, persistence, and the distinction between plan approval and human sign-off.
 
 ## `stele artifacts`
 
@@ -692,6 +704,11 @@ Every code belongs to one stage, and the report prints its meaning and fix:
 | `SPEC_TARGETS_MALFORMED`, `SPEC_TARGET_UNKNOWN` | Specifications | A target list is empty, repeats a name, holds an invalid name, or names a target `stele.config.json` does not configure |
 | `SPEC_TARGETS_WIDENED`, `SPEC_TARGETS_MISPLACED`, `SPEC_TARGETS_UNDECLARED` | Specifications | A `Targets:` line widens its parent, is outside a heading's metadata block, or appears in a specification without a `targets` field |
 | `SPEC_TARGETS_MISMATCH`, `SPEC_TARGETS_CHANGE_UNCOVERED` | Specifications | A delta spec declares targets differently from its current specification, or changes them without listing every affected requirement; see [Targets](/guide/targets) |
+| `SPEC_LINK_MALFORMED`, `SPEC_LINK_MISPLACED` | Specifications | A `Relies on:` line does not name one distinct other requirement ID with an optional title in parentheses, or lies outside a requirement heading's metadata block; see [Specification links](/guide/spec-links) |
+| `SPEC_LINK_UNKNOWN` | Specifications | A `Relies on:` line names a requirement the scope does not declare; the message names the active change that alone declares it |
+| `SPEC_LINK_REMOVED` | Specifications | A change removes a requirement that current requirements rely on without changing them |
+| `SPEC_LINK_TITLE_STALE` | Specifications | A link's title differs from the relied-on requirement's title (warning) |
+| `SPEC_LINK_UPSTREAM_CHANGED` | Specifications | A change modifies a requirement that current requirements it keeps rely on; the report groups them under the modified requirement (warning) |
 | `PLAN_UNAPPROVED`, `PLAN_APPROVAL_STALE` | Plan approval | An entry is not approved, or changed since approval; run `stele approve` |
 | `PLAN_EVIDENCE_MISSING`, `PLAN_EVIDENCE_INVALID`, `PLAN_UNKNOWN_ID`, `PLAN_CHANGE_MISMATCH` | Plan approval | The plan misses, misstates, or does not belong to its scenarios |
 | `PLAN_CODE_MISSING`, `PLAN_TEST_MISSING`, `PLAN_V1_DEPRECATED` | Plan approval | Version 1 plans; run `stele plan migrate` |

@@ -17,6 +17,8 @@ type Diagnostic struct {
 	Source     *Source `json:"source"`
 	// target attributes a finding to one target for its verdicts.
 	target string
+	// detail is an extra line the human report shows under the finding.
+	detail string
 }
 
 // ScenarioStep is one `- **KEYWORD** text` bullet of a scenario.
@@ -64,6 +66,9 @@ type Requirement struct {
 	Targeted        bool
 	targetsDeclared bool
 	targetsLine     int
+	// ReliesOn lists the requirement's well-formed `Relies on:` lines in line
+	// order, nil without any.
+	ReliesOn []SpecLink
 }
 
 // ParsedSpecs contains the canonical behaviors and diagnostics read from OpenSpec.
@@ -77,6 +82,8 @@ type ParsedSpecs struct {
 	// and Renamed the old names under `## RENAMED Requirements`.
 	Removed []RemovedRequirement
 	Renamed []RemovedRequirement
+	// links is the scope's resolved specification link graph.
+	links specLinkGraph
 }
 
 // RemovedRequirement is a requirement that a delta spec removes, by name.

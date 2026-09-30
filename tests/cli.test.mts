@@ -187,6 +187,88 @@ void test("rejects an invalid installed review selection", async (context: TestC
   }
 });
 
+interface ProjectSnapshot {
+  readonly digest: string;
+  readonly capabilityIds: readonly string[];
+  readonly changeIds: readonly string[];
+}
+
+function identifiers(value: unknown): readonly string[] {
+  assert.ok(isArray(value));
+  return value.map((item: unknown): string => {
+    assert.ok(isRecord(item) && typeof item.id === "string");
+    return item.id;
+  });
+}
+
+function parseProjectSnapshot(value: string): ProjectSnapshot {
+  const parsed: unknown = JSON.parse(value);
+  assert.ok(isRecord(parsed));
+  assert.equal(parsed.schemaVersion, 1);
+  assert.ok(typeof parsed.digest === "string");
+  return { digest: parsed.digest, capabilityIds: identifiers(parsed.capabilities), changeIds: identifiers(parsed.changes) };
+}
+
+async function projectFixture(context: TestContext): Promise<string> {
+  const root: string = await passingFixture(context);
+  await fs.mkdir(path.join(root, "openspec/specs/notes"), { recursive: true });
+  await fs.writeFile(path.join(root, "openspec/specs/notes/spec.md"), [
+    "# notes Specification",
+    "",
+    "## Purpose",
+    "",
+    "Keep notes.",
+    "",
+    "## Requirements",
+    "",
+    "### Requirement: Keep a note",
+    "Verification-ID: req.notes.0123456789ab",
+    "",
+    "The system SHALL keep a note.",
+    "",
+    "#### Scenario: Keep entered text",
+    "Verification-ID: scn.notes.abcdef012345",
+    "",
+    "- **WHEN** a user enters a note",
+    "- **THEN** the note is kept",
+    "",
+  ].join("\n"));
+  return root;
+}
+
+// @verifies scn.projectsnapshot.4974c307e285.e2e
+void test("prints the canonical project snapshot", async (context: TestContext): Promise<void> => {
+  const root: string = await projectFixture(context);
+  const arguments_: readonly string[] = ["project", "--root", root, "--json"];
+  const result: SpawnSyncReturns<string> = cli(arguments_);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr, "");
+  const snapshot: ProjectSnapshot = parseProjectSnapshot(result.stdout);
+  assert.match(snapshot.digest, /^sha256:[0-9a-f]{64}$/v);
+  assert.deepEqual(snapshot.capabilityIds, ["notes"]);
+  assert.deepEqual(snapshot.changeIds, ["example"]);
+  assert.equal(cli(arguments_).stdout, result.stdout);
+  const written: SpawnSyncReturns<string> = cli([...arguments_, "--output-file", "artifacts/project.json"]);
+  assert.equal(written.status, 0, written.stderr);
+  assert.equal(written.stdout, "");
+  assert.equal(await fs.readFile(path.join(root, "artifacts/project.json"), "utf8"), result.stdout);
+});
+
+// @verifies scn.projectsnapshot.36a524100b37.e2e
+void test("rejects an invalid project selection", async (context: TestContext): Promise<void> => {
+  const root: string = await projectFixture(context);
+  for (const [arguments_, message] of [
+    [["--capability", "missing"], /"missing" is not a current capability/v],
+    [["--outline", "--capability", "notes"], /--outline cannot be combined with --capability/v],
+    [["--change", "example"], /does not accept --change/v],
+  ] as const) {
+    const result: SpawnSyncReturns<string> = cli(["project", "--root", root, ...arguments_]);
+    assert.equal(result.status, 2, result.stdout);
+    assert.equal(result.stdout, "");
+    assert.match(result.stderr, message);
+  }
+});
+
 // @verifies scn.verify.a2c7e48b610f.e2e
 void test("returns stable failure exit codes", async (context: TestContext): Promise<void> => {
   const root: string = await fs.mkdtemp(path.join(os.tmpdir(), "stele-cli-fail-"));
@@ -1512,4 +1594,156 @@ void test("keeps presigned artifact links out of records and logs", async (conte
   for (const text of [...outputs, ...files]) {
     assert.doesNotMatch(text, /X-Amz-Signature=|X-Amz-Credential=|stele-cli-secret-never-printed|stele-cli-session-never-printed/v);
   }
+});
+
+const COMPATIBLE_FIXTURES: string = path.join(ROOT, "tests/fixtures/spec-links-compatible");
+
+/** Builds a project without spec links: current specifications, an archived plan, and a change that modifies one requirement. */
+async function linkFreeFixture(context: TestContext): Promise<string> {
+  const root: string = await fs.mkdtemp(path.join(os.tmpdir(), "stele-cli-link-free-"));
+  context.after((): Promise<void> => fs.rm(root, { recursive: true }));
+  const requirement = (title: string, id: string, text: string, scenario: string): readonly string[] => [
+    `### Requirement: ${title}`, `Verification-ID: ${id}`, "", text, "",
+    "#### Scenario: Save entered text", `Verification-ID: ${scenario}`, "",
+    "- **WHEN** a user enters a todo", "- **THEN** the todo is saved", "",
+  ];
+  const add: readonly string[] = requirement("Add a todo", "req.todo.0123456789ab",
+    "The application SHALL add a todo from entered text.", "scn.todo.abcdef012345");
+  await writeProjectFile(root, "package.json", ['{ "type": "module" }', ""]);
+  await writeProjectFile(root, "openspec/config.yaml", ["schema: spec-driven", ""]);
+  await writeProjectFile(root, "openspec/specs/todo/spec.md", [
+    "<!-" + "- stele: spec v1 -->", "# todo Specification", "",
+    "## Purpose", "Record the todos a user enters, so the user can manage the work later.", "",
+    "## Requirements", "", ...add,
+  ]);
+  const archive = "openspec/changes/archive/2026-01-01-todo-basics";
+  await writeProjectFile(root, `${archive}/specs/todo/spec.md`, ["<!-" + "- stele: spec v1 -->", "## ADDED Requirements", "", ...add]);
+  const plan = (changeId: string, scenario: string): readonly string[] => [JSON.stringify({
+    schemaVersion: 2, changeId,
+    scenarios: { [scenario]: { evidence: [{ id: `${scenario}.unit`, level: "unit", rationale: "Pure logic." }] } },
+  }, null, 2), ""];
+  await writeProjectFile(root, `${archive}/linkage-plan.json`, plan("todo-basics", "scn.todo.abcdef012345"));
+  const change = "openspec/changes/todo-edit";
+  await writeProjectFile(root, `${change}/proposal.md`, ["## Why", "", "Users mistype todos and need to trim them.", ""]);
+  await writeProjectFile(root, `${change}/design.md`, ["## Context", "", "Trim `req.todo.0123456789ab` input.", ""]);
+  await writeProjectFile(root, `${change}/tasks.md`, ["## 1. Work", "", "- [ ] 1.1 Trim todos", ""]);
+  await writeProjectFile(root, `${change}/specs/todo/spec.md`, [
+    "<!-" + "- stele: spec v1 -->", "## MODIFIED Requirements", "",
+    ...requirement("Add a todo", "req.todo.0123456789ab",
+      "The application SHALL add a todo from entered text without surrounding whitespace.", "scn.todo.abcdef012345"),
+  ]);
+  await writeProjectFile(root, `${change}/linkage-plan.json`, plan("todo-edit", "scn.todo.abcdef012345"));
+  await writeProjectFile(root, "src/todo.mts", [
+    "// @" + "implements req.todo.0123456789ab",
+    "export function addTodo(text: string): { text: string } { return { text: text.trim() }; }",
+    "",
+  ]);
+  await writeProjectFile(root, "tests/todo.test.mts", [
+    'import assert from "node:assert/strict";',
+    'import test from "node:test";',
+    'import { addTodo } from "../src/todo.mts";',
+    "// @" + "verifies scn.todo.abcdef012345.unit",
+    'void test("saves entered text", (): void => { assert.equal(addTodo(" ship ").text, "ship"); });',
+    "",
+  ]);
+  return root;
+}
+
+// @verifies scn.speclinks.646dd7a196ab.e2e
+void test("produces the output of the build before spec links without links", async (context: TestContext): Promise<void> => {
+  const root: string = await linkFreeFixture(context);
+  const version: string = cli(["--version"]).stdout.trim();
+  const outputs: Readonly<Record<string, SpawnSyncReturns<string>>> = {
+    "validate-specs.txt": cli(["validate", "--specs", "--json", "--root", root]),
+    "index-change.txt": cli(["index", "--change", "todo-edit", "--root", root]),
+    "review-change.txt": cli(["review", "--change", "todo-edit", "--json", "--root", root]),
+  };
+  for (const [name, result] of Object.entries(outputs)) {
+    const actual = `${String(result.status)}\n${result.stdout.replaceAll(version, "<version>").replaceAll(root, "<root>")}`;
+    const recorded: string = path.join(COMPATIBLE_FIXTURES, name);
+    if (process.env.STELE_RECORD_COMPATIBLE === "1") {
+      await fs.mkdir(COMPATIBLE_FIXTURES, { recursive: true });
+      await fs.writeFile(recorded, actual);
+    }
+    assert.equal(actual, await fs.readFile(recorded, "utf8"), name);
+  }
+  assert.doesNotMatch(Object.values(outputs).map((result: SpawnSyncReturns<string>): string => result.stdout).join("\n"),
+    /reliesOn|reliedOnBy|impact|SPEC_LINK/v);
+});
+
+// @verifies scn.speclinks.2a97be971cd2.e2e
+void test("reports the requirements that rely on a modified requirement", async (context: TestContext): Promise<void> => {
+  const root: string = await fs.mkdtemp(path.join(os.tmpdir(), "stele-cli-links-"));
+  context.after((): Promise<void> => fs.rm(root, { recursive: true }));
+  const billing = "req.domainbilling.aaaaaaaaaaaa";
+  const scenario = "scn.domainbilling.aaaaaaaaaaab";
+  const requirement = (title: string, id: string, text: string, scenarioID: string, ...meta: readonly string[]): readonly string[] => [
+    `### Requirement: ${title}`, `Verification-ID: ${id}`, ...meta, "", `The platform SHALL ${text}.`, "",
+    `#### Scenario: ${title}`, `Verification-ID: ${scenarioID}`, "", "- **WHEN** it happens", `- **THEN** ${text}`, "",
+  ];
+  const current = (capability: string, lines: readonly string[]): readonly string[] => [
+    "<!-" + "- stele: spec v1 -->", `# ${capability} Specification`, "",
+    "## Purpose", `Describe the ${capability} behavior that the platform builds on.`, "", "## Requirements", "", ...lines,
+  ];
+  const relies = `Relies on: ${billing} (Charge rent on the first day of the month)`;
+  await writeProjectFile(root, "package.json", ['{ "type": "module" }', ""]);
+  await writeProjectFile(root, "openspec/config.yaml", ["schema: spec-driven", ""]);
+  await writeProjectFile(root, "openspec/specs/domain/billing/spec.md", current("domain/billing",
+    requirement("Charge rent on the first day of the month", billing, "charge rent on the first day of the month", scenario)));
+  await writeProjectFile(root, "openspec/specs/community/rents/spec.md", current("community/rents",
+    requirement("Show the rents of a tenant", "req.communityrents.cccccccccccc", "show the rents of a tenant",
+      "scn.communityrents.cccccccccccd", relies)));
+  await writeProjectFile(root, "openspec/specs/admin/rents/spec.md", current("admin/rents",
+    requirement("List overdue rents", "req.adminrents.dddddddddddd", "list overdue rents", "scn.adminrents.ddddddddddde", relies)));
+  const change = "openspec/changes/reprice";
+  await writeProjectFile(root, `${change}/proposal.md`, ["## Why", "", "Tenants are paid on the fifth.", ""]);
+  await writeProjectFile(root, `${change}/tasks.md`, ["## 1. Work", "", "- [ ] 1.1 Move the charge day", ""]);
+  await writeProjectFile(root, `${change}/specs/domain/billing/spec.md`, [
+    "<!-" + "- stele: spec v1 -->", "## MODIFIED Requirements", "",
+    ...requirement("Charge rent on the first day of the month", billing, "charge rent on the fifth day of the month", scenario),
+  ]);
+  await writeProjectFile(root, `${change}/linkage-plan.json`, [JSON.stringify({
+    schemaVersion: 2, changeId: "reprice",
+    scenarios: { [scenario]: { evidence: [{ id: `${scenario}.unit`, level: "unit", rationale: "Pure logic." }] } },
+  }, null, 2), ""]);
+  await writeProjectFile(root, "src/billing.mts", [
+    "// @" + `implements ${billing}`, "export function chargeDay(): number { return 5; }", "",
+  ]);
+  await writeProjectFile(root, "tests/billing.test.mts", [
+    'import assert from "node:assert/strict";', 'import test from "node:test";',
+    'import { chargeDay } from "../src/billing.mts";',
+    "// @" + `verifies ${scenario}.unit`,
+    'void test("charges on the fifth", (): void => { assert.equal(chargeDay(), 5); });', "",
+  ]);
+  const approved: SpawnSyncReturns<string> = cli(["approve", "--root", root, "--change", "reprice", "--all", "--yes", "--by", "Tester"]);
+  assert.equal(approved.status, 0, approved.stdout + approved.stderr);
+
+  const human: SpawnSyncReturns<string> = cli(["verify", "--root", root, "--change", "reprice", "--color", "never"]);
+  assert.equal(human.status, 0, human.stdout + human.stderr);
+  assert.match(human.stdout, new RegExp([
+    String.raw`  SPEC_LINK_UPSTREAM_CHANGED ×2  The change modifies a requirement that other requirements rely on\.`,
+    String.raw`    → Fix: [^\n]+`,
+    String.raw`    req\.domainbilling\.aaaaaaaaaaaa  Charge rent on the first day of the month  openspec/changes/reprice/specs/domain/billing/spec\.md:4`,
+    String.raw`      relied on by req\.adminrents\.dddddddddddd "List overdue rents" \(admin/rents\)`,
+    String.raw`      relied on by req\.communityrents\.cccccccccccc "Show the rents of a tenant" \(community/rents\)`,
+  ].join("\n"), "v"));
+
+  const summarized: SpawnSyncReturns<string> = cli([
+    "verify", "--root", root, "--change", "reprice", "--summary-file", "out/summary.md", "--step-summary=never",
+  ]);
+  assert.equal(summarized.status, 0, summarized.stdout + summarized.stderr);
+  assert.match(await fs.readFile(path.join(root, "out/summary.md"), "utf8"),
+    /SPEC_LINK_UPSTREAM_CHANGED[^\n]*×2[\s\S]*relied on by req\.adminrents\.dddddddddddd/v);
+
+  const json: SpawnSyncReturns<string> = cli(["verify", "--root", root, "--change", "reprice", "--json"]);
+  assert.equal(json.status, 0, json.stdout + json.stderr);
+  const document: unknown = JSON.parse(json.stdout);
+  assert.ok(isRecord(document) && isArray(document.diagnostics));
+  const upstream: readonly unknown[] = document.diagnostics.filter((item: unknown): boolean =>
+    isRecord(item) && item.code === "SPEC_LINK_UPSTREAM_CHANGED");
+  assert.deepEqual(upstream.map((item: unknown): unknown => isRecord(item) ? [item.severity, item.identityId] : null), [
+    ["warning", billing], ["warning", billing],
+  ]);
+  assert.match(upstream.map((item: unknown): string => isRecord(item) ? String(item.message) : "").join("\n"),
+    /^req\.adminrents\.dddddddddddd "List overdue rents" in admin\/rents relies on req\.domainbilling\.aaaaaaaaaaaa/v);
 });

@@ -170,3 +170,42 @@ func reviewOutputSchema() map[string]any {
 		}},
 	}
 }
+
+func projectInputSchema() map[string]any {
+	return map[string]any{
+		"type": "object", "additionalProperties": false,
+		"properties": map[string]any{
+			"outline": map[string]any{"type": "boolean"},
+			"capabilities": map[string]any{
+				"type": "array", "uniqueItems": true, "items": map[string]any{"type": "string", "minLength": 1},
+			},
+		},
+	}
+}
+
+func projectOutputSchema() map[string]any {
+	return map[string]any{
+		"type": "object", "additionalProperties": false, "required": []string{"snapshot"},
+		// The snapshot stays open: version 1 grows by additive fields.
+		"properties": map[string]any{"snapshot": map[string]any{
+			"type": "object",
+			"required": []string{
+				"schemaVersion", "project", "repository", "digest", "selection", "capabilities", "changes",
+				"attention", "attentionTotal",
+			},
+			"properties": map[string]any{
+				"schemaVersion":  map[string]any{"type": "integer", "const": projectSnapshotSchemaVersion},
+				"project":        map[string]any{"type": "object"},
+				"revision":       map[string]any{"type": "string"},
+				"repository":     map[string]any{"type": "object"},
+				"digest":         digestSchema(),
+				"selection":      map[string]any{"type": "object"},
+				"capabilities":   map[string]any{"type": "array"},
+				"changes":        map[string]any{"type": "array"},
+				"attention":      map[string]any{"type": "array"},
+				"attentionTotal": map[string]any{"type": "integer", "minimum": 0},
+				"ui":             map[string]any{"type": "object"},
+			},
+		}},
+	}
+}

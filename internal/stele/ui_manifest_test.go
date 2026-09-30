@@ -272,4 +272,19 @@ func TestUIManifestRejectsARemoteReference(t *testing.T) {
 	if !strings.Contains(stdout, `"remote": {`) || !strings.Contains(stdout, `"bucket": "b"`) {
 		t.Fatalf("the review lacks the remote reference:\n%s", stdout)
 	}
+	// The design coverage cells carry the same capture with its remote.
+	var review UiReviewV1
+	mustJSONUnmarshal(t, stdout, &review)
+	carried := false
+	for _, row := range review.UiScopes[0].DesignCoverage.Rows {
+		for _, cell := range row.Cells {
+			for _, capture := range cell.Captures {
+				carried = carried || capture.ID == stored.Capture && capture.Actual.Remote != nil &&
+					capture.Actual.Remote.Bucket == "b"
+			}
+		}
+	}
+	if !carried {
+		t.Fatal("the design coverage cell lacks the remote reference")
+	}
 }

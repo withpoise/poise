@@ -21,7 +21,7 @@ import (
 
 // mcpReviewToolNames is the exact structured tool set, in registration order.
 var mcpReviewToolNames = []string{
-	"stele_list_reviews", "stele_get_review", "stele_open_review",
+	"stele_list_reviews", "stele_get_review", "stele_open_review", "stele_get_project",
 	"stele_run_evidence", "stele_approve_plan", "stele_record_review",
 }
 
@@ -58,6 +58,16 @@ type mcpReviewOutput struct {
 	Snapshot ReviewSnapshotV1 `json:"snapshot"`
 }
 
+// mcpProjectInput selects the page of the project snapshot.
+type mcpProjectInput struct {
+	Outline      bool     `json:"outline,omitempty"`
+	Capabilities []string `json:"capabilities,omitempty"`
+}
+
+type mcpProjectOutput struct {
+	Snapshot ProjectSnapshotV1 `json:"snapshot"`
+}
+
 type mcpRunEvidenceInput struct {
 	Phase          string            `json:"phase,omitempty"`
 	Scope          ReviewScope       `json:"scope"`
@@ -92,6 +102,7 @@ type mcpRecordReviewInput struct {
 type mcpReviewBackend interface {
 	ListReviews(context.Context) ([]mcpReviewSummary, error)
 	GetReview(context.Context, mcpReviewInput) (ReviewSnapshotV1, error)
+	GetProject(context.Context, mcpProjectInput) (ProjectSnapshotV1, error)
 	RunEvidence(context.Context, mcpRunEvidenceInput, func(string, float64, float64)) (ReviewSnapshotV1, error)
 	ApprovePlan(context.Context, mcpApprovePlanInput) (ReviewSnapshotV1, error)
 	RecordReview(context.Context, mcpRecordReviewInput) (ReviewSnapshotV1, error)
@@ -198,6 +209,19 @@ func (backend *diskMCPReviewBackend) GetReview(ctx context.Context, input mcpRev
 		return ReviewSnapshotV1{}, err
 	}
 	return ComposeReviewSnapshot(backend.root, backend.reviewRequest(input))
+}
+
+// GetProject composes the project snapshot of the configured root. It reads
+// only and never writes or runs anything.
+func (backend *diskMCPReviewBackend) GetProject(ctx context.Context, input mcpProjectInput) (ProjectSnapshotV1,
+	error,
+) {
+	if err := ctx.Err(); err != nil {
+		return ProjectSnapshotV1{}, err
+	}
+	return ComposeProjectSnapshot(backend.root, ProjectRequest{
+		Outline: input.Outline, Capabilities: input.Capabilities, files: backend.files,
+	})
 }
 
 func (backend *diskMCPReviewBackend) reviewRequest(input mcpReviewInput) ReviewRequest {
@@ -509,6 +533,25 @@ func addMCPReadTools(server *mcp.Server, backend mcpReviewBackend, stderr io.Wri
 		open.Meta = meta
 	}
 	server.AddTool(open, mcpToolHandler(stderr, meta, getReview))
+	addMCPProjectTool(server, backend, stderr)
+}
+
+// addMCPProjectTool registers the read-only project snapshot tool.
+//
+// @implements req.projectsnapshot.78eb05e262d2
+func addMCPProjectTool(server *mcp.Server, backend mcpReviewBackend, stderr io.Writer) {
+	project := readTool("stele_get_project",
+		"Get the canonical Stele project snapshot: current specifications and active changes", projectInputSchema())
+	project.OutputSchema = projectOutputSchema()
+	server.AddTool(project, mcpToolHandler(stderr, nil,
+		func(ctx context.Context, _ *mcp.CallToolRequest, raw json.RawMessage) (any, error) {
+			var input mcpProjectInput
+			if err := decodeMCPInput(raw, &input); err != nil {
+				return nil, err
+			}
+			snapshot, err := backend.GetProject(ctx, input)
+			return mcpProjectOutput{Snapshot: snapshot}, err
+		}))
 }
 
 func addMCPMutationTools(server *mcp.Server, backend mcpReviewBackend, stderr io.Writer) {

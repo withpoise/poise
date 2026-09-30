@@ -18,6 +18,7 @@ var (
 	stepBulletPattern     = regexp.MustCompile(`^[-*+]\s+(.*)$`)
 	stepKeywordPattern    = regexp.MustCompile(`^\*\*([A-Za-z][A-Za-z ]*?)\*\*:?\s*(.*)$`)
 	targetsLinePattern    = regexp.MustCompile(`^Targets:(.*)$`)
+	reliesOnLinePattern   = regexp.MustCompile(`^Relies on:(.*)$`)
 	// removedBulletPattern matches the bullet form of a removed requirement,
 	// such as "- `### Requirement: Export todos`".
 	removedBulletPattern = regexp.MustCompile("^\\s*[-*+]\\s*`?###\\s*Requirement:\\s*(.+?)`?\\s*$")
@@ -78,6 +79,7 @@ func parseScopeSpecs(root string, scope verificationScope) (ParsedSpecs, error) 
 	if err == nil {
 		resolveSpecTargets(&parsed, scope.targets)
 		compareDeltaTargets(root, scope, &parsed)
+		resolveSpecLinks(root, scope, &parsed)
 		sort.Slice(parsed.Diagnostics, func(i, j int) bool {
 			return diagnosticKey(parsed.Diagnostics[i]) < diagnosticKey(parsed.Diagnostics[j])
 		})
@@ -145,6 +147,7 @@ func parseSpecFile(repo repoFiles, path, relativePath, fix string) ([]Requiremen
 		parser.parseLine(scanner.Text())
 	}
 	finishSpecText(parser.requirements)
+	parser.diagnostics = append(parser.diagnostics, checkOwnLinks(relativePath, parser.requirements)...)
 	parser.diagnostics = append(parser.diagnostics, classifier.diagnostics(fix)...)
 	names := deltaNames{removed: parser.removed, renamed: parser.renamed}
 	return parser.requirements, parser.diagnostics, classifier.result(), names, scanner.Err()
@@ -217,6 +220,9 @@ func (parser *specFileParser) parseLine(line string) {
 		}
 	}
 	if match := targetsLinePattern.FindStringSubmatch(line); match != nil && parser.parseTargetsLine(match[1]) {
+		return
+	}
+	if match := reliesOnLinePattern.FindStringSubmatch(line); match != nil && parser.parseReliesOnLine(match[1]) {
 		return
 	}
 	if strings.TrimSpace(line) != "" && !verificationIDPattern.MatchString(line) &&

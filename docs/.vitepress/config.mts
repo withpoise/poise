@@ -31,6 +31,7 @@ export default defineConfig({
           { text: "Continuous integration", link: "/guide/continuous-integration" },
           { text: "Use Stele with OpenSpec", link: "/guide/openspec" },
           { text: "Targets", link: "/guide/targets" },
+          { text: "Specification links", link: "/guide/spec-links" },
           { text: "UI verification", link: "/guide/ui-verification" },
           { text: "Use a local package", link: "/guide/local-package" },
           { text: "Editor integration", link: "/guide/editors" },
@@ -54,6 +55,7 @@ export default defineConfig({
         items: [
           { text: "CLI", link: "/reference/cli" },
           { text: "Link index", link: "/reference/link-index" },
+          { text: "Project snapshot", link: "/reference/project-snapshot" },
           { text: "Language adapters", link: "/reference/language-adapters" },
           { text: "Package architecture", link: "/reference/architecture" },
           { text: "Versions", link: "/reference/versions" },
