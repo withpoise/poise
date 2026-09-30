@@ -133,7 +133,7 @@ Additive: a new command, tool, fixture directory, and document. Nothing existing
 
 ## Verification Plan
 
-Proposed, awaiting approval.
+Approved by jensvansteen on 2026-09-30, confirmed in chat.
 
 | Scenario | Level | Evidence ID | Advisory placement | Rationale |
 |---|---|---|---|---|
