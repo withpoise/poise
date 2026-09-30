@@ -569,8 +569,9 @@ void test("inserts and checks verification IDs", async (context: TestContext): P
   const inserted: SpawnSyncReturns<string> = cli(["ids", ...scope]);
   assert.equal(inserted.status, 0, inserted.stderr);
   const content: string = await fs.readFile(specPath, "utf8");
-  assert.match(content, /### Requirement: Add a todo\nVerification-ID: req\.todo\.[a-f0-9]{12}\n/v);
-  assert.match(content, /#### Scenario: Save entered text\nVerification-ID: scn\.todo\.[a-f0-9]{12}\n/v);
+  assert.match(content, /^<!-{2} stele: spec v2 -->\n/v);
+  assert.match(content, /### Requirement: Add a todo\n<!-{2} id: req\.todo\.[a-f0-9]{12} -->\n/v);
+  assert.match(content, /#### Scenario: Save entered text\n<!-{2} id: scn\.todo\.[a-f0-9]{12} -->\n/v);
 
   const checked: SpawnSyncReturns<string> = cli(["ids", ...scope, "--check"]);
   assert.equal(checked.status, 0, checked.stdout);
@@ -626,7 +627,7 @@ void test("checks and adds Stele annotations", async (context: TestContext): Pro
   const written: SpawnSyncReturns<string> = cli(["annotate", ...scope]);
   assert.equal(written.status, 0, written.stderr);
   assert.match(written.stdout, /annotated openspec\/specs\/plain\/spec\.md/v);
-  assert.equal(await fs.readFile(plain, "utf8"), "<!-- stele: spec v1 -->\r\n# plain Specification\r\n");
+  assert.equal(await fs.readFile(plain, "utf8"), "<!-- stele: spec v2 -->\r\n# plain Specification\r\n");
 
   const checked: SpawnSyncReturns<string> = cli(["annotate", ...scope, "--check", "--json"]);
   assert.equal(checked.status, 0, checked.stdout);
@@ -1463,6 +1464,34 @@ void test("previews a UI mapping before it is approved", async (context: TestCon
   const verified: SpawnSyncReturns<string> = run(["verify", "--stage", "proposal", "--json"]);
   assert.equal(verified.status, 1, verified.stdout);
   assert.match(verified.stdout, /UI_MAPPING_UNAPPROVED/v);
+});
+
+// @verifies scn.ids.f66a12f01e2d.e2e
+void test("migrates to hidden identities without staling approvals or results", async (context: TestContext): Promise<void> => {
+  const { root, run }: PlannedUIJourney = await discoveredUIJourney(context, "stele-cli-migrate-");
+  const approved: SpawnSyncReturns<string> = run(["ui", "approve", "--all", "--yes", "--by", "Tester"]);
+  assert.equal(approved.status, 0, approved.stdout + approved.stderr);
+  const tested: SpawnSyncReturns<string> = run(["test"]);
+  assert.equal(tested.status, 0, tested.stdout + tested.stderr);
+  const observe = (): string[] => [["verify", "--json"], ["index"], ["ui", "show", "--color", "never"]].map(
+    (args: string[]): string => run(args).stdout.replaceAll(/"v[12]"/gv, '"v?"'),
+  );
+  const before: string[] = observe();
+  const spec: string = path.join(root, "openspec/changes/checkout/specs/checkout/spec.md");
+  const original: string = await fs.readFile(spec, "utf8");
+
+  const migrated: SpawnSyncReturns<string> = run(["ids", "--migrate"]);
+  assert.equal(migrated.status, 0, migrated.stdout + migrated.stderr);
+  assert.match(migrated.stdout, /✓ migrated 1 specification files to format version 2/v);
+  const converted: string = await fs.readFile(spec, "utf8");
+  assert.equal(converted, original.replace("spec v1", "spec v2")
+    .replace("Verification-ID: req.checkout.0123456789ab", "<!-" + "- id: req.checkout.0123456789ab -->")
+    .replace("Verification-ID: scn.checkout.abcdef012345", "<!-" + "- id: scn.checkout.abcdef012345 -->"));
+
+  const after: string[] = observe();
+  assert.deepEqual(after, before);
+  assert.doesNotMatch(after[0] ?? "", /PLAN_APPROVAL_STALE|PLAN_UNAPPROVED|UI_MAPPING_APPROVAL_STALE|UI_MAPPING_UNAPPROVED|EXECUTION_STALE/v);
+  assert.match(after[0] ?? "", /"outcome": "passed"/v);
 });
 
 // @verifies scn.designcoverage.8b6d6fac6613.e2e

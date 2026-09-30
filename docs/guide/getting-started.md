@@ -54,7 +54,7 @@ from non-empty text.
 
 The agent creates the OpenSpec change under `openspec/changes/todo-basics/`, then runs the Stele planning step and stops with "Plan ready." Review the result before anything is implemented:
 
-- the specifications, where `stele ids` inserted a `Verification-ID` below every requirement and scenario;
+- the specifications, where `stele ids` inserted a hidden `<!-- id: … -->` Verification-ID below every requirement and scenario;
 - `design.md`, with the technical approach;
 - `linkage-plan.json`, the verification plan: one or more evidence entries for every scenario, each with a level, a rationale, and an advisory placement. It is the only record of the planned evidence and its approval. `stele review --change todo-basics --phase plan` shows every entry beside its scenario.
 
@@ -83,16 +83,16 @@ npx stele ids --change todo-basics
 `stele ids` also starts each delta spec with the annotation that marks it as a Stele specification, if it lacks one:
 
 ```markdown
-<!-- stele: spec v1 -->
+<!-- stele: spec v2 -->
 ## ADDED Requirements
 
 ### Requirement: Add a todo
-Verification-ID: req.todo.22b616c90f42
+<!-- id: req.todo.22b616c90f42 -->
 
 The system SHALL add a todo with the entered title.
 
 #### Scenario: Non-empty title
-Verification-ID: scn.todo.20d9cd2785a4
+<!-- id: scn.todo.20d9cd2785a4 -->
 
 - **WHEN** the user enters a non-empty title
 - **THEN** a todo with that title is added

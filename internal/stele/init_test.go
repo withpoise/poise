@@ -188,7 +188,7 @@ func TestInitAnnotatesExistingSpecificationsOnce(t *testing.T) {
 		"openspec/changes/active/specs/demo/spec.md",
 		"openspec/changes/active/specs/other/spec.md",
 	} {
-		if !strings.Contains(stdout, path) || !strings.HasPrefix(readTestFile(t, root, path), annotationCanonical) {
+		if !strings.Contains(stdout, path) || !strings.HasPrefix(readTestFile(t, root, path), "<!-- stele: spec v") {
 			t.Fatalf("init did not annotate and list %s: %q", path, stdout)
 		}
 	}

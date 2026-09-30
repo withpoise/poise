@@ -34,7 +34,7 @@ const REPLACED_ARCHIVE_GUIDANCE = new Map([
   ["Stele: after archiving, run `stele validate --specs`.", ARCHIVE_REPAIR],
   ["Stele: after archiving, run `stele annotate --specs`, then `stele validate --specs`.", ARCHIVE_REPAIR],
 ]);
-const SPEC_ANNOTATION = "<!-- stele: spec v1 -->";
+const SPEC_ANNOTATION = "<!-- stele: spec v2 -->";
 const SPEC_ANNOTATION_TRIGGER = /^\uFEFF?[ \t]*<!--[ \t]*stele:/u;
 const VERIFICATION_RULES = [
   "Stele: follow the stele-plan skill for levels, rationale, advisory placement, and the plan format.",

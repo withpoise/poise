@@ -20,7 +20,7 @@ const helpBody = ` — deterministic OpenSpec implementation verification
 
 Usage:
   stele init [--change ID] [--tools TOOLS] [--refresh-schema] [--strict-versions] [--root PATH]
-  stele ids [--change ID] [--root PATH] [--check] [--json]
+  stele ids [--change ID | --migrate] [--root PATH] [--check] [--json]
   stele annotate [--change ID | --specs | --all] [--targets-from DIR] [--root PATH] [--check] [--json]
   stele check [--change ID | --specs | --all] [--target NAME]... [--root PATH] [--report-file PATH]
               [--evidence-file PATH] [--json] [--strict-versions] [SUMMARY] [OUTPUT]
@@ -129,8 +129,11 @@ type options struct {
 	artifactStorage *ArtifactStorageConfig
 	dryRun          bool
 	expires         string
-	// withoutScope marks a command that reads no specifications.
+	// withoutScope marks a command that selects no single scope: one that
+	// reads no specifications, or the migration, which covers every scope.
 	withoutScope bool
+	// migrate selects the format version 2 migration of stele ids.
+	migrate bool
 	// targetsFrom is the archived change directory of annotate --targets-from.
 	targetsFrom      string
 	outputPath       string
@@ -265,7 +268,7 @@ func Run(arguments []string, stdout, stderr io.Writer) int {
 		return initCommand(parsed, stdout, stderr)
 	}
 
-	parsed.withoutScope = strings.HasPrefix(command, "artifacts ")
+	parsed.withoutScope = parsed.withoutScope || strings.HasPrefix(command, "artifacts ")
 	parsed, err = withConfig(parsed)
 	if err != nil {
 		return writeCommandError(stderr, err)
@@ -375,6 +378,9 @@ func initCommand(parsed options, stdout, stderr io.Writer) int {
 }
 
 func identitiesCommand(parsed options, stdout, stderr io.Writer) int {
+	if parsed.migrate {
+		return identityMigrationCommand(parsed, stdout, stderr)
+	}
 	result, err := assignScopeIdentities(parsed.root, resolveScope(parsed), parsed.check)
 	if err != nil {
 		return writeCommandError(stderr, err)
@@ -439,6 +445,9 @@ func parseOptions(command string, arguments []string) (options, error) {
 		return options{}, err
 	}
 	parsed.root = absolute
+	if err := selectMigrationScope(&parsed); err != nil {
+		return options{}, err
+	}
 	if parsed.specs && parsed.changeID != "" {
 		return options{}, errConflictingScope
 	}
@@ -463,6 +472,22 @@ func parseOptions(command string, arguments []string) (options, error) {
 			parsed.stepSummaryMode)
 	}
 	return parsed, nil
+}
+
+var errMigrateChange = errors.New("--migrate cannot be combined with --change: a migration covers " +
+	"the current specifications and every active change together, so their format versions stay the same")
+
+// selectMigrationScope makes `stele ids --migrate` cover every scope, and
+// refuses it for one change.
+func selectMigrationScope(parsed *options) error {
+	if !parsed.migrate {
+		return nil
+	}
+	if parsed.changeID != "" {
+		return errMigrateChange
+	}
+	parsed.withoutScope = true
+	return nil
 }
 
 var errConflictingAll = errors.New("--all cannot be combined with --change, --specs, or test selections")
@@ -557,6 +582,8 @@ func registerCommandFlags(flags *flag.FlagSet, command string, parsed *options) 
 		return
 	case "ids":
 		flags.BoolVar(&parsed.check, "check", false, "report missing identities without writing")
+		flags.BoolVar(&parsed.migrate, "migrate", false,
+			"convert the current specifications and every active change to format version 2")
 		return
 	case "annotate":
 		flags.BoolVar(&parsed.check, "check", false, "report missing annotations without writing")

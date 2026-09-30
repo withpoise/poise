@@ -1,20 +1,20 @@
 # Specification links
 
-A feature usually builds on rules that are written down elsewhere. A Rents screen in a tenant app relies on the billing rules of the platform; an admin report of overdue rents relies on the same rules. Stele lets a requirement say so with a `Relies on:` line, checks every such link deterministically, and shows the links in both directions in the [link index](/reference/link-index) and in review snapshots.
+A feature usually builds on rules that are written down elsewhere. A Rents screen in a tenant app relies on the billing rules of the platform; an admin report of overdue rents relies on the same rules. Stele lets a requirement say so with a link, checks every such link deterministically, and shows the links in both directions in the [link index](/reference/link-index) and in review snapshots.
 
 Links are the English counterpart of an import: they say which rule a behavior builds on, never how the code is organized.
 
 ## Declare a link
 
-Write one `Relies on:` line per relied-on requirement in the metadata block directly below the requirement heading, next to its `Verification-ID:` line and, in a targeted specification, its `Targets:` line. The order of these lines does not matter.
+Write one link per relied-on requirement in the metadata block directly below the requirement heading, next to its Verification-ID and, in a targeted specification, its `Targets:` line. The order of these lines does not matter. A [version 2 specification](/concepts/spec-format#version-2-hidden-identities-and-links) writes the link as an `<!-- relies-on: … -->` comment, so the rendered specification reads as prose; a version 1 specification writes the same value on a visible `Relies on:` line. The language server shows links in both directions when you hover a requirement heading, and counts them in an inlay hint.
 
 ```markdown
-<!-- stele: spec v1; targets: community, admin -->
+<!-- stele: spec v2; targets: community, admin -->
 ### Requirement: Show the rents of a tenant
-Verification-ID: req.communityrents.4a5b6c7d8e9f
+<!-- id: req.communityrents.4a5b6c7d8e9f -->
 Targets: community
-Relies on: req.domainbilling.1a2b3c4d5e6f (Charge rent on the first day of the month)
-Relies on: req.domaincashaccounts.2b3c4d5e6f7a
+<!-- relies-on: req.domainbilling.1a2b3c4d5e6f (Charge rent on the first day of the month) -->
+<!-- relies-on: req.domaincashaccounts.2b3c4d5e6f7a -->
 
 The Rents screen SHALL list each charge of the tenant with its due date and whether it is paid.
 ```
@@ -75,8 +75,8 @@ Stele does not enforce a layout, but links read best in one `openspec/specs` tre
 openspec/specs/
   domain/billing-and-charges/spec.md   untargeted rules of the platform
   domain/cash-accounts/spec.md
-  community/rents/spec.md              <!-- stele: spec v1; targets: community -->
-  admin/rents/spec.md                  <!-- stele: spec v1; targets: admin -->
+  community/rents/spec.md              <!-- stele: spec v2; targets: community -->
+  admin/rents/spec.md                  <!-- stele: spec v2; targets: admin -->
   marketplace/listings/spec.md
 ```
 

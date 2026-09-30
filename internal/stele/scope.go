@@ -329,9 +329,10 @@ func declaredIdentities(repo repoFiles, root string) (map[string]bool, map[strin
 		}
 		archived := strings.HasPrefix(repositoryPath(root, file), "openspec/changes/archive/")
 		for line := range strings.SplitSeq(string(content), "\n") {
-			if match := verificationIDPattern.FindStringSubmatch(line); match != nil {
-				declared[match[1]] = true
-				live[match[1]] = live[match[1]] || !archived
+			meta, isMetadata := readMetadataLine(strings.TrimSuffix(line, "\r"))
+			if isMetadata && meta.key == metadataID {
+				declared[meta.value] = true
+				live[meta.value] = live[meta.value] || !archived
 			}
 		}
 	}
