@@ -80,7 +80,7 @@ No data migration. Existing plans keep verifying; plans with `mcp-ui` approvals,
 
 ## Verification plan
 
-Proposed, awaiting approval.
+Approved by jensvansteen on 2026-09-30, confirmed in chat.
 
 Release-only entries run where `STELE_EMBED_REVIEW_UI=1` and the pinned `stele-ui` checkout are available, like the existing `embed-review-ui` browser suites.
 
