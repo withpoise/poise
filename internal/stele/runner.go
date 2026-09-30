@@ -174,6 +174,9 @@ func runScopeTests(request testRequest) (testRun, error) {
 	for index := range executions {
 		recorded.stamp(&executions[index], revision)
 	}
+	if request.scope.storage != nil {
+		digestAttachments(root, executions)
+	}
 	run.parsed, run.incomplete = parsed, incomplete
 	if run.targeted {
 		run.selected = executions

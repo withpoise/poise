@@ -1,0 +1,78 @@
+{
+  "provenance": "Derived by the Stele maintainers with an independent Python implementation (hmac, hashlib) of AWS Signature Version 4 for Amazon S3. AWS's documented S3 signing examples were used only as a reference to check both implementations; they are not reproduced here.",
+  "vectors": [
+    {
+      "name": "get-object-with-range",
+      "kind": "header",
+      "accessKey": "STELEEXAMPLEKEYID0001",
+      "secretKey": "stele/example/secret/0123456789abcdefghijklmn",
+      "region": "eu-west-1",
+      "time": "20260922T120000Z",
+      "method": "GET",
+      "scheme": "https",
+      "host": "stele-fixtures.s3.eu-west-1.amazonaws.com",
+      "path": "/stele-test/sha256/05de62ce2f74158877f9770a454c53a24fe745fcc579a2c101b1045e988987ec",
+      "headers": {
+        "range": "bytes=0-9"
+      },
+      "payloadHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected": {
+        "canonicalRequest": "GET\n/stele-test/sha256/05de62ce2f74158877f9770a454c53a24fe745fcc579a2c101b1045e988987ec\n\nhost:stele-fixtures.s3.eu-west-1.amazonaws.com\nrange:bytes=0-9\nx-amz-content-sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\nx-amz-date:20260922T120000Z\n\nhost;range;x-amz-content-sha256;x-amz-date\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stringToSign": "AWS4-HMAC-SHA256\n20260922T120000Z\n20260922/eu-west-1/s3/aws4_request\n98e7bb47e8bb66a014fd524c99c21606d64f115959f9ef7b7b04f24af92e8ec4",
+        "signature": "4e48067cbf7a69e5c292011c38cfc723b23f091422b3c6caae814897134a2a4e",
+        "authorization": "AWS4-HMAC-SHA256 Credential=STELEEXAMPLEKEYID0001/20260922/eu-west-1/s3/aws4_request,SignedHeaders=host;range;x-amz-content-sha256;x-amz-date,Signature=4e48067cbf7a69e5c292011c38cfc723b23f091422b3c6caae814897134a2a4e"
+      }
+    },
+    {
+      "name": "put-object-with-checksum",
+      "kind": "header",
+      "accessKey": "STELEEXAMPLEKEYID0001",
+      "secretKey": "stele/example/secret/0123456789abcdefghijklmn",
+      "sessionToken": "stele-example-session-token/with+slash=",
+      "region": "auto",
+      "time": "20260922T120500Z",
+      "method": "PUT",
+      "scheme": "http",
+      "host": "127.0.0.1:9000",
+      "path": "/stele-fixtures/stele-test/sha256/05de62ce2f74158877f9770a454c53a24fe745fcc579a2c101b1045e988987ec",
+      "headers": {
+        "content-type": "video/webm",
+        "if-none-match": "*",
+        "x-amz-checksum-sha256": "Bd5izi90FYh3+XcKRUxTok/nRfzFeaLBAbEEXpiJh+w="
+      },
+      "payload": "Stele artifact storage vector.\n",
+      "payloadHash": "05de62ce2f74158877f9770a454c53a24fe745fcc579a2c101b1045e988987ec",
+      "expected": {
+        "canonicalRequest": "PUT\n/stele-fixtures/stele-test/sha256/05de62ce2f74158877f9770a454c53a24fe745fcc579a2c101b1045e988987ec\n\ncontent-type:video/webm\nhost:127.0.0.1:9000\nif-none-match:*\nx-amz-checksum-sha256:Bd5izi90FYh3+XcKRUxTok/nRfzFeaLBAbEEXpiJh+w=\nx-amz-content-sha256:05de62ce2f74158877f9770a454c53a24fe745fcc579a2c101b1045e988987ec\nx-amz-date:20260922T120500Z\nx-amz-security-token:stele-example-session-token/with+slash=\n\ncontent-type;host;if-none-match;x-amz-checksum-sha256;x-amz-content-sha256;x-amz-date;x-amz-security-token\n05de62ce2f74158877f9770a454c53a24fe745fcc579a2c101b1045e988987ec",
+        "stringToSign": "AWS4-HMAC-SHA256\n20260922T120500Z\n20260922/auto/s3/aws4_request\n01e149165a7b551e21d7b35f41c297775baaa293848715bc124fd2de7b3b8227",
+        "signature": "bd64a50d4dfc67b9b69def98209a738719eabab080e62f37cbe1e3e4ddeb0736",
+        "authorization": "AWS4-HMAC-SHA256 Credential=STELEEXAMPLEKEYID0001/20260922/auto/s3/aws4_request,SignedHeaders=content-type;host;if-none-match;x-amz-checksum-sha256;x-amz-content-sha256;x-amz-date;x-amz-security-token,Signature=bd64a50d4dfc67b9b69def98209a738719eabab080e62f37cbe1e3e4ddeb0736"
+      }
+    },
+    {
+      "name": "presigned-get-with-session",
+      "kind": "presign",
+      "accessKey": "STELEEXAMPLEKEYID0001",
+      "secretKey": "stele/example/secret/0123456789abcdefghijklmn",
+      "sessionToken": "stele-example-session-token/with+slash=",
+      "region": "eu-west-1",
+      "time": "20260922T121000Z",
+      "scheme": "https",
+      "host": "stele-fixtures.s3.eu-west-1.amazonaws.com",
+      "path": "/stele-test/sha256/05de62ce2f74158877f9770a454c53a24fe745fcc579a2c101b1045e988987ec",
+      "query": [
+        [
+          "response-content-type",
+          "video/webm"
+        ]
+      ],
+      "expiresSeconds": 600,
+      "expected": {
+        "canonicalRequest": "GET\n/stele-test/sha256/05de62ce2f74158877f9770a454c53a24fe745fcc579a2c101b1045e988987ec\nX-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=STELEEXAMPLEKEYID0001%2F20260922%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20260922T121000Z&X-Amz-Expires=600&X-Amz-Security-Token=stele-example-session-token%2Fwith%2Bslash%3D&X-Amz-SignedHeaders=host&response-content-type=video%2Fwebm\nhost:stele-fixtures.s3.eu-west-1.amazonaws.com\n\nhost\nUNSIGNED-PAYLOAD",
+        "stringToSign": "AWS4-HMAC-SHA256\n20260922T121000Z\n20260922/eu-west-1/s3/aws4_request\n43d6d1de01e58e176a1c61c828194784f39996e05a6c18860fd5731deb3dfd60",
+        "signature": "96c95eda54666ab80a358f2402c9279cdb1b1d5c4c6558ecee1e0f623d07f847",
+        "url": "https://stele-fixtures.s3.eu-west-1.amazonaws.com/stele-test/sha256/05de62ce2f74158877f9770a454c53a24fe745fcc579a2c101b1045e988987ec?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=STELEEXAMPLEKEYID0001%2F20260922%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20260922T121000Z&X-Amz-Expires=600&X-Amz-Security-Token=stele-example-session-token%2Fwith%2Bslash%3D&X-Amz-SignedHeaders=host&response-content-type=video%2Fwebm&X-Amz-Signature=96c95eda54666ab80a358f2402c9279cdb1b1d5c4c6558ecee1e0f623d07f847"
+      }
+    }
+  ]
+}

@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
-import { spawnSync, type SpawnSyncReturns } from "node:child_process";
+import { spawn, spawnSync, type SpawnSyncReturns } from "node:child_process";
 import { createHash } from "node:crypto";
 import { promises as fs } from "node:fs";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -1453,6 +1455,238 @@ void test("produces the output of the previous release without a UI plan", async
   const shown: SpawnSyncReturns<string> = run(path.join(ROOT, "dist/stele"), ["ui", "show", "--change", "checkout"]);
   assert.equal(shown.status, 0, shown.stderr);
   assert.match(shown.stdout, /The change checkout has no UI plan/v);
+});
+
+interface CommandResult {
+  readonly status: number | null;
+  readonly stdout: string;
+  readonly stderr: string;
+}
+
+// runAsync runs the built executable without blocking this process, so an
+// in-process HTTP fake can answer it.
+function runAsync(args: readonly string[], env: NodeJS.ProcessEnv): Promise<CommandResult> {
+  return new Promise((resolve: (result: CommandResult) => void): void => {
+    const child = spawn(path.join(ROOT, "dist/stele"), args, { cwd: ROOT, env });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.on("data", (chunk: Buffer): void => { stdout += chunk.toString("utf8"); });
+    child.stderr.on("data", (chunk: Buffer): void => { stderr += chunk.toString("utf8"); });
+    child.on("close", (status: number | null): void => { resolve({ status, stdout, stderr }); });
+  });
+}
+
+interface FakeStorage {
+  readonly endpoint: string;
+  readonly requests: string[];
+  readonly objects: Map<string, Buffer>;
+}
+
+// startFakeStorage serves the path-style S3 subset Stele uses: HEAD, and PUT
+// with If-None-Match. It counts every request, so a test can prove there was
+// none.
+async function startFakeStorage(context: TestContext): Promise<FakeStorage> {
+  const requests: string[] = [];
+  const objects = new Map<string, Buffer>();
+  const server: Server = createServer((request: IncomingMessage, response: ServerResponse): void => {
+    const key: string = (request.url ?? "").replace(/^\/stele-artifacts\//v, "");
+    requests.push(`${request.method ?? ""} ${key}`);
+    const chunks: Buffer[] = [];
+    request.on("data", (chunk: Buffer): void => { chunks.push(chunk); });
+    request.on("end", (): void => {
+      const signed: boolean = (request.headers.authorization ?? "").startsWith("AWS4-HMAC-SHA256 Credential=");
+      if (!signed) {
+        response.writeHead(403).end();
+      } else if (request.method === "HEAD") {
+        response.writeHead(objects.has(key) ? 200 : 404).end();
+      } else if (request.method === "PUT" && objects.has(key) && request.headers["if-none-match"] === "*") {
+        response.writeHead(412).end();
+      } else if (request.method === "PUT") {
+        objects.set(key, Buffer.concat(chunks));
+        response.writeHead(200).end();
+      } else {
+        response.writeHead(405).end();
+      }
+    });
+  });
+  await new Promise<void>((resolve: () => void): void => { server.listen(0, "127.0.0.1", resolve); });
+  context.after((): Promise<void> => new Promise((resolve: () => void): void => { server.close((): void => { resolve(); }); }));
+  const address: AddressInfo | string | null = server.address();
+  assert.ok(address !== null && typeof address === "object");
+  return { endpoint: `http://127.0.0.1:${String(address.port)}`, requests, objects };
+}
+
+// A Playwright stand-in: it records a video attachment and writes a
+// Playwright JSON report for the `pays` journey.
+const fakePlaywrightScript: readonly string[] = [
+  'import { mkdirSync, writeFileSync } from "node:fs";',
+  'import path from "node:path";',
+  'const video = path.resolve("test-results/pays/video.webm");',
+  "mkdirSync(path.dirname(video), { recursive: true });",
+  'writeFileSync(video, "recording of the pays journey");',
+  "writeFileSync(process.env.PLAYWRIGHT_JSON_OUTPUT_FILE, JSON.stringify({ errors: [], suites: [{",
+  '  title: "journeys/checkout.spec.ts", file: "journeys/checkout.spec.ts", suites: [], specs: [{',
+  '    title: "pays", tests: [{ status: "expected", results: [{ attachments: [',
+  '      { name: "video", contentType: "video/webm", path: video }] }] }] }] }] }));',
+  "",
+];
+
+// storageJourney is a change whose unit and Playwright evidence is approved,
+// optionally with artifact storage at endpoint.
+async function storageJourney(context: TestContext, prefix: string, endpoint: string | undefined): Promise<string> {
+  const root: string = await uiChangeFixture(context, prefix);
+  const scenario = "scn.checkout.abcdef012345";
+  await writeProjectFile(root, "openspec/changes/checkout/linkage-plan.json", [JSON.stringify({
+    schemaVersion: 2,
+    changeId: "checkout",
+    scenarios: { [scenario]: { evidence: [
+      { id: `${scenario}.unit`, level: "unit", rationale: "Pure logic." },
+      { id: `${scenario}.e2e`, level: "e2e", rationale: "The storefront journey." },
+    ] } },
+  }, null, 2), ""]);
+  await writeProjectFile(root, "e2e/package.json", ['{"name":"e2e","type":"module"}', ""]);
+  await writeProjectFile(root, "e2e/journeys/checkout.spec.ts", [
+    'import { test } from "@playwright/test";', "// @" + `verifies ${scenario}.e2e`, 'test("pays", async () => {});', "",
+  ]);
+  await writeProjectFile(root, "scripts/playwright.mjs", fakePlaywrightScript);
+  await writeProjectFile(root, "stele.config.json", [JSON.stringify({
+    schemaVersion: 1,
+    change: "checkout",
+    runners: [{ runner: "playwright", match: ["e2e/**/*.spec.ts"], command: ["node", path.join(root, "scripts/playwright.mjs")] }],
+    ...endpoint === undefined ? {} : {
+      artifactStorage: { type: "s3", endpoint, region: "eu-west-1", bucket: "stele-artifacts", prefix: "ci", pathStyle: true },
+    },
+  }), ""]);
+  const approved: SpawnSyncReturns<string> = cli(["approve", "--change", "checkout", "--all", "--yes", "--by", "Tester", "--root", root]);
+  assert.equal(approved.status, 0, approved.stdout + approved.stderr);
+  return root;
+}
+
+const storageCredentials: Readonly<Record<string, string>> = {
+  AWS_ACCESS_KEY_ID: "STELECLIACCESSKEY001",
+  AWS_SECRET_ACCESS_KEY: "stele-cli-secret-never-printed",
+  AWS_SESSION_TOKEN: "stele-cli-session-never-printed",
+};
+
+// @verifies scn.artifactstorage.fad26b1731e5.e2e
+void test("keeps projects without artifact storage unchanged", async (context: TestContext): Promise<void> => {
+  const storage: FakeStorage = await startFakeStorage(context);
+  // Any request would go through this proxy, and it counts as one.
+  const proxy = { HTTP_PROXY: storage.endpoint, HTTPS_PROXY: storage.endpoint, NO_PROXY: "" };
+  const root: string = await storageJourney(context, "stele-cli-no-storage-", undefined);
+  const environment: NodeJS.ProcessEnv = { ...testEnvironment(), ...proxy, ...storageCredentials };
+  const tested: CommandResult = await runAsync(["test", "--change", "checkout", "--root", root], environment);
+  assert.equal(tested.status, 0, tested.stdout + tested.stderr);
+  const evidence: string = await fs.readFile(path.join(root, "artifacts/test-results.json"), "utf8");
+  assert.match(evidence, /"name": "video",\n\s+"contentType": "video\/webm",\n\s+"path": "test-results\/pays\/video\.webm"\n\s+\}/v);
+  const stored: unknown = JSON.parse(evidence);
+  assert.ok(isRecord(stored));
+  // Input sets carry their own digest; only attachments must stay unchanged.
+  assert.doesNotMatch(JSON.stringify({ ...stored, inputSets: undefined }), /"digest"|"bytes"|"remote"/v);
+  const verified: CommandResult = await runAsync(["verify", "--change", "checkout", "--json", "--root", root], environment);
+  assert.equal(verified.status, 0, verified.stderr);
+  assert.doesNotMatch(verified.stdout, /artifact|remote/v);
+  const pushed: CommandResult = await runAsync(["artifacts", "push", "--root", root], environment);
+  assert.equal(pushed.status, 2);
+  assert.match(pushed.stderr, /artifact storage is not configured/v);
+  assert.deepEqual(storage.requests, []);
+
+  // Where the previous release runs the same commands, the output is the
+  // same apart from the version.
+  const plain: string = await uiChangeFixture(context, "stele-cli-no-storage-release-");
+  const published: string = path.join(ROOT, "node_modules/stele-published/dist/stele");
+  const run = (binary: string, args: readonly string[]): string => {
+    const result: SpawnSyncReturns<string> = spawnSync(binary, [...args, "--root", plain],
+      { cwd: ROOT, encoding: "utf8", env: testEnvironment() });
+    return `${String(result.status)}\n${result.stdout.replaceAll(spawnSync(binary, ["--version"], { encoding: "utf8" }).stdout.trim(), "<version>")}`;
+  };
+  run(published, ["approve", "--change", "checkout", "--all", "--yes", "--by", "Tester"]);
+  const outputs = async (binary: string): Promise<readonly string[]> => {
+    await fs.rm(path.join(plain, "artifacts"), { recursive: true, force: true });
+    return [
+      run(binary, ["test", "--change", "checkout", "--json"]),
+      run(binary, ["validate", "--change", "checkout", "--json"]),
+      run(binary, ["verify", "--change", "checkout", "--json"]),
+    ].map(withoutLanguageAdapterChanges);
+  };
+  assert.deepEqual(await outputs(path.join(ROOT, "dist/stele")), await outputs(published));
+  assert.deepEqual(storage.requests, []);
+});
+
+// @verifies scn.artifactstorage.c61df96664e4.e2e
+void test("pushes artifacts once to S3-compatible storage", async (context: TestContext): Promise<void> => {
+  const storage: FakeStorage = await startFakeStorage(context);
+  const root: string = await storageJourney(context, "stele-cli-storage-", storage.endpoint);
+  const environment: NodeJS.ProcessEnv = { ...testEnvironment(), ...storageCredentials };
+  const tested: CommandResult = await runAsync(["test", "--change", "checkout", "--root", root], environment);
+  assert.equal(tested.status, 0, tested.stdout + tested.stderr);
+  const digest: string = "sha256:" + createHash("sha256").update("recording of the pays journey").digest("hex");
+  const key = `ci/sha256/${digest.slice("sha256:".length)}`;
+
+  const first: CommandResult = await runAsync(["artifacts", "push", "--root", root], environment);
+  assert.equal(first.status, 0, first.stdout + first.stderr);
+  assert.match(first.stdout, new RegExp(`✓ uploaded +${digest} {2}test-results/pays/video\\.webm`, "v"));
+  assert.deepEqual(storage.requests, [`HEAD ${key}`, `PUT ${key}`]);
+  assert.equal(storage.objects.get(key)?.toString("utf8"), "recording of the pays journey");
+  const evidence: string = await fs.readFile(path.join(root, "artifacts/test-results.json"), "utf8");
+  assert.match(evidence, new RegExp(`"remote": \\{\\n\\s+"endpoint": "${storage.endpoint}",\\n\\s+"bucket": "stele-artifacts",\\n\\s+"key": "${key}"`, "v"));
+
+  const second: CommandResult = await runAsync(["artifacts", "push", "--root", root, "--json"], environment);
+  assert.equal(second.status, 0, second.stderr);
+  assert.deepEqual(storage.requests.slice(2), [`HEAD ${key}`]);
+  assert.equal(await fs.readFile(path.join(root, "artifacts/test-results.json"), "utf8"), evidence);
+  const result: unknown = JSON.parse(second.stdout);
+  assert.ok(isRecord(result) && isRecord(result.totals));
+  assert.equal(result.totals.present, 1);
+});
+
+// @verifies scn.artifactstorage.f3f5124344ac.e2e
+void test("keeps presigned artifact links out of records and logs", async (context: TestContext): Promise<void> => {
+  const storage: FakeStorage = await startFakeStorage(context);
+  const root: string = await storageJourney(context, "stele-cli-storage-ci-", storage.endpoint);
+  const summary: string = path.join(root, "step-summary.md");
+  const environment: NodeJS.ProcessEnv = {
+    ...testEnvironment(), ...storageCredentials, GITHUB_ACTIONS: "true", GITHUB_STEP_SUMMARY: summary,
+  };
+  const outputs: string[] = [];
+  const step = async (args: readonly string[]): Promise<CommandResult> => {
+    const result: CommandResult = await runAsync([...args, "--root", root], environment);
+    outputs.push(result.stderr);
+    return result;
+  };
+  const tested: CommandResult = await step(["test", "--change", "checkout"]);
+  outputs.push(tested.stdout);
+  assert.equal(tested.status, 0, tested.stdout + tested.stderr);
+  const pushed: CommandResult = await step(["artifacts", "push"]);
+  outputs.push(pushed.stdout);
+  assert.equal(pushed.status, 0, pushed.stdout + pushed.stderr);
+  const digest: string = "sha256:" + createHash("sha256").update("recording of the pays journey").digest("hex");
+  const linked: CommandResult = await step(["artifacts", "url", digest, "--expires", "10m"]);
+  assert.equal(linked.status, 0, linked.stderr);
+  const [mask, link] = linked.stdout.trim().split("\n");
+  assert.equal(mask, `::add-mask::${link ?? ""}`);
+  assert.match(link ?? "", /X-Amz-Signature=[0-9a-f]{64}/v);
+  const verified: CommandResult = await step(["verify", "--change", "checkout", "--annotations", "github"]);
+  outputs.push(verified.stdout);
+  const reviewed: CommandResult = await step(["review", "--change", "checkout", "--json"]);
+  outputs.push(reviewed.stdout);
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+
+  const files: string[] = [];
+  const walk = async (directory: string): Promise<void> => {
+    for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
+      const full: string = path.join(directory, entry.name);
+      if (entry.isDirectory() && entry.name !== "node_modules" && entry.name !== ".git") {
+        await walk(full);
+      } else if (entry.isFile()) {
+        files.push(await fs.readFile(full, "utf8"));
+      }
+    }
+  };
+  await walk(root);
+  for (const text of [...outputs, ...files]) {
+    assert.doesNotMatch(text, /X-Amz-Signature=|X-Amz-Credential=|stele-cli-secret-never-printed|stele-cli-session-never-printed/v);
+  }
 });
 
 const COMPATIBLE_FIXTURES: string = path.join(ROOT, "tests/fixtures/spec-links-compatible");
