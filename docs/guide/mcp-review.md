@@ -77,6 +77,7 @@ Besides the page, the renderer files, and the review actions, the host serves re
 |---|---|
 | `api/snapshot?phase=` | The `ReviewSnapshotV1` of the host's scope and selection. |
 | `api/ui?phase=` | The scope's `UiReviewV1`, or `404` when the scope has no UI verification plan. |
+| `api/project` | The project's canonical [`ProjectSnapshotV1`](/reference/project-snapshot), the same bytes as `stele project --json`. `outline=1` returns the outline and each `capability=ID` presents that capability in full; an unknown capability is rejected with no snapshot. No renderer view uses it yet. |
 | `media/<sha256 hex>` | A capture's screenshot, diff, recording, or JSON attachment, with its declared media type and byte ranges. Only a digest that a stored capture or preview result of the scope references is served, from a file inside `artifacts/ui/` that still matches the digest and its declared size; anything else is `404`. |
 
 ## Canonical fixtures

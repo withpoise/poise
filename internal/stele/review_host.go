@@ -52,10 +52,12 @@ var reviewMediaDigestPattern = regexp.MustCompile(`^[0-9a-f]{64}$`)
 var listenReviewHost = func() (net.Listener, error) { return net.Listen("tcp4", "127.0.0.1:0") }
 
 // reviewHostData is what the disk backend adds for the host's read-only
-// routes. A backend without it serves no UI review, media, or project.
+// routes. A backend without it serves no UI review, media, or project
+// snapshot.
 type reviewHostData interface {
 	UIReview(context.Context, mcpReviewInput) (UiReviewV1, error)
 	ReviewMedia(context.Context, ReviewScope, string) (UiMediaRef, []byte, error)
+	Project(context.Context, ProjectRequest) ([]byte, error)
 }
 
 // reviewHostConfig selects what one host serves: one scope and selection
@@ -239,6 +241,8 @@ func (host *reviewHostHandler) ServeHTTP(response http.ResponseWriter, request *
 		host.action(response, request, path)
 	case path == "api/ui":
 		host.uiReview(response, request)
+	case path == "api/project":
+		host.project(response, request)
 	case strings.HasPrefix(path, "media/"):
 		host.media(response, request, strings.TrimPrefix(path, "media/"))
 	default:
@@ -463,6 +467,31 @@ func (host *reviewHostHandler) media(response http.ResponseWriter, request *http
 	}
 	response.Header().Set("Content-Type", media.MediaType)
 	http.ServeContent(response, request, "", time.Time{}, bytes.NewReader(content))
+}
+
+// project serves a page of the project snapshot: complete, the outline, or
+// the capabilities the query names.
+//
+// @implements req.reviewhost.91f8a20df2c9
+func (host *reviewHostHandler) project(response http.ResponseWriter, request *http.Request) {
+	data, served := host.config.backend.(reviewHostData)
+	if !allowGet(response, request) {
+		return
+	}
+	if !served {
+		writeHostError(response, http.StatusNotFound, "No project snapshot.")
+		return
+	}
+	query := request.URL.Query()
+	content, err := data.Project(request.Context(), ProjectRequest{
+		Outline: query.Has("outline"), Capabilities: query["capability"],
+	})
+	if err != nil {
+		writeHostError(response, http.StatusBadRequest, err.Error())
+		return
+	}
+	response.Header().Set("Content-Type", "application/json; charset=utf-8")
+	_, _ = response.Write(content)
 }
 
 const localReviewHTML = `<!doctype html>

@@ -12,7 +12,7 @@
 ## 3. Host routes
 
 - [x] 3.1 Add `api/ui?phase=` serving the scope's `UiReviewV1`, and `media/<digest>` resolving only digests referenced by stored capture and preview results under `artifacts/ui/`, within size, re-hashed, with the declared type and byte ranges; verify `review_host_media_test.go`.
-- [ ] 3.2 After `main` contains #76, merge it and add `api/project` with `outline` and `capability` pages; verify byte equality with `stele project --json` and the unknown-capability rejection.
+- [x] 3.2 After `main` contains #76, merge it and add `api/project` with `outline` and `capability` pages; verify byte equality with `stele project --json` and the unknown-capability rejection.
 
 ## 4. `stele open`
 
