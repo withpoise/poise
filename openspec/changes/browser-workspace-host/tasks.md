@@ -11,9 +11,9 @@
 
 ## 3. Source, diff, history
 
-- [ ] 3.1 Add `api/source` with revision, path, tracked, mode, size, and text checks and `X-Stele-Blob`; verify `scn.workspacehost.0fa839620063.integration` and `scn.workspacehost.5c71cd0b6e8d.integration`.
-- [ ] 3.2 Return the merge base with the changed-file list and add `api/diff`; verify `scn.workspacehost.608cd4cdcfdc.integration` and `scn.workspacehost.336fda5cbe14.integration`.
-- [ ] 3.3 Add `api/history` for an archived change and for a capability; verify `scn.workspacehost.003b1bf74191.unit` and `scn.workspacehost.b86b486ab214.unit`.
+- [x] 3.1 Add `api/source` with revision, path, tracked, mode, size, and text checks and `X-Stele-Blob`; verify `scn.workspacehost.0fa839620063.integration` and `scn.workspacehost.5c71cd0b6e8d.integration`.
+- [x] 3.2 Return the merge base with the changed-file list and add `api/diff`; verify `scn.workspacehost.608cd4cdcfdc.integration` and `scn.workspacehost.336fda5cbe14.integration`.
+- [x] 3.3 Add `api/history` for an archived change and for a capability; verify `scn.workspacehost.003b1bf74191.unit` and `scn.workspacehost.b86b486ab214.unit`.
 
 ## 4. Remote access
 

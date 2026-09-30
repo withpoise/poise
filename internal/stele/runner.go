@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path"
@@ -97,6 +98,9 @@ type testRequest struct {
 	// cancel, when set, stops the run: the language server sets it, the CLI
 	// never does. A cancelled run writes no evidence.
 	cancel context.Context
+	// warnings receives the warnings of the automatic artifact upload; nil
+	// writes them to standard error.
+	warnings io.Writer
 }
 
 // notCancellable is the cancel context of a run that cannot be cancelled,
@@ -118,6 +122,8 @@ type testRun struct {
 	// that did not complete, for the human report.
 	parsed     ParsedSpecs
 	incomplete []batchEvent
+	// storage is what the automatic artifact upload after the run did.
+	storage *artifactAutoUpload
 }
 
 // @implements req.execution.f9056cdc6fe6
@@ -182,7 +188,12 @@ func runScopeTests(request testRequest) (testRun, error) {
 		run.selected = executions
 	}
 	run.evidence.LanguageAdapters = adapters
-	return storeRun(request, inputs, run, groups, executions, recorded)
+	run, err = storeRun(request, inputs, run, groups, executions, recorded)
+	if err == nil && request.evidencePath != "" {
+		run.storage = uploadRecorded(root, request.evidencePath, request.scope.storage,
+			attachmentDigests(executions), request.warnings)
+	}
+	return run, err
 }
 
 // storeRun assembles a run's evidence with the stored executions a targeted

@@ -35,7 +35,27 @@ type ArtifactStorageConfig struct {
 	PathStyle           bool   `json:"pathStyle,omitempty"`
 	MaxObjectBytes      int64  `json:"maxObjectBytes,omitempty"`
 	MaxURLExpirySeconds int64  `json:"maxUrlExpirySeconds,omitempty"`
+	// Upload says when Stele uploads: after every run that records
+	// artifacts (auto, required) or only on request (manual).
+	Upload string `json:"upload,omitempty"`
+	// Compatibility says how uploads use conditional headers.
+	Compatibility string `json:"compatibility,omitempty"`
 }
+
+// The values of artifactStorage.upload and artifactStorage.compatibility.
+const (
+	artifactUploadAuto       = "auto"
+	artifactUploadRequired   = "required"
+	artifactUploadManual     = "manual"
+	artifactCompatibleAuto   = "auto"
+	artifactCompatibleStrict = "strict"
+	artifactCompatiblePlain  = "plain"
+)
+
+var (
+	artifactUploadModes        = []string{artifactUploadAuto, artifactUploadRequired, artifactUploadManual}
+	artifactCompatibilityModes = []string{artifactCompatibleAuto, artifactCompatibleStrict, artifactCompatiblePlain}
+)
 
 var (
 	artifactRegionPattern  = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
@@ -89,6 +109,8 @@ func parseArtifactStorage(raw json.RawMessage) (*ArtifactStorageConfig, error) {
 	if config.MaxURLExpirySeconds == 0 {
 		config.MaxURLExpirySeconds = artifactMaxURLExpiry
 	}
+	config.Upload = choose(config.Upload != "", config.Upload, artifactUploadAuto)
+	config.Compatibility = choose(config.Compatibility != "", config.Compatibility, artifactCompatibleAuto)
 	return &config, nil
 }
 
@@ -122,6 +144,10 @@ func artifactConfigProblem(config ArtifactStorageConfig) string {
 		return fmt.Sprintf("artifactStorage.maxObjectBytes must be between 1 and %d", artifactMaxObjectBytesCap)
 	case config.MaxURLExpirySeconds < 0 || config.MaxURLExpirySeconds > artifactMaxURLExpiryCap:
 		return fmt.Sprintf("artifactStorage.maxUrlExpirySeconds must be between 1 and %d", artifactMaxURLExpiryCap)
+	case config.Upload != "" && !contains(artifactUploadModes, config.Upload):
+		return "artifactStorage.upload must be one of " + strings.Join(artifactUploadModes, ", ")
+	case config.Compatibility != "" && !contains(artifactCompatibilityModes, config.Compatibility):
+		return "artifactStorage.compatibility must be one of " + strings.Join(artifactCompatibilityModes, ", ")
 	}
 	if config.Endpoint != "" {
 		if problem := artifactEndpointProblem(config.Endpoint); problem != "" {

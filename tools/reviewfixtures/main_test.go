@@ -22,7 +22,10 @@ func TestMain(m *testing.M) {
 }
 
 // TestCommittedFixturesAreCurrent regenerates every canonical snapshot twice
-// with the real composer and requires the committed bytes both times.
+// with the real composer and requires the committed bytes both times. Their
+// evidence has no attachments, so presenting attachments changes none.
+//
+// @verifies scn.reviewservice.9d9b2be674c8.unit
 func TestCommittedFixturesAreCurrent(t *testing.T) {
 	repository := filepath.Join("..", "..")
 	first, err := generate(filepath.Join(repository, filepath.FromSlash(fixtureDirectory)))

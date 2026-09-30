@@ -15,6 +15,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -60,7 +61,7 @@ var listenReviewHost = func(port int) (net.Listener, error) {
 // snapshot.
 type reviewHostData interface {
 	UIReview(context.Context, mcpReviewInput) (UiReviewV1, error)
-	ReviewMedia(context.Context, ReviewScope, string) (UiMediaRef, []byte, error)
+	ReviewMedia(context.Context, ReviewScope, string) (reviewMediaMatch, error)
 	Project(context.Context, ProjectRequest) ([]byte, error)
 }
 
@@ -136,8 +137,9 @@ func startReviewHost(ctx context.Context, config reviewHostConfig) (*reviewHost,
 	}
 	activity := &reviewHostActivity{last: time.Now()}
 	requests, cancelRequests := context.WithCancel(context.WithoutCancel(ctx))
+	handler := newReviewHostHandler(config, host.origin, host.token)
 	server := &http.Server{
-		Handler:           activity.track(newReviewHostHandler(config, host.origin, host.token)),
+		Handler:           activity.track(handler),
 		ReadHeaderTimeout: 5 * time.Second,
 		BaseContext:       func(net.Listener) context.Context { return requests },
 	}
@@ -149,6 +151,7 @@ func startReviewHost(ctx context.Context, config reviewHostConfig) (*reviewHost,
 		shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		_ = server.Shutdown(shutdown)
 		cancel()
+		handler.stored.close()
 		close(host.done)
 	}()
 	return host, nil
@@ -217,12 +220,14 @@ type reviewHostHandler struct {
 	token         string
 	initialDigest string
 	initialMu     sync.Mutex
+	// stored holds what the session fetched from artifact storage.
+	stored *reviewStoredMedia
 }
 
-func newReviewHostHandler(config reviewHostConfig, origin, token string) http.Handler {
+func newReviewHostHandler(config reviewHostConfig, origin, token string) *reviewHostHandler {
 	return &reviewHostHandler{
 		config: config, origin: origin, address: strings.TrimPrefix(origin, "http://"), token: token,
-		initialDigest: config.initialDigest,
+		initialDigest: config.initialDigest, stored: newReviewStoredMedia(),
 	}
 }
 
@@ -265,6 +270,8 @@ func (host *reviewHostHandler) ServeHTTP(response http.ResponseWriter, request *
 		host.uiReview(response, request)
 	case path == "api/project":
 		host.project(response, request)
+	case strings.HasPrefix(path, "api/media/"):
+		host.mediaStatus(response, request, strings.TrimPrefix(path, "api/media/"))
 	case strings.HasPrefix(path, "media/"):
 		host.media(response, request, strings.TrimPrefix(path, "media/"))
 	case archiveHostRoutes[path] != nil:
@@ -501,27 +508,76 @@ func (host *reviewHostHandler) uiReview(response http.ResponseWriter, request *h
 	}
 }
 
-// media serves one capture media file by its digest, with its declared
-// type and byte ranges, or answers not found.
+// media serves one media file by its digest, from the verified local file
+// or, when none qualifies, from a verified copy of the stored object, with
+// its type and byte ranges, or answers not found.
 //
 // @implements req.reviewhost.1c321682351e
+// @implements req.reviewhost.7b1fe565c978
 func (host *reviewHostHandler) media(response http.ResponseWriter, request *http.Request, digest string) {
+	match, found := host.mediaMatch(response, request, digest)
+	if !found {
+		return
+	}
+	content := io.ReadSeeker(bytes.NewReader(match.local))
+	head := match.local
+	if match.local == nil {
+		path, failure := host.stored.fetch(request.Context(), match, "sha256:"+digest)
+		if failure != nil {
+			http.NotFound(response, request)
+			return
+		}
+		file, err := os.Open(path)
+		if err != nil {
+			http.NotFound(response, request)
+			return
+		}
+		defer func() { _ = file.Close() }()
+		head = make([]byte, 12)
+		read, _ := io.ReadFull(file, head)
+		head = head[:read]
+		_, _ = file.Seek(0, io.SeekStart)
+		content = file
+	}
+	mediaType, download, _ := reviewMediaType(match.served, head)
+	response.Header().Set("Content-Type", mediaType)
+	if download {
+		response.Header().Set("Content-Disposition", "attachment")
+	}
+	http.ServeContent(response, request, "", time.Time{}, content)
+}
+
+// mediaStatus answers where the host serves a digest from, or why it
+// cannot, without a storage request.
+//
+// @implements req.reviewhost.7b1fe565c978
+func (host *reviewHostHandler) mediaStatus(response http.ResponseWriter, request *http.Request, digest string) {
+	match, found := host.mediaMatch(response, request, digest)
+	if found {
+		writeHostJSON(response, host.stored.status(match, "sha256:"+digest))
+	}
+}
+
+// mediaMatch answers a GET for a digest the scope references with what the
+// host knows about it, or answers not found.
+func (host *reviewHostHandler) mediaMatch(response http.ResponseWriter, request *http.Request, digest string) (
+	reviewMediaMatch, bool,
+) {
 	data, served := host.config.backend.(reviewHostData)
 	if !host.allowGet(response, request) {
-		return
+		return reviewMediaMatch{}, false
 	}
 	scope, _, known := host.requestScope(request.URL.Query())
 	if !served || !known || !reviewMediaDigestPattern.MatchString(digest) {
 		http.NotFound(response, request)
-		return
+		return reviewMediaMatch{}, false
 	}
-	media, content, err := data.ReviewMedia(request.Context(), scope, "sha256:"+digest)
+	match, err := data.ReviewMedia(request.Context(), scope, "sha256:"+digest)
 	if err != nil {
 		http.NotFound(response, request)
-		return
+		return reviewMediaMatch{}, false
 	}
-	response.Header().Set("Content-Type", media.MediaType)
-	http.ServeContent(response, request, "", time.Time{}, bytes.NewReader(content))
+	return match, true
 }
 
 // project serves a page of the project snapshot: complete, the outline, or

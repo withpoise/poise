@@ -103,3 +103,34 @@ func TestArtifactStoreNeverFollowsARedirect(t *testing.T) {
 		t.Fatalf("unreadable upload = %#v", answer)
 	}
 }
+
+// @verifies scn.artifactstorage.8758fd405b8c.unit
+func TestArtifactStorageConfigChoosesWhenAndHowToUpload(t *testing.T) {
+	base := `"type": "s3", "region": "eu-west-1", "bucket": "stele-artifacts"`
+	config, err := parseArtifactStorage(json.RawMessage(`{` + base + `}`))
+	if err != nil || config.Upload != artifactUploadAuto || config.Compatibility != artifactCompatibleAuto {
+		t.Fatalf("defaults = %#v %v", config, err)
+	}
+	for _, upload := range artifactUploadModes {
+		for _, compatibility := range artifactCompatibilityModes {
+			config, err := parseArtifactStorage(json.RawMessage(`{` + base + `, "upload": "` + upload +
+				`", "compatibility": "` + compatibility + `"}`))
+			if err != nil || config.Upload != upload || config.Compatibility != compatibility {
+				t.Fatalf("%s %s = %#v %v", upload, compatibility, config, err)
+			}
+		}
+	}
+	root := fixtureRoot(t)
+	for field, want := range map[string]string{
+		`"upload": "always"`:             "artifactStorage.upload must be one of auto, required, manual",
+		`"compatibility": "conditional"`: "artifactStorage.compatibility must be one of auto, strict, plain",
+	} {
+		writeFixture(t, root, "stele.config.json", `{"schemaVersion": 1, "change": "demo", "artifactStorage": {`+
+			base+`, `+field+`}}`)
+		var stdout, stderr bytes.Buffer
+		if code := Run([]string{"artifacts", "push", "--root", root}, &stdout, &stderr); code != 2 ||
+			!strings.Contains(stderr.String(), want) {
+			t.Fatalf("%s = %d %s", field, code, stderr.String())
+		}
+	}
+}

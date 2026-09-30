@@ -248,12 +248,6 @@ func TestUIInventoryRejectsMalformedDesignDeclarations(t *testing.T) {
 		},
 		{UiDesignCell{Digest: digestOf("cart")}, "designs.light-wide.locator is empty"},
 		{
-			UiDesignCell{Locator: "design/cart.png", Digest: digestOf("cart"), Thumbnail: &UiMediaRef{
-				Ref: "artifacts/ui/cart.png", Remote: &ArtifactRemote{Endpoint: "https://s3", Bucket: "b", Key: "k"},
-			}},
-			"designs.light-wide.thumbnail carries remote, which only Stele writes",
-		},
-		{
 			UiDesignCell{Locator: "design/cart.png", Digest: "md5:1"},
 			"designs.light-wide.digest must be sha256:<64 lowercase hex>",
 		},
@@ -266,9 +260,24 @@ func TestUIInventoryRejectsMalformedDesignDeclarations(t *testing.T) {
 			t.Fatalf("%#v: problem = %q, want %q", test.cell, problem, test.want)
 		}
 	}
+	// A stored inventory may carry the remote reference Stele wrote; only a
+	// discovered one is refused for it.
+	stored := UiDesignCell{Locator: "design/cart.png", Digest: digestOf("cart"), Thumbnail: &UiMediaRef{
+		Ref: "artifacts/ui/cart.png", Remote: &ArtifactRemote{Endpoint: "https://s3", Bucket: "b", Key: "k"},
+	}}
 	members := flowMembers()
-	members[1].Designs = map[string]UiDesignCell{"dark-compact": cell}
+	members[0].Designs = map[string]UiDesignCell{"light-wide": stored}
 	content, _ := MarshalDeterministic(inventoryOf(uiFlowScope, "file", members))
+	if _, problem := parseUIInventory(content, scope); problem != "" {
+		t.Fatalf("stored remote = %q", problem)
+	}
+	if problem := designCellReferenceProblem(t.TempDir(), nil, scope, "light-wide", stored); problem !=
+		"{member}: designs.light-wide.thumbnail carries remote, which only Stele writes" {
+		t.Fatalf("discovered remote = %q", problem)
+	}
+	members = flowMembers()
+	members[1].Designs = map[string]UiDesignCell{"dark-compact": cell}
+	content, _ = MarshalDeterministic(inventoryOf(uiFlowScope, "file", members))
 	if _, problem := parseUIInventory(content, scope); problem != `member address: designs.dark-compact `+
 		`declares a design for variant "dark-compact", which the member does not list` {
 		t.Fatalf("unlisted variant = %q", problem)

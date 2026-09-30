@@ -85,8 +85,8 @@ var workspaceHostRoutes = map[string]hostRoute{}
 
 // workspaceBuiltinRoutes are the routes every workspace host grants.
 var workspaceBuiltinRoutes = []string{
-	"api/approve", "api/changes", "api/project", "api/record", "api/run", "api/session", "api/snapshot",
-	"api/ui", "media",
+	"api/approve", "api/changes", "api/diff", "api/history", "api/media", "api/project", "api/record",
+	"api/run", "api/session", "api/snapshot", "api/source", "api/ui", "media",
 }
 
 // checkReviewRenderer requires every entry file the host serves to be a
@@ -254,8 +254,16 @@ func (host *reviewHostHandler) routeWorkspace(response http.ResponseWriter, requ
 		host.uiReview(response, request)
 	case route == "api/project":
 		host.project(response, request)
+	case route == "api/source":
+		host.source(response, request)
+	case route == "api/diff":
+		host.diff(response, request)
+	case route == "api/history":
+		host.history(response, request)
 	case strings.HasPrefix(route, "media/"):
 		host.media(response, request, strings.TrimPrefix(route, "media/"))
+	case strings.HasPrefix(route, "api/media/"):
+		host.mediaStatus(response, request, strings.TrimPrefix(route, "api/media/"))
 	case workspaceHostRoutes[route] != nil:
 		workspaceHostRoutes[route](host.routeContext(request), response, request)
 	default:

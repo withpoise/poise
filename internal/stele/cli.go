@@ -69,9 +69,10 @@ stele ui plans, discovers, approves, captures, and shows UI verification scopes 
 in ui.adapter.command; only discover and capture run it. UI selections are scope, member, or capture IDs.
 stele ui capture --preview captures the current inventory of scopes that need not be approved, into
 artifacts/ui/preview/results.json, without changing a verdict or an approval.
-stele artifacts push uploads the artifacts local records reference to artifactStorage, once, by content;
-credentials come only from AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, and AWS_SESSION_TOKEN. stele artifacts
-url prints a presigned link, 15 minutes by default, that is never written anywhere.
+stele artifacts push uploads the artifacts local records and plans reference to artifactStorage, once, by
+content; test and UI runs upload what they record unless artifactStorage.upload is manual. Credentials come
+only from AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, and AWS_SESSION_TOKEN. stele artifacts url prints a
+presigned link, 15 minutes by default, that is never written anywhere.
 stele language conformance runs a language adapter against the canonical protocol cases shipped in the
 package's fixtures/language-adapter/v1 and any --cases of its own.
 stele open serves the full review from the embedded renderer on 127.0.0.1 only, prints its URL, and opens
@@ -868,6 +869,7 @@ func testCommand(parsed options, stdout, stderr io.Writer) int {
 		selections:   parsed.selections,
 		merge:        merge,
 		observer:     progress,
+		warnings:     stderr,
 	})
 	duration := now().Sub(started)
 	progress.done()
@@ -895,7 +897,7 @@ func testCommand(parsed options, stdout, stderr io.Writer) int {
 		parsed.writeReport(stdout, input)
 	}
 	parsed.annotate(input)
-	return resultExitCode(passed)
+	return run.storage.exitCode(resultExitCode(passed))
 }
 
 // staleExecutions returns the stored executions of a targeted run's scope
@@ -948,6 +950,7 @@ func validateCommand(parsed options, stdout, stderr io.Writer) int {
 		evidencePath: parsed.evidencePath,
 		merge:        parsed.every.mergesEvidence(),
 		observer:     progress,
+		warnings:     stderr,
 	})
 	duration := now().Sub(started)
 	if err != nil {
@@ -981,7 +984,7 @@ func validateCommand(parsed options, stdout, stderr io.Writer) int {
 	}
 	parsed.annotate(input)
 	parsed.summarize(input)
-	return parsed.every.versionCheck(resultExitCode(passed), parsed, stderr)
+	return parsed.every.versionCheck(run.storage.exitCode(resultExitCode(passed)), parsed, stderr)
 }
 
 // precheck verifies the plan and linkage before the tests run, so their

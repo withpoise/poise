@@ -526,8 +526,8 @@ func TestWorkspaceRoutesRegisterBehindTheGuards(t *testing.T) {
 	var session workspaceSession
 	if status != http.StatusOK || json.Unmarshal(body, &session) != nil ||
 		!slices.Equal(session.Routes, []string{
-			"api/approve", "api/changes", "api/extra", "api/project", "api/record", "api/run", "api/session",
-			"api/snapshot", "api/ui", "media",
+			"api/approve", "api/changes", "api/diff", "api/extra", "api/history", "api/media", "api/project",
+			"api/record", "api/run", "api/session", "api/snapshot", "api/source", "api/ui", "media",
 		}) {
 		t.Fatalf("session = %d %s", status, body)
 	}
@@ -547,5 +547,40 @@ func TestWorkspaceRoutesRegisterBehindTheGuards(t *testing.T) {
 	}
 	if _, err := remote.reviewerFor("someone"); err == nil {
 		t.Fatal("a remote request decided as another reviewer")
+	}
+}
+
+func TestWorkspaceHostServesStoredInventoryMediaOfANamedChange(t *testing.T) {
+	fake := newFakeS3(t)
+	root := storedUIFixture(t, fake, artifactUploadManual, true)
+	if code, _, _ := runUI(t, root, "capture", "--change", "checkout"); code != 1 {
+		t.Fatal("capture failed to run")
+	}
+	_, page := diskWorkspaceHost(t, root)
+	baseline := storedCaptureMedia(t, root, "expected")
+	for name, content := range map[string]string{
+		"thumbnail": string(pngBytes(390, 844, 7)), "baseline": readTestFile(t, root, baseline.Ref),
+		"design": readTestFile(t, root, uiDesignPath),
+	} {
+		digest := uiContentDigest([]byte(content))
+		hex := strings.TrimPrefix(digest, "sha256:")
+		response, body := hostMediaRequest(t, page, "media/"+hex+"?change=checkout", "")
+		if response.StatusCode != http.StatusOK || response.Header.Get("Content-Type") != "image/png" ||
+			string(body) != content {
+			t.Fatalf("%s = %d %q", name, response.StatusCode, response.Header)
+		}
+		status, answer := hostGet(t, page, "api/media/"+hex+"?change=checkout")
+		var media reviewMediaStatus
+		if status != http.StatusOK || json.Unmarshal(answer, &media) != nil || media.Source != "local" {
+			t.Fatalf("%s status = %d %s", name, status, answer)
+		}
+		for _, other := range []string{"?change=missing", "?specs=1", ""} {
+			if status, _ := hostGet(t, page, "api/media/"+hex+other); status != http.StatusNotFound {
+				t.Fatalf("%s outside its change (%q): %d", name, other, status)
+			}
+		}
+	}
+	if len(fake.requests()) != 0 {
+		t.Fatalf("local media reached storage: %v", fake.requests())
 	}
 }
