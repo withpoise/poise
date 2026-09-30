@@ -3,6 +3,7 @@ package stele
 import (
 	"encoding/json"
 	"fmt"
+	"path"
 	"slices"
 	"sort"
 	"strings"
@@ -24,19 +25,32 @@ type UiReference struct {
 	Digest string `json:"digest"`
 }
 
+// UiDesignCell is a member's design declaration for one variant: a design
+// reference with its digest and an optional display-only thumbnail, or the
+// reason the variant needs no dedicated design.
+type UiDesignCell struct {
+	Locator       string      `json:"locator,omitempty"`
+	Selector      string      `json:"selector,omitempty"`
+	Digest        string      `json:"digest,omitempty"`
+	Thumbnail     *UiMediaRef `json:"thumbnail,omitempty"`
+	NotApplicable string      `json:"notApplicable,omitempty"`
+}
+
 // UiInventoryMember is one detailed member of a scope: a flow checkpoint, a
 // screen or state, or a component, story, or component state. Variants maps
-// each applicable variant to its capture kinds.
+// each applicable variant to its capture kinds, and Designs each listed
+// variant to its design declaration.
 type UiInventoryMember struct {
-	Key            string              `json:"key"`
-	Kind           string              `json:"kind"`
-	Order          int                 `json:"order,omitempty"`
-	Title          string              `json:"title"`
-	SourceDigest   string              `json:"sourceDigest"`
-	State          string              `json:"state,omitempty"`
-	Design         *UiReference        `json:"design,omitempty"`
-	Implementation *UiReference        `json:"implementation,omitempty"`
-	Variants       map[string][]string `json:"variants"`
+	Key            string                  `json:"key"`
+	Kind           string                  `json:"kind"`
+	Order          int                     `json:"order,omitempty"`
+	Title          string                  `json:"title"`
+	SourceDigest   string                  `json:"sourceDigest"`
+	State          string                  `json:"state,omitempty"`
+	Design         *UiReference            `json:"design,omitempty"`
+	Implementation *UiReference            `json:"implementation,omitempty"`
+	Variants       map[string][]string     `json:"variants"`
+	Designs        map[string]UiDesignCell `json:"designs,omitempty"`
 }
 
 // UiAdapterInventoryV1 is the detailed inventory an adapter discovers for
@@ -96,10 +110,15 @@ func parseUIInventory(content []byte, scope UiScope) (UiAdapterInventoryV1, stri
 	return canonicalInventory(inventory), ""
 }
 
-// inventoryReferenceProblem checks the member references of a discovered
-// inventory: each is contained and its bytes match its digest. Stored
-// inventories are not checked again, since the files may change later.
-func inventoryReferenceProblem(root string, inventory UiAdapterInventoryV1) string {
+// inventoryReferenceProblem checks the references of a discovered inventory:
+// each member reference and file design is contained and its bytes match its
+// digest, a remote design follows the scope provider's allowlist, and each
+// thumbnail is valid media under artifacts/ui/. An unsafe design locator or
+// thumbnail is named UI_REFERENCE_UNSAFE. Stored inventories are not checked
+// again, since the files may change later.
+//
+// @implements req.designcoverage.0b41bc7979f5
+func inventoryReferenceProblem(root string, config *UiConfig, scope UiScope, inventory UiAdapterInventoryV1) string {
 	for _, member := range inventory.Members {
 		for _, reference := range []struct {
 			name  string
@@ -109,6 +128,54 @@ func inventoryReferenceProblem(root string, inventory UiAdapterInventoryV1) stri
 				return fmt.Sprintf("member %s: %s %s", member.Key, reference.name, problem)
 			}
 		}
+		for _, variant := range sortedKeys(member.Designs) {
+			problem := designCellReferenceProblem(root, config, scope, variant, member.Designs[variant])
+			if problem != "" {
+				return strings.Replace(problem, "{member}", "member "+member.Key, 1)
+			}
+		}
+	}
+	return ""
+}
+
+// designCellReferenceProblem checks one design declaration's locator and
+// thumbnail. The returned problem names the member as {member}.
+func designCellReferenceProblem(root string, config *UiConfig, scope UiScope, variant string,
+	cell UiDesignCell,
+) string {
+	field := "designs." + variant
+	unsafe := func(name, reference, problem string) string {
+		return fmt.Sprintf("UI_REFERENCE_UNSAFE: {member}: %s.%s %s is unsafe: %s", field, name, reference, problem)
+	}
+	if cell.Locator != "" {
+		if scope.Design.Provider == uiFileProvider {
+			content, problem, err := readContained(root, cell.Locator, config.limits().ImageBytes)
+			switch {
+			case problem != "":
+				return unsafe("locator", cell.Locator, problem)
+			case err != nil:
+				return fmt.Sprintf("{member}: %s.locator %s cannot be read", field, cell.Locator)
+			case uiContentDigest(content) != cell.Digest:
+				return fmt.Sprintf("{member}: %s.locator %s does not match its digest", field, cell.Locator)
+			}
+		} else if problem, redacted := remoteLocatorProblem(config, scope.Design.Provider,
+			cell.Locator); problem != "" {
+			return unsafe("locator", redacted, problem)
+		}
+	}
+	thumbnail := cell.Thumbnail
+	if thumbnail == nil {
+		return ""
+	}
+	if cleaned := path.Clean(thumbnail.Ref); strings.HasPrefix(thumbnail.Ref, "/") ||
+		!strings.HasPrefix(cleaned, uiArtifactsDir+"/") {
+		return unsafe("thumbnail", thumbnail.Ref, "a thumbnail must lie under "+uiArtifactsDir+"/")
+	}
+	if problem := mediaMetadataProblem("thumbnail", *thumbnail, config.limits()); problem != "" {
+		return fmt.Sprintf("{member}: %s.thumbnail %s is invalid: %s", field, thumbnail.Ref, problem)
+	}
+	if code, message := mediaContentFinding(root, "thumbnail", *thumbnail); code != "" {
+		return fmt.Sprintf("%s: {member}: %s.%s", code, field, message)
 	}
 	return ""
 }
@@ -163,12 +230,7 @@ func uiMemberProblem(member UiInventoryMember, scope UiScope, seen map[string]bo
 			return "a design or implementation reference needs a sha256 digest"
 		}
 	}
-	variants := make([]string, 0, len(member.Variants))
-	for variant := range member.Variants {
-		variants = append(variants, variant)
-	}
-	sort.Strings(variants)
-	for _, variant := range variants {
+	for _, variant := range sortedKeys(member.Variants) {
 		if _, planned := scope.variant(variant); !planned {
 			return fmt.Sprintf("variant %q is not planned for the scope", variant)
 		}
@@ -176,7 +238,44 @@ func uiMemberProblem(member UiInventoryMember, scope UiScope, seen map[string]bo
 			return problem
 		}
 	}
+	for _, variant := range sortedKeys(member.Designs) {
+		if problem := designCellProblem(member, variant, member.Designs[variant]); problem != "" {
+			return problem
+		}
+	}
 	return ""
+}
+
+// designCellProblem checks the shape of one design declaration: a listed
+// variant, and exactly one of a design reference and a not-applicable reason.
+//
+// @implements req.designcoverage.0b41bc7979f5
+func designCellProblem(member UiInventoryMember, variant string, cell UiDesignCell) string {
+	field := "designs." + variant
+	design := cell.Locator != "" || cell.Selector != "" || cell.Digest != "" || cell.Thumbnail != nil
+	switch {
+	case member.Variants[variant] == nil:
+		return fmt.Sprintf("%s declares a design for variant %q, which the member does not list", field, variant)
+	case design && cell.NotApplicable != "":
+		return field + " declares both a design and a notApplicable reason"
+	case !design && strings.TrimSpace(cell.NotApplicable) == "":
+		return field + " needs a locator with a digest, or a notApplicable reason"
+	case design && strings.TrimSpace(cell.Locator) == "":
+		return field + ".locator is empty"
+	case design && !uiDigestPattern.MatchString(cell.Digest):
+		return field + ".digest must be sha256:<64 lowercase hex>"
+	}
+	return ""
+}
+
+// sortedKeys lists a map's keys in order.
+func sortedKeys[Value any](values map[string]Value) []string {
+	keys := make([]string, 0, len(values))
+	for key := range values {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	return keys
 }
 
 func uiKindsProblem(variant string, kinds []string) string {
@@ -255,20 +354,48 @@ func canonicalInventory(inventory UiAdapterInventoryV1) UiAdapterInventoryV1 {
 }
 
 // uiInventoryDigest fingerprints the canonical members of a scope. Provider
-// version and revision metadata are not part of it.
+// version and revision metadata and design thumbnails are not part of it.
+//
+// @implements req.designcoverage.0b41bc7979f5
 func uiInventoryDigest(inventory UiAdapterInventoryV1) string {
 	payload, _ := json.Marshal(struct {
 		Scope   string              `json:"scope"`
 		Members []UiInventoryMember `json:"members"`
-	}{inventory.Scope, inventory.Members})
+	}{inventory.Scope, withoutThumbnails(inventory).Members})
 	return uiContentDigest(payload)
 }
 
-// memberFingerprint is a member's canonical fields apart from its order.
+// memberFingerprint is a member's canonical fields apart from its order and
+// its design thumbnails.
 func memberFingerprint(member UiInventoryMember) string {
+	member = memberWithoutThumbnails(member)
 	member.Order = 0
 	content, _ := json.Marshal(member)
 	return string(content)
+}
+
+// withoutThumbnails returns an inventory whose design declarations carry no
+// thumbnail, as the approved snapshot stores it.
+func withoutThumbnails(inventory UiAdapterInventoryV1) UiAdapterInventoryV1 {
+	members := make([]UiInventoryMember, 0, len(inventory.Members))
+	for _, member := range inventory.Members {
+		members = append(members, memberWithoutThumbnails(member))
+	}
+	inventory.Members = members
+	return inventory
+}
+
+func memberWithoutThumbnails(member UiInventoryMember) UiInventoryMember {
+	if member.Designs == nil {
+		return member
+	}
+	designs := make(map[string]UiDesignCell, len(member.Designs))
+	for variant, cell := range member.Designs {
+		cell.Thumbnail = nil
+		designs[variant] = cell
+	}
+	member.Designs = designs
+	return member
 }
 
 // compareInventories classifies the members of current against approved:

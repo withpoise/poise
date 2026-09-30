@@ -79,6 +79,9 @@ type ProjectUiScope struct {
 	Approval string      `json:"approval"`
 	Members  int         `json:"members"`
 	Verdict  string      `json:"verdict,omitempty"`
+	// DesignCoverage is the count of the scope's design coverage cells by
+	// state, when its inventory has been discovered.
+	DesignCoverage *UiCoverageCounts `json:"designCoverage,omitempty"`
 }
 
 // ProjectUi is the visual lens of a project: its UI verification scopes.
@@ -437,9 +440,13 @@ func capabilityCounts(requirements []ProjectRequirement) ProjectCapabilityCounts
 // @implements req.projectsnapshot.cee6d4c9301c
 func projectUiScopes(scope ReviewScope, indexed []IndexUiScope, report Report) []ProjectUiScope {
 	verdicts := map[string]string{}
+	coverage := map[string]*UiCoverageCounts{}
 	if report.UI != nil {
 		for _, item := range report.UI.Scopes {
 			verdicts[item.ID] = item.Verdict
+			if item.DesignCoverage != nil {
+				coverage[item.ID] = item.DesignCoverage.Counts
+			}
 		}
 	}
 	summaries := make([]ProjectUiScope, 0, len(indexed))
@@ -447,6 +454,7 @@ func projectUiScopes(scope ReviewScope, indexed []IndexUiScope, report Report) [
 		summaries = append(summaries, ProjectUiScope{
 			Scope: scope, ID: item.ID, Kind: item.Kind, Title: item.Title, Target: item.Target, Links: item.Links,
 			Approval: item.Approval, Members: item.Members, Verdict: verdicts[item.ID],
+			DesignCoverage: coverage[item.ID],
 		})
 	}
 	return summaries

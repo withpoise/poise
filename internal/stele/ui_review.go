@@ -123,6 +123,8 @@ type UiReviewScope struct {
 	// PreviewCaptures are the scope's preview captures, apart from the
 	// counted captures of its members.
 	PreviewCaptures []UiReviewCapture `json:"previewCaptures,omitempty"`
+	// DesignCoverage is the scope's design coverage matrix for the phase.
+	DesignCoverage *UiDesignCoverage `json:"designCoverage,omitempty"`
 }
 
 // UiReviewUnavailable names one reason captures are unavailable and how many.
@@ -169,6 +171,7 @@ func resolveReviewSelection(model *uiModel, selections []string) (uiReviewSelect
 // model. It is pure: it reads nothing and runs nothing.
 //
 // @implements req.uiverification.f90c05a7d12f
+// @implements req.designcoverage.b1c072b65888
 func composeUIReview(report Report, model *uiModel, scope verificationScope, phase string,
 	selection uiReviewSelection,
 ) UiReviewV1 {
@@ -183,7 +186,10 @@ func composeUIReview(report Report, model *uiModel, scope verificationScope, pha
 		if len(selection.scopes) > 0 && !selection.scopes[state.scope.ID] {
 			continue
 		}
-		review.UiScopes = append(review.UiScopes, reviewScope(state, behavior, phase, selection, unavailable))
+		view := reviewScope(state, behavior, phase, selection, unavailable)
+		coverage := designCoverage(state, model.config, phase, selection.members)
+		view.DesignCoverage = &coverage
+		review.UiScopes = append(review.UiScopes, view)
 	}
 	if phase == "implementation" {
 		review.Verdict = model.verdict("")
@@ -448,6 +454,9 @@ func renderReviewScope(out *strings.Builder, scope UiReviewScope, style reportSt
 	line("inventory", inventoryText(scope.Inventory))
 	if refresh := scope.Inventory.Refresh; refresh != nil && refresh.Status != "current" {
 		line("refresh", refresh.Status+" — "+refresh.Reason)
+	}
+	if scope.DesignCoverage != nil {
+		renderDesignCoverage(out, *scope.DesignCoverage, style)
 	}
 	for _, location := range scope.Presents {
 		line("presents", fmt.Sprintf("%s:%d %s", location.Path, location.Line, pointerValue(location.Selector)))

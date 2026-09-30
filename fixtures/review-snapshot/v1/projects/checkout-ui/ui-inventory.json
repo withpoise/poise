@@ -1,0 +1,181 @@
+{
+  "ui.storefront.701e258f646e": [
+    {
+      "key": "cart",
+      "kind": "checkpoint",
+      "order": 1,
+      "title": "Cart",
+      "sourceDigest": "sha256:1c42ddc0285b9c25135be3bf345e6a041271b784b22a6f6cab6588dab93c5980",
+      "variants": {
+        "desktop": [
+          "render"
+        ],
+        "mobile": [
+          "render"
+        ]
+      },
+      "designs": {
+        "desktop": {
+          "locator": "design/cart-desktop.png",
+          "digest": "sha256:9a51cad88590be2af572eeb2238f438f6925a6c369307cff77b071946d1e9f61"
+        },
+        "mobile": {
+          "locator": "design/cart-mobile.png",
+          "digest": "sha256:6dc2233ac13aafb00577a79a71b76d786d3d3ca73734421f9ed663c6afbd98f9"
+        }
+      }
+    },
+    {
+      "key": "payment",
+      "kind": "checkpoint",
+      "order": 2,
+      "title": "Payment",
+      "sourceDigest": "sha256:040ffd5925d40e11c67b7238a7fc9957850b8b9a46e9729fab88c24d6a98aff2",
+      "variants": {
+        "desktop": [
+          "render"
+        ],
+        "mobile": [
+          "render"
+        ]
+      },
+      "designs": {
+        "desktop": {
+          "locator": "design/payment-desktop.png",
+          "digest": "sha256:f05ff4ba8c4b9e3811f2ee66e579b4f50c49e101045050703e2c58d0c4b961b6"
+        }
+      }
+    },
+    {
+      "key": "address",
+      "kind": "checkpoint",
+      "order": 3,
+      "title": "Address",
+      "sourceDigest": "sha256:d80c9bf910f144738ef983724bc04bd6bd3f17c5c83ed57bedee1b1b9278e811",
+      "variants": {
+        "desktop": [
+          "render"
+        ]
+      },
+      "designs": {
+        "desktop": {
+          "locator": "design/address-desktop.png",
+          "digest": "sha256:f4999313ae630c0799a1cfde648685582cf2e11227c2cece962876e48f8d04d3"
+        }
+      }
+    },
+    {
+      "key": "review",
+      "kind": "checkpoint",
+      "order": 4,
+      "title": "Review",
+      "sourceDigest": "sha256:c97ace4c8fef2cee8fa0f3c9f52aab18dbd4f42438afe362ffb8f75ce4c04b84",
+      "variants": {
+        "desktop": [
+          "render",
+          "recording"
+        ],
+        "mobile": [
+          "render"
+        ]
+      },
+      "designs": {
+        "desktop": {
+          "locator": "design/review-desktop.png",
+          "digest": "sha256:be1edbbe270b619b18908ab9af0d56c3cf854db4232281e6b1d65019075f3114"
+        },
+        "mobile": {
+          "locator": "design/review-mobile.png",
+          "digest": "sha256:861f106f3662425a98e52e0840d4f2bd17130f94701a918bcc6bc811b62dd8bd"
+        }
+      }
+    }
+  ],
+  "ui.storefront.536940dd0110": [
+    {
+      "key": "badge",
+      "kind": "component",
+      "title": "Badge",
+      "sourceDigest": "sha256:8805cdea2b197df5fd555dc359a7f5beed2e6d65de498ce3df3de94d78e1e262",
+      "variants": {
+        "light": [
+          "render"
+        ],
+        "dark": [
+          "render"
+        ]
+      },
+      "design": {
+        "ref": "design/badge.png",
+        "digest": "sha256:87a24294dc28cf96ccf9271ee5cb341722795779e1696e10663ca84de97d2b0e"
+      }
+    },
+    {
+      "key": "button",
+      "kind": "component",
+      "title": "Button",
+      "sourceDigest": "sha256:c3e2d78f3ff335724b4029f06505b511e4f8f01e258828de29849b36b40b55d0",
+      "variants": {
+        "light": [
+          "render"
+        ],
+        "dark": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/button-light.png",
+          "digest": "sha256:9f20ba68edd99f57151bf27ad59109b161a54e73fea9de11c7f9ccc40627060e"
+        },
+        "dark": {
+          "locator": "design/button-dark.png",
+          "digest": "sha256:424b4b23934ad3358969547f325bfbfb624a69c103c553d3f327d0a9602a327b"
+        }
+      }
+    },
+    {
+      "key": "field",
+      "kind": "component",
+      "title": "Field",
+      "sourceDigest": "sha256:c0d2856b74d0df05b9d4456b177950351bd88e98b77f12574dfb7a911acee0d0",
+      "variants": {
+        "light": [
+          "render"
+        ],
+        "dark": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/field-light.png",
+          "digest": "sha256:9b4aae28c3f65ed20ae60dbea7f74d3ed644ecce763105287aadd7bebf357db9"
+        }
+      }
+    },
+    {
+      "key": "icon",
+      "kind": "component",
+      "title": "Icon",
+      "sourceDigest": "sha256:c2d4b446a44ce54fab8e01150e24dd24f3d850c7c14dcfe31f6321341dd86874",
+      "variants": {
+        "light": [
+          "render"
+        ],
+        "dark": [
+          "render"
+        ]
+      },
+      "designs": {
+        "dark": {
+          "notApplicable": "Icons inherit the text color, so one light design serves both themes."
+        },
+        "light": {
+          "locator": "design/components.png",
+          "digest": "sha256:5549471341c2bc97191c54356ed949943698258289a74bbbf1ad39e0a9cd6510"
+        }
+      }
+    }
+  ]
+}

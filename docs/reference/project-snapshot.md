@@ -123,7 +123,7 @@ At most the first 100 items are listed; `attentionTotal` always counts every ite
 
 ## UI scopes
 
-When the current specifications or a change have a UI verification plan, `ui.scopes` lists each UI scope with its project `scope`, `id`, `kind`, `title`, `target`, `links` to requirements and scenarios, mapping `approval`, number of `members`, and capture `verdict`. Without any UI plan the `ui` field is absent. Captures and inventories themselves are in [`stele ui show --json`](/guide/ui-verification).
+When the current specifications or a change have a UI verification plan, `ui.scopes` lists each UI scope with its project `scope`, `id`, `kind`, `title`, `target`, `links` to requirements and scenarios, mapping `approval`, number of `members`, capture `verdict`, and, once its inventory has been discovered, `designCoverage`: the number of design coverage cells that are `present`, `missingRequired`, `missingOptional`, and `notApplicable`. Without any UI plan the `ui` field is absent. Captures and inventories themselves are in [`stele ui show --json`](/guide/ui-verification).
 
 ## Size and paging
 
@@ -137,7 +137,7 @@ The digest covers the complete snapshot, before paging, except the digest itself
 
 ## Compatibility
 
-Version 1 grows only by additive, optional fields, as `ReviewSnapshotV1` does. A reader must ignore fields it does not know. Fields planned for later include requirement relations (`relies-on`, `relied-on-by`), design coverage, and scoped staleness reasons; the requirement and evidence entries inherit them from the review snapshot.
+Version 1 grows only by additive, optional fields, as `ReviewSnapshotV1` does. A reader must ignore fields it does not know. Fields planned for later include requirement relations (`relies-on`, `relied-on-by`) and scoped staleness reasons; the requirement and evidence entries inherit them from the review snapshot.
 
 ## Canonical fixtures
 
@@ -146,5 +146,5 @@ Version 1 grows only by additive, optional fields, as `ReviewSnapshotV1` does. A
 ```bash
 go run ./tools/reviewfixtures                              # regenerate
 go run ./tools/reviewfixtures --check                      # fail when a fixture is not current
-go run ./tools/reviewfixtures --materialize-project DIR    # prepare the fixture project in DIR
+go run ./tools/reviewfixtures --materialize DIR --project bookshop  # prepare the fixture project in DIR
 ```

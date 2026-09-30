@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -42,94 +43,114 @@ type projectScript struct {
 	} `json:"snapshots"`
 }
 
+// projectCorpus is the project corpus's fixture.json: one script per
+// fixture project, in the same shape as the review corpus.
+type projectCorpus struct {
+	Projects []projectScript `json:"projects"`
+}
+
 // earlierInputs is the input digest of a run scripted as stale.
 var earlierInputs = strings.Repeat("0", 64)
 
-// generateProject prepares the project fixture in a temporary directory and
-// composes every scripted page with the real project composer.
-func generateProject(directory string) (map[string][]byte, error) {
-	parent, err := os.MkdirTemp("", "stele-project-fixture-")
+func readProjectCorpus(directory string) (projectCorpus, error) {
+	var fixtures projectCorpus
+	content, err := os.ReadFile(filepath.Join(directory, "fixture.json"))
+	if err != nil {
+		return fixtures, err
+	}
+	if err := json.Unmarshal(content, &fixtures); err != nil {
+		return fixtures, fmt.Errorf("invalid fixture.json: %w", err)
+	}
+	return fixtures, nil
+}
+
+// generateProjectSnapshots prepares every project fixture and composes its
+// scripted pages with the real project composer.
+func generateProjectSnapshots(directory string) (map[string][]byte, error) {
+	fixtures, err := readProjectCorpus(directory)
 	if err != nil {
 		return nil, err
 	}
-	defer func() { _ = os.RemoveAll(parent) }()
-	// The project snapshot names the project by its directory, so the
-	// prepared project keeps the committed project's directory name.
-	root, err := projectRoot(parent, directory)
-	if err != nil {
-		return nil, err
-	}
-	fixture, err := materializeProject(directory, root)
-	if err != nil {
-		return nil, err
-	}
-	snapshots := make(map[string][]byte, len(fixture.Snapshots))
-	for _, wanted := range fixture.Snapshots {
-		snapshot, err := stele.ComposeProjectSnapshot(root, stele.ProjectRequest{
-			Outline: wanted.Outline, Capabilities: wanted.Capabilities,
-		})
-		if err != nil {
-			return nil, err
-		}
-		if snapshots[wanted.File], err = stele.CanonicalProjectJSON(snapshot); err != nil {
+	snapshots := make(map[string][]byte)
+	for _, fixture := range fixtures.Projects {
+		if err := generateProjectPages(directory, fixture, snapshots); err != nil {
 			return nil, err
 		}
 	}
 	return snapshots, nil
 }
 
-// projectRoot is the directory inside parent named like the fixture's
-// project.
-func projectRoot(parent, directory string) (string, error) {
-	content, err := os.ReadFile(filepath.Join(directory, "fixture.json"))
+func generateProjectPages(directory string, fixture projectScript, snapshots map[string][]byte) error {
+	parent, err := os.MkdirTemp("", "stele-project-fixture-")
 	if err != nil {
-		return "", err
+		return err
 	}
-	var fixture projectScript
-	if err := json.Unmarshal(content, &fixture); err != nil {
-		return "", fmt.Errorf("invalid fixture.json: %w", err)
+	defer func() { _ = os.RemoveAll(parent) }()
+	// The project snapshot names a project by its directory, so the prepared
+	// project keeps the committed project's directory name.
+	root := filepath.Join(parent, path.Base(fixture.Project))
+	if err := prepareProjectSnapshot(directory, fixture, root); err != nil {
+		return err
 	}
-	return filepath.Join(parent, filepath.Base(fixture.Project)), nil
+	for _, wanted := range fixture.Snapshots {
+		snapshot, err := stele.ComposeProjectSnapshot(root, stele.ProjectRequest{
+			Outline: wanted.Outline, Capabilities: wanted.Capabilities,
+		})
+		if err != nil {
+			return err
+		}
+		if snapshots[wanted.File], err = stele.CanonicalProjectJSON(snapshot); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
-// materializeProject copies the project fixture into root as a fresh
+// materializeProjectSnapshot prepares the named project of the project
+// corpus, or the first without a name, in root.
+func materializeProjectSnapshot(directory, name, root string) (projectScript, error) {
+	fixtures, err := readProjectCorpus(directory)
+	if err != nil {
+		return projectScript{}, err
+	}
+	for _, fixture := range fixtures.Projects {
+		if name == "" || path.Base(fixture.Project) == name {
+			return fixture, prepareProjectSnapshot(directory, fixture, root)
+		}
+	}
+	return projectScript{}, fmt.Errorf("fixture.json has no project %q: %w", name, errUnknownProject)
+}
+
+// prepareProjectSnapshot copies a project fixture into root as a fresh
 // repository with one deterministic commit, then stores the scripted runs
 // and records the scripted decisions through Stele's own services.
 //
 // @implements req.projectsnapshot.54fad93b06e3
-func materializeProject(directory, root string) (projectScript, error) {
-	var fixture projectScript
-	content, err := os.ReadFile(filepath.Join(directory, "fixture.json"))
-	if err != nil {
-		return fixture, err
-	}
-	if err := json.Unmarshal(content, &fixture); err != nil {
-		return fixture, fmt.Errorf("invalid fixture.json: %w", err)
-	}
+func prepareProjectSnapshot(directory string, fixture projectScript, root string) error {
 	if err := copyTree(filepath.Join(directory, filepath.FromSlash(fixture.Project)), root); err != nil {
-		return fixture, err
+		return err
 	}
 	revision, err := commit(root, fixture.Commit)
 	if err != nil {
-		return fixture, err
+		return err
 	}
 	if err := writeProjectRuns(root, revision, fixture); err != nil {
-		return fixture, err
+		return err
 	}
 	for _, decision := range fixture.Decisions {
 		review := stele.ReviewRequest{Phase: decision.Phase, Scope: decision.Scope, Selection: decision.Selection}
 		current, err := stele.ComposeReviewSnapshot(root, review)
 		if err != nil {
-			return fixture, err
+			return err
 		}
 		if _, err := stele.RecordReviewDecision(stele.RecordReviewRequest{
 			Root: root, Review: review, Reviewer: decision.Reviewer, Decision: decision.Decision,
 			Note: decision.Note, ExpectedDigest: current.Digest, Date: decision.Date,
 		}); err != nil {
-			return fixture, err
+			return err
 		}
 	}
-	return fixture, nil
+	return nil
 }
 
 // writeProjectRuns stores the scripted runs as the evidence of one run at

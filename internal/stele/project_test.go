@@ -126,15 +126,6 @@ func writeProjectRuns(t *testing.T, root string, runs map[string]string, scenari
 	}
 }
 
-func sortedKeys(values map[string]string) []string {
-	keys := make([]string, 0, len(values))
-	for key := range values {
-		keys = append(keys, key)
-	}
-	slices.Sort(keys)
-	return keys
-}
-
 // bookFixture has two current capabilities, alpha with an ordered flow and a
 // scenario proved by passing unit evidence and stale e2e evidence, and beta
 // without evidence, and one active change, grow, that modifies alpha.
@@ -418,6 +409,17 @@ func TestProjectSnapshotSummarizesAChangesUIScope(t *testing.T) {
 	if scope.Scope != owner || scope.ID != uiFlowScope || scope.Kind != "flow" ||
 		len(scope.Links.Scenarios)+len(scope.Links.Requirements) == 0 || scope.Approval == "" || scope.Verdict == "" {
 		t.Fatalf("ui scope = %#v", scope)
+	}
+}
+
+func TestProjectSnapshotCountsDiscoveredDesignCoverage(t *testing.T) {
+	snapshot := mustProject(t, discoveredFixture(t), ProjectRequest{})
+	if snapshot.UI == nil || len(snapshot.UI.Scopes) == 0 {
+		t.Fatalf("ui = %#v", snapshot.UI)
+	}
+	counts := snapshot.UI.Scopes[0].DesignCoverage
+	if counts == nil || counts.Present+counts.MissingRequired+counts.MissingOptional+counts.NotApplicable == 0 {
+		t.Fatalf("design coverage counts = %#v", counts)
 	}
 }
 

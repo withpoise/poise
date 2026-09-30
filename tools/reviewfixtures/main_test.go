@@ -33,7 +33,7 @@ func TestCommittedFixturesAreCurrent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(first) != 4 {
+	if len(first) != 6 {
 		t.Fatalf("snapshots = %d", len(first))
 	}
 	for name, content := range first {
@@ -51,7 +51,7 @@ func TestCommittedFixturesAreCurrent(t *testing.T) {
 func copyCorpora(t *testing.T) string {
 	t.Helper()
 	repository := t.TempDir()
-	for _, fixtures := range corpora {
+	for _, fixtures := range fixtureCorpora {
 		source := filepath.Join("..", "..", filepath.FromSlash(fixtures.directory))
 		if err := copyTree(source, filepath.Join(repository, filepath.FromSlash(fixtures.directory))); err != nil {
 			t.Fatal(err)
@@ -63,11 +63,11 @@ func copyCorpora(t *testing.T) string {
 // @verifies scn.projectsnapshot.faa675e79c62.integration
 func TestCommittedProjectFixturesAreCurrent(t *testing.T) {
 	directory := filepath.Join("..", "..", filepath.FromSlash(projectFixtureDirectory))
-	first, err := generateProject(directory)
+	first, err := generateProjectSnapshots(directory)
 	if err != nil {
 		t.Fatal(err)
 	}
-	second, err := generateProject(directory)
+	second, err := generateProjectSnapshots(directory)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -93,17 +93,19 @@ func TestCommittedProjectFixturesAreCurrent(t *testing.T) {
 	}
 	prepared := filepath.Join(t.TempDir(), "bookshop")
 	var stdout bytes.Buffer
-	if code := run([]string{"--materialize-project", prepared}, repository, &stdout, io.Discard); code != 0 ||
+	if code := run([]string{"--materialize", prepared, "--project", "bookshop"}, repository, &stdout,
+		io.Discard); code != 0 ||
 		!strings.Contains(stdout.String(), "prepared "+prepared) {
 		t.Fatalf("materialize project = %d %q", code, stdout.String())
 	}
 	if _, err := os.Stat(filepath.Join(prepared, "artifacts", "review.json")); err != nil {
 		t.Fatalf("the prepared project has no recorded decisions: %v", err)
 	}
-	if code := run([]string{"--materialize-project", prepared}, t.TempDir(), io.Discard, io.Discard); code != 2 {
+	if code := run([]string{"--materialize", t.TempDir(), "--project", "bookshop"}, t.TempDir(), io.Discard,
+		io.Discard); code != 2 {
 		t.Fatalf("materialize project without a fixture = %d", code)
 	}
-	if _, err := generateProject(t.TempDir()); err == nil {
+	if _, err := generateProjectSnapshots(t.TempDir()); err == nil {
 		t.Fatal("a missing project fixture was generated")
 	}
 }
@@ -145,6 +147,18 @@ func TestCheckReportsAndWriteReplacesAStaleFixture(t *testing.T) {
 	}
 	if code := run([]string{"--materialize", prepared}, t.TempDir(), io.Discard, io.Discard); code != 2 {
 		t.Fatalf("materialize without a fixture = %d", code)
+	}
+	named := filepath.Join(t.TempDir(), "project")
+	if code := run([]string{"--materialize", named, "--project", "checkout-ui"}, repository, io.Discard,
+		io.Discard); code != 0 {
+		t.Fatalf("materialize checkout-ui = %d", code)
+	}
+	if _, err := os.Stat(filepath.Join(named, "artifacts", "ui", "results.json")); err != nil {
+		t.Fatalf("the prepared UI project has no stored captures: %v", err)
+	}
+	if code := run([]string{"--materialize", t.TempDir(), "--project", "absent"}, repository, io.Discard,
+		io.Discard); code != 2 {
+		t.Fatalf("materialize an unknown project = %d", code)
 	}
 }
 
@@ -207,10 +221,11 @@ func commitFixtureProject(t *testing.T) (string, string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var fixture script
-	if err := json.Unmarshal(content, &fixture); err != nil {
+	var fixtures corpus
+	if err := json.Unmarshal(content, &fixtures); err != nil {
 		t.Fatal(err)
 	}
+	fixture := fixtures.Projects[0]
 	prepared := t.TempDir()
 	if err := copyTree(filepath.Join(directory, filepath.FromSlash(fixture.Project)), prepared); err != nil {
 		t.Fatal(err)
@@ -250,4 +265,53 @@ func treeDigest(t *testing.T, root string) string {
 		t.Fatal(err)
 	}
 	return hex.EncodeToString(hash.Sum(nil))
+}
+
+// @verifies scn.designcoverage.94b351106ed7.integration
+func TestDesignCoverageFixturesAreAddedBesideUnchangedSnapshots(t *testing.T) {
+	repository := filepath.Join("..", "..")
+	directory := filepath.Join(repository, filepath.FromSlash(fixtureDirectory))
+	snapshots, err := generate(directory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{
+		"plan-change.json", "plan-scenario.json", "implementation-change.json",
+		"implementation-scenario.json",
+	} {
+		committed, err := os.ReadFile(filepath.Join(directory, name))
+		if err != nil || !bytes.Equal(committed, snapshots[name]) ||
+			bytes.Contains(committed, []byte("designCoverage")) {
+			t.Fatalf("%s changed or carries design coverage: %v", name, err)
+		}
+	}
+	for name, body := range map[string]string{
+		"plan-design-coverage.json": "plan", "implementation-design-coverage.json": "implementation",
+	} {
+		var snapshot map[string]json.RawMessage
+		if err := json.Unmarshal(snapshots[name], &snapshot); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		var content struct {
+			DesignCoverage []struct {
+				Rows    []json.RawMessage `json:"rows"`
+				Removed []json.RawMessage `json:"removed"`
+			} `json:"designCoverage"`
+		}
+		if err := json.Unmarshal(snapshot[body], &content); err != nil || len(content.DesignCoverage) != 2 ||
+			len(content.DesignCoverage[1].Removed) != 1 || string(snapshot["schemaVersion"]) != "1" {
+			t.Fatalf("%s coverage = %#v, %v", name, content, err)
+		}
+		for _, state := range []string{
+			"present", "missing-required", "missing-optional", "not-applicable",
+			`"change":"moved"`,
+		} {
+			if !bytes.Contains(bytes.ReplaceAll(snapshots[name], []byte(": "), []byte(":")), []byte(state)) {
+				t.Fatalf("%s lacks %s", name, state)
+			}
+		}
+	}
+	if !bytes.Contains(snapshots["implementation-design-coverage.json"], []byte(`"state": "failed"`)) {
+		t.Fatal("the implementation fixture has no stored capture result")
+	}
 }

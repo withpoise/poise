@@ -18,6 +18,6 @@ and they ship in the public `stele-spec` package.
 All three carry the same digest. Regenerate with `go run ./tools/reviewfixtures`,
 check with `go run ./tools/reviewfixtures --check`, and prepare the fixture
 project for a browser's tests with
-`go run ./tools/reviewfixtures --materialize-project DIR`. See the
+`go run ./tools/reviewfixtures --materialize DIR --project bookshop`. See the
 [project snapshot reference](../../../docs/reference/project-snapshot.md) for
 the contract.
