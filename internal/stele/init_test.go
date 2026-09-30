@@ -372,6 +372,25 @@ func TestPlanningSkillDescribesConversationalApproval(t *testing.T) {
 	}
 }
 
+// @verifies scn.verificationstrategy.4377fdfc72bc.unit
+func TestPlanningSkillKeepsThePlanOutOfTheDesign(t *testing.T) {
+	skill := installedSkill(t, "stele-plan")
+	assertOrdered(t, skill,
+		"## The plan",
+		"`openspec/changes/<change>/linkage-plan.json` is the only record of the change's evidence entries "+
+			"and their approval.",
+		"Never copy the entries into `design.md` as a verification table, and never write an approval state there.",
+		"discuss verification strategy there only where it explains a design decision",
+		"## Approval",
+		"It records the decision in `linkage-plan.json` and `approval-log.json`; there is nothing else to mark.",
+	)
+	for _, removed := range []string{"Record the verification table", "design table", "proposed, awaiting approval"} {
+		if strings.Contains(skill, removed) {
+			t.Fatalf("stele-plan still contains %q:\n%s", removed, skill)
+		}
+	}
+}
+
 // @verifies scn.verificationstrategy.9dad8263a6c0.unit
 func TestInitializeKeepsProjectSkills(t *testing.T) {
 	root := fixtureRoot(t)

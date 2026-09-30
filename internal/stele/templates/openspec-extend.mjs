@@ -39,6 +39,9 @@ const SPEC_ANNOTATION_TRIGGER = /^\uFEFF?[ \t]*<!--[ \t]*stele:/u;
 const VERIFICATION_RULES = [
   "Stele: follow the stele-plan skill for levels, rationale, advisory placement, and the plan format.",
 ];
+const DESIGN_RULES = [
+  "Stele: keep evidence entries and their approval in the change's linkage-plan.json, as the stele-plan skill describes; design.md explains the technical approach and discusses verification strategy only where it explains a design decision.",
+];
 const PLAN_TEMPLATE = `${JSON.stringify(
   { schemaVersion: 2, changeId: "<change>", scenarios: {} },
   null,
@@ -178,6 +181,7 @@ function mergeConfig(file) {
   changed = replaceEntries(doc, ["operations", "archive", "guidance"], REPLACED_ARCHIVE_GUIDANCE) || changed;
   changed = appendMissing(doc, ["operations", "archive", "guidance"], ARCHIVE_GUIDANCE) || changed;
   changed = appendMissing(doc, ["rules", "verification"], VERIFICATION_RULES) || changed;
+  changed = appendMissing(doc, ["rules", "design"], DESIGN_RULES) || changed;
   if (changed) {
     writes.push([file, doc.toString()]);
   }

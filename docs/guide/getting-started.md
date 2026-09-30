@@ -55,10 +55,10 @@ from non-empty text.
 The agent creates the OpenSpec change under `openspec/changes/todo-basics/`, then runs the Stele planning step and stops with "Plan ready." Review the result before anything is implemented:
 
 - the specifications, where `stele ids` inserted a `Verification-ID` below every requirement and scenario;
-- the verification table in `design.md`, with a level, a rationale, and an advisory placement for every scenario;
-- `linkage-plan.json`, which names the declaration and test planned for every ID.
+- `design.md`, with the technical approach;
+- `linkage-plan.json`, the verification plan: one or more evidence entries for every scenario, each with a level, a rationale, and an advisory placement. It is the only record of the planned evidence and its approval. `stele review --change todo-basics --phase plan` shows every entry beside its scenario.
 
-When you ask the agent to apply the change, `stele-apply` first shows the verification levels and asks you to confirm them. It records your approval in `design.md`, implements the tasks with OpenSpec's apply skill, adds the anchors, and runs `stele validate --change todo-basics`. When the change is done, `stele-archive` archives it only after validation passes.
+When you ask the agent to apply the change, `stele-apply` first shows the verification levels and asks you to confirm them. It records your approval in `linkage-plan.json` with `stele approve`, implements the tasks with OpenSpec's apply skill, adds the anchors, and runs `stele validate --change todo-basics`. When the change is done, `stele-archive` archives it only after validation passes.
 
 The sections below show what the agent produces, so you can also write or review each piece yourself. [Use Stele with OpenSpec](/guide/openspec) covers working with OpenSpec's own skills and commands.
 

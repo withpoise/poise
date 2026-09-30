@@ -18,6 +18,11 @@ rules:
   verification:
     - "Stele: follow the stele-plan skill for levels, rationale, advisory
       placement, and the plan format."
+  design:
+    - "Stele: keep evidence entries and their approval in the change's
+      linkage-plan.json, as the stele-plan skill describes; design.md explains
+      the technical approach and discusses verification strategy only where it
+      explains a design decision."
 
 # Project context (optional)
 # This is shown to AI when creating artifacts.

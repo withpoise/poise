@@ -9,10 +9,10 @@
     "scenarioId": "scn.checkout.2b3c4d5e6f7a"
   },
   "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
-  "digest": "sha256:5c707221b3fcd5412aac6b5c7575611f0954e4c3610c397d0284abc5ea64bd01",
+  "digest": "sha256:67df882a1e1df0c15d42fddcba0940da7b20ae0c2318ab429f8e61394d5ff0e1",
   "repository": {
     "dirty": true,
-    "inputDigest": "sha256:41b183acb017e44caa644d39420be9b0ceca3230f8f4244eb22d0cd873f064e2"
+    "inputDigest": "sha256:4c4f61c40db3289d3dbcb43e7b1c51e015f5d72b99dfd73602995a96a28edb98"
   },
   "status": {
     "planApproval": "approved",
@@ -184,7 +184,16 @@
                   {
                     "id": "scn.checkout.2b3c4d5e6f7a.unit",
                     "level": "unit",
+                    "rationale": "Order placement is in-process logic over injected stock.",
                     "approval": "approved",
+                    "approvalRecord": {
+                      "approver": "Fixture Reviewer",
+                      "date": "2026-09-22",
+                      "digest": "sha256:15d4561a838f062c7caf38d0d7e5f409e66fda0698801def6febae39172bc308",
+                      "via": "mcp-ui",
+                      "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
+                      "decision": "sha256:4e455a7c455471b5a7598e0e066d6d3336233aad26cf8a9c7813cee0b7200b92"
+                    },
                     "suggestion": false,
                     "placement": "tests/checkout.test.ts",
                     "linkage": "linked",
@@ -255,7 +264,16 @@
                   {
                     "id": "scn.checkout.2b3c4d5e6f7a.e2e",
                     "level": "e2e",
+                    "rationale": "Only the storefront journey proves the order is visible to the shopper.",
                     "approval": "approved",
+                    "approvalRecord": {
+                      "approver": "Fixture Reviewer",
+                      "date": "2026-09-22",
+                      "digest": "sha256:36439cf0b86ae4a933deaf41e6e42cfc96984ea8145999b3e1537369203202a1",
+                      "via": "mcp-ui",
+                      "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
+                      "decision": "sha256:4e455a7c455471b5a7598e0e066d6d3336233aad26cf8a9c7813cee0b7200b92"
+                    },
                     "suggestion": false,
                     "placement": "tests/e2e/checkout.test.ts",
                     "linkage": "linked",

@@ -32,8 +32,8 @@ The skill uses OpenSpec to create the change under `openspec/changes/todo-basics
 |---|---|
 | `proposal.md` | Why are we changing the product, and what is in scope? |
 | `specs/todo/spec.md` | What behavior must the product provide? |
-| `design.md` | How will the implementation satisfy that behavior, and how will each scenario be proven? |
-| `linkage-plan.json` | Which declaration and test are planned for each ID? |
+| `design.md` | How will the implementation satisfy that behavior? |
+| `linkage-plan.json` | How will each scenario be proven, and has a human approved that? |
 | `tasks.md` | What work must be completed? |
 
 The following steps show what to review in each artifact. You can also write them yourself.
@@ -79,20 +79,7 @@ OpenSpec proves the plan has a valid shape; no implementation evidence exists ye
 
 ## 5. Review how each behavior will be proven
 
-The planning step adds a verification table to `design.md`:
-
-```markdown
-## Verification strategy
-
-| Scenario | Level | Boundary | Rationale |
-|---|---|---|---|
-| `scn.todo.0a1b2c3d4e5f` | unit | pure Todo creation | No I/O is needed to prove normalization. |
-| `scn.todo.1b2c3d4e5f60` | unit | pure Todo creation | Blank-input rejection is deterministic logic. |
-
-Status: proposed, awaiting approval.
-```
-
-It also writes `openspec/changes/todo-basics/linkage-plan.json`, which records the same decisions. The plan lives with the change, so `openspec archive` keeps it:
+The planning step writes `openspec/changes/todo-basics/linkage-plan.json`, the verification plan: one or more evidence entries per scenario, each with a level, a rationale, and an advisory placement. It is the only record of the planned evidence and of its approval; `design.md` explains the technical approach and does not copy the entries. The plan lives with the change, so `openspec archive` keeps it:
 
 ```json
 {

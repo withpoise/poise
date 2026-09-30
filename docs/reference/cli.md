@@ -760,7 +760,7 @@ stele 0.1.0-rc.4 · validate · current specifications
 
 Errors
   PLAN_UNAPPROVED ×2  Planned evidence has no human approval yet.
-    → Fix: ask a human to review the levels in design.md and approve them with `stele approve --specs`; an agent never approves without the human's explicit yes
+    → Fix: ask a human to review the planned levels in linkage-plan.json and approve them with `stele approve --specs`; an agent never approves without the human's explicit yes
     scn.todo.591a3b429cf0.e2e   Save entered text  openspec/specs/todo/spec.md:12
     scn.todo.7c2d91e0b4a5.unit  Reject empty text  openspec/specs/todo/spec.md:18
 

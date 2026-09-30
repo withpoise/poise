@@ -30,6 +30,9 @@ type reviewRuns struct {
 	// atRevision holds test sources as they were at the revision a test ran
 	// at, by revision and path.
 	atRevision map[string][]byte
+	// plan holds the scope's planned evidence entries by scenario, the only
+	// source of their rationale and approval record.
+	plan map[string][]EvidenceEntry
 }
 
 // composeImplementationReview composes the whole-scope implementation review:
@@ -54,6 +57,8 @@ func composeImplementationReview(context reviewContext) (ReviewSnapshotV1, error
 		}
 	}
 	runs.atRevision = testSourcesAtRevision(runs, context.index.Scenarios)
+	linkagePlan, _ := loadScopePlan(context.root, context.scope)
+	runs.plan = linkagePlan.Evidence
 	scenarios := make(map[string]IndexScenario, len(context.index.Scenarios))
 	for _, scenario := range context.index.Scenarios {
 		scenarios[scenario.ID] = scenario
@@ -138,7 +143,7 @@ func composeReviewScenario(runs reviewRuns, scope ReviewScope, scenario IndexSce
 	executions := make([]string, 0, len(scenario.Evidence))
 	linked := len(scenario.Evidence) > 0
 	for _, planned := range scenario.Evidence {
-		evidence := composeReviewEvidence(runs, scope, planned)
+		evidence := composeReviewEvidence(runs, scope, scenario.ID, planned)
 		linked = linked && evidence.Linkage == "linked"
 		executions = append(executions, evidenceExecutionOutcome(evidence.Execution))
 		item.Evidence = append(item.Evidence, evidence)
@@ -151,9 +156,18 @@ func composeReviewScenario(runs reviewRuns, scope ReviewScope, scenario IndexSce
 	return item
 }
 
-func composeReviewEvidence(runs reviewRuns, scope ReviewScope, planned IndexEvidence) ReviewEvidence {
+// composeReviewEvidence composes one evidence entry of a scenario with its
+// plan details (target, rationale, and approval record) read from the linkage
+// plan, and its linkage, execution, and source comparison.
+//
+// @implements req.reviewservice.405e5406809a
+func composeReviewEvidence(
+	runs reviewRuns, scope ReviewScope, scenarioID string, planned IndexEvidence,
+) ReviewEvidence {
+	entry, _ := planEntryByID(runs.plan[scenarioID], planned.ID)
 	evidence := ReviewEvidence{
-		ID: planned.ID, Level: planned.Level, Approval: planned.Approval,
+		ID: planned.ID, Target: planned.Target, Level: planned.Level, Rationale: entry.Rationale,
+		Approval: planned.Approval, ApprovalRecord: entry.Approval,
 		Suggestion: planned.Approval == "unapproved", Placement: planned.Placement,
 		Tests: []ReviewSource{}, Actions: []ReviewAction{},
 	}

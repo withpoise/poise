@@ -7,7 +7,7 @@
     "id": "todo-edit"
   },
   "selection": {},
-  "digest": "sha256:6e3828d9d49784893e6fd63d778ab5757400c487e638ce370c3ee706f3035b9f",
+  "digest": "sha256:90301ba15764f1d9198063aa71709cac40a581d68286842999fcdeb31a149591",
   "repository": {
     "dirty": true,
     "inputDigest": "sha256:5ae911f28104fc6a603fa716a1081557ed827c3ccc9c7dc6960008b43d1b968e"
@@ -82,6 +82,7 @@
                   {
                     "id": "scn.todo.abcdef012345.unit",
                     "level": "unit",
+                    "rationale": "Pure logic.",
                     "approval": "unapproved",
                     "suggestion": true,
                     "linkage": "linked",

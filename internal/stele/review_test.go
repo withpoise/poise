@@ -735,3 +735,45 @@ func TestReviewShowsTheImpactOfModifyingAReliedOnRequirement(t *testing.T) {
 		t.Fatalf("dropping a link did not change the review: %s", snapshot.Digest)
 	}
 }
+
+// reviewEvidenceByID finds one evidence entry of an implementation snapshot.
+func reviewEvidenceByID(t *testing.T, snapshot ReviewSnapshotV1, id string) ReviewEvidence {
+	t.Helper()
+	for _, specification := range snapshot.Implementation.Specifications {
+		for _, requirement := range specification.Requirements {
+			for _, scenario := range requirement.Scenarios {
+				for _, evidence := range scenario.Evidence {
+					if evidence.ID == id {
+						return evidence
+					}
+				}
+			}
+		}
+	}
+	t.Fatalf("no evidence %s", id)
+	return ReviewEvidence{}
+}
+
+// @verifies scn.reviewservice.5a08b0bb34ed.unit
+func TestImplementationReviewCarriesThePlanWithItsEvidence(t *testing.T) {
+	targeted := targetedFixture(t)
+	iosUnit := targetedEntry(shareTextID, "ios", "unit")
+	writeTargetedPlan(t, targeted, true, iosUnit, targetedEntry(shareTextID, "android", "unit"),
+		targetedEntry(shareSheetID, "ios", "unit"))
+	evidence := reviewEvidenceByID(t, mustChangeReview(t, targeted, ReviewSelection{}), iosUnit.ID)
+	if evidence.Target != "ios" || evidence.Rationale != "Pure logic." || evidence.Approval != "approved" ||
+		evidence.ApprovalRecord == nil || evidence.ApprovalRecord.Approver != "reviewer" ||
+		evidence.ApprovalRecord.Via != "cli" || evidence.Linkage == "" || evidence.Execution.Status == "" {
+		t.Fatalf("targeted evidence = %#v", evidence)
+	}
+	untargeted := mustChangeReview(t, reviewFixture(t), ReviewSelection{})
+	pending := reviewEvidenceByID(t, untargeted, otherScenarioID+".unit")
+	if pending.Target != "" || pending.Rationale != "Pure logic." || pending.ApprovalRecord != nil ||
+		pending.Approval != "unapproved" {
+		t.Fatalf("untargeted evidence = %#v", pending)
+	}
+	content := mustCanonical(t, untargeted)
+	if strings.Contains(content, `"target": "`) || !strings.Contains(content, `"rationale": "The user journey."`) {
+		t.Fatalf("untargeted snapshot fields:\n%s", content)
+	}
+}

@@ -514,6 +514,55 @@ func TestProposalAcceptsEveryRecordedApprovalProvenance(t *testing.T) {
 	}
 }
 
+// historicalDesignTable is a design written under the earlier workflow: its
+// verification table disagrees with the plan and claims an approval.
+const historicalDesignTable = `## Decisions
+
+Store values in memory.
+
+## Verification plan (approved on 2026-01-01)
+
+| Scenario | Level | Evidence ID | Rationale |
+|---|---|---|---|
+| ` + "`scn.demo.bbbbbbbbbbbb`" + ` | e2e | ` + "`scn.demo.bbbbbbbbbbbb.e2e`" + ` | Approved. |
+
+Status: approved.
+`
+
+// @verifies scn.verificationstrategy.417f1b5fbda8.unit
+func TestProposalIgnoresAVerificationTableInTheDesign(t *testing.T) {
+	root := evidenceFixture(t)
+	missing := "scn.demo.cccccccccccc"
+	writeEvidencePlan(t, root, map[string][]EvidenceEntry{
+		evidenceScenarioID: {entry(evidenceScenarioID, "unit", "Pure logic.")},
+		missing:            {approved(t, root, entry(missing, "unit", "Pure logic."))},
+	})
+	outcome := func() string {
+		report := verifyFixture(t, root, "proposal")
+		content, err := MarshalDeterministic(struct {
+			Diagnostics []Diagnostic
+			Verdicts    any
+			Stages      any
+		}{report.Diagnostics, report.Verdicts, report.Stages})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(content)
+	}
+	without := outcome()
+	unapproved := diagnosticsWithCode(verifyFixture(t, root, "proposal").Diagnostics, "PLAN_UNAPPROVED")
+	if len(unapproved) != 1 || identityOf(unapproved[0]) != evidenceScenarioID+".unit" {
+		t.Fatalf("PLAN_UNAPPROVED = %#v", unapproved)
+	}
+	writeFixture(t, root, "openspec/changes/example/design.md", historicalDesignTable)
+	if with := outcome(); with != without {
+		t.Fatalf("the design table changed the outcome:\nwithout: %s\nwith:    %s", without, with)
+	}
+	if readTestFile(t, root, "openspec/changes/example/design.md") != historicalDesignTable {
+		t.Fatal("verification rewrote design.md")
+	}
+}
+
 // @verifies scn.planapproval.a9372002be77.unit
 func TestHumanOnlyProjectReportsAgentConfirmedApprovals(t *testing.T) {
 	root := evidenceFixture(t)

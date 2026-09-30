@@ -531,7 +531,8 @@ func TestPublicSourceAndPackageContainNoProductPresentation(t *testing.T) {
 	for _, path := range []string{
 		"internal/stele/review.go", "tools/reviewfixtures/main.go",
 		"fixtures/review-snapshot/v1/plan-change.json", "fixtures/review-snapshot/v1/implementation-change.json",
-		"internal/stele/project.go", "tools/reviewfixtures/project.go", "fixtures/project-snapshot/v1/project.json",
+		"fixtures/review-snapshot/v1/plan-targets.json", "internal/stele/project.go", "tools/reviewfixtures/project.go",
+		"fixtures/project-snapshot/v1/project.json",
 	} {
 		if !sourcePaths[path] {
 			t.Errorf("the public source tree lacks the contract or boundary file %s", path)
