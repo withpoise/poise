@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:7757ea8a1b6eff2cec2a4d7281665e08eae4b14f9915d3828077761edd7dee10",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-01",
+      "via": "agent-confirmed",
+      "revision": "be0707c395bb92b78ffdb9e04f7d346e6fef69ef",
+      "scope": {
+        "kind": "change",
+        "id": "browser-workspace-host"
+      },
+      "reviewDigest": "sha256:f0c2778d6d498ff1a41b814e1dccfc34f0e3d007be0ce6f2e7e45ef9ff32a0d5",
+      "entries": [
+        {
+          "id": "scn.workspacehost.003b1bf74191.unit",
+          "outcome": "approved",
+          "digest": "sha256:1e70e24079005ee78f3e866c999156e605b159823d127c36f77a297c32549bed",
+          "scenario": "scn.workspacehost.003b1bf74191",
+          "level": "unit",
+          "rationale": "Reading documents from a temporary archive folder, including a symbolic link that must not be followed, needs only the file system."
+        },
+        {
+          "id": "scn.workspacehost.0fa839620063.integration",
+          "outcome": "approved",
+          "digest": "sha256:d410bd1b343c5c4cfc5ea139f47e42492d9f5a6973cfedbb2b6d0d1c726e3728",
+          "scenario": "scn.workspacehost.0fa839620063",
+          "level": "integration",
+          "rationale": "Reading a blob at a commit needs a real Git repository with history; a stub would not prove the revision and blob name."
+        },
+        {
+          "id": "scn.workspacehost.142259186c8a.unit",
+          "outcome": "approved",
+          "digest": "sha256:2b9787e13e1237d0ce3f4cba880c35c7548becf8c1f64a2006d7fe6dc089646a",
+          "scenario": "scn.workspacehost.142259186c8a",
+          "level": "unit",
+          "rationale": "Guards and attribution are request-header logic over a fixture project; the shared approval and review services and proposal verification run in process, so the recorded provenance and its acceptance are proven without Tailscale."
+        },
+        {
+          "id": "scn.workspacehost.1ff3381b60bd.unit",
+          "outcome": "approved",
+          "digest": "sha256:a41a07fc981cc89ed4a8878a16d983f4806b42bb418309ed123f1b0b1ccfd2b5",
+          "scenario": "scn.workspacehost.1ff3381b60bd",
+          "level": "unit",
+          "rationale": "Option parsing and the port check run in process; a held listener stands in for another process."
+        },
+        {
+          "id": "scn.workspacehost.336fda5cbe14.integration",
+          "outcome": "approved",
+          "digest": "sha256:0b00677b2921a9b41ff55851c26b5bc008c6a60e4e3399d6fa499396be83054d",
+          "scenario": "scn.workspacehost.336fda5cbe14",
+          "level": "integration",
+          "rationale": "Whether a path is in the changed-file list comes from real Git state of the same fixture as the diff scenario."
+        },
+        {
+          "id": "scn.workspacehost.3f51e841fcee.unit",
+          "outcome": "approved",
+          "digest": "sha256:1819dcd6dee9b06e62eea7e853cdb3029c5fae0368df38d771122948b1296b97",
+          "scenario": "scn.workspacehost.3f51e841fcee",
+          "level": "unit",
+          "rationale": "Comparing the host's snapshots with ComposeReviewSnapshot for the same selection on a fixture, and the approval through the shared service, runs in process."
+        },
+        {
+          "id": "scn.workspacehost.5c71cd0b6e8d.integration",
+          "outcome": "approved",
+          "digest": "sha256:a6420185e76aa4713acd25efaa4bda8c438cc567866ac98b6430d4450de12bc4",
+          "scenario": "scn.workspacehost.5c71cd0b6e8d",
+          "level": "integration",
+          "rationale": "Tracked-at-revision, symbolic link, submodule, and size refusals depend on real Git object modes and the real working tree."
+        },
+        {
+          "id": "scn.workspacehost.5d264dc91f82.unit",
+          "outcome": "approved",
+          "digest": "sha256:90f20893e6a7228454c97b203d012df99588c1760c1ed734542abfe2f7ce4543",
+          "scenario": "scn.workspacehost.5d264dc91f82",
+          "level": "unit",
+          "rationale": "Each refusal (missing entry, traversal, symbolic link, disallowed type, embedded renderer without a workspace entry) is a pure check over temporary files before listening."
+        },
+        {
+          "id": "scn.workspacehost.608cd4cdcfdc.integration",
+          "outcome": "approved",
+          "digest": "sha256:b9a818ea4509bc00beaea4c0de856dc8098a619f9fffd8d0caaf29e8e536e210",
+          "scenario": "scn.workspacehost.608cd4cdcfdc",
+          "level": "integration",
+          "rationale": "The diff must use the same real merge base as the changed-file list, which only a real repository with a default branch shows."
+        },
+        {
+          "id": "scn.workspacehost.78c70eec691d.unit",
+          "outcome": "approved",
+          "digest": "sha256:b675e2b55b9a5aca3f14b6020dd5d1662d877fd481527776afba1ad834d3d9f9",
+          "scenario": "scn.workspacehost.78c70eec691d",
+          "level": "unit",
+          "rationale": "Renderer validation and asset serving over a temporary directory and an httptest handler are fully decidable in process."
+        },
+        {
+          "id": "scn.workspacehost.81ee67bec431.unit",
+          "outcome": "approved",
+          "digest": "sha256:1d42a63b5d110520fbd79ed579c6a14151e4a4fbbaff145a7bb63280c1e6952f",
+          "scenario": "scn.workspacehost.81ee67bec431",
+          "level": "unit",
+          "rationale": "Each forged or missing identity, Host, Origin, or peer is a handcrafted request to the handler; checking that no file was read or written needs only a recording backend."
+        },
+        {
+          "id": "scn.workspacehost.a4edc8f429fc.unit",
+          "outcome": "approved",
+          "digest": "sha256:a1ce22114ecfabc1d010674273301fb340e087cf52877c9aa5aee2ca94f366f7",
+          "scenario": "scn.workspacehost.a4edc8f429fc",
+          "level": "unit",
+          "rationale": "Origin parsing and the people configuration are validated in process before listening."
+        },
+        {
+          "id": "scn.workspacehost.acc24fce3f2f.integration",
+          "outcome": "approved",
+          "digest": "sha256:8289d6e9fd7b88baa5272f043da5eb5bc291cecc9874759c46b3253c46ad6203",
+          "scenario": "scn.workspacehost.acc24fce3f2f",
+          "level": "integration",
+          "rationale": "A real listener on the requested loopback port and a real HTTP client prove the bind address, the printed URL, the page's entry references, and the session route together; an in-process handler cannot show the port binding."
+        },
+        {
+          "id": "scn.workspacehost.b86b486ab214.unit",
+          "outcome": "approved",
+          "digest": "sha256:823a83a2dbd6412c04d2f2bbbbc54d0b49540c629a3a106264dfd28e2f44fa4c",
+          "scenario": "scn.workspacehost.b86b486ab214",
+          "level": "unit",
+          "rationale": "Capability history is a scan of temporary archive folders and current specifications."
+        },
+        {
+          "id": "scn.workspacehost.c58ae540d1f3.unit",
+          "outcome": "approved",
+          "digest": "sha256:bb802317f7de9e363e3aedc830a78968c474f271e746a687f0ff51f921b314bf",
+          "scenario": "scn.workspacehost.c58ae540d1f3",
+          "level": "unit",
+          "rationale": "Ignoring identity headers without an origin is handler logic over a fixture project, checked through the recorded decision."
+        },
+        {
+          "id": "scn.workspacehost.eb0d86cc67a5.unit",
+          "outcome": "approved",
+          "digest": "sha256:687820461e4d0d35539dafedbc98d47dbe98f60957b2240805c737711dcc8ee4",
+          "scenario": "scn.workspacehost.eb0d86cc67a5",
+          "level": "unit",
+          "rationale": "The list joins the project snapshot with the archive folders of a temporary project; no outside tool is needed."
+        },
+        {
+          "id": "scn.workspacehost.f43b09a36de5.unit",
+          "outcome": "approved",
+          "digest": "sha256:182d50defce258fe63cad6bd21406292496edd40138b269c059582320ebf1b24",
+          "scenario": "scn.workspacehost.f43b09a36de5",
+          "level": "unit",
+          "rationale": "Unknown targets and stale digests are decided by the handler and the shared services over a fixture project."
+        }
+      ],
+      "scenarios": {
+        "scn.workspacehost.003b1bf74191": "Read an archived change's documents - **WHEN** the workspace requests the history of an archived change with a proposal, tasks, two delta specifications, and a linkage plan but no design - **THEN** the response carries those documents' text, the delta specifications by capability path, and no design",
+        "scn.workspacehost.0fa839620063": "Serve a tracked file at a commit - **WHEN** the workspace requests `api/source` for a tracked Go file at the snapshot revision, after the file changed in a later commit - **THEN** the response is the file's bytes at that revision as text, with the blob name in `X-Stele-Blob`",
+        "scn.workspacehost.142259186c8a": "Record a remote reviewer's decisions - **WHEN** a request through `--origin https://mac-mini.example.ts.net:7443` with `Tailscale-User-Login: jens@example.com`, which `review.remote.people` maps to `jensvansteen`, approves a pending plan entry and records an `approved` implementation decision - **THEN** the plan approval records approver `jensvansteen`, `via: remote-review`, and the login, the review decision in `artifacts/review.json` records reviewer `jensvansteen`, `via: remote-review`, and the login, `api/session` names the viewer, and proposal verification of the change reports no `PLAN_EVIDENCE_INVALID` for the approval",
+        "scn.workspacehost.1ff3381b60bd": "Refuse invalid workspace options before serving - **WHEN** `stele open --workspace` receives `--change`, a port outside 1 to 65535, or a port another process holds - **THEN** it names the problem, serves nothing, starts no browser, and exits with code `2`",
+        "scn.workspacehost.336fda5cbe14": "Refuse a diff of an unchanged path - **WHEN** the workspace requests the diff of a path that is not in the change's changed-file list, or of a change that does not exist - **THEN** the response is `404` with code `unavailable` and no diff",
+        "scn.workspacehost.3f51e841fcee": "Review and act on a named change - **WHEN** the workspace requests the plan snapshot of change `checkout`, approves one of its pending entries with that snapshot's digest, and requests its implementation snapshot and UI review - **THEN** each snapshot has the digest `stele review --change checkout --phase \u003cphase\u003e --json` reports, the approval is recorded through the shared approval service, and the UI review is that change's `UiReviewV1`",
+        "scn.workspacehost.5c71cd0b6e8d": "Refuse unsafe or unsupported source requests - **WHEN** `api/source` is requested with `../outside.txt`, an absolute path, a path untracked at the revision, a directory, a symbolic link, a binary file, a file larger than 1 MiB, an abbreviated or unknown revision, or `worktree` while the working tree is clean - **THEN** each is refused with a JSON error and no file content",
+        "scn.workspacehost.5d264dc91f82": "Refuse an unusable renderer - **WHEN** `--renderer` names a directory without `workspace/index.js`, a manifest lists `../secret.js`, a symbolic link out of the directory, or a `.html` asset, or `--workspace` runs without `--renderer` on an embedded renderer that has no workspace entry - **THEN** the command names the problem, opens no port, and exits with code `2`",
+        "scn.workspacehost.608cd4cdcfdc": "Diff a modified and an added file - **WHEN** a change's implementation snapshot lists a modified tracked file and an added untracked file, and the workspace requests the diff of each - **THEN** each response names the merge base core used for the changed-file list, the snapshot revision, the path, and its status, and its diff shows the file's changes against that base, the added file against an empty file",
+        "scn.workspacehost.78c70eec691d": "Serve a local renderer build and its listed assets - **WHEN** `stele open --workspace --renderer DIR` runs with a DIR whose manifest lists `assets/chunk.js` and `assets/icons.svg`, and the page requests them and an unlisted `assets/other.js` - **THEN** the host serves the entry files and both listed assets with JavaScript and SVG content types from DIR, and answers not found for the unlisted file",
+        "scn.workspacehost.81ee67bec431": "Refuse unidentified or misdirected remote requests - **WHEN** a host with `--origin` receives a request without `Tailscale-User-Login`, with an unlisted login, with two login headers, with `Host: 127.0.0.1:\u003cport\u003e`, with another origin's `Host` or `Origin`, from a non-loopback peer, or naming a reviewer other than the mapped approver - **THEN** each is refused with no project file read, no evidence run, and no approval or decision written",
+        "scn.workspacehost.a4edc8f429fc": "Refuse an invalid remote configuration - **WHEN** `stele open` runs with `--origin http://host`, an origin with a path, `--origin` without `--workspace`, or `--origin` in a project without `review.remote.people` - **THEN** it names the problem, opens no port, and exits with code `2`",
+        "scn.workspacehost.acc24fce3f2f": "Serve the workspace on a chosen port - **WHEN** `stele open --workspace --port 7420 --no-browser` runs with a renderer that has a workspace entry - **THEN** it listens only on `127.0.0.1:7420`, prints one URL with the session token, starts no browser, the page loads `workspace/index.js` and `workspace/stylex.css` from the host, and `api/session` reports the workspace mode, a local request, and the granted routes",
+        "scn.workspacehost.b86b486ab214": "Navigate from a capability to its history - **WHEN** the workspace requests the history of a capability that two archived changes touched, of a current capability no archived change touched, and of a capability that does not exist - **THEN** the first response lists both changes newest first with their folders and dates, the second is an empty list, and the third is `404` with code `unavailable`",
+        "scn.workspacehost.c58ae540d1f3": "Ignore identity headers without an origin - **WHEN** a workspace host started without `--origin` receives a request with a `Tailscale-User-Login` header, and records a review decision - **THEN** the header has no effect, `api/session` reports a local request with no viewer login, and the decision records the reviewer the request names and `via: local-review` with no login",
+        "scn.workspacehost.eb0d86cc67a5": "List active and archived changes - **WHEN** a project has two active changes, one with three of five tasks done, and two archived changes from different dates - **THEN** `api/changes` lists both active changes with the stage and task counts the project snapshot reports, and both archived changes with their folders, dates, and capabilities, the newer first",
+        "scn.workspacehost.f43b09a36de5": "Answer unknown and stale workspace requests honestly - **WHEN** the workspace requests a snapshot of a change that does not exist, a phase other than plan or implementation, a UI review of a change without a UI plan, or approves with a digest the project no longer has - **THEN** the first three are answered `404` with code `unavailable`, the approval is answered `409` with code `stale` and the current digest, and nothing is written"
+      }
+    }
+  ]
+}
