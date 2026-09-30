@@ -1,0 +1,31 @@
+## Why
+
+Approving a verification plan does not scale. On 30 September 2026 the maintainer approved plans of 12 to 48 evidence entries, and re-approved reworded ones, entirely in a terminal: one prompt per entry, no overview, and no way to see what a reworded entry used to say. `--all --yes` is the only bulk path, and it approves whatever is pending when it runs, including entries nobody looked at. Backfilling an existing application is worse: the Coloc pilot ended with 1,249 unapproved entries over 33 changes (jensvansteen/stele#56). And "only humans approve" is a convention each agent prompt has to repeat; a project cannot make Stele enforce it.
+
+## What Changes
+
+- **One decision per viewing.** Every plan approval, from `stele approve`, the MCP `stele_approve_plan` tool, or the local review host, goes through one shared decision service bound to the review digest the reviewer was shown. It refuses, writing nothing, when the plan changed since it was shown, including an entry added since. It records one decision in a new, Stele-written `approval-log.json` beside the plan: reviewer, date, `via`, revision, the review digest, and every decided entry with its outcome (`approved`, `rejected`, or `skipped`), its approval digest, and the level, target, rationale, and scenario wording the reviewer saw. Each approval record names its decision. Per-entry approval digests keep working as today, so anything that changes after the decision makes its approvals stale.
+- **Bulk review in the terminal.** `stele approve --show` prints a summary of the pending and stale entries, grouped by capability, requirement, and scenario, with counts by state and level, the review digest, and the command to approve; it writes nothing and needs no terminal. `stele approve --all` in an interactive terminal shows the same summary and asks once. `--all --expect-digest DIGEST` approves exactly what a summary showed. `--expect-digest` is also accepted with `--confirmed-in-chat` and `--all --yes`.
+- **Partial approval.** `--skip ID` (repeatable) leaves entries out of a bulk decision, recorded as skipped. `--requirement ID` and `--level LEVEL` narrow a decision, as `--scenario` and `--evidence` already do. A skipped or rejected entry stays unapproved: the lifecycle stage of the change does not advance until every entry is approved.
+- **Human-only policy.** `"approval": { "agents": false }` in `stele.config.json` makes Stele refuse `--confirmed-in-chat` (for plans and UI mappings), refuse bulk approval without an interactive terminal, refuse the MCP `stele_approve_plan` tool, and report `PLAN_APPROVAL_NOT_ALLOWED` for an approval recorded with `via: agent-confirmed` in a change. The refusals address the human and never suggest a command for an agent. Without the setting, behavior is unchanged.
+- **Re-approval shows what changed.** For a stale entry whose approval names a recorded decision, the summary, the per-entry prompt, and the plan review snapshot show what was approved next to the current level, target, rationale, and scenario wording.
+- **Audit.** New `stele approvals [--change ID | --specs] [--json]` lists every recorded decision newest first, with who decided, when, through which surface, which entries, and whether each approval is still current, and lists approvals recorded before decisions existed.
+- The `stele-plan` skill's approval step shows the summary and its digest, passes the digest with `--confirmed-in-chat`, and hands the approval to the human when the project refuses agent approvals.
+
+## Capabilities
+
+### New Capabilities
+
+- `plan-approval`: Deciding verification-plan approvals at scale: the digest-bound decision and its log, the terminal summary and bulk approval, partial approval, the human-only policy, re-approval with the earlier content, and the approval audit.
+
+### Modified Capabilities
+
+- `verification-strategy`: `Guide planning and approval with the stele-plan skill` changes the conversational approval step to show the summary, bind the confirmation to its digest, and defer to the human under a human-only policy.
+
+## Impact
+
+- `stele approve` gains `--show`, `--expect-digest`, `--skip`, `--requirement`, and `--level`, and `--all` in a terminal asks once after a summary. New command `stele approvals`. New optional file `approval-log.json` beside each plan, written only by Stele. Plan approval records gain an optional `decision` field, and plan review entries an optional record of what was approved; both are additive.
+- `internal/stele`: the approval service (`approve.go`), plan validation, the MCP approval tool, the plan review composer, configuration, and the `stele-plan` template. Standard library only.
+- Docs: `docs/reference/cli.md`, the approval sections of the guides, `docs/reference/project-snapshot.md` (what a skip means for the stage), and `CHANGELOG.md`.
+- Depends on `review-host` (in flight): its host approves through `ApprovePlanEntries` with `via: local-review`, which this change turns into the decision service, so the host records decisions without changes and can later offer "approve all shown except these". Implementation merges `main` after `review-host` lands; archive after `review-host`, `mcp-review-interface`, and `adoption-feedback`, which touch `verification-strategy` approval requirements.
+- No change to the `ProjectSnapshotV1` contract, to UI mapping approval beyond the policy refusals, or to hosted review. Approving several changes in one decision is out of scope.
