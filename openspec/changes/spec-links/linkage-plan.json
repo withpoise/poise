@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 2,
+  "changeId": "spec-links",
+  "scenarios": {
+    "scn.linkindex.b2a2eb482b8f": {
+      "evidence": [
+        {
+          "id": "scn.linkindex.b2a2eb482b8f.unit",
+          "level": "unit",
+          "rationale": "The index is an in-process component over temporary files; both directions, scopes, and unknown status are asserted on its JSON.",
+          "placement": "internal/stele/index_test.go, beside the change index tests"
+        }
+      ]
+    },
+    "scn.reviewservice.587a3db90b0e": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.587a3db90b0e.unit",
+          "level": "unit",
+          "rationale": "The plan snapshot is composed in process; the assertion is on its links and entries.",
+          "placement": "internal/stele/review_plan_test.go"
+        }
+      ]
+    },
+    "scn.reviewservice.eb8639ec8e30": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.eb8639ec8e30.unit",
+          "level": "unit",
+          "rationale": "Snapshot composition, attention order, and the scenario lens are in-process over a temporary repository.",
+          "placement": "internal/stele/review_test.go and review_attention_test.go"
+        }
+      ]
+    },
+    "scn.speclinks.09272a05a3d6": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.09272a05a3d6.unit",
+          "level": "unit",
+          "rationale": "Resolution across nested paths, targets, and a cycle is in-process over temporary files.",
+          "placement": "internal/stele/speclinks_test.go, temporary project with nested capabilities"
+        }
+      ]
+    },
+    "scn.speclinks.0e0b59ed27fa": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.0e0b59ed27fa.unit",
+          "level": "unit",
+          "rationale": "The guard reuses in-process removed-behavior resolution over a temporary change and current specs.",
+          "placement": "internal/stele/speclinks_test.go, beside removed_test.go fixtures"
+        }
+      ]
+    },
+    "scn.speclinks.2a97be971cd2": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.2a97be971cd2.e2e",
+          "level": "e2e",
+          "rationale": "The scenario is about what the installed CLI prints, puts in JSON, and exits with; only the real executable proves the warning does not fail it.",
+          "placement": "tests/cli.test.mts, running the built dist/stele on a temporary project"
+        }
+      ]
+    },
+    "scn.speclinks.4d4118940ea4": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.4d4118940ea4.unit",
+          "level": "unit",
+          "rationale": "Each malformed or misplaced form is a pure parser case with an exact code and line.",
+          "placement": "internal/stele/speclinks_test.go, table-driven"
+        }
+      ]
+    },
+    "scn.speclinks.4d59d0b0d9e8": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.4d59d0b0d9e8.unit",
+          "level": "unit",
+          "rationale": "Title comparison and warning severity are pure logic.",
+          "placement": "internal/stele/speclinks_test.go"
+        }
+      ]
+    },
+    "scn.speclinks.646dd7a196ab": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.646dd7a196ab.e2e",
+          "level": "e2e",
+          "rationale": "Any shared path (parser, index, review, report) could change bytes; comparing the built CLI's output with recordings from the previous build, version normalized, is the only convincing proof.",
+          "placement": "tests/cli.test.mts, with outputs recorded from the pre-change build under tests/fixtures/spec-links-compatible/"
+        }
+      ]
+    },
+    "scn.speclinks.713eb0e74ae4": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.713eb0e74ae4.unit",
+          "level": "unit",
+          "rationale": "Same in-process fixture; proves the modify and remove escapes.",
+          "placement": "internal/stele/speclinks_test.go"
+        }
+      ]
+    },
+    "scn.speclinks.99b0f34c27a6": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.99b0f34c27a6.unit",
+          "level": "unit",
+          "rationale": "Unknown IDs and the naming of another active change are deterministic over temporary files.",
+          "placement": "internal/stele/speclinks_test.go"
+        }
+      ]
+    },
+    "scn.speclinks.bba332c6460c": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.bba332c6460c.unit",
+          "level": "unit",
+          "rationale": "Parsing, metadata order, and text exclusion are pure over a spec string; no I/O is needed.",
+          "placement": "internal/stele/speclinks_test.go, beside the parser tests in specs_test.go"
+        },
+        {
+          "id": "scn.speclinks.bba332c6460c.integration",
+          "level": "integration",
+          "rationale": "Distinct risk the unit test cannot cover: the real bundled OpenSpec rejecting the line in strict validation or dropping it on archive.",
+          "placement": "internal/stele/speclinks_test.go, using the openSpec helper of workflowschema_test.go"
+        }
+      ]
+    },
+    "scn.speclinks.ccca6509963f": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.ccca6509963f.unit",
+          "level": "unit",
+          "rationale": "Content comparison, the self-updated escape, one-hop impact, and unchanged approval digests are in-process logic.",
+          "placement": "internal/stele/speclinks_test.go"
+        }
+      ]
+    }
+  }
+}
