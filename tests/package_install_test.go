@@ -374,9 +374,9 @@ func requireInstalledMCPReview(t *testing.T, consumerRoot, steleExecutable strin
 		}
 		tools++
 	}
-	wantTools := 6
+	wantTools := 7
 	if os.Getenv("STELE_EMBED_REVIEW_UI") == "1" {
-		wantTools = 7 // stele_open_full_review accompanies the verified renderer.
+		wantTools = 8 // stele_open_full_review accompanies the verified renderer.
 	}
 	if tools != wantTools {
 		t.Fatalf("installed MCP server has %d tools, want %d", tools, wantTools)
@@ -508,6 +508,7 @@ func presentationFile(path string) string {
 }
 
 // @verifies scn.mcpreview.b7f336f20b8c.integration
+// @verifies scn.projectsnapshot.a54b6676bb57.integration
 func TestPublicSourceAndPackageContainNoProductPresentation(t *testing.T) {
 	repositoryRoot := testRepositoryRoot(t)
 	source := runCommand(repositoryRoot, testEnvironment(), "git", "ls-files", "--cached", "--others",
@@ -530,6 +531,7 @@ func TestPublicSourceAndPackageContainNoProductPresentation(t *testing.T) {
 	for _, path := range []string{
 		"internal/stele/review.go", "tools/reviewfixtures/main.go",
 		"fixtures/review-snapshot/v1/plan-change.json", "fixtures/review-snapshot/v1/implementation-change.json",
+		"internal/stele/project.go", "tools/reviewfixtures/project.go", "fixtures/project-snapshot/v1/project.json",
 	} {
 		if !sourcePaths[path] {
 			t.Errorf("the public source tree lacks the contract or boundary file %s", path)
@@ -548,7 +550,9 @@ func TestPublicSourceAndPackageContainNoProductPresentation(t *testing.T) {
 		t.Fatalf("decode npm pack output: %v\n%s", err, pack.stdout)
 	}
 	fixtures := 0
+	packedPaths := make(map[string]bool, len(packed[0].Files))
 	for _, file := range packed[0].Files {
+		packedPaths[file.Path] = true
 		if reason := presentationFile(file.Path); reason != "" || strings.HasPrefix(file.Path, "tests/") {
 			t.Errorf("the packed package contains %s: %s", reason, file.Path)
 		}
@@ -558,6 +562,11 @@ func TestPublicSourceAndPackageContainNoProductPresentation(t *testing.T) {
 	}
 	if fixtures < 5 {
 		t.Errorf("the packed package has %d canonical fixture files", fixtures)
+	}
+	for _, name := range []string{"project.json", "project-outline.json", "project-capability.json", "fixture.json"} {
+		if !packedPaths["fixtures/project-snapshot/v1/"+name] {
+			t.Errorf("the packed package lacks the project snapshot fixture %s", name)
+		}
 	}
 
 	var manifest struct {

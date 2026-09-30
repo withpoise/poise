@@ -71,7 +71,9 @@ ProjectSnapshotV1
 
 The stage is the highest rung of the ladder in the specification whose conditions, and all lower ones, hold. The facts come from existing services: plan approval from the linkage plan entries (`approved` only when every entry is current, as `aggregatePlanApproval`), tasks from counting `- [x]` and `- [ ]` checkbox lines in the change's `tasks.md` (the format OpenSpec's apply phase already tracks), linked anchors and verdicts from the change's implementation-mode verification report over stored evidence, and human review from the change-level implementation review state.
 
-`blockedBy` names what stops the next rung, with stable codes: `plan-empty`, `plan-unapproved`, `plan-approval-stale`, `not-started`, `tasks-incomplete`, `tasks-missing`, `linkage-failing`, `evidence-failing`, `evidence-stale`, `evidence-not-run`, `human-review-pending`, `human-review-stale`, `changes-requested`, and `unreadable`. A `reviewed` change has none.
+`blockedBy` names every unmet condition of the rungs above the current one, in ladder order, with stable codes: `plan-unapproved`, `plan-approval-stale`, `not-started`, `tasks-missing`, `tasks-incomplete`, `linkage-failing`, `evidence-failing`, `evidence-stale`, `evidence-not-run`, `human-review-pending`, `human-review-stale`, `changes-requested`, and `unreadable`. A `reviewed` change has none. Listing every unmet condition, not only the next rung's, lets a browser show at once everything between a change and its review.
+
+A change without planned evidence entries meets the `approved` condition vacuously, and a change without delta specifications has nothing to verify: it meets the verdict condition of `verified` and reports its verdicts as `none` (maintainer decision, 2026-09-30). Such a change progresses by its tasks. A linkage plan that exists but cannot be read makes the change unreadable instead of empty, so a malformed plan never counts as vacuously approved.
 
 Because each rung also requires the lower ones, a stage can move backwards when state regresses (spec scenario "Never report a stage whose conditions no longer hold"); the snapshot never remembers a previously reached stage.
 
@@ -81,7 +83,9 @@ Because each rung also requires the lower ones, a stage can move backwards when 
 
 The composer loads the configuration, language analysis, declared identities, input digest, stored evidence, and review record once, as `runEveryScope` and `loadSharedVerifyInput` do, then builds the index and verification report per scope. It reuses `composeImplementationReview` for the current specifications and for each change's review attention total. Per-change failures are caught and reported on the change (`error.reason`, stage `planned`, blocker `unreadable`) so one broken change cannot hide the rest of the project.
 
-**Alternative:** call `ComposeReviewSnapshot` and `verifyScope` per scope. Rejected as the implementation strategy because each call re-runs the language analysis; it remains acceptable as the first implementation if the shared load needs larger refactoring, with the risk below.
+As built, each scope's review is composed with the same steps as `ComposeReviewSnapshot` (so its digest and human review state are exactly the ones a reviewer sees), the verification input shared by every report is loaded once, and the process-wide language-analysis memo (`languageMemo`) answers every later analysis of unchanged files without running an adapter again.
+
+**Alternative:** call `ComposeReviewSnapshot` and `verifyScope` per scope unchanged. Rejected because each would read the review record and Git state again per scope.
 
 ### 6. Project attention
 
@@ -99,7 +103,7 @@ The size of a snapshot is linear in the number of requirements, scenarios, evide
 
 ### 9. Fixtures: a second corpus in `tools/reviewfixtures`
 
-`fixtures/project-snapshot/v1/` gets its own `fixture.json`, a committed `projects/bookshop` project (two current capabilities, five active changes at the five stages, one UI plan if the UI model loads without an adapter), and the files `project.json`, `project-outline.json`, and `project-capability.json`. `tools/reviewfixtures` reads both corpora and `--check` covers both, so the Git setup, approvals, runs, and decisions it scripts are reused instead of copied into a second tool. The package `files` list, the package install test, and the public source-tree boundary test add the new directory.
+`fixtures/project-snapshot/v1/` gets its own `fixture.json`, a committed `projects/bookshop` project (two current capabilities, five active changes at the five stages), and the files `project.json`, `project-outline.json`, and `project-capability.json`. The corpus has no UI plan: a UI scope needs a design source and an adapter inventory to be meaningful, and the UI summary is proved by unit tests; a UI page can be added when the visual lens is specified. Verification-plan approvals are committed in the fixture project's plans (recorded with `stele approve`, `via: cli`), and the project is prepared in a directory named `bookshop`, because the snapshot names a project by its directory. `tools/reviewfixtures` reads both corpora and `--check` covers both, so the Git setup, approvals, runs, and decisions it scripts are reused instead of copied into a second tool. The package `files` list, the package install test, and the public source-tree boundary test add the new directory.
 
 **Alternative:** a separate `tools/projectfixtures`. Rejected: it would duplicate the deterministic Git fixture code and give contributors two commands to remember.
 

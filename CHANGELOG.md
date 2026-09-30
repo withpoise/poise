@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Project snapshot.** `stele project` prints `ProjectSnapshotV1`, one deterministic JSON document for a whole project: every current capability as a readable book of requirements and scenarios with their implementation and test locations, planned evidence, execution status, and freshness; every active change with a lifecycle stage derived from saved state (`planned`, `approved`, `implementing`, `verified`, `reviewed`), the facts it rests on, and the codes that block the next stage; the project's ordered attention, capped at 100 items with its total; and a UI verification summary when UI plans exist. `--outline` and `--capability ID` page a large project; every page carries the same digest. The read-only MCP tool `stele_get_project` returns the same snapshot, and canonical fixtures ship under `fixtures/project-snapshot/v1/`. See the [reference](https://jensvansteen.github.io/stele/reference/project-snapshot).
+
 ## 0.1.0-rc.14 — Release candidate
 
 Everything below, up to 0.1.0-rc.6, is new since that release: 0.1.0-rc.7 and rc.8 were published without their own notes, and rc.9–rc.13 were never published.

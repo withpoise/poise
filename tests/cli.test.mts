@@ -183,6 +183,88 @@ void test("rejects an invalid installed review selection", async (context: TestC
   }
 });
 
+interface ProjectSnapshot {
+  readonly digest: string;
+  readonly capabilityIds: readonly string[];
+  readonly changeIds: readonly string[];
+}
+
+function identifiers(value: unknown): readonly string[] {
+  assert.ok(isArray(value));
+  return value.map((item: unknown): string => {
+    assert.ok(isRecord(item) && typeof item.id === "string");
+    return item.id;
+  });
+}
+
+function parseProjectSnapshot(value: string): ProjectSnapshot {
+  const parsed: unknown = JSON.parse(value);
+  assert.ok(isRecord(parsed));
+  assert.equal(parsed.schemaVersion, 1);
+  assert.ok(typeof parsed.digest === "string");
+  return { digest: parsed.digest, capabilityIds: identifiers(parsed.capabilities), changeIds: identifiers(parsed.changes) };
+}
+
+async function projectFixture(context: TestContext): Promise<string> {
+  const root: string = await passingFixture(context);
+  await fs.mkdir(path.join(root, "openspec/specs/notes"), { recursive: true });
+  await fs.writeFile(path.join(root, "openspec/specs/notes/spec.md"), [
+    "# notes Specification",
+    "",
+    "## Purpose",
+    "",
+    "Keep notes.",
+    "",
+    "## Requirements",
+    "",
+    "### Requirement: Keep a note",
+    "Verification-ID: req.notes.0123456789ab",
+    "",
+    "The system SHALL keep a note.",
+    "",
+    "#### Scenario: Keep entered text",
+    "Verification-ID: scn.notes.abcdef012345",
+    "",
+    "- **WHEN** a user enters a note",
+    "- **THEN** the note is kept",
+    "",
+  ].join("\n"));
+  return root;
+}
+
+// @verifies scn.projectsnapshot.4974c307e285.e2e
+void test("prints the canonical project snapshot", async (context: TestContext): Promise<void> => {
+  const root: string = await projectFixture(context);
+  const arguments_: readonly string[] = ["project", "--root", root, "--json"];
+  const result: SpawnSyncReturns<string> = cli(arguments_);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr, "");
+  const snapshot: ProjectSnapshot = parseProjectSnapshot(result.stdout);
+  assert.match(snapshot.digest, /^sha256:[0-9a-f]{64}$/v);
+  assert.deepEqual(snapshot.capabilityIds, ["notes"]);
+  assert.deepEqual(snapshot.changeIds, ["example"]);
+  assert.equal(cli(arguments_).stdout, result.stdout);
+  const written: SpawnSyncReturns<string> = cli([...arguments_, "--output-file", "artifacts/project.json"]);
+  assert.equal(written.status, 0, written.stderr);
+  assert.equal(written.stdout, "");
+  assert.equal(await fs.readFile(path.join(root, "artifacts/project.json"), "utf8"), result.stdout);
+});
+
+// @verifies scn.projectsnapshot.36a524100b37.e2e
+void test("rejects an invalid project selection", async (context: TestContext): Promise<void> => {
+  const root: string = await projectFixture(context);
+  for (const [arguments_, message] of [
+    [["--capability", "missing"], /"missing" is not a current capability/v],
+    [["--outline", "--capability", "notes"], /--outline cannot be combined with --capability/v],
+    [["--change", "example"], /does not accept --change/v],
+  ] as const) {
+    const result: SpawnSyncReturns<string> = cli(["project", "--root", root, ...arguments_]);
+    assert.equal(result.status, 2, result.stdout);
+    assert.equal(result.stdout, "");
+    assert.match(result.stderr, message);
+  }
+});
+
 // @verifies scn.verify.a2c7e48b610f.e2e
 void test("returns stable failure exit codes", async (context: TestContext): Promise<void> => {
   const root: string = await fs.mkdtemp(path.join(os.tmpdir(), "stele-cli-fail-"));

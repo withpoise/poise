@@ -1,10 +1,11 @@
-// Command reviewfixtures regenerates the canonical ReviewSnapshotV1 fixtures
-// from the committed fixture project with the real review composer, or checks
-// that the committed snapshots are current.
+// Command reviewfixtures regenerates the canonical ReviewSnapshotV1 and
+// ProjectSnapshotV1 fixtures from their committed fixture projects with the
+// real composers, or checks that the committed snapshots are current.
 //
-//	go run ./tools/reviewfixtures                    # write fixtures/review-snapshot/v1/*.json
-//	go run ./tools/reviewfixtures --check            # fail when a committed snapshot differs
-//	go run ./tools/reviewfixtures --materialize DIR  # prepare the fixture project in DIR
+//	go run ./tools/reviewfixtures                            # write both corpora
+//	go run ./tools/reviewfixtures --check                    # fail when a committed snapshot differs
+//	go run ./tools/reviewfixtures --materialize DIR          # prepare the review fixture project in DIR
+//	go run ./tools/reviewfixtures --materialize-project DIR  # prepare the project fixture project in DIR
 package main
 
 import (
@@ -25,18 +26,24 @@ import (
 	"github.com/jensvansteen/stele/internal/stele"
 )
 
-const fixtureDirectory = "fixtures/review-snapshot/v1"
+const (
+	fixtureDirectory        = "fixtures/review-snapshot/v1"
+	projectFixtureDirectory = "fixtures/project-snapshot/v1"
+)
+
+// commitScript is the fixed identity, date, and message of a fixture commit.
+type commitScript struct {
+	Author  string `json:"author"`
+	Date    string `json:"date"`
+	Message string `json:"message"`
+}
 
 // script is fixture.json: the project to copy and the approvals, runs,
 // decisions, and snapshots the generator applies and composes, in order.
 type script struct {
-	Project string `json:"project"`
-	Change  string `json:"change"`
-	Commit  struct {
-		Author  string `json:"author"`
-		Date    string `json:"date"`
-		Message string `json:"message"`
-	} `json:"commit"`
+	Project string       `json:"project"`
+	Change  string       `json:"change"`
+	Commit  commitScript `json:"commit"`
 	Approve struct {
 		Approver    string   `json:"approver"`
 		Date        string   `json:"date"`
@@ -91,49 +98,78 @@ func withoutGitVariables(environment []string) []string {
 	return kept
 }
 
+// corpus is one fixture directory and how its snapshots are generated.
+type corpus struct {
+	directory string
+	generate  func(directory string) (map[string][]byte, error)
+}
+
+var corpora = []corpus{
+	{directory: fixtureDirectory, generate: generate},
+	{directory: projectFixtureDirectory, generate: generateProject},
+}
+
 func run(arguments []string, repository string, stdout, stderr io.Writer) int {
 	flags := flag.NewFlagSet("reviewfixtures", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	check := flags.Bool("check", false, "fail when a committed snapshot is not current")
-	materialized := flags.String("materialize", "", "prepare the fixture project in this new directory")
+	materialized := flags.String("materialize", "", "prepare the review fixture project in this new directory")
+	materializedProject := flags.String("materialize-project", "",
+		"prepare the project fixture project in this new directory")
 	if err := flags.Parse(arguments); err != nil {
 		return 2
 	}
-	directory := filepath.Join(repository, filepath.FromSlash(fixtureDirectory))
-	if *materialized != "" {
-		if _, err := materialize(directory, *materialized); err != nil {
-			_, _ = fmt.Fprintf(stderr, "reviewfixtures: %v\n", err)
-			return 2
-		}
-		_, _ = fmt.Fprintf(stdout, "prepared %s\n", *materialized)
-		return 0
-	}
-	snapshots, err := generate(directory)
-	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "reviewfixtures: %v\n", err)
-		return 2
+	if *materialized != "" || *materializedProject != "" {
+		return materializeCommand(repository, *materialized, *materializedProject, stdout, stderr)
 	}
 	stale := 0
-	for _, name := range sortedNames(snapshots) {
-		path := filepath.Join(directory, name)
-		if *check {
-			committed, readErr := os.ReadFile(path)
-			if readErr != nil || !bytes.Equal(committed, snapshots[name]) {
-				_, _ = fmt.Fprintf(stderr, "reviewfixtures: %s is not current; run go run ./tools/reviewfixtures\n",
-					filepath.ToSlash(filepath.Join(fixtureDirectory, name)))
-				stale++
-			}
-			continue
-		}
-		if err := os.WriteFile(path, snapshots[name], 0o644); err != nil {
+	for _, fixtures := range corpora {
+		directory := filepath.Join(repository, filepath.FromSlash(fixtures.directory))
+		snapshots, err := fixtures.generate(directory)
+		if err != nil {
 			_, _ = fmt.Fprintf(stderr, "reviewfixtures: %v\n", err)
 			return 2
 		}
-		_, _ = fmt.Fprintf(stdout, "wrote %s\n", filepath.ToSlash(filepath.Join(fixtureDirectory, name)))
+		for _, name := range sortedNames(snapshots) {
+			path := filepath.Join(directory, name)
+			published := filepath.ToSlash(filepath.Join(fixtures.directory, name))
+			if *check {
+				committed, readErr := os.ReadFile(path)
+				if readErr != nil || !bytes.Equal(committed, snapshots[name]) {
+					_, _ = fmt.Fprintf(stderr, "reviewfixtures: %s is not current; run go run ./tools/reviewfixtures\n",
+						published)
+					stale++
+				}
+				continue
+			}
+			if err := os.WriteFile(path, snapshots[name], 0o644); err != nil {
+				_, _ = fmt.Fprintf(stderr, "reviewfixtures: %v\n", err)
+				return 2
+			}
+			_, _ = fmt.Fprintf(stdout, "wrote %s\n", published)
+		}
 	}
 	if stale > 0 {
 		return 1
 	}
+	return 0
+}
+
+// materializeCommand prepares the review or the project fixture project in
+// a new directory.
+func materializeCommand(repository, review, project string, stdout, stderr io.Writer) int {
+	target, err := review, error(nil)
+	if review != "" {
+		_, err = materialize(filepath.Join(repository, filepath.FromSlash(fixtureDirectory)), review)
+	} else {
+		target = project
+		_, err = materializeProject(filepath.Join(repository, filepath.FromSlash(projectFixtureDirectory)), project)
+	}
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "reviewfixtures: %v\n", err)
+		return 2
+	}
+	_, _ = fmt.Fprintf(stdout, "prepared %s\n", target)
 	return 0
 }
 
@@ -184,7 +220,7 @@ func materialize(directory, root string) (script, error) {
 	if err := copyTree(filepath.Join(directory, filepath.FromSlash(fixture.Project)), root); err != nil {
 		return fixture, err
 	}
-	revision, err := commit(root, fixture)
+	revision, err := commit(root, fixture.Commit)
 	if err != nil {
 		return fixture, err
 	}
@@ -236,22 +272,22 @@ func copyTree(source, target string) error {
 // content are fixed, so its revision is the same on every machine. Git runs
 // without any inherited GIT_ variable and pinned to root's own repository, so
 // it can never write to a repository that a Git hook's environment names.
-func commit(root string, fixture script) (string, error) {
+func commit(root string, fixture commitScript) (string, error) {
 	root, err := filepath.Abs(root)
 	if err != nil {
 		return "", err
 	}
-	name, email, _ := strings.Cut(strings.TrimSuffix(fixture.Commit.Author, ">"), " <")
+	name, email, _ := strings.Cut(strings.TrimSuffix(fixture.Author, ">"), " <")
 	environment := append(withoutGitVariables(os.Environ()),
 		"GIT_DIR="+filepath.Join(root, ".git"), "GIT_WORK_TREE="+root,
-		"GIT_AUTHOR_NAME="+name, "GIT_AUTHOR_EMAIL="+email, "GIT_AUTHOR_DATE="+fixture.Commit.Date,
-		"GIT_COMMITTER_NAME="+name, "GIT_COMMITTER_EMAIL="+email, "GIT_COMMITTER_DATE="+fixture.Commit.Date,
+		"GIT_AUTHOR_NAME="+name, "GIT_AUTHOR_EMAIL="+email, "GIT_AUTHOR_DATE="+fixture.Date,
+		"GIT_COMMITTER_NAME="+name, "GIT_COMMITTER_EMAIL="+email, "GIT_COMMITTER_DATE="+fixture.Date,
 		"GIT_CONFIG_GLOBAL="+os.DevNull, "GIT_CONFIG_NOSYSTEM=1",
 	)
 	for _, arguments := range [][]string{
 		{"init", "--quiet", "--object-format=sha1"},
 		{"add", "--all"},
-		{"commit", "--quiet", "--no-verify", "--message", fixture.Commit.Message},
+		{"commit", "--quiet", "--no-verify", "--message", fixture.Message},
 		{"branch", "--move", "main"},
 		{"update-ref", "refs/remotes/origin/main", "refs/heads/main"},
 		{"symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"},

@@ -54,6 +54,7 @@ export default defineConfig({
         items: [
           { text: "CLI", link: "/reference/cli" },
           { text: "Link index", link: "/reference/link-index" },
+          { text: "Project snapshot", link: "/reference/project-snapshot" },
           { text: "Language adapters", link: "/reference/language-adapters" },
           { text: "Package architecture", link: "/reference/architecture" },
           { text: "Versions", link: "/reference/versions" },

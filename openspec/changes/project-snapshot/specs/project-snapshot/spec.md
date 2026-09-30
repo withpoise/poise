@@ -35,12 +35,12 @@ Verification-ID: req.projectsnapshot.fce252b417ee
 The snapshot SHALL list every active change in change ID order with a lifecycle stage derived only from saved repository state. The stages SHALL form a ladder, and a change SHALL be at the highest stage whose conditions and all lower stages' conditions hold:
 
 1. `planned`: the change exists.
-2. `approved`: the change has at least one planned evidence entry and every entry has a current approval.
+2. `approved`: every planned evidence entry of the change has a current approval; a change without planned entries meets this condition.
 3. `implementing`: at least one task in the change's tasks is checked, or at least one of the change's requirements or scenarios has a linked anchor.
-4. `verified`: the change's tasks have at least one task and none unchecked, and the deterministic implementation verdict of the change, from its stored evidence without running tests, is `pass`.
+4. `verified`: the change's tasks have at least one task and none unchecked, and the deterministic implementation verdict of the change, from its stored evidence without running tests, is `pass`. A change without delta specifications has nothing to verify: it meets this verdict condition and reports its verdicts as `none`.
 5. `reviewed`: a current, not stale, implementation-phase change-level human `approved` decision exists.
 
-Each change SHALL carry the facts its stage rests on: plan approval with approved and total entries, tasks done and total, the linkage, execution, and overall verdicts, and the human review status. It SHALL carry stable codes for every condition that blocks the next stage, the counts of its requirements and scenarios, and its review attention total. A change Stele cannot compose SHALL remain listed at stage `planned` with the reason instead of making the snapshot fail.
+Each change SHALL carry the facts its stage rests on: plan approval with approved and total entries, tasks done and total, the linkage, execution, and overall verdicts, and the human review status. It SHALL carry stable codes for every unmet condition of the stages above its current one, in ladder order, the counts of its requirements and scenarios, and its review attention total. A change whose linkage plan cannot be read, or that Stele cannot otherwise compose, SHALL remain listed at stage `planned` with the reason instead of making the snapshot fail.
 
 #### Scenario: Place each change on the ladder
 Verification-ID: scn.projectsnapshot.385cf72e1017
