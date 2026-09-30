@@ -19,7 +19,7 @@ The snapshot is composed from saved repository state only. Composing it never ru
   "schemaVersion": 1,
   "project": { "name": "bookshop" },
   "revision": "d5d685bc0ec868840d73888aadea4e1685e1b134",
-  "repository": { "dirty": true, "inputDigest": "c518c40a…" },
+  "repository": { "dirty": true, "inputDigest": "sha256:c518c40a…" },
   "digest": "sha256:5d9253c1…",
   "selection": {},
   "capabilities": [ … ],
@@ -54,7 +54,7 @@ Each current specification under `openspec/specs` is one capability, in path ord
 
 A requirement is a review requirement (`id`, `title`, `text`, `source`, `linkage`, `implementations`, `implementationFlow`, `humanReview`) with its `declaredTargets` and `applicableTargets` when the project uses [targets](/guide/targets). Each implementation carries its `path`, `line`, `selector`, and a short `summary`. The `implementationFlow` is the ordered flow described in the [link index](/reference/link-index#implementation-flows).
 
-A scenario is a review scenario (`id`, `title`, `text`, `steps`, `source`, `linkage`, `execution`, `evidence`, `humanReview`) with its targets. Its `execution` is the aggregate status of its evidence: `passed`, `failed`, `stale`, or `not-run`. Each evidence entry carries its `level`, `approval`, `placement`, `tests` with their locations and last run, `execution` (`status`, `freshness`, and `runRevision`), and `sourceComparison`, exactly as in the review snapshot. Plan approval, linkage, execution, source comparison, and human review are separate states; none implies another.
+A scenario is a review scenario (`id`, `title`, `text`, `steps`, `source`, `linkage`, `execution`, `evidence`, `humanReview`) with its targets. Its `execution` is the aggregate status of its evidence: `passed`, `failed`, `stale`, or `not-run`. Each evidence entry carries its `level`, `approval`, `placement`, `tests` with their locations and last run, `execution` (`status`, `freshness`, `runRevision`, and, when stale, `staleReason`: [why its inputs changed](/reference/cli#why-evidence-is-stale)), and `sourceComparison`, exactly as in the review snapshot. Plan approval, linkage, execution, source comparison, and human review are separate states; none implies another.
 
 ## Changes
 

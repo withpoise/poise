@@ -669,6 +669,9 @@ func withConfig(parsed options) (options, error) {
 	if _, err = parseLanguagesConfig(config.Languages); err != nil {
 		return options{}, err
 	}
+	if _, err = parseInputsConfig(config.Inputs); err != nil {
+		return options{}, err
+	}
 	if parsed.artifactStorage, err = parseArtifactStorage(config.ArtifactStorage); err != nil {
 		return options{}, err
 	}
@@ -704,7 +707,7 @@ func verifyCommand(parsed options, stdout, stderr io.Writer) int {
 	if report.Mode == "implementation" {
 		input.testsRelevant = true
 		input.executions = storedExecutions(parsed.root, report)
-		input.currentDigest = report.Repository.InputDigest
+		input.freshness = report.freshness
 		if report.Verdicts.Overall != "pass" {
 			input.notes = append(input.notes, "overall "+report.Verdicts.Overall+
 				" (test execution "+strings.ReplaceAll(report.Verdicts.Execution, "-", " ")+
@@ -785,7 +788,7 @@ func testCommand(parsed options, stdout, stderr io.Writer) int {
 	}
 	input := humanReportInput{
 		command: "test", scope: scope, specs: run.parsed.Requirements,
-		executions: executions, currentDigest: run.evidence.InputDigest, testsRelevant: true,
+		executions: executions, freshness: run.freshness, testsRelevant: true,
 		duration: &duration, passed: passed, incomplete: run.incomplete,
 	}
 	if run.targeted {
@@ -801,12 +804,12 @@ func testCommand(parsed options, stdout, stderr io.Writer) int {
 	return resultExitCode(passed)
 }
 
-// staleExecutions returns the stored executions of a targeted run's scope that
-// ran with other inputs.
+// staleExecutions returns the stored executions of a targeted run's scope
+// whose inputs changed.
 func staleExecutions(run testRun) []TestExecution {
 	stale := make([]TestExecution, 0)
 	for _, execution := range run.evidence.Executions {
-		if execution.InputDigest != run.evidence.InputDigest {
+		if run.freshness.stale(execution) {
 			stale = append(stale, execution)
 		}
 	}
@@ -874,7 +877,7 @@ func validateCommand(parsed options, stdout, stderr io.Writer) int {
 		(report.UI == nil || report.Verdicts.UI == "passed")
 	input := humanReportInput{
 		command: "validate", scope: scope, report: &report,
-		executions: evidence.Executions, currentDigest: evidence.InputDigest, testsRelevant: true,
+		executions: evidence.Executions, freshness: run.freshness, testsRelevant: true,
 		openSpec: &openSpecPassed, duration: &duration, passed: passed, incomplete: run.incomplete,
 	}
 	if parsed.json {

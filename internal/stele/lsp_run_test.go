@@ -367,7 +367,7 @@ func TestLSPReportsTheVerdictsOfTheScopeAfterARun(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	writeFixture(t, root, defaultEvidencePath, `{"schemaVersion":3,"runner":"node","testedRevision":"r",`+
+	writeRecordedNow(t, root, `{"schemaVersion":3,"runner":"node","testedRevision":"r",`+
 		`"inputDigest":"`+digest+`","outcome":"passed","scenarios":[{"id":"`+otherScenarioID+`","outcome":"passed"}],`+
 		`"executions":[{"path":"tests/missing.test.mts","selector":"reports a missing value",`+
 		`"scenarioIds":["`+otherScenarioID+`"],"evidenceIds":["`+otherScenarioID+`.unit"],"outcome":"passed",`+

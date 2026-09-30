@@ -100,6 +100,8 @@ type ReviewExecution struct {
 	Status      string `json:"status"`
 	Freshness   string `json:"freshness"`
 	RunRevision string `json:"runRevision,omitempty"`
+	// StaleReason says why a stale run is stale.
+	StaleReason *StaleReason `json:"staleReason,omitempty"`
 }
 
 // ReviewSourceComparison says whether an entry's test sources changed since

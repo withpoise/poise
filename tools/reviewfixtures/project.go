@@ -156,26 +156,27 @@ func prepareProjectSnapshot(directory string, fixture projectScript, root string
 // writeProjectRuns stores the scripted runs as the evidence of one run at
 // the committed revision, with each scenario's worst outcome.
 func writeProjectRuns(root, revision string, fixture projectScript) error {
-	inputDigest, err := stele.ComputeInputDigest(root)
-	if err != nil {
-		return err
-	}
 	evidence := stele.Evidence{
-		SchemaVersion: 4, Runner: "stele-go/exact-scenario", TestedRevision: revision, InputDigest: inputDigest,
+		Runner: "stele-go/exact-scenario", TestedRevision: revision,
 		Outcome: "failed", Scenarios: []stele.ScenarioOutcome{}, Executions: []stele.TestExecution{},
 	}
 	outcomes := map[string]string{}
 	for _, scripted := range fixture.Runs {
-		selector, runInputs := scripted.Selector, inputDigest
-		if scripted.Stale {
-			runInputs = earlierInputs
-		}
+		selector := scripted.Selector
 		evidence.Executions = append(evidence.Executions, stele.TestExecution{
 			Path: scripted.Path, Selector: &selector, ScenarioIDs: []string{scripted.Scenario},
-			Outcome: scripted.Outcome, InputDigest: runInputs,
+			Outcome: scripted.Outcome,
 		})
 		if outcomes[scripted.Scenario] != "failed" {
 			outcomes[scripted.Scenario] = scripted.Outcome
+		}
+	}
+	if err := stele.RecordCurrentInputs(root, &evidence); err != nil {
+		return err
+	}
+	for index, scripted := range fixture.Runs {
+		if scripted.Stale {
+			evidence.Executions[index].InputDigest = earlierInputs
 		}
 	}
 	scenarios := make([]string, 0, len(outcomes))

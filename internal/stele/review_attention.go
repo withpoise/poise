@@ -206,8 +206,8 @@ func addEvidenceAttention(list attentionList, target ReviewTarget, evidence Revi
 		list.add(attentionStaleness, "source-changed-since-run", target,
 			"A test source of %s changed since its last run", evidence.ID)
 	case evidence.Execution.Freshness == "stale":
-		list.add(attentionStaleness, "execution-stale", target,
-			"%s last ran with repository inputs that have changed since", evidence.ID)
+		list.add(attentionStaleness, "execution-stale", target, "The last run of %s is %s", evidence.ID,
+			staleSummary(evidence.Execution.StaleReason))
 	}
 }
 

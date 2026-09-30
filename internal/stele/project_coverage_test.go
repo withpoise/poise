@@ -62,7 +62,7 @@ func TestProjectSnapshotSurvivesEveryReadFailure(t *testing.T) {
 	writeFixture(t, root, "openspec/specs/alpha/spec.md", projectSpecText("alpha", must(projectIDs("alpha")),
 		scenarioOf(projectIDs("alpha")), true))
 	failed, unreadable := 0, 0
-	for _, suffix := range []string{"spec.md", ".ts", "linkage-plan.json", "review.json"} {
+	for _, suffix := range []string{"spec.md", ".ts", "linkage-plan.json", "review.json", "stele.config.json"} {
 		reads := new(int)
 		counting := failingFiles{repoFiles: diskFiles{}, suffix: suffix, after: 1 << 30, reads: reads}
 		if _, err := ComposeProjectSnapshot(root, ProjectRequest{files: counting}); err != nil {

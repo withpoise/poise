@@ -36,13 +36,13 @@ type TargetMatrixCell struct {
 
 // matrixInput is what the matrix is computed from; computing does no I/O.
 type matrixInput struct {
-	parsed      ParsedSpecs
-	plan        LinkagePlan
-	anchors     []Anchor
-	executions  map[testGroupKey]TestExecution
-	inputDigest string
-	targets     *projectTargets
-	selection   targetSelection
+	parsed     ParsedSpecs
+	plan       LinkagePlan
+	anchors    []Anchor
+	executions map[testGroupKey]TestExecution
+	freshness  inputFreshness
+	targets    *projectTargets
+	selection  targetSelection
 }
 
 // buildTargetMatrix computes a scope's matrix, or nil when the scope has no
@@ -145,7 +145,7 @@ func entryExecution(input matrixInput, scenario Scenario, entry EvidenceEntry) s
 			tests = append(tests, anchor)
 		}
 	}
-	state := evidenceExecution(tests, input.executions, input.inputDigest)
+	state := evidenceExecution(tests, input.executions, input.freshness)
 	switch {
 	case state.Outcome == "failed":
 		return "failed"

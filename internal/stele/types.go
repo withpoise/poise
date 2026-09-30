@@ -212,6 +212,8 @@ type Link struct {
 type ExecutionState struct {
 	State   string `json:"state"`
 	Outcome string `json:"outcome"`
+	// Reason says why a stale state is stale.
+	Reason *StaleReason `json:"reason,omitempty"`
 }
 
 // ScenarioReport is the verification result for one canonical scenario.
@@ -326,6 +328,8 @@ type Report struct {
 	UI *UiReportSection `json:"ui,omitempty"`
 	// matrix is the scenario by target matrix for the human report.
 	matrix *TargetMatrix
+	// freshness is why the stored executions are stale, for the human report.
+	freshness inputFreshness
 }
 
 // ScenarioOutcome records the execution outcome associated with a scenario identity.
@@ -344,8 +348,17 @@ type TestExecution struct {
 	EvidenceIDs []string `json:"evidenceIds,omitempty"`
 	Outcome     string   `json:"outcome"`
 	Reason      *string  `json:"reason"`
-	// InputDigest is the input digest of the run that recorded this execution.
+	// InputDigest is the digest of the execution's input set: its own
+	// reachable files, or the repository input set when widened.
 	InputDigest string `json:"inputDigest"`
+	// Seeds are the files the input set was computed from besides the test
+	// file, EndToEnd whether the test reaches the product through its entry
+	// point, and Widened why it uses the repository input set.
+	Seeds    []string        `json:"seeds,omitempty"`
+	EndToEnd bool            `json:"endToEnd,omitempty"`
+	Widened  []InputWidening `json:"widened,omitempty"`
+	// TestedRevision is the repository revision the test ran at.
+	TestedRevision string `json:"testedRevision,omitempty"`
 	// Attachments are the attachment files a test runner reported for the
 	// test, such as Playwright recordings; never their content.
 	Attachments []TestAttachment `json:"attachments,omitempty"`
@@ -384,6 +397,8 @@ type Evidence struct {
 	Executions     []TestExecution   `json:"executions"`
 	// LanguageAdapters are the language adapters that analyzed the run.
 	LanguageAdapters []EvidenceLanguageAdapter `json:"languageAdapters"`
+	// InputSets are the input sets the executions use, by digest.
+	InputSets []InputSet `json:"inputSets,omitempty"`
 }
 
 // IdentityInsertion is one Verification-ID that was inserted or, when checking, is missing.
@@ -421,6 +436,8 @@ type Config struct {
 	Runners json.RawMessage `json:"runners,omitempty"`
 	// Languages maps language adapter names to their entries.
 	Languages json.RawMessage `json:"languages,omitempty"`
+	// Inputs declares input files of test files.
+	Inputs json.RawMessage `json:"inputs,omitempty"`
 	// ArtifactStorage is the optional S3-compatible artifact storage.
 	ArtifactStorage json.RawMessage `json:"artifactStorage,omitempty"`
 }
