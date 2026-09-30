@@ -16,7 +16,7 @@ func TestMain(m *testing.M) {
 	if mode := os.Getenv(languageStubModeVariable); mode != "" {
 		os.Exit(runLanguageStub(mode, os.Stdin, os.Stdout, os.Stderr))
 	}
-	for _, name := range []string{"GITHUB_ACTIONS", "GITHUB_WORKSPACE"} {
+	for _, name := range []string{"GITHUB_ACTIONS", "GITHUB_WORKSPACE", "GITHUB_STEP_SUMMARY"} {
 		if err := os.Unsetenv(name); err != nil {
 			panic(err)
 		}
