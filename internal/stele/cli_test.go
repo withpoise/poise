@@ -1259,3 +1259,155 @@ func TestStoredAndStaleExecutions(t *testing.T) {
 		t.Fatalf("an unreadable specification = %#v", summary)
 	}
 }
+
+// @verifies scn.prsummary.a1032664f3ea.unit
+func TestSummaryFileLeavesTheRunUnchanged(t *testing.T) {
+	fakeClock(t)
+	root := allScopesFixture(t)
+	recordTests(t, "returns value")
+	arguments := []string{"check", "--change", "example", "--root", root}
+	plainCode, plainStdout, _ := runCommand(t, arguments...)
+	code, stdout, _ := runCommand(t, append(arguments, "--summary-file", "out/summary.md")...)
+	if code != 1 || code != plainCode || stdout != plainStdout {
+		t.Fatalf("--summary-file changed the run: %d/%d\n%s\n---\n%s", plainCode, code, plainStdout, stdout)
+	}
+	summary := readText(t, filepath.Join(root, "out", "summary.md"))
+	if !strings.HasPrefix(summary, "### Stele · change `example` · FAILED\n") ||
+		!strings.Contains(summary, "Test failed: returns value — `tests/demo.test.mts:3`") {
+		t.Fatalf("summary:\n%s", summary)
+	}
+	_, plainJSON, _ := runCommand(t, append(arguments, "--json")...)
+	jsonCode, jsonStdout, _ := runCommand(t, append(arguments, "--json", "--quiet", "--summary-file", "json.md")...)
+	if jsonCode != 1 || jsonStdout != plainJSON || readText(t, filepath.Join(root, "json.md")) != summary {
+		t.Fatalf("--json with --summary-file = %d:\n%s\n---\n%s", jsonCode, plainJSON, jsonStdout)
+	}
+}
+
+// @verifies scn.prsummary.bc732f9c807a.unit
+func TestSummaryOfEveryScopeIsOneDocument(t *testing.T) {
+	root := allScopesFixture(t)
+	recordTests(t)
+	writeFixture(t, root, "openspec/changes/draft/proposal.md", "## Why\n")
+	code, _, _ := runCommand(t, "check", "--all", "--root", root, "--summary-file", "summary.md")
+	if code != 2 {
+		t.Fatalf("check --all = %d", code)
+	}
+	summary := readText(t, filepath.Join(root, "summary.md"))
+	assertGolden(t, "all-scopes.md", summary)
+	assertOrdered(t, summary, "| Stele scope | Verdict |\n|---|---|\n| current specifications | **PASSED**",
+		"| change `broken` | **FAILED**", "| change `draft` | **FAILED** — could not be checked; see the job log |",
+		"| change `example` | **PASSED**", "**FAILED** 2 of 4 scopes failed",
+		"#### change `broken` · FAILED", "#### change `draft` · FAILED", "#### change `example` · PASSED",
+		"<details><summary>current specifications · PASSED</summary>")
+}
+
+// @verifies scn.prsummary.616f90d277e2.unit
+func TestSummaryFileThatCannotBeWritten(t *testing.T) {
+	root := allScopesFixture(t)
+	recordTests(t)
+	directory := filepath.Join(root, "taken")
+	writeFixture(t, root, "taken/file", "")
+	code, _, stderr := runCommand(t, "validate", "--change", "example", "--root", root, "--summary-file", directory)
+	if code != 2 || !strings.Contains(stderr, "cannot write the summary to "+directory) {
+		t.Fatalf("validate --summary-file DIR = %d, %q", code, stderr)
+	}
+	code, _, stderr = runCommand(t, "validate", "--change", "example", "--root", root, "--summary-file",
+		"taken/file/summary.md")
+	if code != 2 || !strings.Contains(stderr, "taken/file/summary.md") {
+		t.Fatalf("validate --summary-file under a file = %d, %q", code, stderr)
+	}
+	code, _, _ = runCommand(t, "validate", "--change", "missing", "--root", root, "--summary-file", "none.md")
+	if _, err := os.Stat(filepath.Join(root, "none.md")); code != 2 || err == nil {
+		t.Fatalf("a run that checked nothing wrote a summary: %d, %v", code, err)
+	}
+}
+
+// @verifies scn.prsummary.b1e49f1433b5.unit
+func TestSummaryIsAppendedToTheStepSummary(t *testing.T) {
+	fakeClock(t)
+	root := allScopesFixture(t)
+	recordTests(t)
+	arguments := []string{"check", "--change", "example", "--root", root}
+	stubEnvironment(t, nil)
+	plainCode, plainStdout, _ := runCommand(t, append(arguments, "--summary-file", "summary.md")...)
+	step := filepath.Join(root, "step.md")
+	writeFixture(t, root, "step.md", "earlier step\n")
+	stubEnvironment(t, map[string]string{"GITHUB_ACTIONS": "true", "GITHUB_STEP_SUMMARY": step})
+	code, stdout, _ := runCommand(t, arguments...)
+	if code != plainCode || stdout != plainStdout {
+		t.Fatalf("the step summary changed the run: %d/%d", plainCode, code)
+	}
+	if content := readText(t, step); content != "earlier step\n\n"+readText(t, filepath.Join(root, "summary.md")) {
+		t.Fatalf("step summary:\n%s", content)
+	}
+}
+
+// @verifies scn.prsummary.2d136a203996.unit
+func TestStepSummaryOnlyInGitHubActionsUnlessTurnedOff(t *testing.T) {
+	root := allScopesFixture(t)
+	recordTests(t)
+	step := filepath.Join(root, "step.md")
+	for _, run := range []struct {
+		environment map[string]string
+		extra       []string
+	}{
+		{map[string]string{"GITHUB_STEP_SUMMARY": step}, nil},
+		{map[string]string{"GITHUB_ACTIONS": "true", "GITHUB_STEP_SUMMARY": step}, []string{"--step-summary=never"}},
+		{map[string]string{"GITHUB_ACTIONS": "true"}, nil},
+	} {
+		stubEnvironment(t, run.environment)
+		arguments := append([]string{"validate", "--change", "example", "--root", root}, run.extra...)
+		code, _, _ := runCommand(t, arguments...)
+		if _, err := os.Stat(step); code != 0 || err == nil {
+			t.Fatalf("validate %v with %v wrote a step summary: %d", run.extra, run.environment, code)
+		}
+	}
+	stubEnvironment(t, map[string]string{"GITHUB_ACTIONS": "true", "GITHUB_STEP_SUMMARY": step})
+	if code, _, _ := runCommand(t, "index", "--change", "example", "--root", root); code != 0 {
+		t.Fatalf("index = %d", code)
+	}
+	if _, err := os.Stat(step); err == nil {
+		t.Fatal("index wrote a step summary")
+	}
+}
+
+// @verifies scn.prsummary.a41d9ee95d8e.unit
+func TestUnknownStepSummaryModeIsRejected(t *testing.T) {
+	root := allScopesFixture(t)
+	ran := recordTests(t)
+	code, stdout, stderr := runCommand(t, "validate", "--root", root, "--change", "example", "--step-summary=always")
+	if code != 2 || stdout != "" || !strings.Contains(stderr, "accepted values: auto, never") || len(*ran) != 0 {
+		t.Fatalf("validate --step-summary=always = %d, %q, %q", code, stdout, stderr)
+	}
+}
+
+// @verifies scn.prsummary.6dbe24610cfc.unit
+func TestStepSummaryRespectsGitHubsLimit(t *testing.T) {
+	directory := t.TempDir()
+	full := strings.Repeat("x", 9000)
+	var stderr bytes.Buffer
+	nearly := filepath.Join(directory, "nearly.md")
+	writeFixture(t, directory, "nearly.md", strings.Repeat("a", 1_040_000))
+	appendStepSummary(nearly, full, "verdicts\n", &stderr)
+	if content := readText(t, nearly); len(content) > stepSummaryByteLimit ||
+		!strings.HasSuffix(content, "a\nverdicts\n") || stderr.Len() != 0 {
+		t.Fatalf("near the limit: %d bytes, %q", len(content), stderr.String())
+	}
+	full = strings.Repeat("x", 100)
+	writeFixture(t, directory, "full.md", strings.Repeat("a", 1_048_500))
+	appendStepSummary(filepath.Join(directory, "full.md"), full, strings.Repeat("v", 80), &stderr)
+	if content := readText(t, filepath.Join(directory, "full.md")); len(content) != 1_048_500 ||
+		!strings.Contains(stderr.String(), "stele: warning: the step summary is full") {
+		t.Fatalf("at the limit: %d bytes, %q", len(content), stderr.String())
+	}
+	root := allScopesFixture(t)
+	recordTests(t)
+	writeFixture(t, root, "step.md", strings.Repeat("a", stepSummaryByteLimit))
+	stubEnvironment(t, map[string]string{
+		"GITHUB_ACTIONS": "true", "GITHUB_STEP_SUMMARY": filepath.Join(root, "step.md"),
+	})
+	code, _, runStderr := runCommand(t, "validate", "--change", "example", "--root", root)
+	if code != 0 || !strings.Contains(runStderr, "the step summary is full") {
+		t.Fatalf("a full step summary changed the run: %d, %q", code, runStderr)
+	}
+}

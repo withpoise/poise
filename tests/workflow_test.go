@@ -18,7 +18,7 @@ import (
 const (
 	selfGateRun    = "run: npm run verify:self"
 	changeGateRun  = "run: npm run check:changes"
-	guideCheckRun  = "run: npx stele check --all"
+	guideCheckRun  = "run: npx stele check --all --summary-file artifacts/stele-summary.md"
 	guideNodeLine  = "node-version: 24"
 	linuxRunner    = "runs-on: ubuntu-latest"
 	selfGateJob    = "  self-verify:"
@@ -27,6 +27,17 @@ const (
 	continueOnErr  = "continue-on-error"
 	trustedPRGuard = "if: github.event_name == 'push' || " +
 		"github.event.pull_request.head.repo.full_name == github.repository"
+	summaryJob      = "  pr-summary:"
+	summaryJobGuard = "if: ${{ !cancelled() && github.event_name == 'pull_request' && " +
+		"github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft }}"
+	summaryMarker     = "<!-- stele-summary -->"
+	summaryForkGuard  = "github.event.pull_request.head.repo.full_name == github.repository"
+	summaryUpload     = "uses: actions/upload-artifact@v7"
+	summaryDownload   = "uses: actions/download-artifact@v8"
+	summaryArtifact   = "name: stele-pr-summary"
+	summaryOptOut     = "--step-summary=never"
+	macRunner         = "runs-on: [self-hosted, stele-mac]"
+	summaryPermission = "pull-requests: write"
 )
 
 func TestContinuousIntegrationRunsBothGates(t *testing.T) {
@@ -51,6 +62,18 @@ func TestContinuousIntegrationRunsBothGates(t *testing.T) {
 			selfGateRun+"\n        if: github.event_name == 'push'", 1),
 		"without pull requests": strings.Replace(workflow, "  pull_request:", "  workflow_dispatch:", 1),
 		"without main pushes":   strings.Replace(workflow, "    branches: [main]", "    branches: [dev]", 1),
+		"without the step summary": strings.Replace(workflow, changeGateRun,
+			changeGateRun+"\n        env:\n          STELE_ARGS: "+summaryOptOut, 1),
+		"without the comment job": strings.Replace(workflow, summaryJob, "  other-summary:", 1),
+		"with a secret in the comment job": replaceInJob(workflow, summaryJob, "GH_TOKEN: ${{ github.token }}",
+			"GH_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}"),
+		"with wider comment permissions": replaceInJob(workflow, summaryJob, "contents: read", "contents: write"),
+		"with the comment job on Linux":  replaceInJob(workflow, summaryJob, macRunner, linuxRunner),
+		"commenting on drafts": replaceInJob(workflow, summaryJob,
+			" && !github.event.pull_request.draft", ""),
+		"without the summary upload": replaceInJob(workflow, changeGateJob, summaryArtifact, "name: other"),
+		"with an old download": replaceInJob(workflow, summaryJob, summaryDownload,
+			"uses: actions/download-artifact@v4"),
 	} {
 		if len(ciGateProblems(broken)) == 0 {
 			t.Errorf("the ci.yml guard misses a workflow %s", name)
@@ -78,6 +101,9 @@ func TestContinuousIntegrationGuideOffersTheGate(t *testing.T) {
 		"without the check":  strings.Replace(guide, guideCheckRun, "run: npm test", 1),
 		"with another Node":  strings.Replace(guide, guideNodeLine, "node-version: 22", 1),
 		"with no YAML block": strings.ReplaceAll(guide, "```yaml", "```text"),
+		"without the marker": strings.ReplaceAll(guide, summaryMarker, "<!-- other -->"),
+		"without permission": strings.Replace(guide, "  "+summaryPermission, "  pull-requests: read", 1),
+		"posting from forks": strings.Replace(guide, " && "+summaryForkGuard, "", 1),
 	} {
 		if len(guideWorkflowProblems(broken)) == 0 {
 			t.Errorf("the guide guard misses a workflow %s", name)
@@ -130,6 +156,9 @@ func ciGateProblems(workflow string) []string {
 		if !found {
 			problems = append(problems, "the "+strings.TrimSpace(gate.job)+" job does not "+gate.run)
 		}
+		if strings.Contains(job, summaryOptOut) {
+			problems = append(problems, gate.name+" turns the step summary off")
+		}
 		jobHeader, _, _ := strings.Cut(job, "steps:")
 		guardCount := 0
 		for line := range strings.SplitSeq(jobHeader, "\n") {
@@ -143,6 +172,40 @@ func ciGateProblems(workflow string) []string {
 		if guardCount != 1 {
 			problems = append(problems, "the "+strings.TrimSpace(gate.job)+" job lacks exactly one trusted PR guard")
 		}
+	}
+	return append(problems, summaryJobProblems(jobs)...)
+}
+
+// summaryJobProblems lists what is missing from the job that posts the pull
+// request summary: it runs on the Mac for trusted, non-draft pull requests,
+// after check-changes uploads the summaries, with only the job token and the
+// permission to comment, and never with a repository secret.
+func summaryJobProblems(jobs string) []string {
+	problems := make([]string, 0)
+	if !containsLine(block(jobs, changeGateJob), summaryUpload) ||
+		!containsLine(block(jobs, changeGateJob), summaryArtifact) {
+		problems = append(problems, "check-changes does not upload the pull request summaries")
+	}
+	job := block(jobs, summaryJob)
+	if job == "" {
+		return append(problems, "no pr-summary job")
+	}
+	if !containsLine(job, macRunner) || !containsLine(job, "needs: check-changes") {
+		problems = append(problems, "the pr-summary job does not run on the Mac after check-changes")
+	}
+	if !containsLine(job, summaryJobGuard) {
+		problems = append(problems, "the pr-summary job lacks the trusted, non-draft pull request guard")
+	}
+	permissions := strings.TrimSpace(block(job, "    permissions:"))
+	if permissions != "permissions:\n      contents: read\n      "+summaryPermission {
+		problems = append(problems, "the pr-summary job has other permissions than contents: read and "+
+			summaryPermission)
+	}
+	if strings.Contains(job, "secrets.") {
+		problems = append(problems, "the pr-summary job receives a secret")
+	}
+	if !containsLine(job, summaryDownload) || !strings.Contains(job, summaryMarker) {
+		problems = append(problems, "the pr-summary job does not download the summaries and post them with the marker")
 	}
 	return problems
 }
@@ -160,6 +223,10 @@ func guideWorkflowProblems(guide string) []string {
 	}
 	if !containsLine(workflow, guideNodeLine) {
 		problems = append(problems, "the workflow does not use Node 24")
+	}
+	if !containsLine(workflow, summaryPermission) || !strings.Contains(workflow, summaryMarker) ||
+		!strings.Contains(workflow, summaryForkGuard) {
+		problems = append(problems, "the workflow does not post the summary comment for trusted pull requests only")
 	}
 	return problems
 }

@@ -103,8 +103,9 @@ The guide's workflow gains `pull-requests: write`, writes `artifacts/stele-summa
 
 - `check-changes` runs the built Stele, so each change's summary reaches that job's step summary through `auto`, without editing the gate step; its `run:` line, job condition, and runner stay exactly as `workflow_test.go` requires. A comment in `ci.yml` says so.
 - `self-verify` gets the same once `stele-published` is a release containing this change; passing a new flag to the published package earlier would fail with exit code `2`.
-- `ciGateProblems` additionally rejects `--step-summary=never` in either gate, and `guideWorkflowProblems` requires the guide's check line with `--summary-file`, the marker, the fork guard on the comment step, and `pull-requests: write`. The constant `guideCheckRun` changes accordingly; the ci.yml guard constants do not.
-- Core does not post a comment yet (open question 1).
+- `scripts/check-changes.mjs` passes `--summary-file artifacts/pr-summary/<change>.md` for every change, and a step of `check-changes` after the gate step (`if: ${{ !cancelled() && github.event_name == 'pull_request' }}`) uploads that directory with `actions/upload-artifact@v7` as `stele-pr-summary`.
+- Core posts the comment (open question 1, decided by the maintainer) from a separate `pr-summary` job: `needs: check-changes`, `runs-on: [self-hosted, stele-mac]`, the trusted-PR guard plus `!cancelled()`, `github.event_name == 'pull_request'`, and no drafts, with only `permissions: contents: read, pull-requests: write`. It never receives `STELE_RELEASE_TOKEN` or any secret: it downloads the artifact with `actions/download-artifact@v8` (Node 24) by `pattern`, so a run without summaries posts nothing, and posts with `gh api` and the job token. It needs no checkout. When the per-change summaries together pass 65,000 bytes, the comment keeps each change's heading and verdict line and points to the job page.
+- `ciGateProblems` additionally rejects `--step-summary=never` in either gate, and `summaryJobProblems` guards the comment job: the upload in `check-changes`, the Mac runner, `needs`, the exact guard, exactly those two permissions, no `secrets.`, the download, and the marker. `guideWorkflowProblems` requires the guide's check line with `--summary-file`, the marker, the fork guard on the comment step, and `pull-requests: write`. The constant `guideCheckRun` changes accordingly; the gate guard constants do not.
 
 ### 10. Tests must not write into a real step summary
 
@@ -158,5 +159,5 @@ Additive. Without GitHub Actions and without `--summary-file`, nothing changes. 
 
 ## Open Questions
 
-1. Should this repository's `check-changes` job also post the sticky comment? It would need `pull-requests: write` in a job that holds `STELE_RELEASE_TOKEN`, and a way to combine the per-change summaries within the comment limit. Deferrable: the step summary already reaches the pull request's checks page.
-2. Should a later option add links to files at the checked revision (`GITHUB_SERVER_URL`, `GITHUB_REPOSITORY`)? Deferrable; no URLs by default.
+1. *Decided:* this repository posts the comment, from a separate Mac job without secrets (Decision 9).
+2. *Decided:* no links to changed files for now; no URLs.

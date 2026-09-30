@@ -22,13 +22,13 @@ Usage:
   stele ids [--change ID] [--root PATH] [--check] [--json]
   stele annotate [--change ID | --specs | --all] [--targets-from DIR] [--root PATH] [--check] [--json]
   stele check [--change ID | --specs | --all] [--target NAME]... [--root PATH] [--report-file PATH]
-              [--evidence-file PATH] [--json] [--strict-versions] [OUTPUT]
+              [--evidence-file PATH] [--json] [--strict-versions] [SUMMARY] [OUTPUT]
   stele verify [--stage proposal|implementation] [--change ID | --specs | --all] [--target NAME]...
-               [--root PATH] [--report-file PATH] [--json] [--strict-versions] [OUTPUT]
+               [--root PATH] [--report-file PATH] [--json] [--strict-versions] [SUMMARY] [OUTPUT]
   stele test [selections...] [--change ID | --specs | --all] [--target NAME]... [--root PATH]
              [--evidence-file PATH] [--json] [OUTPUT]
   stele validate [--change ID | --specs | --all] [--target NAME]... [--root PATH] [--report-file PATH]
-                 [--evidence-file PATH] [--json] [--strict-versions] [OUTPUT]
+                 [--evidence-file PATH] [--json] [--strict-versions] [SUMMARY] [OUTPUT]
   stele index [--change ID | --specs | --all] [--target NAME]... [--root PATH] [--output-file PATH] [--json]
   stele approve [--change ID | --specs] [--evidence ID]... [--scenario ID]... [--all --yes | --confirmed-in-chat]
                 [--by NAME] [--root PATH]
@@ -44,6 +44,9 @@ OUTPUT is [--details] [--quiet] [--color auto|always|never] [--annotations auto|
 lists every finding, --quiet prints only the verdict line, --color auto colors terminals unless NO_COLOR
 is set, and --annotations auto writes GitHub Actions annotations when GITHUB_ACTIONS is true. Progress and
 annotations go to standard error; --json output on standard output is unchanged.
+SUMMARY is [--summary-file PATH] [--step-summary auto|never]: --summary-file writes a Markdown pull request
+summary of the run, led by each change's behavior delta, and --step-summary auto appends it to
+GITHUB_STEP_SUMMARY when GITHUB_ACTIONS is true.
 stele check runs stele ids --check, stele annotate --check, and stele validate, and exits with the worst code.
 Test selections are requirement, scenario, or evidence IDs, or spec.md files under openspec/.
 --target NAME covers one target of stele.config.json and is repeatable; specifications without targets
@@ -116,6 +119,11 @@ type options struct {
 	// Actions annotations of the run when they are on.
 	annotationMode string
 	annotations    *annotationSink
+	// summaryPath is --summary-file, stepSummaryMode --step-summary, and
+	// summary collects the pull request summary of the run when it is on.
+	summaryPath     string
+	stepSummaryMode string
+	summary         *summarySink
 	// phase is the review phase of ui show, and expectDigest the review
 	// digest a ui action must still match.
 	phase        string
@@ -220,8 +228,12 @@ func Run(arguments []string, stdout, stderr io.Writer) int {
 		return writeCommandError(stderr, err)
 	}
 	parsed.annotations = newAnnotationSink(parsed.annotationMode, parsed.root)
+	parsed.summary = newSummarySink(command, parsed)
 	code := routeCommand(command, parsed, stdout, stderr)
 	parsed.annotations.flush(stderr)
+	if err := parsed.summary.flush(stderr); err != nil {
+		return writeCommandError(stderr, err)
+	}
 	return code
 }
 
@@ -396,6 +408,10 @@ func parseOptions(command string, arguments []string) (options, error) {
 		return options{}, fmt.Errorf("unknown --annotations value %q; accepted values: auto, github, never",
 			parsed.annotationMode)
 	}
+	if parsed.stepSummaryMode != "" && !stepSummaryModes[parsed.stepSummaryMode] {
+		return options{}, fmt.Errorf("unknown --step-summary value %q; accepted values: auto, never",
+			parsed.stepSummaryMode)
+	}
 	return parsed, nil
 }
 
@@ -509,6 +525,8 @@ func registerCommandFlags(flags *flag.FlagSet, command string, parsed *options) 
 		flags.StringVar(&parsed.reviewScenarioID, "scenario", "", "scenario ID")
 	case "verify", "validate", "check":
 		flags.BoolVar(&parsed.strictVersions, "strict-versions", false, "fail on backend version drift")
+		flags.StringVar(&parsed.summaryPath, "summary-file", "", "pull request summary path")
+		flags.StringVar(&parsed.stepSummaryMode, "step-summary", "auto", "GitHub Actions step summary: auto or never")
 		fallthrough
 	case "test":
 		flags.Var(listFlag{&parsed.selectedTargets}, "target", "targets to cover")
@@ -651,6 +669,7 @@ func verifyCommand(parsed options, stdout, stderr io.Writer) int {
 		parsed.writeReport(stdout, input)
 	}
 	parsed.annotate(input)
+	parsed.summarize(input)
 	return parsed.every.versionCheck(resultExitCode(passed), parsed, stderr)
 }
 
@@ -816,6 +835,7 @@ func validateCommand(parsed options, stdout, stderr io.Writer) int {
 		parsed.writeReport(stdout, input)
 	}
 	parsed.annotate(input)
+	parsed.summarize(input)
 	return parsed.every.versionCheck(resultExitCode(passed), parsed, stderr)
 }
 
@@ -982,10 +1002,13 @@ func runOneScope(
 	scoped.color = choose(colorEnabled(parsed.color, stdout), "always", "never")
 	scoped.every = run
 	var output bytes.Buffer
-	recorded := len(*run.verdicts)
+	recorded, summarized := len(*run.verdicts), parsed.summary.recorded()
 	code := routeCommand(command, scoped, &output, stderr)
 	if len(*run.verdicts) == recorded {
 		*run.verdicts = append(*run.verdicts, humanReport{verdict: "FAILED  " + label + " — could not be checked"})
+	}
+	if parsed.summary.recorded() == summarized {
+		parsed.summary.addUnchecked(scope)
 	}
 	result := scopeResult{Scope: name, Kind: kind, ExitCode: code, Result: rawJSON(output.Bytes())}
 	return result, []byte(fmt.Sprintf("== %s ==\n%s\n", label, output.String()))

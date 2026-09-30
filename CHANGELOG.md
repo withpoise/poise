@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Pull request summary.** `stele check`, `validate`, and `verify` accept `--summary-file PATH` and write one GitHub-flavoured Markdown summary of the run, led by each change's behavior delta: per capability, the requirements and scenarios it adds (`+`), modifies (`~`), or removes (`−`), with removed behavior listed as breaking. It shows each scenario's plan approval and evidence status by level, findings grouped by code, failed and stale tests, UI capture counts, the human review state, and the verdict. It is at most 64,000 bytes, truncated deterministically with a count, byte-identical for identical inputs, and never contains test output, failure reasons, UI findings or references, attachments, review notes, environment values, or URLs.
+- **Step summary in GitHub Actions.** With `GITHUB_ACTIONS=true`, the summary is appended to `GITHUB_STEP_SUMMARY`, within GitHub's 1 MiB limit; `--step-summary=never` turns it off. The [continuous integration guide](/guide/continuous-integration#summary-on-the-pull-request) adds a workflow step that posts the summary as one pull request comment and updates it on every push.
+
 ## 0.1.0-rc.14 — Release candidate
 
 Everything below, up to 0.1.0-rc.6, is new since that release: 0.1.0-rc.7 and rc.8 were published without their own notes, and rc.9–rc.13 were never published.
