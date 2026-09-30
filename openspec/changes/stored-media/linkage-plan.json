@@ -1,0 +1,258 @@
+{
+  "schemaVersion": 2,
+  "changeId": "stored-media",
+  "scenarios": {
+    "scn.artifactstorage.0485b26effd9": {
+      "evidence": [
+        {
+          "id": "scn.artifactstorage.0485b26effd9.unit",
+          "level": "unit",
+          "rationale": "The exit code under `required` and the absence of requests under `manual` are decidable in process with the fake S3 request log.",
+          "placement": "internal/stele/artifacts_auto_test.go"
+        }
+      ]
+    },
+    "scn.artifactstorage.0f9bb0886221": {
+      "evidence": [
+        {
+          "id": "scn.artifactstorage.0f9bb0886221.unit",
+          "level": "unit",
+          "rationale": "UI discovery and capture write their records through in-process functions with a stub adapter manifest; the fake S3 log and the record files prove what was uploaded and that committed files are unchanged.",
+          "placement": "internal/stele/artifacts_auto_test.go, using the existing UI adapter test stubs"
+        }
+      ]
+    },
+    "scn.artifactstorage.2b7515b374bd": {
+      "evidence": [
+        {
+          "id": "scn.artifactstorage.2b7515b374bd.unit",
+          "level": "unit",
+          "rationale": "Collecting thumbnails, committed baselines, and file design images and leaving committed files byte-identical is checked with temporary records and plans against the in-process fake S3.",
+          "placement": "internal/stele/artifacts_push_test.go"
+        }
+      ]
+    },
+    "scn.artifactstorage.4ab7cd6bcebf": {
+      "evidence": [
+        {
+          "id": "scn.artifactstorage.4ab7cd6bcebf.unit",
+          "level": "unit",
+          "rationale": "A fake S3 mode that ignores If-None-Match records the headers of each request and the stored bytes, proving the plain form and that an existing key receives no PUT.",
+          "placement": "internal/stele/artifacts_push_test.go"
+        }
+      ]
+    },
+    "scn.artifactstorage.4f9692b6a217": {
+      "evidence": [
+        {
+          "id": "scn.artifactstorage.4f9692b6a217.unit",
+          "level": "unit",
+          "rationale": "Strict decoding and message redaction are pure over the configuration bytes.",
+          "placement": "internal/stele/artifacts_config_test.go"
+        }
+      ]
+    },
+    "scn.artifactstorage.7083bbca8261": {
+      "evidence": [
+        {
+          "id": "scn.artifactstorage.7083bbca8261.unit",
+          "level": "unit",
+          "rationale": "A fake S3 that answers 503, a stubbed environment lookup without the secret, and captured standard error and GITHUB_ACTIONS output prove the warnings, the unchanged exit code, and the later push.",
+          "placement": "internal/stele/artifacts_auto_test.go"
+        }
+      ]
+    },
+    "scn.artifactstorage.8758fd405b8c": {
+      "evidence": [
+        {
+          "id": "scn.artifactstorage.8758fd405b8c.unit",
+          "level": "unit",
+          "rationale": "Accepting, defaulting, and rejecting `upload` and `compatibility` values is pure over the configuration bytes.",
+          "placement": "internal/stele/artifacts_config_test.go, beside the strict decoding tests"
+        }
+      ]
+    },
+    "scn.artifactstorage.9c9bd279f8c6": {
+      "evidence": [
+        {
+          "id": "scn.artifactstorage.9c9bd279f8c6.unit",
+          "level": "unit",
+          "rationale": "The automatic upload after a test run, narrowed to the digests it recorded, is decidable in process with a stubbed runner report and the in-process fake S3, including the second run sending only HEAD.",
+          "placement": "internal/stele/artifacts_auto_test.go, beside the push tests"
+        },
+        {
+          "id": "scn.artifactstorage.9c9bd279f8c6.e2e",
+          "level": "e2e",
+          "rationale": "Distinct risk: the built executable must wire the upload into `stele test` after the evidence is written, read environment credentials, and keep the exit code, against a real HTTP fake; only the installed CLI proves that wiring.",
+          "placement": "tests/cli.test.mts, beside the artifacts push journey and its Node fake storage server"
+        }
+      ]
+    },
+    "scn.artifactstorage.a098294b4808": {
+      "evidence": [
+        {
+          "id": "scn.artifactstorage.a098294b4808.unit",
+          "level": "unit",
+          "rationale": "Local checks run before any request; temporary files and the fake's empty log prove it.",
+          "placement": "internal/stele/artifacts_push_test.go"
+        }
+      ]
+    },
+    "scn.artifactstorage.c61df96664e4": {
+      "evidence": [
+        {
+          "id": "scn.artifactstorage.c61df96664e4.unit",
+          "level": "unit",
+          "rationale": "Keys, content types, request sequence, and record updates are checked against the in-process fake S3 with temporary records.",
+          "placement": "internal/stele/artifacts_push_test.go"
+        },
+        {
+          "id": "scn.artifactstorage.c61df96664e4.e2e",
+          "level": "e2e",
+          "rationale": "Distinct risk: the built executable must read environment credentials, parse the command, write records, and exit correctly against a real HTTP server.",
+          "placement": "tests/cli.test.mts"
+        }
+      ]
+    },
+    "scn.artifactstorage.c842bdfd5d1f": {
+      "evidence": [
+        {
+          "id": "scn.artifactstorage.c842bdfd5d1f.unit",
+          "level": "unit",
+          "rationale": "The fake's request log proves no second `PUT` or `DELETE`, including the injected `412` race.",
+          "placement": "internal/stele/artifacts_push_test.go"
+        }
+      ]
+    },
+    "scn.artifactstorage.cb9ef6ff770d": {
+      "evidence": [
+        {
+          "id": "scn.artifactstorage.cb9ef6ff770d.unit",
+          "level": "unit",
+          "rationale": "A fake S3 mode that rejects conditional headers with 501, and stores an object between two requests, proves the exact fallback request sequence and the strict failure; no real service is needed.",
+          "placement": "internal/stele/artifacts_push_test.go, with a new mode in artifacts_fake_test.go"
+        }
+      ]
+    },
+    "scn.artifactstorage.e207579e2674": {
+      "evidence": [
+        {
+          "id": "scn.artifactstorage.e207579e2674.unit",
+          "level": "unit",
+          "rationale": "A dry run with no credentials and an unreachable endpoint must complete and write nothing.",
+          "placement": "internal/stele/artifacts_push_test.go"
+        }
+      ]
+    },
+    "scn.artifactstorage.fad26b1731e5": {
+      "evidence": [
+        {
+          "id": "scn.artifactstorage.fad26b1731e5.e2e",
+          "level": "e2e",
+          "rationale": "Only running the installed new executable and the pinned previous release on the same fixture proves byte-identical outputs and no network use.",
+          "placement": "tests/cli.test.mts, beside the release-comparison checks"
+        }
+      ]
+    },
+    "scn.reviewhost.2be8f46fc1c7": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.2be8f46fc1c7.unit",
+          "level": "unit",
+          "rationale": "Resolution over temporary files, `..` references, symbolic links, and altered bytes is decidable in process.",
+          "placement": "internal/stele/review_host_media_test.go"
+        }
+      ]
+    },
+    "scn.reviewhost.3e06008f2a5b": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.3e06008f2a5b.unit",
+          "level": "unit",
+          "rationale": "The host handler against the in-process fake S3 proves one fetch per object, verified bytes, ranges, the unchanged policy, no link in responses or logs, and removal of the session directory on stop.",
+          "placement": "internal/stele/review_host_storage_test.go, beside the host media tests"
+        }
+      ]
+    },
+    "scn.reviewhost.7f72355bd0fc": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.7f72355bd0fc.unit",
+          "level": "unit",
+          "rationale": "Media types, the download disposition for non-media attachments, byte ranges, and refusing an undigested attachment are checked through the host handler over temporary evidence and files.",
+          "placement": "internal/stele/review_host_media_test.go"
+        }
+      ]
+    },
+    "scn.reviewhost.82e084e925ff": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.82e084e925ff.integration",
+          "level": "integration",
+          "rationale": "Real HTTP with a `Range` header against stored capture results proves type, bytes, and partial content.",
+          "placement": "internal/stele/review_host_media_test.go"
+        }
+      ]
+    },
+    "scn.reviewhost.83b8f5164aa1": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.83b8f5164aa1.unit",
+          "level": "unit",
+          "rationale": "Serving thumbnails, committed baselines, and file design images with their types, and refusing a non-image design file, is checked through the host handler over temporary project files.",
+          "placement": "internal/stele/review_host_media_test.go"
+        }
+      ]
+    },
+    "scn.reviewhost.c51a4d4b967d": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.c51a4d4b967d.unit",
+          "level": "unit",
+          "rationale": "Fake S3 answers with altered bytes, an oversized body, and a redirect prove the host serves nothing, follows no redirect, and keeps nothing for the digest.",
+          "placement": "internal/stele/review_host_storage_test.go"
+        }
+      ]
+    },
+    "scn.reviewhost.e51b5a39c0fb": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.e51b5a39c0fb.unit",
+          "level": "unit",
+          "rationale": "With a local file present and no credentials, an empty fake S3 request log proves the host stays offline.",
+          "placement": "internal/stele/review_host_storage_test.go"
+        }
+      ]
+    },
+    "scn.reviewhost.f7c06ea0d96d": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.f7c06ea0d96d.unit",
+          "level": "unit",
+          "rationale": "Each status reason follows from configuration, a stubbed environment, and fake S3 answers of 404 and 403; the fake log proves no request reaches another endpoint.",
+          "placement": "internal/stele/review_host_storage_test.go"
+        }
+      ]
+    },
+    "scn.reviewservice.9d9b2be674c8": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.9d9b2be674c8.unit",
+          "level": "unit",
+          "rationale": "Recomposing the canonical fixtures and comparing bytes and digests is the existing fixture check, run in process.",
+          "placement": "tools/reviewfixtures/main_test.go, beside the existing fixture check"
+        }
+      ]
+    },
+    "scn.reviewservice.db23fa27cea1": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.db23fa27cea1.unit",
+          "level": "unit",
+          "rationale": "Composing implementation and plan snapshots from temporary evidence with and without attachment digests is pure over stored state.",
+          "placement": "internal/stele/review_test.go, beside the execution composition tests"
+        }
+      ]
+    }
+  }
+}
