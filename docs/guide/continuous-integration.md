@@ -27,19 +27,19 @@ jobs:
   stele:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
       # Go projects: Stele runs Go evidence tests with the Go toolchain.
-      # - uses: actions/setup-go@v6
+      # - uses: actions/setup-go@v7
       #   with:
       #     go-version-file: go.mod
       #     cache: true
       - run: npm ci
       # Projects with browser e2e evidence, such as Playwright:
-      # - uses: actions/cache@v4
+      # - uses: actions/cache@v6
       #   with:
       #     path: ~/.cache/ms-playwright
       #     key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
@@ -48,7 +48,7 @@ jobs:
         run: npx stele check --all
       - name: Keep the verification report and evidence
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: stele-report
           path: |
