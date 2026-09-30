@@ -29,7 +29,11 @@ jobs:
   stele:
     runs-on: ubuntu-latest
     steps:
+      # The summary compares the pull request with its base branch, which
+      # needs the history back to where the branch started.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -47,7 +51,7 @@ jobs:
       #     key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       # - run: npx playwright install --with-deps chromium
       - name: Check specifications, plans, anchors, and evidence
-        run: npx stele check --all --summary-file artifacts/stele-summary.md
+        run: npx stele check --all --summary-file artifacts/stele-summary.md --summary-base "${GITHUB_BASE_REF:+origin/$GITHUB_BASE_REF}"
       - name: Keep the verification report, evidence, and summary
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
@@ -103,6 +107,10 @@ Each run of `check`, `validate`, or `verify` in GitHub Actions appends a Markdow
 - **Proof.** Per scenario, the plan approval and each evidence entry's level and status: passed, failed, stale, not run, or missing.
 - **Attention.** Breaking changes, findings grouped by diagnostic code, failed tests by name and location, the number of stale tests, and UI capture counts per UI scope.
 - **Verdict.** The same verdict and reasons as the terminal report, and the human review state, which never changes the verdict.
+
+**The pull request's own changes first.** In a pull request, `--summary-base` compares the branch with its base branch. The changes whose `openspec/changes/<name>/` directory the pull request adds or edits get their full section; every other active change follows as one line with its verdict, so a change that fails the gate is still named. A change whose anchored code or tests the pull request edits is listed first among them, with the number of those files. `GITHUB_BASE_REF` is set only for pull requests, so a push to `main` gets an empty base and the full summary of every change. The base is passed through an environment variable in quotes, never through `${{ }}`, so a branch name cannot inject commands.
+
+Stele needs the history back to the merge base, hence `fetch-depth: 0`. With the default shallow checkout, or a base that is not fetched, the summary starts with a line saying the pull request's changes could not be determined and shows every change; the log has a warning, and the exit code is unchanged.
 
 `--summary-file PATH` writes the same summary to a file, which the workflow above posts as one pull request comment and updates on every push; the hidden `<!-- stele-summary -->` marker finds it again. Posting stays in the workflow: Stele never talks to the GitHub API. If you prefer, post the file with `actions/github-script` instead of `gh`.
 
@@ -174,4 +182,4 @@ So a change reaches `main` approved, implemented, and passing, in one pull reque
 2. Implement it on the same branch until `npx stele check --change <change>` passes.
 3. Merge. Archive the change afterwards, or in the same pull request.
 
-Run `npx stele check --all` locally before you push to see what CI will report, and add `--summary-file summary.md` to read the pull request summary it will post.
+Run `npx stele check --all` locally before you push to see what CI will report, and add `--summary-file summary.md --summary-base origin/main` to read the pull request summary it will post; locally, uncommitted and untracked files count as changed too.

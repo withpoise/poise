@@ -50,9 +50,10 @@ OUTPUT is [--details] [--quiet] [--color auto|always|never] [--annotations auto|
 lists every finding, --quiet prints only the verdict line, --color auto colors terminals unless NO_COLOR
 is set, and --annotations auto writes GitHub Actions annotations when GITHUB_ACTIONS is true. Progress and
 annotations go to standard error; --json output on standard output is unchanged.
-SUMMARY is [--summary-file PATH] [--step-summary auto|never]: --summary-file writes a Markdown pull request
-summary of the run, led by each change's behavior delta, and --step-summary auto appends it to
-GITHUB_STEP_SUMMARY when GITHUB_ACTIONS is true.
+SUMMARY is [--summary-file PATH] [--step-summary auto|never] [--summary-base REF]: --summary-file writes a
+Markdown pull request summary of the run, led by each change's behavior delta, --step-summary auto appends
+it to GITHUB_STEP_SUMMARY when GITHUB_ACTIONS is true, and --summary-base leads it with the changes the
+branch changes since its merge base with REF, showing the other changes as one line each.
 stele check runs stele ids --check, stele annotate --check, and stele validate, and exits with the worst code.
 Test selections are requirement, scenario, or evidence IDs, or spec.md files under openspec/.
 --target NAME covers one target of stele.config.json and is repeatable; specifications without targets
@@ -146,6 +147,9 @@ type options struct {
 	summaryPath     string
 	stepSummaryMode string
 	summary         *summarySink
+	// summaryBase is --summary-base, the Git revision a pull request
+	// summary compares the branch with; empty compares nothing.
+	summaryBase string
 	// phase is the review phase of ui show, and expectDigest the review
 	// digest a ui action must still match.
 	phase        string
@@ -519,6 +523,14 @@ func registerOutputFlags(flags *flag.FlagSet, command string, parsed *options) {
 	}
 }
 
+// registerSummaryFlags adds the pull request summary options of check,
+// validate, and verify.
+func registerSummaryFlags(flags *flag.FlagSet, parsed *options) {
+	flags.StringVar(&parsed.summaryPath, "summary-file", "", "pull request summary path")
+	flags.StringVar(&parsed.stepSummaryMode, "step-summary", "auto", "GitHub Actions step summary: auto or never")
+	flags.StringVar(&parsed.summaryBase, "summary-base", "", "Git revision the pull request summary compares with")
+}
+
 // registerCommandFlags adds the options that only some commands accept.
 func registerCommandFlags(flags *flag.FlagSet, command string, parsed *options) {
 	switch command {
@@ -556,8 +568,7 @@ func registerCommandFlags(flags *flag.FlagSet, command string, parsed *options) 
 		registerReviewFlags(flags, command, parsed)
 	case "verify", "validate", "check":
 		flags.BoolVar(&parsed.strictVersions, "strict-versions", false, "fail on backend version drift")
-		flags.StringVar(&parsed.summaryPath, "summary-file", "", "pull request summary path")
-		flags.StringVar(&parsed.stepSummaryMode, "step-summary", "auto", "GitHub Actions step summary: auto or never")
+		registerSummaryFlags(flags, parsed)
 		fallthrough
 	case "test":
 		flags.Var(listFlag{&parsed.selectedTargets}, "target", "targets to cover")

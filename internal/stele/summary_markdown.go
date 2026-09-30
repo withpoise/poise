@@ -12,6 +12,10 @@ type summaryDocument struct {
 	all      bool
 	table    []summaryScope
 	sections []summaryScope
+	// base is what --summary-base found, and others the changes that a
+	// compared base leaves without a section, in the order they are listed.
+	base     *summaryBase
+	others   []summaryScope
 	checks   []string
 	revision string
 	dirty    bool
@@ -53,6 +57,8 @@ type summaryRenderer struct {
 	out                                   strings.Builder
 	rows, attention, capabilities, scopes summaryCounter
 	limits                                summaryLimits
+	// hiddenScopes counts the scope sections the limits leave out.
+	hiddenScopes int
 }
 
 // boundedSummary renders a document within a byte limit. When the whole
@@ -112,11 +118,21 @@ func render(document summaryDocument, limits summaryLimits) *summaryRenderer {
 		capabilities: summaryCounter{limit: limits.capabilities}, scopes: summaryCounter{limit: limits.scopes},
 		limits: limits,
 	}
-	if document.all {
+	if document.base != nil && !document.base.compared() {
+		renderer.out.WriteString(document.base.notice())
+	}
+	switch {
+	case document.all && document.base.compared() && !limits.verdictOnly:
+		renderer.writeAllAgainstBase(document)
+	case document.all:
 		renderer.writeAll(document)
-	} else {
+	default:
 		scope := document.sections[0]
 		passed := scope.passed && len(document.checks) == 0
+		if document.base.compared() && !scope.changed {
+			renderer.out.WriteString(otherChangeLine(scope, passed, document.checks, true))
+			return renderer
+		}
 		fmt.Fprintf(&renderer.out, "### Stele · %s · %s\n\n%s\n", scopeHeading(scope), verdictWord(passed),
 			verdictLine(passed, document.checks, scope.verdict))
 		if !limits.verdictOnly {
@@ -132,10 +148,46 @@ func render(document summaryDocument, limits summaryLimits) *summaryRenderer {
 func (renderer *summaryRenderer) writeAll(document summaryDocument) {
 	out := &renderer.out
 	out.WriteString("| Stele scope | Verdict |\n|---|---|\n")
+	for _, scope := range document.table {
+		fmt.Fprintf(out, "| %s | %s |\n", scopeHeading(scope), verdictLine(scope.passed, nil, scope.verdict))
+	}
+	fmt.Fprintf(out, "\n%s\n", overallVerdict(document))
+	if renderer.limits.verdictOnly {
+		return
+	}
+	renderer.writeSections(document.sections)
+	renderer.writeHiddenScopes()
+}
+
+// writeAllAgainstBase writes an --all summary compared with a base: the
+// verdict of the run, the sections of the changes the pull request changes,
+// one line per other change, and the current specifications.
+//
+// @implements req.prsummary.d4a766d3c4fc
+func (renderer *summaryRenderer) writeAllAgainstBase(document summaryDocument) {
+	out := &renderer.out
+	fmt.Fprintf(out, "%s · compared with %s at %s\n", overallVerdict(document), summaryCode(document.base.ref),
+		summaryCode(shortRevision(document.base.mergeBase)))
+	changes := scopesOfKind(document.sections, "change")
+	if len(changes) == 0 {
+		out.WriteString("\nThis pull request changes no active change.\n")
+	}
+	renderer.writeSections(changes)
+	if len(document.others) > 0 {
+		out.WriteString("\n**Other active changes**\n\n")
+		for _, scope := range document.others {
+			out.WriteString(otherChangeLine(scope, scope.passed, nil, false))
+		}
+	}
+	renderer.writeSections(scopesOfKind(document.sections, "specs"))
+	renderer.writeHiddenScopes()
+}
+
+// overallVerdict is the verdict line of an --all run.
+func overallVerdict(document summaryDocument) string {
 	failed := 0
 	for _, scope := range document.table {
 		failed += boolCount(!scope.passed)
-		fmt.Fprintf(out, "| %s | %s |\n", scopeHeading(scope), verdictLine(scope.passed, nil, scope.verdict))
 	}
 	passed := failed == 0 && len(document.checks) == 0
 	overall := fmt.Sprintf("all %d scopes passed", len(document.table))
@@ -145,14 +197,39 @@ func (renderer *summaryRenderer) writeAll(document summaryDocument) {
 	if len(document.checks) > 0 {
 		overall += " · check: " + summaryText(strings.Join(document.checks, ", "))
 	}
-	fmt.Fprintf(out, "\n**%s** %s\n", verdictWord(passed), overall)
-	if renderer.limits.verdictOnly {
-		return
+	return fmt.Sprintf("**%s** %s", verdictWord(passed), overall)
+}
+
+// otherChangeLine is the one line of a change the pull request does not
+// change: its verdict and, when the pull request touches files holding its
+// anchors, how many.
+func otherChangeLine(scope summaryScope, passed bool, checks []string, single bool) string {
+	line := "- " + scopeHeading(scope) + " · " + verdictLine(passed, checks, scope.verdict)
+	if single {
+		line += " · not changed by this pull request"
 	}
-	hidden := 0
-	for _, scope := range document.sections {
+	if scope.touched > 0 {
+		line += " · anchors in " + plural(scope.touched, "changed file")
+	}
+	return line + "\n"
+}
+
+func scopesOfKind(scopes []summaryScope, kind string) []summaryScope {
+	kept := make([]summaryScope, 0, len(scopes))
+	for _, scope := range scopes {
+		if scope.kind == kind {
+			kept = append(kept, scope)
+		}
+	}
+	return kept
+}
+
+// writeSections writes one section per scope, as long as the limits allow.
+func (renderer *summaryRenderer) writeSections(sections []summaryScope) {
+	out := &renderer.out
+	for _, scope := range sections {
 		if !renderer.scopes.take() {
-			hidden++
+			renderer.hiddenScopes++
 			continue
 		}
 		heading := fmt.Sprintf("%s · %s", scopeHeading(scope), verdictWord(scope.passed))
@@ -166,8 +243,12 @@ func (renderer *summaryRenderer) writeAll(document summaryDocument) {
 		fmt.Fprintf(out, "\n#### %s\n\n%s\n", heading, verdictLine(scope.passed, nil, scope.verdict))
 		renderer.writeBody(scope)
 	}
-	if hidden > 0 {
-		fmt.Fprintf(out, "\n… %s not shown; run `stele check --all` to see them.\n", plural(hidden, "more scope"))
+}
+
+func (renderer *summaryRenderer) writeHiddenScopes() {
+	if renderer.hiddenScopes > 0 {
+		fmt.Fprintf(&renderer.out, "\n… %s not shown; run `stele check --all` to see them.\n",
+			plural(renderer.hiddenScopes, "more scope"))
 	}
 }
 
