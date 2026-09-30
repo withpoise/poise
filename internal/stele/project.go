@@ -253,6 +253,7 @@ func (composition *projectComposition) scopeReview(scope ReviewScope) (ReviewSna
 	if err != nil {
 		return ReviewSnapshotV1{}, reviewContext{}, err
 	}
+	full.SpecChanges = reviewSpecChanges(context)
 	return finalizeReview(full, ReviewSelection{}, composition.record), context, nil
 }
 

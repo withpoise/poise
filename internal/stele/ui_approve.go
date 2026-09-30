@@ -27,8 +27,13 @@ type uiApprovalRequest struct {
 	date         string
 	revision     string
 	expectDigest string
-	input        io.Reader
-	output       io.Writer
+	// phase is the UI review phase the expected digest belongs to, plan
+	// when empty; via, when set, is the provenance of a host approval, and
+	// requires every selection to be pending or stale.
+	phase  string
+	via    string
+	input  io.Reader
+	output io.Writer
 }
 
 // approveUIMappings records approvals for the pending and stale mappings of
@@ -53,9 +58,13 @@ func approveUIMappings(request uiApprovalRequest) (approvalResult, error) {
 			return result, fmt.Errorf("fix the UI plan before approving: %s", item.Message)
 		}
 	}
+	phase := choose(request.phase == "", reviewPhasePlan, request.phase)
 	if request.expectDigest != "" &&
-		composeUIReview(report, model, request.scope, "plan", uiReviewSelection{}).Digest != request.expectDigest {
+		composeUIReview(report, model, request.scope, phase, uiReviewSelection{}).Digest != request.expectDigest {
 		return result, errUISnapshotStale
+	}
+	if err := refuseDecidedScopes(model, request); err != nil {
+		return result, err
 	}
 	pending, err := pendingUIScopes(model, request.selections)
 	if err != nil {
@@ -88,6 +97,17 @@ func approveUIMappings(request uiApprovalRequest) (approvalResult, error) {
 	return result, writeFilesTogether(files)
 }
 
+// refuseDecidedScopes refuses a host approval that names an approved scope:
+// the browser approves only what it showed as pending or stale.
+func refuseDecidedScopes(model *uiModel, request uiApprovalRequest) error {
+	for _, selection := range request.selections {
+		if state := model.scopes[selection]; request.via != "" && state != nil && state.approval == "approved" {
+			return fmt.Errorf("%w: UI scope %s is already approved", errUISelection, selection)
+		}
+	}
+	return nil
+}
+
 // pendingUIScopes lists the selected scopes whose mapping is pending or
 // stale. An unknown selection fails, and so does a pending scope without an
 // inventory, which has nothing to review yet.
@@ -118,12 +138,20 @@ func approveUIScope(state *uiScopeState, request uiApprovalRequest) {
 		if scope.ID == state.scope.ID {
 			scope.Approval = &UiApproval{
 				Approver: request.approver, Date: request.date, Digest: state.mapping,
-				InventoryDigest: state.current.Digest, Via: choose(request.mode == approveConfirmedInChat,
-					"agent-confirmed", "cli"),
+				InventoryDigest: state.current.Digest, Via: uiApprovalVia(request),
 				Revision: request.revision,
 			}
 		}
 	}
+}
+
+// uiApprovalVia is the provenance a UI approval records: the host's, or
+// the command line's by its mode.
+func uiApprovalVia(request uiApprovalRequest) string {
+	if request.via != "" {
+		return request.via
+	}
+	return choose(request.mode == approveConfirmedInChat, "agent-confirmed", "cli")
 }
 
 // askUIDecision shows one mapping with its inventory changes and reads

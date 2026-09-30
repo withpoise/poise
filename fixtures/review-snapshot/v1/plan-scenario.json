@@ -9,7 +9,7 @@
     "scenarioId": "scn.checkout.2b3c4d5e6f7a"
   },
   "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
-  "digest": "sha256:e3b71f417610e3b743844bad840740e2fe682c27d12e6c06a9405253317e4814",
+  "digest": "sha256:5187ace8e569f1a087054d1918766188ea3f20ab03236546fa8d4bcd2879c34c",
   "repository": {
     "dirty": true
   },
@@ -67,7 +67,7 @@
         "path": "openspec/changes/checkout/linkage-plan.json",
         "presence": "present",
         "format": "json",
-        "digest": "sha256:e9cf1ad1707b811255618d5e74500ef31ea8d0c1b0e4f98bdfc58f13fa37df8a"
+        "digest": "sha256:77223ff784a3f5ca69de1f7bb1faea891fca8b4e5af9ce9b00d7bebbaa1dcc2b"
       }
     ],
     "requirements": [
@@ -164,7 +164,7 @@
           "digest": "sha256:15d4561a838f062c7caf38d0d7e5f409e66fda0698801def6febae39172bc308",
           "via": "mcp-ui",
           "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
-          "decision": "sha256:4e455a7c455471b5a7598e0e066d6d3336233aad26cf8a9c7813cee0b7200b92"
+          "decision": "sha256:2434425757639352ba6157aac78b678079ddc69542a6d7507cdef45ef3019e67"
         }
       },
       {
@@ -183,11 +183,35 @@
           "digest": "sha256:36439cf0b86ae4a933deaf41e6e42cfc96984ea8145999b3e1537369203202a1",
           "via": "mcp-ui",
           "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
-          "decision": "sha256:4e455a7c455471b5a7598e0e066d6d3336233aad26cf8a9c7813cee0b7200b92"
+          "decision": "sha256:2434425757639352ba6157aac78b678079ddc69542a6d7507cdef45ef3019e67"
         }
       }
     ]
   },
+  "specChanges": [
+    {
+      "capability": "checkout",
+      "requirements": [
+        {
+          "id": "req.checkout.1a2b3c4d5e6f",
+          "title": "Place an order",
+          "kind": "added",
+          "after": "### Requirement: Place an order\n\nThe checkout SHALL validate the basket, reserve the stock of every item, and record the order.\n\n#### Scenario: Place a valid order\n\n- **WHEN** a shopper places an order for items in stock\n- **THEN** the order is recorded and the stock of every item is reserved\n\n#### Scenario: Reject an empty basket\n\n- **WHEN** a shopper places an order with an empty basket\n- **THEN** the order is rejected with a readable reason\n\n#### Scenario: Reserve the last item once\n\n- **WHEN** two shoppers order the last item at the same time\n- **THEN** only one order reserves it"
+        }
+      ]
+    },
+    {
+      "capability": "payment",
+      "requirements": [
+        {
+          "id": "req.payment.5e6f7a8b9c0d",
+          "title": "Authorize the payment",
+          "kind": "added",
+          "after": "### Requirement: Authorize the payment\n\nThe checkout SHALL authorize the card before it records the order.\n\n#### Scenario: Decline an expired card\n\n- **WHEN** a shopper pays with an expired card\n- **THEN** the payment is declined and no order is recorded"
+        }
+      ]
+    }
+  ],
   "attention": [],
   "attentionTotal": 0,
   "humanReview": {

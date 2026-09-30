@@ -1,0 +1,395 @@
+{
+  "schemaVersion": 1,
+  "phase": "implementation",
+  "scope": {
+    "kind": "change",
+    "id": "revise"
+  },
+  "selection": {},
+  "revision": "913984058c2b28ebde4f952588bc5c7404dc5a6b",
+  "digest": "sha256:4431323f9e7f47fa57454078f43b26bffeb1b8ac471088c174b9ef68092e6c68",
+  "repository": {
+    "dirty": false,
+    "inputDigest": "sha256:cff1024a73016f91089dc0d6ba8dab04308efe2818f2bd59b1b851df7b9b9f78"
+  },
+  "status": {
+    "planApproval": "unapproved",
+    "linkage": "missing",
+    "execution": "not-run",
+    "humanReview": "not-reviewed"
+  },
+  "implementation": {
+    "specifications": [
+      {
+        "path": "openspec/changes/revise/specs/list/spec.md",
+        "requirements": [
+          {
+            "id": "req.list.8b9c0d1e2f3a",
+            "title": "Clear the list",
+            "text": "The list SHALL remove every item at once.",
+            "source": {
+              "path": "openspec/changes/revise/specs/list/spec.md",
+              "line": 4
+            },
+            "linkage": "missing",
+            "implementations": [],
+            "scenarios": [
+              {
+                "id": "scn.list.9c0d1e2f3a4b",
+                "title": "Clear every item",
+                "text": "- **WHEN** a shopper clears a list of three items\n- **THEN** the list is empty",
+                "steps": [
+                  {
+                    "keyword": "WHEN",
+                    "text": "a shopper clears a list of three items"
+                  },
+                  {
+                    "keyword": "THEN",
+                    "text": "the list is empty"
+                  }
+                ],
+                "source": {
+                  "path": "openspec/changes/revise/specs/list/spec.md",
+                  "line": 9
+                },
+                "linkage": "missing",
+                "execution": "not-run",
+                "evidence": [
+                  {
+                    "id": "scn.list.9c0d1e2f3a4b.unit",
+                    "level": "unit",
+                    "rationale": "Clearing is pure list logic.",
+                    "approval": "unapproved",
+                    "suggestion": true,
+                    "placement": "tests/list.test.ts",
+                    "linkage": "missing",
+                    "execution": {
+                      "status": "not-run",
+                      "freshness": "not-run"
+                    },
+                    "sourceComparison": {
+                      "status": "not-run"
+                    },
+                    "tests": [],
+                    "actions": []
+                  }
+                ],
+                "humanReview": {
+                  "status": "not-reviewed"
+                },
+                "actions": []
+              }
+            ],
+            "humanReview": {
+              "status": "not-reviewed"
+            }
+          },
+          {
+            "id": "req.list.1a2b3c4d5e6f",
+            "title": "Add an item",
+            "text": "The list SHALL add an item with a name, ignoring surrounding whitespace.",
+            "source": {
+              "path": "openspec/changes/revise/specs/list/spec.md",
+              "line": 17
+            },
+            "linkage": "missing",
+            "implementations": [],
+            "scenarios": [
+              {
+                "id": "scn.list.2b3c4d5e6f7a",
+                "title": "Add a named item",
+                "text": "- **WHEN** a shopper adds \" milk \"\n- **THEN** the list shows \"milk\"",
+                "steps": [
+                  {
+                    "keyword": "WHEN",
+                    "text": "a shopper adds \" milk \""
+                  },
+                  {
+                    "keyword": "THEN",
+                    "text": "the list shows \"milk\""
+                  }
+                ],
+                "source": {
+                  "path": "openspec/changes/revise/specs/list/spec.md",
+                  "line": 22
+                },
+                "linkage": "missing",
+                "execution": "not-run",
+                "evidence": [
+                  {
+                    "id": "scn.list.2b3c4d5e6f7a.unit",
+                    "level": "unit",
+                    "rationale": "Trimming is pure list logic.",
+                    "approval": "unapproved",
+                    "suggestion": true,
+                    "placement": "tests/list.test.ts",
+                    "linkage": "missing",
+                    "execution": {
+                      "status": "not-run",
+                      "freshness": "not-run"
+                    },
+                    "sourceComparison": {
+                      "status": "not-run"
+                    },
+                    "tests": [],
+                    "actions": []
+                  }
+                ],
+                "humanReview": {
+                  "status": "not-reviewed"
+                },
+                "actions": []
+              }
+            ],
+            "humanReview": {
+              "status": "not-reviewed"
+            }
+          },
+          {
+            "id": "req.list.6f7a8b9c0d1e",
+            "title": "Show the item total",
+            "text": "The list SHALL show how many items it holds.",
+            "source": {
+              "path": "openspec/changes/revise/specs/list/spec.md",
+              "line": 28
+            },
+            "linkage": "missing",
+            "implementations": [],
+            "scenarios": [
+              {
+                "id": "scn.list.7a8b9c0d1e2f",
+                "title": "Show the count",
+                "text": "- **WHEN** the list holds two items\n- **THEN** it shows \"2 items\"",
+                "steps": [
+                  {
+                    "keyword": "WHEN",
+                    "text": "the list holds two items"
+                  },
+                  {
+                    "keyword": "THEN",
+                    "text": "it shows \"2 items\""
+                  }
+                ],
+                "source": {
+                  "path": "openspec/changes/revise/specs/list/spec.md",
+                  "line": 33
+                },
+                "linkage": "missing",
+                "execution": "not-run",
+                "evidence": [
+                  {
+                    "id": "scn.list.7a8b9c0d1e2f.unit",
+                    "level": "unit",
+                    "rationale": "Counting is pure list logic.",
+                    "approval": "unapproved",
+                    "suggestion": true,
+                    "placement": "tests/list.test.ts",
+                    "linkage": "missing",
+                    "execution": {
+                      "status": "not-run",
+                      "freshness": "not-run"
+                    },
+                    "sourceComparison": {
+                      "status": "not-run"
+                    },
+                    "tests": [],
+                    "actions": []
+                  }
+                ],
+                "humanReview": {
+                  "status": "not-reviewed"
+                },
+                "actions": []
+              }
+            ],
+            "humanReview": {
+              "status": "not-reviewed"
+            }
+          }
+        ],
+        "humanReview": {
+          "status": "not-reviewed"
+        }
+      }
+    ]
+  },
+  "specChanges": [
+    {
+      "capability": "list",
+      "requirements": [
+        {
+          "id": "req.list.8b9c0d1e2f3a",
+          "title": "Clear the list",
+          "kind": "added",
+          "after": "### Requirement: Clear the list\n\nThe list SHALL remove every item at once.\n\n#### Scenario: Clear every item\n\n- **WHEN** a shopper clears a list of three items\n- **THEN** the list is empty"
+        },
+        {
+          "id": "req.list.1a2b3c4d5e6f",
+          "title": "Add an item",
+          "kind": "modified",
+          "before": "### Requirement: Add an item\n\nThe list SHALL add an item with a name.\n\n#### Scenario: Add a named item\n\n- **WHEN** a shopper adds \"milk\"\n- **THEN** the list shows \"milk\"",
+          "after": "### Requirement: Add an item\n\nThe list SHALL add an item with a name, ignoring surrounding whitespace.\n\n#### Scenario: Add a named item\n\n- **WHEN** a shopper adds \" milk \"\n- **THEN** the list shows \"milk\""
+        },
+        {
+          "id": "req.list.6f7a8b9c0d1e",
+          "title": "Show the item total",
+          "kind": "renamed",
+          "before": "### Requirement: Count items\n\nThe list SHALL show how many items it holds.\n\n#### Scenario: Show the count\n\n- **WHEN** the list holds two items\n- **THEN** it shows \"2 items\"",
+          "after": "### Requirement: Show the item total\n\nThe list SHALL show how many items it holds.\n\n#### Scenario: Show the count\n\n- **WHEN** the list holds two items\n- **THEN** it shows \"2 items\"",
+          "renamedFrom": "Count items"
+        },
+        {
+          "id": "req.list.3c4d5e6f7a8b",
+          "title": "Archive old lists",
+          "kind": "removed",
+          "before": "### Requirement: Archive old lists\n\nThe app SHALL archive lists older than a month.\n\n#### Scenario: Archive a stale list\n\n- **WHEN** a list is older than a month\n- **THEN** it moves to the archive\n\n#### Scenario: Keep a recent list\n\n- **WHEN** a list is younger than a month\n- **THEN** it stays on the home screen"
+        }
+      ]
+    }
+  ],
+  "attention": [
+    {
+      "class": "missing",
+      "code": "implementation-missing",
+      "reason": "req.list.8b9c0d1e2f3a has no resolved implementation anchor",
+      "target": {
+        "kind": "requirement",
+        "id": "req.list.8b9c0d1e2f3a",
+        "path": "openspec/changes/revise/specs/list/spec.md",
+        "requirementId": "req.list.8b9c0d1e2f3a"
+      }
+    },
+    {
+      "class": "missing",
+      "code": "test-missing",
+      "reason": "scn.list.9c0d1e2f3a4b.unit has no resolved test anchor",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.list.9c0d1e2f3a4b.unit",
+        "path": "openspec/changes/revise/specs/list/spec.md",
+        "requirementId": "req.list.8b9c0d1e2f3a",
+        "scenarioId": "scn.list.9c0d1e2f3a4b"
+      }
+    },
+    {
+      "class": "missing",
+      "code": "implementation-missing",
+      "reason": "req.list.1a2b3c4d5e6f has no resolved implementation anchor",
+      "target": {
+        "kind": "requirement",
+        "id": "req.list.1a2b3c4d5e6f",
+        "path": "openspec/changes/revise/specs/list/spec.md",
+        "requirementId": "req.list.1a2b3c4d5e6f"
+      }
+    },
+    {
+      "class": "missing",
+      "code": "test-missing",
+      "reason": "scn.list.2b3c4d5e6f7a.unit has no resolved test anchor",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.list.2b3c4d5e6f7a.unit",
+        "path": "openspec/changes/revise/specs/list/spec.md",
+        "requirementId": "req.list.1a2b3c4d5e6f",
+        "scenarioId": "scn.list.2b3c4d5e6f7a"
+      }
+    },
+    {
+      "class": "missing",
+      "code": "implementation-missing",
+      "reason": "req.list.6f7a8b9c0d1e has no resolved implementation anchor",
+      "target": {
+        "kind": "requirement",
+        "id": "req.list.6f7a8b9c0d1e",
+        "path": "openspec/changes/revise/specs/list/spec.md",
+        "requirementId": "req.list.6f7a8b9c0d1e"
+      }
+    },
+    {
+      "class": "missing",
+      "code": "test-missing",
+      "reason": "scn.list.7a8b9c0d1e2f.unit has no resolved test anchor",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.list.7a8b9c0d1e2f.unit",
+        "path": "openspec/changes/revise/specs/list/spec.md",
+        "requirementId": "req.list.6f7a8b9c0d1e",
+        "scenarioId": "scn.list.7a8b9c0d1e2f"
+      }
+    },
+    {
+      "class": "pending-decision",
+      "code": "human-review-pending",
+      "reason": "No reviewer has signed off on this review yet",
+      "target": {
+        "kind": "change",
+        "id": "revise"
+      }
+    },
+    {
+      "class": "suggestion",
+      "code": "evidence-suggested",
+      "reason": "Proposed unit evidence scn.list.9c0d1e2f3a4b.unit awaits explicit plan approval",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.list.9c0d1e2f3a4b.unit",
+        "path": "openspec/changes/revise/specs/list/spec.md",
+        "requirementId": "req.list.8b9c0d1e2f3a",
+        "scenarioId": "scn.list.9c0d1e2f3a4b"
+      }
+    },
+    {
+      "class": "suggestion",
+      "code": "evidence-suggested",
+      "reason": "Proposed unit evidence scn.list.2b3c4d5e6f7a.unit awaits explicit plan approval",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.list.2b3c4d5e6f7a.unit",
+        "path": "openspec/changes/revise/specs/list/spec.md",
+        "requirementId": "req.list.1a2b3c4d5e6f",
+        "scenarioId": "scn.list.2b3c4d5e6f7a"
+      }
+    },
+    {
+      "class": "suggestion",
+      "code": "evidence-suggested",
+      "reason": "Proposed unit evidence scn.list.7a8b9c0d1e2f.unit awaits explicit plan approval",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.list.7a8b9c0d1e2f.unit",
+        "path": "openspec/changes/revise/specs/list/spec.md",
+        "requirementId": "req.list.6f7a8b9c0d1e",
+        "scenarioId": "scn.list.7a8b9c0d1e2f"
+      }
+    }
+  ],
+  "attentionTotal": 10,
+  "humanReview": {
+    "status": "not-reviewed"
+  },
+  "actions": [
+    {
+      "kind": "approve-plan",
+      "scope": {
+        "kind": "change",
+        "id": "revise"
+      },
+      "evidenceIds": [
+        "scn.list.9c0d1e2f3a4b.unit",
+        "scn.list.2b3c4d5e6f7a.unit",
+        "scn.list.7a8b9c0d1e2f.unit"
+      ]
+    },
+    {
+      "kind": "record-review",
+      "scope": {
+        "kind": "change",
+        "id": "revise"
+      },
+      "decisions": [
+        "approved",
+        "changes-requested"
+      ]
+    }
+  ]
+}

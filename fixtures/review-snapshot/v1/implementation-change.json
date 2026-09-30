@@ -7,10 +7,10 @@
   },
   "selection": {},
   "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
-  "digest": "sha256:986d30227e6e97a630577ecf88bc4f0b1b60cfe7369484ac882dad06adc3a90b",
+  "digest": "sha256:517ffe436b84e2c7a49d1ee8ba56ff1f8eb79a80f9a49c2424c0c848bc2ad434",
   "repository": {
     "dirty": true,
-    "inputDigest": "sha256:4c4f61c40db3289d3dbcb43e7b1c51e015f5d72b99dfd73602995a96a28edb98"
+    "inputDigest": "sha256:592cfc54e0b0f1f517bca1cfd07b5d6ab7046cc8eeb1adeb5737b88e2b7b9533"
   },
   "status": {
     "planApproval": "stale",
@@ -190,7 +190,7 @@
                       "digest": "sha256:15d4561a838f062c7caf38d0d7e5f409e66fda0698801def6febae39172bc308",
                       "via": "mcp-ui",
                       "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
-                      "decision": "sha256:4e455a7c455471b5a7598e0e066d6d3336233aad26cf8a9c7813cee0b7200b92"
+                      "decision": "sha256:2434425757639352ba6157aac78b678079ddc69542a6d7507cdef45ef3019e67"
                     },
                     "suggestion": false,
                     "placement": "tests/checkout.test.ts",
@@ -270,7 +270,7 @@
                       "digest": "sha256:36439cf0b86ae4a933deaf41e6e42cfc96984ea8145999b3e1537369203202a1",
                       "via": "mcp-ui",
                       "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
-                      "decision": "sha256:4e455a7c455471b5a7598e0e066d6d3336233aad26cf8a9c7813cee0b7200b92"
+                      "decision": "sha256:2434425757639352ba6157aac78b678079ddc69542a6d7507cdef45ef3019e67"
                     },
                     "suggestion": false,
                     "placement": "tests/e2e/checkout.test.ts",
@@ -467,7 +467,7 @@
                     "date": "2026-09-22T12:30:00Z",
                     "decision": "changes-requested",
                     "note": "Also reject a basket that only contains whitespace names.",
-                    "snapshotDigest": "sha256:48169c4a97b981469b1ea649892132b49f791030130d54d8b76bb7b3548dbe38",
+                    "snapshotDigest": "sha256:7ab94f48ec88d3c6ec56e7fccde7138abe13705d9db61983f50c89fdad34a279",
                     "revision": "bc688db1dc1a25860168e9358fac5855c413fab3"
                   },
                   "history": [
@@ -484,7 +484,7 @@
                       "date": "2026-09-22T12:30:00Z",
                       "decision": "changes-requested",
                       "note": "Also reject a basket that only contains whitespace names.",
-                      "snapshotDigest": "sha256:48169c4a97b981469b1ea649892132b49f791030130d54d8b76bb7b3548dbe38",
+                      "snapshotDigest": "sha256:7ab94f48ec88d3c6ec56e7fccde7138abe13705d9db61983f50c89fdad34a279",
                       "revision": "bc688db1dc1a25860168e9358fac5855c413fab3"
                     }
                   ]
@@ -713,6 +713,30 @@
       }
     ]
   },
+  "specChanges": [
+    {
+      "capability": "checkout",
+      "requirements": [
+        {
+          "id": "req.checkout.1a2b3c4d5e6f",
+          "title": "Place an order",
+          "kind": "added",
+          "after": "### Requirement: Place an order\n\nThe checkout SHALL validate the basket, reserve the stock of every item, and record the order.\n\n#### Scenario: Place a valid order\n\n- **WHEN** a shopper places an order for items in stock\n- **THEN** the order is recorded and the stock of every item is reserved\n\n#### Scenario: Reject an empty basket\n\n- **WHEN** a shopper places an order with an empty basket\n- **THEN** the order is rejected with a readable reason\n\n#### Scenario: Reserve the last item once\n\n- **WHEN** two shoppers order the last item at the same time\n- **THEN** only one order reserves it"
+        }
+      ]
+    },
+    {
+      "capability": "payment",
+      "requirements": [
+        {
+          "id": "req.payment.5e6f7a8b9c0d",
+          "title": "Authorize the payment",
+          "kind": "added",
+          "after": "### Requirement: Authorize the payment\n\nThe checkout SHALL authorize the card before it records the order.\n\n#### Scenario: Decline an expired card\n\n- **WHEN** a shopper pays with an expired card\n- **THEN** the payment is declined and no order is recorded"
+        }
+      ]
+    }
+  ],
   "attention": [
     {
       "class": "failure",

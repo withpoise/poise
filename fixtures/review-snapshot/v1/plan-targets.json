@@ -7,7 +7,7 @@
   },
   "selection": {},
   "revision": "d5e7d25e0e8fe29117e11e0a4b453dfb752d3077",
-  "digest": "sha256:560e222bd954ce51f2cba61868db0577d5532014daa389f34d0df5baacb348b9",
+  "digest": "sha256:e2ed264580e2fe39164815e18693197d0ff4ecbf20622ea003dfca2c9cf38296",
   "repository": {
     "dirty": true
   },
@@ -57,7 +57,7 @@
         "path": "openspec/changes/share/linkage-plan.json",
         "presence": "present",
         "format": "json",
-        "digest": "sha256:0195812bea4285e387fea299906590b7944c3434e5766df4bf2611903ffb2917"
+        "digest": "sha256:66c54faf087cd47231e826f37a60da90a98f8bb90b4a2e91f9150f71b63b8dc8"
       }
     ],
     "requirements": [
@@ -191,7 +191,7 @@
           "digest": "sha256:9514fe6f2c4a0d3f7ba995180d9aed760cef8f4b96a16fb48a0906c09e7db662",
           "via": "mcp-ui",
           "revision": "d5e7d25e0e8fe29117e11e0a4b453dfb752d3077",
-          "decision": "sha256:c09bb86bbab07d02216a167dbe14f79fa53bb194def86d05fc0771ed7d63e9f1"
+          "decision": "sha256:57d7c44c3cd694ebad60f9f45f2ae5f6495874dc3ae4c7b855b0027a95a80825"
         }
       },
       {
@@ -220,6 +220,19 @@
       }
     ]
   },
+  "specChanges": [
+    {
+      "capability": "share",
+      "requirements": [
+        {
+          "id": "req.share.7a8b9c0d1e2f",
+          "title": "Share a list",
+          "kind": "added",
+          "after": "### Requirement: Share a list\n\nThe app SHALL share a list as plain text.\n\n#### Scenario: Share text contains every item\n\n- **WHEN** the user shares a list with three items\n- **THEN** the shared text lists the three items in order\n\n#### Scenario: Share through the iOS share sheet\nTargets: ios\n\n- **WHEN** the user taps Share\n- **THEN** the system share sheet opens"
+        }
+      ]
+    }
+  ],
   "attention": [
     {
       "class": "pending-decision",

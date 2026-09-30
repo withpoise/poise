@@ -658,6 +658,27 @@ Lists every recorded decision of the scope's approval logs, newest first by date
 
 A decision whose ID no longer matches its content is marked `altered`. Approvals that name no recorded decision, such as those made before decisions existed, follow, grouped by approver, date, and `via`. `--json` prints the same as `ApprovalAuditV1`; identical files give identical output. An unknown scope or an unreadable log exits with code `2`.
 
+## `stele archive`
+
+```bash
+stele archive --change ID --dry-run [--json]
+stele archive --change ID [--yes --expect-digest DIGEST | --confirmed-in-chat --expect-digest DIGEST] [--by NAME] [--json]
+```
+
+Archives a finished change, only when core says it may be archived. `--dry-run` prints the eligibility and writes nothing: `eligible`, the `digest` of the change's current implementation review (the digest `stele review --change ID --json` reports), and every `blocker` with its `code`, `target`, and `message`. It exits `0` when the change is eligible and `1` when it is blocked.
+
+| Code | Blocks when |
+|---|---|
+| `PLAN_UNAPPROVED`, `PLAN_APPROVAL_STALE` | A plan entry has no approval the project accepts, or its approval no longer matches. |
+| `EVIDENCE_FAILED`, `EVIDENCE_NOT_RUN`, `EVIDENCE_STALE` | An evidence entry's stored run failed, is missing, or ran on inputs or test sources that changed since; also a UI scope whose captures did not pass. |
+| `CHECK_FAILED` | Any other error of `stele check --change ID` on the saved state: Verification-IDs, annotations, OpenSpec strict validation, or implementation verification with the stored evidence. Tests are not run. |
+| `REVIEW_MISSING` | No human approved the implementation review of the whole change. |
+| `REVIEW_STALE` | The newest whole-change approval was recorded against another digest. |
+| `REVIEW_CHANGES_REQUESTED` | A `changes-requested` decision on the change, at any selection, came after that approval. |
+| `WORKTREE_DIRTY` | A path of the change's directory, of the current specification of a capability it touches, or among its changed files is not committed. |
+
+Without `--dry-run`, the command archives at the digest the human saw, with the confirmation rules of [`stele approve`](#stele-approve): in a terminal it shows the eligibility and asks; `--yes` or, for an agent after the human confirmed in the conversation, `--confirmed-in-chat` need `--expect-digest` with the digest the dry run printed. With `"approval": { "agents": false }` only a human in a terminal, or in the [browser review](/guide/mcp-review#review-in-the-browser), archives. Holding the project lock, Stele computes the eligibility again: another digest refuses with the current one, and blockers refuse with the list; both exit `1` and write nothing. Otherwise it runs the bundled OpenSpec `archive ID --yes`, then the `stele annotate --specs --targets-from <archive-dir>` repair, checks that every earlier archived file and every file of the change arrived unchanged, and writes `archived-by.json` into the archive directory with the digest, date, revision, reviewer, and `via` (`cli`, `agent-confirmed`, `local-review`, or `remote-review`, with the login of a remote request). It never commits, and never deletes the plan, the approval log, or recorded review decisions. `--json` prints the result: `archiveDir`, the updated `specs`, the `digest`, the `actor`, and the `date`.
+
 ## `stele ui`
 
 The UI verification commands read `ui-verification-plan.json` beside a change's `linkage-plan.json`; with `--specs` they read the plans of archived changes in archive order. A scope without a UI plan prints that it has none and exits with code `0`. Only `discover` and `capture` run the adapter in `ui.adapter.command`; see [UI verification](/guide/ui-verification).

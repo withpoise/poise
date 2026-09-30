@@ -1,8 +1,8 @@
 # Canonical `ReviewSnapshotV1` fixtures
 
 These snapshots are composed by Stele's real review composer from the committed
-`projects/checkout`, `projects/checkout-ui`, and `projects/share` fixture
-projects, as `fixture.json` scripts them. They are the shared contract between open Stele and
+`projects/checkout`, `projects/checkout-ui`, `projects/share`, and
+`projects/revise` fixture projects, as `fixture.json` scripts them. They are the shared contract between open Stele and
 every review renderer, and they ship in the public `stele-spec` package.
 
 - `plan-change.json`, `plan-scenario.json`: plan-phase reviews of the change and
@@ -22,6 +22,13 @@ every review renderer, and they ship in the public `stele-spec` package.
   verification table from the earlier workflow that disagrees with the plan:
   it appears only as design text, and the entries come from
   `linkage-plan.json` alone.
+- `plan-spec-changes.json`, `implementation-spec-changes.json`: both phases of
+  `revise`, whose delta adds, modifies, removes, and renames requirements of the
+  current `list` specification. Their `specChanges` carry each requirement's
+  kind, its baseline `before` Markdown from the current specification, its
+  `after` Markdown from the delta, and the previous name of the renamed one;
+  the removed requirement keeps its baseline text with both scenarios. Every
+  change snapshot carries `specChanges`; the other fixtures only add.
 
 Regenerate with `go run ./tools/reviewfixtures`, check with
 `go run ./tools/reviewfixtures --check`, and prepare the fixture project for a
