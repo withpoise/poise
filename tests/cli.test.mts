@@ -1605,8 +1605,10 @@ const fakePlaywrightScript: readonly string[] = [
 ];
 
 // storageJourney is a change whose unit and Playwright evidence is approved,
-// optionally with artifact storage at endpoint.
-async function storageJourney(context: TestContext, prefix: string, endpoint: string | undefined): Promise<string> {
+// optionally with artifact storage at endpoint and an upload mode.
+async function storageJourney(
+  context: TestContext, prefix: string, endpoint: string | undefined, upload?: string,
+): Promise<string> {
   const root: string = await uiChangeFixture(context, prefix);
   const scenario = "scn.checkout.abcdef012345";
   await writeProjectFile(root, "openspec/changes/checkout/linkage-plan.json", [JSON.stringify({
@@ -1627,7 +1629,10 @@ async function storageJourney(context: TestContext, prefix: string, endpoint: st
     change: "checkout",
     runners: [{ runner: "playwright", match: ["e2e/**/*.spec.ts"], command: ["node", path.join(root, "scripts/playwright.mjs")] }],
     ...endpoint === undefined ? {} : {
-      artifactStorage: { type: "s3", endpoint, region: "eu-west-1", bucket: "stele-artifacts", prefix: "ci", pathStyle: true },
+      artifactStorage: {
+        type: "s3", endpoint, region: "eu-west-1", bucket: "stele-artifacts", prefix: "ci", pathStyle: true,
+        ...upload === undefined ? {} : { upload },
+      },
     },
   }), ""]);
   const approved: SpawnSyncReturns<string> = cli(["approve", "--change", "checkout", "--all", "--yes", "--by", "Tester", "--root", root]);
@@ -1689,7 +1694,7 @@ void test("keeps projects without artifact storage unchanged", async (context: T
 // @verifies scn.artifactstorage.c61df96664e4.e2e
 void test("pushes artifacts once to S3-compatible storage", async (context: TestContext): Promise<void> => {
   const storage: FakeStorage = await startFakeStorage(context);
-  const root: string = await storageJourney(context, "stele-cli-storage-", storage.endpoint);
+  const root: string = await storageJourney(context, "stele-cli-storage-", storage.endpoint, "manual");
   const environment: NodeJS.ProcessEnv = { ...testEnvironment(), ...storageCredentials };
   const tested: CommandResult = await runAsync(["test", "--change", "checkout", "--root", root], environment);
   assert.equal(tested.status, 0, tested.stdout + tested.stderr);
@@ -1711,6 +1716,27 @@ void test("pushes artifacts once to S3-compatible storage", async (context: Test
   const result: unknown = JSON.parse(second.stdout);
   assert.ok(isRecord(result) && isRecord(result.totals));
   assert.equal(result.totals.present, 1);
+});
+
+// @verifies scn.artifactstorage.9c9bd279f8c6.e2e
+void test("stores what a test run records automatically", async (context: TestContext): Promise<void> => {
+  const storage: FakeStorage = await startFakeStorage(context);
+  const root: string = await storageJourney(context, "stele-cli-storage-auto-", storage.endpoint);
+  const environment: NodeJS.ProcessEnv = { ...testEnvironment(), ...storageCredentials };
+  const digest: string = "sha256:" + createHash("sha256").update("recording of the pays journey").digest("hex");
+  const key = `ci/sha256/${digest.slice("sha256:".length)}`;
+  const first: CommandResult = await runAsync(["test", "--change", "checkout", "--root", root], environment);
+  assert.equal(first.status, 0, first.stdout + first.stderr);
+  assert.doesNotMatch(first.stderr, /warning/v);
+  assert.deepEqual(storage.requests, [`HEAD ${key}`, `PUT ${key}`]);
+  assert.equal(storage.objects.get(key)?.toString("utf8"), "recording of the pays journey");
+  const evidence: string = await fs.readFile(path.join(root, "artifacts/test-results.json"), "utf8");
+  assert.match(evidence, new RegExp(`"remote": \\{\\n\\s+"endpoint": "${storage.endpoint}",\\n\\s+"bucket": "stele-artifacts",\\n\\s+"key": "${key}"`, "v"));
+
+  const second: CommandResult = await runAsync(["test", "--change", "checkout", "--root", root], environment);
+  assert.equal(second.status, 0, second.stdout + second.stderr);
+  assert.deepEqual(storage.requests.slice(2), [`HEAD ${key}`]);
+  assert.match(await fs.readFile(path.join(root, "artifacts/test-results.json"), "utf8"), /"outcome": "passed"/v);
 });
 
 // @verifies scn.artifactstorage.f3f5124344ac.e2e

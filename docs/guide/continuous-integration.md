@@ -125,7 +125,7 @@ Turn the step summary off with `--step-summary=never`. See [Pull request summary
 
 ## Keeping recordings and screenshots
 
-Test recordings, traces, and UI captures live in the job's workspace and disappear with it. With [`artifactStorage`](/reference/cli#artifact-storage) configured, `stele artifacts push` keeps them in a private S3-compatible bucket, once per content, so a reviewer can open them later:
+Test recordings, traces, screenshots, and UI captures live in the job's workspace and disappear with it. With [`artifactStorage`](/reference/cli#artifact-storage) configured, Stele keeps every visual and evidence asset in a private S3-compatible bucket, once per content, so every specification can be reviewed with its visuals later: Playwright attachments, UI captures, diffs, recordings, accessibility and interaction outputs, design coverage thumbnails, committed baselines, and design images. `stele test`, `stele check`, and `stele ui` commands upload what they record at the end of the run; `stele artifacts push` uploads everything the records and plans reference, to backfill what a run could not store.
 
 ```json
 "artifactStorage": { "type": "s3", "region": "eu-west-1", "bucket": "acme-stele-artifacts", "prefix": "ci/stele" }
@@ -140,16 +140,52 @@ steps:
     with:
       role-to-assume: arn:aws:iam::123456789012:role/stele-artifacts
       aws-region: eu-west-1
-  - run: npx stele test --change "$CHANGE"
+  - run: npx stele check --change "$CHANGE"
   - if: always()
     run: npx stele artifacts push
 ```
 
-- **Upload after the tests, always.** `if: always()` keeps the recordings of a failed run. A failed upload exits with code `1`, which fails the job; add `continue-on-error: true` to the step if storage should never block a merge.
-- **Least privilege.** Grant `s3:PutObject` and `s3:GetObject` on `arn:aws:s3:::<bucket>/<prefix>/*`, and `s3:ListBucket` on the bucket with an `s3:prefix` condition for `<prefix>/`, so a missing object answers `404` rather than `403`. Stele needs no `s3:DeleteObject`, ACL, or policy permission. Prefer short-lived role credentials through OIDC to stored keys.
-- **Retention** is a lifecycle rule on the prefix. Stele never deletes objects, and a record's `remote` may outlive an expired object.
+- **Upload is automatic.** A failed upload never changes a test outcome or verdict: each artifact not stored is a warning on standard error and one `::warning` annotation, and the job's result stays the command's own. Set `"upload": "required"` to fail the job when anything is not stored, or `"upload": "manual"` to upload only with `stele artifacts push`.
+- **Backfill, always.** The `if: always()` push stores what an interrupted or failing run could not; it sends only `HEAD` requests for what is already stored. It exits with code `1` when an artifact cannot be stored; add `continue-on-error: true` if storage should never block a merge.
+- **Least privilege.** Grant `s3:PutObject` and `s3:GetObject` on `arn:aws:s3:::<bucket>/<prefix>/*`, and `s3:ListBucket` on the bucket with an `s3:prefix` condition for `<prefix>/`, so a missing object answers `404` rather than `403`. Stele needs no `s3:DeleteObject`, ACL, lifecycle, or policy permission. Prefer short-lived role credentials through OIDC to stored keys.
 - **Links.** `npx stele artifacts url <digest> --expires 10m` prints a presigned link that the runner masks; Stele never writes a link to a record, report, summary, or annotation.
-- **Other services.** Cloudflare R2 (`region: auto`) and MinIO (`pathStyle: true`) work with their `endpoint`; export the service's keys as `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
+- **Other services.** Cloudflare R2 (`region: auto`) and MinIO (`pathStyle: true`) work with their `endpoint`; export the service's keys as `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. A service that rejects `If-None-Match` or `x-amz-checksum-sha256` is detected and handled automatically; set `"compatibility": "plain"` for one that ignores them. See [push](/reference/cli#stele-artifacts).
+
+### Hetzner Object Storage
+
+Hetzner Object Storage is S3-compatible. Its endpoint includes the bucket's location, `https://<location>.your-objectstorage.com` with `fsn1` (Falkenstein), `nbg1` (Nuremberg), or `hel1` (Helsinki), and the location is also the signing region ([Hetzner: S3-compatible tools](https://docs.hetzner.com/storage/object-storage/getting-started/using-s3-api-tools/)):
+
+```json
+"artifactStorage": {
+  "type": "s3",
+  "endpoint": "https://fsn1.your-objectstorage.com",
+  "region": "fsn1",
+  "bucket": "acme-stele-artifacts",
+  "prefix": "ci/stele",
+  "pathStyle": true
+}
+```
+
+Create S3 credentials for the project in the Hetzner Console, and store them as repository secrets exported as `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` in the job. Hetzner does not document whether `PUT` honors `If-None-Match` or checksum headers ([supported actions](https://docs.hetzner.com/storage/object-storage/supported-actions/)); the default `compatibility` falls back by itself when they are rejected, and `plain` is safe when in doubt.
+
+### Viewing stored media locally
+
+`stele open` serves each medium from your workspace when you have it, and otherwise fetches it from the bucket, verifies it, and serves it from its own address. It needs the same `artifactStorage` configuration and credentials in the environment of `stele open`, for example a read-only key for the prefix:
+
+```bash
+export AWS_ACCESS_KEY_ID=… AWS_SECRET_ACCESS_KEY=…
+npx stele open --change my-change
+```
+
+Without credentials the review still opens; each missing medium says that credentials are needed instead of showing a broken image. See [Media from artifact storage](/guide/mcp-review#media-from-artifact-storage).
+
+### Keeping artifacts forever
+
+Stele never deletes, overwrites, expires, or locks an object, and never changes a bucket's lifecycle, versioning, or Object Lock settings. To keep every specification browsable with its visuals:
+
+- **Do not add a lifecycle expiration rule** to the prefix. A record's `remote` outlives any object the bucket expires, and the review then shows that medium as not stored.
+- **Object Lock is optional and your decision.** It protects stored objects against deletion, including by someone with the bucket's keys. It must be enabled when the bucket is created and cannot be added later, and a compliance-mode retention cannot be ended early by anyone; governance mode can be lifted by an administrator ([Hetzner: Object Lock retention](https://docs.hetzner.com/storage/object-storage/howto-protect-objects/protect-object-lock-retention/)). Stele works with either mode and never enables it for you.
+- Content-addressed keys make the bucket grow only with new content: identical recordings from any run, job, or branch share one object.
 
 ## Exit codes
 

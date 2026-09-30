@@ -162,14 +162,16 @@ func TestReviewHostRefusesUnknownOrUnsafeMedia(t *testing.T) {
 			writeFixture(t, root, media.Ref, "changed after capture")
 		}
 	}
-	if _, _, err := backend.ReviewMedia(context.Background(), scope, stored.Digest); !errors.Is(err,
-		errReviewMediaNotFound) {
-		t.Fatalf("altered stored media = %v", err)
+	// An altered file is still referenced, but has no local copy to serve;
+	// without storage the host answers not found.
+	if match, err := backend.ReviewMedia(context.Background(), scope, stored.Digest); err != nil ||
+		match.local != nil || len(match.refs) == 0 {
+		t.Fatalf("altered stored media = %#v %v", match, err)
 	}
-	if _, _, err := backend.ReviewMedia(context.Background(), scope, digest); !errors.Is(err, errReviewMediaNotFound) {
+	if _, err := backend.ReviewMedia(context.Background(), scope, digest); !errors.Is(err, errReviewMediaNotFound) {
 		t.Fatalf("unreferenced media = %v", err)
 	}
-	if _, _, err := backend.ReviewMedia(context.Background(), ReviewScope{Kind: "change", ID: "../x"},
+	if _, err := backend.ReviewMedia(context.Background(), ReviewScope{Kind: "change", ID: "../x"},
 		digest); err == nil {
 		t.Fatal("an invalid scope served media")
 	}

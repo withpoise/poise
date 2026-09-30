@@ -777,3 +777,101 @@ func TestImplementationReviewCarriesThePlanWithItsEvidence(t *testing.T) {
 		t.Fatalf("untargeted snapshot fields:\n%s", content)
 	}
 }
+
+// @verifies scn.reviewservice.db23fa27cea1.unit
+func TestReviewSnapshotPresentsTestAttachments(t *testing.T) {
+	root := uiFixture(t)
+	writeFixture(t, root, "stele.config.json", `{"schemaVersion": 1, "adapter": "openspec", "change": "checkout", `+
+		`"artifactStorage": {"type": "s3", "region": "eu-west-1", "bucket": "b-1", "upload": "manual"}}`)
+	original := runTestGroups
+	t.Cleanup(func() { runTestGroups = original })
+	runTestGroups = func(root string, groups []testGroup, _ groupReporter) (map[testGroupKey]TestExecution,
+		[]batchEvent,
+	) {
+		executions := make(map[testGroupKey]TestExecution, len(groups))
+		for _, group := range groups {
+			execution := groupExecution(group, exactResult{passed: true, executed: true})
+			switch group.Key.Selector {
+			case "journey":
+				writeFixture(t, root, "test-results/journey/video.webm", "video")
+				writeFixture(t, root, "test-results/journey/trace.zip", "trace")
+				execution.Attachments = []TestAttachment{
+					{Name: "video", ContentType: "video/webm", Path: "test-results/journey/video.webm"},
+					{Name: "trace", ContentType: "application/zip", Path: "test-results/journey/trace.zip"},
+				}
+			case "system":
+				execution.Attachments = []TestAttachment{
+					{Name: "screenshot", ContentType: "image/png", Path: "test-results/system/missing.png"},
+				}
+			}
+			executions[group.Key] = execution
+		}
+		return executions, nil
+	}
+	if code, stdout, stderr := runCommand(t, "test", "--root", root, "--change", "checkout"); code != 0 {
+		t.Fatalf("test = %d\n%s%s", code, stdout, stderr)
+	}
+	// Stele marks the stored video; the snapshot never shows where.
+	var evidence Evidence
+	mustJSONUnmarshal(t, readTestFile(t, root, defaultEvidencePath), &evidence)
+	for index := range evidence.Executions {
+		for attachment := range evidence.Executions[index].Attachments {
+			evidence.Executions[index].Attachments[attachment].Remote = &ArtifactRemote{
+				Endpoint: "https://s3.eu-west-1.amazonaws.com", Bucket: "b-1", Key: "sha256/x",
+			}
+		}
+	}
+	if err := writeJSON(filepath.Join(root, defaultEvidencePath), evidence); err != nil {
+		t.Fatal(err)
+	}
+	backend, err := newDiskMCPReviewBackend(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	scope := ReviewScope{Kind: "change", ID: "checkout"}
+	snapshot, err := backend.GetReview(t.Context(), mcpReviewInput{Phase: reviewPhaseImplementation, Scope: scope})
+	if err != nil {
+		t.Fatal(err)
+	}
+	runs := map[string]*ReviewSourceRun{}
+	for _, specification := range snapshot.Implementation.Specifications {
+		for _, requirement := range specification.Requirements {
+			for _, scenario := range requirement.Scenarios {
+				for _, evidence := range scenario.Evidence {
+					for _, test := range evidence.Tests {
+						runs[pointerValue(test.Selector)] = test.Run
+					}
+				}
+			}
+		}
+	}
+	want := []ReviewAttachment{
+		{
+			Name: "video", ContentType: "video/webm", Path: "test-results/journey/video.webm",
+			Digest: uiContentDigest([]byte("video")), Bytes: 5,
+		},
+		{
+			Name: "trace", ContentType: "application/zip", Path: "test-results/journey/trace.zip",
+			Digest: uiContentDigest([]byte("trace")), Bytes: 5,
+		},
+	}
+	if !reflect.DeepEqual(runs["journey"].Attachments, want) {
+		t.Fatalf("journey attachments = %#v", runs["journey"].Attachments)
+	}
+	if !reflect.DeepEqual(runs["system"].Attachments, []ReviewAttachment{
+		{Name: "screenshot", ContentType: "image/png", Path: "test-results/system/missing.png"},
+	}) || runs["receipt"].Attachments != nil {
+		t.Fatalf("other attachments = %#v %#v", runs["system"], runs["receipt"])
+	}
+	content, _ := json.Marshal(snapshot)
+	if strings.Contains(string(content), "remote") || strings.Contains(string(content), "sha256/x") {
+		t.Fatal("the snapshot shows where storage keeps an attachment")
+	}
+	plan, err := backend.GetReview(t.Context(), mcpReviewInput{Phase: reviewPhasePlan, Scope: scope})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if content, _ := json.Marshal(plan); strings.Contains(string(content), "attachments") {
+		t.Fatal("a plan snapshot presents attachments")
+	}
+}

@@ -3,8 +3,10 @@ package stele
 import (
 	"bytes"
 	"encoding/json"
+	"net/http"
 	"os"
 	"reflect"
+	"sort"
 	"strings"
 	"testing"
 )
@@ -355,5 +357,190 @@ func TestArtifactPushEdgeCases(t *testing.T) {
 	moved.Prefix = "moved"
 	if code, _, stderr := runArtifacts(t, root, moved, "push"); code != 2 || stderr == "" {
 		t.Fatalf("unwritable records = %d %s", code, stderr)
+	}
+}
+
+// fixtureDigests returns the fixture's digests in ascending order, with the
+// key of each.
+func fixtureDigests(digests map[string]string) ([]string, map[string]string) {
+	ordered := make([]string, 0, len(digests))
+	keys := map[string]string{}
+	for _, digest := range digests {
+		ordered = append(ordered, digest)
+		keys[digest] = "ci/stele/sha256/" + strings.TrimPrefix(digest, "sha256:")
+	}
+	sort.Strings(ordered)
+	return ordered, keys
+}
+
+// @verifies scn.artifactstorage.cb9ef6ff770d.unit
+func TestArtifactPushFallsBackWhenConditionalHeadersAreRejected(t *testing.T) {
+	fake := newFakeS3(t)
+	fake.rejectConditional = true
+	root, digests := pushArtifactsFixture(t)
+	ordered, keys := fixtureDigests(digests)
+	selected := ordered[:3]
+	code, stdout, _ := runArtifacts(t, root, fake.config(), append([]string{"push", "--json"}, selected...)...)
+	var result ArtifactPushResult
+	mustJSONUnmarshal(t, stdout, &result)
+	first, second, third := keys[selected[0]], keys[selected[1]], keys[selected[2]]
+	want := []string{
+		"HEAD " + first, "PUT " + first, "HEAD " + first, "PUT " + first,
+		"HEAD " + second, "PUT " + second, "HEAD " + third, "PUT " + third,
+	}
+	if code != 0 || !reflect.DeepEqual(fake.requests(), want) || !result.FellBack ||
+		result.Compatibility != "plain" || result.Totals[artifactUploaded] != 3 {
+		t.Fatalf("fallback = %d %v\n%s", code, fake.requests(), stdout)
+	}
+	for _, key := range []string{first, second, third} {
+		body, _ := fake.object(key)
+		headers := fake.puts[key]
+		if len(body) == 0 || headers.Get("If-None-Match") != "" || headers.Get("X-Amz-Checksum-Sha256") != "" ||
+			headers.Get("X-Amz-Content-Sha256") != strings.TrimPrefix(key, "ci/stele/sha256/") {
+			t.Fatalf("%s was stored with %v", key, headers)
+		}
+	}
+	var evidence Evidence
+	mustJSONUnmarshal(t, readTestFile(t, root, defaultEvidencePath), &evidence)
+	for _, attachment := range evidence.Executions[0].Attachments {
+		if contains(selected, attachment.Digest) && attachment.Remote == nil {
+			t.Fatalf("no remote for %s", attachment.Path)
+		}
+	}
+	// The human output says the run fell back.
+	root, _ = pushArtifactsFixture(t)
+	fake.with(func() { fake.objects, fake.log = map[string][]byte{}, nil })
+	if _, stdout, _ := runArtifacts(t, root, fake.config(), "push"); !strings.Contains(stdout,
+		"Storage rejected conditional uploads; the rest of the run used HEAD, then PUT without If-None-Match") {
+		t.Fatalf("human fallback:\n%s", stdout)
+	}
+	// A concurrent job stores the first artifact between the rejected PUT
+	// and the fallback HEAD, so it is present without a plain PUT.
+	root, _ = pushArtifactsFixture(t)
+	fake.with(func() {
+		fake.objects, fake.log = map[string][]byte{}, nil
+		fake.hook = func(method, key string) {
+			if method == http.MethodPut && key == first && fake.objects[key] == nil {
+				fake.objects[key] = []byte("stored by another job")
+			}
+		}
+	})
+	code, stdout, _ = runArtifacts(t, root, fake.config(), "push", "--json", selected[0])
+	result = ArtifactPushResult{}
+	mustJSONUnmarshal(t, stdout, &result)
+	if code != 0 || result.Artifacts[0].Outcome != artifactPresent ||
+		!reflect.DeepEqual(fake.requests(), []string{"HEAD " + first, "PUT " + first, "HEAD " + first}) {
+		t.Fatalf("concurrent = %d %v\n%s", code, fake.requests(), stdout)
+	}
+	if body, _ := fake.object(first); string(body) != "stored by another job" {
+		t.Fatal("the concurrently stored object was overwritten")
+	}
+	// Strict compatibility never falls back.
+	root, _ = pushArtifactsFixture(t)
+	fake.with(func() { fake.objects, fake.log, fake.hook = map[string][]byte{}, nil, nil })
+	strict := fake.config()
+	strict.Compatibility = artifactCompatibleStrict
+	code, stdout, _ = runArtifacts(t, root, strict, "push", "--json", selected[0])
+	result = ArtifactPushResult{}
+	mustJSONUnmarshal(t, stdout, &result)
+	failed := result.Artifacts[0]
+	if code != 1 || failed.Outcome != artifactFailed || failed.Status != 501 || failed.Code != "NotImplemented" ||
+		result.FellBack || !reflect.DeepEqual(fake.requests(), []string{"HEAD " + first, "PUT " + first}) {
+		t.Fatalf("strict = %d %v\n%s", code, fake.requests(), stdout)
+	}
+	// A denial during the fallback stops the run like any other denial.
+	root, _ = pushArtifactsFixture(t)
+	fake.with(func() {
+		fake.objects, fake.log = map[string][]byte{}, nil
+		fake.failures["HEAD "+first] = []int{404, 403}
+	})
+	code, stdout, _ = runArtifacts(t, root, fake.config(), "push", "--json")
+	result = ArtifactPushResult{}
+	mustJSONUnmarshal(t, stdout, &result)
+	if code != 1 || result.Artifacts[0].Status != 403 || result.Totals[artifactNotAttempted] != 3 {
+		t.Fatalf("denied fallback = %d %v\n%s", code, fake.requests(), stdout)
+	}
+}
+
+// @verifies scn.artifactstorage.4ab7cd6bcebf.unit
+func TestArtifactPushInPlainModeNeverOverwrites(t *testing.T) {
+	fake := newFakeS3(t)
+	fake.ignoreIfNoneMatch = true
+	root, digests := pushArtifactsFixture(t)
+	ordered, keys := fixtureDigests(digests)
+	fresh, existing := keys[ordered[0]], keys[ordered[1]]
+	fake.with(func() { fake.objects[existing] = []byte("already stored") })
+	plain := fake.config()
+	plain.Compatibility = artifactCompatiblePlain
+	code, stdout, _ := runArtifacts(t, root, plain, "push", "--json", ordered[0], ordered[1])
+	var result ArtifactPushResult
+	mustJSONUnmarshal(t, stdout, &result)
+	if code != 0 || result.Compatibility != "plain" || result.FellBack ||
+		result.Artifacts[0].Outcome != artifactUploaded || result.Artifacts[1].Outcome != artifactPresent ||
+		!reflect.DeepEqual(fake.requests(), []string{"HEAD " + fresh, "PUT " + fresh, "HEAD " + existing}) {
+		t.Fatalf("plain = %d %v\n%s", code, fake.requests(), stdout)
+	}
+	headers := fake.puts[fresh]
+	if headers.Get("If-None-Match") != "" || headers.Get("X-Amz-Checksum-Sha256") != "" ||
+		headers.Get("X-Amz-Content-Sha256") != strings.TrimPrefix(fresh, "ci/stele/sha256/") {
+		t.Fatalf("plain PUT headers = %v", headers)
+	}
+	if body, _ := fake.object(existing); string(body) != "already stored" {
+		t.Fatal("an existing object was overwritten")
+	}
+}
+
+// @verifies scn.artifactstorage.2b7515b374bd.unit
+func TestArtifactPushStoresThumbnailsBaselinesAndDesignImages(t *testing.T) {
+	fake := newFakeS3(t)
+	root := storedUIFixture(t, fake, artifactUploadManual, true)
+	code, stdout, stderr := runUI(t, root, "capture", "--change", "checkout")
+	if code != 1 || len(fake.requests()) != 0 {
+		t.Fatalf("capture = %d %v\n%s%s", code, fake.requests(), stdout, stderr)
+	}
+	plan := readTestFile(t, root, uiPlanPath)
+	design := readTestFile(t, root, uiDesignPath)
+	thumbnail := string(pngBytes(390, 844, 7))
+	baseline := string(pngBytes(390, 844, 1))
+	code, stdout, stderr = runArtifacts(t, root, fake.config(), "push")
+	if code != 0 {
+		t.Fatalf("push = %d\n%s%s", code, stdout, stderr)
+	}
+	for name, content := range map[string]string{"thumbnail": thumbnail, "baseline": baseline, "design": design} {
+		body, contentType := fake.object(autoKey(content))
+		if string(body) != content || contentType != "image/png" {
+			t.Fatalf("%s stored as %q with %d bytes", name, contentType, len(body))
+		}
+	}
+	if strings.Count(strings.Join(fake.requests(), "\n"), "PUT "+autoKey(baseline)) != 1 {
+		t.Fatalf("the shared baseline was uploaded more than once: %v", fake.requests())
+	}
+	var inventory UiAdapterInventoryV1
+	mustJSONUnmarshal(t, readTestFile(t, root, uiInventoryArtifacts+"/"+uiFlowScope+".json"), &inventory)
+	if remote := inventory.Members[0].Designs["light-wide"].Thumbnail.Remote; remote == nil ||
+		remote.Key != autoKey(thumbnail) {
+		t.Fatalf("inventory thumbnail = %#v", inventory.Members[0].Designs["light-wide"].Thumbnail)
+	}
+	for _, capture := range readUIResultsFile(diskFiles{}, root, uiResultsPath) {
+		if capture.Expected != nil && (capture.Expected.Remote == nil ||
+			!strings.HasPrefix(capture.Expected.Ref, "design/baselines/")) {
+			t.Fatalf("expected = %#v", capture.Expected)
+		}
+	}
+	if readTestFile(t, root, uiPlanPath) != plan || readTestFile(t, root, uiDesignPath) != design ||
+		strings.Contains(plan, "remote") {
+		t.Fatal("a committed file changed")
+	}
+	// The stored inventory with its remote references still loads, and a
+	// design file that is not an image is stored as binary.
+	if _, model := uiContext(t, root); model.scopes[uiFlowScope].current == nil {
+		t.Fatal("the stored inventory with remote references no longer loads")
+	}
+	writeFixture(t, root, "design/notes.txt", "not an image")
+	if fileImageType(root, "design/notes.txt") != "application/octet-stream" ||
+		fileImageType(root, "../outside") != "application/octet-stream" ||
+		designImageType([]byte("RIFF0000WEBPVP8 ")) != "image/webp" || designImageType([]byte("XXXX0000WEBP")) != "" ||
+		designImageType([]byte{0xff, 0xd8, 0xff, 0xe0}) != "image/jpeg" {
+		t.Fatal("design image types")
 	}
 }
