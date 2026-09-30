@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"path/filepath"
 	"sort"
@@ -47,23 +48,28 @@ type artifactRecords struct {
 	notDigested []string
 	evidence    *Evidence
 	ui          map[string]*UiResultsFile
+	inventories map[string]*UiAdapterInventoryV1
 	root        string
 	evidenceAt  string
 }
 
-// collectArtifacts reads the attachments of the evidence file and the media
-// references of the UI results and preview results.
+// collectArtifacts reads the attachments of the evidence file, the media
+// references of the UI results and preview results, the thumbnails of the
+// stored inventories, and the design files of provider file.
 //
 // @implements req.artifactstorage.bd85c6dc64cb
 func collectArtifacts(root, evidencePath string) artifactRecords {
 	records := artifactRecords{
-		byDigest: map[string][]artifactRecord{}, ui: map[string]*UiResultsFile{}, root: root,
+		byDigest: map[string][]artifactRecord{}, ui: map[string]*UiResultsFile{},
+		inventories: map[string]*UiAdapterInventoryV1{}, root: root,
 		evidenceAt: resolveWithin(root, choose(evidencePath != "", evidencePath, defaultEvidencePath)),
 	}
 	records.collectEvidence()
 	for _, path := range []string{uiResultsPath, uiPreviewResultsPath} {
 		records.collectUIResults(path)
 	}
+	records.collectInventoryThumbnails()
+	records.collectDesignImages()
 	sort.Strings(records.notDigested)
 	return records
 }
@@ -133,6 +139,9 @@ func (records artifactRecords) write(before map[string]string) error {
 	for path, file := range records.ui {
 		files[filepath.Join(records.root, filepath.FromSlash(path))] = file
 	}
+	for path, inventory := range records.inventories {
+		files[path] = inventory
+	}
 	for path, value := range files {
 		content, _ := MarshalDeterministic(value)
 		if string(content) == before[path] {
@@ -156,6 +165,10 @@ func (records artifactRecords) snapshot() map[string]string {
 		content, _ := MarshalDeterministic(file)
 		files[filepath.Join(records.root, filepath.FromSlash(path))] = string(content)
 	}
+	for path, inventory := range records.inventories {
+		content, _ := MarshalDeterministic(inventory)
+		files[path] = string(content)
+	}
 	return files
 }
 
@@ -175,12 +188,16 @@ type ArtifactOutcome struct {
 
 // ArtifactPushResult is the result of `stele artifacts push`.
 type ArtifactPushResult struct {
-	Endpoint  string            `json:"endpoint"`
-	Bucket    string            `json:"bucket"`
-	Prefix    string            `json:"prefix,omitempty"`
-	DryRun    bool              `json:"dryRun"`
-	Artifacts []ArtifactOutcome `json:"artifacts"`
-	Totals    map[string]int    `json:"totals"`
+	Endpoint string `json:"endpoint"`
+	Bucket   string `json:"bucket"`
+	Prefix   string `json:"prefix,omitempty"`
+	DryRun   bool   `json:"dryRun"`
+	// Compatibility is the form the run's uploads ended in, conditional or
+	// plain, and FellBack whether the service rejected the conditional form.
+	Compatibility string            `json:"compatibility,omitempty"`
+	FellBack      bool              `json:"fellBack,omitempty"`
+	Artifacts     []ArtifactOutcome `json:"artifacts"`
+	Totals        map[string]int    `json:"totals"`
 }
 
 // artifactPushRequest selects what a push handles and how.
@@ -224,9 +241,10 @@ func pushArtifacts(request artifactPushRequest) (ArtifactPushResult, error) {
 	}
 	before := records.snapshot()
 	stopped := false
+	form := newArtifactForm(config)
 	for _, digest := range sortedDigests(records, request.digests) {
 		var outcome ArtifactOutcome
-		outcome, stopped = pushArtifact(request, store, records, digest, stopped)
+		outcome, stopped = pushArtifact(request, store, form, records, digest, stopped)
 		result.Artifacts = append(result.Artifacts, outcome)
 	}
 	for _, artifact := range result.Artifacts {
@@ -235,14 +253,15 @@ func pushArtifacts(request artifactPushRequest) (ArtifactPushResult, error) {
 	if request.dryRun {
 		return result, nil
 	}
+	result.Compatibility, result.FellBack = choose(form.plain, "plain", "conditional"), form.fellBack
 	return result, records.write(before)
 }
 
 // pushArtifact checks and stores one digest, unless an earlier denial
 // stopped the run, and records where it is stored. It returns the outcome
 // and whether the run is now stopped.
-func pushArtifact(request artifactPushRequest, store artifactStore, records artifactRecords, digest string,
-	stopped bool,
+func pushArtifact(request artifactPushRequest, store artifactStore, form *artifactForm, records artifactRecords,
+	digest string, stopped bool,
 ) (ArtifactOutcome, bool) {
 	config := request.config
 	outcome := checkArtifact(request.root, config, digest, records.byDigest[digest])
@@ -252,12 +271,14 @@ func pushArtifact(request artifactPushRequest, store artifactStore, records arti
 		outcome.Outcome = artifactNotAttempted
 	default:
 		path := filepath.Join(request.root, filepath.FromSlash(outcome.Path))
-		stopped = storeArtifact(store, &outcome, path, records.contentType(digest))
+		stopped = storeArtifact(store, form, &outcome, path, records.contentType(digest))
 	}
 	if outcome.Outcome == artifactUploaded || outcome.Outcome == artifactPresent {
 		remote := &ArtifactRemote{Endpoint: config.Endpoint, Bucket: config.Bucket, Key: outcome.Key}
 		for _, record := range records.byDigest[digest] {
-			record.set(remote)
+			if record.set != nil {
+				record.set(remote)
+			}
 		}
 	}
 	return outcome, stopped
@@ -332,28 +353,66 @@ func localArtifactOutcome(root, path, digest string, limit int64) (string, int64
 	return artifactReady, read
 }
 
+// artifactForm is how the PUTs of a push look: conditional, with
+// If-None-Match and the checksum header, until a fallback, or plain.
+type artifactForm struct {
+	compatibility   string
+	plain, fellBack bool
+}
+
+// newArtifactForm starts a push in the configured form.
+func newArtifactForm(config *ArtifactStorageConfig) *artifactForm {
+	return &artifactForm{compatibility: config.Compatibility, plain: config.Compatibility == artifactCompatiblePlain}
+}
+
 // storeArtifact checks for the object and uploads it when absent. It returns
-// whether the service denied access, which stops the run.
-func storeArtifact(store artifactStore, outcome *ArtifactOutcome, path, contentType string) bool {
+// whether the service denied access, which stops the run. With auto
+// compatibility, a conditional PUT the service rejects as unsupported is
+// followed by one fresh HEAD and, while the key is still absent, one plain
+// PUT; the rest of the run is plain.
+//
+// @implements req.artifactstorage.bd85c6dc64cb
+func storeArtifact(store artifactStore, form *artifactForm, outcome *ArtifactOutcome, path,
+	contentType string,
+) bool {
 	answer := store.exists(outcome.Key)
-	switch {
-	case answer.status >= 200 && answer.status < 300:
-		outcome.Outcome, outcome.Attempts = artifactPresent, answer.attempts
+	if answer.status == http.StatusNotFound {
+		answer = uploadAbsent(store, form, outcome, path, contentType)
+	}
+	if answer.status >= 200 && answer.status < 300 {
+		outcome.Outcome, outcome.Attempts = choose(answer.created, artifactUploaded, artifactPresent), answer.attempts
 		return false
-	case answer.status == 404:
-		answer = store.upload(outcome.Key, path, outcome.Digest, contentType, outcome.size)
-		switch {
-		case answer.status >= 200 && answer.status < 300:
-			outcome.Outcome, outcome.Attempts = artifactUploaded, answer.attempts
-			return false
-		case answer.status == 412:
-			outcome.Outcome, outcome.Attempts = artifactPresent, answer.attempts
-			return false
-		}
 	}
 	outcome.Outcome, outcome.Status, outcome.Code = artifactFailed, answer.status, answer.code
 	outcome.Attempts, outcome.Reason = answer.attempts, answer.problem()
 	return answer.denied()
+}
+
+// uploadAbsent sends the PUT of an artifact whose key a HEAD did not find,
+// in the run's form, and falls back from a rejected conditional form under
+// auto compatibility. A 412 means another job stored it.
+func uploadAbsent(store artifactStore, form *artifactForm, outcome *ArtifactOutcome, path,
+	contentType string,
+) storeAnswer {
+	put := func(conditional bool) func() (*http.Request, error) {
+		return store.putRequest(outcome.Key, path, outcome.Digest, contentType, outcome.size, conditional)
+	}
+	answer := store.send(put(!form.plain))
+	if !form.plain && answer.rejectsConditional() && form.compatibility != artifactCompatibleStrict {
+		form.plain, form.fellBack = true, true
+		answer = store.once(func() (*http.Request, error) {
+			return store.request(http.MethodHead, outcome.Key, nil, nil, 0, sha256Empty)
+		})
+		if answer.status != http.StatusNotFound {
+			return answer
+		}
+		answer = store.once(put(false))
+	}
+	answer.created = answer.status >= 200 && answer.status < 300
+	if answer.status == http.StatusPreconditionFailed {
+		answer.status = http.StatusOK
+	}
+	return answer
 }
 
 // artifactOutcomeMarks are the terminal marks of push outcomes.
@@ -397,6 +456,10 @@ func renderArtifactPush(writer io.Writer, result ArtifactPushResult) {
 	}
 	if len(totals) > 0 {
 		fmt.Fprintf(&out, "Artifacts: %s\n", strings.Join(totals, " · "))
+	}
+	if result.FellBack {
+		out.WriteString("Storage rejected conditional uploads; the rest of the run used HEAD, then PUT without " +
+			"If-None-Match and x-amz-checksum-sha256.\n")
 	}
 	_, _ = io.WriteString(writer, out.String())
 }

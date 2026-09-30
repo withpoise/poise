@@ -141,6 +141,8 @@ type uiServiceResult struct {
 	Skipped   []uiOutcome `json:"skipped,omitempty"`
 	Passed    bool        `json:"passed"`
 	Review    UiReviewV1  `json:"review"`
+	// storage is what the automatic artifact upload after the run did.
+	storage *artifactAutoUpload
 }
 
 var (
@@ -197,6 +199,13 @@ func runUIService(request uiServiceRequest) (uiServiceResult, error) {
 	}
 	if err != nil {
 		return result, err
+	}
+	if storage := request.scope.storage; storage != nil {
+		digests := capturedDigests(request.root, adapterRequest)
+		if request.operation == "discover" {
+			digests = discoveredDigests(request.root, adapterRequest, result.Outcomes)
+		}
+		result.storage = uploadRecorded(request.root, "", storage, digests, request.output)
 	}
 	report, model, err = loadUIContext(request.root, request.scope)
 	if err != nil {

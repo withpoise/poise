@@ -230,7 +230,9 @@ func (runs reviewRuns) sourceRun(location IndexLocation) *ReviewSourceRun {
 	if !found {
 		return &ReviewSourceRun{Outcome: "not-run", Comparison: "not-run"}
 	}
-	run := &ReviewSourceRun{Outcome: execution.Outcome, Comparison: "unknown"}
+	run := &ReviewSourceRun{
+		Outcome: execution.Outcome, Comparison: "unknown", Attachments: reviewAttachments(execution.Attachments),
+	}
 	revision := runs.revisionOf(execution)
 	if revision == "" {
 		return run
@@ -241,6 +243,24 @@ func (runs reviewRuns) sourceRun(location IndexLocation) *ReviewSourceRun {
 		run.Comparison = choose(err == nil && bytes.Equal(current, earlier), "unchanged", "changed")
 	}
 	return run
+}
+
+// reviewAttachments presents a stored execution's attachments without
+// their remote references.
+//
+// @implements req.reviewservice.b76a884310f0
+func reviewAttachments(attachments []TestAttachment) []ReviewAttachment {
+	if len(attachments) == 0 {
+		return nil
+	}
+	presented := make([]ReviewAttachment, 0, len(attachments))
+	for _, attachment := range attachments {
+		presented = append(presented, ReviewAttachment{
+			Name: attachment.Name, ContentType: attachment.ContentType, Path: attachment.Path,
+			Digest: attachment.Digest, Bytes: attachment.Bytes,
+		})
+	}
+	return presented
 }
 
 // revisionOf is the committed revision an execution ran at, or "" when it is

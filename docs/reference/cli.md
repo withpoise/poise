@@ -418,7 +418,7 @@ void test("declines an expired card", () => {});
 The index lists the flow of a requirement as [`implementationFlow`](/reference/link-index#implementation-flows), and the language server shows it on the requirement's hover card. Numbered anchors need a Stele release that reads them: update the pinned `stele-spec` before adding steps, because an older release reads only the requirement ID. Removing the steps and descriptions again needs no migration.
 ## `stele review`
 
-Prints one canonical `ReviewSnapshotV1` from saved repository state, for the phase that `--phase plan` or `--phase implementation` selects (default `implementation`). A plan snapshot contains the change's proposal, delta specifications, design, tasks, and every proposed verification entry. An implementation snapshot contains readable specification prose, requirement-owned implementation sources with their ordered flow, scenario-owned evidence with bounded excerpts, exact run state, and source comparison. Both carry independent plan approval, linkage, execution, and human review states, the ordered attention list with its total, the actions the server offers, and a digest for concurrency checks. It writes JSON to standard output or the same bytes to `--output-file PATH`; `--json` is accepted for consistency.
+Prints one canonical `ReviewSnapshotV1` from saved repository state, for the phase that `--phase plan` or `--phase implementation` selects (default `implementation`). A plan snapshot contains the change's proposal, delta specifications, design, tasks, and every proposed verification entry. An implementation snapshot contains readable specification prose, requirement-owned implementation sources with their ordered flow, scenario-owned evidence with bounded excerpts, exact run state with the attachments each stored execution recorded, and source comparison. Both carry independent plan approval, linkage, execution, and human review states, the ordered attention list with its total, the actions the server offers, and a digest for concurrency checks. It writes JSON to standard output or the same bytes to `--output-file PATH`; `--json` is accepted for consistency.
 
 Choose exactly one owning scope with `--change ID` or `--specs`. Without either flag, Stele uses the configured change. A plan review needs a change. Narrow the snapshot with:
 
@@ -446,6 +446,8 @@ It then starts a local review host on `127.0.0.1` at a port the operating system
 
 The browser review can switch between the plan and implementation phases, refresh, run an offered run action, approve explicitly chosen plan entries, and record an `approved` or `changes-requested` decision. Every action names the digest the reviewer saw and goes through the same services as `stele approve` and MCP: a stale digest writes nothing. Plan approvals record the reviewer's name and `via: local-review`.
 
+The host serves every medium the review references from the workspace first: screenshots, diffs, recordings, design coverage thumbnails, committed baselines, design images, and Playwright attachments. When a file is missing and [`artifactStorage`](#artifact-storage) is configured, it fetches the object from that bucket with `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` from its own environment, checks its size and digest, and serves it from its own address; the browser never sees a storage link. Fetched files stay in a temporary directory that the host removes when it stops.
+
 Ctrl-C or the idle timeout stops the host and exits with code `0`; an evidence run in progress is cancelled and writes no evidence. A build without the embedded review renderer, such as a contributor build, refuses with exit code `2` and points to `stele review --json` and `stele mcp`. See [Review in the browser](/guide/mcp-review#review-in-the-browser) for the host's security model and routes.
 
 ## `stele project`
@@ -467,23 +469,50 @@ The server exposes `stele_list_reviews`, `stele_get_review`, `stele_open_review`
 
 ## `stele artifacts`
 
-Stores the artifacts Stele's records reference, such as Playwright videos and traces and UI captures, diffs, and recordings, in a private S3-compatible bucket, and hands out short-lived links to them. It needs [`artifactStorage`](#artifact-storage) in `stele.config.json`; without it both commands exit with code `2`.
+Stores the artifacts Stele's records and plans reference in a private S3-compatible bucket, and hands out short-lived links to them. It needs [`artifactStorage`](#artifact-storage) in `stele.config.json`; without it both commands exit with code `2`.
+
+It stores every visual and evidence asset:
+
+- the attachments of the evidence file, such as Playwright videos, screenshots, and traces;
+- the capture and preview media of `artifacts/ui/results.json` and `artifacts/ui/preview/results.json`: expected images, including committed baselines, actual images, diffs, recordings, and accessibility and interaction outputs;
+- the design coverage thumbnails of the stored inventories under `artifacts/ui/inventories/`;
+- the design files of provider `file` that the UI plans under `openspec/` and the inventories of their scopes name.
+
+Generated records (the evidence, the UI results, and the stored inventories) gain a `remote` reference; committed files, such as UI plans, baselines, and design files, are never changed, so a design file named only in a plan is checked with a `HEAD` on every push.
+
+**Automatic upload.** With `upload` at its default `auto`, every command that writes evidence (`stele test`, `stele validate`, `stele check`, and the review host's run action) or UI records (`stele ui discover` and `stele ui capture`, with or without `--preview`) uploads, after writing its records, exactly the artifacts those records reference, by the push rules below. Discovery uploads the thumbnails of the inventories it stored and the design files of its `file` scopes. An upload never changes a test outcome, capture status, verdict, or review snapshot. Each artifact that is not stored, for whatever reason, is reported on standard error with its outcome, digest, and path, followed by one line with the count that names `stele artifacts push` to retry; missing credentials are named once and send no request. When `GITHUB_ACTIONS` is `true`, the count is also a `::warning` annotation.
+
+| `upload` | Behavior |
+|---|---|
+| `auto` | Upload after every run that records artifacts; a failed upload is a warning and the exit code stays the command's own. |
+| `required` | As `auto`, and a command that would exit with code `0` exits with code `1` when any artifact of its run is not stored, after writing all its records. Use it when every runner has credentials. |
+| `manual` | Upload only with `stele artifacts push`. |
 
 | Command | Meaning |
 |---|---|
-| `stele artifacts push` | Upload every artifact that `artifacts/test-results.json` (or `--evidence-file`), `artifacts/ui/results.json`, and `artifacts/ui/preview/results.json` reference, once, by content. Positional digests narrow the push; a digest no record references exits with code `2` before any request. |
+| `stele artifacts push` | Upload every artifact listed above, with the evidence of `artifacts/test-results.json` or `--evidence-file`, once, by content. Positional digests narrow the push; a digest nothing references exits with code `2` before any request. Use it to backfill what an automatic upload missed. |
 | `stele artifacts url DIGEST` | Print a presigned `GET` link to the digest's object, computed offline. `--expires` takes a duration such as `10m` or a number of seconds, from `1s` to `maxUrlExpirySeconds`, default 15 minutes. With `--json` it prints `digest`, `key`, `expires`, and `url`. |
 
 **Push.** Artifacts are handled one at a time in digest order, each digest once:
 
 1. Local checks come first, without a request: `not-digested` when the record has no digest, `missing` when the file does not exist in the project, `too-large` above `maxObjectBytes`, and `changed` when the file's SHA-256 no longer matches the record, such as a video a later run overwrote.
 2. The object key is `<prefix>/sha256/<hex>`. A signed `HEAD` finds an existing object, which is `present`.
-3. Otherwise one signed `PUT` sends the file with its recorded content type, its SHA-256 as the signed payload hash and base64-encoded as `x-amz-checksum-sha256`, and `If-None-Match: *`. The answer `412`, from a concurrent job, is `present`.
-4. Every record of a stored digest gains `remote: {endpoint, bucket, key}`, and each changed record file is written atomically. `remote` holds no time, link, or credential.
+3. Otherwise one signed `PUT` sends the file with its recorded content type (a design file's image type from its leading bytes) and its SHA-256 as the signed payload hash, so the service rejects any other bytes. In the conditional form it also sends the SHA-256 base64-encoded as `x-amz-checksum-sha256` and `If-None-Match: *`, and the answer `412`, from a concurrent job, is `present`.
+4. Every generated record of a stored digest gains `remote: {endpoint, bucket, key}`, and each changed record file is written atomically. `remote` holds no time, link, or credential.
 
-Stele never overwrites, deletes, copies, tags, or changes the access of an object. Network errors, timeouts, `429`, and `5xx` answers are retried twice, with at most 2 seconds of delay per request, then the artifact is `failed`; other client errors are not retried. After a `401` or `403` Stele sends nothing more and reports the remaining artifacts `not-attempted`. A failed upload leaves its records unchanged, so the next push retries it. Messages name the artifact, the HTTP status, and the service's error code, never a credential, signature, header, or link.
+`compatibility` chooses the form of the `PUT` for services that differ from AWS S3:
 
-The output lists one line per artifact with its outcome, digest, and path, and the totals; `--json` prints the same facts. `--dry-run` runs the local checks and lists each key, without credentials, requests, or writes; checked artifacts are `ready`. The command exits with code `0` when every artifact is `uploaded` or `present` (`ready` in a dry run), `1` otherwise, and `2` when credentials are missing.
+| `compatibility` | Behavior |
+|---|---|
+| `auto` | Send the conditional form. When the service answers it with `501`, or `400` with `NotImplemented`, `InvalidArgument`, or `InvalidRequest`, send one more `HEAD` and, when the key is still absent, one `PUT` in the plain form, each without retry; the rest of the run uses the plain form, and the output says the run fell back. |
+| `strict` | Always send the conditional form; such an answer makes the artifact `failed`. |
+| `plain` | Send `HEAD`, then a `PUT` without `If-None-Match` and `x-amz-checksum-sha256`, for a service that ignores or mishandles them. |
+
+A service that silently ignores `If-None-Match` cannot be detected without overwriting an object, so choose `plain` for it. The plain form keeps the integrity check of the signed payload hash, and Stele still never sends a `PUT` for a key its `HEAD` found; the only race left is two jobs storing the same content at once, which writes identical bytes.
+
+Stele never overwrites, deletes, copies, tags, or changes the access, lifecycle, versioning, retention, or Object Lock settings of an object or bucket. Network errors, timeouts, `429`, and `5xx` answers are retried twice, with at most 2 seconds of delay per request, then the artifact is `failed`; other client errors are not retried. After a `401` or `403` Stele sends nothing more and reports the remaining artifacts `not-attempted`. A failed upload leaves its records unchanged, so the next push retries it. Messages name the artifact, the HTTP status, and the service's error code, never a credential, signature, header, or link.
+
+The output lists one line per artifact with its outcome, digest, and path, and the totals; `--json` prints the same facts, with `compatibility` (`conditional` or `plain`) and `fellBack`. `--dry-run` runs the local checks and lists each key, without credentials, requests, or writes; checked artifacts are `ready`. The command exits with code `0` when every artifact is `uploaded` or `present` (`ready` in a dry run), `1` otherwise, and `2` when credentials are missing.
 
 **Links.** A link requests the recorded content type as the response content type. When no local record marks the digest as stored, `url` says so on standard error and still prints the link. Links are printed only on standard output and never written to a record, evidence, report, review snapshot, or annotation; when `GITHUB_ACTIONS` is `true`, `url` first prints `::add-mask::<url>` so the runner masks the link in later log lines. A link made with `AWS_SESSION_TOKEN` also stops working when the session expires.
 
@@ -939,8 +968,10 @@ The command line reports test execution in the report's `verdicts` and its test 
 | `pathStyle` | `true` addresses `<endpoint>/<bucket>/<key>`, as MinIO needs; the default is `<bucket>.<host>/<key>`. |
 | `maxObjectBytes` | The largest artifact uploaded, up to 5368709120; default 2000000000. |
 | `maxUrlExpirySeconds` | The longest link, up to 43200; default 3600. |
+| `upload` | When Stele uploads: `auto` (default), `required`, or `manual`. See [automatic upload](#stele-artifacts). |
+| `compatibility` | How uploads use conditional headers: `auto` (default), `strict`, or `plain`. See [push](#stele-artifacts). |
 
-A credential-like field, such as `secretAccessKey`, is rejected with a message that credentials come from the environment, and no message repeats a value. With `artifactStorage`, `stele test` records each evidence attachment's `digest` and `bytes`; without it every output stays as it was.
+A credential-like field, such as `secretAccessKey`, is rejected with a message that credentials come from the environment, and no message repeats a value. With `artifactStorage`, `stele test` records each evidence attachment's `digest` and `bytes` and, unless `upload` is `manual`, uploads what it recorded; without it every output stays as it was.
 
 `runners` configures [test runners](#test-runners) for Vitest, Jest, Playwright, and custom Node commands and is decoded strictly: an unknown field or invalid value makes every command exit with code `2`.
 

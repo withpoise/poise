@@ -147,6 +147,10 @@ func designCellReferenceProblem(root string, config *UiConfig, scope UiScope, va
 	unsafe := func(name, reference, problem string) string {
 		return fmt.Sprintf("UI_REFERENCE_UNSAFE: {member}: %s.%s %s is unsafe: %s", field, name, reference, problem)
 	}
+	if cell.Thumbnail != nil && cell.Thumbnail.Remote != nil {
+		// Stele writes remote into the inventory it stored; an adapter never does.
+		return fmt.Sprintf("{member}: %s.thumbnail carries remote, which only Stele writes", field)
+	}
 	if cell.Locator != "" {
 		if scope.Design.Provider == uiFileProvider {
 			content, problem, err := readContained(root, cell.Locator, config.limits().ImageBytes)
@@ -264,8 +268,6 @@ func designCellProblem(member UiInventoryMember, variant string, cell UiDesignCe
 		return field + ".locator is empty"
 	case design && !uiDigestPattern.MatchString(cell.Digest):
 		return field + ".digest must be sha256:<64 lowercase hex>"
-	case cell.Thumbnail != nil && cell.Thumbnail.Remote != nil:
-		return field + ".thumbnail carries remote, which only Stele writes"
 	}
 	return ""
 }
