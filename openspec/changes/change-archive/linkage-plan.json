@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 2,
+  "changeId": "change-archive",
+  "scenarios": {
+    "scn.reviewservice.ef8d65aa6641": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.ef8d65aa6641.unit",
+          "level": "unit",
+          "rationale": "Classifying delta requirements and slicing their Markdown is pure parsing over temporary spec files; comparing two compositions proves the digest covers the baseline.",
+          "placement": "internal/stele/review_spec_changes_test.go, beside review_test.go"
+        }
+      ]
+    },
+    "scn.reviewservice.4620bf2829c0": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.4620bf2829c0.unit",
+          "level": "unit",
+          "rationale": "Resolving a removed name to its current block is pure parsing; the risk is losing the scenarios from the baseline, which an in-process assertion on the text catches.",
+          "placement": "internal/stele/review_spec_changes_test.go"
+        }
+      ]
+    },
+    "scn.reviewservice.035f5d2186ed": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.035f5d2186ed.unit",
+          "level": "unit",
+          "rationale": "Pairing RENAMED FROM/TO with a MODIFIED block is parser logic that temporary spec files exercise completely.",
+          "placement": "internal/stele/review_spec_changes_test.go"
+        }
+      ]
+    },
+    "scn.reviewservice.91772b045396": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.91772b045396.unit",
+          "level": "unit",
+          "rationale": "The specs scope only has to omit the field; composing it in process proves that and the unchanged schema version.",
+          "placement": "internal/stele/review_spec_changes_test.go"
+        }
+      ]
+    },
+    "scn.changearchive.f72656fc4676": {
+      "evidence": [
+        {
+          "id": "scn.changearchive.f72656fc4676.integration",
+          "level": "integration",
+          "rationale": "Eligibility depends on real git state (committed files, revision) and the whole check pipeline; a committed fixture project in a temporary git repository is the lowest level that proves all conditions hold together and nothing is written.",
+          "placement": "internal/stele/archive_test.go, with a temporary git repository like review_git_test.go"
+        }
+      ]
+    },
+    "scn.changearchive.3646e5f8ca7c": {
+      "evidence": [
+        {
+          "id": "scn.changearchive.3646e5f8ca7c.unit",
+          "level": "unit",
+          "rationale": "Plan blockers derive from the composed snapshot and the approval policy; stubbing the worktree status keeps git out while covering unapproved, stale, and policy-refused approvals.",
+          "placement": "internal/stele/archive_test.go"
+        }
+      ]
+    },
+    "scn.changearchive.6ff7a86217fb": {
+      "evidence": [
+        {
+          "id": "scn.changearchive.6ff7a86217fb.unit",
+          "level": "unit",
+          "rationale": "Evidence and check blockers derive from stored runs and check diagnostics; seeded run records in temporary files cover failed, not-run, and stale runs in process.",
+          "placement": "internal/stele/archive_test.go"
+        }
+      ]
+    },
+    "scn.changearchive.3696890315c3": {
+      "evidence": [
+        {
+          "id": "scn.changearchive.3696890315c3.unit",
+          "level": "unit",
+          "rationale": "Review blockers depend only on the review record and the current digest; seeded decisions in artifacts/review.json cover missing, stale, and later changes-requested decisions.",
+          "placement": "internal/stele/archive_test.go"
+        }
+      ]
+    },
+    "scn.changearchive.54a74d5bd31f": {
+      "evidence": [
+        {
+          "id": "scn.changearchive.54a74d5bd31f.integration",
+          "level": "integration",
+          "rationale": "Which paths are uncommitted is only known from real git; the risk is reporting unrelated files or missing change files, which needs a real repository.",
+          "placement": "internal/stele/archive_test.go, with a temporary git repository"
+        }
+      ]
+    },
+    "scn.changearchive.a3f7c7ce034c": {
+      "evidence": [
+        {
+          "id": "scn.changearchive.a3f7c7ce034c.integration",
+          "level": "integration",
+          "rationale": "The archive runs the real bundled OpenSpec CLI and the annotate repair; only running them on a committed fixture project proves the move keeps every file, repairs the specs, and leaves history intact.",
+          "placement": "internal/stele/archive_test.go, running the bundled node_modules OpenSpec like openspec_test.go"
+        }
+      ]
+    },
+    "scn.changearchive.3dde2c09af7e": {
+      "evidence": [
+        {
+          "id": "scn.changearchive.3dde2c09af7e.unit",
+          "level": "unit",
+          "rationale": "The digest comparison happens before any tool runs; a stub OpenSpec runner that fails when called proves nothing is written on a stale digest.",
+          "placement": "internal/stele/archive_test.go"
+        }
+      ]
+    },
+    "scn.changearchive.b238359747b2": {
+      "evidence": [
+        {
+          "id": "scn.changearchive.b238359747b2.unit",
+          "level": "unit",
+          "rationale": "Blocked refusal happens before any tool runs; the same failing stub runner proves OpenSpec is never invoked.",
+          "placement": "internal/stele/archive_test.go"
+        }
+      ]
+    },
+    "scn.changearchive.180362303f2d": {
+      "evidence": [
+        {
+          "id": "scn.changearchive.180362303f2d.unit",
+          "level": "unit",
+          "rationale": "The dry-run output and exit code are command routing over the service; the in-process CLI entry point used by the other command tests is enough.",
+          "placement": "internal/stele/archive_cli_test.go, beside approve_cli tests"
+        }
+      ]
+    },
+    "scn.changearchive.30ebdd8a368d": {
+      "evidence": [
+        {
+          "id": "scn.changearchive.30ebdd8a368d.unit",
+          "level": "unit",
+          "rationale": "Mode selection is pure option logic with a stubbed terminal check, like selectApprovalMode's tests.",
+          "placement": "internal/stele/archive_cli_test.go"
+        }
+      ]
+    },
+    "scn.changearchive.b55e43bfcf0e": {
+      "evidence": [
+        {
+          "id": "scn.changearchive.b55e43bfcf0e.unit",
+          "level": "unit",
+          "rationale": "The human-only refusal is the shared approval-mode policy applied to archive options; an in-process run with a config file proves it.",
+          "placement": "internal/stele/archive_cli_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.9df9288386b7": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.9df9288386b7.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; the existing in-process test still proves it.",
+          "placement": "internal/stele/ui_approve_test.go, existing"
+        }
+      ]
+    },
+    "scn.uiverification.e6f8a50f31f4": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.e6f8a50f31f4.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; the existing in-process test still proves it.",
+          "placement": "internal/stele/ui_approve_test.go, existing"
+        }
+      ]
+    },
+    "scn.uiverification.abb9fde76845": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.abb9fde76845.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; the existing in-process test still proves it.",
+          "placement": "internal/stele/ui_approve_test.go, existing"
+        }
+      ]
+    },
+    "scn.uiverification.cccc8149ecec": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.cccc8149ecec.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; the existing in-process test still proves it.",
+          "placement": "internal/stele/ui_approve_test.go, existing"
+        }
+      ]
+    },
+    "scn.uiverification.1f0f00472cd6": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.1f0f00472cd6.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; the existing in-process test still proves it.",
+          "placement": "internal/stele/ui_approve_test.go, existing"
+        }
+      ]
+    },
+    "scn.reviewhost.0a3f784b8ed7": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.0a3f784b8ed7.unit",
+          "level": "unit",
+          "rationale": "The route serves the service's JSON; comparing the handler's bytes with the dry-run command output in process proves one source of truth.",
+          "placement": "internal/stele/review_host_archive_test.go, with httptest like review_host_test.go"
+        }
+      ]
+    },
+    "scn.reviewhost.204b5c8bcf38": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.204b5c8bcf38.integration",
+          "level": "integration",
+          "rationale": "A successful host archive runs the real bundled OpenSpec; only a real run through the guarded handler proves the route archives and the human-only policy does not block it.",
+          "placement": "internal/stele/review_host_archive_test.go"
+        }
+      ]
+    },
+    "scn.reviewhost.abc536c411ba": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.abc536c411ba.unit",
+          "level": "unit",
+          "rationale": "Status codes and error bodies are handler logic over the service; httptest requests with a failing stub runner prove nothing is written.",
+          "placement": "internal/stele/review_host_archive_test.go"
+        }
+      ]
+    },
+    "scn.reviewhost.652417e256b6": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.652417e256b6.unit",
+          "level": "unit",
+          "rationale": "The route calls the in-process UI approval service; the checkout-ui style temporary project proves the recorded provenance, the snapshot write, and untouched plan and review files.",
+          "placement": "internal/stele/review_host_archive_test.go"
+        }
+      ]
+    },
+    "scn.reviewhost.a04c3e504583": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.a04c3e504583.unit",
+          "level": "unit",
+          "rationale": "Stale and unknown scope refusals are digest and selection checks in process.",
+          "placement": "internal/stele/review_host_archive_test.go"
+        }
+      ]
+    }
+  }
+}
