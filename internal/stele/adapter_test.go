@@ -241,7 +241,7 @@ func TestCommandsUseSelectedBackend(t *testing.T) {
 	if config, _ := readConfig(root); config.Adapter != "memory" {
 		t.Fatalf("configuration adapter = %q", config.Adapter)
 	}
-	if !strings.Contains(readTestFile(t, root, "memory/draft.md"), "Verification-ID: req.demo.cccccccccccc") {
+	if !strings.Contains(readTestFile(t, root, "memory/draft.md"), "<!-- id: req.demo.cccccccccccc -->") {
 		t.Fatal("ids did not reuse the identity from the backend's current specification")
 	}
 }

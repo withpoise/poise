@@ -8,7 +8,7 @@ Many products build one behavior in several places: an iOS and an Android app, a
 
 - A **target** is a place that produces evidence: a codebase, an app, or a test suite, such as `ios`, `android`, `web`, `api`, `vscode`, or `system`.
 - `stele.config.json` is the only registry of targets. Each target has the `paths` where its code and tests live, so `andriod` in a specification is an error instead of a silent fourth target.
-- A specification declares its targets on its first line: `<!-- stele: spec v1; targets: ios, android -->`. Every requirement and scenario applies to every declared target.
+- A specification declares its targets on its first line: `<!-- stele: spec v2; targets: ios, android -->`. Every requirement and scenario applies to every declared target.
 - A requirement or scenario narrows with a `Targets:` line directly below its heading. It may only narrow, never widen.
 - **Behavior differences go in the specification**, as scenarios narrowed with `Targets:`. **Testing differences go in the plan**, as evidence levels per target.
 - A specification without `targets` still describes the whole project, also in a project that uses targets.
@@ -58,16 +58,16 @@ The `stele-editors` repository builds the same editor features three times. Ever
 ```
 
 ```markdown
-<!-- stele: spec v1; targets: vscode, zed, jetbrains -->
+<!-- stele: spec v2; targets: vscode, zed, jetbrains -->
 ## ADDED Requirements
 
 ### Requirement: Show a code lens above every anchored declaration
-Verification-ID: req.lens.1a2b3c4d5e6f
+<!-- id: req.lens.1a2b3c4d5e6f -->
 
 The editor SHALL show a code lens naming the requirement above each `@implements` anchor.
 
 #### Scenario: Lens on an implemented function
-Verification-ID: scn.lens.0a1b2c3d4e5f
+<!-- id: scn.lens.0a1b2c3d4e5f -->
 
 - **WHEN** a TypeScript function has `@implements req.todo.…`
 - **THEN** a lens above it names the requirement and opens its specification
@@ -103,40 +103,40 @@ This is OpenSpec's `add-checkout-promo` example in one repository. The requireme
 ```
 
 ```markdown
-<!-- stele: spec v1; targets: api, web -->
+<!-- stele: spec v2; targets: api, web -->
 ## ADDED Requirements
 
 ### Requirement: Validate promo codes
-Verification-ID: req.checkout.6f7a8b9c0d1e
+<!-- id: req.checkout.6f7a8b9c0d1e -->
 Targets: api
 
 The checkout API SHALL reject expired promo codes with `410` and the code `PROMO_EXPIRED`.
 
 #### Scenario: Reject an expired code
-Verification-ID: scn.checkout.7a8b9c0d1e2f
+<!-- id: scn.checkout.7a8b9c0d1e2f -->
 
 - **WHEN** an expired code is posted
 - **THEN** the API answers `410` with `PROMO_EXPIRED`
 
 ### Requirement: Show the promo discount
-Verification-ID: req.checkout.8b9c0d1e2f3a
+<!-- id: req.checkout.8b9c0d1e2f3a -->
 Targets: web
 
 The checkout page SHALL show the discount line once a code is accepted.
 
 #### Scenario: Show the discount line
-Verification-ID: scn.checkout.1f2a3b4c5d6e
+<!-- id: scn.checkout.1f2a3b4c5d6e -->
 
 - **WHEN** the API accepts a code
 - **THEN** the page shows the discount line
 
 ### Requirement: Promo contract
-Verification-ID: req.checkout.9c0d1e2f3a4b
+<!-- id: req.checkout.9c0d1e2f3a4b -->
 
 `POST /checkout/promo` SHALL accept `{ "code": string }` and return `{ "discount": { "amount": integer, "currency": string } }`.
 
 #### Scenario: Apply a valid code
-Verification-ID: scn.checkout.0d1e2f3a4b5c
+<!-- id: scn.checkout.0d1e2f3a4b5c -->
 
 - **WHEN** a valid code is submitted
 - **THEN** the response has the discount amount and currency, and the page shows it
@@ -166,29 +166,29 @@ The `api` requirement needs an `@implements` anchor under `api/`, the `web` requ
 One shared requirement, one shared scenario, and one platform-specific scenario per target. The platform difference is behavior, so it lives in the specification.
 
 ```markdown
-<!-- stele: spec v1; targets: ios, android -->
+<!-- stele: spec v2; targets: ios, android -->
 ## ADDED Requirements
 
 ### Requirement: Share a list
-Verification-ID: req.share.2b3c4d5e6f7a
+<!-- id: req.share.2b3c4d5e6f7a -->
 
 The app SHALL let the user share a list as plain text.
 
 #### Scenario: Share text contains every item
-Verification-ID: scn.share.3c4d5e6f7a8b
+<!-- id: scn.share.3c4d5e6f7a8b -->
 
 - **WHEN** the user shares a list with three items
 - **THEN** the shared text lists the three items in order
 
 #### Scenario: Share through the iOS share sheet
-Verification-ID: scn.share.4d5e6f7a8b9c
+<!-- id: scn.share.4d5e6f7a8b9c -->
 Targets: ios
 
 - **WHEN** the user taps Share
 - **THEN** the system share sheet opens with the list text
 
 #### Scenario: Share through an Android share intent
-Verification-ID: scn.share.5e6f7a8b9c0d
+<!-- id: scn.share.5e6f7a8b9c0d -->
 Targets: android
 
 - **WHEN** the user taps Share
@@ -222,15 +222,15 @@ A flow across the API and the web front end is proven once, by an end-to-end sui
 ```
 
 ```markdown
-<!-- stele: spec v1; targets: api, web, system -->
+<!-- stele: spec v2; targets: api, web, system -->
 ### Requirement: Complete a purchase with a promo code
-Verification-ID: req.checkout.1e2f3a4b5c6d
+<!-- id: req.checkout.1e2f3a4b5c6d -->
 Targets: system
 
 A shopper SHALL be able to apply a promo code and pay the discounted total.
 
 #### Scenario: Pay the discounted total
-Verification-ID: scn.checkout.2f3a4b5c6d7e
+<!-- id: scn.checkout.2f3a4b5c6d7e -->
 
 - **WHEN** a shopper adds an item, applies a valid code, and pays
 - **THEN** the order total is the discounted amount

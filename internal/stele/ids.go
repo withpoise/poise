@@ -178,6 +178,11 @@ func planSpecFile(
 		shift = 1
 	}
 	capability := scope.spec().Capability(scope, relative)
+	current := capabilityAnnotation(root, scope, capability)
+	version := annotation.stateVersion()
+	if version == "" {
+		version = chooseAnnotationVersion(string(content), current)
+	}
 	document := parseSpecDocument(string(content))
 	namespace := document.namespace
 	if namespace == "" {
@@ -215,11 +220,10 @@ func planSpecFile(
 	}
 	plan := plannedSpecFile{path: file, content: content, changed: len(insertAfter) > 0 || annotate}
 	if len(insertAfter) > 0 {
-		plan.content = []byte(insertIdentityLines(document.lines, insertAfter))
+		plan.content = []byte(insertIdentityLines(document.lines, insertAfter, versionForm(version)))
 	}
 	if annotate {
-		targets := capabilityTargets(root, scope, capability)
-		plan.content = []byte(insertTargetedAnnotation(string(plan.content), targets))
+		plan.content = []byte(insertTargetedAnnotation(string(plan.content), annotationTargets(current), version))
 		annotation.Changed = true
 	}
 	plan.annotation = annotation
@@ -294,10 +298,10 @@ func (parser *specDocumentParser) parseLine(index int, text string) {
 		parser.addSlot(index, scenarioIdentityTarget, strings.TrimSpace(match[1]))
 		return
 	}
-	if match := verificationIDPattern.FindStringSubmatch(text); match != nil {
+	if meta, isMetadata := readMetadataLine(text); isMetadata && meta.key == metadataID {
 		parser.current.hasID = true
-		if parser.document.namespace == "" && identityPattern.MatchString(match[1]) {
-			parser.document.namespace = strings.Split(match[1], ".")[1]
+		if parser.document.namespace == "" && identityPattern.MatchString(meta.value) {
+			parser.document.namespace = strings.Split(meta.value, ".")[1]
 		}
 		return
 	}
@@ -337,7 +341,11 @@ func (parser *specDocumentParser) addSlot(index int, kind identityTarget, scenar
 	parser.current = slot
 }
 
-func insertIdentityLines(lines []string, insertAfter map[int]string) string {
+// insertIdentityLines inserts each identity below its heading line, in the
+// metadata form of the file.
+//
+// @implements req.ids.5cd09e44308f
+func insertIdentityLines(lines []string, insertAfter map[int]string, form string) string {
 	fallback := "\n"
 	for _, line := range lines {
 		if terminator := lineTerminator(line); terminator != "" {
@@ -352,13 +360,14 @@ func insertIdentityLines(lines []string, insertAfter map[int]string) string {
 			builder.WriteString(line)
 			continue
 		}
+		written, _ := metadataText(metadataLine{key: metadataID, value: identity}, form)
 		terminator := lineTerminator(line)
 		if terminator == "" {
 			// The heading ends the file: keep the file without a final newline.
-			builder.WriteString(line + fallback + "Verification-ID: " + identity)
+			builder.WriteString(line + fallback + written)
 			continue
 		}
-		builder.WriteString(line + "Verification-ID: " + identity + terminator)
+		builder.WriteString(line + written + terminator)
 	}
 	return builder.String()
 }

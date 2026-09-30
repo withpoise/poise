@@ -160,7 +160,7 @@ func TestLSPShowsAnnotationProblemsInASpecification(t *testing.T) {
 	root := lspFixture(t)
 	writeFixture(t, root, lspChangeSpec, strings.TrimPrefix(evidenceSpec, "<!-- stele: spec v1 -->\n"))
 	writeFixture(t, root, "openspec/changes/example/specs/other/spec.md",
-		"<!-- stele: spec v2 -->\n## ADDED Requirements\n")
+		"<!-- stele: spec v3 -->\n## ADDED Requirements\n")
 	client := openLSP(t, root, lspCapabilities())
 	missing, _ := published(t, client, root, lspChangeSpec)
 	unsupported, _ := published(t, client, root, "openspec/changes/example/specs/other/spec.md")

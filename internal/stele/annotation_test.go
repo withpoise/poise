@@ -72,6 +72,22 @@ func TestRecognizesTheCanonicalAnnotation(t *testing.T) {
 	}
 }
 
+// @verifies scn.specannotation.0de8bd2cbe54.unit
+func TestRecognizesTheVersion2Annotation(t *testing.T) {
+	root := fixtureRoot(t)
+	writeFixture(t, root, exampleSpecPath, hideMetadata(annotationCanonical+"\n"+annotatedSpecBody))
+	parsed, err := ParseSpecs(root, "example")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if annotation := onlyAnnotation(t, parsed); annotation.State != annotationAnnotated || annotation.Version != "v2" {
+		t.Fatalf("version 2 annotation = %#v", annotation)
+	}
+	if len(parsed.Diagnostics) != 0 || parsed.Requirements[0].ID != "req.demo.aaaaaaaaaaaa" {
+		t.Fatalf("version 2 specification = %#v, %#v", parsed.Diagnostics, parsed.Requirements)
+	}
+}
+
 // @verifies scn.specannotation.0d7c07caa518.unit
 func TestAnnotationToleratesWhitespaceLineEndingsAndByteOrderMark(t *testing.T) {
 	head := byteOrderMark + "  <!--stele:   spec\tv1-->\r\n"
@@ -139,14 +155,14 @@ func TestAnnotationFieldsAreIgnoredWithAWarning(t *testing.T) {
 
 // @verifies scn.specannotation.c1a89d2bc235.unit
 func TestUnsupportedAnnotationVersionFails(t *testing.T) {
-	parsed := parseExample(t, "<!-- stele: spec v2 -->\n")
+	parsed := parseExample(t, "<!-- stele: spec v3 -->\n")
 	annotation := onlyAnnotation(t, parsed)
-	if annotation.State != annotationUnsupported || annotation.Version != "v2" {
+	if annotation.State != annotationUnsupported || annotation.Version != "v3" {
 		t.Fatalf("unsupported annotation = %#v", annotation)
 	}
 	found := annotationDiagnostics(parsed)
 	if len(found) != 1 || found[0].Code != "SPEC_ANNOTATION_UNSUPPORTED" || found[0].Severity != "error" ||
-		!strings.Contains(found[0].Message, exampleSpecPath) || !strings.Contains(found[0].Message, "v2") {
+		!strings.Contains(found[0].Message, exampleSpecPath) || !strings.Contains(found[0].Message, "v3") {
 		t.Fatalf("unsupported diagnostics = %#v", found)
 	}
 	if _, _, verdict := diagnosticSummary(parsed.Diagnostics); verdict != "fail" {
@@ -236,7 +252,7 @@ func TestAnnotatePreservesEveryOtherByte(t *testing.T) {
 		t.Fatalf("annotate = %d, %q, %q", code, stdout, stderr)
 	}
 	if content := readTestFile(t, root, "openspec/changes/example/specs/crlf/spec.md"); content !=
-		annotationCanonical+"\r\n"+crlf {
+		annotationCanonicalV2+"\r\n"+crlf {
 		t.Fatalf("unexpected bytes: %q", content)
 	}
 	if readTestFile(t, root, "openspec/changes/example/specs/done/spec.md") != annotated {
@@ -244,11 +260,11 @@ func TestAnnotatePreservesEveryOtherByte(t *testing.T) {
 	}
 
 	for content, want := range map[string]string{
-		"":                           annotationCanonical + "\n",
-		"# Title":                    annotationCanonical + "\n# Title",
-		byteOrderMark + "# A\r\nB\n": byteOrderMark + annotationCanonical + "\r\n# A\r\nB\n",
+		"":                           annotationCanonicalV2 + "\n",
+		"# Title":                    annotationCanonicalV2 + "\n# Title",
+		byteOrderMark + "# A\r\nB\n": byteOrderMark + annotationCanonicalV2 + "\r\n# A\r\nB\n",
 	} {
-		if got := insertAnnotation(content); got != want {
+		if got := insertAnnotation(content, annotationVersionV2); got != want {
 			t.Fatalf("insertAnnotation(%q) = %q, want %q", content, got, want)
 		}
 	}
@@ -300,7 +316,8 @@ func TestAnnotateSecondRunChangesNothing(t *testing.T) {
 		t.Fatalf("second run = %d, %d writes, %q, %q", code, *writes, stdout, stderr)
 	}
 	for _, file := range result.Files {
-		if file.State != annotationAnnotated || file.Changed || file.Version == nil || *file.Version != "v1" {
+		if file.State != annotationAnnotated || file.Changed || file.Version == nil ||
+			versionForm(*file.Version) == "" {
 			t.Fatalf("second run file = %#v", file)
 		}
 	}
@@ -343,7 +360,7 @@ func TestAnnotateLeavesBrokenAnnotations(t *testing.T) {
 		}
 	}
 	for _, path := range []string{"openspec/specs/plain/spec.md", "openspec/changes/example/specs/plain/spec.md"} {
-		if !strings.HasPrefix(readTestFile(t, root, path), annotationCanonical+"\n") {
+		if !strings.HasPrefix(readTestFile(t, root, path), annotationCanonicalV2+"\n") {
 			t.Fatalf("%s was not annotated", path)
 		}
 	}
@@ -466,7 +483,7 @@ func TestAnnotateCopiesTheCapabilityTargetsIntoADeltaSpec(t *testing.T) {
 		t.Fatalf("delta spec = %q", content)
 	}
 	if content := readTestFile(t, root, "openspec/changes/promo/specs/fresh/spec.md"); content !=
-		annotationCanonical+"\n## ADDED Requirements\n" {
+		annotationCanonicalV2+"\n## ADDED Requirements\n" {
 		t.Fatalf("a new capability = %q", content)
 	}
 	if code, stdout, _ := runAnnotate(t, "--root", root, "--change", "promo"); code != 0 ||
@@ -566,5 +583,240 @@ Verification-ID: scn.checkout.444444444444
 		if code, _, stderr := runAnnotate(t, args...); code != 2 || !strings.Contains(stderr, want) {
 			t.Fatalf("annotate %s = %d, %q", arguments, code, stderr)
 		}
+	}
+}
+
+// @verifies scn.specannotation.8c8c986f5527.unit
+func TestAnnotateChoosesTheVersionFromTheFileMetadata(t *testing.T) {
+	root := fixtureRoot(t)
+	for _, capability := range []string{"visible", "hidden", "plain"} {
+		writeFixture(t, root, "openspec/specs/"+capability+"/spec.md", annotationCanonical+"\n# "+capability+"\n")
+	}
+	deltas := map[string]string{
+		"visible": "## ADDED Requirements\n### Requirement: A\nVerification-ID: req.cart.2b3c4d5e6f7a\n",
+		"hidden":  "## ADDED Requirements\n### Requirement: A\n<!-- id: req.cart.2b3c4d5e6f7a -->\n",
+		"plain":   "## ADDED Requirements\n### Requirement: A\n",
+	}
+	for capability, content := range deltas {
+		writeFixture(t, root, "openspec/changes/example/specs/"+capability+"/spec.md", content)
+	}
+	if code, stdout, stderr := runAnnotate(t, "--root", root, "--change", "example"); code != 0 {
+		t.Fatalf("annotate = %d, %q, %q", code, stdout, stderr)
+	}
+	for capability, head := range map[string]string{
+		"visible": annotationCanonical, "hidden": annotationCanonicalV2, "plain": annotationCanonical,
+	} {
+		if content := readTestFile(t, root, "openspec/changes/example/specs/"+capability+"/spec.md"); content !=
+			head+"\n"+deltas[capability] {
+			t.Fatalf("%s = %q", capability, content)
+		}
+	}
+	// A current specification of version 2 makes a delta without metadata version 2.
+	writeFixture(t, root, "openspec/specs/plain/spec.md", annotationCanonicalV2+"\n# plain\n")
+	writeFixture(t, root, "openspec/changes/example/specs/plain/spec.md", deltas["plain"])
+	runAnnotate(t, "--root", root, "--change", "example")
+	plain := readTestFile(t, root, "openspec/changes/example/specs/plain/spec.md")
+	if !strings.HasPrefix(plain, annotationCanonicalV2) {
+		t.Fatal("the delta does not follow its version 2 capability")
+	}
+	if chooseAnnotationVersion("", SpecAnnotation{State: annotationUnsupported, Version: "v9"}) != "v2" {
+		t.Fatal("an unsupported current version was followed")
+	}
+}
+
+// @verifies scn.specannotation.a4d928d777c6.unit
+func TestAnnotateNormalizesMetadataToTheFileVersion(t *testing.T) {
+	root := fixtureRoot(t)
+	merged := annotationCanonicalV2 + "\r\n# cart Specification\r\n\r\n## Requirements\r\n\r\n" +
+		"### Requirement: Add items\r\n<!-- id: req.cart.2b3c4d5e6f7a -->\r\nThe cart SHALL add.\r\n\r\n" +
+		"#### Scenario: Add one\r\n<!-- id: scn.cart.3c4d5e6f7a8b -->\r\n- **THEN** it holds it\r\n\r\n" +
+		"### Requirement: Remove items\r\nVerification-ID: req.cart.4d5e6f7a8b9c\r\n" +
+		"Relies on: req.cart.2b3c4d5e6f7a (Add items)\r\nThe cart SHALL remove.\r\n\r\n" +
+		"#### Scenario: Remove one\r\n<!-- id: scn.cart.5e6f7a8b9c0d -->\r\n- **THEN** it is empty"
+	stuck := annotationCanonicalV2 + "\n## Requirements\n### Requirement: Wish\n<!-- id: req.wish.1e2f3a4b5c6d -->\n" +
+		"Relies on: req.cart.2b3c4d5e6f7a (Add -- items)\nThe wishlist SHALL keep.\n"
+	writeFixture(t, root, "openspec/specs/cart/spec.md", merged)
+	writeFixture(t, root, "openspec/specs/wish/spec.md", stuck)
+	before := parseLinked(t, root, specsScope())
+
+	code, stdout, stderr := runAnnotate(t, "--root", root, "--specs", "--check", "--json")
+	if code != 1 || !strings.Contains(stdout, `"normalized": true`) || readTestFile(t, root,
+		"openspec/specs/cart/spec.md") != merged {
+		t.Fatalf("check = %d, %q, %q", code, stdout, stderr)
+	}
+	code, stdout, stderr = runAnnotate(t, "--root", root, "--specs")
+	if code != 1 || !strings.Contains(stdout, "normalized openspec/specs/cart/spec.md") ||
+		!strings.Contains(stdout, "LEFT openspec/specs/wish/spec.md lines 5") {
+		t.Fatalf("annotate = %d, %q, %q", code, stdout, stderr)
+	}
+	want := strings.Replace(strings.Replace(merged, "Verification-ID: req.cart.4d5e6f7a8b9c",
+		"<!-- id: req.cart.4d5e6f7a8b9c -->", 1), "Relies on: req.cart.2b3c4d5e6f7a (Add items)",
+		"<!-- relies-on: req.cart.2b3c4d5e6f7a (Add items) -->", 1)
+	if got := readTestFile(t, root, "openspec/specs/cart/spec.md"); got != want {
+		t.Fatalf("normalized = %q", got)
+	}
+	if readTestFile(t, root, "openspec/specs/wish/spec.md") != stuck {
+		t.Fatal("a file with an unconvertible line changed")
+	}
+	after := parseLinked(t, root, specsScope())
+	for index, requirement := range before.Requirements {
+		if requirement.ID != after.Requirements[index].ID || requirement.Text != after.Requirements[index].Text {
+			t.Fatalf("normalizing changed %#v into %#v", requirement, after.Requirements[index])
+		}
+	}
+	// Normalization also rewrites hidden lines of a version 1 file, and the
+	// human check output names the file.
+	writeFixture(t, root, "openspec/specs/wish/spec.md", annotationCanonical+
+		"\n### Requirement: Wish\n<!-- id: req.wish.1e2f3a4b5c6d -->\n")
+	if _, stdout, _ = runAnnotate(t, "--root", root, "--specs", "--check"); !strings.Contains(stdout,
+		"NOT NORMALIZED openspec/specs/wish/spec.md") {
+		t.Fatalf("check output = %q", stdout)
+	}
+	runAnnotate(t, "--root", root, "--specs")
+	wish := readTestFile(t, root, "openspec/specs/wish/spec.md")
+	if !strings.Contains(wish, "\nVerification-ID: req.wish.1e2f3a4b5c6d\n") {
+		t.Fatal("a hidden ID in a version 1 file was not rewritten")
+	}
+}
+
+// @verifies scn.specannotation.4306024a55c2.integration
+func TestOpenSpecKeepsHiddenMetadata(t *testing.T) {
+	root := openSpecOnlyProject(t)
+	steleInit(t, root)
+	writeFixture(t, root, "openspec/specs/cart/spec.md", annotationCanonicalV2+`
+# cart Specification
+
+## Purpose
+Keep a shopping cart for a user who collects items before paying.
+
+## Requirements
+
+### Requirement: Add items
+<!-- id: req.cart.2b3c4d5e6f7a -->
+The cart SHALL add an item.
+
+#### Scenario: Add one
+<!-- id: scn.cart.3c4d5e6f7a8b -->
+- **WHEN** a user adds one item
+- **THEN** the cart holds it
+
+### Requirement: Remove items
+<!-- id: req.cart.4d5e6f7a8b9c -->
+The cart SHALL remove an item.
+
+#### Scenario: Remove one
+<!-- id: scn.cart.5e6f7a8b9c0d -->
+- **WHEN** a user removes the item
+- **THEN** the cart is empty
+
+### Requirement: Old thing
+<!-- id: req.cart.6f7a8b9c0d1e -->
+The cart SHALL do an old thing.
+
+#### Scenario: Old
+<!-- id: scn.cart.7a8b9c0d1e2f -->
+- **WHEN** the old thing is asked for
+- **THEN** it happens
+`)
+	writeFixture(t, root, "openspec/changes/grow/proposal.md", "## Why\n"+
+		"Grow the cart with hidden identities, and add a wishlist capability beside it.\n\n"+
+		"## What Changes\n- Add, modify, rename, and remove cart requirements, and add a wishlist.\n")
+	writeFixture(t, root, "openspec/changes/grow/tasks.md", "- [x] 1.1 Implement it\n")
+	writeFixture(t, root, "openspec/changes/grow/specs/cart/spec.md", annotationCanonicalV2+`
+## ADDED Requirements
+
+### Requirement: Clear the cart
+<!-- id: req.cart.8b9c0d1e2f3a -->
+<!-- relies-on: req.cart.4d5e6f7a8b9c (Remove an item) -->
+The cart SHALL clear all items.
+
+#### Scenario: Clear
+<!-- id: scn.cart.9c0d1e2f3a4b -->
+- **WHEN** a user clears the cart
+- **THEN** it is empty
+
+## MODIFIED Requirements
+
+### Requirement: Add items
+<!-- id: req.cart.2b3c4d5e6f7a -->
+The cart SHALL add an item, and SHALL merge duplicates.
+
+#### Scenario: Add one
+<!-- id: scn.cart.3c4d5e6f7a8b -->
+- **WHEN** a user adds one item
+- **THEN** the cart holds it
+
+#### Scenario: Merge duplicates
+<!-- id: scn.cart.0d1e2f3a4b5c -->
+- **WHEN** a user adds the same item twice
+- **THEN** the cart holds it once with quantity two
+
+## RENAMED Requirements
+- FROM: `+"`### Requirement: Remove items`"+`
+- TO: `+"`### Requirement: Remove an item`"+`
+
+## REMOVED Requirements
+
+### Requirement: Old thing
+**Reason**: obsolete
+**Migration**: none
+`)
+	writeFixture(t, root, "openspec/changes/grow/specs/wish/spec.md", annotationCanonicalV2+`
+## Purpose
+Keep a wishlist of items a user wants to buy later, beside the cart.
+
+## ADDED Requirements
+
+### Requirement: Keep a wishlist
+<!-- id: req.wish.1e2f3a4b5c6d -->
+The wishlist SHALL keep items.
+
+#### Scenario: Keep
+<!-- id: scn.wish.2f3a4b5c6d7e -->
+- **WHEN** a user wishes an item
+- **THEN** the wishlist holds it
+`)
+	openSpec(t, root, "validate", "grow", "--strict")
+	openSpec(t, root, "archive", "grow", "--yes")
+	archives, err := filepath.Glob(filepath.Join(root, "openspec", "changes", "archive", "*-grow"))
+	if err != nil || len(archives) != 1 {
+		t.Fatalf("archive directories = %v, %v", archives, err)
+	}
+	if code, stdout, stderr := runAnnotate(t, "--root", root, "--specs", "--targets-from", archives[0]); code != 0 {
+		t.Fatalf("annotate --specs = %d, %q, %q", code, stdout, stderr)
+	}
+	cart := readTestFile(t, root, "openspec/specs/cart/spec.md")
+	for _, pair := range [][2]string{
+		{"### Requirement: Add items", "<!-- id: req.cart.2b3c4d5e6f7a -->"},
+		{"#### Scenario: Merge duplicates", "<!-- id: scn.cart.0d1e2f3a4b5c -->"},
+		{"### Requirement: Remove an item", "<!-- id: req.cart.4d5e6f7a8b9c -->"},
+		{"### Requirement: Clear the cart", "<!-- id: req.cart.8b9c0d1e2f3a -->\n" +
+			"<!-- relies-on: req.cart.4d5e6f7a8b9c (Remove an item) -->"},
+	} {
+		if !strings.Contains(cart, pair[0]+"\n"+pair[1]+"\n") {
+			t.Fatalf("the current cart specification lost %q below %q:\n%s", pair[1], pair[0], cart)
+		}
+	}
+	if strings.Contains(cart, "Old thing") {
+		t.Fatalf("the removed requirement is still there:\n%s", cart)
+	}
+	wish := readTestFile(t, root, "openspec/specs/wish/spec.md")
+	if !strings.HasPrefix(wish, annotationCanonicalV2+"\n") ||
+		!strings.Contains(wish, "### Requirement: Keep a wishlist\n<!-- id: req.wish.1e2f3a4b5c6d -->\n") {
+		t.Fatalf("the new wishlist specification:\n%s", wish)
+	}
+	writeFixture(t, root, "src/cart.mts", "// @implements "+"req.cart.2b3c4d5e6f7a\n"+
+		"// @implements "+"req.cart.4d5e6f7a8b9c\n// @implements "+"req.cart.8b9c0d1e2f3a\n"+
+		"// @implements "+"req.wish.1e2f3a4b5c6d\nexport function cart() {}\n")
+	tests := "import test from \"node:test\";\n"
+	for _, id := range []string{
+		"scn.cart.3c4d5e6f7a8b", "scn.cart.0d1e2f3a4b5c", "scn.cart.5e6f7a8b9c0d",
+		"scn.cart.9c0d1e2f3a4b", "scn.wish.2f3a4b5c6d7e",
+	} {
+		tests += "// @verifies " + id + "\nvoid test(\"" + id + "\", () => {});\n"
+	}
+	writeFixture(t, root, "tests/cart.test.mts", tests)
+	if code, stdout, stderr := runCommand(t, "validate", "--specs", "--root", root); code != 0 {
+		t.Fatalf("validate --specs = %d, %q, %q", code, stdout, stderr)
 	}
 }
