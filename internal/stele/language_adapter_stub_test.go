@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -142,19 +143,26 @@ const (
 	// languageStubLogVariable is a file the generic stub appends each
 	// request to, one JSON line per request.
 	languageStubLogVariable = "STELE_TEST_LANGUAGE_LOG"
+	// languageStubInputsVariable lists, comma-separated, the files the
+	// generic stub reports reading.
+	languageStubInputsVariable = "STELE_TEST_LANGUAGE_INPUTS"
 )
 
 var (
 	stubAnnotationPattern  = regexp.MustCompile(`(?:#|//)\s*@(captures|implements|presents|verifies)\s+(\S.*?)\s*$`)
 	stubDeclarationPattern = regexp.MustCompile(`^\s*(?:def|func|function|class)\s+([A-Za-z_]\w*)`)
 	stubTestPattern        = regexp.MustCompile(`^\s*(?:def|func|function|test\()\s*"?((?:test|Test)\w*)`)
+	// stubImportPattern reads `import "x"`, `import type "x"`, and
+	// `import("x")` as a static, type, or dynamic dependency.
+	stubImportPattern = regexp.MustCompile(`^\s*import\s*(type\s+)?(\()?\s*"([^"]+)"`)
 )
 
 // runGenericLanguageStub is an adapter for any language: it describes the
 // name, version, and languages its environment gives, logs every request,
 // and reports every commented annotation, binding it to a function or class
 // on the next line. Modes: generic answers; drop leaves out the last file;
-// fail exits with code 1 on analyze; syntax reports a file that contains
+// fail exits with code 1 on analyze, and fail-outside when a file below lib/
+// is requested; syntax reports a file that contains
 // SYNTAX as a syntax error.
 func runGenericLanguageStub(mode string, stdin io.Reader, stdout, stderr io.Writer) int {
 	input, _ := io.ReadAll(stdin)
@@ -181,11 +189,15 @@ func runGenericLanguageStub(mode string, stdin io.Reader, stdout, stderr io.Writ
 		})
 		return 0
 	}
-	if mode == "fail" {
+	outside := func(file LanguageRequestFile) bool { return strings.HasPrefix(file.Path, "lib/") }
+	if mode == "fail" || (mode == "fail-outside" && slices.ContainsFunc(request.Files, outside)) {
 		_, _ = fmt.Fprintln(stderr, "the stub adapter failed")
 		return 1
 	}
 	response := LanguageAnalyzeResponse{ProtocolVersion: 1, Adapter: identity, Inputs: []string{}}
+	if inputs := os.Getenv(languageStubInputsVariable); inputs != "" {
+		response.Inputs = strings.Split(inputs, ",")
+	}
 	files := slices.Clone(request.Files)
 	slices.SortFunc(files, func(a, b LanguageRequestFile) int { return strings.Compare(a.Path, b.Path) })
 	for _, file := range files {
@@ -243,6 +255,7 @@ func genericStubFile(mode, root string, file LanguageRequestFile, languages []La
 			})
 		}
 	}
+	result.Dependencies = stubDependencies(root, file.Path, lines)
 	for index, line := range lines {
 		match := stubAnnotationPattern.FindStringSubmatchIndex(line)
 		if match == nil {
@@ -264,6 +277,42 @@ func genericStubFile(mode, root string, file LanguageRequestFile, languages []La
 		result.Annotations = append(result.Annotations, annotation)
 	}
 	return result
+}
+
+// stubDependencies reports each import line as a dependency: a relative
+// specifier resolves against the file's folder, as itself or with .ts or .go
+// appended, and any other to the repository path it names; each only when
+// that file or folder exists.
+func stubDependencies(root, file string, lines []string) []LanguageDependency {
+	dependencies := make([]LanguageDependency, 0)
+	for index, line := range lines {
+		match := stubImportPattern.FindStringSubmatch(line)
+		if match == nil {
+			continue
+		}
+		specifier := match[3]
+		dependency := LanguageDependency{Specifier: specifier, Kind: "static", Line: index + 1}
+		switch {
+		case match[1] != "":
+			dependency.Kind = "type"
+		case match[2] != "":
+			dependency.Kind = "dynamic"
+		}
+		candidates := []string{specifier}
+		if strings.HasPrefix(specifier, ".") {
+			base := path.Join(path.Dir(file), specifier)
+			candidates = []string{base, base + ".ts", base + ".go"}
+		}
+		for _, candidate := range candidates {
+			if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(candidate))); err == nil {
+				resolved := candidate
+				dependency.Resolved = &resolved
+				break
+			}
+		}
+		dependencies = append(dependencies, dependency)
+	}
+	return dependencies
 }
 
 // configureLanguageStub makes the test binary the generic stub adapter for

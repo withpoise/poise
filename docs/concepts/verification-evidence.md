@@ -115,7 +115,7 @@ The Stele core should:
 2. resolve each target without guessing;
 3. invoke the named adapter or runner with an exact target;
 4. validate the returned evidence schema;
-5. bind the result to the relevant input digest and repository revision;
+5. bind the result to the digest of the inputs that can change it, and the repository revision;
 6. pass only when every required result is current and successful.
 
 An adapter may parse source, compiler metadata, an OpenAPI document, runner output, or performance measurements. It must not use an LLM to decide the deterministic verdict or reinterpret the plain-English requirement.

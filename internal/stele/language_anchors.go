@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"maps"
 	"path/filepath"
-	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -197,24 +196,34 @@ func (analysis languageAnalysis) request(files []anchorFile, withContent bool) (
 // request, file contents, and other inputs, and returns every file's result
 // and the output digest.
 func (analysis languageAnalysis) run(files []anchorFile) (map[string]LanguageFileResult, string, error) {
-	request, lines, digests, err := analysis.request(files, false)
+	response, err := analysis.response(files)
 	if err != nil {
 		return nil, "", err
+	}
+	return languageResults(response), languageOutputDigest(response), nil
+}
+
+// response is the validated analysis of files as they are on disk, reused
+// for the same request, file contents, and other inputs within one process.
+func (analysis languageAnalysis) response(files []anchorFile) (LanguageAnalyzeResponse, error) {
+	request, lines, digests, err := analysis.request(files, false)
+	if err != nil {
+		return LanguageAnalyzeResponse{}, err
 	}
 	identity, _ := json.Marshal([]any{analysis.adapter.identity, analysis.adapter.artifact, request, digests})
 	key := sha256Hex(identity)
 	if value, found := languageMemo.Load(key); found {
 		entry, _ := value.(languageMemoEntry)
 		if analysis.inputsDigest(entry.response.Inputs) == entry.inputs {
-			return languageResults(entry.response), languageOutputDigest(entry.response), nil
+			return entry.response, nil
 		}
 	}
 	response, err := analysis.exchange(request, lines)
 	if err != nil {
-		return nil, "", err
+		return LanguageAnalyzeResponse{}, err
 	}
 	languageMemo.Store(key, languageMemoEntry{response: response, inputs: analysis.inputsDigest(response.Inputs)})
-	return languageResults(response), languageOutputDigest(response), nil
+	return response, nil
 }
 
 // cachedRun analyzes only the files whose adapter, path, and content have no
@@ -379,21 +388,4 @@ func testSelectorFor(file anchorFile, test LanguageTest) (string, bool) {
 		parts = append(parts, *title.Title)
 	}
 	return strings.Join(parts, " "), true
-}
-
-// usedLanguageAdapters lists the adapters that handle at least one
-// discovered file, for the input digest.
-func usedLanguageAdapters(repo repoFiles, root string) ([]*languageAdapter, error) {
-	set, err := resolveLanguageAdapters(repo, root)
-	if err != nil {
-		return nil, err
-	}
-	used := make([]*languageAdapter, 0)
-	files := discoverAnchorFiles(repo, root, set)
-	for _, adapter := range set.adapters {
-		if slices.ContainsFunc(files, func(file anchorFile) bool { return set.adapterFor(file.path) == adapter }) {
-			used = append(used, adapter)
-		}
-	}
-	return used, nil
 }

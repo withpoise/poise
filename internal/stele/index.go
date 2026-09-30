@@ -29,6 +29,10 @@ type Index struct {
 	// UiScopes lists the UI verification scopes, only when a scope has a UI
 	// plan.
 	UiScopes []IndexUiScope `json:"uiScopes,omitempty"`
+	// freshness is why the stored executions are stale, and reviewedDigest
+	// the digest of the reviewed inputs, for the review composer.
+	freshness      inputFreshness
+	reviewedDigest string
 }
 
 // IndexUiScope is one UI verification scope with its implementation surfaces
@@ -220,11 +224,12 @@ type IndexScopeInput struct {
 // IndexInput is everything the index is built from. Building does no I/O, so
 // a language server can call BuildIndex in process with data it keeps loaded.
 type IndexInput struct {
-	Scopes      []IndexScopeInput
-	Anchors     []Anchor
-	Declared    map[string]bool
-	Evidence    *Evidence
-	InputDigest string
+	Scopes   []IndexScopeInput
+	Anchors  []Anchor
+	Declared map[string]bool
+	Evidence *Evidence
+	// freshness is why the stored executions are stale.
+	freshness inputFreshness
 	// Targets is the project's target registry, and Selection the --target
 	// selection.
 	Targets   *projectTargets
@@ -252,7 +257,7 @@ func BuildIndex(input IndexInput) Index {
 		indexed := scope.Scope
 		indexed.Matrix = buildTargetMatrix(matrixInput{
 			parsed: scope.Parsed, plan: scope.Plan, anchors: input.Anchors, executions: executions,
-			inputDigest: input.InputDigest, targets: input.Targets, selection: input.Selection,
+			freshness: input.freshness, targets: input.Targets, selection: input.Selection,
 		})
 		index.Scopes = append(index.Scopes, indexed)
 		versions := indexSpecFiles(&index, scope)
@@ -295,7 +300,7 @@ func BuildIndex(input IndexInput) Index {
 					Steps:             append([]ScenarioStep{}, scenario.Steps...),
 					Source:            scenario.Source,
 					SpecVersion:       versions[scenario.Source.Path],
-					Evidence: indexEvidence(scope.Plan, scenario, input.Anchors, executions, input.InputDigest,
+					Evidence: indexEvidence(scope.Plan, scenario, input.Anchors, executions, input.freshness,
 						input.Selection),
 				})
 			}
@@ -477,13 +482,13 @@ func indexEvidence(
 	scenario Scenario,
 	anchors []Anchor,
 	executions map[testGroupKey]TestExecution,
-	inputDigest string,
+	freshness inputFreshness,
 	selection targetSelection,
 ) []IndexEvidence {
 	tests := anchorsFor(anchors, scenario.ID, "test")
 	result := make([]IndexEvidence, 0)
 	if plan.usesEvidence(scenario.ID) {
-		return indexPlannedEvidence(plan, scenario, tests, executions, inputDigest, selection)
+		return indexPlannedEvidence(plan, scenario, tests, executions, freshness, selection)
 	}
 
 	target := plan.Scenarios[scenario.ID]
@@ -509,7 +514,7 @@ func indexEvidence(
 			Approval:  approval,
 			Target:    target,
 			Tests:     indexLocations(group),
-			Execution: evidenceExecution(group, executions, inputDigest),
+			Execution: evidenceExecution(group, executions, freshness),
 		})
 	}
 	if len(result) == 0 && target != "" {
@@ -531,7 +536,7 @@ func indexPlannedEvidence(
 	scenario Scenario,
 	tests []Anchor,
 	executions map[testGroupKey]TestExecution,
-	inputDigest string,
+	freshness inputFreshness,
 	selection targetSelection,
 ) []IndexEvidence {
 	result := make([]IndexEvidence, 0)
@@ -552,7 +557,7 @@ func indexPlannedEvidence(
 			Placement: entry.Placement,
 			Target:    entry.Target,
 			Tests:     indexLocations(entryTests),
-			Execution: evidenceExecution(entryTests, executions, inputDigest),
+			Execution: evidenceExecution(entryTests, executions, freshness),
 		})
 	}
 	return result
@@ -576,16 +581,20 @@ func indexExecutions(evidence *Evidence) map[testGroupKey]TestExecution {
 
 // evidenceExecution returns the last known outcome of an evidence entry's
 // tests. It has not run while any test lacks an execution, fails when any
-// test failed, and is stale when any execution used other inputs.
+// test failed, and is stale, with the reason, when any execution's inputs
+// changed.
+//
+// @implements req.execution.1940e05730f9 Give the reason of a stale evidence entry
 func evidenceExecution(
 	tests []Anchor,
 	executions map[testGroupKey]TestExecution,
-	inputDigest string,
+	freshness inputFreshness,
 ) ExecutionState {
 	if len(tests) == 0 {
 		return ExecutionState{State: "not-run", Outcome: "not-run"}
 	}
 	state := ExecutionState{State: "executed", Outcome: "passed"}
+	reasons := make([]*StaleReason, 0)
 	for _, anchor := range tests {
 		execution, found := executions[testGroupKey{Path: anchor.Path, Selector: pointerValue(anchor.Selector)}]
 		if !found {
@@ -594,9 +603,10 @@ func evidenceExecution(
 		if execution.Outcome != "passed" {
 			state.Outcome = "failed"
 		}
-		if execution.InputDigest != inputDigest {
-			state.State = "stale"
-		}
+		reasons = append(reasons, freshness.reason(execution))
+	}
+	if state.Reason = mergeStaleReasons(reasons); state.Reason != nil {
+		state.State = "stale"
 	}
 	return state
 }
@@ -708,15 +718,20 @@ func loadIndex(root string, scopes []verificationScope) (Index, error) {
 	if err != nil {
 		return Index{}, err
 	}
-	if input.InputDigest, err = computeInputDigest(files, root); err != nil {
+	inputs, err := newInputContext(files, root)
+	if err != nil {
 		return Index{}, err
 	}
 	var evidence Evidence
 	if readJSONFrom(files, filepath.Join(root, defaultEvidencePath), &evidence) {
 		input.Evidence = &evidence
 	}
+	if input.freshness, err = inputs.judge(input.Evidence); err != nil {
+		return Index{}, err
+	}
 	index := BuildIndex(input)
 	index.UiScopes = uiScopes
+	index.freshness, index.reviewedDigest = input.freshness, inputs.reviewedDigest()
 	return index, nil
 }
 

@@ -44,9 +44,10 @@ type lspScopeCheck struct {
 
 // buildLSPProject checks every scope of a project over its snapshot, like
 // `stele verify` does for each scope of --all, and indexes them. Staleness
-// comes from the saved files, because tests run against them.
+// comes from the saved files on disk, because tests run against them, and
+// input sets reach files the snapshot does not track.
 func buildLSPProject(files *lspFiles) (*lspBuild, error) {
-	return buildLSPViews(files.root, files.view(true), files.view(false))
+	return buildLSPViews(files.root, files.view(true), diskFiles{})
 }
 
 // buildLSPViews builds a project from its files with open documents, view,
@@ -67,7 +68,7 @@ func buildLSPViews(root string, view, saved repoFiles) (*lspBuild, error) {
 		return nil, err
 	}
 	input := IndexInput{
-		Anchors: shared.anchors, Declared: shared.declared, Evidence: shared.evidence, InputDigest: shared.inputDigest,
+		Anchors: shared.anchors, Declared: shared.declared, Evidence: shared.evidence, freshness: shared.freshness,
 	}
 	checks := make([]lspScopeCheck, 0)
 	targets, _ := parseProjectTargets(config.Targets)
@@ -220,8 +221,8 @@ func executionFindings(scenario IndexScenario) []executionFinding {
 		}
 		if evidence.Execution.State == "stale" {
 			findings = append(findings, executionFinding{Diagnostic: diagnostic("EXECUTION_STALE", "information",
-				fmt.Sprintf("The last result of %s is stale: it was recorded before the verified inputs changed.",
-					evidence.ID), "", 0, evidence.ID), tests: evidence.Tests})
+				fmt.Sprintf("The last result of %s is %s.", evidence.ID, staleSummary(evidence.Execution.Reason)),
+				"", 0, evidence.ID), tests: evidence.Tests})
 		}
 	}
 	return findings

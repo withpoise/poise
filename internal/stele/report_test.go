@@ -2,9 +2,11 @@ package stele
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -69,7 +71,9 @@ func validateInput(report Report, executions ...TestExecution) humanReportInput 
 	openSpec := true
 	return humanReportInput{
 		command: "validate", scope: verificationScope{currentSpecs: true}, report: &report,
-		executions: executions, currentDigest: "now", testsRelevant: true, openSpec: &openSpec,
+		executions:    executions,
+		freshness:     digestFreshness(&Evidence{InputDigest: "now", Executions: executions}, "now"),
+		testsRelevant: true, openSpec: &openSpec,
 		passed: report.Verdicts.Linkage == "pass",
 	}
 }
@@ -184,7 +188,8 @@ func TestReportListsFailedAndStaleTests(t *testing.T) {
 		"scn.todo.bbbbbbbbbbbb.unit · Add a todo · test-process-failed",
 		"Stale tests",
 		"! tests/export.test.mts  exports",
-		"scn.export.eeeeeeeeeeee.unit · Export as CSV · run again: stele test scn.export.eeeeeeeeeeee.unit",
+		"scn.export.eeeeeeeeeeee.unit · Export as CSV · stale: inputs changed; run again: stele test "+
+			"scn.export.eeeeeeeeeeee.unit",
 		"test execution (1 failed test)",
 	)
 	unnamed := TestExecution{Path: "tests/x.test.mts", Outcome: "failed"}
@@ -344,6 +349,7 @@ Verification-ID: scn.share.dddddddddddd
 		evidence.Executions = append(evidence.Executions,
 			execution(test.path, test.name, test.evidence, "passed", digest))
 	}
+	evidence = recordedNow(t, root, evidence)
 	report, err := verifyScope(verifyRequest{
 		root: root, scope: configuredScope(t, root, changeScope("example")), mode: "implementation",
 		evidence: &evidence,
@@ -406,5 +412,51 @@ func TestReportLeavesTheMatrixOutWithoutTargets(t *testing.T) {
 	}
 	if report.matrix != nil || buildHumanReport(humanReportInput{report: &report}).matrix != nil {
 		t.Fatal("an untargeted report has a matrix")
+	}
+}
+
+// @verifies scn.execution.65d0fc9f2865.unit
+func TestReportsNameTheChangedInput(t *testing.T) {
+	root, _ := scopedProject(t, nil)
+	writeFixture(t, root, "tests/cart.test.ts", "import \"../src/cart\"\n"+
+		"// @verifies scn.demo.bbbbbbbbbbbb\nfunction testCart() {}\n")
+	writeFixture(t, root, "src/cart.ts", "import \"./money\"\nfunction cart() {}\n")
+	writeFixture(t, root, "src/money.ts", "function money() {}\n")
+	evidence := recordedNow(t, root, Evidence{
+		InputDigest: currentDigest(t, root), Outcome: "passed",
+		Scenarios: []ScenarioOutcome{{ID: "scn.demo.bbbbbbbbbbbb", Outcome: "passed"}},
+		Executions: []TestExecution{{
+			Path: "tests/cart.test.ts", Selector: stringPointer("testCart"), Outcome: "passed",
+			ScenarioIDs: []string{"scn.demo.bbbbbbbbbbbb"},
+		}},
+	})
+	if err := writeJSON(filepath.Join(root, defaultEvidencePath), evidence); err != nil {
+		t.Fatal(err)
+	}
+	writeFixture(t, root, "src/money.ts", "function money() { return 1; }\n")
+	_, human, _ := runCommand(t, "verify", "--root", root, "--change", "example")
+	if !strings.Contains(human, "stale: src/money.ts changed; run again: stele test scn.demo.bbbbbbbbbbbb") {
+		t.Fatalf("human report:\n%s", human)
+	}
+	_, machine, _ := runCommand(t, "verify", "--root", root, "--change", "example", "--json")
+	var report Report
+	if err := json.Unmarshal([]byte(machine), &report); err != nil {
+		t.Fatal(err)
+	}
+	execution := report.Requirements[0].Scenarios[0].Execution
+	if execution.State != "stale" || execution.Reason == nil ||
+		!slices.Equal(execution.Reason.Codes, []string{staleInputsChanged}) ||
+		!slices.Equal(execution.Reason.Changed.Files, []string{"src/money.ts"}) {
+		t.Fatalf("JSON execution = %#v", execution)
+	}
+	_, indexed, _ := runCommand(t, "index", "--root", root, "--change", "example")
+	var index Index
+	if err := json.Unmarshal([]byte(indexed), &index); err != nil {
+		t.Fatal(err)
+	}
+	state := index.Scenarios[0].Evidence[0].Execution
+	if state.State != "stale" || state.Reason == nil || !slices.Equal(state.Reason.Changed.Files,
+		[]string{"src/money.ts"}) {
+		t.Fatalf("index execution = %#v", state)
 	}
 }

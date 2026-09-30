@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import readline from "node:readline";
+import { pathToFileURL } from "node:url";
+
+const binary = process.env.STELE_INSTALLED_BINARY;
+const project = process.env.STELE_PROJECT_ROOT;
+const source = process.env.STELE_UI_SOURCE_CHECKOUT;
+const record = process.env.STELE_OPENER_RECORD;
+if (!binary || !project || !source || !record) {
+  throw new Error("installed stele open journey needs binary, project root, opener record, and UI test tooling");
+}
+const { chromium } = await import(pathToFileURL(path.join(
+  source, "packages/review-ui/node_modules/playwright/index.mjs",
+)).href);
+const child = spawn(binary, ["open", "--change", "example", "--phase", "plan"], {
+  cwd: project, env: process.env, stdio: ["ignore", "pipe", "pipe"],
+});
+let stderr = "";
+child.stderr.setEncoding("utf8").on("data", (chunk) => { stderr += chunk; });
+const exited = new Promise((resolve) => { child.on("exit", (code, signal) => resolve({ code, signal })); });
+let browser;
+try {
+  const address = await new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => reject(new Error(`stele open printed no URL: ${stderr}`)), 30_000);
+    readline.createInterface({ input: child.stdout }).once("line", (line) => {
+      clearTimeout(timeout);
+      resolve(line);
+    });
+  });
+  assert.match(address, /^http:\/\/127\.0\.0\.1:\d+\/[0-9a-f]{64}\/\?phase=plan$/u);
+  let opened = "";
+  for (let attempt = 0; attempt < 200 && opened === ""; attempt += 1) {
+    opened = await readFile(record, "utf8").catch(() => "");
+    if (opened === "") await new Promise((resolve) => { setTimeout(resolve, 50); });
+  }
+  assert.equal(opened, address, "the system browser must receive exactly the printed URL");
+  process.stdout.write("verified stele open handed the system browser its loopback URL\n");
+
+  browser = await chromium.launch();
+  const page = await browser.newPage();
+  await page.goto(opened);
+  const ready = page.locator('[data-stele-phase="plan"][data-stele-ready]').first();
+  try {
+    await ready.waitFor({ timeout: 15_000 });
+  } catch (error) {
+    process.stderr.write(`page: ${await page.content()}\nhost: ${stderr}\n`);
+    throw error;
+  }
+  const before = await page.locator("[data-stele-ready]").first().getAttribute("data-stele-ready");
+  await page.locator('[data-stele-decision="approve-plan"]').first().click();
+  await page.getByRole("button", { name: "Choose approval" }).click();
+  await page.locator('[data-stele-input="reviewer"]').fill("Browser journey");
+  await page.getByRole("button", { name: "Confirm 1 chosen entries" }).click();
+  try {
+    await page.waitForFunction((old) => document.querySelector("[data-stele-ready]")
+      ?.getAttribute("data-stele-ready") !== old, before, { timeout: 15_000 });
+  } catch (error) {
+    process.stderr.write(`status: ${await page.locator("#host-status").textContent()}\nhost: ${stderr}\n`);
+    throw error;
+  }
+  process.stdout.write("verified plan approval from the browser full review\n");
+} finally {
+  if (browser) await browser.close();
+  child.kill("SIGINT");
+}
+const { code } = await exited;
+assert.equal(code, 0, `stele open exit: ${stderr}`);
+assert.match(stderr, /stopped the review host: interrupted/u);
+process.stdout.write("verified stele open stops on interrupt\n");

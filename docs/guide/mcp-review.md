@@ -21,7 +21,7 @@ Stele has no hosted MCP transport. The server runs next to the repository; inter
 | `stele_open_review` | Returns the same canonical snapshot. Renderer-enabled builds attach the `ui://stele/review/v1` MCP Apps resource. |
 | `stele_get_project` | Read-only: returns the [project snapshot](/reference/project-snapshot) of the whole project, optionally as an outline or for selected capabilities. |
 | `stele_run_evidence` | Runs exactly one run action the snapshot offers, reports progress, and returns the refreshed snapshot. |
-| `stele_approve_plan` | Approves explicitly named verification-plan entries with `via: mcp-ui`. |
+| `stele_approve_plan` | Approves explicitly named verification-plan entries with `via: mcp-ui`. Verification accepts these approvals. |
 | `stele_record_review` | Records a human `approved` or `changes-requested` decision for the displayed phase and scope. |
 | `stele_open_full_review` | Renderer-enabled builds only: exchanges the displayed snapshot digest for an opaque, loopback-only full-review URL. |
 
@@ -43,7 +43,7 @@ Plan snapshots declare `markdownVersion: 1`. Version 1 permits headings, paragra
 
 ## Review state and stale actions
 
-Verification-plan approval, linkage, execution, source freshness, and human review remain separate states. Human decisions are stored in `artifacts/review.json` with phase, scope, reviewer, date, decision, note, snapshot digest, and repository revision. Only a current implementation-phase change-level approval sets the report review stage.
+Verification-plan approval, linkage, execution, source freshness, and human review remain separate states. A stale evidence entry's `execution` carries `staleReason`, [why its inputs changed](/reference/cli#why-evidence-is-stale), and its `execution-stale` attention item says the same in one line, such as `The last run of scn.todo.591a3b429cf0.unit is stale: src/todo.ts changed`. The snapshot's `repository.inputDigest` covers the repository input set and every file below `openspec/`, so any reviewed input change makes a decision stale. Human decisions are stored in `artifacts/review.json` with phase, scope, reviewer, date, decision, note, snapshot digest, and repository revision. Only a current implementation-phase change-level approval sets the report review stage.
 
 Every mutation names the digest it was shown. Stele recomposes the snapshot under a project lock; if anything changed, it writes nothing and returns a `stale-snapshot` conflict with the current digest. Only one evidence run executes in a project at a time. Cancelling a run stops its test process tree and writes no evidence.
 
@@ -51,7 +51,34 @@ Every mutation names the digest it was shown. Stele recomposes the snapshot unde
 
 Published RC.8 and ordinary contributor builds have no renderer, `ui://` resource, or full-review URL; their seven structured tools remain available. A release build with `STELE_EMBED_REVIEW_UI=1` fetches one pinned private `@stele/review-ui` asset using `STELE_RELEASE_TOKEN`, verifies its tag, manifest, asset digest, and file digests, then embeds it in the native executables. The token and extracted files are build-time inputs only. Installed users need neither the token nor npm/network access to open the review.
 
-In an MCP Apps-capable host, register the installed native executable as a local stdio MCP server with arguments `mcp --root /absolute/path/to/project`, then call `stele_open_review` for a change scope and `plan` or `implementation` phase. The compact surface uses the returned snapshot and calls Stele's declared tools for evidence, plan approval, and review decisions. Its Open full review control asks the server for a fresh digest-checked target; the browser URL is loopback-only and contains an unguessable process token. Restart the host's MCP connection after replacing the executable so it advertises the conditional resource and tool set again.
+In an MCP Apps-capable host, register the installed native executable as a local stdio MCP server with arguments `mcp --root /absolute/path/to/project`, then call `stele_open_review` for a change scope and `plan` or `implementation` phase. The compact surface uses the returned snapshot and calls Stele's declared tools for evidence, plan approval, and review decisions. Its Open full review control asks the server for a fresh digest-checked target; the browser URL is loopback-only and contains an unguessable process token. The full review runs on the same local review host as [`stele open`](#review-in-the-browser), so plan approvals made there record `via: local-review`. Restart the host's MCP connection after replacing the executable so it advertises the conditional resource and tool set again.
+
+## Review in the browser
+
+Without an MCP Apps host, open the same full review from a terminal:
+
+```bash
+npx stele open --change my-change --phase plan
+npx stele open --change my-change --scenario scn.example.0123456789ab --no-browser
+```
+
+`stele open` composes the selected review, starts a local review host, prints its URL, and opens it in the system browser unless `--no-browser` is given. It runs until Ctrl-C, or until no request arrives for `--idle-timeout` (default `30m`). Release builds embed the renderer; a build without it refuses with exit code `2`. See [`stele open`](/reference/cli#stele-open) for every option.
+
+The host is one process-local server, whether `stele open` or `stele_open_full_review` started it:
+
+- It listens on `127.0.0.1` only, at a port the operating system chooses, and answers only loopback peers whose `Host` is exactly that address, so a DNS-rebound name is refused.
+- Every path starts with a 256-bit session token. A request with an `Origin` must come from the host itself; a state change must be a same-origin `POST` with a JSON body of at most 64 KiB. A cross-site fetch or form is refused before any project data is read.
+- Responses forbid caching, content sniffing, referrers, and framing, and a content security policy allows scripts, styles, images, media, and connections only from the host.
+- The renderer can navigate phases, refresh, run an offered run action, approve chosen plan entries, and record a decision. Each action names the displayed digest and goes through the shared services; plan approvals record `via: local-review` with the reviewer's name. The host grants nothing else, such as UI discovery or capture.
+
+Besides the page, the renderer files, and the review actions, the host serves read-only data for renderers:
+
+| Route | Result |
+|---|---|
+| `api/snapshot?phase=` | The `ReviewSnapshotV1` of the host's scope and selection. |
+| `api/ui?phase=` | The scope's `UiReviewV1`, or `404` when the scope has no UI verification plan. |
+| `api/project` | The project's canonical [`ProjectSnapshotV1`](/reference/project-snapshot), the same bytes as `stele project --json`. `outline=1` returns the outline and each `capability=ID` presents that capability in full; an unknown capability is rejected with no snapshot. No renderer view uses it yet. |
+| `media/<sha256 hex>` | A capture's screenshot, diff, recording, or JSON attachment, with its declared media type and byte ranges. Only a digest that a stored capture or preview result of the scope references is served, from a file inside `artifacts/ui/` that still matches the digest and its declared size; anything else is `404`. The host reads only local files: a reference whose file exists only in [artifact storage](/reference/cli#stele-artifacts) is `404`. |
 
 ## Canonical fixtures
 

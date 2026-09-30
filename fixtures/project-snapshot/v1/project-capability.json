@@ -6,9 +6,9 @@
   "revision": "d5d685bc0ec868840d73888aadea4e1685e1b134",
   "repository": {
     "dirty": true,
-    "inputDigest": "c518c40a2f83dc7bf554138a6b4fc2362fa0eeff30242384d8225d44bc2d9445"
+    "inputDigest": "sha256:1da9d7d6b49f074ef1653820066b573c1e6f561686e82129ab8aba2a2dec076e"
   },
-  "digest": "sha256:5d9253c147ad753ccbbe6ed717fd51373dc93794a9baca210d87a5d9ff02b079",
+  "digest": "sha256:185ea61317b695d2694f0d4ef87abbd13115359e90373c4a79af2468de54d93d",
   "selection": {
     "capabilities": [
       "catalog"
@@ -175,10 +175,16 @@
                   "linkage": "linked",
                   "execution": {
                     "status": "passed",
-                    "freshness": "stale"
+                    "freshness": "stale",
+                    "runRevision": "d5d685bc0ec868840d73888aadea4e1685e1b134",
+                    "staleReason": {
+                      "codes": [
+                        "inputs-changed"
+                      ]
+                    }
                   },
                   "sourceComparison": {
-                    "status": "unknown"
+                    "status": "unchanged"
                   },
                   "tests": [
                     {
@@ -189,7 +195,8 @@
                       "digest": "sha256:bfceb623264a14a108b21a39f8edfe2b448080573e3c3f1b800259f39abf3ca0",
                       "run": {
                         "outcome": "passed",
-                        "comparison": "unknown"
+                        "revision": "d5d685bc0ec868840d73888aadea4e1685e1b134",
+                        "comparison": "unchanged"
                       }
                     }
                   ],
@@ -482,7 +489,7 @@
       },
       "class": "staleness",
       "code": "execution-stale",
-      "reason": "scn.catalog.2b3c4d5e6f7a.e2e last ran with repository inputs that have changed since",
+      "reason": "The last run of scn.catalog.2b3c4d5e6f7a.e2e is stale: inputs changed",
       "target": {
         "kind": "evidence",
         "id": "scn.catalog.2b3c4d5e6f7a.e2e",

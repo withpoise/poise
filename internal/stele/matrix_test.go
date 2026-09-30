@@ -21,7 +21,8 @@ func fixtureMatrix(t *testing.T, root string, executions ...TestExecution) *Targ
 	}
 	return buildTargetMatrix(matrixInput{
 		parsed: parsed, plan: plan, anchors: anchors, executions: indexExecutions(&Evidence{Executions: executions}),
-		inputDigest: "current", targets: scope.targets,
+		freshness: digestFreshness(&Evidence{InputDigest: "current", Executions: executions}, "current"),
+		targets:   scope.targets,
 	})
 }
 

@@ -30,9 +30,10 @@ var runExactTest = executeExactTest
 var errUnsupportedTestExtension = errors.New("unsupported test file extension")
 
 var (
-	computeScenarioDigest = ComputeInputDigest
-	parseScenarioSpecs    = parseScopeSpecs
-	scanScenarioAnchors   = ScanAnchors
+	// newScenarioInputs computes the input sets of a run over the disk.
+	newScenarioInputs   = func(root string) (*inputContext, error) { return newInputContext(diskFiles{}, root) }
+	parseScenarioSpecs  = parseScopeSpecs
+	scanScenarioAnchors = ScanAnchors
 	// scanScenarioLanguages lists the language adapters that analyzed the
 	// scan; the analysis of the anchor scan is reused.
 	scanScenarioLanguages = func(root string) ([]EvidenceLanguageAdapter, error) {
@@ -77,9 +78,9 @@ func scenarioAnchorSortKey(anchor Anchor) string {
 }
 
 // evidenceSchemaVersion is the evidence file format: version 3 records the
-// input digest of every execution, and version 4 the language adapters that
-// analyzed the run, whose identity the input digest now includes.
-const evidenceSchemaVersion = 4
+// input digest of every execution, version 4 the language adapters that
+// analyzed the run, and version 5 each execution's own input set.
+const evidenceSchemaVersion = 5
 
 // testRequest selects what `stele test` runs and where its evidence goes.
 type testRequest struct {
@@ -109,8 +110,10 @@ var errRunCancelled = errors.New("the test run was cancelled")
 // for a targeted run, the executions that ran.
 type testRun struct {
 	evidence Evidence
-	selected []TestExecution
-	targeted bool
+	// freshness is why the stored executions kept by the run are stale.
+	freshness inputFreshness
+	selected  []TestExecution
+	targeted  bool
 	// parsed holds the scope's specifications, and incomplete the batches
 	// that did not complete, for the human report.
 	parsed     ParsedSpecs
@@ -128,7 +131,7 @@ func runScopeTests(request testRequest) (testRun, error) {
 	if err := requireScopeSpecs(root, request.scope); err != nil {
 		return testRun{}, err
 	}
-	inputDigest, err := computeScenarioDigest(root)
+	inputs, err := newScenarioInputs(root)
 	if err != nil {
 		return testRun{}, err
 	}
@@ -153,14 +156,23 @@ func runScopeTests(request testRequest) (testRun, error) {
 			return testRun{}, err
 		}
 	}
+	recorded, err := recordInputs(inputs, parsed, anchors, selectedGroups)
+	if err != nil {
+		return testRun{}, err
+	}
 	observer := request.observer
 	if observer == nil {
 		observer = silentProgress{}
 	}
+	inputDigest := inputs.repositorySet().Digest
 	executions, incomplete := executeCancellableGroups(request.cancel, root, selectedGroups, inputDigest, observer,
 		parsed)
 	if request.cancel != nil && request.cancel.Err() != nil {
 		return testRun{}, errRunCancelled
+	}
+	revision, _ := gitState(root)
+	for index := range executions {
+		recorded.stamp(&executions[index], revision)
 	}
 	if request.scope.storage != nil {
 		digestAttachments(root, executions)
@@ -169,23 +181,42 @@ func runScopeTests(request testRequest) (testRun, error) {
 	if run.targeted {
 		run.selected = executions
 	}
+	run.evidence.LanguageAdapters = adapters
+	return storeRun(request, inputs, run, groups, executions, recorded)
+}
 
+// storeRun assembles a run's evidence with the stored executions a targeted
+// run keeps, judges those against the current inputs, and writes the
+// evidence file, merged into the stored one when the run merges.
+func storeRun(request testRequest, inputs *inputContext, run testRun, groups []testGroup,
+	executions []TestExecution, recorded recordedInputs,
+) (testRun, error) {
 	var stored Evidence
 	merging := (request.merge || run.targeted) && request.evidencePath != "" &&
-		readJSON(resolveWithin(root, request.evidencePath), &stored)
+		readJSON(resolveWithin(request.root, request.evidencePath), &stored)
+	if merging || run.targeted {
+		var err error
+		if run.freshness, err = inputs.judge(&stored); err != nil {
+			return testRun{}, err
+		}
+	}
+	run.freshness.current(executions)
 	if run.targeted {
 		executions = withStoredExecutions(groups, executions, stored)
 	}
-	run.evidence = assembleEvidence(root, inputDigest, parsed, groups, executions)
+	adapters := run.evidence.LanguageAdapters
+	run.evidence = assembleEvidence(request.root, inputs.repositorySet().Digest, run.parsed, groups, executions,
+		run.freshness)
 	run.evidence.LanguageAdapters = adapters
+	run.evidence.InputSets = referencedInputSets(executions, recorded.sets, stored.InputSets)
 	if request.evidencePath == "" {
 		return run, nil
 	}
 	file := run.evidence
 	if merging {
-		file = mergeEvidence(stored, run.evidence)
+		file = mergeEvidence(stored, run.evidence, run.freshness)
 	}
-	if err := writeJSON(resolveWithin(root, request.evidencePath), file); err != nil {
+	if err := writeJSON(resolveWithin(request.root, request.evidencePath), file); err != nil {
 		return testRun{}, err
 	}
 	return run, nil
@@ -391,15 +422,19 @@ func withStoredExecutions(groups []testGroup, executions []TestExecution, stored
 }
 
 // mergeEvidence combines a scope's evidence with the stored evidence of other
-// tests and scenarios. Stored scenario outcomes from other inputs are stale,
-// and the aggregate outcome covers every scenario in the file.
-func mergeEvidence(stored, scope Evidence) Evidence {
+// tests and scenarios. A stored scenario outcome is stale when one of its
+// stored executions is, and the aggregate outcome covers every scenario in
+// the file.
+//
+// @implements req.execution.7e4755bd8f60 Keep untouched stored outcomes current
+func mergeEvidence(stored, scope Evidence, freshness inputFreshness) Evidence {
 	merged := scope
 	keys := make(map[testGroupKey]bool, len(scope.Executions))
 	for _, execution := range scope.Executions {
 		keys[executionKey(execution)] = true
 	}
 	merged.Executions = append([]TestExecution{}, scope.Executions...)
+	staleScenarios := map[string]bool{}
 	for _, execution := range stored.Executions {
 		if keys[executionKey(execution)] {
 			continue
@@ -408,6 +443,9 @@ func mergeEvidence(stored, scope Evidence) Evidence {
 			execution.InputDigest = stored.InputDigest
 		}
 		merged.Executions = append(merged.Executions, execution)
+		for _, id := range execution.ScenarioIDs {
+			staleScenarios[id] = staleScenarios[id] || freshness.stale(execution)
+		}
 	}
 	sort.Slice(merged.Executions, func(i, j int) bool {
 		left, right := executionKey(merged.Executions[i]), executionKey(merged.Executions[j])
@@ -422,13 +460,14 @@ func mergeEvidence(stored, scope Evidence) Evidence {
 		if identities[scenario.ID] {
 			continue
 		}
-		if stored.InputDigest != scope.InputDigest {
+		if staleScenarios[scenario.ID] || stored.SchemaVersion < evidenceSchemaVersion {
 			scenario = ScenarioOutcome{ID: scenario.ID, Outcome: "stale"}
 		}
 		merged.Scenarios = append(merged.Scenarios, scenario)
 	}
 	sort.Slice(merged.Scenarios, func(i, j int) bool { return merged.Scenarios[i].ID < merged.Scenarios[j].ID })
 	merged.Outcome = aggregateScenarioOutcome(merged.Scenarios)
+	merged.InputSets = referencedInputSets(merged.Executions, setsByDigest(scope.InputSets), stored.InputSets)
 	return merged
 }
 
@@ -621,8 +660,9 @@ func assembleEvidence(
 	parsed ParsedSpecs,
 	groups []testGroup,
 	executions []TestExecution,
+	freshness inputFreshness,
 ) Evidence {
-	scenarios := scenarioOutcomes(parsed, groups, executions, inputDigest)
+	scenarios := scenarioOutcomes(parsed, groups, executions, freshness)
 	revision, _ := gitState(root)
 	return Evidence{
 		SchemaVersion:    evidenceSchemaVersion,
@@ -643,12 +683,12 @@ var outcomeRank = map[string]int{"": 0, "passed": 1, "not-run": 2, "stale": 3, "
 
 // scenarioOutcomes decides each scenario's outcome from the executions of the
 // scope's test groups. A group without an execution has not run, and an
-// execution recorded for other inputs is stale.
+// execution whose inputs changed is stale.
 func scenarioOutcomes(
 	parsed ParsedSpecs,
 	groups []testGroup,
 	executions []TestExecution,
-	inputDigest string,
+	freshness inputFreshness,
 ) []ScenarioOutcome {
 	byKey := make(map[testGroupKey]TestExecution, len(executions))
 	for _, execution := range executions {
@@ -662,7 +702,7 @@ func scenarioOutcomes(
 		switch {
 		case !found:
 			outcome = "not-run"
-		case execution.InputDigest != inputDigest:
+		case freshness.stale(execution):
 			outcome = "stale"
 		}
 		for _, id := range group.IDs {

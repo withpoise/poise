@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 )
 
 // OpenSpecVersion is the pinned OpenSpec release.
@@ -34,6 +35,8 @@ Usage:
                 [--by NAME] [--root PATH]
   stele review [--change ID | --specs] [--phase plan|implementation] [--path PATH]
                [--requirement ID | --scenario ID] [--root PATH] [--output-file PATH] [--json]
+  stele open [--change ID | --specs] [--phase plan|implementation] [--path PATH]
+             [--requirement ID | --scenario ID] [--no-browser] [--idle-timeout DURATION] [--root PATH]
   stele project [--outline | --capability ID...] [--root PATH] [--output-file PATH] [--json]
   stele mcp --root PATH
   stele artifacts push [DIGEST...] [--dry-run] [--evidence-file PATH] [--root PATH] [--json]
@@ -65,6 +68,9 @@ credentials come only from AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, and AWS_SES
 url prints a presigned link, 15 minutes by default, that is never written anywhere.
 stele language conformance runs a language adapter against the canonical protocol cases shipped in the
 package's fixtures/language-adapter/v1 and any --cases of its own.
+stele open serves the full review from the embedded renderer on 127.0.0.1 only, prints its URL, and opens
+it in the system browser unless --no-browser is given. It runs until Ctrl-C, or until no request arrives for
+--idle-timeout (default 30m; 0 never stops). Plan approvals made there record via local-review.
 stele lsp runs the language server for editors over standard input and output.
 --report and --evidence are deprecated aliases of --report-file and --evidence-file until 0.2.0.
 
@@ -119,6 +125,9 @@ type options struct {
 	reviewPath       string
 	requirementID    string
 	reviewScenarioID string
+	// noBrowser and idleTimeout are the stele open options.
+	noBrowser   bool
+	idleTimeout time.Duration
 	// deprecated lists the deprecated flags that were used.
 	deprecated []deprecatedFlag
 	// every is set while one scope of an --all run executes.
@@ -224,7 +233,7 @@ func Run(arguments []string, stdout, stderr io.Writer) int {
 			return writeCommandError(stderr, errUnknownPlanCommand)
 		}
 		command, rest = "plan migrate", rest[1:]
-	case "init", "ids", "annotate", "verify", "test", "validate", "check", "approve", "index", "review":
+	case "init", "ids", "annotate", "verify", "test", "validate", "check", "approve", "index", "review", "open":
 	default:
 		_, _ = fmt.Fprintf(stderr, "stele: unknown command: %s\n", command)
 		return 2
@@ -285,6 +294,8 @@ func routeCommand(command string, parsed options, stdout, stderr io.Writer) int 
 		return indexCommand(parsed, stdout, stderr)
 	case "review":
 		return reviewCommand(parsed, stdout, stderr)
+	case "open":
+		return openCommand(parsed, stdout, stderr)
 	case "annotate":
 		return annotateCommand(parsed, stdout, stderr)
 	case "check":
@@ -553,11 +564,8 @@ func registerCommandFlags(flags *flag.FlagSet, command string, parsed *options) 
 	case "index":
 		flags.Var(listFlag{&parsed.selectedTargets}, "target", "targets to cover")
 		flags.BoolVar(&parsed.allScopes, "all", false, "check the current specifications and every active change")
-	case "review":
-		flags.StringVar(&parsed.reviewPhase, "phase", reviewPhaseImplementation, "review phase")
-		flags.StringVar(&parsed.reviewPath, "path", "", "specification path")
-		flags.StringVar(&parsed.requirementID, "requirement", "", "requirement ID")
-		flags.StringVar(&parsed.reviewScenarioID, "scenario", "", "scenario ID")
+	case "review", "open":
+		registerReviewFlags(flags, command, parsed)
 	case "verify", "validate", "check":
 		flags.BoolVar(&parsed.strictVersions, "strict-versions", false, "fail on backend version drift")
 		registerSummaryFlags(flags, parsed)
@@ -574,6 +582,20 @@ func registerCommandFlags(flags *flag.FlagSet, command string, parsed *options) 
 		flags.BoolVar(&parsed.allScopes, "all", false, "check the current specifications and every active change")
 	}
 	flags.BoolVar(&parsed.specs, "specs", false, "use the current specifications")
+}
+
+// registerReviewFlags adds the review selection options of stele review and
+// stele open, and the host options of stele open.
+func registerReviewFlags(flags *flag.FlagSet, command string, parsed *options) {
+	flags.StringVar(&parsed.reviewPhase, "phase", reviewPhaseImplementation, "review phase")
+	flags.StringVar(&parsed.reviewPath, "path", "", "specification path")
+	flags.StringVar(&parsed.requirementID, "requirement", "", "requirement ID")
+	flags.StringVar(&parsed.reviewScenarioID, "scenario", "", "scenario ID")
+	if command == "open" {
+		flags.BoolVar(&parsed.noBrowser, "no-browser", false, "print the URL without opening a browser")
+		flags.DurationVar(&parsed.idleTimeout, "idle-timeout", defaultReviewHostIdleTimeout,
+			"stop after this long without a request; 0 never stops")
+	}
 }
 
 // registerUIFlags adds the options of the ui subcommands, and reports
@@ -658,6 +680,9 @@ func withConfig(parsed options) (options, error) {
 	if _, err = parseLanguagesConfig(config.Languages); err != nil {
 		return options{}, err
 	}
+	if _, err = parseInputsConfig(config.Inputs); err != nil {
+		return options{}, err
+	}
 	if parsed.artifactStorage, err = parseArtifactStorage(config.ArtifactStorage); err != nil {
 		return options{}, err
 	}
@@ -693,7 +718,7 @@ func verifyCommand(parsed options, stdout, stderr io.Writer) int {
 	if report.Mode == "implementation" {
 		input.testsRelevant = true
 		input.executions = storedExecutions(parsed.root, report)
-		input.currentDigest = report.Repository.InputDigest
+		input.freshness = report.freshness
 		if report.Verdicts.Overall != "pass" {
 			input.notes = append(input.notes, "overall "+report.Verdicts.Overall+
 				" (test execution "+strings.ReplaceAll(report.Verdicts.Execution, "-", " ")+
@@ -774,7 +799,7 @@ func testCommand(parsed options, stdout, stderr io.Writer) int {
 	}
 	input := humanReportInput{
 		command: "test", scope: scope, specs: run.parsed.Requirements,
-		executions: executions, currentDigest: run.evidence.InputDigest, testsRelevant: true,
+		executions: executions, freshness: run.freshness, testsRelevant: true,
 		duration: &duration, passed: passed, incomplete: run.incomplete,
 	}
 	if run.targeted {
@@ -790,12 +815,12 @@ func testCommand(parsed options, stdout, stderr io.Writer) int {
 	return resultExitCode(passed)
 }
 
-// staleExecutions returns the stored executions of a targeted run's scope that
-// ran with other inputs.
+// staleExecutions returns the stored executions of a targeted run's scope
+// whose inputs changed.
 func staleExecutions(run testRun) []TestExecution {
 	stale := make([]TestExecution, 0)
 	for _, execution := range run.evidence.Executions {
-		if execution.InputDigest != run.evidence.InputDigest {
+		if run.freshness.stale(execution) {
 			stale = append(stale, execution)
 		}
 	}
@@ -863,7 +888,7 @@ func validateCommand(parsed options, stdout, stderr io.Writer) int {
 		(report.UI == nil || report.Verdicts.UI == "passed")
 	input := humanReportInput{
 		command: "validate", scope: scope, report: &report,
-		executions: evidence.Executions, currentDigest: evidence.InputDigest, testsRelevant: true,
+		executions: evidence.Executions, freshness: run.freshness, testsRelevant: true,
 		openSpec: &openSpecPassed, duration: &duration, passed: passed, incomplete: run.incomplete,
 	}
 	if parsed.json {

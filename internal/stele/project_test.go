@@ -113,6 +113,10 @@ func writeProjectRuns(t *testing.T, root string, runs map[string]string, scenari
 	for _, key := range sortedKeys(runs) {
 		path, selector, _ := strings.Cut(key, "#")
 		execution := storedRun(path, selector, runs[key], inputDigest)
+		// Every fixture test proves the scenario named like its file.
+		name, _, _ := strings.Cut(filepath.Base(path), ".")
+		_, scenario := projectIDs(name)
+		execution.ScenarioIDs = []string{scenario}
 		if contains(stale, key) {
 			execution.InputDigest = strings.Repeat("0", 64)
 		}
@@ -121,6 +125,7 @@ func writeProjectRuns(t *testing.T, root string, runs map[string]string, scenari
 	for _, id := range sortedKeys(scenarios) {
 		evidence.Scenarios = append(evidence.Scenarios, ScenarioOutcome{ID: id, Outcome: scenarios[id]})
 	}
+	evidence = recordedNow(t, root, evidence)
 	if err := writeJSON(filepath.Join(root, defaultEvidencePath), evidence); err != nil {
 		t.Fatal(err)
 	}
@@ -294,7 +299,7 @@ func TestProjectSnapshotCarriesOnlyLocalRepositoryIdentity(t *testing.T) {
 		"\nexport function beta() { return 2; }\n")
 	snapshot := mustProject(t, root, ProjectRequest{})
 	if snapshot.Project.Name != filepath.Base(root) || snapshot.Revision != revision || !snapshot.Repository.Dirty ||
-		len(snapshot.Repository.InputDigest) != 64 {
+		!strings.HasPrefix(snapshot.Repository.InputDigest, "sha256:") {
 		t.Fatalf("identity = %#v %q %#v", snapshot.Project, snapshot.Revision, snapshot.Repository)
 	}
 	content, err := CanonicalProjectJSON(snapshot)
@@ -452,5 +457,40 @@ func TestProjectSnapshotWithoutCurrentSpecificationsOrChanges(t *testing.T) {
 	}
 	if _, err := ComposeProjectSnapshot(root, ProjectRequest{}); err == nil {
 		t.Fatal("an invalid configuration was accepted")
+	}
+}
+
+// @verifies scn.execution.4b89406cc9f8.unit
+func TestProjectSnapshotCarriesTheStaleReason(t *testing.T) {
+	root := bookFixture(t)
+	writeFixture(t, root, "src/config.json", "{}\n")
+	_, alphaScn := projectIDs("alpha")
+	unit := storedRun("tests/alpha.test.mts", "alpha works", "passed", "")
+	e2e := storedRun("tests/e2e/alpha.test.mts", "alpha works end to end", "passed", "")
+	e2e.EndToEnd = true
+	evidence := recordedNow(t, root, Evidence{
+		InputDigest: currentDigest(t, root), TestedRevision: "r1", Executions: []TestExecution{unit, e2e},
+		Scenarios: []ScenarioOutcome{{ID: alphaScn, Outcome: "passed"}},
+	})
+	if err := writeJSON(filepath.Join(root, defaultEvidencePath), evidence); err != nil {
+		t.Fatal(err)
+	}
+	writeFixture(t, root, "src/config.json", "{\"changed\":true}\n")
+	snapshot := mustProject(t, root, ProjectRequest{})
+	scenario := (*projectCapability(t, snapshot, "alpha").Requirements)[0].Scenarios[0]
+	widened := scenarioEvidence(t, scenario.ReviewScenario, "e2e").Execution
+	if widened.Freshness != "stale" || widened.StaleReason == nil ||
+		!slices.Equal(widened.StaleReason.Codes, []string{staleInputsChanged}) ||
+		!slices.Contains(widened.StaleReason.Changed.Files, "src/config.json") {
+		t.Fatalf("e2e execution = %#v", widened)
+	}
+	if scoped := scenarioEvidence(t, scenario.ReviewScenario, "unit").Execution; scoped.Freshness != "current" {
+		t.Fatalf("unit execution = %#v", scoped)
+	}
+	if !slices.ContainsFunc(snapshot.Attention, func(item ProjectAttentionItem) bool {
+		return item.Code == "execution-stale" && item.Target.ID == alphaScn+".e2e" &&
+			strings.HasSuffix(item.Reason, "is stale: src/config.json changed")
+	}) {
+		t.Fatalf("attention = %#v", snapshot.Attention)
 	}
 }
