@@ -29,7 +29,7 @@ The actively developed Stele core is currently distributed privately. Maintainer
 With an authorized private release tarball, install it and let Stele set up the project:
 
 ```bash
-npm install --save-dev ./vendor/stele-spec-0.1.0-rc.13.tgz
+npm install --save-dev ./vendor/stele-spec-0.1.0-rc.14.tgz
 npx stele init
 ```
 

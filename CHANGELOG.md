@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.1.0-rc.14 — Release candidate
+
+Everything below, up to 0.1.0-rc.6, is new since that release: 0.1.0-rc.7 and rc.8 were published without their own notes, and rc.9–rc.13 were never published.
+
 - **Language adapters do all linkage; core has no language scanner.** Every `stele` executable embeds the first-party adapters of a pinned `stele-languages` release: `stele-typescript` for TypeScript and JavaScript, which runs on Node.js 24 or newer, and `stele-go` for its own platform. Stele extracts them to a SHA-256-named user cache and runs them as commands; no configuration or network access is needed. Each adapter receives one analyze request per command with all of its files, and Stele builds the existing anchors, including `@presents` and `@captures`, from the validated answer. The line-based TypeScript lexer and the built-in Go scanner are gone.
 - **`languages` in `stele.config.json`.** A strictly decoded object that adds an adapter for another language (`"stele-python": {"command": [...]}`), replaces a built-in adapter's command, narrows the extensions an adapter handles (`"extensions"`), or turns one off (`"enabled": false`). Files go to adapters by the extensions they describe; two adapters for one extension exit with code `2`.
 - **Evidence schema 4.** Evidence lists the adapters that analyzed a run in `languageAdapters` (name, version, source, artifact SHA-256, output digest), and the input digest includes each adapter's identity, so a changed adapter makes outcomes stale. Older evidence is still read and is stale once.
