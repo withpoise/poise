@@ -47,12 +47,72 @@ func TestCommittedFixturesAreCurrent(t *testing.T) {
 	}
 }
 
-func TestCheckReportsAndWriteReplacesAStaleFixture(t *testing.T) {
+// copyCorpora copies both committed fixture corpora into a new repository.
+func copyCorpora(t *testing.T) string {
+	t.Helper()
 	repository := t.TempDir()
-	target := filepath.Join(repository, filepath.FromSlash(fixtureDirectory))
-	if err := copyTree(filepath.Join("..", "..", filepath.FromSlash(fixtureDirectory)), target); err != nil {
+	for _, fixtures := range fixtureCorpora {
+		source := filepath.Join("..", "..", filepath.FromSlash(fixtures.directory))
+		if err := copyTree(source, filepath.Join(repository, filepath.FromSlash(fixtures.directory))); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return repository
+}
+
+// @verifies scn.projectsnapshot.faa675e79c62.integration
+func TestCommittedProjectFixturesAreCurrent(t *testing.T) {
+	directory := filepath.Join("..", "..", filepath.FromSlash(projectFixtureDirectory))
+	first, err := generateProjectSnapshots(directory)
+	if err != nil {
 		t.Fatal(err)
 	}
+	second, err := generateProjectSnapshots(directory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(first) != 3 {
+		t.Fatalf("project snapshots = %d", len(first))
+	}
+	for name, content := range first {
+		committed, err := os.ReadFile(filepath.Join(directory, name))
+		if err != nil || !bytes.Equal(content, second[name]) || !bytes.Equal(content, committed) {
+			t.Fatalf("%s is not byte-stable and committed: %v", name, err)
+		}
+	}
+	repository := copyCorpora(t)
+	edited := filepath.Join(repository, filepath.FromSlash(projectFixtureDirectory), "project-outline.json")
+	if err := os.WriteFile(edited, []byte("{}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var stderr bytes.Buffer
+	if code := run([]string{"--check"}, repository, io.Discard, &stderr); code != 1 ||
+		!strings.Contains(stderr.String(), "fixtures/project-snapshot/v1/project-outline.json is not current") ||
+		strings.Contains(stderr.String(), "project.json is not current") {
+		t.Fatalf("check = %d: %s", code, stderr.String())
+	}
+	prepared := filepath.Join(t.TempDir(), "bookshop")
+	var stdout bytes.Buffer
+	if code := run([]string{"--materialize", prepared, "--project", "bookshop"}, repository, &stdout,
+		io.Discard); code != 0 ||
+		!strings.Contains(stdout.String(), "prepared "+prepared) {
+		t.Fatalf("materialize project = %d %q", code, stdout.String())
+	}
+	if _, err := os.Stat(filepath.Join(prepared, "artifacts", "review.json")); err != nil {
+		t.Fatalf("the prepared project has no recorded decisions: %v", err)
+	}
+	if code := run([]string{"--materialize", t.TempDir(), "--project", "bookshop"}, t.TempDir(), io.Discard,
+		io.Discard); code != 2 {
+		t.Fatalf("materialize project without a fixture = %d", code)
+	}
+	if _, err := generateProjectSnapshots(t.TempDir()); err == nil {
+		t.Fatal("a missing project fixture was generated")
+	}
+}
+
+func TestCheckReportsAndWriteReplacesAStaleFixture(t *testing.T) {
+	repository := copyCorpora(t)
+	target := filepath.Join(repository, filepath.FromSlash(fixtureDirectory))
 	stale := filepath.Join(target, "plan-change.json")
 	if err := os.WriteFile(stale, []byte("{}\n"), 0o644); err != nil {
 		t.Fatal(err)
@@ -170,7 +230,7 @@ func commitFixtureProject(t *testing.T) (string, string) {
 	if err := copyTree(filepath.Join(directory, filepath.FromSlash(fixture.Project)), prepared); err != nil {
 		t.Fatal(err)
 	}
-	revision, err := commit(prepared, fixture)
+	revision, err := commit(prepared, fixture.Commit)
 	if err != nil {
 		t.Fatal(err)
 	}

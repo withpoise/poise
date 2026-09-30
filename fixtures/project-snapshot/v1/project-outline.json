@@ -1,0 +1,331 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "name": "bookshop"
+  },
+  "revision": "d5d685bc0ec868840d73888aadea4e1685e1b134",
+  "repository": {
+    "dirty": true,
+    "inputDigest": "c518c40a2f83dc7bf554138a6b4fc2362fa0eeff30242384d8225d44bc2d9445"
+  },
+  "digest": "sha256:5d9253c147ad753ccbbe6ed717fd51373dc93794a9baca210d87a5d9ff02b079",
+  "selection": {
+    "outline": true
+  },
+  "capabilities": [
+    {
+      "id": "cart",
+      "path": "openspec/specs/cart/spec.md",
+      "purpose": "Let shoppers collect the books they want to buy.",
+      "changes": [],
+      "counts": {
+        "requirements": 1,
+        "scenarios": 2,
+        "execution": {
+          "passed": 0,
+          "failed": 1,
+          "stale": 0,
+          "notRun": 1
+        }
+      },
+      "humanReview": {
+        "status": "not-reviewed"
+      }
+    },
+    {
+      "id": "catalog",
+      "path": "openspec/specs/catalog/spec.md",
+      "purpose": "Let shoppers find the books the shop sells.",
+      "changes": [
+        "search"
+      ],
+      "counts": {
+        "requirements": 1,
+        "scenarios": 2,
+        "execution": {
+          "passed": 1,
+          "failed": 0,
+          "stale": 1,
+          "notRun": 0
+        }
+      },
+      "humanReview": {
+        "status": "not-reviewed"
+      }
+    }
+  ],
+  "changes": [
+    {
+      "id": "gift-cards",
+      "stage": "approved",
+      "basis": {
+        "planApproval": {
+          "status": "approved",
+          "approved": 1,
+          "stale": 0,
+          "total": 1
+        },
+        "tasks": {
+          "done": 0,
+          "total": 2
+        },
+        "anchored": false,
+        "verdicts": {
+          "linkage": "fail",
+          "execution": "not-run",
+          "overall": "fail"
+        },
+        "humanReview": "not-reviewed"
+      },
+      "blockedBy": [
+        "not-started",
+        "tasks-incomplete",
+        "linkage-failing",
+        "evidence-not-run",
+        "human-review-pending"
+      ],
+      "counts": {
+        "requirements": 1,
+        "scenarios": 1
+      },
+      "attentionTotal": 3,
+      "capabilities": [
+        "gift-cards"
+      ]
+    },
+    {
+      "id": "order-history",
+      "stage": "implementing",
+      "basis": {
+        "planApproval": {
+          "status": "approved",
+          "approved": 1,
+          "stale": 0,
+          "total": 1
+        },
+        "tasks": {
+          "done": 2,
+          "total": 4
+        },
+        "anchored": true,
+        "verdicts": {
+          "linkage": "pass",
+          "execution": "failed",
+          "overall": "fail"
+        },
+        "humanReview": "not-reviewed"
+      },
+      "blockedBy": [
+        "tasks-incomplete",
+        "evidence-failing",
+        "human-review-pending"
+      ],
+      "counts": {
+        "requirements": 1,
+        "scenarios": 1
+      },
+      "attentionTotal": 2,
+      "capabilities": [
+        "order-history"
+      ]
+    },
+    {
+      "id": "returns",
+      "stage": "reviewed",
+      "basis": {
+        "planApproval": {
+          "status": "approved",
+          "approved": 1,
+          "stale": 0,
+          "total": 1
+        },
+        "tasks": {
+          "done": 2,
+          "total": 2
+        },
+        "anchored": true,
+        "verdicts": {
+          "linkage": "pass",
+          "execution": "passed",
+          "overall": "pass"
+        },
+        "humanReview": "approved"
+      },
+      "blockedBy": [],
+      "counts": {
+        "requirements": 1,
+        "scenarios": 1
+      },
+      "attentionTotal": 0,
+      "capabilities": [
+        "returns"
+      ]
+    },
+    {
+      "id": "search",
+      "stage": "verified",
+      "basis": {
+        "planApproval": {
+          "status": "approved",
+          "approved": 1,
+          "stale": 0,
+          "total": 1
+        },
+        "tasks": {
+          "done": 3,
+          "total": 3
+        },
+        "anchored": true,
+        "verdicts": {
+          "linkage": "pass",
+          "execution": "passed",
+          "overall": "pass"
+        },
+        "humanReview": "not-reviewed"
+      },
+      "blockedBy": [
+        "human-review-pending"
+      ],
+      "counts": {
+        "requirements": 1,
+        "scenarios": 1
+      },
+      "attentionTotal": 1,
+      "capabilities": [
+        "catalog"
+      ]
+    },
+    {
+      "id": "wishlist",
+      "stage": "planned",
+      "basis": {
+        "planApproval": {
+          "status": "unapproved",
+          "approved": 0,
+          "stale": 0,
+          "total": 1
+        },
+        "tasks": {
+          "done": 0,
+          "total": 3
+        },
+        "anchored": false,
+        "verdicts": {
+          "linkage": "fail",
+          "execution": "not-run",
+          "overall": "fail"
+        },
+        "humanReview": "not-reviewed"
+      },
+      "blockedBy": [
+        "plan-unapproved",
+        "not-started",
+        "tasks-incomplete",
+        "linkage-failing",
+        "evidence-not-run",
+        "human-review-pending"
+      ],
+      "counts": {
+        "requirements": 1,
+        "scenarios": 1
+      },
+      "attentionTotal": 4,
+      "capabilities": [
+        "wishlist"
+      ]
+    }
+  ],
+  "attention": [
+    {
+      "scope": {
+        "kind": "specs",
+        "id": "specs"
+      },
+      "class": "failure",
+      "code": "execution-failed",
+      "reason": "The last run of scn.cart.5e6f7a8b9c0d.unit failed",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.cart.5e6f7a8b9c0d.unit",
+        "path": "openspec/specs/cart/spec.md",
+        "requirementId": "req.cart.4d5e6f7a8b9c",
+        "scenarioId": "scn.cart.5e6f7a8b9c0d"
+      }
+    },
+    {
+      "scope": {
+        "kind": "change",
+        "id": "order-history"
+      },
+      "class": "failure",
+      "code": "evidence-failed",
+      "reason": "Evidence of change order-history failed its last run",
+      "target": {
+        "kind": "change",
+        "id": "order-history"
+      }
+    },
+    {
+      "scope": {
+        "kind": "specs",
+        "id": "specs"
+      },
+      "class": "staleness",
+      "code": "execution-stale",
+      "reason": "scn.catalog.2b3c4d5e6f7a.e2e last ran with repository inputs that have changed since",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.catalog.2b3c4d5e6f7a.e2e",
+        "path": "openspec/specs/catalog/spec.md",
+        "requirementId": "req.catalog.1a2b3c4d5e6f",
+        "scenarioId": "scn.catalog.2b3c4d5e6f7a"
+      }
+    },
+    {
+      "scope": {
+        "kind": "specs",
+        "id": "specs"
+      },
+      "class": "missing",
+      "code": "evidence-missing",
+      "reason": "scn.cart.6f7a8b9c0d1e has no planned evidence",
+      "target": {
+        "kind": "scenario",
+        "id": "scn.cart.6f7a8b9c0d1e",
+        "path": "openspec/specs/cart/spec.md",
+        "requirementId": "req.cart.4d5e6f7a8b9c",
+        "scenarioId": "scn.cart.6f7a8b9c0d1e"
+      }
+    },
+    {
+      "scope": {
+        "kind": "specs",
+        "id": "specs"
+      },
+      "class": "pending-decision",
+      "code": "changes-requested",
+      "reason": "Fixture Reviewer requested changes that have not been reviewed again",
+      "target": {
+        "kind": "scenario",
+        "id": "scn.cart.5e6f7a8b9c0d",
+        "path": "openspec/specs/cart/spec.md",
+        "requirementId": "req.cart.4d5e6f7a8b9c",
+        "scenarioId": "scn.cart.5e6f7a8b9c0d"
+      }
+    },
+    {
+      "scope": {
+        "kind": "change",
+        "id": "wishlist"
+      },
+      "class": "pending-decision",
+      "code": "plan-unapproved",
+      "reason": "1 of 1 verification-plan entries of change wishlist await approval",
+      "target": {
+        "kind": "change",
+        "id": "wishlist"
+      }
+    }
+  ],
+  "attentionTotal": 6
+}

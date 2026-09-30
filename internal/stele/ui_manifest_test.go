@@ -244,3 +244,47 @@ func TestUIManifestJudgesProviderStatuses(t *testing.T) {
 		t.Fatalf("unknown rank = %d", rank)
 	}
 }
+
+// An adapter never writes remote; Stele adds it to its stored copy, which
+// then stays passed and shows it in the review.
+func TestUIManifestRejectsARemoteReference(t *testing.T) {
+	root := discoveredFixture(t)
+	manifest := UiAdapterResultV1{SchemaVersion: uiResultVersion, Provider: "synthetic", ProviderVersion: "1"}
+	_, model := uiContext(t, root)
+	state := model.scopes[uiFlowScope]
+	stored := matchedResult(t, root, state, state.captures[0].capture)
+	stored.Actual.Remote = &ArtifactRemote{Endpoint: "https://s3.eu-west-1.amazonaws.com", Bucket: "b", Key: "k"}
+	manifest.Captures = []UiResultEntry{stored.UiResultEntry}
+	content, _ := MarshalDeterministic(manifest)
+	writeFixture(t, root, "artifacts/ui/results/manifest.json", string(content))
+	_, found, problem := readManifest(root, "artifacts/ui/results/manifest.json", uiDefaultLimits)
+	if !found || problem != "capture "+stored.Capture+": the actual reference carries remote, which only Stele writes" {
+		t.Fatalf("problem = %q", problem)
+	}
+	if err := writeUIResultsFile(root, uiResultsPath, []UiStoredCapture{stored}); err != nil {
+		t.Fatal(err)
+	}
+	_, model = uiContext(t, root)
+	if judged := model.scopes[uiFlowScope].captures[0]; judged.state != "passed" {
+		t.Fatalf("stored capture with remote = %s %#v", judged.state, judged.findings)
+	}
+	_, stdout, _ := runUI(t, root, "show", "--change", "checkout", "--json")
+	if !strings.Contains(stdout, `"remote": {`) || !strings.Contains(stdout, `"bucket": "b"`) {
+		t.Fatalf("the review lacks the remote reference:\n%s", stdout)
+	}
+	// The design coverage cells carry the same capture with its remote.
+	var review UiReviewV1
+	mustJSONUnmarshal(t, stdout, &review)
+	carried := false
+	for _, row := range review.UiScopes[0].DesignCoverage.Rows {
+		for _, cell := range row.Cells {
+			for _, capture := range cell.Captures {
+				carried = carried || capture.ID == stored.Capture && capture.Actual.Remote != nil &&
+					capture.Actual.Remote.Bucket == "b"
+			}
+		}
+	}
+	if !carried {
+		t.Fatal("the design coverage cell lacks the remote reference")
+	}
+}

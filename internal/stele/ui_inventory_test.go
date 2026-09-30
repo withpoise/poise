@@ -248,6 +248,12 @@ func TestUIInventoryRejectsMalformedDesignDeclarations(t *testing.T) {
 		},
 		{UiDesignCell{Digest: digestOf("cart")}, "designs.light-wide.locator is empty"},
 		{
+			UiDesignCell{Locator: "design/cart.png", Digest: digestOf("cart"), Thumbnail: &UiMediaRef{
+				Ref: "artifacts/ui/cart.png", Remote: &ArtifactRemote{Endpoint: "https://s3", Bucket: "b", Key: "k"},
+			}},
+			"designs.light-wide.thumbnail carries remote, which only Stele writes",
+		},
+		{
 			UiDesignCell{Locator: "design/cart.png", Digest: "md5:1"},
 			"designs.light-wide.digest must be sha256:<64 lowercase hex>",
 		},

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 2,
+  "changeId": "order-history",
+  "scenarios": {
+    "scn.orderhistory.2f3a4b5c6d7e": {
+      "evidence": [
+        {
+          "id": "scn.orderhistory.2f3a4b5c6d7e.unit",
+          "level": "unit",
+          "rationale": "The behavior is in-process logic.",
+          "placement": "tests/order-history.test.ts",
+          "approval": {
+            "approver": "Fixture Reviewer",
+            "date": "2026-09-30",
+            "digest": "sha256:aff86bc197d16319337e47edfa9c72d7f8881760490e1b98eeb2456442df6450",
+            "via": "cli"
+          }
+        }
+      ]
+    }
+  }
+}
