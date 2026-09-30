@@ -39,7 +39,7 @@ npx stele init
 Use stele-propose to plan a change that lets a user add a todo from non-empty text.
 ```
 
-The agent writes the OpenSpec proposal, specifications with Verification-IDs (`stele ids`), a design with a verification table, and a linkage plan, and stops for your review. `stele-apply` asks you to confirm the verification levels before it implements anything and finishes with `stele validate --change <change>`. `stele-archive` archives the change only after validation passes.
+The agent writes the OpenSpec proposal, specifications with Verification-IDs (`stele ids`), a design, and a linkage plan that proposes the evidence for every scenario, and stops for your review. `stele-apply` asks you to confirm the verification levels before it implements anything and finishes with `stele validate --change <change>`. `stele-archive` archives the change only after validation passes.
 
 Prefer OpenSpec's own skills? They keep working: the `stele` schema adds the planning step to new changes. See [Use Stele with OpenSpec](docs/guide/openspec.md).
 

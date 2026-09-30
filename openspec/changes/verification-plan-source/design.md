@@ -91,27 +91,6 @@ The stable keys that operation needs, evidence IDs and the snapshot digest, alre
 
 Nothing to migrate. Existing tables stay. To pick up the new skill text in an existing project, delete `.agents/skills/stele-plan/` and run `stele init`. Rollback is reverting the template, config rule, fix line, and optional fields; no stored state depends on them.
 
-## Open Questions
+## Verification strategy
 
-- This design still ends with a verification table, because the currently installed `stele-plan` skill requires one until this change lands. Should the table be removed from this design at the start of apply, as the first change planned without it?
-
-## Verification plan (proposed, awaiting approval)
-
-| Scenario | Level | Evidence ID | Advisory placement | Rationale |
-|---|---|---|---|---|
-| `scn.verificationstrategy.f60e81cbfa96` Install planning guidance | unit | `scn.verificationstrategy.f60e81cbfa96.unit` | `internal/stele/init_test.go` (existing) | Rewriting "The plan" could drop the level, rationale, placement, or format guidance. Embedded template text, in process. |
-| `scn.verificationstrategy.1ca6af4620e9` Install guidance for targets | unit | `scn.verificationstrategy.1ca6af4620e9.unit` | `internal/stele/init_test.go` (existing) | The target section sits between the rewritten plan and approval sections and could lose its order. Embedded template text, in process. |
-| `scn.verificationstrategy.17786fd23375` Describe the conversational approval step | unit | `scn.verificationstrategy.17786fd23375.unit` | `internal/stele/init_test.go` (existing) | Removing step 4's table marking must keep the approval step intact. Embedded template text, in process. |
-| `scn.verificationstrategy.9dad8263a6c0` Keep project placement skills | unit | `scn.verificationstrategy.9dad8263a6c0.unit` | `internal/stele/init_test.go` (existing) | The new template must not make `init` overwrite installed skills. Temporary project in process. |
-| `scn.verificationstrategy.4377fdfc72bc` Keep the plan out of the design | unit | `scn.verificationstrategy.4377fdfc72bc.unit` | `internal/stele/init_test.go`, beside the planning guidance tests | The skill could still ask for a table or for marking it approved. The installed text is asserted in process. |
-| `scn.verificationstrategy.417f1b5fbda8` Ignore a verification table in the design | unit | `scn.verificationstrategy.417f1b5fbda8.unit` | `internal/stele/plan_test.go`, beside the `PLAN_UNAPPROVED` tests | A future reader of design Markdown could leak into findings or rewrite the file. Proposal verification of a temporary change with and without the table, compared in process. |
-| `scn.verificationstrategy.db32a6eec740` Point approval guidance to the structured plan | unit | `scn.verificationstrategy.db32a6eec740.unit` | `internal/stele/adoption_test.go`, beside `TestApprovalGuidanceAsksAHuman` | The fix line is a catalogue string rendered in process. |
-| `scn.workflowschema.6ffeeaa11cce` Merge guidance into existing configuration | integration | `scn.workflowschema.6ffeeaa11cce.integration` | `internal/stele/workflowschema_test.go` (existing) | The new `design` rule is merged by the real Node script with OpenSpec's YAML parser; comments and user rules must survive. |
-| `scn.workflowschema.61671da05c73` Merge guidance only once | integration | `scn.workflowschema.61671da05c73.integration` | `internal/stele/workflowschema_test.go` (existing) | A second run with the new rule must stay byte-for-byte unchanged; only the real merge script proves it. |
-| `scn.workflowschema.b184c4d2986a` Deliver guidance through OpenSpec itself | integration | `scn.workflowschema.b184c4d2986a.integration` | `internal/stele/workflowschema_test.go` (existing) | Apply and archive guidance must still reach agents through the bundled OpenSpec CLI. |
-| `scn.workflowschema.d0bd5c9ec410` Keep evidence entries out of the design instructions | integration | `scn.workflowschema.d0bd5c9ec410.integration` | `internal/stele/workflowschema_test.go`, beside the `operationGuidance` test | Only the bundled OpenSpec CLI proves that `openspec instructions design --json` returns the rule to an agent. |
-| `scn.reviewservice.0b0ea0e12cac` Present planned evidence without a design table | unit | `scn.reviewservice.0b0ea0e12cac.unit` | `internal/stele/review_plan_test.go`, beside the plan bundle tests | Plan snapshot composition over a temporary targeted change, with an approval written by the approval service, is in process. |
-| `scn.reviewservice.d48d9f27b11d` Keep a historical design table as prose | unit | `scn.reviewservice.d48d9f27b11d.unit` | `internal/stele/review_plan_test.go` | Entries and attention of a temporary change whose design disagrees with its plan are asserted in process. |
-| `scn.reviewservice.5a08b0bb34ed` Carry the plan with implementation evidence | unit | `scn.reviewservice.5a08b0bb34ed.unit` | `internal/stele/review_test.go`, beside the scenario evidence tests | Implementation snapshot composition over temporary targeted and untargeted scopes is in process; no test needs to run. |
-
-Proposed, awaiting approval.
+The evidence entries for this change, with their levels, rationales, placements, and approval, live only in `linkage-plan.json`; this change is the first planned without a design table. Skill text is embedded template content, so unit tests over the installed skill prove it; the configuration rule must reach agents through the bundled OpenSpec CLI, so its scenario is an integration test; snapshot composition is in-process over temporary repositories.

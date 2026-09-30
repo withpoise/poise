@@ -7,7 +7,7 @@
   },
   "selection": {},
   "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
-  "digest": "sha256:294ef2fe5c17330373fc3dc35085c0c8bdd9f51a9f19f3f5f0f1a3cabe16049c",
+  "digest": "sha256:86f43390cff906ce08f51bed1247bc3b06227548a1e2e92ba96072bf00f89389",
   "repository": {
     "dirty": true,
     "inputDigest": "sha256:dd387b783bdea9fc6311dd727d89bd18a8e2d11764baaa9831e206ddf92004ee"
@@ -182,7 +182,15 @@
                   {
                     "id": "scn.checkout.2b3c4d5e6f7a.unit",
                     "level": "unit",
+                    "rationale": "Order placement is in-process logic over injected stock.",
                     "approval": "approved",
+                    "approvalRecord": {
+                      "approver": "Fixture Reviewer",
+                      "date": "2026-09-22",
+                      "digest": "sha256:15d4561a838f062c7caf38d0d7e5f409e66fda0698801def6febae39172bc308",
+                      "via": "mcp-ui",
+                      "revision": "bc688db1dc1a25860168e9358fac5855c413fab3"
+                    },
                     "suggestion": false,
                     "placement": "tests/checkout.test.ts",
                     "linkage": "linked",
@@ -253,7 +261,15 @@
                   {
                     "id": "scn.checkout.2b3c4d5e6f7a.e2e",
                     "level": "e2e",
+                    "rationale": "Only the storefront journey proves the order is visible to the shopper.",
                     "approval": "approved",
+                    "approvalRecord": {
+                      "approver": "Fixture Reviewer",
+                      "date": "2026-09-22",
+                      "digest": "sha256:36439cf0b86ae4a933deaf41e6e42cfc96984ea8145999b3e1537369203202a1",
+                      "via": "mcp-ui",
+                      "revision": "bc688db1dc1a25860168e9358fac5855c413fab3"
+                    },
                     "suggestion": false,
                     "placement": "tests/e2e/checkout.test.ts",
                     "linkage": "linked",
@@ -359,7 +375,14 @@
                   {
                     "id": "scn.checkout.3c4d5e6f7a8b.unit",
                     "level": "unit",
+                    "rationale": "Basket validation is a pure rule.",
                     "approval": "stale",
+                    "approvalRecord": {
+                      "approver": "Fixture Reviewer",
+                      "date": "2026-01-01",
+                      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                      "via": "cli"
+                    },
                     "suggestion": false,
                     "linkage": "linked",
                     "execution": {
@@ -442,7 +465,7 @@
                     "date": "2026-09-22T12:30:00Z",
                     "decision": "changes-requested",
                     "note": "Also reject a basket that only contains whitespace names.",
-                    "snapshotDigest": "sha256:52e6bc10460832228c8e2a33c152b57b8b09a17dbe811522804709f5bb97e2da",
+                    "snapshotDigest": "sha256:bc658cacfee74cf613f0d59f51fd3718176973fe7de3363e301d2a23ccbd8905",
                     "revision": "bc688db1dc1a25860168e9358fac5855c413fab3"
                   },
                   "history": [
@@ -459,7 +482,7 @@
                       "date": "2026-09-22T12:30:00Z",
                       "decision": "changes-requested",
                       "note": "Also reject a basket that only contains whitespace names.",
-                      "snapshotDigest": "sha256:52e6bc10460832228c8e2a33c152b57b8b09a17dbe811522804709f5bb97e2da",
+                      "snapshotDigest": "sha256:bc658cacfee74cf613f0d59f51fd3718176973fe7de3363e301d2a23ccbd8905",
                       "revision": "bc688db1dc1a25860168e9358fac5855c413fab3"
                     }
                   ]
@@ -586,6 +609,7 @@
                   {
                     "id": "scn.payment.6f7a8b9c0d1e.unit",
                     "level": "unit",
+                    "rationale": "Card expiry is decided before any network call.",
                     "approval": "unapproved",
                     "suggestion": true,
                     "placement": "tests/payment.test.ts",

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 2,
+  "changeId": "share",
+  "scenarios": {
+    "scn.share.8b9c0d1e2f3a": {
+      "evidence": [
+        {
+          "id": "scn.share.8b9c0d1e2f3a.ios.unit",
+          "target": "ios",
+          "level": "unit",
+          "rationale": "Formatting is pure logic shared by both platforms.",
+          "placement": "ios/Tests/ShareTests.swift"
+        },
+        {
+          "id": "scn.share.8b9c0d1e2f3a.android.e2e",
+          "target": "android",
+          "level": "e2e",
+          "rationale": "Only a device proves the share intent carries the text.",
+          "placement": "android/app/src/androidTest"
+        }
+      ]
+    },
+    "scn.share.9c0d1e2f3a4b": {
+      "evidence": [
+        {
+          "id": "scn.share.9c0d1e2f3a4b.ios.e2e",
+          "target": "ios",
+          "level": "e2e",
+          "rationale": "The system share sheet exists only on a real simulator.",
+          "placement": "ios/UITests"
+        }
+      ]
+    }
+  }
+}

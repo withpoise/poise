@@ -69,6 +69,7 @@ type ReviewPlanEntry struct {
 	ScenarioID     string            `json:"scenarioId"`
 	RequirementID  string            `json:"requirementId"`
 	Path           string            `json:"path"`
+	Target         string            `json:"target,omitempty"`
 	Level          string            `json:"level"`
 	Rationale      string            `json:"rationale"`
 	Placement      string            `json:"placement,omitempty"`
@@ -112,7 +113,7 @@ func composePlanReview(context reviewContext) (ReviewSnapshotV1, error) {
 			planned.EvidenceIDs = append(planned.EvidenceIDs, evidence.ID)
 			plan.Entries = append(plan.Entries, ReviewPlanEntry{
 				EvidenceID: evidence.ID, ScenarioID: scenario.ID, RequirementID: scenario.Requirement,
-				Path: scenario.Source.Path, Level: entry.Level, Rationale: entry.Rationale,
+				Path: scenario.Source.Path, Target: entry.Target, Level: entry.Level, Rationale: entry.Rationale,
 				Placement: entry.Placement, Approval: evidence.Approval,
 				Suggestion: evidence.Approval != "approved", ApprovalRecord: entry.Approval,
 			})

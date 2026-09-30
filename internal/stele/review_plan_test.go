@@ -379,3 +379,92 @@ func TestPlanReviewShowsWhereAReliedOnRuleIsProven(t *testing.T) {
 		}
 	}
 }
+
+// @verifies scn.reviewservice.0b0ea0e12cac.unit
+func TestPlanReviewPresentsTargetedEvidenceWithoutADesignTable(t *testing.T) {
+	root := targetedFixture(t)
+	writeFixture(t, root, "openspec/changes/example/design.md", planDesign)
+	iosUnit := targetedEntry(shareTextID, "ios", "unit")
+	iosUnit.Placement = "ios/ShareTests"
+	androidE2E := targetedEntry(shareTextID, "android", "e2e")
+	androidE2E.Rationale, androidE2E.Placement = "Only the device proves the share sheet.", "android/e2e"
+	writeTargetedPlan(t, root, false, iosUnit, androidE2E, targetedEntry(shareSheetID, "ios", "unit"))
+	request := ReviewRequest{Phase: reviewPhasePlan, Scope: ReviewScope{Kind: "change", ID: "example"}}
+	before, err := ComposeReviewSnapshot(root, request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ApprovePlanEntries(PlanApprovalRequest{
+		Root: root, Review: request, EvidenceIDs: []string{iosUnit.ID}, Approver: "Reviewer",
+		Date: "2026-09-30", Via: "local-review", ExpectedDigest: before.Digest,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	snapshot := planReview(t, root, ReviewSelection{})
+	var scenario ReviewPlanScenario
+	for _, item := range snapshot.Plan.Scenarios {
+		if item.ID == shareTextID {
+			scenario = item
+		}
+	}
+	if !slices.Equal(scenario.EvidenceIDs, []string{iosUnit.ID, androidE2E.ID}) {
+		t.Fatalf("scenario evidence = %#v", scenario)
+	}
+	entries := make(map[string]ReviewPlanEntry)
+	for _, item := range snapshot.Plan.Entries {
+		entries[item.EvidenceID] = item
+	}
+	ios, android := entries[iosUnit.ID], entries[androidE2E.ID]
+	if ios.ScenarioID != shareTextID || ios.Target != "ios" || ios.Level != "unit" || ios.Rationale != "Pure logic." ||
+		ios.Placement != "ios/ShareTests" || ios.Approval != "approved" || ios.Suggestion ||
+		ios.ApprovalRecord == nil || ios.ApprovalRecord.Approver != "Reviewer" ||
+		ios.ApprovalRecord.Date != "2026-09-30" || ios.ApprovalRecord.Via != "local-review" {
+		t.Fatalf("approved entry = %#v", ios)
+	}
+	if android.ScenarioID != shareTextID || android.Target != "android" || android.Level != "e2e" ||
+		android.Rationale != "Only the device proves the share sheet." || android.Placement != "android/e2e" ||
+		android.Approval != "unapproved" || !android.Suggestion || android.ApprovalRecord != nil {
+		t.Fatalf("pending entry = %#v", android)
+	}
+	if content := mustCanonical(t, snapshot); !strings.Contains(content, `"target": "android"`) {
+		t.Fatalf("the canonical snapshot lacks the target:\n%s", content)
+	}
+	untargeted := planReview(t, planReviewFixture(t), ReviewSelection{})
+	if content := mustCanonical(t, untargeted); strings.Contains(content, `"target": "`) {
+		t.Fatalf("an untargeted plan snapshot carries a target:\n%s", content)
+	}
+}
+
+// @verifies scn.reviewservice.d48d9f27b11d.unit
+func TestPlanReviewKeepsAHistoricalDesignTableAsProse(t *testing.T) {
+	root := planReviewFixture(t)
+	table := planDesign + "\n## Verification plan (approved on 2026-01-01)\n\n" +
+		"| Scenario | Level | Evidence ID |\n|---|---|---|\n" +
+		"| `" + evidenceScenarioID + "` | integration | `" + evidenceScenarioID + ".e2e` |\n\nStatus: approved.\n"
+	writeFixture(t, root, "openspec/changes/example/design.md", table)
+	snapshot := planReview(t, root, ReviewSelection{})
+	for _, item := range snapshot.Plan.Entries {
+		if item.EvidenceID == evidenceScenarioID+".e2e" &&
+			(item.Level != "e2e" || item.Approval != "unapproved" || !item.Suggestion || item.ApprovalRecord != nil) {
+			t.Fatalf("the design table changed the entry: %#v", item)
+		}
+	}
+	if !slices.ContainsFunc(snapshot.Attention, func(item ReviewAttentionItem) bool {
+		return item.Class == attentionSuggested && item.Code == "evidence-suggested" &&
+			item.Target.ID == evidenceScenarioID+".e2e"
+	}) {
+		t.Fatalf("attention lacks the suggestion: %#v", snapshot.Attention)
+	}
+	holders := 0
+	for _, artifact := range snapshot.Plan.Artifacts {
+		if strings.Contains(artifact.Text, "Verification plan (approved") {
+			holders++
+			if artifact.Kind != "design" || artifact.Text != table {
+				t.Fatalf("the table appears outside the design text: %#v", artifact)
+			}
+		}
+	}
+	if holders != 1 || strings.Count(mustCanonical(t, snapshot), "integration") != 1 {
+		t.Fatalf("the table leaked beyond the design text (%d holders)", holders)
+	}
+}

@@ -242,6 +242,15 @@ func TestLinkSkillsIntoClaudeReportsLinkErrors(t *testing.T) {
 	}
 }
 
+// @verifies scn.verificationstrategy.db32a6eec740.unit
+func TestApprovalGuidancePointsToTheStructuredPlan(t *testing.T) {
+	fix := guideFor("PLAN_UNAPPROVED").fixFor("--change demo")
+	if !strings.HasPrefix(fix, "ask a human to review the planned levels in linkage-plan.json") ||
+		!strings.Contains(fix, "`stele approve --change demo`") || strings.Contains(fix, "design.md") {
+		t.Fatalf("PLAN_UNAPPROVED fix = %q", fix)
+	}
+}
+
 // @verifies scn.verificationstrategy.1a9227d92021.unit
 func TestApprovalGuidanceAsksAHuman(t *testing.T) {
 	for code, command := range map[string]string{

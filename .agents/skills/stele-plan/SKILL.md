@@ -27,9 +27,9 @@ Read the project's `AGENTS.md`, `CLAUDE.md`, installed skills, and existing code
 
 ## The plan
 
-Record the verification table in the change's `design.md`: one row per evidence entry with the scenario, level, evidence ID, advisory placement, and rationale. Mark it "proposed, awaiting approval".
+`openspec/changes/<change>/linkage-plan.json` is the only record of the change's evidence entries and their approval. Never copy the entries into `design.md` as a verification table, and never write an approval state there. The design explains the technical approach; discuss verification strategy there only where it explains a design decision, such as why a boundary is stubbed so a unit test can prove it. Reviews show every entry beside its scenario from the plan.
 
-Write `openspec/changes/<change>/linkage-plan.json` in schema version 2:
+Write the plan in schema version 2:
 
 ```json
 {
@@ -98,7 +98,7 @@ At the start of applying a change, before any implementation:
 1. Run `stele verify --stage proposal --change <change>` and collect the entries reported as `PLAN_UNAPPROVED` or `PLAN_APPROVAL_STALE`.
 2. Show them in the conversation as a table: scenario, level, why, and suggested placement.
 3. Ask: "Approve these levels and start implementing?"
-4. Only after an explicit yes, run `stele approve --change <change> --confirmed-in-chat`, and mark the design table approved.
+4. Only after an explicit yes, run `stele approve --change <change> --confirmed-in-chat`. It records the approval in `linkage-plan.json`; there is nothing else to mark.
 5. Otherwise, revise the plan with the `openspec-update-change` workflow, run the proposal check again, and ask again.
 6. Never approve silently, and never treat a request to apply or implement as approval.
 

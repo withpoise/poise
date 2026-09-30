@@ -1,0 +1,7 @@
+{
+  "change": "share",
+  "targets": {
+    "ios": { "paths": ["ios/**"] },
+    "android": { "paths": ["android/**"] }
+  }
+}

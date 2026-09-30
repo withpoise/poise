@@ -7,7 +7,7 @@
   },
   "selection": {},
   "revision": "e26be0e089610fd24e31906b38743e4a6eb286e2",
-  "digest": "sha256:98233d5d369ab960af80ac8a4eb3fd496cf1f599c11d063657afd8e92fb14ae2",
+  "digest": "sha256:3b19b7b0916899c54f5634a240759e93aeb6bc4a5466f4e8d879a33ac0723010",
   "repository": {
     "dirty": false,
     "inputDigest": "sha256:d33ada8552b7cfb193d721467a00ed5a61abb3dfeb8169ea7adf2a01600fdd17"
@@ -87,6 +87,7 @@
                   {
                     "id": "scn.storefront.2b3c4d5e6f7a.unit",
                     "level": "unit",
+                    "rationale": "The journey's order confirmation is in-process logic.",
                     "approval": "unapproved",
                     "suggestion": true,
                     "placement": "tests/storefront.test.ts",
@@ -226,6 +227,7 @@
                   {
                     "id": "scn.storefront.4d5e6f7a8b9c.unit",
                     "level": "unit",
+                    "rationale": "Component selection is a pure mapping.",
                     "approval": "unapproved",
                     "suggestion": true,
                     "placement": "tests/storefront.test.ts",

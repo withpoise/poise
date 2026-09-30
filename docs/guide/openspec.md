@@ -45,7 +45,7 @@ When archiving a change creates a new current specification, OpenSpec writes it 
 
 1. Change `schema: spec-driven` to `schema: stele` in `openspec/changes/<change>/.openspec.yaml`.
 2. Run `stele ids --change <change>`.
-3. Follow the `stele-plan` skill to add the verification table to `design.md` and write a version 2 `linkage-plan.json`. If the change already has a version 1 plan, run `stele plan migrate --change <change>` instead and review the migrated levels.
+3. Follow the `stele-plan` skill to write a version 2 `linkage-plan.json`, the only record of the change's evidence entries and their approval. If the change already has a version 1 plan, run `stele plan migrate --change <change>` instead and review the migrated levels.
 4. Run `stele verify --stage proposal --change <change>`.
 
 Changes that stay on `spec-driven` still verify with Stele; they just do not get the planning step from OpenSpec.

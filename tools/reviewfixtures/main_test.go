@@ -33,7 +33,7 @@ func TestCommittedFixturesAreCurrent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(first) != 6 {
+	if len(first) != 7 {
 		t.Fatalf("snapshots = %d", len(first))
 	}
 	for name, content := range first {

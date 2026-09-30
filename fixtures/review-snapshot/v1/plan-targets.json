@@ -1,0 +1,285 @@
+{
+  "schemaVersion": 1,
+  "phase": "plan",
+  "scope": {
+    "kind": "change",
+    "id": "share"
+  },
+  "selection": {},
+  "revision": "d5e7d25e0e8fe29117e11e0a4b453dfb752d3077",
+  "digest": "sha256:246ac994a287b3e41b12da3a5ca6815f267e7837b9429f08e220f83ad052724c",
+  "repository": {
+    "dirty": true
+  },
+  "status": {
+    "planApproval": "unapproved",
+    "linkage": "not-applicable",
+    "execution": "not-applicable",
+    "humanReview": "not-reviewed"
+  },
+  "plan": {
+    "markdownVersion": 1,
+    "artifacts": [
+      {
+        "kind": "proposal",
+        "path": "openspec/changes/share/proposal.md",
+        "presence": "present",
+        "format": "markdown",
+        "digest": "sha256:df2dcf302b2cf514b2a4fd43115d97f7cc91ca868a0e48aea9f8ee14bcffff2d",
+        "text": "## Why\n\nShoppers want to send their list to someone without the app.\n\n## What Changes\n\n- Share a list as plain text on iOS and Android.\n"
+      },
+      {
+        "kind": "specification",
+        "path": "openspec/changes/share/specs/share/spec.md",
+        "presence": "present",
+        "format": "markdown",
+        "digest": "sha256:2e5f5b979d4df0a4327c37e6f09e9e75978656b89118b1168e481e93b550436a",
+        "text": "\u003c!-- stele: spec v1; targets: ios, android --\u003e\n## ADDED Requirements\n\n### Requirement: Share a list\nVerification-ID: req.share.7a8b9c0d1e2f\n\nThe app SHALL share a list as plain text.\n\n#### Scenario: Share text contains every item\nVerification-ID: scn.share.8b9c0d1e2f3a\n\n- **WHEN** the user shares a list with three items\n- **THEN** the shared text lists the three items in order\n\n#### Scenario: Share through the iOS share sheet\nVerification-ID: scn.share.9c0d1e2f3a4b\nTargets: ios\n\n- **WHEN** the user taps Share\n- **THEN** the system share sheet opens\n"
+      },
+      {
+        "kind": "design",
+        "path": "openspec/changes/share/design.md",
+        "presence": "present",
+        "format": "markdown",
+        "digest": "sha256:cb8424d0ec65c8a9df16a5cefe5615e88236979b88641ce3f409a07c7e866f39",
+        "text": "## Decisions\n\n### Format the text once, share it per platform\n\nOne formatter builds the text on both platforms; each platform hands it to its own share mechanism.\n\n## Verification plan (approved on 2026-09-01)\n\nThis table predates the structured plan as the only source. It disagrees with `linkage-plan.json` on purpose: a renderer shows it only as design text.\n\n| Scenario | Level | Evidence ID |\n|---|---|---|\n| `scn.share.8b9c0d1e2f3a` | integration | `scn.share.8b9c0d1e2f3a.android.e2e` |\n\nStatus: approved.\n"
+      },
+      {
+        "kind": "tasks",
+        "path": "openspec/changes/share/tasks.md",
+        "presence": "present",
+        "format": "markdown",
+        "digest": "sha256:2cdf6bd8cd483d8b40f570191bc8e6b2525438d21e3f861fe001bace1617bd75",
+        "text": "## 1. Share\n\n- [ ] 1.1 Format the list as plain text and verify the formatter test passes\n- [ ] 1.2 Hand the text to each platform's share mechanism and verify the platform tests pass\n"
+      },
+      {
+        "kind": "verification-plan",
+        "path": "openspec/changes/share/linkage-plan.json",
+        "presence": "present",
+        "format": "json",
+        "digest": "sha256:32f95ffd8e6c345ca4b09c6b2cc9029b1353b2952049277dbef7c5af891119cc"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "req.share.7a8b9c0d1e2f",
+        "title": "Share a list",
+        "text": "The app SHALL share a list as plain text.",
+        "source": {
+          "path": "openspec/changes/share/specs/share/spec.md",
+          "line": 4
+        },
+        "scenarios": [
+          {
+            "id": "scn.share.8b9c0d1e2f3a",
+            "title": "Share text contains every item",
+            "text": "- **WHEN** the user shares a list with three items\n- **THEN** the shared text lists the three items in order",
+            "steps": [
+              {
+                "keyword": "WHEN",
+                "text": "the user shares a list with three items"
+              },
+              {
+                "keyword": "THEN",
+                "text": "the shared text lists the three items in order"
+              }
+            ],
+            "source": {
+              "path": "openspec/changes/share/specs/share/spec.md",
+              "line": 9
+            },
+            "requirementId": "req.share.7a8b9c0d1e2f",
+            "path": "openspec/changes/share/specs/share/spec.md",
+            "evidenceIds": [
+              "scn.share.8b9c0d1e2f3a.ios.unit",
+              "scn.share.8b9c0d1e2f3a.android.e2e"
+            ]
+          },
+          {
+            "id": "scn.share.9c0d1e2f3a4b",
+            "title": "Share through the iOS share sheet",
+            "text": "- **WHEN** the user taps Share\n- **THEN** the system share sheet opens",
+            "steps": [
+              {
+                "keyword": "WHEN",
+                "text": "the user taps Share"
+              },
+              {
+                "keyword": "THEN",
+                "text": "the system share sheet opens"
+              }
+            ],
+            "source": {
+              "path": "openspec/changes/share/specs/share/spec.md",
+              "line": 15
+            },
+            "requirementId": "req.share.7a8b9c0d1e2f",
+            "path": "openspec/changes/share/specs/share/spec.md",
+            "evidenceIds": [
+              "scn.share.9c0d1e2f3a4b.ios.e2e"
+            ]
+          }
+        ]
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "scn.share.8b9c0d1e2f3a",
+        "title": "Share text contains every item",
+        "text": "- **WHEN** the user shares a list with three items\n- **THEN** the shared text lists the three items in order",
+        "steps": [
+          {
+            "keyword": "WHEN",
+            "text": "the user shares a list with three items"
+          },
+          {
+            "keyword": "THEN",
+            "text": "the shared text lists the three items in order"
+          }
+        ],
+        "source": {
+          "path": "openspec/changes/share/specs/share/spec.md",
+          "line": 9
+        },
+        "requirementId": "req.share.7a8b9c0d1e2f",
+        "path": "openspec/changes/share/specs/share/spec.md",
+        "evidenceIds": [
+          "scn.share.8b9c0d1e2f3a.ios.unit",
+          "scn.share.8b9c0d1e2f3a.android.e2e"
+        ]
+      },
+      {
+        "id": "scn.share.9c0d1e2f3a4b",
+        "title": "Share through the iOS share sheet",
+        "text": "- **WHEN** the user taps Share\n- **THEN** the system share sheet opens",
+        "steps": [
+          {
+            "keyword": "WHEN",
+            "text": "the user taps Share"
+          },
+          {
+            "keyword": "THEN",
+            "text": "the system share sheet opens"
+          }
+        ],
+        "source": {
+          "path": "openspec/changes/share/specs/share/spec.md",
+          "line": 15
+        },
+        "requirementId": "req.share.7a8b9c0d1e2f",
+        "path": "openspec/changes/share/specs/share/spec.md",
+        "evidenceIds": [
+          "scn.share.9c0d1e2f3a4b.ios.e2e"
+        ]
+      }
+    ],
+    "entries": [
+      {
+        "evidenceId": "scn.share.8b9c0d1e2f3a.ios.unit",
+        "scenarioId": "scn.share.8b9c0d1e2f3a",
+        "requirementId": "req.share.7a8b9c0d1e2f",
+        "path": "openspec/changes/share/specs/share/spec.md",
+        "target": "ios",
+        "level": "unit",
+        "rationale": "Formatting is pure logic shared by both platforms.",
+        "placement": "ios/Tests/ShareTests.swift",
+        "approval": "approved",
+        "suggestion": false,
+        "approvalRecord": {
+          "approver": "Fixture Reviewer",
+          "date": "2026-09-22",
+          "digest": "sha256:9514fe6f2c4a0d3f7ba995180d9aed760cef8f4b96a16fb48a0906c09e7db662",
+          "via": "mcp-ui",
+          "revision": "d5e7d25e0e8fe29117e11e0a4b453dfb752d3077"
+        }
+      },
+      {
+        "evidenceId": "scn.share.8b9c0d1e2f3a.android.e2e",
+        "scenarioId": "scn.share.8b9c0d1e2f3a",
+        "requirementId": "req.share.7a8b9c0d1e2f",
+        "path": "openspec/changes/share/specs/share/spec.md",
+        "target": "android",
+        "level": "e2e",
+        "rationale": "Only a device proves the share intent carries the text.",
+        "placement": "android/app/src/androidTest",
+        "approval": "unapproved",
+        "suggestion": true
+      },
+      {
+        "evidenceId": "scn.share.9c0d1e2f3a4b.ios.e2e",
+        "scenarioId": "scn.share.9c0d1e2f3a4b",
+        "requirementId": "req.share.7a8b9c0d1e2f",
+        "path": "openspec/changes/share/specs/share/spec.md",
+        "target": "ios",
+        "level": "e2e",
+        "rationale": "The system share sheet exists only on a real simulator.",
+        "placement": "ios/UITests",
+        "approval": "unapproved",
+        "suggestion": true
+      }
+    ]
+  },
+  "attention": [
+    {
+      "class": "pending-decision",
+      "code": "human-review-pending",
+      "reason": "No reviewer has signed off on this review yet",
+      "target": {
+        "kind": "change",
+        "id": "share"
+      }
+    },
+    {
+      "class": "suggestion",
+      "code": "evidence-suggested",
+      "reason": "Proposed e2e evidence scn.share.8b9c0d1e2f3a.android.e2e awaits explicit plan approval",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.share.8b9c0d1e2f3a.android.e2e",
+        "path": "openspec/changes/share/specs/share/spec.md",
+        "requirementId": "req.share.7a8b9c0d1e2f",
+        "scenarioId": "scn.share.8b9c0d1e2f3a"
+      }
+    },
+    {
+      "class": "suggestion",
+      "code": "evidence-suggested",
+      "reason": "Proposed e2e evidence scn.share.9c0d1e2f3a4b.ios.e2e awaits explicit plan approval",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.share.9c0d1e2f3a4b.ios.e2e",
+        "path": "openspec/changes/share/specs/share/spec.md",
+        "requirementId": "req.share.7a8b9c0d1e2f",
+        "scenarioId": "scn.share.9c0d1e2f3a4b"
+      }
+    }
+  ],
+  "attentionTotal": 3,
+  "humanReview": {
+    "status": "not-reviewed"
+  },
+  "actions": [
+    {
+      "kind": "approve-plan",
+      "scope": {
+        "kind": "change",
+        "id": "share"
+      },
+      "evidenceIds": [
+        "scn.share.8b9c0d1e2f3a.android.e2e",
+        "scn.share.9c0d1e2f3a4b.ios.e2e"
+      ]
+    },
+    {
+      "kind": "record-review",
+      "scope": {
+        "kind": "change",
+        "id": "share"
+      },
+      "decisions": [
+        "approved",
+        "changes-requested"
+      ]
+    }
+  ]
+}

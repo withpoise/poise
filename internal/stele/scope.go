@@ -98,6 +98,11 @@ func emptyLinkagePlan() LinkagePlan {
 	return LinkagePlan{Requirements: map[string]string{}, Scenarios: map[string]string{}}
 }
 
+// loadScopePlan reads the linkage plans of a scope. They are the only source
+// of evidence proposals and approvals; a verification table in design.md is
+// design prose and never read.
+//
+// @implements req.verificationstrategy.e6a2f9170bc7
 func loadScopePlan(root string, scope verificationScope) (LinkagePlan, []Diagnostic) {
 	if scope.currentSpecs {
 		return loadArchivedPlans(root, scope)

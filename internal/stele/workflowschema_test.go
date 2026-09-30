@@ -354,6 +354,8 @@ func TestMergeKeepsUserConfiguration(t *testing.T) {
 		"must pass before archiving",
 		"run `stele annotate --specs --targets-from",
 		"verification:",
+		"design:",
+		"Stele: keep evidence entries and their approval",
 	} {
 		if !strings.Contains(config, added) {
 			t.Fatalf("merge did not add %q:\n%s", added, config)
@@ -492,6 +494,27 @@ func TestOpenSpecInstructionsShowGuidance(t *testing.T) {
 		}) {
 			t.Fatalf("%s guidance lacks %q: %#v", operation, want, instructions.OperationGuidance)
 		}
+	}
+}
+
+// @verifies scn.workflowschema.d0bd5c9ec410.integration
+func TestOpenSpecDesignInstructionsKeepThePlanOut(t *testing.T) {
+	root := openSpecOnlyProject(t)
+	steleInit(t, root)
+	openSpec(t, root, "new", "change", "demo")
+	var instructions struct {
+		OutputPath string   `json:"outputPath"`
+		Rules      []string `json:"rules"`
+	}
+	openSpecJSON(t, root, &instructions, "instructions", "design", "--change", "demo")
+	if instructions.OutputPath != "design.md" {
+		t.Fatalf("design generates %q", instructions.OutputPath)
+	}
+	if !slices.ContainsFunc(instructions.Rules, func(rule string) bool {
+		return strings.Contains(rule, "keep evidence entries and their approval in the change's linkage-plan.json") &&
+			strings.Contains(rule, "design.md explains the technical approach")
+	}) {
+		t.Fatalf("design rules lack the Stele rule: %#v", instructions.Rules)
 	}
 }
 

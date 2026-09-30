@@ -1,8 +1,8 @@
 # Canonical `ReviewSnapshotV1` fixtures
 
 These snapshots are composed by Stele's real review composer from the committed
-`projects/checkout` and `projects/checkout-ui` fixture projects, as
-`fixture.json` scripts them. They are the shared contract between open Stele and
+`projects/checkout`, `projects/checkout-ui`, and `projects/share` fixture
+projects, as `fixture.json` scripts them. They are the shared contract between open Stele and
 every review renderer, and they ship in the public `stele-spec` package.
 
 - `plan-change.json`, `plan-scenario.json`: plan-phase reviews of the change and
@@ -16,6 +16,12 @@ every review renderer, and they ship in the public `stele-spec` package.
   missing-optional, and not-applicable cells, moved, added, and removed
   checkpoints, a recording row, and the captures the project's scripted adapter
   stored before a later discovery moved the checkpoints.
+- `plan-targets.json`: the plan-phase review of `share`, whose specification
+  targets `ios` and `android`. Its entries carry their `target`, one approved
+  with its approval record and two pending. Its `design.md` still carries a
+  verification table from the earlier workflow that disagrees with the plan:
+  it appears only as design text, and the entries come from
+  `linkage-plan.json` alone.
 
 Regenerate with `go run ./tools/reviewfixtures`, check with
 `go run ./tools/reviewfixtures --check`, and prepare the fixture project for a

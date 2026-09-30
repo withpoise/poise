@@ -114,8 +114,11 @@ type ReviewSourceComparison struct {
 // ReviewEvidence presents one planned evidence entry independently from its tests.
 type ReviewEvidence struct {
 	ID               string                 `json:"id"`
+	Target           string                 `json:"target,omitempty"`
 	Level            string                 `json:"level,omitempty"`
+	Rationale        string                 `json:"rationale,omitempty"`
 	Approval         string                 `json:"approval"`
+	ApprovalRecord   *EvidenceApproval      `json:"approvalRecord,omitempty"`
 	Suggestion       bool                   `json:"suggestion"`
 	Placement        string                 `json:"placement,omitempty"`
 	Linkage          string                 `json:"linkage"`

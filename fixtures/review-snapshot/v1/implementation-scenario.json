@@ -9,7 +9,7 @@
     "scenarioId": "scn.checkout.2b3c4d5e6f7a"
   },
   "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
-  "digest": "sha256:6da132c796e6ffa7d8b7c1bbe4de4346e31371d357a1d92fa4fd10878fb561a6",
+  "digest": "sha256:2e32b23d6cef42121da7dde6a374b9086ebfb891fac4de58ff220d72ea503582",
   "repository": {
     "dirty": true,
     "inputDigest": "sha256:dd387b783bdea9fc6311dd727d89bd18a8e2d11764baaa9831e206ddf92004ee"
@@ -184,7 +184,15 @@
                   {
                     "id": "scn.checkout.2b3c4d5e6f7a.unit",
                     "level": "unit",
+                    "rationale": "Order placement is in-process logic over injected stock.",
                     "approval": "approved",
+                    "approvalRecord": {
+                      "approver": "Fixture Reviewer",
+                      "date": "2026-09-22",
+                      "digest": "sha256:15d4561a838f062c7caf38d0d7e5f409e66fda0698801def6febae39172bc308",
+                      "via": "mcp-ui",
+                      "revision": "bc688db1dc1a25860168e9358fac5855c413fab3"
+                    },
                     "suggestion": false,
                     "placement": "tests/checkout.test.ts",
                     "linkage": "linked",
@@ -255,7 +263,15 @@
                   {
                     "id": "scn.checkout.2b3c4d5e6f7a.e2e",
                     "level": "e2e",
+                    "rationale": "Only the storefront journey proves the order is visible to the shopper.",
                     "approval": "approved",
+                    "approvalRecord": {
+                      "approver": "Fixture Reviewer",
+                      "date": "2026-09-22",
+                      "digest": "sha256:36439cf0b86ae4a933deaf41e6e42cfc96984ea8145999b3e1537369203202a1",
+                      "via": "mcp-ui",
+                      "revision": "bc688db1dc1a25860168e9358fac5855c413fab3"
+                    },
                     "suggestion": false,
                     "placement": "tests/e2e/checkout.test.ts",
                     "linkage": "linked",

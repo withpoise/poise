@@ -139,7 +139,8 @@ var diagnosticGuides = map[string]diagnosticGuide{
 	},
 	"PLAN_UNAPPROVED": {
 		stagePlan, "Planned evidence has no human approval yet.", "unapproved",
-		"ask a human to review the levels in design.md and approve them with `stele approve {scope}`; " +
+		"ask a human to review the planned levels in linkage-plan.json " +
+			"and approve them with `stele approve {scope}`; " +
 			"an agent never approves without the human's explicit yes",
 	},
 	"PLAN_APPROVAL_STALE": {
@@ -358,9 +359,10 @@ func guideFor(code string) diagnosticGuide {
 }
 
 // fixFor fills the scope flag into a guide's fix step. Approval steps ask a
-// human to approve and never name a command for an agent.
+// human to approve the structured plan and never name a command for an agent.
 //
 // @implements req.verificationstrategy.93b7bcbcfbd6
+// @implements req.verificationstrategy.e6a2f9170bc7
 func (guide diagnosticGuide) fixFor(scopeFlag string) string {
 	return strings.ReplaceAll(guide.fix, "{scope}", scopeFlag)
 }
