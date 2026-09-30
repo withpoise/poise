@@ -10,5 +10,8 @@ TRANSFER.md
 internal/stele/reviewui/dist/
 .package.json.unpacked
 .cache/
+# The embedded language adapter folders keep their committed placeholders,
+# so a fresh checkout compiles; the staged files stay out.
+!internal/stele/languages/dist/
 internal/stele/languages/dist/*/*.gz
 internal/stele/languages/dist/*/*.partial

@@ -88,9 +88,13 @@ func TestInstalledEmbeddedReviewWorksWithoutNPMOrNetwork(t *testing.T) {
 	requireCommandSuccess(t, "initialize installed Stele", runCommand(consumer, npmEnvironment, stele, "init"))
 	writeInstalledReviewProject(t, consumer)
 
-	// The review server's process environment has no npm, node, or network proxy.
-	noTools := filepath.Join(working, "no-tools")
-	mustCreateDirectory(t, noTools)
+	// The review server's process environment has no npm and no network: its
+	// PATH holds only the Node.js binary itself, which the built-in
+	// TypeScript language adapter runs on, and no npm or package manager.
+	noTools := realNodeDirectory(t)
+	if entries, err := os.ReadDir(noTools); err != nil || len(entries) != 1 || entries[0].Name() != "node" {
+		t.Fatalf("the offline PATH holds more than Node.js: %v, %v", entries, err)
+	}
 	offline := setEnvironmentVariable(npmEnvironment, "PATH", noTools)
 	offline = setEnvironmentVariable(offline, "HTTP_PROXY", "http://127.0.0.1:1")
 	offline = setEnvironmentVariable(offline, "HTTPS_PROXY", "http://127.0.0.1:1")

@@ -46,6 +46,12 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: node scripts/check-conventions.mts ci
+      # The Go packages embed the pinned stele-languages release, which the
+      # token must be able to read; stage it before anything compiles Go.
+      - name: Stage the pinned language adapters
+        env:
+          STELE_RELEASE_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}
+        run: npm run languages:stage
       - uses: golangci/golangci-lint-action@v9
         with:
           version: v2.13.2
