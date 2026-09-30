@@ -1,0 +1,98 @@
+{
+  "projects": [
+    {
+      "project": "projects/bookshop",
+      "commit": {
+        "author": "Stele Fixtures <fixtures@stele.invalid>",
+        "date": "2026-09-30T12:00:00Z",
+        "message": "Bookshop fixture"
+      },
+      "runs": [
+        {
+          "path": "tests/catalog.test.ts",
+          "selector": "lists books by title",
+          "outcome": "passed",
+          "scenario": "scn.catalog.2b3c4d5e6f7a"
+        },
+        {
+          "path": "tests/e2e/catalog.test.ts",
+          "selector": "lists books in the storefront",
+          "outcome": "passed",
+          "scenario": "scn.catalog.2b3c4d5e6f7a",
+          "stale": true
+        },
+        {
+          "path": "tests/catalog.test.ts",
+          "selector": "shows an empty catalog",
+          "outcome": "passed",
+          "scenario": "scn.catalog.3c4d5e6f7a8b"
+        },
+        {
+          "path": "tests/cart.test.ts",
+          "selector": "adds a listed book once",
+          "outcome": "failed",
+          "scenario": "scn.cart.5e6f7a8b9c0d"
+        },
+        {
+          "path": "tests/order-history.test.ts",
+          "selector": "list past orders newest first",
+          "outcome": "failed",
+          "scenario": "scn.orderhistory.2f3a4b5c6d7e"
+        },
+        {
+          "path": "tests/search.test.ts",
+          "selector": "find a book by title",
+          "outcome": "passed",
+          "scenario": "scn.catalog.4b5c6d7e8f9a"
+        },
+        {
+          "path": "tests/returns.test.ts",
+          "selector": "accept a timely return",
+          "outcome": "passed",
+          "scenario": "scn.returns.6d7e8f9a0b1c"
+        }
+      ],
+      "decisions": [
+        {
+          "phase": "implementation",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "selection": {
+            "scenarioId": "scn.cart.5e6f7a8b9c0d"
+          },
+          "reviewer": "Fixture Reviewer",
+          "date": "2026-09-30T12:30:00Z",
+          "decision": "changes-requested",
+          "note": "Adding the same book twice should say so."
+        },
+        {
+          "phase": "implementation",
+          "scope": {
+            "kind": "change",
+            "id": "returns"
+          },
+          "reviewer": "Fixture Reviewer",
+          "date": "2026-09-30T12:45:00Z",
+          "decision": "approved"
+        }
+      ],
+      "snapshots": [
+        {
+          "file": "project.json"
+        },
+        {
+          "file": "project-outline.json",
+          "outline": true
+        },
+        {
+          "file": "project-capability.json",
+          "capabilities": [
+            "catalog"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -339,6 +339,7 @@ func TestMCPProtocolSurfacesBackendErrors(t *testing.T) {
 		"stele_list_reviews": map[string]any{},
 		"stele_get_review":   map[string]any{"scope": scope, "selection": selection},
 		"stele_open_review":  map[string]any{"scope": scope, "selection": selection},
+		"stele_get_project":  map[string]any{},
 		"stele_run_evidence": map[string]any{
 			"scope": scope, "selection": selection, "evidenceIds": []string{"example.unit"},
 			"targets": []map[string]any{{"path": "tests/example.test.mts"}}, "expectedDigest": digest,

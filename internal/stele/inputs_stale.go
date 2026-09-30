@@ -139,10 +139,16 @@ func (inputs *inputContext) judge(evidence *Evidence) (inputFreshness, error) {
 	}
 	for _, execution := range evidence.Executions {
 		set, found := recorded[execution.InputDigest]
-		if !found || evidence.SchemaVersion < evidenceSchemaVersion {
+		switch {
+		case evidence.SchemaVersion < evidenceSchemaVersion:
 			freshness.reasons[executionKey(execution)] = &StaleReason{
 				Codes: []string{staleEvidenceFormat}, SchemaVersion: evidence.SchemaVersion,
 			}
+			continue
+		case !found:
+			// Evidence that does not record the execution's input set cannot
+			// say which input changed, only that the inputs differ.
+			freshness.reasons[executionKey(execution)] = &StaleReason{Codes: []string{staleInputsChanged}}
 			continue
 		}
 		freshness.reasons[executionKey(execution)] = nil

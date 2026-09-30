@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "changeId": "checkout-ui",
+  "scopes": [
+    {
+      "id": "ui.storefront.536940dd0110",
+      "kind": "component-set",
+      "links": {
+        "scenarios": [
+          "scn.storefront.4d5e6f7a8b9c"
+        ]
+      },
+      "title": "Storefront components",
+      "design": {
+        "provider": "file",
+        "locator": "design/components.png",
+        "digest": "sha256:5549471341c2bc97191c54356ed949943698258289a74bbbf1ad39e0a9cd6510"
+      },
+      "entrypoint": {
+        "kind": "catalog",
+        "ref": "components"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "theme": "light"
+        },
+        {
+          "key": "dark",
+          "theme": "dark"
+        }
+      ],
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-09-22",
+        "digest": "sha256:85e30b16cfad9ad130b7abed7c04347006902237d1d42bf74c2a86a948845494",
+        "inventoryDigest": "sha256:71f60cdc31d190533201a7933067531cd9535aa247a0d9fa1b02a3b793803417",
+        "via": "cli"
+      }
+    },
+    {
+      "id": "ui.storefront.701e258f646e",
+      "kind": "flow",
+      "links": {
+        "requirements": [
+          "req.storefront.1a2b3c4d5e6f"
+        ],
+        "scenarios": [
+          "scn.storefront.2b3c4d5e6f7a"
+        ],
+        "behaviorEvidence": [
+          "scn.storefront.2b3c4d5e6f7a.unit"
+        ]
+      },
+      "title": "Checkout journey",
+      "design": {
+        "provider": "file",
+        "locator": "design/checkout-flow.png",
+        "digest": "sha256:e8a152d283fc14d862cc96e8f64e1a570f5dc1dbb66609bec5430df77f4e2211"
+      },
+      "entrypoint": {
+        "kind": "web-flow",
+        "ref": "checkout/happy-path"
+      },
+      "defaults": {
+        "locale": "en-US"
+      },
+      "variants": [
+        {
+          "key": "desktop",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          }
+        },
+        {
+          "key": "mobile",
+          "device": "iphone-15"
+        }
+      ],
+      "designCoverage": {
+        "missing": "required"
+      },
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-09-22",
+        "digest": "sha256:5eb536e15e35e730720fdb2645c3aba3ea068fb4a5730e12b007dc0d47586aeb",
+        "inventoryDigest": "sha256:76607c72ebca3cb9c158153840d1dddb598802de70ba4e587225a6a580c69f37",
+        "via": "cli"
+      }
+    }
+  ]
+}

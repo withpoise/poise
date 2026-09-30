@@ -395,7 +395,8 @@ func summaryAttention(breaking []summaryBreaking, human humanReport, tests testS
 				break
 			}
 			entry.items = append(entry.items, joinNonEmpty(" ", summaryCodeOrEmpty(item.id),
-				choose(item.id != "", summaryText(item.title), ""), summaryCodeOrEmpty(item.location)))
+				choose(item.id != "", summaryText(item.title), ""), summaryCodeOrEmpty(item.location),
+				choose(item.detail != "", "— "+summaryText(item.detail), "")))
 		}
 		entries = append(entries, entry)
 	}

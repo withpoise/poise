@@ -111,6 +111,7 @@ Requirements and scenarios follow spec order within a scope. Lines are 1-based.
 - `implementations` lists the requirement's `@implements` anchors, each physical anchor once.
 - `implementationFlow` appears only when an `@implements` anchor of the requirement has a step or a description; see [Implementation flows](#implementation-flows).
 - `specVersion` is the format version of the item's file, such as `v1`, or `null` unless the file is annotated with a supported version.
+- `reliesOn` and `reliedOnBy` appear only on requirements with [specification links](#specification-links).
 
 ## Implementation flows
 
@@ -186,6 +187,35 @@ These fields appear only when a scope has [targeted](/guide/targets) specificati
 A cell's `state` is `n/a` when the scenario does not apply to the target, `missing` without a plan entry or with an approved entry that no `@verifies` anchor resolves, `unapproved` while an entry is unapproved or stale, and otherwise the worst execution state of its entries: `failed`, `stale`, `not-run`, or `passed`. When the entries of a cell differ, the order `failed`, `missing`, `unapproved`, `stale`, `not-run`, `passed` decides. `evidence` lists the cell's evidence IDs.
 
 With `--target`, the index contains only the selected targets' columns, evidence entries, and anchors, the scenarios and requirements that apply to them, and `selectedTargets` names the selection. Untargeted items stay.
+
+## Specification links
+
+These fields appear only on requirements with [`Relies on:` links](/guide/spec-links), so the index of a project without links is unchanged. `--target` does not narrow them.
+
+- `reliesOn` lists the requirement's links in line order. Each has the named `id`, the `title` written on the line or `null`, and a `status`: `linked`, or `unknown` when no requirement of the scope's view declares the ID. A linked entry also has the relied-on requirement's `scope`, `capability` path, `requirementTitle`, and `source`.
+- `reliedOnBy` lists the requirements whose links resolve to this one, each with its `id`, `scope`, `capability`, `title`, and `source`, ordered by the index's scope order, then path, then line.
+
+A link of a change resolves against the change's requirements and the current requirements it keeps, so a current requirement that relies on a requirement the change modifies appears in the `reliedOnBy` of the change's version too.
+
+```json
+{
+  "id": "req.communityrents.4a5b6c7d8e9f",
+  "scope": "rents",
+  "reliesOn": [
+    {
+      "id": "req.domainbilling.1a2b3c4d5e6f",
+      "title": "Charge rent on the first day of the month",
+      "status": "linked",
+      "scope": "specs",
+      "capability": "domain/billing",
+      "requirementTitle": "Charge rent on the first day of the month",
+      "source": { "path": "openspec/specs/domain/billing/spec.md", "line": 9 }
+    }
+  ]
+}
+```
+
+Review snapshots carry the same `reliesOn` and `reliedOnBy` lists on each requirement, and a requirement that a change modifies carries `impact`: the current requirements that rely on it and that the change keeps.
 
 ## Anchors
 

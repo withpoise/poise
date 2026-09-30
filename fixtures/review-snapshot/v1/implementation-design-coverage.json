@@ -1,0 +1,1087 @@
+{
+  "schemaVersion": 1,
+  "phase": "implementation",
+  "scope": {
+    "kind": "change",
+    "id": "checkout-ui"
+  },
+  "selection": {},
+  "revision": "e26be0e089610fd24e31906b38743e4a6eb286e2",
+  "digest": "sha256:98233d5d369ab960af80ac8a4eb3fd496cf1f599c11d063657afd8e92fb14ae2",
+  "repository": {
+    "dirty": false,
+    "inputDigest": "sha256:d33ada8552b7cfb193d721467a00ed5a61abb3dfeb8169ea7adf2a01600fdd17"
+  },
+  "status": {
+    "planApproval": "unapproved",
+    "linkage": "linked",
+    "execution": "not-run",
+    "humanReview": "not-reviewed"
+  },
+  "implementation": {
+    "specifications": [
+      {
+        "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+        "requirements": [
+          {
+            "id": "req.storefront.1a2b3c4d5e6f",
+            "title": "Checkout journey",
+            "text": "The storefront SHALL take a shopper from the cart to a confirmed order.",
+            "source": {
+              "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+              "line": 4
+            },
+            "links": [
+              {
+                "kind": "design",
+                "path": "openspec/changes/checkout-ui/design.md",
+                "line": 5
+              },
+              {
+                "kind": "tasks",
+                "path": "openspec/changes/checkout-ui/tasks.md",
+                "line": 3
+              }
+            ],
+            "linkage": "linked",
+            "implementations": [
+              {
+                "path": "src/storefront.ts",
+                "line": 1,
+                "selector": "confirmOrder",
+                "summary": "confirmOrder at src/storefront.ts:1",
+                "digest": "sha256:ab9df6d3b3cbba1a83d0a492ed9adf0f851614c3fdb0ede8322e035240e89ae7",
+                "excerpt": {
+                  "availability": "available",
+                  "language": "typescript",
+                  "startLine": 2,
+                  "endLine": 12,
+                  "focusLine": 2,
+                  "text": "// @presents ui.storefront.701e258f646e\nexport function confirmOrder(items: string[]): boolean {\n  return items.length \u003e 0;\n}\n\n// @implements req.storefront.3c4d5e6f7a8b\n// @presents ui.storefront.536940dd0110\nexport function componentFor(name: string): string {\n  return `storefront-${name}`;\n}\n",
+                  "documentState": "saved"
+                }
+              }
+            ],
+            "scenarios": [
+              {
+                "id": "scn.storefront.2b3c4d5e6f7a",
+                "title": "Complete a purchase",
+                "text": "- **WHEN** a shopper pays for the cart\n- **THEN** the order is confirmed",
+                "steps": [
+                  {
+                    "keyword": "WHEN",
+                    "text": "a shopper pays for the cart"
+                  },
+                  {
+                    "keyword": "THEN",
+                    "text": "the order is confirmed"
+                  }
+                ],
+                "source": {
+                  "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+                  "line": 9
+                },
+                "linkage": "linked",
+                "execution": "not-run",
+                "evidence": [
+                  {
+                    "id": "scn.storefront.2b3c4d5e6f7a.unit",
+                    "level": "unit",
+                    "approval": "unapproved",
+                    "suggestion": true,
+                    "placement": "tests/storefront.test.ts",
+                    "linkage": "linked",
+                    "execution": {
+                      "status": "not-run",
+                      "freshness": "not-run"
+                    },
+                    "sourceComparison": {
+                      "status": "not-run"
+                    },
+                    "tests": [
+                      {
+                        "path": "tests/storefront.test.ts",
+                        "line": 5,
+                        "selector": "confirms a paid cart",
+                        "summary": "unit test \"confirms a paid cart\" at tests/storefront.test.ts:5",
+                        "digest": "sha256:c919359fa510cace1a946142d648724355e393cccc1f3109932224c5e777df96",
+                        "run": {
+                          "outcome": "not-run",
+                          "comparison": "not-run"
+                        },
+                        "excerpt": {
+                          "availability": "available",
+                          "language": "typescript",
+                          "startLine": 6,
+                          "endLine": 20,
+                          "focusLine": 6,
+                          "text": "test(\"confirms a paid cart\", () =\u003e {\n  assert.equal(confirmOrder([\"book\"]), true);\n});\n\n// @verifies scn.storefront.4d5e6f7a8b9c.unit\ntest(\"maps a component to its storefront class\", () =\u003e {\n  assert.equal(componentFor(\"button\"), \"storefront-button\");\n});\n\n// @captures ui.storefront.701e258f646e\ntest(\"captures the checkout journey\", () =\u003e {});\n\n// @captures ui.storefront.536940dd0110\ntest(\"captures the storefront components\", () =\u003e {});\n",
+                          "documentState": "saved"
+                        }
+                      }
+                    ],
+                    "actions": [
+                      {
+                        "kind": "run",
+                        "scope": {
+                          "kind": "change",
+                          "id": "checkout-ui"
+                        },
+                        "evidenceIds": [
+                          "scn.storefront.2b3c4d5e6f7a.unit"
+                        ],
+                        "targets": [
+                          {
+                            "path": "tests/storefront.test.ts",
+                            "selector": "confirms a paid cart"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "humanReview": {
+                  "status": "not-reviewed"
+                },
+                "actions": [
+                  {
+                    "kind": "run",
+                    "scope": {
+                      "kind": "change",
+                      "id": "checkout-ui"
+                    },
+                    "evidenceIds": [
+                      "scn.storefront.2b3c4d5e6f7a.unit"
+                    ],
+                    "targets": [
+                      {
+                        "path": "tests/storefront.test.ts",
+                        "selector": "confirms a paid cart"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "humanReview": {
+              "status": "not-reviewed"
+            }
+          },
+          {
+            "id": "req.storefront.3c4d5e6f7a8b",
+            "title": "Storefront components",
+            "text": "The storefront SHALL build its screens from the design-system components.",
+            "source": {
+              "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+              "line": 15
+            },
+            "links": [
+              {
+                "kind": "tasks",
+                "path": "openspec/changes/checkout-ui/tasks.md",
+                "line": 4
+              }
+            ],
+            "linkage": "linked",
+            "implementations": [
+              {
+                "path": "src/storefront.ts",
+                "line": 7,
+                "selector": "componentFor",
+                "summary": "componentFor at src/storefront.ts:7",
+                "digest": "sha256:ab9df6d3b3cbba1a83d0a492ed9adf0f851614c3fdb0ede8322e035240e89ae7",
+                "excerpt": {
+                  "availability": "available",
+                  "language": "typescript",
+                  "startLine": 8,
+                  "endLine": 12,
+                  "focusLine": 8,
+                  "text": "// @presents ui.storefront.536940dd0110\nexport function componentFor(name: string): string {\n  return `storefront-${name}`;\n}\n",
+                  "documentState": "saved"
+                }
+              }
+            ],
+            "scenarios": [
+              {
+                "id": "scn.storefront.4d5e6f7a8b9c",
+                "title": "Components render as designed",
+                "text": "- **WHEN** a component is shown in the light or dark theme\n- **THEN** it renders as its design shows",
+                "steps": [
+                  {
+                    "keyword": "WHEN",
+                    "text": "a component is shown in the light or dark theme"
+                  },
+                  {
+                    "keyword": "THEN",
+                    "text": "it renders as its design shows"
+                  }
+                ],
+                "source": {
+                  "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+                  "line": 20
+                },
+                "linkage": "linked",
+                "execution": "not-run",
+                "evidence": [
+                  {
+                    "id": "scn.storefront.4d5e6f7a8b9c.unit",
+                    "level": "unit",
+                    "approval": "unapproved",
+                    "suggestion": true,
+                    "placement": "tests/storefront.test.ts",
+                    "linkage": "linked",
+                    "execution": {
+                      "status": "not-run",
+                      "freshness": "not-run"
+                    },
+                    "sourceComparison": {
+                      "status": "not-run"
+                    },
+                    "tests": [
+                      {
+                        "path": "tests/storefront.test.ts",
+                        "line": 10,
+                        "selector": "maps a component to its storefront class",
+                        "summary": "unit test \"maps a component to its storefront class\" at tests/storefront.test.ts:10",
+                        "digest": "sha256:c919359fa510cace1a946142d648724355e393cccc1f3109932224c5e777df96",
+                        "run": {
+                          "outcome": "not-run",
+                          "comparison": "not-run"
+                        },
+                        "excerpt": {
+                          "availability": "available",
+                          "language": "typescript",
+                          "startLine": 11,
+                          "endLine": 20,
+                          "focusLine": 11,
+                          "text": "test(\"maps a component to its storefront class\", () =\u003e {\n  assert.equal(componentFor(\"button\"), \"storefront-button\");\n});\n\n// @captures ui.storefront.701e258f646e\ntest(\"captures the checkout journey\", () =\u003e {});\n\n// @captures ui.storefront.536940dd0110\ntest(\"captures the storefront components\", () =\u003e {});\n",
+                          "documentState": "saved"
+                        }
+                      }
+                    ],
+                    "actions": [
+                      {
+                        "kind": "run",
+                        "scope": {
+                          "kind": "change",
+                          "id": "checkout-ui"
+                        },
+                        "evidenceIds": [
+                          "scn.storefront.4d5e6f7a8b9c.unit"
+                        ],
+                        "targets": [
+                          {
+                            "path": "tests/storefront.test.ts",
+                            "selector": "maps a component to its storefront class"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "humanReview": {
+                  "status": "not-reviewed"
+                },
+                "actions": [
+                  {
+                    "kind": "run",
+                    "scope": {
+                      "kind": "change",
+                      "id": "checkout-ui"
+                    },
+                    "evidenceIds": [
+                      "scn.storefront.4d5e6f7a8b9c.unit"
+                    ],
+                    "targets": [
+                      {
+                        "path": "tests/storefront.test.ts",
+                        "selector": "maps a component to its storefront class"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "humanReview": {
+              "status": "not-reviewed"
+            }
+          }
+        ],
+        "humanReview": {
+          "status": "not-reviewed"
+        }
+      }
+    ],
+    "designCoverage": [
+      {
+        "scope": "ui.storefront.536940dd0110",
+        "behavior": [
+          "scn.storefront.4d5e6f7a8b9c"
+        ],
+        "variants": [
+          {
+            "key": "light",
+            "policy": "optional",
+            "policySource": "default"
+          },
+          {
+            "key": "dark",
+            "policy": "optional",
+            "policySource": "default"
+          }
+        ],
+        "rows": [
+          {
+            "key": "badge",
+            "kind": "component",
+            "title": "Badge",
+            "cells": [
+              {
+                "variant": "light",
+                "state": "present",
+                "design": {
+                  "locator": "design/badge.png",
+                  "digest": "sha256:87a24294dc28cf96ccf9271ee5cb341722795779e1696e10663ca84de97d2b0e",
+                  "memberWide": true
+                },
+                "captures": [
+                  {
+                    "id": "ui.storefront.536940dd0110.badge.light.render",
+                    "variant": "light",
+                    "kind": "render",
+                    "state": "passed",
+                    "current": true,
+                    "revision": "e26be0e089610fd24e31906b38743e4a6eb286e2",
+                    "expected": {
+                      "ref": "artifacts/ui/captures/66c10ec65aa4c6ff/ui.storefront.536940dd0110.badge.light.render.expected.png",
+                      "digest": "sha256:49e9b2aa44bc5cc16eb39ce3c20f5f3b854e6e407d824bcf52becac9237a4d4a",
+                      "mediaType": "image/png",
+                      "bytes": 33,
+                      "width": 390,
+                      "height": 844
+                    },
+                    "actual": {
+                      "ref": "artifacts/ui/captures/66c10ec65aa4c6ff/ui.storefront.536940dd0110.badge.light.render.actual.png",
+                      "digest": "sha256:49e9b2aa44bc5cc16eb39ce3c20f5f3b854e6e407d824bcf52becac9237a4d4a",
+                      "mediaType": "image/png",
+                      "bytes": 33,
+                      "width": 390,
+                      "height": 844
+                    }
+                  }
+                ]
+              },
+              {
+                "variant": "dark",
+                "state": "present",
+                "design": {
+                  "locator": "design/badge.png",
+                  "digest": "sha256:87a24294dc28cf96ccf9271ee5cb341722795779e1696e10663ca84de97d2b0e",
+                  "memberWide": true
+                },
+                "captures": [
+                  {
+                    "id": "ui.storefront.536940dd0110.badge.dark.render",
+                    "variant": "dark",
+                    "kind": "render",
+                    "state": "passed",
+                    "current": true,
+                    "revision": "e26be0e089610fd24e31906b38743e4a6eb286e2",
+                    "expected": {
+                      "ref": "artifacts/ui/captures/66c10ec65aa4c6ff/ui.storefront.536940dd0110.badge.dark.render.expected.png",
+                      "digest": "sha256:49e9b2aa44bc5cc16eb39ce3c20f5f3b854e6e407d824bcf52becac9237a4d4a",
+                      "mediaType": "image/png",
+                      "bytes": 33,
+                      "width": 390,
+                      "height": 844
+                    },
+                    "actual": {
+                      "ref": "artifacts/ui/captures/66c10ec65aa4c6ff/ui.storefront.536940dd0110.badge.dark.render.actual.png",
+                      "digest": "sha256:49e9b2aa44bc5cc16eb39ce3c20f5f3b854e6e407d824bcf52becac9237a4d4a",
+                      "mediaType": "image/png",
+                      "bytes": 33,
+                      "width": 390,
+                      "height": 844
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "button",
+            "kind": "component",
+            "title": "Button",
+            "cells": [
+              {
+                "variant": "light",
+                "state": "present",
+                "design": {
+                  "locator": "design/button-light.png",
+                  "digest": "sha256:9f20ba68edd99f57151bf27ad59109b161a54e73fea9de11c7f9ccc40627060e"
+                },
+                "captures": [
+                  {
+                    "id": "ui.storefront.536940dd0110.button.light.render",
+                    "variant": "light",
+                    "kind": "render",
+                    "state": "passed",
+                    "current": true,
+                    "revision": "e26be0e089610fd24e31906b38743e4a6eb286e2",
+                    "expected": {
+                      "ref": "artifacts/ui/captures/66c10ec65aa4c6ff/ui.storefront.536940dd0110.button.light.render.expected.png",
+                      "digest": "sha256:49e9b2aa44bc5cc16eb39ce3c20f5f3b854e6e407d824bcf52becac9237a4d4a",
+                      "mediaType": "image/png",
+                      "bytes": 33,
+                      "width": 390,
+                      "height": 844
+                    },
+                    "actual": {
+                      "ref": "artifacts/ui/captures/66c10ec65aa4c6ff/ui.storefront.536940dd0110.button.light.render.actual.png",
+                      "digest": "sha256:49e9b2aa44bc5cc16eb39ce3c20f5f3b854e6e407d824bcf52becac9237a4d4a",
+                      "mediaType": "image/png",
+                      "bytes": 33,
+                      "width": 390,
+                      "height": 844
+                    }
+                  }
+                ]
+              },
+              {
+                "variant": "dark",
+                "state": "present",
+                "design": {
+                  "locator": "design/button-dark.png",
+                  "digest": "sha256:424b4b23934ad3358969547f325bfbfb624a69c103c553d3f327d0a9602a327b"
+                },
+                "captures": [
+                  {
+                    "id": "ui.storefront.536940dd0110.button.dark.render",
+                    "variant": "dark",
+                    "kind": "render",
+                    "state": "passed",
+                    "current": true,
+                    "revision": "e26be0e089610fd24e31906b38743e4a6eb286e2",
+                    "expected": {
+                      "ref": "artifacts/ui/captures/66c10ec65aa4c6ff/ui.storefront.536940dd0110.button.dark.render.expected.png",
+                      "digest": "sha256:49e9b2aa44bc5cc16eb39ce3c20f5f3b854e6e407d824bcf52becac9237a4d4a",
+                      "mediaType": "image/png",
+                      "bytes": 33,
+                      "width": 390,
+                      "height": 844
+                    },
+                    "actual": {
+                      "ref": "artifacts/ui/captures/66c10ec65aa4c6ff/ui.storefront.536940dd0110.button.dark.render.actual.png",
+                      "digest": "sha256:49e9b2aa44bc5cc16eb39ce3c20f5f3b854e6e407d824bcf52becac9237a4d4a",
+                      "mediaType": "image/png",
+                      "bytes": 33,
+                      "width": 390,
+                      "height": 844
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "field",
+            "kind": "component",
+            "title": "Field",
+            "cells": [
+              {
+                "variant": "light",
+                "state": "present",
+                "design": {
+                  "locator": "design/field-light.png",
+                  "digest": "sha256:9b4aae28c3f65ed20ae60dbea7f74d3ed644ecce763105287aadd7bebf357db9"
+                },
+                "captures": [
+                  {
+                    "id": "ui.storefront.536940dd0110.field.light.render",
+                    "variant": "light",
+                    "kind": "render",
+                    "state": "failed",
+                    "current": true,
+                    "revision": "e26be0e089610fd24e31906b38743e4a6eb286e2",
+                    "findings": [
+                      {
+                        "code": "UI_RESULT_MISMATCHED",
+                        "message": "The provider reports a visual difference for ui.storefront.536940dd0110.field.light.render (diff artifacts/ui/captures/66c10ec65aa4c6ff/ui.storefront.536940dd0110.field.light.render.diff.png)"
+                      }
+                    ],
+                    "expected": {
+                      "ref": "artifacts/ui/captures/66c10ec65aa4c6ff/ui.storefront.536940dd0110.field.light.render.expected.png",
+                      "digest": "sha256:49e9b2aa44bc5cc16eb39ce3c20f5f3b854e6e407d824bcf52becac9237a4d4a",
+                      "mediaType": "image/png",
+                      "bytes": 33,
+                      "width": 390,
+                      "height": 844
+                    },
+                    "actual": {
+                      "ref": "artifacts/ui/captures/66c10ec65aa4c6ff/ui.storefront.536940dd0110.field.light.render.actual.png",
+                      "digest": "sha256:4a9ab5839d75dd71b9a47005ebf8f326870e724e26dad220974c416a92b4aa7c",
+                      "mediaType": "image/png",
+                      "bytes": 33,
+                      "width": 390,
+                      "height": 844
+                    },
+                    "diff": {
+                      "ref": "artifacts/ui/captures/66c10ec65aa4c6ff/ui.storefront.536940dd0110.field.light.render.diff.png",
+                      "digest": "sha256:f340c7728c6a5cf17350cfd8fe9d537238f5c1dfe69fcf80742565e0eb24273b",
+                      "mediaType": "image/png",
+                      "bytes": 33,
+                      "width": 390,
+                      "height": 844,
+                      "metric": "pixel-ratio",
+                      "value": "0.0200"
+                    }
+                  }
+                ]
+              },
+              {
+                "variant": "dark",
+                "state": "missing-optional",
+                "captures": [
+                  {
+                    "id": "ui.storefront.536940dd0110.field.dark.render",
+                    "variant": "dark",
+                    "kind": "render",
+                    "state": "passed",
+                    "current": true,
+                    "revision": "e26be0e089610fd24e31906b38743e4a6eb286e2",
+                    "expected": {
+                      "ref": "artifacts/ui/captures/66c10ec65aa4c6ff/ui.storefront.536940dd0110.field.dark.render.expected.png",
+                      "digest": "sha256:49e9b2aa44bc5cc16eb39ce3c20f5f3b854e6e407d824bcf52becac9237a4d4a",
+                      "mediaType": "image/png",
+                      "bytes": 33,
+                      "width": 390,
+                      "height": 844
+                    },
+                    "actual": {
+                      "ref": "artifacts/ui/captures/66c10ec65aa4c6ff/ui.storefront.536940dd0110.field.dark.render.actual.png",
+                      "digest": "sha256:49e9b2aa44bc5cc16eb39ce3c20f5f3b854e6e407d824bcf52becac9237a4d4a",
+                      "mediaType": "image/png",
+                      "bytes": 33,
+                      "width": 390,
+                      "height": 844
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "icon",
+            "kind": "component",
+            "title": "Icon",
+            "cells": [
+              {
+                "variant": "light",
+                "state": "present",
+                "design": {
+                  "locator": "design/components.png",
+                  "digest": "sha256:5549471341c2bc97191c54356ed949943698258289a74bbbf1ad39e0a9cd6510"
+                },
+                "captures": [
+                  {
+                    "id": "ui.storefront.536940dd0110.icon.light.render",
+                    "variant": "light",
+                    "kind": "render",
+                    "state": "passed",
+                    "current": true,
+                    "revision": "e26be0e089610fd24e31906b38743e4a6eb286e2",
+                    "expected": {
+                      "ref": "artifacts/ui/captures/66c10ec65aa4c6ff/ui.storefront.536940dd0110.icon.light.render.expected.png",
+                      "digest": "sha256:49e9b2aa44bc5cc16eb39ce3c20f5f3b854e6e407d824bcf52becac9237a4d4a",
+                      "mediaType": "image/png",
+                      "bytes": 33,
+                      "width": 390,
+                      "height": 844
+                    },
+                    "actual": {
+                      "ref": "artifacts/ui/captures/66c10ec65aa4c6ff/ui.storefront.536940dd0110.icon.light.render.actual.png",
+                      "digest": "sha256:49e9b2aa44bc5cc16eb39ce3c20f5f3b854e6e407d824bcf52becac9237a4d4a",
+                      "mediaType": "image/png",
+                      "bytes": 33,
+                      "width": 390,
+                      "height": 844
+                    }
+                  }
+                ]
+              },
+              {
+                "variant": "dark",
+                "state": "not-applicable",
+                "reason": "Icons inherit the text color, so one light design serves both themes.",
+                "captures": [
+                  {
+                    "id": "ui.storefront.536940dd0110.icon.dark.render",
+                    "variant": "dark",
+                    "kind": "render",
+                    "state": "passed",
+                    "current": true,
+                    "revision": "e26be0e089610fd24e31906b38743e4a6eb286e2",
+                    "expected": {
+                      "ref": "artifacts/ui/captures/66c10ec65aa4c6ff/ui.storefront.536940dd0110.icon.dark.render.expected.png",
+                      "digest": "sha256:49e9b2aa44bc5cc16eb39ce3c20f5f3b854e6e407d824bcf52becac9237a4d4a",
+                      "mediaType": "image/png",
+                      "bytes": 33,
+                      "width": 390,
+                      "height": 844
+                    },
+                    "actual": {
+                      "ref": "artifacts/ui/captures/66c10ec65aa4c6ff/ui.storefront.536940dd0110.icon.dark.render.actual.png",
+                      "digest": "sha256:49e9b2aa44bc5cc16eb39ce3c20f5f3b854e6e407d824bcf52becac9237a4d4a",
+                      "mediaType": "image/png",
+                      "bytes": 33,
+                      "width": 390,
+                      "height": 844
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "counts": {
+          "present": 6,
+          "missingRequired": 0,
+          "missingOptional": 1,
+          "notApplicable": 1
+        }
+      },
+      {
+        "scope": "ui.storefront.701e258f646e",
+        "behavior": [
+          "req.storefront.1a2b3c4d5e6f",
+          "scn.storefront.2b3c4d5e6f7a"
+        ],
+        "variants": [
+          {
+            "key": "desktop",
+            "policy": "required",
+            "policySource": "scope"
+          },
+          {
+            "key": "mobile",
+            "policy": "required",
+            "policySource": "scope"
+          }
+        ],
+        "rows": [
+          {
+            "key": "cart",
+            "kind": "checkpoint",
+            "order": 1,
+            "title": "Cart",
+            "cells": [
+              {
+                "variant": "desktop",
+                "state": "present",
+                "design": {
+                  "locator": "design/cart-desktop.png",
+                  "digest": "sha256:9a51cad88590be2af572eeb2238f438f6925a6c369307cff77b071946d1e9f61"
+                },
+                "captures": [
+                  {
+                    "id": "ui.storefront.701e258f646e.cart.desktop.render",
+                    "variant": "desktop",
+                    "kind": "render",
+                    "state": "stale",
+                    "current": false,
+                    "revision": "e26be0e089610fd24e31906b38743e4a6eb286e2",
+                    "expected": {
+                      "ref": "artifacts/ui/captures/66c10ec65aa4c6ff/ui.storefront.701e258f646e.cart.desktop.render.expected.png",
+                      "digest": "sha256:49e9b2aa44bc5cc16eb39ce3c20f5f3b854e6e407d824bcf52becac9237a4d4a",
+                      "mediaType": "image/png",
+                      "bytes": 33,
+                      "width": 390,
+                      "height": 844
+                    },
+                    "actual": {
+                      "ref": "artifacts/ui/captures/66c10ec65aa4c6ff/ui.storefront.701e258f646e.cart.desktop.render.actual.png",
+                      "digest": "sha256:49e9b2aa44bc5cc16eb39ce3c20f5f3b854e6e407d824bcf52becac9237a4d4a",
+                      "mediaType": "image/png",
+                      "bytes": 33,
+                      "width": 390,
+                      "height": 844
+                    }
+                  }
+                ]
+              },
+              {
+                "variant": "mobile",
+                "state": "present",
+                "design": {
+                  "locator": "design/cart-mobile.png",
+                  "digest": "sha256:6dc2233ac13aafb00577a79a71b76d786d3d3ca73734421f9ed663c6afbd98f9"
+                },
+                "captures": [
+                  {
+                    "id": "ui.storefront.701e258f646e.cart.mobile.render",
+                    "variant": "mobile",
+                    "kind": "render",
+                    "state": "stale",
+                    "current": false,
+                    "revision": "e26be0e089610fd24e31906b38743e4a6eb286e2",
+                    "expected": {
+                      "ref": "artifacts/ui/captures/66c10ec65aa4c6ff/ui.storefront.701e258f646e.cart.mobile.render.expected.png",
+                      "digest": "sha256:49e9b2aa44bc5cc16eb39ce3c20f5f3b854e6e407d824bcf52becac9237a4d4a",
+                      "mediaType": "image/png",
+                      "bytes": 33,
+                      "width": 390,
+                      "height": 844
+                    },
+                    "actual": {
+                      "ref": "artifacts/ui/captures/66c10ec65aa4c6ff/ui.storefront.701e258f646e.cart.mobile.render.actual.png",
+                      "digest": "sha256:49e9b2aa44bc5cc16eb39ce3c20f5f3b854e6e407d824bcf52becac9237a4d4a",
+                      "mediaType": "image/png",
+                      "bytes": 33,
+                      "width": 390,
+                      "height": 844
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "payment",
+            "kind": "checkpoint",
+            "order": 2,
+            "title": "Payment",
+            "change": "moved",
+            "approvedOrder": 3,
+            "cells": [
+              {
+                "variant": "desktop",
+                "state": "present",
+                "design": {
+                  "locator": "design/payment-desktop.png",
+                  "digest": "sha256:f05ff4ba8c4b9e3811f2ee66e579b4f50c49e101045050703e2c58d0c4b961b6"
+                },
+                "captures": [
+                  {
+                    "id": "ui.storefront.701e258f646e.payment.desktop.render",
+                    "variant": "desktop",
+                    "kind": "render",
+                    "state": "stale",
+                    "current": false,
+                    "revision": "e26be0e089610fd24e31906b38743e4a6eb286e2",
+                    "expected": {
+                      "ref": "artifacts/ui/captures/66c10ec65aa4c6ff/ui.storefront.701e258f646e.payment.desktop.render.expected.png",
+                      "digest": "sha256:49e9b2aa44bc5cc16eb39ce3c20f5f3b854e6e407d824bcf52becac9237a4d4a",
+                      "mediaType": "image/png",
+                      "bytes": 33,
+                      "width": 390,
+                      "height": 844
+                    },
+                    "actual": {
+                      "ref": "artifacts/ui/captures/66c10ec65aa4c6ff/ui.storefront.701e258f646e.payment.desktop.render.actual.png",
+                      "digest": "sha256:49e9b2aa44bc5cc16eb39ce3c20f5f3b854e6e407d824bcf52becac9237a4d4a",
+                      "mediaType": "image/png",
+                      "bytes": 33,
+                      "width": 390,
+                      "height": 844
+                    }
+                  }
+                ]
+              },
+              {
+                "variant": "mobile",
+                "state": "missing-required",
+                "captures": [
+                  {
+                    "id": "ui.storefront.701e258f646e.payment.mobile.render",
+                    "variant": "mobile",
+                    "kind": "render",
+                    "state": "stale",
+                    "current": false,
+                    "revision": "e26be0e089610fd24e31906b38743e4a6eb286e2",
+                    "expected": {
+                      "ref": "artifacts/ui/captures/66c10ec65aa4c6ff/ui.storefront.701e258f646e.payment.mobile.render.expected.png",
+                      "digest": "sha256:49e9b2aa44bc5cc16eb39ce3c20f5f3b854e6e407d824bcf52becac9237a4d4a",
+                      "mediaType": "image/png",
+                      "bytes": 33,
+                      "width": 390,
+                      "height": 844
+                    },
+                    "actual": {
+                      "ref": "artifacts/ui/captures/66c10ec65aa4c6ff/ui.storefront.701e258f646e.payment.mobile.render.actual.png",
+                      "digest": "sha256:49e9b2aa44bc5cc16eb39ce3c20f5f3b854e6e407d824bcf52becac9237a4d4a",
+                      "mediaType": "image/png",
+                      "bytes": 33,
+                      "width": 390,
+                      "height": 844
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "address",
+            "kind": "checkpoint",
+            "order": 3,
+            "title": "Address",
+            "change": "moved",
+            "approvedOrder": 2,
+            "cells": [
+              {
+                "variant": "desktop",
+                "state": "present",
+                "design": {
+                  "locator": "design/address-desktop.png",
+                  "digest": "sha256:f4999313ae630c0799a1cfde648685582cf2e11227c2cece962876e48f8d04d3"
+                },
+                "captures": [
+                  {
+                    "id": "ui.storefront.701e258f646e.address.desktop.render",
+                    "variant": "desktop",
+                    "kind": "render",
+                    "state": "stale",
+                    "current": false,
+                    "revision": "e26be0e089610fd24e31906b38743e4a6eb286e2",
+                    "expected": {
+                      "ref": "artifacts/ui/captures/66c10ec65aa4c6ff/ui.storefront.701e258f646e.address.desktop.render.expected.png",
+                      "digest": "sha256:49e9b2aa44bc5cc16eb39ce3c20f5f3b854e6e407d824bcf52becac9237a4d4a",
+                      "mediaType": "image/png",
+                      "bytes": 33,
+                      "width": 390,
+                      "height": 844
+                    },
+                    "actual": {
+                      "ref": "artifacts/ui/captures/66c10ec65aa4c6ff/ui.storefront.701e258f646e.address.desktop.render.actual.png",
+                      "digest": "sha256:49e9b2aa44bc5cc16eb39ce3c20f5f3b854e6e407d824bcf52becac9237a4d4a",
+                      "mediaType": "image/png",
+                      "bytes": 33,
+                      "width": 390,
+                      "height": 844
+                    }
+                  }
+                ]
+              },
+              {
+                "variant": "mobile",
+                "state": "not-applicable"
+              }
+            ]
+          },
+          {
+            "key": "review",
+            "kind": "checkpoint",
+            "order": 4,
+            "title": "Review",
+            "change": "added",
+            "cells": [
+              {
+                "variant": "desktop",
+                "state": "present",
+                "design": {
+                  "locator": "design/review-desktop.png",
+                  "digest": "sha256:be1edbbe270b619b18908ab9af0d56c3cf854db4232281e6b1d65019075f3114"
+                },
+                "captures": [
+                  {
+                    "id": "ui.storefront.701e258f646e.review.desktop.render",
+                    "variant": "desktop",
+                    "kind": "render",
+                    "state": "not-run",
+                    "current": true
+                  },
+                  {
+                    "id": "ui.storefront.701e258f646e.review.desktop.recording",
+                    "variant": "desktop",
+                    "kind": "recording",
+                    "state": "not-run",
+                    "current": true
+                  }
+                ]
+              },
+              {
+                "variant": "mobile",
+                "state": "present",
+                "design": {
+                  "locator": "design/review-mobile.png",
+                  "digest": "sha256:861f106f3662425a98e52e0840d4f2bd17130f94701a918bcc6bc811b62dd8bd"
+                },
+                "captures": [
+                  {
+                    "id": "ui.storefront.701e258f646e.review.mobile.render",
+                    "variant": "mobile",
+                    "kind": "render",
+                    "state": "not-run",
+                    "current": true
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "removed": [
+          {
+            "key": "confirmation",
+            "kind": "checkpoint",
+            "order": 4,
+            "title": "Confirmation"
+          }
+        ],
+        "recording": {
+          "design": {
+            "provider": "file",
+            "locator": "design/checkout-flow.png",
+            "digest": "sha256:e8a152d283fc14d862cc96e8f64e1a570f5dc1dbb66609bec5430df77f4e2211"
+          },
+          "cells": [
+            {
+              "variant": "desktop",
+              "state": "present",
+              "checkpoints": [
+                "review"
+              ],
+              "captures": [
+                {
+                  "id": "ui.storefront.701e258f646e.review.desktop.recording",
+                  "variant": "desktop",
+                  "kind": "recording",
+                  "state": "not-run",
+                  "current": true
+                }
+              ]
+            },
+            {
+              "variant": "mobile",
+              "state": "not-applicable"
+            }
+          ]
+        },
+        "counts": {
+          "present": 6,
+          "missingRequired": 1,
+          "missingOptional": 0,
+          "notApplicable": 1
+        }
+      }
+    ]
+  },
+  "attention": [
+    {
+      "class": "missing",
+      "code": "execution-not-run",
+      "reason": "scn.storefront.2b3c4d5e6f7a.unit has not run",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.storefront.2b3c4d5e6f7a.unit",
+        "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+        "requirementId": "req.storefront.1a2b3c4d5e6f",
+        "scenarioId": "scn.storefront.2b3c4d5e6f7a"
+      }
+    },
+    {
+      "class": "missing",
+      "code": "execution-not-run",
+      "reason": "scn.storefront.4d5e6f7a8b9c.unit has not run",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.storefront.4d5e6f7a8b9c.unit",
+        "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+        "requirementId": "req.storefront.3c4d5e6f7a8b",
+        "scenarioId": "scn.storefront.4d5e6f7a8b9c"
+      }
+    },
+    {
+      "class": "missing",
+      "code": "design-missing",
+      "reason": "ui.storefront.701e258f646e has no mobile design for payment, which the scope policy requires",
+      "target": {
+        "kind": "ui-design",
+        "id": "ui.storefront.701e258f646e.payment.mobile",
+        "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+        "requirementId": "req.storefront.1a2b3c4d5e6f",
+        "scenarioId": "scn.storefront.2b3c4d5e6f7a"
+      }
+    },
+    {
+      "class": "pending-decision",
+      "code": "human-review-pending",
+      "reason": "No reviewer has signed off on this review yet",
+      "target": {
+        "kind": "change",
+        "id": "checkout-ui"
+      }
+    },
+    {
+      "class": "suggestion",
+      "code": "evidence-suggested",
+      "reason": "Proposed unit evidence scn.storefront.2b3c4d5e6f7a.unit awaits explicit plan approval",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.storefront.2b3c4d5e6f7a.unit",
+        "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+        "requirementId": "req.storefront.1a2b3c4d5e6f",
+        "scenarioId": "scn.storefront.2b3c4d5e6f7a"
+      }
+    },
+    {
+      "class": "suggestion",
+      "code": "evidence-suggested",
+      "reason": "Proposed unit evidence scn.storefront.4d5e6f7a8b9c.unit awaits explicit plan approval",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.storefront.4d5e6f7a8b9c.unit",
+        "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+        "requirementId": "req.storefront.3c4d5e6f7a8b",
+        "scenarioId": "scn.storefront.4d5e6f7a8b9c"
+      }
+    }
+  ],
+  "attentionTotal": 6,
+  "humanReview": {
+    "status": "not-reviewed"
+  },
+  "actions": [
+    {
+      "kind": "run",
+      "scope": {
+        "kind": "change",
+        "id": "checkout-ui"
+      },
+      "evidenceIds": [
+        "scn.storefront.2b3c4d5e6f7a.unit",
+        "scn.storefront.4d5e6f7a8b9c.unit"
+      ],
+      "targets": [
+        {
+          "path": "tests/storefront.test.ts",
+          "selector": "confirms a paid cart"
+        },
+        {
+          "path": "tests/storefront.test.ts",
+          "selector": "maps a component to its storefront class"
+        }
+      ]
+    },
+    {
+      "kind": "approve-plan",
+      "scope": {
+        "kind": "change",
+        "id": "checkout-ui"
+      },
+      "evidenceIds": [
+        "scn.storefront.2b3c4d5e6f7a.unit",
+        "scn.storefront.4d5e6f7a8b9c.unit"
+      ]
+    },
+    {
+      "kind": "record-review",
+      "scope": {
+        "kind": "change",
+        "id": "checkout-ui"
+      },
+      "decisions": [
+        "approved",
+        "changes-requested"
+      ]
+    }
+  ]
+}

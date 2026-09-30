@@ -19,12 +19,13 @@ Stele has no hosted MCP transport. The server runs next to the repository; inter
 | `stele_list_reviews` | Lists current specifications and active changes with each review phase's digest, states, and attention total. |
 | `stele_get_review` | Returns the canonical snapshot for a phase, scope, and focused selection. |
 | `stele_open_review` | Returns the same canonical snapshot. Renderer-enabled builds attach the `ui://stele/review/v1` MCP Apps resource. |
+| `stele_get_project` | Read-only: returns the [project snapshot](/reference/project-snapshot) of the whole project, optionally as an outline or for selected capabilities. |
 | `stele_run_evidence` | Runs exactly one run action the snapshot offers, reports progress, and returns the refreshed snapshot. |
 | `stele_approve_plan` | Approves explicitly named verification-plan entries with `via: mcp-ui`. |
 | `stele_record_review` | Records a human `approved` or `changes-requested` decision for the displayed phase and scope. |
 | `stele_open_full_review` | Renderer-enabled builds only: exchanges the displayed snapshot digest for an opaque, loopback-only full-review URL. |
 
-Every tool takes `phase` (`plan` or `implementation`, default `implementation`), `scope` (`{"kind":"change","id":"..."}` or `{"kind":"specs","id":"specs"}`), and an optional `selection` with a specification path, requirement ID, or scenario ID. Schemas are closed, so unknown fields are rejected.
+Every review tool takes `phase` (`plan` or `implementation`, default `implementation`), `scope` (`{"kind":"change","id":"..."}` or `{"kind":"specs","id":"specs"}`), and an optional `selection` with a specification path, requirement ID, or scenario ID. Schemas are closed, so unknown fields are rejected.
 
 ## Plan and implementation review
 
@@ -33,6 +34,8 @@ A plan snapshot is one revision-bound bundle of proposal, delta specifications, 
 An implementation snapshot presents implementation sources owned by requirements and evidence sources owned by scenarios. For change scopes, it also lists files changed from the merge base of `HEAD` and the local default branch through the saved worktree. This includes committed, staged, unstaged, removed, and untracked paths. The default branch must resolve through the local `origin/HEAD`; Stele never contacts a remote or guesses a base, and omits `changedFiles` when the base is unavailable. Focused reviews retain the complete change-level list.
 
 It preserves ordered implementation flows, multiple sources, deterministic summaries, exact stored execution state, source freshness comparisons, attention ordering, human decisions, and repository provenance without inventing pull-request fields.
+
+When the scope has a [UI plan](/guide/ui-verification), the `plan` body adds `designCoverage` in the plan phase and the `implementation` body adds it in the implementation phase: one [design coverage matrix](/guide/ui-verification#design-coverage) per selected UI scope, in plan scope order, equal to the `designCoverage` of `stele ui show --json` for that phase. Implementation-phase cells carry their capture states and references; plan-phase cells carry none. Each matrix names the scope and its linked `behavior`. Every `missing-required` cell adds an attention item of class `missing` and code `design-missing`, whose target has kind `ui-design`, the ID `<ui-id>.<member>.<variant>`, and the scope's first linked requirement and scenario; optional gaps add none. A focused review keeps the coverage and design items of the UI scopes that link its selected scenario or that scenario's requirement, its selected requirement or one of its scenarios, or behavior in its selected specification file. Without a UI plan these fields are absent, and `schemaVersion` stays `1`: a renderer that ignores `designCoverage` keeps working. The coverage is part of the snapshot digest, so a human decision recorded before upgrading to a release with design coverage shows as stale once for a change with a UI plan.
 
 ## Restricted Markdown version 1
 
@@ -46,13 +49,13 @@ Every mutation names the digest it was shown. Stele recomposes the snapshot unde
 
 ## Rendered review integration
 
-Published RC.8 and ordinary contributor builds have no renderer, `ui://` resource, or full-review URL; their six structured tools remain available. A release build with `STELE_EMBED_REVIEW_UI=1` fetches one pinned private `@stele/review-ui` asset using `STELE_RELEASE_TOKEN`, verifies its tag, manifest, asset digest, and file digests, then embeds it in the native executables. The token and extracted files are build-time inputs only. Installed users need neither the token nor npm/network access to open the review.
+Published RC.8 and ordinary contributor builds have no renderer, `ui://` resource, or full-review URL; their seven structured tools remain available. A release build with `STELE_EMBED_REVIEW_UI=1` fetches one pinned private `@stele/review-ui` asset using `STELE_RELEASE_TOKEN`, verifies its tag, manifest, asset digest, and file digests, then embeds it in the native executables. The token and extracted files are build-time inputs only. Installed users need neither the token nor npm/network access to open the review.
 
 In an MCP Apps-capable host, register the installed native executable as a local stdio MCP server with arguments `mcp --root /absolute/path/to/project`, then call `stele_open_review` for a change scope and `plan` or `implementation` phase. The compact surface uses the returned snapshot and calls Stele's declared tools for evidence, plan approval, and review decisions. Its Open full review control asks the server for a fresh digest-checked target; the browser URL is loopback-only and contains an unguessable process token. Restart the host's MCP connection after replacing the executable so it advertises the conditional resource and tool set again.
 
 ## Canonical fixtures
 
-`fixtures/review-snapshot/v1/` holds plan and implementation snapshots for change-wide and focused scopes, composed by the real composer from committed fixture projects. The fixtures ship in `stele-spec` so `stele-ui` can pin the contract by Stele version.
+`fixtures/review-snapshot/v1/` holds plan and implementation snapshots for change-wide and focused scopes, composed by the real composer from committed fixture projects. `plan-design-coverage.json` and `implementation-design-coverage.json` review the `checkout-ui` project, whose UI plan has a flow and a component set with present, missing, and not-applicable cells, a moved and a removed checkpoint, and stored captures. The fixtures ship in `stele-spec` so `stele-ui` can pin the contract by Stele version.
 
 Regenerate them with:
 

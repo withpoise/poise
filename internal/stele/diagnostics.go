@@ -92,6 +92,34 @@ var diagnosticGuides = map[string]diagnosticGuide{
 		stageSpecifications, "A Targets: line appears in a specification without a targets field.",
 		"undeclared Targets: line{s}", "add `; targets: …` to the first line, or remove the line",
 	},
+	"SPEC_LINK_MALFORMED": {
+		stageSpecifications,
+		"A Relies on: line names no requirement ID, has an unclosed title, names its own requirement, " +
+			"or repeats an ID.",
+		"malformed link{s}", "write `Relies on: <requirement-id> (<title>)`, one distinct requirement per line",
+	},
+	"SPEC_LINK_MISPLACED": {
+		stageSpecifications, "A Relies on: line is not in a requirement heading's metadata block.",
+		"misplaced link{s}", "move it directly below the requirement heading, next to `Verification-ID:`",
+	},
+	"SPEC_LINK_UNKNOWN": {
+		stageSpecifications, "A Relies on: line names a requirement the scope does not declare.",
+		"dangling link{s}", "fix the ID, retarget the link, or archive the change that declares the requirement first",
+	},
+	"SPEC_LINK_REMOVED": {
+		stageSpecifications, "The change removes a requirement that current requirements rely on.",
+		"removed relied-on requirement{s}",
+		"in the same change, modify each relying requirement to drop or retarget the link, or remove it",
+	},
+	"SPEC_LINK_TITLE_STALE": {
+		stageSpecifications, "A Relies on: line carries a title the relied-on requirement no longer has.",
+		"stale link title{s}", "copy the relied-on requirement's current title, or drop the title",
+	},
+	"SPEC_LINK_UPSTREAM_CHANGED": {
+		stageSpecifications, "The change modifies a requirement that other requirements rely on.",
+		"changed relied-on requirement{s}",
+		"check that each relying requirement still holds, and change it in this change if it does not",
+	},
 	"SPEC_TARGETS_MISMATCH": {
 		stageSpecifications,
 		"A delta spec declares targets differently from its current specification, with or without the field.",
@@ -241,6 +269,12 @@ var diagnosticGuides = map[string]diagnosticGuide{
 	"UI_MAPPING_APPROVAL_STALE": {
 		stagePlan, "A UI mapping or its inventory changed after it was approved.", "stale UI approval{s}",
 		"review the member changes with `stele ui show {scope} --phase plan`, then run `stele ui approve {scope}`",
+	},
+	"UI_DESIGN_MISSING": {
+		stagePlan, "A UI member has no design for a variant whose design coverage policy requires one.",
+		"missing required design{s}",
+		"add the design in the design tool and run `stele ui discover {scope}`, or make the variant optional in " +
+			"the scope's `designCoverage` or `ui.designCoverage` of stele.config.json",
 	},
 	"UI_REFERENCE_UNSAFE": {
 		stageLinkage, "A UI reference leaves the project, sits outside artifacts/ui/, or carries a secret.",

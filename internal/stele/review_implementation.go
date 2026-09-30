@@ -34,7 +34,7 @@ type reviewRuns struct {
 
 // composeImplementationReview composes the whole-scope implementation review:
 // implementation owned by requirements, evidence owned by scenarios.
-func composeImplementationReview(context reviewContext) ReviewSnapshotV1 {
+func composeImplementationReview(context reviewContext) (ReviewSnapshotV1, error) {
 	inputDigest := context.index.reviewedDigest
 	runs := reviewRuns{
 		executions: map[testGroupKey]TestExecution{}, files: context.files, root: context.root,
@@ -73,13 +73,32 @@ func composeImplementationReview(context reviewContext) ReviewSnapshotV1 {
 			specifications = append(specifications, specification)
 		}
 	}
+	coverage, err := reviewDesignCoverage(context, reviewPhaseImplementation)
+	if err != nil {
+		return ReviewSnapshotV1{}, err
+	}
 	return ReviewSnapshotV1{
 		SchemaVersion: reviewSnapshotSchemaVersion, Phase: reviewPhaseImplementation,
 		Scope: context.request.Scope, Repository: ReviewRepository{InputDigest: inputDigest},
 		Implementation: &ReviewImplementation{
 			Specifications: specifications, ChangedFiles: reviewChangedFiles(context.root, context.request.Scope),
+			DesignCoverage: coverage,
 		},
+	}, nil
+}
+
+// reviewedBehavior lists every requirement and scenario of specifications.
+func reviewedBehavior(specifications []ReviewSpecification) map[string]bool {
+	behavior := make(map[string]bool)
+	for _, specification := range specifications {
+		for _, requirement := range specification.Requirements {
+			behavior[requirement.ID] = true
+			for _, scenario := range requirement.Scenarios {
+				behavior[scenario.ID] = true
+			}
+		}
 	}
+	return behavior
 }
 
 func composeReviewRequirement(
@@ -94,6 +113,7 @@ func composeReviewRequirement(
 		Implementations:    make([]ReviewSource, 0, len(requirement.Implementations)),
 		ImplementationFlow: requirement.ImplementationFlow,
 		Scenarios:          []ReviewScenario{},
+		ReliesOn:           requirement.ReliesOn, ReliedOnBy: requirement.ReliedOnBy, Impact: requirement.impact,
 	}
 	for _, location := range requirement.Implementations {
 		source := reviewSourceAt(runs, location)

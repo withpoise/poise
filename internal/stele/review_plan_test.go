@@ -235,3 +235,147 @@ func TestPlanReviewDeclaresRestrictedMarkdownAndPreservesSource(t *testing.T) {
 		}
 	}
 }
+
+// coverageReviewFixture is the UI fixture with a flow that requires designs
+// and misses cart's dark-compact design, and a component set linked to the
+// design-system scenario with only an optional gap.
+func coverageReviewFixture(t *testing.T) string {
+	t.Helper()
+	root := uiFixture(t)
+	flow := flowScope(root)
+	flow.DesignCoverage = &UiDesignCoveragePolicy{Missing: "required"}
+	component := componentScope(root)
+	component.Links = UiLinks{Scenarios: []string{uiSystemScn}}
+	writeUIPlan(t, root, UiPlan{SchemaVersion: 1, ChangeID: "checkout", Scopes: []UiScope{flow, component}})
+	members := flowMembers()
+	for index := range members {
+		members[index].Designs = map[string]UiDesignCell{}
+		for variant := range members[index].Variants {
+			if members[index].Key != "cart" || variant != "dark-compact" {
+				members[index].Designs[variant] = UiDesignCell{
+					Locator: "design/" + members[index].Key + "-" + variant + ".png", Digest: digestOf(variant),
+				}
+			}
+		}
+	}
+	writeCurrentInventory(t, root, inventoryOf(uiFlowScope, "file", members))
+	writeCurrentInventory(t, root, inventoryOf(uiComponentScope, "file", []UiInventoryMember{{
+		Key: "button", Kind: "component", Title: "Button", SourceDigest: digestOf("button"),
+		Variants: map[string][]string{"light": {"render"}},
+	}}))
+	writeFixture(t, root, "src/components.mts", "// @presents "+uiComponentScope+"\nexport function catalog() {}\n"+
+		"// @captures "+uiComponentScope+"\nexport function captureCatalog() {}\n")
+	approveUIFixture(t, root)
+	return root
+}
+
+// checkoutReview composes a review of the UI fixture's checkout change.
+func checkoutReview(t *testing.T, root, phase string, selection ReviewSelection) ReviewSnapshotV1 {
+	t.Helper()
+	snapshot, err := ComposeReviewSnapshot(root, ReviewRequest{
+		Phase: phase, Scope: ReviewScope{Kind: "change", ID: "checkout"}, Selection: selection,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return snapshot
+}
+
+// designAttention lists a snapshot's design-missing items.
+func designAttention(snapshot ReviewSnapshotV1) []ReviewAttentionItem {
+	items := make([]ReviewAttentionItem, 0)
+	for _, item := range snapshot.Attention {
+		if item.Code == "design-missing" {
+			items = append(items, item)
+		}
+	}
+	return items
+}
+
+// @verifies scn.designcoverage.e4b28e7991fd.unit
+func TestPlanReviewCarriesDesignCoverage(t *testing.T) {
+	root := coverageReviewFixture(t)
+	snapshot := checkoutReview(t, root, reviewPhasePlan, ReviewSelection{})
+	coverage := snapshot.Plan.DesignCoverage
+	if snapshot.SchemaVersion != 1 || len(coverage) != 2 || coverage[0].Scope != uiFlowScope ||
+		coverage[1].Scope != uiComponentScope || coverage[0].Counts.MissingRequired != 1 ||
+		coverage[1].Counts.MissingOptional != 1 || coverage[1].Counts.MissingRequired != 0 {
+		t.Fatalf("plan coverage = %#v", coverage)
+	}
+	content, err := CanonicalReviewJSON(snapshot)
+	if err != nil || strings.Contains(string(content), `"captures"`) {
+		t.Fatalf("the plan coverage carries captures: %v", err)
+	}
+	items := designAttention(snapshot)
+	want := ReviewAttentionItem{
+		Class: attentionMissing, Code: "design-missing",
+		Reason: uiFlowScope + " has no dark-compact design for cart, which the scope policy requires",
+		Target: ReviewTarget{
+			Kind: "ui-design", ID: uiFlowScope + ".cart.dark-compact",
+			Path:          "openspec/changes/checkout/specs/checkout/spec.md",
+			RequirementID: uiJourneyReq, ScenarioID: uiJourneyScn,
+		},
+	}
+	if len(items) != 1 || items[0] != want {
+		t.Fatalf("design attention = %#v", items)
+	}
+	// A component scope linked only to a scenario names its requirement.
+	list := attentionList{}
+	addDesignAttention(list, snapshot, []UiDesignCoverage{{
+		Scope: uiComponentScope, Behavior: []string{uiSystemScn},
+		Variants: []UiCoverageVariant{{"light", "required", "scope"}},
+		Rows: []UiCoverageRow{{
+			Key: "button", Cells: []UiCoverageCell{{Variant: "light", State: coverageMissingRequired}},
+		}},
+	}})
+	target := list[attentionMissing][0].Target
+	if target.RequirementID != uiSystemReq || target.ScenarioID != uiSystemScn {
+		t.Fatalf("scenario-linked target = %#v", target)
+	}
+	if path := requirementPath(snapshot, "req.checkout.000000000000"); path != "" {
+		t.Fatalf("unknown requirement path = %q", path)
+	}
+	// Without a UI plan, no coverage field appears.
+	removeFixture(t, root, uiPlanPath)
+	plain, _ := CanonicalReviewJSON(checkoutReview(t, root, reviewPhasePlan, ReviewSelection{}))
+	if strings.Contains(string(plain), "designCoverage") {
+		t.Fatal("a snapshot without a UI plan carries design coverage")
+	}
+}
+
+// @verifies scn.reviewservice.587a3db90b0e.unit
+func TestPlanReviewShowsWhereAReliedOnRuleIsProven(t *testing.T) {
+	root := linkedFixture(t)
+	archive := "openspec/changes/archive/2026-01-01-billing/"
+	writeFixture(t, root, archive+"specs/domain/billing/spec.md", deltaLinkSpec("ADDED",
+		strings.Replace(billingRequirement, "scn.domainbilling.aaaaaaaaaaaf", billingScenario, 1)))
+	linkedPlan(t, root, "archive/2026-01-01-billing", billingScenario)
+	paidID := "req.communitypaid.ffffffffffff"
+	writeFixture(t, root, "openspec/changes/paid/specs/community/paid/spec.md", deltaLinkSpec("ADDED",
+		linkRequirement("Show paid rents", paidID, "show paid rents", "Relies on: "+billingID)))
+	linkedPlan(t, root, "paid", "scn.communitypaid.fffffffffff"+"f")
+	snapshot, err := ComposeReviewSnapshot(root, ReviewRequest{
+		Phase: reviewPhasePlan, Scope: ReviewScope{Kind: "change", ID: "paid"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	links := snapshot.Plan.Requirements[0].ReliesOn
+	if len(links) != 1 || links[0].Status != "linked" || links[0].Scope != "specs" ||
+		links[0].Capability != "domain/billing" || links[0].RequirementTitle != billingTitle {
+		t.Fatalf("reliesOn = %#v", links)
+	}
+	for _, planned := range snapshot.Plan.Entries {
+		if planned.ScenarioID == billingScenario {
+			t.Fatalf("the plan lists the relied-on scenario: %#v", planned)
+		}
+	}
+	if len(snapshot.Plan.Entries) != 1 {
+		t.Fatalf("entries = %#v", snapshot.Plan.Entries)
+	}
+	for _, item := range snapshot.Attention {
+		if item.Code == "upstream-changed" {
+			t.Fatalf("an added requirement reported upstream impact: %#v", item)
+		}
+	}
+}

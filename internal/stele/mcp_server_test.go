@@ -5,8 +5,11 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"io/fs"
+	"os"
+	"path/filepath"
 	"reflect"
 	"slices"
 	"strings"
@@ -37,6 +40,13 @@ func (backend *fakeMCPBackend) GetReview(context.Context, mcpReviewInput) (Revie
 		return ReviewSnapshotV1{}, backend.err
 	}
 	return backend.snapshot, nil
+}
+
+func (backend *fakeMCPBackend) GetProject(context.Context, mcpProjectInput) (ProjectSnapshotV1, error) {
+	if backend.err != nil {
+		return ProjectSnapshotV1{}, backend.err
+	}
+	return ProjectSnapshotV1{SchemaVersion: 1, Digest: backend.snapshot.Digest}, nil
 }
 
 func (backend *fakeMCPBackend) RunEvidence(_ context.Context, _ mcpRunEvidenceInput,
@@ -484,5 +494,49 @@ func TestMCPStructuredBuildKeepsEveryTool(t *testing.T) {
 	if approved.Status.PlanApproval != "approved" || recorded.HumanReview.Status != "changes-requested" {
 		t.Fatalf("mutations without a renderer: plan=%q review=%q", approved.Status.PlanApproval,
 			recorded.HumanReview.Status)
+	}
+}
+
+// @verifies scn.projectsnapshot.0cf15a00bb1b.integration
+func TestMCPClientFetchesTheProjectSnapshot(t *testing.T) {
+	root := bookFixture(t)
+	before, err := ComputeInputDigest(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	backend, err := newDiskMCPReviewBackend(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	session := connectMCPOverPipes(t, backend, io.Discard)
+	tool, listed := listMCPTools(t, session)["stele_get_project"]
+	if !listed || tool.Annotations == nil || !tool.Annotations.ReadOnlyHint {
+		t.Fatalf("project tool = %#v", tool)
+	}
+	var output mcpProjectOutput
+	mcpStructured(t, callMCPTool(t, session, "stele_get_project", map[string]any{}), &output)
+	var stdout, stderr bytes.Buffer
+	if code := Run([]string{"project", "--root", root}, &stdout, &stderr); code != 0 {
+		t.Fatalf("stele project = %d %q", code, stderr.String())
+	}
+	toolJSON, err := CanonicalProjectJSON(output.Snapshot)
+	if err != nil || string(toolJSON) != stdout.String() {
+		t.Fatalf("tool snapshot differs from stele project: %v\n%s\n%s", err, toolJSON, stdout.String())
+	}
+	unknown := callMCPTool(t, session, "stele_get_project", map[string]any{"capabilities": []string{"missing"}})
+	if !unknown.IsError || !strings.Contains(mcpResultText(t, unknown), `"missing"`) {
+		t.Fatalf("unknown capability result = %#v", unknown)
+	}
+	after, err := ComputeInputDigest(root)
+	if err != nil || after != before {
+		t.Fatalf("the project changed: %s -> %s (%v)", before, after, err)
+	}
+	if _, err := os.Stat(filepath.Join(root, defaultReviewRecordPath)); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("the read-only tool wrote a review record: %v", err)
+	}
+	cancelled, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := backend.GetProject(cancelled, mcpProjectInput{}); !errors.Is(err, context.Canceled) {
+		t.Fatalf("cancelled project = %v", err)
 	}
 }

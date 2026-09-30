@@ -224,3 +224,72 @@ func TestUIShowSelectionsAndScopes(t *testing.T) {
 		t.Fatalf("no specifications = %d %s", code, stdout)
 	}
 }
+
+// @verifies scn.designcoverage.8b6d6fac6613.unit
+func TestUIShowPresentsPlanCoverageBeforeApproval(t *testing.T) {
+	root := uiFixture(t)
+	flow := flowScope(root)
+	flow.DesignCoverage = &UiDesignCoveragePolicy{Missing: "required"}
+	writeUIPlan(t, root, UiPlan{SchemaVersion: 1, ChangeID: "checkout", Scopes: []UiScope{flow, componentScope(root)}})
+	members := flowMembers()
+	members[0].Designs = map[string]UiDesignCell{"light-wide": {Locator: "design/cart.png", Digest: digestOf("cart")}}
+	writeCurrentInventory(t, root, inventoryOf(uiFlowScope, "file", members))
+	writeCurrentInventory(t, root, inventoryOf(uiComponentScope, "file", []UiInventoryMember{{
+		Key: "button", Kind: "component", Title: "Button", SourceDigest: digestOf("button"),
+		Variants: map[string][]string{"light": {"render"}},
+	}}))
+	code, stdout, stderr := runUI(t, root, "show", "--change", "checkout", "--phase", "plan", "--json")
+	if code != 0 {
+		t.Fatalf("ui show = %d\n%s", code, stderr)
+	}
+	var review UiReviewV1
+	mustJSONUnmarshal(t, stdout, &review)
+	flowCoverage, componentCoverage := review.UiScopes[0].DesignCoverage, review.UiScopes[1].DesignCoverage
+	if flowCoverage == nil || componentCoverage == nil || review.UiScopes[0].Approval.State != "pending" {
+		t.Fatalf("review = %s", stdout)
+	}
+	if got := cellStates(*flowCoverage); strings.Join(got, "; ") != "cart: light-wide=present "+
+		"dark-compact=missing-required; address: light-wide=missing-required dark-compact=not-applicable; "+
+		"payment: light-wide=missing-required dark-compact=missing-required; confirmation: "+
+		"light-wide=missing-required dark-compact=not-applicable" {
+		t.Fatalf("flow cells = %v", got)
+	}
+	if *flowCoverage.Counts != (UiCoverageCounts{Present: 1, MissingRequired: 5, NotApplicable: 2}) ||
+		flowCoverage.Removed != nil || flowCoverage.Recording == nil ||
+		strings.Join(flowCoverage.Recording.Cells[1].Checkpoints, ",") != "payment" {
+		t.Fatalf("flow coverage = %#v", flowCoverage)
+	}
+	if strings.Join(cellStates(*componentCoverage), "; ") != "button: light=missing-optional" ||
+		componentCoverage.Recording != nil {
+		t.Fatalf("component coverage = %#v", componentCoverage)
+	}
+	for _, absent := range []string{"captures", "\"verdict\""} {
+		if strings.Contains(stdout, absent) {
+			t.Fatalf("the plan coverage carries %s:\n%s", absent, stdout)
+		}
+	}
+	_, human, _ := runUI(t, root, "show", "--change", "checkout", "--phase", "plan")
+	for _, want := range []string{
+		"  coverage    1 present · 5 missing-required · 0 missing-optional · 2 not-applicable " +
+			"(light-wide required, dark-compact required)\n",
+		"    1. cart  light-wide ✓ present · dark-compact ✗ missing-required\n",
+		"    4. confirmation  light-wide ✗ missing-required · dark-compact – not-applicable\n",
+		"    button  light ○ missing-optional\n",
+		"  ✗ missing design " + uiFlowScope + " · payment · dark-compact — required by the scope policy\n",
+	} {
+		if !strings.Contains(human, want) {
+			t.Fatalf("human output lacks %q:\n%s", want, human)
+		}
+	}
+	if lines := strings.Count(human, "  ✗ missing design "); lines != 5 {
+		t.Fatalf("missing-design lines = %d\n%s", lines, human)
+	}
+	// A member selection narrows the matrix.
+	_, selected, _ := runUI(t, root, "show", "--change", "checkout", "--phase", "plan", "--json",
+		uiFlowScope+".payment")
+	var narrowed UiReviewV1
+	mustJSONUnmarshal(t, selected, &narrowed)
+	if len(narrowed.UiScopes) != 1 || len(narrowed.UiScopes[0].DesignCoverage.Rows) != 1 {
+		t.Fatalf("narrowed = %s", selected)
+	}
+}

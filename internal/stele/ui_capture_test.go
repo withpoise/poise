@@ -4,6 +4,7 @@ import (
 	"errors"
 	"io"
 	"os"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -265,5 +266,78 @@ func TestUIHostUsesTheSameAdapterContract(t *testing.T) {
 	writeFixture(t, root, "stele.config.json", `{"schemaVersion": 1, "ui": {"extra": 1}}`)
 	if _, err := discoverer.Discover(UiHostAction{ExpectedDigest: digest}); err == nil {
 		t.Fatal("an invalid configuration was accepted")
+	}
+}
+
+// @verifies scn.designcoverage.e08fcffddf7c.integration
+func TestUICoverageShowsCaptureVerdictsPerCell(t *testing.T) {
+	root := capturedFixture(t)
+	if code, stdout, stderr := runUI(t, root, "capture", "--change", "checkout"); code != 0 {
+		t.Fatalf("capture = %d\n%s%s", code, stdout, stderr)
+	}
+	writeFixture(t, root, "adapter-mode.txt", "mismatched")
+	payment := uiFlowScope + ".payment.dark-compact.render"
+	if code, stdout, stderr := runUI(t, root, "capture", "--change", "checkout", payment); code != 1 {
+		t.Fatalf("mismatched capture = %d\n%s%s", code, stdout, stderr)
+	}
+	code, stdout, _ := runUI(t, root, "show", "--change", "checkout", "--phase", "implementation", "--json")
+	var review UiReviewV1
+	mustJSONUnmarshal(t, stdout, &review)
+	scope := review.UiScopes[0]
+	coverage := scope.DesignCoverage
+	if code != 0 || coverage == nil || review.Verdict != "failed" || scope.Verdict != "failed" {
+		t.Fatalf("review = %d %s", code, stdout)
+	}
+	states := make([]string, 0)
+	for _, row := range coverage.Rows {
+		for _, cell := range row.Cells {
+			for _, capture := range cell.Captures {
+				states = append(states, row.Key+"."+cell.Variant+"."+capture.Kind+"="+capture.State)
+			}
+		}
+	}
+	want := []string{
+		"cart.light-wide.render=passed", "cart.dark-compact.render=passed", "address.light-wide.render=passed",
+		"payment.light-wide.render=passed", "payment.dark-compact.render=failed",
+		"payment.dark-compact.recording=passed", "confirmation.light-wide.render=passed",
+	}
+	if strings.Join(states, " ") != strings.Join(want, " ") {
+		t.Fatalf("cell captures = %v", states)
+	}
+	failed := coverage.Rows[2].Cells[1]
+	if failed.State != coverageMissingOptional || failed.Captures[0].Diff == nil || failed.Captures[0].Actual == nil ||
+		failed.Captures[0].Expected == nil {
+		t.Fatalf("payment dark cell = %#v", failed)
+	}
+	recording := coverage.Recording.Cells[1]
+	if recording.State != coveragePresent || len(recording.Captures) != 1 ||
+		recording.Captures[0].State != "passed" || recording.Captures[0].Recording == nil {
+		t.Fatalf("recording cell = %#v", recording)
+	}
+	// Each cell capture is the member capture the verdict judged.
+	judged := make(map[string]UiReviewCapture)
+	for _, member := range scope.Members {
+		for _, capture := range member.Captures {
+			judged[capture.ID] = capture
+		}
+	}
+	for _, row := range coverage.Rows {
+		for _, cell := range row.Cells {
+			for _, capture := range cell.Captures {
+				if !reflect.DeepEqual(judged[capture.ID], capture) {
+					t.Fatalf("cell capture %s differs from the judged capture", capture.ID)
+				}
+			}
+		}
+	}
+	_, human, _ := runUI(t, root, "show", "--change", "checkout", "--phase", "implementation")
+	for _, line := range []string{
+		"    3. payment  light-wide ○ missing-optional [render passed] · dark-compact ○ missing-optional " +
+			"[render failed, recording passed]\n",
+		"    recording  light-wide – not-applicable · dark-compact ✓ present (payment) [recording passed]",
+	} {
+		if !strings.Contains(human, line) {
+			t.Fatalf("human output lacks %q:\n%s", line, human)
+		}
 	}
 }

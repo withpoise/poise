@@ -2,6 +2,7 @@ package stele
 
 import (
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -159,5 +160,17 @@ func TestGoModulesWithoutAModuleFileAreNotExternal(t *testing.T) {
 	module := parseGoModule([]byte("module example.com/app\nretract\nrequire example.com/lib v1\n"), nil)
 	if module.path != "example.com/app" || !slices.Equal(module.required, []string{"example.com/lib"}) {
 		t.Fatalf("module = %#v", module)
+	}
+}
+
+func TestAnExecutionWithoutARecordedInputSetIsStale(t *testing.T) {
+	root, _ := scopedProject(t, nil)
+	execution := TestExecution{
+		Path: "tests/a.test.ts", Selector: stringPointer("a"), InputDigest: strings.Repeat("0", 64),
+	}
+	evidence := Evidence{SchemaVersion: evidenceSchemaVersion, Executions: []TestExecution{execution}}
+	reason := judgedNow(t, root, evidence).reason(execution)
+	if reason == nil || reason.summary() != "stale: inputs changed" {
+		t.Fatalf("reason = %#v", reason)
 	}
 }

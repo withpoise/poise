@@ -33,7 +33,9 @@ The current `prepack` step builds for the machine creating the archive. A public
 
 The transport-neutral review service composes the phase-aware `ReviewSnapshotV1` from saved specifications, planning artifacts, anchors, verification plans, execution evidence, and human review records, then derives deterministic attention and applies a focused selection as a lens. The CLI and local MCP server serialize this same contract instead of reimplementing joins or status rules.
 
-`stele mcp --root <path>` uses the official Go MCP SDK over standard input and output. It fixes one canonical project root for the process and exposes separate list, read, open, full-review, evidence, plan-approval, and human-review tools. Every mutation and full-review open checks the displayed phase-bound digest under a project lock.
+The project composer builds `ProjectSnapshotV1` from the same review building blocks: the current specifications' implementation review without excerpts, history, or actions, and for each active change its review, its implementation verification report over stored evidence, and its task checkboxes, from which it derives the lifecycle stage. `stele project` and the read-only MCP tool `stele_get_project` serialize it.
+
+`stele mcp --root <path>` uses the official Go MCP SDK over standard input and output. It fixes one canonical project root for the process and exposes separate list, read, open, project, full-review, evidence, plan-approval, and human-review tools. Every mutation and full-review open checks the displayed phase-bound digest under a project lock.
 
 Stele owns no review presentation. RC.8 publishes the enriched structured contract and canonical fixtures without a renderer. The follow-up `embed-review-ui` change integrates the `stele-ui` renderer, MCP Apps resource, and loopback full-review endpoint.
 

@@ -63,7 +63,16 @@ try {
   child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" })}\n`);
   const listed = await call("tools/list");
   const toolNames = listed.tools.map((tool) => ({ name: tool.name }));
-  assert.equal(toolNames.length, 7, "installed server must advertise the full UI tool set");
+  // The renderer calls these tools. The server may advertise further tools,
+  // such as stele_get_project; the exact server tool set is asserted by the
+  // Go MCP and package tests, so additive tools never break this journey.
+  const advertised = new Set(listed.tools.map((tool) => tool.name));
+  for (const name of [
+    "stele_list_reviews", "stele_get_review", "stele_open_review", "stele_open_full_review",
+    "stele_run_evidence", "stele_approve_plan", "stele_record_review",
+  ]) {
+    assert.ok(advertised.has(name), `installed server must advertise the UI tool ${name}`);
+  }
   const resource = await call("resources/read", { uri: "ui://stele/review/v1" });
   const document = resource.contents[0]?.text;
   assert.ok(document?.includes("data-stele-ready"), "installed MCP Apps resource must be embedded");

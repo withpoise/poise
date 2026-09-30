@@ -14,6 +14,7 @@ stele test [targets...] [--change ID | --specs | --all] [--root PATH] [--evidenc
 stele validate [--change ID | --specs | --all] [--root PATH] [--report-file PATH] [--evidence-file PATH] [--json] [--strict-versions] [SUMMARY] [OUTPUT]
 stele index [--change ID | --specs | --all] [--root PATH] [--output-file PATH] [--json]
 stele review [--change ID | --specs] [--phase plan|implementation] [--path SPEC] [--requirement ID | --scenario ID] [--root PATH] [--output-file PATH] [--json]
+stele project [--outline | --capability ID...] [--root PATH] [--output-file PATH] [--json]
 stele approve [--change ID | --specs] [--evidence ID]... [--scenario ID]... [--all --yes | --confirmed-in-chat] [--by NAME] [--root PATH]
 stele plan migrate [--change ID | --specs] [--root PATH]
 stele ui ids [--change ID] [--check] [--root PATH] [--json]
@@ -132,7 +133,7 @@ Reports have schema version `2.1` and keep three verdicts apart in `verdicts`:
 
 The top-level `verdict` equals `verdicts.overall`. In reports before schema version 2.1 it meant linkage only; read `verdicts.linkage` for that meaning.
 
-When the scope has a [UI plan](/guide/ui-verification), `verdicts` adds `ui`: `failed`, `stale`, `unavailable`, `not-run`, or `passed`, the most severe state of the required captures of approved scopes. In the implementation stage a `failed` UI verdict makes `overall` `fail`, and any other value but `passed` keeps a passing `overall` `incomplete`; `execution` never changes. The report then also has a `ui` object with each scope's approval, verdict, and captures, and the human report adds a `UI captures` check line and lists the captures that did not pass. Without a UI plan none of these fields appear. `stele validate` requires `ui: passed` when a UI plan exists.
+When the scope has a [UI plan](/guide/ui-verification), `verdicts` adds `ui`: `failed`, `stale`, `unavailable`, `not-run`, or `passed`, the most severe state of the required captures of approved scopes. In the implementation stage a `failed` UI verdict makes `overall` `fail`, and any other value but `passed` keeps a passing `overall` `incomplete`; `execution` never changes. The report then also has a `ui` object with each scope's approval, verdict, captures, and `designCoverage` (the [design coverage matrix](/guide/ui-verification#design-coverage) without thumbnails; implementation-stage cells carry their captures), and the human report adds a `UI captures` check line and lists the captures that did not pass. Without a UI plan none of these fields appear. `stele validate` requires `ui: passed` when a UI plan exists.
 
 ## `stele test`
 
@@ -419,11 +420,22 @@ Choose exactly one owning scope with `--change ID` or `--specs`. Without either 
 
 The digest covers the phase, scope, and selection and the reviewed saved inputs: for a plan, every planning artifact and the verification plan; for an implementation, specification prose, plan entries and approvals, anchors, excerpts and the digest of every linked source file, execution evidence, and the repository input digest. It excludes the digest field itself, the revision, the worktree state, attention, and human review records. Identical inputs produce byte-identical output and the same digest. See [MCP review](/guide/mcp-review) for the contract.
 
+## `stele project`
+
+Prints the canonical [`ProjectSnapshotV1`](/reference/project-snapshot) of the whole project: every current capability with its requirements, scenarios, implementation and test locations, and evidence state, every active change with its lifecycle stage and what blocks the next one, the ordered project attention, and a UI verification summary when UI plans exist. It writes JSON to standard output or the same bytes to `--output-file PATH`; `--json` is accepted for consistency. Composing it never runs a test or writes anything else.
+
+| Option | Meaning |
+|---|---|
+| `--outline` | List every capability with its purpose, changes, and counts, without requirements. |
+| `--capability ID` | Present this capability, a directory under `openspec/specs`, in full and the others as in the outline. Repeatable. |
+
+Every page carries the same digest for the same repository state. An unknown capability, `--outline` with `--capability`, and `--change`, `--specs`, or `--all` exit with code `2` and print no snapshot.
+
 ## `stele mcp`
 
 Runs a local MCP server over standard input and output for one required `--root PATH`. Standard output contains only MCP protocol messages and logs use standard error. The canonical root is fixed for the session; tool arguments cannot choose another project.
 
-The published RC.8 server exposes `stele_list_reviews`, `stele_get_review`, `stele_open_review`, `stele_run_evidence`, `stele_approve_plan`, and `stele_record_review`. It returns structured review data without requiring a renderer. Renderer-enabled builds additionally expose the `ui://stele/review/v1` MCP Apps resource and `stele_open_full_review` for a digest-checked loopback full review. Mutations require the phase, explicit IDs or targets, reviewer identity where applicable, and the current review digest. See [MCP review](/guide/mcp-review) for host setup, persistence, and the distinction between plan approval and human sign-off.
+The server exposes `stele_list_reviews`, `stele_get_review`, `stele_open_review`, `stele_get_project`, `stele_run_evidence`, `stele_approve_plan`, and `stele_record_review`. It returns structured review data without requiring a renderer. Renderer-enabled builds additionally expose the `ui://stele/review/v1` MCP Apps resource and `stele_open_full_review` for a digest-checked loopback full review. Mutations require the phase, explicit IDs or targets, reviewer identity where applicable, and the current review digest. See [MCP review](/guide/mcp-review) for host setup, persistence, and the distinction between plan approval and human sign-off.
 
 ## `stele language conformance`
 
@@ -514,7 +526,7 @@ The UI verification commands read `ui-verification-plan.json` beside a change's 
 | `stele ui approve` | Approve pending and stale UI mappings as `stele approve` does: interactive review, `--all --yes`, or `--confirmed-in-chat`, with `--by NAME`. Writes each approved inventory to `ui-inventories/<ui-id>.json` together with the plan, or nothing. A scope without an inventory cannot be approved. |
 | `stele ui capture` | Ask the adapter to capture the selected captures of approved scopes, validate its result manifest, and merge it into `artifacts/ui/results.json`. Exits with code `0` when every selected capture passed and `1` otherwise, including when the provider is unavailable. |
 | `stele ui capture --preview` | Capture the current inventory of approved, pending, or stale scopes for a human to look at before approving. The request carries `"preview": true` and the current inventory's digest; the manifest is validated like a capture's and merged into `artifacts/ui/preview/results.json`. It never writes `artifacts/ui/results.json`, inventories, snapshots, the plan, or approvals, and never changes a UI verdict. Without selections, scopes without a current inventory or with an unsafe design locator are listed as skipped. `--json` prints the outcomes with `"preview": true` and `skipped`. Exit codes as for `ui capture`. |
-| `stele ui show` | Print the UI review of the scope: `--phase plan` shows links, design, variants, inventory, member changes, and approval; `--phase implementation`, the default, adds surfaces, producers, captures with their references and currentness, and the linked behavioral evidence, and a separate "Preview captures (mapping not approved)" section when previews exist. `--json` prints `UiReviewV1`, with previews in the optional scope field `previewCaptures`, whose entries name their `member`. |
+| `stele ui show` | Print the UI review of the scope: `--phase plan` shows links, design, variants, inventory, member changes, and approval; `--phase implementation`, the default, adds surfaces, producers, captures with their references and currentness, and the linked behavioral evidence, and a separate "Preview captures (mapping not approved)" section when previews exist. `--json` prints `UiReviewV1`, with previews in the optional scope field `previewCaptures`, whose entries name their `member`. Both phases show each scope's [design coverage](/guide/ui-verification#design-coverage) after its inventory: one line per member with a mark and state per variant, a flow's recording row, removed members, and one line per `missing-required` cell; `--json` adds it as the optional scope field `designCoverage`, and member selections narrow it. |
 
 Selections are UI scope, member (`<ui-id>.<member>`), or capture identities; `ui show` also accepts linked requirement and scenario IDs. An unknown selection, capturing an unapproved scope without `--preview`, previewing a scope without a current inventory, or a scope with an unsafe design locator exits with code `2` before anything runs. `--expect-digest` refuses to act when the review digest changed since it was shown. Requests are written under `artifacts/ui/requests/`, and preview requests, media, and manifests under `artifacts/ui/preview/`.
 
@@ -720,6 +732,11 @@ Every code belongs to one stage, and the report prints its meaning and fix:
 | `SPEC_TARGETS_MALFORMED`, `SPEC_TARGET_UNKNOWN` | Specifications | A target list is empty, repeats a name, holds an invalid name, or names a target `stele.config.json` does not configure |
 | `SPEC_TARGETS_WIDENED`, `SPEC_TARGETS_MISPLACED`, `SPEC_TARGETS_UNDECLARED` | Specifications | A `Targets:` line widens its parent, is outside a heading's metadata block, or appears in a specification without a `targets` field |
 | `SPEC_TARGETS_MISMATCH`, `SPEC_TARGETS_CHANGE_UNCOVERED` | Specifications | A delta spec declares targets differently from its current specification, or changes them without listing every affected requirement; see [Targets](/guide/targets) |
+| `SPEC_LINK_MALFORMED`, `SPEC_LINK_MISPLACED` | Specifications | A `Relies on:` line does not name one distinct other requirement ID with an optional title in parentheses, or lies outside a requirement heading's metadata block; see [Specification links](/guide/spec-links) |
+| `SPEC_LINK_UNKNOWN` | Specifications | A `Relies on:` line names a requirement the scope does not declare; the message names the active change that alone declares it |
+| `SPEC_LINK_REMOVED` | Specifications | A change removes a requirement that current requirements rely on without changing them |
+| `SPEC_LINK_TITLE_STALE` | Specifications | A link's title differs from the relied-on requirement's title (warning) |
+| `SPEC_LINK_UPSTREAM_CHANGED` | Specifications | A change modifies a requirement that current requirements it keeps rely on; the report groups them under the modified requirement (warning) |
 | `PLAN_UNAPPROVED`, `PLAN_APPROVAL_STALE` | Plan approval | An entry is not approved, or changed since approval; run `stele approve` |
 | `PLAN_EVIDENCE_MISSING`, `PLAN_EVIDENCE_INVALID`, `PLAN_UNKNOWN_ID`, `PLAN_CHANGE_MISMATCH` | Plan approval | The plan misses, misstates, or does not belong to its scenarios |
 | `PLAN_CODE_MISSING`, `PLAN_TEST_MISSING`, `PLAN_V1_DEPRECATED` | Plan approval | Version 1 plans; run `stele plan migrate` |
@@ -735,6 +752,7 @@ Every code belongs to one stage, and the report prints its meaning and fix:
 | `ANCHOR_FLOW_INVALID` | Linkage | An `@implements` anchor has a malformed step suffix; see [Implementation flows](#implementation-flows) |
 | `UI_PLAN_INVALID`, `UI_PLAN_UNSUPPORTED`, `UI_PLAN_UNKNOWN_ID` | Plan approval | A UI plan, scope, variant, or inventory is malformed, uses an unsupported version, or links behavior, evidence, or a target the scope does not declare; see [UI verification](/guide/ui-verification) |
 | `UI_INVENTORY_MISSING`, `UI_MAPPING_UNAPPROVED`, `UI_MAPPING_APPROVAL_STALE` | Plan approval | A UI scope has no inventory, its mapping is not approved, or it changed since approval; run `stele ui discover` and `stele ui approve` |
+| `UI_DESIGN_MISSING` | Plan approval | A UI member has no design for a variant whose [design coverage policy](/guide/ui-verification#design-coverage) is `required`; reported in both stages |
 | `UI_REFERENCE_UNSAFE`, `UI_DESIGN_DIGEST_MISMATCH` | Linkage | A UI reference leaves the project or carries a secret, or a `file` design no longer matches its digest |
 | `UI_SURFACE_MISSING`, `UI_CAPTURE_PRODUCER_MISSING`, `ANCHOR_UI_UNPLANNED` | Linkage | An approved UI scope has no `@presents` or `@captures` anchor, or an anchor names an unplanned UI scope |
 | `UI_GENERATED_MEDIA_TRACKED` | Linkage | Git tracks generated UI media under `artifacts/ui/` (warning) |
@@ -751,7 +769,7 @@ The command line reports test execution in the report's `verdicts` and its test 
 
 `stele.config.json` selects the specification backend with `adapter`. `openspec` is the only supported adapter and the default when the field or file is missing; any other value makes every command exit with code `2`.
 
-`ui` configures [UI verification](/guide/ui-verification) and is decoded strictly: `providers` declares each remote design provider with its `allowedPrefixes` (`file` is built in and cannot be declared), `adapter.command` is the adapter's argument list, run without a shell, and `limits` bounds media metadata with `imageBytes`, `recordingBytes`, `recordingMs`, `imagePixels`, and `captures`, within hard caps. An unknown field or invalid value makes every command exit with code `2`.
+`ui` configures [UI verification](/guide/ui-verification) and is decoded strictly: `providers` declares each remote design provider with its `allowedPrefixes` (`file` is built in and cannot be declared), `adapter.command` is the adapter's argument list, run without a shell, `limits` bounds media metadata with `imageBytes`, `recordingBytes`, `recordingMs`, `imagePixels`, and `captures`, within hard caps, and `designCoverage.missing`, `required` or `optional`, is the project's [design coverage policy](/guide/ui-verification#design-coverage). An unknown field or invalid value makes every command exit with code `2`.
 
 `runners` configures [test runners](#test-runners) for Vitest, Jest, Playwright, and custom Node commands and is decoded strictly: an unknown field or invalid value makes every command exit with code `2`.
 

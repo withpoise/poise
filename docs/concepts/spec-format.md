@@ -95,6 +95,8 @@ Stele keeps reading and verifying every specification file of a scope, annotated
 | A target name that `stele.config.json` does not configure | `SPEC_TARGET_UNKNOWN` | Error |
 | A `Targets:` line that widens its parent, lies outside a metadata block, or appears without a `targets` field | `SPEC_TARGETS_WIDENED`, `SPEC_TARGETS_MISPLACED`, `SPEC_TARGETS_UNDECLARED` | Error |
 | A delta spec whose targets differ from its current specification's | `SPEC_TARGETS_MISMATCH`, `SPEC_TARGETS_CHANGE_UNCOVERED` | Error |
+| A malformed, misplaced, dangling, or removed `Relies on:` link | `SPEC_LINK_MALFORMED`, `SPEC_LINK_MISPLACED`, `SPEC_LINK_UNKNOWN`, `SPEC_LINK_REMOVED` | Error |
+| A stale link title, or a change to a requirement others rely on | `SPEC_LINK_TITLE_STALE`, `SPEC_LINK_UPSTREAM_CHANGED` | Warning |
 
 A missing annotation names the command that adds it: `stele annotate --specs` for current specifications, and `stele annotate --change <change>` or `stele ids --change <change>` for a change. Archived changes are never checked.
 

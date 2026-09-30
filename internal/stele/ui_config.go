@@ -35,12 +35,22 @@ type UiLimits struct {
 	Captures       int64 `json:"captures,omitempty"`
 }
 
+// UiDesignCoverageConfig is the project's design coverage policy: whether a
+// variant without a design is a finding.
+type UiDesignCoverageConfig struct {
+	Missing string `json:"missing,omitempty"`
+}
+
 // UiConfig is the optional ui object of stele.config.json.
 type UiConfig struct {
-	Providers map[string]UiProviderConfig `json:"providers,omitempty"`
-	Adapter   *UiAdapterConfig            `json:"adapter,omitempty"`
-	Limits    *UiLimits                   `json:"limits,omitempty"`
+	Providers      map[string]UiProviderConfig `json:"providers,omitempty"`
+	Adapter        *UiAdapterConfig            `json:"adapter,omitempty"`
+	Limits         *UiLimits                   `json:"limits,omitempty"`
+	DesignCoverage *UiDesignCoverageConfig     `json:"designCoverage,omitempty"`
 }
+
+// uiCoveragePolicies are the design coverage policy values.
+var uiCoveragePolicies = []string{"required", "optional"}
 
 // uiDefaultLimits are the media bounds without configuration, and
 // uiHardLimits the largest values a project may configure.
@@ -97,6 +107,10 @@ func uiConfigProblem(config UiConfig) string {
 	if adapter := config.Adapter; adapter != nil &&
 		(len(adapter.Command) == 0 || strings.TrimSpace(adapter.Command[0]) == "") {
 		return "adapter.command must list the program and its arguments"
+	}
+	if coverage := config.DesignCoverage; coverage != nil && coverage.Missing != "" &&
+		!contains(uiCoveragePolicies, coverage.Missing) {
+		return fmt.Sprintf("ui.designCoverage.missing must be required or optional, not %q", coverage.Missing)
 	}
 	if config.Limits != nil {
 		return uiLimitsProblem(*config.Limits)
@@ -181,4 +195,12 @@ func (config *UiConfig) provider(name string) (UiProviderConfig, bool) {
 	}
 	provider, declared := config.Providers[name]
 	return provider, declared
+}
+
+// designCoverageMissing returns the project's design coverage policy, or "".
+func (config *UiConfig) designCoverageMissing() string {
+	if config == nil || config.DesignCoverage == nil {
+		return ""
+	}
+	return config.DesignCoverage.Missing
 }

@@ -83,6 +83,14 @@ Three patterns:
 
 Run `stele verify --stage proposal --change <change>` and fix what it reports. Until the human approves, it reports `PLAN_UNAPPROVED` for every new entry; that is expected and is resolved only by the approval step.
 
+## Links
+
+Skip this section unless a requirement of the change has a `Relies on:` line, which names a requirement it builds on, such as a Rents screen relying on a billing rule.
+
+- A requirement proves its own behavior, and the relied-on rule stays proven in its own capability. Plan evidence for the relying behavior only, for example that the screen shows the charges the billing rule produces, with the billing computation real or stubbed. Never plan a second proof of the relied-on rule.
+- A change that modifies a relied-on requirement reports each relying requirement it keeps as `SPEC_LINK_UPSTREAM_CHANGED`. Tell the human which requirements rely on it; change them in the same change only if their behavior changes too.
+- A change that removes a relied-on requirement fails with `SPEC_LINK_REMOVED` until it modifies or removes each relying requirement.
+
 ## Approval
 
 At the start of applying a change, before any implementation:
@@ -105,11 +113,12 @@ Skip this section unless appearance is part of the behavior the change specifies
 - Leave out `id` and run `stele ui ids --change <change>`. Never write a UI identity by hand.
 - A capture never replaces behavioral evidence. Captures have a kind, not a level: plan the behavior's unit, integration, or e2e evidence in `linkage-plan.json` as usual, and list it under `behaviorEvidence` only to show both side by side.
 - Run `stele ui discover --change <change>`, then show the scopes with `stele ui show --change <change> --phase plan`.
+- If some designs must exist before approval, set `designCoverage` on the scope (`{"missing": "required"}`, with per-variant `variants` exceptions) or `ui.designCoverage.missing` in `stele.config.json`. Each `missing-required` cell is `UI_DESIGN_MISSING`. Never ask the adapter to mark a gap `notApplicable` to silence it; only the human decides that a variant needs no design.
 - To let the human see how the current implementation compares with the design before deciding, run `stele ui capture --preview --change <change>` and point to the "Preview captures" section of `stele ui show --change <change>`. A preview never counts as a capture and never approves a mapping.
 
 UI mapping approval is separate from level approval. After the levels are approved:
 
-1. Show each pending or stale UI mapping in the conversation: linked behavior, kind, design locator, variants, and the inventory's members and changes.
+1. Show each pending or stale UI mapping in the conversation: linked behavior, kind, design locator, variants, the inventory's members and changes, and its design coverage: per member and variant `present`, `missing-required`, `missing-optional`, or `not-applicable`, a flow's recording row, and every `missing-required` gap.
 2. Ask: "Approve these UI mappings?"
 3. Only after an explicit yes, run `stele ui approve --change <change> --confirmed-in-chat`.
 4. A level approval never approves a UI mapping, and neither does a matching capture.

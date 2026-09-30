@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 2,
+  "changeId": "gift-cards",
+  "scenarios": {
+    "scn.giftcards.0d1e2f3a4b5c": {
+      "evidence": [
+        {
+          "id": "scn.giftcards.0d1e2f3a4b5c.unit",
+          "level": "unit",
+          "rationale": "The behavior is in-process logic.",
+          "placement": "tests/gift-cards.test.ts",
+          "approval": {
+            "approver": "Fixture Reviewer",
+            "date": "2026-09-30",
+            "digest": "sha256:dc11fb1c87e282ef784431cad660aaa5d3b76e567c7ea99ecbba0236959bb6e2",
+            "via": "cli"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,7 +1,7 @@
 ## 1. Preconditions
 
 - [x] 1.1 Show the verification levels and get the human's explicit approval as the `stele-plan` skill describes. Verify that `stele verify --stage proposal --change scoped-staleness` reports no `PLAN_UNAPPROVED`.
-- [ ] 1.2 `git fetch` and merge `origin/main` once `project-snapshot` (#76) has merged (main is merged; #76 is still open) ("chore: merge main into feat/scoped-staleness"). Verify that `npm run verify` passes on the merge before any change.
+- [x] 1.2 `git fetch` and merge `origin/main` once `project-snapshot` (#76) has merged ("chore: merge main into feat/scoped-staleness"). Verify that `npm run verify` passes on the merge before any change.
 
 ## 2. Repository input set (#78)
 
@@ -25,7 +25,7 @@
 
 - [x] 5.1 Compute reasons (`inputs-changed`, `adapters-changed`, `scope-changed`, `evidence-format`) with capped, sorted lists; add `reason` to `ExecutionState`, the JSON report and link index, the human report's stale tests, and the language server's `EXECUTION_STALE` message and hover. Verify with `scn.execution.65d0fc9f2865.unit` and `scn.execution.7973cc8fff5b.unit`.
 - [x] 5.2 Add `staleReason` to `ReviewExecution`, update `reviewRuns.sourceRun` to per-execution freshness, and regenerate `fixtures/review-snapshot/v1` with `tools/reviewfixtures`. Verify with `scn.execution.c6e57ee2839d.unit`, and run the renderer tests with `STELE_EMBED_REVIEW_UI=1`.
-- [ ] 5.3 Carry the reason into the project snapshot's evidence freshness and its `evidence-stale` attention items. Verify with `scn.execution.4b89406cc9f8.unit` in `internal/stele/project_test.go`.
+- [x] 5.3 Carry the reason into the project snapshot's evidence freshness and its `evidence-stale` attention items. Verify with `scn.execution.4b89406cc9f8.unit` in `internal/stele/project_test.go`.
 
 ## 6. Real adapters and the installed package
 

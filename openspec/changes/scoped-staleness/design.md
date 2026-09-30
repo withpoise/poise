@@ -139,7 +139,9 @@ Implementation notes: the review composer reuses the freshness the link index ju
 
 ### 10. Future use for specification links (not implemented)
 
-`spec-links` introduces links between requirements, so a requirement can become "upstream changed" when a requirement it depends on changes. It can reuse this change's machinery without making specifications execution inputs: a link target's content digest recorded at approval or review time, compared with today's, explained with the same reason shape (a code such as `upstream-changed` and the changed requirement IDs instead of files), and shown in the same surfaces beside `staleReason`. Keeping specifications out of the execution input sets is deliberate: an execution answers "does the code still do this", a link answers "is the specification still consistent", and mixing them is what forced the pilot's rerun after a spec rename.
+`spec-links` (#83) merged while this change was implemented. It reports a change to a relied-on requirement as `SPEC_LINK_UPSTREAM_CHANGED` and an `upstream-changed` review attention item of class `pending-decision`, and deliberately makes nothing stale: a relying requirement's evidence proves its own behavior. That matches this change: specifications are not execution inputs, so a link or upstream edit never makes test evidence stale.
+
+If a later change wants an "upstream changed" state that persists until someone acknowledges it, it can reuse this change's shape without making specifications execution inputs: record the content digest of each relied-on requirement when a relying requirement's evidence or review is approved, compare it with today's, and explain the difference with the same reason structure (a code such as `upstream-changed` and the changed requirement IDs instead of files), shown beside `staleReason` in the same surfaces. Keeping the two apart is deliberate: an execution answers "does the code still do this", a link answers "is the specification still consistent", and mixing them is what forced the pilot's rerun after a spec rename.
 
 ### 11. Placement and anchors
 
@@ -155,7 +157,7 @@ The input-set component lives in `internal/stele/inputs.go` (graph, closure, wid
 
 `openspec validate` reports, as information, that archive would refuse the `language-adapters` delta until those two are archived; that is the dependency above.
 
-Implementation status of the project snapshot: `project-snapshot` (#76) had not merged when this change was implemented. The seam is `ReviewExecution.staleReason` and the review's `execution-stale` attention text, which #76's design says the project snapshot inherits (its evidence freshness is `ReviewExecution`, and its current-specification attention items are the review's). `scn.execution.4b89406cc9f8.unit` stays without an anchor, so `stele check --change scoped-staleness` reports one `LINK_EVIDENCE_MISSING` until the test is added in `internal/stele/project_test.go` after #76 merges (task 5.3). `review_implementation.go` and `mcp.go` are also touched by `review-host` and `spec-links`: merge `origin/main` before implementing and before pushing, and keep the review change to one additive field.
+Implementation status of the project snapshot: `project-snapshot` (#76) merged while this change was implemented; the branch merged `main` after it. The project snapshot inherits `ReviewExecution.staleReason` and the review's `execution-stale` attention text, as #76's design planned, and its fixture generator records its scripted runs with `RecordCurrentInputs`. A run a fixture scripts as stale carries a digest no recorded input set has; such an execution is stale with `inputs-changed` and no file list, since its evidence cannot say which input changed.
 
 ## Risks / Trade-offs
 
