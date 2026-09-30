@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 2,
+  "changeId": "spec-links",
+  "scenarios": {
+    "scn.linkindex.b2a2eb482b8f": {
+      "evidence": [
+        {
+          "id": "scn.linkindex.b2a2eb482b8f.unit",
+          "level": "unit",
+          "rationale": "The index is an in-process component over temporary files; both directions, scopes, and unknown status are asserted on its JSON.",
+          "placement": "internal/stele/index_test.go, beside the change index tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:ff987699b4c9127d2ab6461588a1b2ed82d9a8680314812894f105d86daaae2f",
+            "via": "agent-confirmed",
+            "revision": "31fd2b6926ad42e1c1014b259353d54991668ff1"
+          }
+        }
+      ]
+    },
+    "scn.reviewservice.587a3db90b0e": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.587a3db90b0e.unit",
+          "level": "unit",
+          "rationale": "The plan snapshot is composed in process; the assertion is on its links and entries.",
+          "placement": "internal/stele/review_plan_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:4dc43c3d33d577cc234bb87f2f5ded477066fce5a0ab5d07868e5c90c534dd93",
+            "via": "agent-confirmed",
+            "revision": "31fd2b6926ad42e1c1014b259353d54991668ff1"
+          }
+        }
+      ]
+    },
+    "scn.reviewservice.eb8639ec8e30": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.eb8639ec8e30.unit",
+          "level": "unit",
+          "rationale": "Snapshot composition, attention order, and the scenario lens are in-process over a temporary repository.",
+          "placement": "internal/stele/review_test.go and review_attention_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:ec2302bb4a0f317f3758fd6b886acdd6df444ef93d827331c643e6df9b8b9779",
+            "via": "agent-confirmed",
+            "revision": "31fd2b6926ad42e1c1014b259353d54991668ff1"
+          }
+        }
+      ]
+    },
+    "scn.speclinks.09272a05a3d6": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.09272a05a3d6.unit",
+          "level": "unit",
+          "rationale": "Resolution across nested paths, targets, and a cycle is in-process over temporary files.",
+          "placement": "internal/stele/speclinks_test.go, temporary project with nested capabilities",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:c001ce939f2908e2e83c50851c21050744be1232f68b41f3cc3894c25dee9c83",
+            "via": "agent-confirmed",
+            "revision": "31fd2b6926ad42e1c1014b259353d54991668ff1"
+          }
+        }
+      ]
+    },
+    "scn.speclinks.0e0b59ed27fa": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.0e0b59ed27fa.unit",
+          "level": "unit",
+          "rationale": "The guard reuses in-process removed-behavior resolution over a temporary change and current specs.",
+          "placement": "internal/stele/speclinks_test.go, beside removed_test.go fixtures",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:6db7401f9e23b16551a4c0502660e73633700f81b0e1a474f74d67107c5eb8e2",
+            "via": "agent-confirmed",
+            "revision": "31fd2b6926ad42e1c1014b259353d54991668ff1"
+          }
+        }
+      ]
+    },
+    "scn.speclinks.2a97be971cd2": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.2a97be971cd2.e2e",
+          "level": "e2e",
+          "rationale": "The scenario is about what the installed CLI prints, puts in JSON, and exits with; only the real executable proves the warning does not fail it.",
+          "placement": "tests/cli.test.mts, running the built dist/stele on a temporary project",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:cf6b0c8ba278d9848ef8acf8a46ec840b37054f9fa778bafcc9127bccb0cabda",
+            "via": "agent-confirmed",
+            "revision": "31fd2b6926ad42e1c1014b259353d54991668ff1"
+          }
+        }
+      ]
+    },
+    "scn.speclinks.4d4118940ea4": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.4d4118940ea4.unit",
+          "level": "unit",
+          "rationale": "Each malformed or misplaced form is a pure parser case with an exact code and line.",
+          "placement": "internal/stele/speclinks_test.go, table-driven",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:ab4796426873c0b45ec6546ecf5db2e6723abcb23e3d879f906f7e4e29a4a033",
+            "via": "agent-confirmed",
+            "revision": "31fd2b6926ad42e1c1014b259353d54991668ff1"
+          }
+        }
+      ]
+    },
+    "scn.speclinks.4d59d0b0d9e8": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.4d59d0b0d9e8.unit",
+          "level": "unit",
+          "rationale": "Title comparison and warning severity are pure logic.",
+          "placement": "internal/stele/speclinks_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:b15e6b93e5706f628e2c2709f6d12c9a53902f90e59681e1aefd059be4d78996",
+            "via": "agent-confirmed",
+            "revision": "31fd2b6926ad42e1c1014b259353d54991668ff1"
+          }
+        }
+      ]
+    },
+    "scn.speclinks.646dd7a196ab": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.646dd7a196ab.e2e",
+          "level": "e2e",
+          "rationale": "Any shared path (parser, index, review, report) could change bytes; comparing the built CLI's output with recordings from the previous build, version normalized, is the only convincing proof.",
+          "placement": "tests/cli.test.mts, with outputs recorded from the pre-change build under tests/fixtures/spec-links-compatible/",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:2306987629947d9f640e6e9acf093d62b164247eff863bab38908e9569540892",
+            "via": "agent-confirmed",
+            "revision": "31fd2b6926ad42e1c1014b259353d54991668ff1"
+          }
+        }
+      ]
+    },
+    "scn.speclinks.713eb0e74ae4": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.713eb0e74ae4.unit",
+          "level": "unit",
+          "rationale": "Same in-process fixture; proves the modify and remove escapes.",
+          "placement": "internal/stele/speclinks_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:42d2896c438ff7cc3763857a046a7c9fef6f73080897bbcc0726e291dd1035ea",
+            "via": "agent-confirmed",
+            "revision": "31fd2b6926ad42e1c1014b259353d54991668ff1"
+          }
+        }
+      ]
+    },
+    "scn.speclinks.99b0f34c27a6": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.99b0f34c27a6.unit",
+          "level": "unit",
+          "rationale": "Unknown IDs and the naming of another active change are deterministic over temporary files.",
+          "placement": "internal/stele/speclinks_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:6ef9331e6310e3edaf907d166aa1ce7ffe2a184d937907685a10c08342594d7b",
+            "via": "agent-confirmed",
+            "revision": "31fd2b6926ad42e1c1014b259353d54991668ff1"
+          }
+        }
+      ]
+    },
+    "scn.speclinks.bba332c6460c": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.bba332c6460c.unit",
+          "level": "unit",
+          "rationale": "Parsing, metadata order, and text exclusion are pure over a spec string; no I/O is needed.",
+          "placement": "internal/stele/speclinks_test.go, beside the parser tests in specs_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:e000cf5963249efa2d6d222e7e05909b588bc1eb4a19882a3919ecd95c05b8ae",
+            "via": "agent-confirmed",
+            "revision": "31fd2b6926ad42e1c1014b259353d54991668ff1"
+          }
+        },
+        {
+          "id": "scn.speclinks.bba332c6460c.integration",
+          "level": "integration",
+          "rationale": "Distinct risk the unit test cannot cover: the real bundled OpenSpec rejecting the line in strict validation or dropping it on archive.",
+          "placement": "internal/stele/speclinks_test.go, using the openSpec helper of workflowschema_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:e43ec58492fd3a01de1dfae2ae2cab0b4a0c549cc242a89ffca113ac1a15d43b",
+            "via": "agent-confirmed",
+            "revision": "31fd2b6926ad42e1c1014b259353d54991668ff1"
+          }
+        }
+      ]
+    },
+    "scn.speclinks.ccca6509963f": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.ccca6509963f.unit",
+          "level": "unit",
+          "rationale": "Content comparison, the self-updated escape, one-hop impact, and unchanged approval digests are in-process logic.",
+          "placement": "internal/stele/speclinks_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:77f92b6e1057b7fa27c990faef8182cb7d36d1a70009398c036fe1b7593f18fa",
+            "via": "agent-confirmed",
+            "revision": "31fd2b6926ad42e1c1014b259353d54991668ff1"
+          }
+        }
+      ]
+    }
+  }
+}
