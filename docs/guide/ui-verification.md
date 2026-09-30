@@ -282,7 +282,7 @@ To report [design coverage](#design-coverage), a member declares a design per va
 - Every media reference names its digest, media type (`image/png`, `image/jpeg`, `image/webp`, `video/mp4`, `video/webm`, or `application/json`), and byte size, plus pixel dimensions for images or a duration for recordings.
 - Exit with code `3` when the provider is unavailable, such as a missing simulator or license. Another non-zero exit with a manifest keeps the manifest's statuses.
 
-Stele merges the results into `artifacts/ui/results.json` without discarding other captures, so earlier results stay visible. Preview results go to `artifacts/ui/preview/results.json` instead, with the same merge rule.
+Stele merges the results into `artifacts/ui/results.json` without discarding other captures, so earlier results stay visible. [`stele artifacts push`](/reference/cli#stele-artifacts) can keep the media in private storage; it then adds `remote` to Stele's stored copy of each reference, which `UiReviewV1` shows. A manifest that carries `remote` is invalid: only Stele writes it. Preview results go to `artifacts/ui/preview/results.json` instead, with the same merge rule.
 
 The package ships the contract in `fixtures/ui-adapter/v1/`: JSON Schemas of the request, the inventory, and the result, and a fixture project with the discovery and capture requests Stele wrote for it, what a scripted adapter answered, and Stele's outcomes, all recorded by Stele's own commands. Test an adapter against them, or run it on a copy of the fixture project.
 

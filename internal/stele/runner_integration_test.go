@@ -3,6 +3,7 @@ package stele
 import (
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -312,5 +313,70 @@ func TestJestFileThatCannotRunIsIncomplete(t *testing.T) {
 	wantOutcomes(t, outcomes, map[string]string{"first": "failed:test-process-failed"})
 	if !strings.Contains(output, "INCOMPLETE apps/mobile/src/broken.test.ts did not complete") {
 		t.Fatalf("the batch was not reported as incomplete:\n%s", output)
+	}
+}
+
+// fakePlaywrightWithFiles replays a captured report like fakePlaywright and
+// writes every attachment file the report names, as Playwright would.
+const fakePlaywrightWithFiles = `import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+const [captured] = process.argv.slice(2, 3);
+const report = readFileSync(captured, "utf8");
+for (const match of report.matchAll(/"path": "([^"]+)"/g)) {
+  mkdirSync(dirname(match[1]), { recursive: true });
+  writeFileSync(match[1], "bytes of " + match[1].split("/").pop());
+}
+copyFileSync(captured, process.env.PLAYWRIGHT_JSON_OUTPUT_FILE);
+process.exit(1);
+`
+
+// @verifies scn.artifactstorage.921f3c137f31.integration
+func TestPlaywrightAttachmentDigestsNeedArtifactStorage(t *testing.T) {
+	run := func(storage bool) (map[string]string, []TestAttachment) {
+		scratch := fixtureRoot(t)
+		root, _ := playwrightProject(t, `["node","`+filepath.Join(scratch, "playwright.mjs")+`","`+
+			filepath.Join(scratch, "captured.json")+`"]`)
+		writeFixture(t, scratch, "playwright.mjs", fakePlaywrightWithFiles)
+		resolved, err := filepath.EvalSymlinks(root)
+		if err != nil {
+			t.Fatal(err)
+		}
+		report := strings.NewReplacer(`"name": "receipt",`, `"name": "video",`,
+			`"contentType": "application/json",`, `"contentType": "video/webm",`,
+			"receipt-7030d0b2f71b999ff89a343de08c414af32fc93a.json", "video.webm", "ROOT", resolved,
+		).Replace(readFile(t, filepath.Join("testdata", "playwright-1.63-report.json")))
+		writeFixture(t, scratch, "captured.json", report)
+		if storage {
+			config := readTestFile(t, root, "stele.config.json")
+			writeFixture(t, root, "stele.config.json", strings.TrimSuffix(config, "}")+
+				`,"artifactStorage":{"type":"s3","region":"eu-west-1","bucket":"stele-artifacts"}}`)
+		}
+		outcomes, evidence, _ := runnerOutcomes(t, root, 1)
+		for _, execution := range evidence.Executions {
+			if pointerValue(execution.Selector) == "pays" {
+				return outcomes, execution.Attachments
+			}
+		}
+		t.Fatal("no pays execution")
+		return nil, nil
+	}
+	withStorage, digested := run(true)
+	withoutStorage, plain := run(false)
+	if !reflect.DeepEqual(withStorage, withoutStorage) {
+		t.Fatalf("outcomes differ: %v, %v", withStorage, withoutStorage)
+	}
+	video := digested[0]
+	content := "bytes of video.webm"
+	if video.Name != "video" || video.ContentType != "video/webm" || !strings.HasSuffix(video.Path, "/video.webm") ||
+		video.Digest != uiContentDigest([]byte(content)) || video.Bytes != int64(len(content)) || video.Remote != nil {
+		t.Fatalf("digested attachment = %#v", video)
+	}
+	for _, attachment := range plain {
+		if attachment.Digest != "" || attachment.Bytes != 0 {
+			t.Fatalf("attachment without storage = %#v", attachment)
+		}
+	}
+	if len(plain) != len(digested) || plain[0].Path != video.Path {
+		t.Fatalf("attachments = %#v, %#v", plain, digested)
 	}
 }

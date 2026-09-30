@@ -39,6 +39,8 @@ Usage:
              [--requirement ID | --scenario ID] [--no-browser] [--idle-timeout DURATION] [--root PATH]
   stele project [--outline | --capability ID...] [--root PATH] [--output-file PATH] [--json]
   stele mcp --root PATH
+  stele artifacts push [DIGEST...] [--dry-run] [--evidence-file PATH] [--root PATH] [--json]
+  stele artifacts url DIGEST [--expires DURATION] [--evidence-file PATH] [--root PATH] [--json]
   stele plan migrate [--change ID | --specs] [--root PATH]
   stele language conformance [--fixtures DIR] [--cases DIR] [--timeout DURATION] [--json]
                              -- <command> [arguments...]
@@ -60,6 +62,9 @@ stele ui plans, discovers, approves, captures, and shows UI verification scopes 
 in ui.adapter.command; only discover and capture run it. UI selections are scope, member, or capture IDs.
 stele ui capture --preview captures the current inventory of scopes that need not be approved, into
 artifacts/ui/preview/results.json, without changing a verdict or an approval.
+stele artifacts push uploads the artifacts local records reference to artifactStorage, once, by content;
+credentials come only from AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, and AWS_SESSION_TOKEN. stele artifacts
+url prints a presigned link, 15 minutes by default, that is never written anywhere.
 stele language conformance runs a language adapter against the canonical protocol cases shipped in the
 package's fixtures/language-adapter/v1 and any --cases of its own.
 stele open serves the full review from the embedded renderer on 127.0.0.1 only, prints its URL, and opens
@@ -105,6 +110,13 @@ type options struct {
 	selectedTargets []string
 	// uiConfig is the ui object of stele.config.json, nil without one.
 	uiConfig *UiConfig
+	// artifactStorage is the artifactStorage object, nil without one, and
+	// dryRun and expires the options of stele artifacts.
+	artifactStorage *ArtifactStorageConfig
+	dryRun          bool
+	expires         string
+	// withoutScope marks a command that reads no specifications.
+	withoutScope bool
 	// targetsFrom is the archived change directory of annotate --targets-from.
 	targetsFrom      string
 	outputPath       string
@@ -201,11 +213,11 @@ func Run(arguments []string, stdout, stderr io.Writer) int {
 		return 0
 	case "lsp":
 		return languageServerCommand(rest, stdout, stderr)
-	case "ui":
-		if len(rest) == 0 || !contains(uiSubcommands, rest[0]) {
-			return writeCommandError(stderr, errUnknownUICommand)
+	case "ui", "artifacts":
+		var err error
+		if command, rest, err = subcommandOf(command, rest); err != nil {
+			return writeCommandError(stderr, err)
 		}
-		command, rest = "ui "+rest[0], rest[1:]
 	case "mcp":
 		return mcpCommand(rest, standardInput, stdout, stderr)
 	case "project":
@@ -235,6 +247,7 @@ func Run(arguments []string, stdout, stderr io.Writer) int {
 		return initCommand(parsed, stdout, stderr)
 	}
 
+	parsed.withoutScope = strings.HasPrefix(command, "artifacts ")
 	parsed, err = withConfig(parsed)
 	if err != nil {
 		return writeCommandError(stderr, err)
@@ -268,6 +281,9 @@ func routeCommand(command string, parsed options, stdout, stderr io.Writer) int 
 	}
 	if strings.HasPrefix(command, "ui ") {
 		return uiCommand(command, parsed, stdout, stderr)
+	}
+	if strings.HasPrefix(command, "artifacts ") {
+		return artifactsCommand(command, parsed, stdout, stderr)
 	}
 	switch command {
 	case "index":
@@ -441,7 +457,8 @@ func parseArguments(flags *flag.FlagSet, command string, arguments []string, par
 		if flags.NArg() == 0 {
 			return nil
 		}
-		if command != "test" && !strings.HasPrefix(command, "ui ") || command == "ui ids" {
+		if command != "test" && !strings.HasPrefix(command, "ui ") && !strings.HasPrefix(command, "artifacts ") ||
+			command == "ui ids" {
 			return fmt.Errorf("unknown option: %s", flags.Arg(0))
 		}
 		parsed.selections = append(parsed.selections, flags.Arg(0))
@@ -525,6 +542,9 @@ func registerCommandFlags(flags *flag.FlagSet, command string, parsed *options) 
 		flags.BoolVar(&parsed.confirmedInChat, "confirmed-in-chat", false, "record a confirmation given in chat")
 		flags.StringVar(&parsed.approver, "by", "", "approver name")
 	case "plan migrate":
+	case "artifacts push", "artifacts url":
+		registerArtifactFlags(flags, parsed)
+		return
 	case "ui ids", "ui approve", "ui discover", "ui capture", "ui show":
 		if registerUIFlags(flags, command, parsed) {
 			return
@@ -649,7 +669,10 @@ func withConfig(parsed options) (options, error) {
 	if _, err = parseLanguagesConfig(config.Languages); err != nil {
 		return options{}, err
 	}
-	if parsed.specs || parsed.allScopes {
+	if parsed.artifactStorage, err = parseArtifactStorage(config.ArtifactStorage); err != nil {
+		return options{}, err
+	}
+	if parsed.specs || parsed.allScopes || parsed.withoutScope {
 		return parsed, nil
 	}
 	if parsed.changeID == "" {
