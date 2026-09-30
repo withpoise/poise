@@ -84,6 +84,7 @@ type reviewHostConfig struct {
 	workspace     bool
 	root          string
 	port          int
+	remote        *reviewHostRemote
 }
 
 // reviewHost is a running host. done closes after it stopped, and reason
@@ -134,6 +135,9 @@ func startReviewHost(ctx context.Context, config reviewHostConfig) (*reviewHost,
 	_, _ = rand.Read(secret) // crypto/rand never fails since Go 1.24.
 	host := &reviewHost{
 		origin: "http://" + listener.Addr().String(), token: hex.EncodeToString(secret), done: make(chan struct{}),
+	}
+	if config.remote != nil {
+		host.origin = config.remote.origin
 	}
 	activity := &reviewHostActivity{last: time.Now()}
 	requests, cancelRequests := context.WithCancel(context.WithoutCancel(ctx))
@@ -226,7 +230,7 @@ type reviewHostHandler struct {
 
 func newReviewHostHandler(config reviewHostConfig, origin, token string) *reviewHostHandler {
 	return &reviewHostHandler{
-		config: config, origin: origin, address: strings.TrimPrefix(origin, "http://"), token: token,
+		config: config, origin: origin, address: origin[strings.Index(origin, "://")+3:], token: token,
 		initialDigest: config.initialDigest, stored: newReviewStoredMedia(),
 	}
 }
@@ -307,6 +311,9 @@ func (host *reviewHostHandler) authorize(request *http.Request) (string, bool) {
 		if origin != host.origin || err != nil || contentType != "application/json" {
 			return "", false
 		}
+	}
+	if host.config.remote != nil && host.actor(request).Via == "" {
+		return "", false
 	}
 	return path, true
 }
@@ -427,20 +434,25 @@ func (host *reviewHostHandler) action(response http.ResponseWriter, request *htt
 		host.fail(response, http.StatusBadRequest, "bad_request", "Invalid review scope.")
 		return
 	}
+	actor := host.actor(request)
+	reviewer, err := actor.reviewerFor(input.Reviewer)
+	if err != nil {
+		host.fail(response, http.StatusForbidden, "forbidden", err.Error())
+		return
+	}
 	backend := host.config.backend
 	var snapshot ReviewSnapshotV1
-	var err error
 	switch path {
 	case "api/record":
 		snapshot, err = backend.RecordReview(request.Context(), mcpRecordReviewInput{
 			Phase: input.Phase, Scope: input.Scope, Selection: input.Selection,
-			Reviewer: input.Reviewer, Decision: input.Decision, Note: input.Note,
-			ExpectedDigest: input.ExpectedDigest,
+			Reviewer: reviewer, Decision: input.Decision, Note: input.Note,
+			ExpectedDigest: input.ExpectedDigest, Via: actor.Via, Login: actor.Login,
 		})
 	case "api/approve":
 		snapshot, err = backend.ApprovePlan(request.Context(), mcpApprovePlanInput{
 			Phase: input.Phase, Scope: input.Scope, Selection: input.Selection, EvidenceIDs: input.EvidenceIDs,
-			Reviewer: input.Reviewer, ExpectedDigest: input.ExpectedDigest, Via: localReviewVia,
+			Reviewer: reviewer, ExpectedDigest: input.ExpectedDigest, Via: actor.Via, Login: actor.Login,
 		})
 	default:
 		snapshot, err = backend.RunEvidence(request.Context(), mcpRunEvidenceInput{

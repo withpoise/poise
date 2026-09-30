@@ -32,6 +32,7 @@ type uiApprovalRequest struct {
 	// requires every selection to be pending or stale.
 	phase  string
 	via    string
+	login  string
 	input  io.Reader
 	output io.Writer
 }
@@ -139,7 +140,7 @@ func approveUIScope(state *uiScopeState, request uiApprovalRequest) {
 			scope.Approval = &UiApproval{
 				Approver: request.approver, Date: request.date, Digest: state.mapping,
 				InventoryDigest: state.current.Digest, Via: uiApprovalVia(request),
-				Revision: request.revision,
+				Revision: request.revision, Login: request.login,
 			}
 		}
 	}

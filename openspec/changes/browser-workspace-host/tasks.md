@@ -17,11 +17,11 @@
 
 ## 4. Remote access
 
-- [ ] 4.1 Parse `review.remote.people` in `stele.config.json` and `--origin`; refuse invalid combinations; verify `scn.workspacehost.a4edc8f429fc.unit`.
-- [ ] 4.2 Remote guards (exact origin `Host`/`Origin`, loopback peer, one listed `Tailscale-User-Login`) and the request actor; ignore identity headers without `--origin`; verify `scn.workspacehost.81ee67bec431.unit` and `scn.workspacehost.c58ae540d1f3.unit`.
-- [ ] 4.3 Record `via: remote-review` and the login on plan approvals and review decisions (`via: local-review` locally); accept `remote-review` in plan validation; verify `scn.workspacehost.142259186c8a.unit`.
+- [x] 4.1 Parse `review.remote.people` in `stele.config.json` and `--origin`; refuse invalid combinations; verify `scn.workspacehost.a4edc8f429fc.unit`.
+- [x] 4.2 Remote guards (exact origin `Host`/`Origin`, loopback peer, one listed `Tailscale-User-Login`) and the request actor; ignore identity headers without `--origin`; verify `scn.workspacehost.81ee67bec431.unit` and `scn.workspacehost.c58ae540d1f3.unit`.
+- [x] 4.3 Record `via: remote-review` and the login on plan approvals and review decisions (`via: local-review` locally); accept `remote-review` in plan validation; verify `scn.workspacehost.142259186c8a.unit`.
 
 ## 5. Documentation and gates
 
-- [ ] 5.1 Document `stele open --workspace`, the options, the routes and error shape, `review.remote.people`, and the Tailscale Serve launch in `docs/reference/cli.md`, `docs/guide/mcp-review.md`, the configuration reference, and `CHANGELOG.md` under Unreleased; verify `npm run docs:build`.
-- [ ] 5.2 Anchor every requirement and planned evidence entry; verify `npm run verify` and `npm run stele -- check --change browser-workspace-host`.
+- [x] 5.1 Document `stele open --workspace`, the options, the routes and error shape, `review.remote.people`, and the Tailscale Serve launch in `docs/reference/cli.md`, `docs/guide/mcp-review.md`, the configuration reference, and `CHANGELOG.md` under Unreleased; verify `npm run docs:build`.
+- [x] 5.2 Anchor every requirement and planned evidence entry; verify `npm run verify` and `npm run stele -- check --change browser-workspace-host`.

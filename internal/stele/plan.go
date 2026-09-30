@@ -22,7 +22,9 @@ var evidenceLevels = []string{"unit", "integration", "e2e"}
 // approvalVias are the recorded provenances of a plan approval: the command
 // line, a confirmation given in an agent conversation, the MCP review tool,
 // and the local browser review host.
-var approvalVias = map[string]bool{"cli": true, "agent-confirmed": true, "mcp-ui": true, "local-review": true}
+var approvalVias = map[string]bool{
+	"cli": true, "agent-confirmed": true, "mcp-ui": true, "local-review": true, "remote-review": true,
+}
 
 // evidenceSuffixPattern matches the suffix of an evidence ID after its
 // scenario: an optional target, the level, and an optional ordinal, such as
@@ -231,7 +233,8 @@ func evidenceEntryProblem(scenario Scenario, entry EvidenceEntry, seen map[strin
 		return "duplicate evidence ID"
 	case entry.Approval != nil && (entry.Approval.Approver == "" || entry.Approval.Date == "" ||
 		!approvalVias[entry.Approval.Via]):
-		return "approval needs an approver, a date, and via cli, agent-confirmed, mcp-ui, or local-review"
+		return "approval needs an approver, a date, and via cli, agent-confirmed, mcp-ui, local-review, or " +
+			"remote-review"
 	}
 	return ""
 }

@@ -446,6 +446,8 @@ type Config struct {
 	Approval json.RawMessage `json:"approval,omitempty"`
 	// Inputs declares input files of test files.
 	Inputs json.RawMessage `json:"inputs,omitempty"`
+	// Review is the optional review configuration, such as remote people.
+	Review json.RawMessage `json:"review,omitempty"`
 	// ArtifactStorage is the optional S3-compatible artifact storage.
 	ArtifactStorage json.RawMessage `json:"artifactStorage,omitempty"`
 }

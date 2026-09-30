@@ -85,8 +85,10 @@ type mcpApprovePlanInput struct {
 	Reviewer       string          `json:"reviewer"`
 	ExpectedDigest string          `json:"expectedDigest"`
 	// Via is the approval provenance a trusted host sets; MCP input never
-	// carries it, and an empty value records `mcp-ui`.
-	Via string `json:"-"`
+	// carries it, and an empty value records `mcp-ui`. Login is the remote
+	// identity a trusted host names.
+	Via   string `json:"-"`
+	Login string `json:"-"`
 }
 
 type mcpRecordReviewInput struct {
@@ -97,6 +99,10 @@ type mcpRecordReviewInput struct {
 	Decision       string          `json:"decision"`
 	Note           string          `json:"note,omitempty"`
 	ExpectedDigest string          `json:"expectedDigest"`
+	// Via and Login are the provenance and remote identity a trusted host
+	// sets; MCP input never carries them.
+	Via   string `json:"-"`
+	Login string `json:"-"`
 }
 
 // mcpReviewBackend is the transport-neutral review service that the MCP tools
@@ -419,7 +425,7 @@ func (backend *diskMCPReviewBackend) ApprovePlan(
 	}
 	_, err := ApprovePlanEntries(PlanApprovalRequest{
 		Root: backend.root, Review: backend.reviewRequest(review), EvidenceIDs: input.EvidenceIDs,
-		Approver: input.Reviewer, Via: choose(input.Via == "", "mcp-ui", input.Via),
+		Approver: input.Reviewer, Via: choose(input.Via == "", "mcp-ui", input.Via), Login: input.Login,
 		ExpectedDigest: input.ExpectedDigest,
 	})
 	if err != nil {
@@ -444,6 +450,7 @@ func (backend *diskMCPReviewBackend) RecordReview(
 	return RecordReviewDecision(RecordReviewRequest{
 		Root: backend.root, Review: backend.reviewRequest(review), Reviewer: input.Reviewer,
 		Decision: input.Decision, Note: input.Note, ExpectedDigest: input.ExpectedDigest,
+		Via: input.Via, Login: input.Login,
 	})
 }
 

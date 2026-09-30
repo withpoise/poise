@@ -22,7 +22,7 @@ var (
 )
 
 // planApprovalVias are the provenances the decision service records.
-var planApprovalVias = []string{"cli", "agent-confirmed", "mcp-ui", "local-review"}
+var planApprovalVias = []string{"cli", "agent-confirmed", "mcp-ui", "local-review", "remote-review"}
 
 // PlanApprovalResult names the entries decided by one approval request and
 // the decisions it recorded.
@@ -115,6 +115,8 @@ type PlanApprovalRequest struct {
 	Approver       string
 	Date           string
 	Via            string
+	// Login is the remote identity of a remote-review decision.
+	Login          string
 	ExpectedDigest string
 	Note           string
 }
@@ -172,7 +174,7 @@ func ApprovePlanEntries(request PlanApprovalRequest) (PlanApprovalResult, error)
 		request.Date = approvalDate()
 	}
 	decision := PlanDecision{
-		Reviewer: strings.TrimSpace(request.Approver), Date: request.Date, Via: request.Via,
+		Reviewer: strings.TrimSpace(request.Approver), Date: request.Date, Via: request.Via, Login: request.Login,
 		Revision: current.Revision, Scope: current.Scope, Selection: current.Selection,
 		ReviewDigest: current.Digest, Note: strings.TrimSpace(request.Note),
 	}

@@ -24,7 +24,7 @@ stele ui capture [selections...] [--change ID | --specs] [--preview] [--expect-d
 stele ui approve [scopes...] [--change ID | --specs] [--all --yes | --confirmed-in-chat] [--by NAME] [--expect-digest DIGEST] [--root PATH]
 stele ui show [selections...] [--change ID | --specs] [--phase plan|implementation] [--color auto|always|never] [--root PATH] [--json]
 stele open [--change ID | --specs] [--phase plan|implementation] [--path SPEC] [--requirement ID | --scenario ID] [--no-browser] [--idle-timeout DURATION] [--port N] [--renderer DIR] [--root PATH]
-stele open --workspace [--port N] [--renderer DIR] [--no-browser] [--idle-timeout DURATION] [--root PATH]
+stele open --workspace [--port N] [--origin URL] [--renderer DIR] [--no-browser] [--idle-timeout DURATION] [--root PATH]
 stele mcp --root PATH
 stele artifacts push [DIGEST...] [--dry-run] [--evidence-file PATH] [--root PATH] [--json]
 stele artifacts url DIGEST [--expires DURATION] [--evidence-file PATH] [--root PATH] [--json]
@@ -447,6 +447,7 @@ It then starts a local review host on `127.0.0.1` at a port the operating system
 | `--port N` | Listen on `127.0.0.1:N` (1 to 65535) instead of a port the operating system chooses. A port in use exits with code `2`. |
 | `--renderer DIR` | Serve the renderer from `DIR`, the `dist` directory of a local `@stele/review-ui` build, instead of the embedded renderer: `full/` for a review, `workspace/` for `--workspace`. Every file is checked before listening. |
 | `--workspace` | Serve the whole project to the browser workspace instead of one review. It cannot be combined with `--change`, `--specs`, `--phase`, `--path`, `--requirement`, or `--scenario`. See [The browser workspace](/guide/mcp-review#the-browser-workspace). |
+| `--origin URL` | With `--workspace` only: accept exactly this `https` origin, such as `https://machine.tailnet.ts.net:7443`, from Tailscale Serve instead of `127.0.0.1:<port>`, for the tailnet logins `review.remote.people` in `stele.config.json` maps to approvers. See [Remote review through Tailscale Serve](/guide/mcp-review#remote-review-through-tailscale-serve). |
 
 The browser review can switch between the plan and implementation phases, refresh, run an offered run action, approve explicitly chosen plan entries, and record an `approved` or `changes-requested` decision. Every action names the digest the reviewer saw and goes through the same services as `stele approve` and MCP: a stale digest writes nothing. Plan approvals record the reviewer's name and `via: local-review`.
 
@@ -631,7 +632,7 @@ The digest is the digest of the plan review, the same one `stele review --phase 
 
 ### Decisions and the approval log
 
-Every approval surface records through one decision service: `stele approve`, the MCP `stele_approve_plan` tool (`via: mcp-ui`), and the browser review of [`stele open`](#stele-open) or `stele_open_full_review` (`via: local-review`). The service composes the review again under the project mutation lock and writes nothing when its digest differs from the one the reviewer was shown, when a named entry is not pending or stale in that review, or when an entry is named twice. Otherwise it appends one decision to `approval-log.json` beside the plan, then writes the approvals, each naming the decision:
+Every approval surface records through one decision service: `stele approve`, the MCP `stele_approve_plan` tool (`via: mcp-ui`), and the browser review of [`stele open`](#stele-open) or `stele_open_full_review` (`via: local-review`), and a remote workspace reviewer through Tailscale Serve (`via: remote-review`, with the reviewer's tailnet `login` in the decision). The service composes the review again under the project mutation lock and writes nothing when its digest differs from the one the reviewer was shown, when a named entry is not pending or stale in that review, or when an entry is named twice. Otherwise it appends one decision to `approval-log.json` beside the plan, then writes the approvals, each naming the decision:
 
 ```json
 {
@@ -656,7 +657,7 @@ Every approval surface records through one decision service: `stele approve`, th
 }
 ```
 
-A decision's `id` is the digest of the rest of its content. Outcomes are `approved`, `rejected`, and `skipped`; a decision without an approval or a rejection is not recorded. Only Stele writes the log: a malformed log or another schema version makes a decision fail and is never replaced. With `--specs`, a decision spanning several archived plans is recorded once per plan. Verification does not read the log; an approval is current while its digest matches, as before. Approvals recorded with `via` values `cli`, `agent-confirmed`, `mcp-ui`, and `local-review` all verify; any other value is `PLAN_EVIDENCE_INVALID`.
+A decision's `id` is the digest of the rest of its content. Outcomes are `approved`, `rejected`, and `skipped`; a decision without an approval or a rejection is not recorded. Only Stele writes the log: a malformed log or another schema version makes a decision fail and is never replaced. With `--specs`, a decision spanning several archived plans is recorded once per plan. Verification does not read the log; an approval is current while its digest matches, as before. Approvals recorded with `via` values `cli`, `agent-confirmed`, `mcp-ui`, `local-review`, and `remote-review` all verify; any other value is `PLAN_EVIDENCE_INVALID`.
 
 ### Human-only approval
 

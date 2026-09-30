@@ -97,6 +97,9 @@ type UiApproval struct {
 	InventoryDigest string `json:"inventoryDigest"`
 	Via             string `json:"via"`
 	Revision        string `json:"revision,omitempty"`
+	// Login is the remote identity of an approval made through a remote
+	// host request.
+	Login string `json:"login,omitempty"`
 }
 
 // UiDesignCoveragePolicy is a scope's design coverage policy: whether a

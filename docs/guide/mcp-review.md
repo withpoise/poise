@@ -102,7 +102,7 @@ Availability depends on the environment, so it never enters `UiReviewV1`, a revi
 Two more actions go through core services with the displayed digest, on a review host for its own change and on the [workspace host](#the-browser-workspace) for every active change. Each answers errors as `{ "error": { "code", "message" } }`, and a change the host does not serve as `404` with code `unavailable`:
 
 - `POST api/archive` with `{ "change", "digest", "reviewer" }` archives the change as [`stele archive`](/reference/cli#stele-archive) does, only at that digest, and answers the archive result: its archive directory, the current specifications it updated, the digest, and who archived it (`via: local-review`, or `remote-review` for a remote request). A stale digest is `409` with code `stale` and `currentDigest`; a change with blockers is `422` with code `blocked` and its `blockers`. An archive in the browser is a human action, so a project with `"approval": { "agents": false }` accepts it.
-- `POST api/ui-approve` with `{ "change", "phase", "uiId", "mappings", "digest", "reviewer" }` approves the UI scope `uiId`, and the further UI scopes in `mappings`, through the service behind `stele ui approve`, only when `digest` is the `UiReviewV1` digest of that phase, and answers the refreshed `UiReviewV1`. The approval records the reviewer, the date, the revision, and `via: local-review` or `remote-review`. A stale digest is `409` `stale`; a scope that is not pending or stale is `400` `invalid`, a malformed request `400` `bad_request`, a remote request that names another reviewer `403` `forbidden`, and a change without a UI plan `404` `unavailable`. It never approves plan entries or records a review decision.
+- `POST api/ui-approve` with `{ "change", "phase", "uiId", "mappings", "digest", "reviewer" }` approves the UI scope `uiId`, and the further UI scopes in `mappings`, through the service behind `stele ui approve`, only when `digest` is the `UiReviewV1` digest of that phase, and answers the refreshed `UiReviewV1`. The approval records the reviewer, the date, the revision, and `via: local-review`, or `via: remote-review` with the mapped approver and the request's `login`. A stale digest is `409` `stale`; a scope that is not pending or stale is `400` `invalid`, a malformed request `400` `bad_request`, a remote request that names another reviewer `403` `forbidden`, and a change without a UI plan `404` `unavailable`. It never approves plan entries or records a review decision.
 
 ## The browser workspace
 
@@ -118,7 +118,7 @@ The page loads `workspace/stylex.css` and a host-written module that calls `moun
 
 | Route | Result |
 |---|---|
-| `api/session` | `{ schemaVersion: 1, mode: "workspace", remote, viewer?, routes }`: whether the request is remote, the viewer of a remote request, and every route the host grants, so a renderer shows an honest unavailable state for a missing one. |
+| `api/session` | `{ schemaVersion: 1, mode: "workspace", remote, viewer?, routes }`: whether the request came through [Tailscale Serve](#remote-review-through-tailscale-serve), its viewer's `reviewer` and `login`, and every route the host grants, so a renderer shows an honest unavailable state for a missing one. |
 | `api/changes` | `{ revision, dirty, changes: [{ id, stage, tasks: { done, total }, archived: false }], archived: [{ id, archivedAs, date, capabilities }] }`: the active changes of the project snapshot by identity and the folders under `openspec/changes/archive/`, newest first. |
 | `api/snapshot?change=ID&phase=` | The `ReviewSnapshotV1` of a change, or of the current specifications with `specs=1`, with optional `path`, `requirement`, or `scenario`. |
 | `api/ui?change=ID&phase=` | The change's `UiReviewV1`. |
@@ -133,6 +133,30 @@ The page loads `workspace/stylex.css` and a host-written module that calls `moun
 | `api/archive?change=ID`, `POST api/archive`, `POST api/ui-approve` | Archive eligibility, archiving, and UI mapping approval of any active change, as for a review host above. |
 
 Workspace errors are JSON `{ "error": { "code", "message" } }`. A change that does not exist, an unsupported phase, or a change without a UI plan is `404` with code `unavailable`; a stale digest is `409` with code `stale` and `currentDigest`; a refused guard is `403` with code `forbidden`. A review host started for one scope keeps its own responses.
+
+## Remote review through Tailscale Serve
+
+To review from another machine of your tailnet, serve the workspace through [Tailscale Serve](https://tailscale.com/kb/1312/serve) on the machine that holds the repository. Map each tailnet login allowed to review to the approver name its decisions record, in `stele.config.json`:
+
+```json
+{ "review": { "remote": { "people": { "jens@example.com": "jensvansteen" } } } }
+```
+
+Then start the host with the public origin Tailscale Serve will use, and point Tailscale Serve at the loopback port:
+
+```bash
+npx stele open --workspace --port 7420 --origin https://mac-mini.example.ts.net:7443 --no-browser --idle-timeout 0
+tailscale serve --bg --https=7443 http://127.0.0.1:7420
+```
+
+Open the printed URL, which starts with the origin, on the other machine. Tailscale Serve terminates TLS on the tailnet, forwards to the loopback listener with the original `Host`, and sets `Tailscale-User-Login` from the tailnet identity, replacing any copy a client sent. With `--origin`, the host:
+
+- still listens on `127.0.0.1` only, requires a loopback peer and the session token, and keeps its content security policy and same-origin JSON `POST` rule, with no CORS;
+- accepts exactly the origin's `Host` and `Origin`, and refuses `127.0.0.1:<port>`, so one host has one origin;
+- requires exactly one `Tailscale-User-Login` that `review.remote.people` lists, and refuses anything else with `403` before reading project data;
+- records plan approvals and review decisions with the mapped approver, `via: remote-review`, and the login; a request that names another reviewer is refused. `api/session` reports `remote: true` and the viewer.
+
+Without `--origin`, identity headers are ignored and decisions record `via: local-review`. `--origin` without `--workspace`, an origin that is not `https` or has a path, query, fragment, or credentials, or a project without `review.remote.people` exits with code `2`.
 
 ## Canonical fixtures
 

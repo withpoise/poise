@@ -59,7 +59,7 @@ func (host *reviewHostHandler) archiveRoute(response http.ResponseWriter, reques
 	archiveHostRoutes[path](archiveRouteContext{
 		root:   backend.projectRoot(),
 		serves: func(change string) bool { return scope.Kind == "change" && change == scope.ID },
-		actor:  hostActor{Via: localReviewVia},
+		actor:  host.actor(request),
 	}, response, request)
 }
 
@@ -229,7 +229,7 @@ func serveUIApprove(context archiveRouteContext, response http.ResponseWriter, r
 		root: context.root, scope: scope, selections: append([]string{input.UIID}, input.Mappings...),
 		mode: approveAll, approver: actor.Reviewer, date: approvalDate(),
 		revision: choose(revision == "uncommitted", "", revision), expectDigest: input.Digest,
-		phase: input.Phase, via: actor.Via, output: io.Discard,
+		phase: input.Phase, via: actor.Via, login: actor.Login, output: io.Discard,
 	})
 	if err != nil {
 		writeArchiveFailure(response, err)

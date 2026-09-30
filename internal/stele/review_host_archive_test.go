@@ -294,3 +294,26 @@ func TestRemoteArchiveRequestsActAsTheMappedReviewer(t *testing.T) {
 		t.Fatalf("remote archive: %d %s", response.Code, response.Body.String())
 	}
 }
+
+func TestRemoteUIApprovalRecordsTheMappedReviewer(t *testing.T) {
+	root := uiFixture(t)
+	writeCurrentInventory(t, root, inventoryOf(uiFlowScope, "file", flowMembers()))
+	stubUIApproval(t)
+	context := archiveRouteContext{
+		root: root, serves: func(string) bool { return true },
+		actor: hostActor{Reviewer: "jensvansteen", Login: "jens@github", Via: remoteReviewVia},
+	}
+	request := httptest.NewRequest(http.MethodPost, "/secret/api/ui-approve", strings.NewReader(
+		`{"change":"checkout","phase":"plan","uiId":"`+uiFlowScope+`","digest":"`+planUIDigest(t, root)+`"}`))
+	response := httptest.NewRecorder()
+	serveUIApprove(context, response, request)
+	if response.Code != http.StatusOK {
+		t.Fatalf("remote UI approval: %d %s", response.Code, response.Body.String())
+	}
+	for _, scope := range readUIPlanFile(t, root).Scopes {
+		if scope.ID == uiFlowScope && (scope.Approval == nil || scope.Approval.Approver != "jensvansteen" ||
+			scope.Approval.Via != remoteReviewVia || scope.Approval.Login != "jens@github") {
+			t.Fatalf("approval = %#v", scope.Approval)
+		}
+	}
+}

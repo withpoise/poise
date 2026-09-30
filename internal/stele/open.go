@@ -58,15 +58,22 @@ func openCommand(parsed options, stdout, stderr io.Writer) int {
 	if parsed.idleTimeout < 0 {
 		return writeCommandError(stderr, errors.New("--idle-timeout must not be negative"))
 	}
+	remote, err := openRemote(parsed)
+	if err != nil {
+		return writeCommandError(stderr, err)
+	}
 	backend, err := newDiskMCPReviewBackend(parsed.root)
 	if err != nil {
 		return writeCommandError(stderr, err)
 	}
 	config := reviewHostConfig{
 		backend: backend, renderer: renderer, rendererDir: rendererDir, idleTimeout: parsed.idleTimeout,
-		workspace: parsed.workspace, root: backend.root, port: parsed.port,
+		workspace: parsed.workspace, root: backend.root, port: parsed.port, remote: remote,
 	}
 	serving := "the project workspace"
+	if remote != nil {
+		serving += " for " + remote.origin + " through Tailscale Serve"
+	}
 	var snapshot ReviewSnapshotV1
 	if !parsed.workspace {
 		if snapshot, err = backend.GetReview(context.Background(), openReviewInput(parsed)); err != nil {
@@ -133,6 +140,10 @@ func checkOpenOptions(flags *flag.FlagSet, parsed *options) error {
 			if parsed.port < 1 || parsed.port > 65535 {
 				err = errors.New("--port must be between 1 and 65535")
 			}
+		case "origin":
+			if !parsed.workspace {
+				err = errors.New("--origin needs --workspace")
+			}
 		}
 	})
 	parsed.withoutScope = parsed.withoutScope || parsed.workspace
@@ -168,3 +179,22 @@ func openRenderer(parsed options) (fs.FS, string, error) {
 
 var errNoWorkspaceRenderer = errors.New("the embedded review renderer has no workspace entry; " +
 	"pass --renderer DIR with the dist directory of a @stele/review-ui build that has one")
+
+// openRemote is the remote access --origin asks for, with the people of the
+// project's configuration, or nil without --origin.
+//
+// @implements req.workspacehost.5be97a2ac66f
+func openRemote(parsed options) (*reviewHostRemote, error) {
+	if parsed.origin == "" {
+		return nil, nil
+	}
+	origin, err := parseRemoteOrigin(parsed.origin)
+	if err != nil {
+		return nil, err
+	}
+	if len(parsed.remotePeople) == 0 {
+		return nil, errors.New("--origin needs review.remote.people in stele.config.json, which maps each " +
+			"tailnet login allowed to review to an approver name")
+	}
+	return &reviewHostRemote{origin: origin, people: parsed.remotePeople}, nil
+}
