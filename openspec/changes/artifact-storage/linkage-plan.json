@@ -58,7 +58,7 @@
         {
           "id": "scn.artifactstorage.3f9aaf46d076.unit",
           "level": "unit",
-          "rationale": "Signing is a pure function of the published inputs and fixed times.",
+          "rationale": "Signing is a pure function of the committed inputs and fixed times.",
           "placement": "internal/stele/artifacts_sigv4_test.go",
           "approval": {
             "approver": "jensvansteen",

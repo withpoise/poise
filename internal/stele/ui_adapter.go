@@ -599,7 +599,10 @@ func storeCaptures(root string, model *uiModel, request UiAdapterRequestV1, run 
 
 // readManifest reads and strictly decodes a result manifest. It returns the
 // manifest, whether the adapter wrote one, and the problem that makes it
-// unusable, if any.
+// unusable, if any. A media reference may not carry remote, which only
+// Stele writes.
+//
+// @implements req.artifactstorage.99ed6626e40e
 func readManifest(root, path string, limits UiLimits) (UiAdapterResultV1, bool, string) {
 	var manifest UiAdapterResultV1
 	content, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(path)))
@@ -621,6 +624,12 @@ func readManifest(root, path string, limits UiLimits) (UiAdapterResultV1, bool, 
 	for _, entry := range manifest.Captures {
 		if problem == "" && !contains(uiResultStatuses, entry.Status) {
 			problem = fmt.Sprintf("capture %s has status %q", entry.Capture, entry.Status)
+		}
+		for _, reference := range entry.mediaRoles() {
+			if problem == "" && reference.media != nil && reference.media.Remote != nil {
+				problem = fmt.Sprintf("capture %s: the %s reference carries remote, which only Stele writes",
+					entry.Capture, reference.role)
+			}
 		}
 	}
 	if problem != "" {

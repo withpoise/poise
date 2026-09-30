@@ -11,7 +11,7 @@ Verification-ID: req.artifactstorage.34ac060a4305
 `stele.config.json` MAY contain an `artifactStorage` object. It SHALL be decoded strictly, and every command SHALL exit with code `2` naming the offending field when it has an unknown field or an invalid value. Its fields are:
 
 - `type`: required, the value `s3`;
-- `endpoint`: required, an `https` URL with a host and without user information, path, query, or fragment; `http` SHALL be accepted only for a loopback host;
+- `endpoint`: optional, an `https` URL with a host and without user information, path, query, or fragment; `http` SHALL be accepted only for a loopback host; when it is omitted, the endpoint SHALL be the AWS S3 endpoint of the region, `https://s3.<region>.amazonaws.com`;
 - `region`: required, a non-empty signing region such as `eu-west-1` or `auto`;
 - `bucket`: required, a bucket name of lowercase letters, digits, dots, and hyphens;
 - `prefix`: optional, slash-separated segments of lowercase letters, digits, dots, underscores, and hyphens, without an empty, `.`, or `..` segment and without a leading or trailing slash;
@@ -38,7 +38,7 @@ Verification-ID: req.artifactstorage.99ed6626e40e
 
 When `artifactStorage` is configured, `stele test` SHALL record for each evidence attachment it stores the `digest` `sha256:<64 lowercase hex>` and the `bytes` of the attachment file as it exists when the run's report is read. An attachment whose file cannot be read SHALL be stored without a digest and SHALL NOT change the test's outcome. UI capture results, preview results, and inventory media references SHALL keep their existing digests. The evidence schema version SHALL stay `4`; the new fields SHALL be optional.
 
-The records SHALL keep referencing every artifact by its digest and workspace-relative path. After an artifact's object is known to exist in storage, its record SHALL gain a `remote` object with the `endpoint`, `bucket`, and object `key`, and no other field. A record's `remote` object SHALL be written only by Stele; an adapter result manifest that contains one SHALL be rejected as invalid.
+The records SHALL keep referencing every artifact by its digest and workspace-relative path. After an artifact's object is known to exist in storage, its record SHALL gain a `remote` object with the `endpoint`, `bucket`, and object `key`, and no other field. A record's `remote` object SHALL be written only by Stele; an adapter result manifest that contains one SHALL be rejected as invalid. A view that carries a stored UI media reference, such as a capture of `UiReviewV1` or of a review snapshot, SHALL carry its `remote` object unchanged, as an optional field.
 
 #### Scenario: Record attachment digests only when storage is configured
 Verification-ID: scn.artifactstorage.921f3c137f31
@@ -55,7 +55,7 @@ For each artifact, Stele SHALL:
 1. skip it as `not-digested` when its record has no digest, as `missing` when its local file does not exist, as `too-large` when the file exceeds `maxObjectBytes`, and as `changed` when the file's SHA-256 digest differs from the recorded digest, reading no more than `maxObjectBytes` plus one byte;
 2. address it as the object key `<prefix>/sha256/<hex>`, or `sha256/<hex>` without a prefix, where `<hex>` is the recorded digest;
 3. send a signed `HEAD` request, and treat an existing object as `present` without uploading;
-4. otherwise send one signed `PUT` of the file's bytes with its recorded content type, or `application/octet-stream` when it has none, its exact length, the payload's SHA-256 as the signed payload hash, and `If-None-Match: *`, and treat a `412 Precondition Failed` answer as `present`;
+4. otherwise send one signed `PUT` of the file's bytes with its recorded content type, or `application/octet-stream` when it has none, its exact length, the payload's SHA-256 as the signed payload hash and, base64-encoded, as the `x-amz-checksum-sha256` header, and `If-None-Match: *`, and treat a `412 Precondition Failed` answer as `present`;
 5. add the `remote` reference to every record of that digest once the object is `present` or `uploaded`, writing each record file atomically.
 
 Stele SHALL NOT overwrite, delete, copy, tag, or change the access control of any object, and SHALL send no request other than `HEAD`, `PUT`, and, only for a presigned link a reviewer opens, `GET`.
@@ -109,14 +109,14 @@ Verification-ID: scn.artifactstorage.340c0de00543
 ### Requirement: Sign storage requests with the standard library
 Verification-ID: req.artifactstorage.abb0c14cc0c5
 
-Stele SHALL sign every storage request with AWS Signature Version 4 using only the Go standard library: `HEAD` and `PUT` requests with an `Authorization` header over the method, the canonical URI without double encoding, the sorted canonical query, the `host`, `x-amz-content-sha256`, `x-amz-date`, and, when set, `x-amz-security-token`, `content-type`, and `if-none-match` headers, and the payload hash; presigned `GET` links with the `X-Amz-Algorithm`, `X-Amz-Credential`, `X-Amz-Date`, `X-Amz-Expires`, `X-Amz-SignedHeaders`, optional `X-Amz-Security-Token`, and `X-Amz-Signature` query parameters and the `UNSIGNED-PAYLOAD` payload hash. Signing SHALL be a deterministic function of the request, the credentials, the region, the `s3` service, and the signing time.
+Stele SHALL sign every storage request with AWS Signature Version 4 using only the Go standard library: `HEAD` and `PUT` requests with an `Authorization` header over the method, the canonical URI without double encoding, the sorted canonical query, the `host`, `x-amz-content-sha256`, `x-amz-date`, and, when set, `x-amz-security-token`, `x-amz-checksum-sha256`, `content-type`, `if-none-match`, and `range` headers, and the payload hash; presigned `GET` links with the `X-Amz-Algorithm`, `X-Amz-Credential`, `X-Amz-Date`, `X-Amz-Expires`, `X-Amz-SignedHeaders`, optional `X-Amz-Security-Token`, and `X-Amz-Signature` query parameters and the `UNSIGNED-PAYLOAD` payload hash. Signing SHALL be a deterministic function of the request, the credentials, the region, the `s3` service, and the signing time.
 
 The distribution SHALL NOT depend on an AWS SDK or add any Go module or npm dependency for storage.
 
-#### Scenario: Match the published signature test vectors
+#### Scenario: Match the derived signature test vectors
 Verification-ID: scn.artifactstorage.3f9aaf46d076
-- **WHEN** the signer runs on the published AWS Signature Version 4 examples for Amazon S3, including the `GET` object with a range header, the `PUT` object, and the presigned `GET` URL, with their credentials, region, and signing times
-- **THEN** it produces exactly the published canonical requests, strings to sign, signatures, `Authorization` headers, and presigned URL
+- **WHEN** the signer runs on the committed test vectors, which cover a `GET` object with a range header, a `PUT` object with a checksum header, and a presigned `GET` URL with a session token, and whose expected values were derived from their inputs with an independent implementation and checked against the Amazon S3 signing examples AWS documents
+- **THEN** it produces exactly the recorded canonical requests, strings to sign, signatures, `Authorization` headers, and presigned URL
 
 #### Scenario: Ship storage without new dependencies
 Verification-ID: scn.artifactstorage.dc8edb129de7

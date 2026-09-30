@@ -22,6 +22,8 @@ stele ui capture [selections...] [--change ID | --specs] [--preview] [--expect-d
 stele ui approve [scopes...] [--change ID | --specs] [--all --yes | --confirmed-in-chat] [--by NAME] [--expect-digest DIGEST] [--root PATH]
 stele ui show [selections...] [--change ID | --specs] [--phase plan|implementation] [--color auto|always|never] [--root PATH] [--json]
 stele mcp --root PATH
+stele artifacts push [DIGEST...] [--dry-run] [--evidence-file PATH] [--root PATH] [--json]
+stele artifacts url DIGEST [--expires DURATION] [--evidence-file PATH] [--root PATH] [--json]
 stele language conformance [--fixtures DIR] [--cases DIR] [--timeout DURATION] [--json] -- <command> [arguments...]
 stele lsp
 stele help
@@ -274,6 +276,8 @@ Executions of Playwright tests record the attachment files their reports list, s
 
 Evidence files have schema version `4`. `languageAdapters` lists every [language adapter](/reference/language-adapters#how-stele-uses-an-analysis) that analyzed a file of the run, ordered by name, with its `name`, `version`, `source` (`built-in` or `configured`), `artifactSha256`, and `outputDigest`. The input digest includes each such adapter's name, version, and artifact digest, so evidence recorded with another adapter is stale. Files of schema versions 1 to 3 are still read; their digest never matches, so their outcomes are stale until the next `stele test`.
 
+With [`artifactStorage`](#artifact-storage) configured, each attachment of an execution also records the `digest` and `bytes` of its file as the run left it, and gains `remote` once `stele artifacts push` stored it; an attachment whose file cannot be read has no digest. Without it, attachments carry only `name`, `contentType`, and `path`.
+
 Every execution records the `inputDigest` of the run that produced it, next to its `path`, `selector`, `scenarioIds`, `evidenceIds`, `outcome`, and `reason`, so an execution is stale when its digest differs from the current one. The digest covers the whole repository, so any input change marks every outcome stale. Readers of `outcome` and `scenarios` are unaffected; schema 2 files are still read, with the file's digest for every execution.
 
 ## `stele validate`
@@ -368,6 +372,30 @@ The digest covers the phase, scope, and selection and the reviewed saved inputs:
 Runs a local MCP server over standard input and output for one required `--root PATH`. Standard output contains only MCP protocol messages and logs use standard error. The canonical root is fixed for the session; tool arguments cannot choose another project.
 
 The published RC.8 server exposes `stele_list_reviews`, `stele_get_review`, `stele_open_review`, `stele_run_evidence`, `stele_approve_plan`, and `stele_record_review`. It returns structured review data without requiring a renderer. Renderer-enabled builds additionally expose the `ui://stele/review/v1` MCP Apps resource and `stele_open_full_review` for a digest-checked loopback full review. Mutations require the phase, explicit IDs or targets, reviewer identity where applicable, and the current review digest. See [MCP review](/guide/mcp-review) for host setup, persistence, and the distinction between plan approval and human sign-off.
+
+## `stele artifacts`
+
+Stores the artifacts Stele's records reference, such as Playwright videos and traces and UI captures, diffs, and recordings, in a private S3-compatible bucket, and hands out short-lived links to them. It needs [`artifactStorage`](#artifact-storage) in `stele.config.json`; without it both commands exit with code `2`.
+
+| Command | Meaning |
+|---|---|
+| `stele artifacts push` | Upload every artifact that `artifacts/test-results.json` (or `--evidence-file`), `artifacts/ui/results.json`, and `artifacts/ui/preview/results.json` reference, once, by content. Positional digests narrow the push; a digest no record references exits with code `2` before any request. |
+| `stele artifacts url DIGEST` | Print a presigned `GET` link to the digest's object, computed offline. `--expires` takes a duration such as `10m` or a number of seconds, from `1s` to `maxUrlExpirySeconds`, default 15 minutes. With `--json` it prints `digest`, `key`, `expires`, and `url`. |
+
+**Push.** Artifacts are handled one at a time in digest order, each digest once:
+
+1. Local checks come first, without a request: `not-digested` when the record has no digest, `missing` when the file does not exist in the project, `too-large` above `maxObjectBytes`, and `changed` when the file's SHA-256 no longer matches the record, such as a video a later run overwrote.
+2. The object key is `<prefix>/sha256/<hex>`. A signed `HEAD` finds an existing object, which is `present`.
+3. Otherwise one signed `PUT` sends the file with its recorded content type, its SHA-256 as the signed payload hash and base64-encoded as `x-amz-checksum-sha256`, and `If-None-Match: *`. The answer `412`, from a concurrent job, is `present`.
+4. Every record of a stored digest gains `remote: {endpoint, bucket, key}`, and each changed record file is written atomically. `remote` holds no time, link, or credential.
+
+Stele never overwrites, deletes, copies, tags, or changes the access of an object. Network errors, timeouts, `429`, and `5xx` answers are retried twice, with at most 2 seconds of delay per request, then the artifact is `failed`; other client errors are not retried. After a `401` or `403` Stele sends nothing more and reports the remaining artifacts `not-attempted`. A failed upload leaves its records unchanged, so the next push retries it. Messages name the artifact, the HTTP status, and the service's error code, never a credential, signature, header, or link.
+
+The output lists one line per artifact with its outcome, digest, and path, and the totals; `--json` prints the same facts. `--dry-run` runs the local checks and lists each key, without credentials, requests, or writes; checked artifacts are `ready`. The command exits with code `0` when every artifact is `uploaded` or `present` (`ready` in a dry run), `1` otherwise, and `2` when credentials are missing.
+
+**Links.** A link requests the recorded content type as the response content type. When no local record marks the digest as stored, `url` says so on standard error and still prints the link. Links are printed only on standard output and never written to a record, evidence, report, review snapshot, or annotation; when `GITHUB_ACTIONS` is `true`, `url` first prints `::add-mask::<url>` so the runner masks the link in later log lines. A link made with `AWS_SESSION_TOKEN` also stops working when the session expires.
+
+**Credentials** come only from `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and optional `AWS_SESSION_TOKEN`, never from configuration, credential files, profiles, or instance metadata. Requests are signed with AWS Signature Version 4, implemented with the Go standard library; Stele adds no SDK.
 
 ## `stele language conformance`
 
@@ -696,6 +724,21 @@ The command line reports test execution in the report's `verdicts` and its test 
 `stele.config.json` selects the specification backend with `adapter`. `openspec` is the only supported adapter and the default when the field or file is missing; any other value makes every command exit with code `2`.
 
 `ui` configures [UI verification](/guide/ui-verification) and is decoded strictly: `providers` declares each remote design provider with its `allowedPrefixes` (`file` is built in and cannot be declared), `adapter.command` is the adapter's argument list, run without a shell, and `limits` bounds media metadata with `imageBytes`, `recordingBytes`, `recordingMs`, `imagePixels`, and `captures`, within hard caps. An unknown field or invalid value makes every command exit with code `2`.
+
+<a id="artifact-storage"></a>`artifactStorage` configures [artifact storage](#stele-artifacts) and is decoded strictly:
+
+| Field | Meaning |
+|---|---|
+| `type` | Required, `s3`. |
+| `endpoint` | Optional `https` URL with a host and nothing else, such as `https://<account>.r2.cloudflarestorage.com`; `http` only for a loopback host. Without it, `https://s3.<region>.amazonaws.com`. |
+| `region` | Required signing region, such as `eu-west-1`, or `auto` for R2. |
+| `bucket` | Required bucket name. |
+| `prefix` | Optional key prefix of lowercase slash-separated segments, such as `ci/stele`. |
+| `pathStyle` | `true` addresses `<endpoint>/<bucket>/<key>`, as MinIO needs; the default is `<bucket>.<host>/<key>`. |
+| `maxObjectBytes` | The largest artifact uploaded, up to 5368709120; default 2000000000. |
+| `maxUrlExpirySeconds` | The longest link, up to 43200; default 3600. |
+
+A credential-like field, such as `secretAccessKey`, is rejected with a message that credentials come from the environment, and no message repeats a value. With `artifactStorage`, `stele test` records each evidence attachment's `digest` and `bytes`; without it every output stays as it was.
 
 `runners` configures [test runners](#test-runners) for Vitest, Jest, Playwright, and custom Node commands and is decoded strictly: an unknown field or invalid value makes every command exit with code `2`.
 

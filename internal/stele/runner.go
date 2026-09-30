@@ -162,6 +162,9 @@ func runScopeTests(request testRequest) (testRun, error) {
 	if request.cancel != nil && request.cancel.Err() != nil {
 		return testRun{}, errRunCancelled
 	}
+	if request.scope.storage != nil {
+		digestAttachments(root, executions)
+	}
 	run.parsed, run.incomplete = parsed, incomplete
 	if run.targeted {
 		run.selected = executions

@@ -29,6 +29,8 @@ type verificationScope struct {
 	selected targetSelection
 	// ui is the ui object of stele.config.json, nil without one.
 	ui *UiConfig
+	// storage is the artifactStorage object, nil without one.
+	storage *ArtifactStorageConfig
 }
 
 func changeScope(changeID string) verificationScope {
@@ -74,6 +76,7 @@ func (parsed options) baseScope() verificationScope {
 	return verificationScope{
 		backend: parsed.backend, unannotated: parsed.unannotated,
 		targets: parsed.projectTargets, selected: parsed.selectedTargets, ui: parsed.uiConfig,
+		storage: parsed.artifactStorage,
 	}
 }
 

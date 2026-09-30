@@ -115,6 +115,34 @@ The summary is safe to post and fits GitHub's limits:
 
 Turn the step summary off with `--step-summary=never`. See [Pull request summary](/reference/cli#pull-request-summary) for the details.
 
+## Keeping recordings and screenshots
+
+Test recordings, traces, and UI captures live in the job's workspace and disappear with it. With [`artifactStorage`](/reference/cli#artifact-storage) configured, `stele artifacts push` keeps them in a private S3-compatible bucket, once per content, so a reviewer can open them later:
+
+```json
+"artifactStorage": { "type": "s3", "region": "eu-west-1", "bucket": "acme-stele-artifacts", "prefix": "ci/stele" }
+```
+
+```yaml
+permissions:
+  id-token: write
+  contents: read
+steps:
+  - uses: aws-actions/configure-aws-credentials@v4
+    with:
+      role-to-assume: arn:aws:iam::123456789012:role/stele-artifacts
+      aws-region: eu-west-1
+  - run: npx stele test --change "$CHANGE"
+  - if: always()
+    run: npx stele artifacts push
+```
+
+- **Upload after the tests, always.** `if: always()` keeps the recordings of a failed run. A failed upload exits with code `1`, which fails the job; add `continue-on-error: true` to the step if storage should never block a merge.
+- **Least privilege.** Grant `s3:PutObject` and `s3:GetObject` on `arn:aws:s3:::<bucket>/<prefix>/*`, and `s3:ListBucket` on the bucket with an `s3:prefix` condition for `<prefix>/`, so a missing object answers `404` rather than `403`. Stele needs no `s3:DeleteObject`, ACL, or policy permission. Prefer short-lived role credentials through OIDC to stored keys.
+- **Retention** is a lifecycle rule on the prefix. Stele never deletes objects, and a record's `remote` may outlive an expired object.
+- **Links.** `npx stele artifacts url <digest> --expires 10m` prints a presigned link that the runner masks; Stele never writes a link to a record, report, summary, or annotation.
+- **Other services.** Cloudflare R2 (`region: auto`) and MinIO (`pathStyle: true`) work with their `endpoint`; export the service's keys as `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
+
 ## Exit codes
 
 | Code | Meaning |

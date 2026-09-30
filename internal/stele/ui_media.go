@@ -21,6 +21,8 @@ type UiMediaRef struct {
 	DurationMs int64  `json:"durationMs,omitempty"`
 	Metric     string `json:"metric,omitempty"`
 	Value      string `json:"value,omitempty"`
+	// Remote is where Stele stored the file; an adapter never writes it.
+	Remote *ArtifactRemote `json:"remote,omitempty"`
 }
 
 // uiMediaTypes lists the allowed media types of each reference role.

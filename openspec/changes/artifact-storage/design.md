@@ -22,9 +22,9 @@ See `proposal.md` for why. Today:
 
 - Downloading artifacts back into a workspace, garbage collection, retention, or deleting objects (bucket lifecycle rules own retention).
 - Multipart or resumable uploads.
-- Serving artifacts through a review host, a pull-request summary, or showing upload state in `UiReviewV1`/`ReviewSnapshotV1` (they can call the link service later).
+- Serving artifacts through a review host or a pull-request summary (they can call the link service later). `UiReviewV1` and `ReviewSnapshotV1` only carry a stored media reference's `remote` object where they already carry the reference.
 - Other storage APIs (GCS JSON, Azure Blob), credential files, profiles, SSO, or instance metadata.
-- Uploading committed files, such as design sources or committed baselines.
+- Uploading committed files, such as design sources or committed baselines, and design-coverage thumbnails.
 
 ## Decisions
 
@@ -38,7 +38,7 @@ Stele needs three operations: `HEAD` and `PUT` object with header signing, and a
 
 ### 2. A strict top-level `artifactStorage` section
 
-Storage serves evidence attachments and UI media alike, so it is a top-level section, not part of `ui`. It is decoded strictly by its own parser from `withConfig`, like `runners` and `languages`; an older Stele ignores it, so adding it never breaks an older pinned CLI. `endpoint` is required even for AWS so the target is always explicit (see Open questions). `pathStyle` selects `<endpoint>/<bucket>/<key>` for MinIO and similar; `http` is accepted only for loopback hosts, which is also what lets tests and local MinIO work without TLS. `maxObjectBytes` defaults to 2,000,000,000 bytes, the UI recording hard cap, and is bounded by S3's 5 GiB single-`PUT` limit; `maxUrlExpirySeconds` defaults to 3600 and is capped at 12 hours.
+Storage serves evidence attachments and UI media alike, so it is a top-level section, not part of `ui`. It is decoded strictly by its own parser from `withConfig`, like `runners` and `languages`; an older Stele ignores it, so adding it never breaks an older pinned CLI. `endpoint` is optional: without it Stele uses AWS S3's regional endpoint `https://s3.<region>.amazonaws.com`, so an AWS project names only its region and bucket, while R2, MinIO, and other services name theirs. `pathStyle` selects `<endpoint>/<bucket>/<key>` for MinIO and similar; `http` is accepted only for loopback hosts, which is also what lets tests and local MinIO work without TLS. `maxObjectBytes` defaults to 2,000,000,000 bytes, the UI recording hard cap, and is bounded by S3's 5 GiB single-`PUT` limit; `maxUrlExpirySeconds` defaults to 3600 and is capped at 12 hours.
 
 ### 3. Credentials only from three environment variables
 
@@ -59,7 +59,9 @@ The key is `<prefix>/sha256/<hex>` of the recorded digest. Identical bytes from 
 
 - *Alternative: `UNSIGNED-PAYLOAD` for uploads.* Rejected: loses the service-side integrity check for free.
 - *Alternative: multipart upload.* Deferred: needed only above 5 GiB or for resumability.
-- *Alternative: also send `x-amz-checksum-sha256`.* Deferred (see Open questions): not every S3-compatible service supports it, and the signed payload hash already binds the bytes.
+The `PUT` also sends `x-amz-checksum-sha256`, the base64 of the same digest, signed, so services that store checksums keep the SHA-256 with the object and verify it again. Services that ignore the header still verify the signed payload hash.
+
+- *Alternative: parallel uploads.* Rejected for now: sequential uploads keep output and retries deterministic.
 
 ### 6. Record digests at test time only when storage is configured
 
@@ -70,7 +72,7 @@ Attachments gain `digest` and `bytes` when `stele test` reads the runner's repor
 
 ### 7. Records keep digest and path and gain `remote`
 
-After `present` or `uploaded`, every record of that digest gains `remote: {endpoint, bucket, key}`: no time, no URL, no credential. The key is derivable from the digest and configuration, so a host can link an artifact even without the record; `remote` tells reviewers and hosts that the object is known to exist and where, and survives a later configuration change. Adapters cannot write it: `UiAdapterResultV1` stays strictly decoded without it, and only Stele's stored copy has it.
+After `present` or `uploaded`, every record of that digest gains `remote: {endpoint, bucket, key}`: no time, no URL, no credential. Because stored UI media references carry it, `UiReviewV1` captures and the captures of review snapshots carry it too, as an optional field, so a renderer can offer to open a recording without reading records. The key is derivable from the digest and configuration, so a host can link an artifact even without the record; `remote` tells reviewers and hosts that the object is known to exist and where, and survives a later configuration change. Adapters cannot write it: `UiAdapterResultV1` stays strictly decoded without it, and only Stele's stored copy has it.
 
 - *Alternative: a separate upload index keyed by digest.* Viable, but a second file to keep consistent with the records; rejected to keep one source of truth per artifact.
 
@@ -96,7 +98,7 @@ Uploading is a separate step with its own outcomes and exit code, so `stele test
 
 ### 10. SigV4 in the standard library, tested with published vectors
 
-`crypto/hmac`, `crypto/sha256`, `net/http`, and `net/url` suffice. The signer takes an explicit time, so it is a pure function; S3's rules (single URI encoding, `x-amz-content-sha256` always signed, `UNSIGNED-PAYLOAD` for presigning) are applied explicitly. The Amazon S3 examples published in the SigV4 documentation (GET object with `Range`, PUT object, GET bucket lifecycle, list objects, presigned GET, all with `AKIAIOSFODNN7EXAMPLE` and `examplebucket`) are committed under `internal/stele/testdata/sigv4/` with their source noted, and cover canonical request, string to sign, signature, header, and presigned URL.
+`crypto/hmac`, `crypto/sha256`, `net/http`, and `net/url` suffice. The signer takes an explicit time, so it is a pure function; S3's rules (single URI encoding, `x-amz-content-sha256` always signed, `UNSIGNED-PAYLOAD` for presigning) are applied explicitly. The Amazon S3 examples published in the SigV4 documentation (GET object with `Range`, PUT object, GET bucket lifecycle, list objects, presigned GET, all with `AKIAIOSFODNN7EXAMPLE` and `examplebucket`) are used only as a reference: the committed vectors under `internal/stele/testdata/sigv4/` have their own inputs (a test key, bucket, region, and times), and their expected canonical requests, strings to sign, signatures, headers, and presigned URL were derived with an independent implementation (Python's `hmac` and `hashlib`). The signer was checked once against the AWS examples' published signatures; those texts are not committed. The test states this provenance.
 
 ### 11. Failure behavior
 
@@ -112,7 +114,7 @@ A planned follow-up is the Stele browser serving a project's built Storybook per
 
 ## Security
 
-- The bucket stays private; Stele never sets ACLs or policies. Recommended IAM for CI: `s3:PutObject` and `s3:GetObject` on `arn:aws:s3:::<bucket>/<prefix>/*` only (`HEAD` uses `GetObject`), no `DeleteObject`, and short-lived role credentials through OIDC. Retention is a bucket lifecycle rule on the prefix; default encryption is a bucket setting.
+- The bucket stays private; Stele never sets ACLs or policies. Recommended IAM for CI: `s3:PutObject` and `s3:GetObject` on `arn:aws:s3:::<bucket>/<prefix>/*` (`HEAD` uses `GetObject`), and `s3:ListBucket` on the bucket limited to the prefix, because without it S3 answers `403` instead of `404` for a missing object and the push would stop; no `DeleteObject`, and short-lived role credentials through OIDC. Retention is a bucket lifecycle rule on the prefix; default encryption is a bucket setting.
 - Credentials are read once from the environment and held only in memory; they never appear in output, records, errors, or annotations.
 - Presigned URLs are bearer secrets with short expiry: printed only on request, masked in GitHub Actions, never persisted.
 
@@ -141,12 +143,14 @@ Opt-in: add `artifactStorage`, export credentials in CI, add a `stele artifacts 
 
 ## Open Questions
 
-1. Should an upload failure fail a CI job (`stele artifacts push` exits `1`, as specified) or be advisory by default with an opt-in to fail?
-2. Should uploads also send `x-amz-checksum-sha256` where the service supports it, or add bounded parallelism for many small screenshots?
-3. Should `endpoint` default to `https://s3.<region>.amazonaws.com` when omitted, instead of being required?
-4. Collection scope: if `design-coverage` lands first, its inventory thumbnails should join the collected artifacts; should committed baselines or design files ever be uploaded? (Neither change depends on the other; no archive order is required.)
-5. The AWS example vectors come from AWS documentation; confirm that committing them to testdata with a source note is acceptable under the MIT-licensed repository, or reproduce them from the documented inputs only.
-6. Should `UiReviewV1` and `ReviewSnapshotV1` later carry a deterministic `remote` flag per media reference so renderers can offer "open recording" without reading records?
+Resolved with the maintainer before implementation:
+
+1. A failed `stele artifacts push` exits with code `1`; the workflow decides whether that fails the job (`continue-on-error`).
+2. Uploads send `x-amz-checksum-sha256`; uploads stay sequential.
+3. `endpoint` defaults to the AWS S3 endpoint of `region` when omitted.
+4. Design-coverage thumbnails, committed baselines, and design files are not uploaded.
+5. The committed SigV4 vectors are derived and verified by us; the AWS examples are only a reference, and the test notes the provenance.
+6. The `remote` reference is an additive optional field wherever `UiReviewV1` and review snapshots carry a stored media reference.
 
 ## Verification plan
 
@@ -165,7 +169,7 @@ Approved by jensvansteen on 2026-09-30, confirmed in chat.
 | Retry transient failures, then report them | unit | `scn.artifactstorage.ff29621e9801.unit` | `internal/stele/artifacts_store_test.go` | Failure injection and an injected sleep make the retry count and outcomes deterministic in process. |
 | Stop on access denied without leaking credentials | unit | `scn.artifactstorage.14fd811c0122.unit` | `internal/stele/artifacts_store_test.go` | Captured human, JSON, and error output are searched for the test credentials and signature after an injected `403`. |
 | Refuse to push without credentials | unit | `scn.artifactstorage.340c0de00543.unit` | `internal/stele/artifacts_push_test.go` | Environment handling and the exit code of the in-process command need no server. |
-| Match the published signature test vectors | unit | `scn.artifactstorage.3f9aaf46d076.unit` | `internal/stele/artifacts_sigv4_test.go` | Signing is a pure function of the published inputs and fixed times. |
+| Match the derived signature test vectors | unit | `scn.artifactstorage.3f9aaf46d076.unit` | `internal/stele/artifacts_sigv4_test.go` | Signing is a pure function of the committed inputs and fixed times. |
 | Ship storage without new dependencies | unit | `scn.artifactstorage.dc8edb129de7.unit` | `internal/stele/artifacts_sigv4_test.go` | Reading `go.mod`, `go.sum`, and `package.json` is enough to prove the dependency boundary. |
 | Presign a bounded link offline | unit | `scn.artifactstorage.2a6f83301ab9.unit` | `internal/stele/artifacts_url_test.go` | The fake verifies the presigned request at injected times before and after expiry, and records no request during signing. |
 | Keep presigned links out of records and logs | e2e | `scn.artifactstorage.f3f5124344ac.e2e` | `tests/cli.test.mts` | Only the built executable run as a CI job, through test, push, url, verify with annotations, and review, shows every file and stream a link could leak into. |

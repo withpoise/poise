@@ -346,10 +346,24 @@ type TestExecution struct {
 
 // TestAttachment is an attachment file a test runner reported, relative to
 // the repository root.
+//
+// With artifact storage configured, Digest and Bytes record the file as the
+// run's report named it, and Remote where Stele stored it.
 type TestAttachment struct {
-	Name        string `json:"name"`
-	ContentType string `json:"contentType,omitempty"`
-	Path        string `json:"path"`
+	Name        string          `json:"name"`
+	ContentType string          `json:"contentType,omitempty"`
+	Path        string          `json:"path"`
+	Digest      string          `json:"digest,omitempty"`
+	Bytes       int64           `json:"bytes,omitempty"`
+	Remote      *ArtifactRemote `json:"remote,omitempty"`
+}
+
+// ArtifactRemote is where an artifact's object is known to exist: never a
+// time, a link, or a credential. Only Stele writes it.
+type ArtifactRemote struct {
+	Endpoint string `json:"endpoint"`
+	Bucket   string `json:"bucket"`
+	Key      string `json:"key"`
 }
 
 // Evidence is the deterministic execution manifest consumed by verification.
@@ -400,4 +414,6 @@ type Config struct {
 	Runners json.RawMessage `json:"runners,omitempty"`
 	// Languages maps language adapter names to their entries.
 	Languages json.RawMessage `json:"languages,omitempty"`
+	// ArtifactStorage is the optional S3-compatible artifact storage.
+	ArtifactStorage json.RawMessage `json:"artifactStorage,omitempty"`
 }
