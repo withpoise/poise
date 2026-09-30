@@ -111,7 +111,7 @@ No data migration. Plans without a log keep verifying; their approvals appear as
 
 ## Verification plan
 
-Proposed, awaiting approval.
+Approved by jensvansteen on 2026-09-30, confirmed in chat.
 
 | Scenario | Level | Evidence ID | Advisory placement | Rationale |
 | --- | --- | --- | --- | --- |

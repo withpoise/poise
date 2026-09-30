@@ -8,7 +8,14 @@
           "id": "scn.planapproval.09d62c13007f.unit",
           "level": "unit",
           "rationale": "Approving with a skip, then verifying and composing the project snapshot in process, proves the recorded skip, the single diagnostic, and the unchanged stage.",
-          "placement": "internal/stele/approve_decision_test.go"
+          "placement": "internal/stele/approve_decision_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:e4f1ef261a114bfbbcc8d64440b1957ea61012fdfa07caff0df7720d2dd0b3a4",
+            "via": "agent-confirmed",
+            "revision": "e12f576285e0cd3981b435417f6ed477e4bd3de0"
+          }
         }
       ]
     },
@@ -18,7 +25,14 @@
           "id": "scn.planapproval.103dceec6e3c.unit",
           "level": "unit",
           "rationale": "The service on a temporary fixture project proves the approval records, the single log decision, its content digest ID, and the following proposal check in process.",
-          "placement": "internal/stele/approve_decision_test.go"
+          "placement": "internal/stele/approve_decision_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:cee4e447c5cac6824fd5ce30373253017bc7dfabaf997cf2e8c50f67e1ab1bf3",
+            "via": "agent-confirmed",
+            "revision": "e12f576285e0cd3981b435417f6ed477e4bd3de0"
+          }
         }
       ]
     },
@@ -28,7 +42,14 @@
           "id": "scn.planapproval.16f4bd50c8df.unit",
           "level": "unit",
           "rationale": "Editing and adding an entry between composing and deciding, in process, proves the refusal, the current digest, and that no file changed.",
-          "placement": "internal/stele/approve_decision_test.go"
+          "placement": "internal/stele/approve_decision_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:55261f1896132c6b1e88fe75666a0554acc19f13a29acc7a08b419acc56f4a53",
+            "via": "agent-confirmed",
+            "revision": "e12f576285e0cd3981b435417f6ed477e4bd3de0"
+          }
         }
       ]
     },
@@ -38,7 +59,14 @@
           "id": "scn.planapproval.24f521474c42.unit",
           "level": "unit",
           "rationale": "The summary text and the composed plan snapshot for a fixture with and without a recorded decision prove both presentations and the word diff.",
-          "placement": "internal/stele/approve_summary_test.go"
+          "placement": "internal/stele/approve_summary_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:335042998524bfb0a0e98c27891f2a4c74d9e6def2ec054057e757b705d62ce2",
+            "via": "agent-confirmed",
+            "revision": "e12f576285e0cd3981b435417f6ed477e4bd3de0"
+          }
         }
       ]
     },
@@ -48,7 +76,14 @@
           "id": "scn.planapproval.4bd87ef34680.unit",
           "level": "unit",
           "rationale": "The terminal stub and injected yes and no answers prove the single prompt and both outcomes.",
-          "placement": "internal/stele/approve_summary_test.go"
+          "placement": "internal/stele/approve_summary_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:2dfb75e3ded5fc7a958e6cb9d0f8bca24c867cbdf754382d591eb1968d906f9f",
+            "via": "agent-confirmed",
+            "revision": "e12f576285e0cd3981b435417f6ed477e4bd3de0"
+          }
         }
       ]
     },
@@ -58,7 +93,14 @@
           "id": "scn.planapproval.753b8fc80ce8.unit",
           "level": "unit",
           "rationale": "The command in process over fixture logs and plans proves ordering, states, the unrecorded group, and byte-identical JSON across runs.",
-          "placement": "internal/stele/approvals_test.go"
+          "placement": "internal/stele/approvals_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:560861a6acb149cea568fee80b07a757870260e7738412f4b534312248644d13",
+            "via": "agent-confirmed",
+            "revision": "e12f576285e0cd3981b435417f6ed477e4bd3de0"
+          }
         }
       ]
     },
@@ -68,7 +110,14 @@
           "id": "scn.planapproval.7bfced354321.unit",
           "level": "unit",
           "rationale": "Running the command in process with a non-terminal stub shows the grouping, counts, digest, and command, and file digests prove nothing was written.",
-          "placement": "internal/stele/approve_summary_test.go"
+          "placement": "internal/stele/approve_summary_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:23aa7d972f4f64af1d84c08165f53d54f95b382af9778ef2f2e5f2a65916dccb",
+            "via": "agent-confirmed",
+            "revision": "e12f576285e0cd3981b435417f6ed477e4bd3de0"
+          }
         }
       ]
     },
@@ -78,7 +127,14 @@
           "id": "scn.planapproval.8188f186ddb0.unit",
           "level": "unit",
           "rationale": "The CLI command and an in-memory MCP session both reach the service in process; the log shows one decision per surface with its `via`.",
-          "placement": "internal/stele/approve_decision_test.go, internal/stele/mcp_tools_test.go"
+          "placement": "internal/stele/approve_decision_test.go, internal/stele/mcp_tools_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:5e4203992e4b7ac1d6195d7532de44c062f6ccf573074a4ade0e0665f09b24b8",
+            "via": "agent-confirmed",
+            "revision": "e12f576285e0cd3981b435417f6ed477e4bd3de0"
+          }
         }
       ]
     },
@@ -88,7 +144,14 @@
           "id": "scn.planapproval.a3c1b7555041.unit",
           "level": "unit",
           "rationale": "The terminal stub toggles the only condition the rule depends on.",
-          "placement": "internal/stele/approve_policy_test.go"
+          "placement": "internal/stele/approve_policy_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:d7f5f2d69b97973ae63fe812dd4029e3306f65bb5a15d2df860e9c78de94e96b",
+            "via": "agent-confirmed",
+            "revision": "e12f576285e0cd3981b435417f6ed477e4bd3de0"
+          }
         }
       ]
     },
@@ -98,7 +161,14 @@
           "id": "scn.planapproval.a9372002be77.unit",
           "level": "unit",
           "rationale": "Change-scope and specs-scope verification of fixture plans is in-process plan validation.",
-          "placement": "internal/stele/plan_test.go"
+          "placement": "internal/stele/plan_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:87271913a49242764590d54ebe42d5ad207417c12a0e01888bffd3e1f8680766",
+            "via": "agent-confirmed",
+            "revision": "e12f576285e0cd3981b435417f6ed477e4bd3de0"
+          }
         }
       ]
     },
@@ -108,7 +178,14 @@
           "id": "scn.planapproval.b2814ab457bd.unit",
           "level": "unit",
           "rationale": "Selection by requirement and level is filtering logic over a fixture plan.",
-          "placement": "internal/stele/approve_decision_test.go"
+          "placement": "internal/stele/approve_decision_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:93ba22ceaadd06e7a54a685ffdc41b70a4d4b03b4e8247f88ccf876d56c1ad8b",
+            "via": "agent-confirmed",
+            "revision": "e12f576285e0cd3981b435417f6ed477e4bd3de0"
+          }
         }
       ]
     },
@@ -118,7 +195,14 @@
           "id": "scn.planapproval.cbd3fdbf2fd0.unit",
           "level": "unit",
           "rationale": "Both commands in process under a policy fixture prove the exit code, the unchanged files, and the message text.",
-          "placement": "internal/stele/approve_policy_test.go"
+          "placement": "internal/stele/approve_policy_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:0a2fcaba2e1fae7a4caa3f39535df657d8e0a7c5e736769ba9bd779b18afeb41",
+            "via": "agent-confirmed",
+            "revision": "e12f576285e0cd3981b435417f6ed477e4bd3de0"
+          }
         }
       ]
     },
@@ -128,7 +212,14 @@
           "id": "scn.planapproval.f73750782b1f.e2e",
           "level": "e2e",
           "rationale": "Only the built CLI across two separate invocations proves the printed digest round-trips from standard output into `--expect-digest`, and that a rewording in between exits `2`.",
-          "placement": "tests/cli.test.mts"
+          "placement": "tests/cli.test.mts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:1aed9fafe803f34e0d723bd5c012e852b5b819a67f7046333959083611310703",
+            "via": "agent-confirmed",
+            "revision": "e12f576285e0cd3981b435417f6ed477e4bd3de0"
+          }
         }
       ]
     },
@@ -138,7 +229,14 @@
           "id": "scn.planapproval.fb2ae0af0b16.unit",
           "level": "unit",
           "rationale": "An in-memory MCP session calling the tool under the policy proves the error result and that no entry changed.",
-          "placement": "internal/stele/mcp_tools_test.go"
+          "placement": "internal/stele/mcp_tools_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:55138670a4a3bd61681cd2f07a44d308f11a500baa927efdee9552164a5e56e8",
+            "via": "agent-confirmed",
+            "revision": "e12f576285e0cd3981b435417f6ed477e4bd3de0"
+          }
         }
       ]
     },
@@ -148,7 +246,14 @@
           "id": "scn.verificationstrategy.17786fd23375.unit",
           "level": "unit",
           "rationale": "The installed skill must name `--show`, the digest, and the hand-over to the human; string checks on the installed file prove it.",
-          "placement": "internal/stele/init_test.go, existing test with new assertions"
+          "placement": "internal/stele/init_test.go, existing test with new assertions",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:704578a432975dc90510a9e3dd4f1b4d0d612861618805dd5f94c85ccc13d516",
+            "via": "agent-confirmed",
+            "revision": "e12f576285e0cd3981b435417f6ed477e4bd3de0"
+          }
         }
       ]
     },
@@ -158,7 +263,14 @@
           "id": "scn.verificationstrategy.1ca6af4620e9.unit",
           "level": "unit",
           "rationale": "The installed skill content is checked in process.",
-          "placement": "internal/stele/init_test.go, existing"
+          "placement": "internal/stele/init_test.go, existing",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:0fd5f54ea75c22d334209b8fb351225ed74324887f38ad8eb98a4b116c763beb",
+            "via": "agent-confirmed",
+            "revision": "e12f576285e0cd3981b435417f6ed477e4bd3de0"
+          }
         }
       ]
     },
@@ -168,7 +280,14 @@
           "id": "scn.verificationstrategy.9dad8263a6c0.unit",
           "level": "unit",
           "rationale": "Re-running init over temporary files is in process.",
-          "placement": "internal/stele/init_test.go, existing"
+          "placement": "internal/stele/init_test.go, existing",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:13c25173366a029396b051602f1847391680c4067addcecd807891c220fa58a5",
+            "via": "agent-confirmed",
+            "revision": "e12f576285e0cd3981b435417f6ed477e4bd3de0"
+          }
         }
       ]
     },
@@ -178,7 +297,14 @@
           "id": "scn.verificationstrategy.f60e81cbfa96.unit",
           "level": "unit",
           "rationale": "The installed skill content is checked in process.",
-          "placement": "internal/stele/init_test.go, existing"
+          "placement": "internal/stele/init_test.go, existing",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:6774bf5a782efe16345649bd8cfd22664337c543d68805bb295bf135169bac40",
+            "via": "agent-confirmed",
+            "revision": "e12f576285e0cd3981b435417f6ed477e4bd3de0"
+          }
         }
       ]
     }
