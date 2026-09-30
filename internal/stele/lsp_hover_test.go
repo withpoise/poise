@@ -41,7 +41,7 @@ func lspSpecsFixture(t *testing.T) string {
 // test of the fixture, recorded with other inputs.
 func lspStoredEvidence(t *testing.T, root, outcome, digest string) {
 	t.Helper()
-	writeFixture(t, root, defaultEvidencePath, `{"schemaVersion":3,"runner":"node","testedRevision":"r",`+
+	writeRecordedNow(t, root, `{"schemaVersion":3,"runner":"node","testedRevision":"r",`+
 		`"inputDigest":"`+digest+`","outcome":"`+outcome+`",`+
 		`"scenarios":[{"id":"scn.demo.bbbbbbbbbbbb","outcome":"`+outcome+`"}],`+
 		`"executions":[{"path":"tests/value.test.mts","selector":"returns the value",`+
@@ -90,7 +90,7 @@ func TestLSPHoverEvidenceAnchor(t *testing.T) {
 	_, text := hoverAt(t, client, root, "tests/value.test.mts", 1, 20)
 	requireLines(t, text, "**Scenario:** Value is returned · `example`",
 		"- **WHEN** a value is stored", "- **THEN** it is returned",
-		"`unit` · approved · passed (stale)")
+		"`unit` · approved · passed (stale: recorded before scoped inputs (evidence schema 3))")
 }
 
 // @verifies scn.languageserver.5c3579497b2b.unit
@@ -153,7 +153,7 @@ func TestLSPHoverFallsBackToPlainText(t *testing.T) {
 		t.Fatalf("plain hover = %q %q", kind, text)
 	}
 	requireLines(t, text, "Scenario: Value is returned · example", "WHEN a value is stored",
-		"THEN it is returned", "unit · approved · passed (stale)")
+		"THEN it is returned", "unit · approved · passed (stale: recorded before scoped inputs (evidence schema 3))")
 }
 
 func TestLSPHoverRequirementHeadingAndMisses(t *testing.T) {

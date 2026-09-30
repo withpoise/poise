@@ -1,5 +1,30 @@
 {
   "schemaVersion": 1,
   "adapter": "openspec",
-  "change": ""
+  "change": "",
+  "inputs": [
+    {
+      "tests": ["internal/**/*_test.go"],
+      "files": [".agents/**", "docs/reference/cli.md", "fixtures/**", "tests/fixtures/**"]
+    },
+    {
+      "tests": ["tests/**"],
+      "files": [
+        ".agents/**",
+        ".githooks/**",
+        ".github/**",
+        ".npmignore",
+        "LICENSE",
+        "README.md",
+        "adapterfixtures/**",
+        "cmd/**",
+        "docs/**",
+        "fixtures/**",
+        "internal/**",
+        "scripts/**",
+        "tools/**",
+        "tsconfig.json"
+      ]
+    }
+  ]
 }

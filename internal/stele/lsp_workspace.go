@@ -83,7 +83,7 @@ func trackedPath(relative string, sources func(string) bool) bool {
 	case parts[0] == "openspec":
 		return true
 	case slices.Contains(lspTrackedRoots(), parts[0]):
-		return digestSource(relative) || sources(relative)
+		return slices.Contains(dataExtensions, strings.ToLower(filepath.Ext(relative))) || sources(relative)
 	default:
 		return relative == defaultEvidencePath || slices.Contains(digestRootFiles, relative)
 	}

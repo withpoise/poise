@@ -53,7 +53,9 @@ Alternatives considered:
 
 The graph is built once per command from the analyses Stele already runs. Files reached by the closure but outside anchor discovery (for example a workspace package in `packages/` that is neither a scan root nor a target folder) are sent to their adapter in one extra request per adapter per round until no new file appears; they contribute dependencies only, never anchors, so linkage does not change. The analysis goes through `languageMemo`, and in the language server through the per-file content cache, so an unchanged file is analyzed once.
 
-Closure uses strongly connected components (iterative Tarjan, to bound stack depth): each component's reachable set is computed once and shared by every seed in it, and each distinct seed set's closure and digest are computed once. Each file's content is read and hashed once per command through a per-command digest cache keyed by path. For twenty executions sharing modules this is one analysis per adapter, one read per file, and one closure per distinct seed set.
+Before any closure is computed, one breadth-first pass over the seeds of all executions analyzes every reached file, round by round, so no later closure starts an adapter. Each distinct definition (test file, seeds, end-to-end flag) then gets its closure, set, and digest computed once and memoized, and a closure stops where a file was already reached, which ends every cycle. Each file's content is read and hashed once per command through a per-command digest cache keyed by path, and each directory is listed once. For twenty executions sharing modules this is one analysis per adapter per round, one read per file, and one closure per distinct definition.
+
+Implementation note: the plan proposed condensing strongly connected components (Tarjan) to share closures between seeds. Tests of one file mostly share one definition, so memoizing per definition already computes each closure once in practice; condensation is left for when measurements on a large suite show it is needed.
 
 Alternative: a DFS per execution without memoization. Quadratic on large suites (the pilot's 1,988 tests). Rejected.
 
@@ -100,22 +102,22 @@ Alternative: the `adoption-feedback` note's per-runner `inputs` defaulting to th
 {
   "schemaVersion": 5,
   "inputDigest": "sha256:…",
-  "inputFiles": { "src/cart.ts": "sha256:…", "src/money.ts": "sha256:…" },
   "inputSets": [
     {
       "digest": "sha256:…",
       "scope": "scoped",
-      "seeds": ["src/cart.ts", "tests/cart.test.ts"],
-      "files": ["package-lock.json", "package.json", "src/cart.ts", "src/money.ts", "stele.config.json", "tests/cart.test.ts"],
-      "adapters": [{ "name": "stele-typescript", "version": "0.1.0", "artifactSha256": "…" }],
-      "widened": []
+      "files": { "package.json": "…", "src/cart.ts": "…", "src/money.ts": "…", "tests/cart.test.ts": "…" },
+      "adapters": [{ "name": "stele-typescript", "version": "0.1.0", "artifactSha256": "…" }]
     }
   ],
-  "executions": [{ "path": "tests/cart.test.ts", "selector": "adds", "inputDigest": "sha256:…", "…": "…" }]
+  "executions": [{
+    "path": "tests/cart.test.ts", "selector": "adds", "inputDigest": "sha256:…",
+    "seeds": ["src/cart.ts"], "testedRevision": "…", "…": "…"
+  }]
 }
 ```
 
-Each set is stored once and executions reference it by `inputDigest`, which is the set's digest. Most tests of one file prove scenarios of the same requirements, so sets deduplicate well. `inputFiles` stores each member's content digest once for the whole file; the repository set lists its files too, so a widened execution can also be explained by name. Sizes for the pilot: about 2,000 executions referencing a few hundred distinct sets, and one digest per repository file (roughly 80 bytes each).
+Each set is stored once and executions reference it by `inputDigest`, which is the set's digest. The definition a set is recomputed from (the test file, `seeds`, `endToEnd`) and the `widened` reasons live on the execution, because two widened executions with different seeds share one repository set. Most tests of one file prove scenarios of the same requirements, so sets deduplicate well. Each set carries its own map from file to content digest: the plan's evidence-wide `inputFiles` map cannot hold two versions of one file, which a merged file does when a kept execution ran before a file changed. The repository set lists its files too, so a widened execution can also be explained by name. Each execution also records `testedRevision`, the revision it ran at, because the review snapshot can no longer tell an execution of the latest run by comparing its digest with the file-level one.
 
 Why a new version rather than additive fields in version 4: the meaning of an execution's `inputDigest` changes from "the repository digest of the run" to "the digest of this execution's set", and every reader that compared it with the file-level digest must change. A version bump makes that explicit. Backward and forward reading:
 
@@ -125,7 +127,9 @@ Why a new version rather than additive fields in version 4: the meaning of an ex
 
 ### 8. One staleness function for every surface
 
-A new in-process component computes, for a stored evidence file and the current repository, each execution's current set and, when the digest differs, its reason (Decision 9). `evidenceExecution` takes it instead of one digest string; `ExecutionState` gains an optional `reason`. The JSON report, the link index, the matrix, the human report (`Stale tests` names the reason next to the rerun command), the language server's `EXECUTION_STALE` message and hover, `reviewRuns.sourceRun`/`ReviewExecution` (a `staleReason` beside `freshness`), and the project snapshot, which inherits `ReviewExecution` and gives its `evidence-stale` attention item the same reason, all read the same result. `scenarioOutcomes`, `mergeEvidence`, and `staleExecutions` compare per execution. The review snapshot digest covers the reason, since it is state the reviewer sees.
+A new in-process component computes, for a stored evidence file and the current repository, each execution's current set and, when the digest differs, its reason (Decision 9). `evidenceExecution` takes it instead of one digest string; `ExecutionState` gains an optional `reason`. The JSON report, the link index, the matrix, the human report (`Stale tests` names the reason next to the rerun command), the language server's `EXECUTION_STALE` message and hover, `ReviewExecution` (a `staleReason` beside `freshness`) and the review's `execution-stale` attention item, and the project snapshot, which inherits `ReviewExecution` and the review attention, all read the same result. `scenarioOutcomes`, `mergeEvidence`, and `staleExecutions` compare per execution. The review snapshot digest covers the reason, since it is state the reviewer sees.
+
+Implementation notes: the review composer reuses the freshness the link index judged for the same scope instead of judging again. The language server judges against the files on disk, which are the saved files tests run against, because an input set reaches files its snapshot does not track. The review snapshot's `repository.inputDigest` is a "reviewed" digest: the repository input set plus every file below `openspec/`, so a plan or specification edit still makes a human review decision stale ("any reviewed input change"), although it no longer makes test evidence stale. A file that cannot be read is recorded with the digest `absent` rather than stopping the command, so it stays deterministic and becomes an input change when it is readable again.
 
 `ReviewExecution.freshness` for a run of the evidence file's latest run keeps its current meaning; `runRevision` and the source comparison stay as they are.
 
@@ -149,14 +153,16 @@ The input-set component lives in `internal/stele/inputs.go` (graph, closure, wid
 | execution (four new requirements) | this change | ADDED | `adoption-feedback` and `ordered-implementation-anchors` also add `execution` requirements; no conflict, but archiving them first keeps the spec order readable |
 | language-adapters "Record the language adapters with evidence" | `language-adapter-linkage` (ADDED; the capability is created by `language-adapter-protocol`) | MODIFIED | `language-adapter-protocol`, `language-adapter-linkage` |
 
-`openspec validate` reports, as information, that archive would refuse the `language-adapters` delta until those two are archived; that is the dependency above. Implementation starts from `main` after `project-snapshot` (#76) merges, because the project snapshot must show the reason. `review_implementation.go` and `mcp.go` are also touched by `review-host` and `spec-links`: merge `origin/main` before implementing and before pushing, and keep the review change to one additive field.
+`openspec validate` reports, as information, that archive would refuse the `language-adapters` delta until those two are archived; that is the dependency above.
+
+Implementation status of the project snapshot: `project-snapshot` (#76) had not merged when this change was implemented. The seam is `ReviewExecution.staleReason` and the review's `execution-stale` attention text, which #76's design says the project snapshot inherits (its evidence freshness is `ReviewExecution`, and its current-specification attention items are the review's). `scn.execution.4b89406cc9f8.unit` stays without an anchor, so `stele check --change scoped-staleness` reports one `LINK_EVIDENCE_MISSING` until the test is added in `internal/stele/project_test.go` after #76 merges (task 5.3). `review_implementation.go` and `mcp.go` are also touched by `review-host` and `spec-links`: merge `origin/main` before implementing and before pushing, and keep the review change to one additive field.
 
 ## Risks / Trade-offs
 
 - [Undetectable inputs: non-literal imports, runtime reads, subprocesses, network] → Anchored implementation seeds, Go `testdata`, `.env` and runner configuration are members; `undeclared-e2e` widens journeys; `inputs` declares the rest; the reference lists the cases. Stele's own configuration declares what its tests read.
 - [Every stored outcome goes stale once after the upgrade] → Stated in the changelog and versions reference; `evidence-format` names the cause.
 - [Widening is common in alias-heavy projects, so they see little benefit] → The reason names the file and specifier; adding `paths` to the nearest `tsconfig.json`, or declaring the package, scopes them. Correctness first.
-- [Evidence files grow] → Sets and file digests are deduplicated; measured in the task that adds them, against the pilot size.
+- [Evidence files grow] → Sets are deduplicated by digest and the repository set is stored once however many executions widen; each scoped set repeats the content digests of its files. Not yet measured on a pilot-sized suite; if it matters, a shared file table keyed by path and digest can be added in a later schema version.
 - [Extra analysis rounds for files outside discovery] → Only reached files are analyzed, once per command, through the existing memo and cache.
 - [A test that proves many requirements has a large seed set] → Still bounded by the repository set; no worse than today.
 - [Conflicts with `review-host`, `spec-links`, `project-snapshot` in the review composer] → Additive fields only; merge `main` first; the project snapshot inherits the field.

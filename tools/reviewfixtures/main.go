@@ -290,12 +290,8 @@ func approve(root string, scope stele.ReviewScope, fixture script) error {
 // has its test source edited, so the snapshot reports that the source changed
 // since the run.
 func writeRuns(root, revision string, fixture script) error {
-	inputDigest, err := stele.ComputeInputDigest(root)
-	if err != nil {
-		return err
-	}
 	evidence := stele.Evidence{
-		SchemaVersion: 3, Runner: "stele-go/exact-scenario", TestedRevision: revision, InputDigest: inputDigest,
+		Runner: "stele-go/exact-scenario", TestedRevision: revision,
 		Outcome: "failed", Scenarios: []stele.ScenarioOutcome{}, Executions: []stele.TestExecution{},
 	}
 	changed := make([]string, 0)
@@ -303,11 +299,13 @@ func writeRuns(root, revision string, fixture script) error {
 		selector := scripted.Selector
 		evidence.Executions = append(evidence.Executions, stele.TestExecution{
 			Path: scripted.Path, Selector: &selector, ScenarioIDs: []string{}, Outcome: scripted.Outcome,
-			InputDigest: inputDigest,
 		})
 		if scripted.SourceChanged {
 			changed = append(changed, scripted.Path)
 		}
+	}
+	if err := stele.RecordCurrentInputs(root, &evidence); err != nil {
+		return err
 	}
 	content, err := json.MarshalIndent(evidence, "", "  ")
 	if err != nil {

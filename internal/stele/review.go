@@ -100,6 +100,8 @@ type ReviewExecution struct {
 	Status      string `json:"status"`
 	Freshness   string `json:"freshness"`
 	RunRevision string `json:"runRevision,omitempty"`
+	// StaleReason says why a stale run is stale.
+	StaleReason *StaleReason `json:"staleReason,omitempty"`
 }
 
 // ReviewSourceComparison says whether an entry's test sources changed since
@@ -236,7 +238,7 @@ func ComposeReviewSnapshot(root string, request ReviewRequest) (ReviewSnapshotV1
 	if context.request.Phase == reviewPhasePlan {
 		full, err = composePlanReview(context)
 	} else {
-		full, err = composeImplementationReview(context)
+		full = composeImplementationReview(context)
 	}
 	if err != nil {
 		return ReviewSnapshotV1{}, err

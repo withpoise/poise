@@ -1,8 +1,6 @@
 package stele
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"fmt"
 	"io/fs"
 	"os"
@@ -14,8 +12,9 @@ import (
 
 var relativePath = filepath.Rel
 
+// digestScanRoots are the conventional folders of the repository input set.
+// openspec/ is not one: a specification or plan edit changes no test result.
 var digestScanRoots = []string{
-	"openspec",
 	"bin",
 	"cmd",
 	"internal",
@@ -35,7 +34,6 @@ var digestRootFiles = []string{
 	"go.sum",
 	"docs/.stele/config.toml",
 	"stele.config.json",
-	"artifacts/linkage-plan.json",
 }
 
 // repoFiles is how the verification read path reaches repository files. The
@@ -195,31 +193,37 @@ func ignoredScanDirectory(name string) bool {
 	}
 }
 
-func digestSource(path string) bool {
-	switch strings.ToLower(filepath.Ext(path)) {
-	case ".go", ".js", ".jsx", ".json", ".md", ".mjs", ".ts", ".tsx", ".yaml", ".yml":
-		return true
-	default:
-		return false
+// dataExtensions are the extensions of data files in the repository input
+// set, besides the extensions a language adapter handles.
+var dataExtensions = []string{".json", ".md", ".yaml", ".yml"}
+
+// digestSource reports whether a file belongs to the repository input set:
+// a file an enabled language adapter handles, or a data file.
+//
+// @implements req.execution.7e4755bd8f60 Fingerprint every file an adapter handles
+func digestSource(set languageSet) func(string) bool {
+	return func(path string) bool {
+		return set.handles(path) || slices.Contains(dataExtensions, strings.ToLower(filepath.Ext(path)))
 	}
 }
 
-func inputFiles(repo repoFiles, root string) []string {
+func inputFiles(repo repoFiles, root string, set languageSet) []string {
+	accept := digestSource(set)
 	files := make([]string, 0)
 	for _, directory := range digestScanRoots {
-		files = append(files, repo.walk(filepath.Join(root, directory), digestSource)...)
+		files = append(files, repo.walk(filepath.Join(root, directory), accept)...)
 	}
 	// Target folders outside the conventional roots are inputs too; a target
 	// at the project root adds nothing, so generated artifacts stay out.
 	for _, directory := range configuredTargetRoots(repo, root) {
 		if directory != "." {
-			files = append(files, repo.walk(filepath.Join(root, directory), digestSource)...)
+			files = append(files, repo.walk(filepath.Join(root, directory), accept)...)
 		}
 	}
 	// So are the folders of test runners, without their test output.
 	for _, directory := range configuredTestRunners(repo, root).scanRoots() {
 		if directory != "." {
-			files = append(files, runnerFolderFiles(repo, filepath.Join(root, directory), digestSource)...)
+			files = append(files, runnerFolderFiles(repo, filepath.Join(root, directory), accept)...)
 		}
 	}
 	files = append(files, rootGoFiles(repo, root)...)
@@ -245,39 +249,22 @@ func rootGoFiles(repo repoFiles, root string) []string {
 	return files
 }
 
+// ComputeInputDigest returns the digest of the repository input set.
+//
 // @implements req.execution.7e4755bd8f60
 func ComputeInputDigest(root string) (string, error) {
 	return computeInputDigest(diskFiles{}, root)
 }
 
-// computeInputDigest fingerprints the verified inputs as the repository
-// files give them, and the identity of every language adapter that handles
-// one of them.
+// computeInputDigest is the digest of the repository input set as the
+// repository files give them: its files and the identity of every language
+// adapter that handles one of them.
 //
 // @implements req.languageadapters.1c9e7e6da7a2 Make results stale when an adapter changes
 func computeInputDigest(repo repoFiles, root string) (string, error) {
-	hash := sha256.New()
-	for _, file := range inputFiles(repo, root) {
-		relative, err := relativePath(root, file)
-		if err != nil {
-			return "", err
-		}
-		content, err := repo.readFile(file)
-		if err != nil {
-			return "", err
-		}
-		_, _ = hash.Write([]byte(filepath.ToSlash(relative)))
-		_, _ = hash.Write([]byte{0})
-		_, _ = hash.Write(content)
-		_, _ = hash.Write([]byte{0})
-	}
-	adapters, err := usedLanguageAdapters(repo, root)
+	inputs, err := newInputContext(repo, root)
 	if err != nil {
 		return "", err
 	}
-	for _, adapter := range adapters {
-		_, _ = fmt.Fprintf(hash, "language-adapter\x00%s\x00%s\x00%s\x00", adapter.identity.Name,
-			adapter.identity.Version, adapter.artifact)
-	}
-	return hex.EncodeToString(hash.Sum(nil)), nil
+	return inputs.repositorySet().Digest, nil
 }

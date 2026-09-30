@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"fmt"
 	"io"
+	"maps"
 	"os/exec"
 	"path/filepath"
 	"slices"
@@ -17,25 +18,27 @@ import (
 // repository inputs current now, and each test source as it was at the latest
 // run's revision.
 type reviewRuns struct {
-	executions   map[testGroupKey]TestExecution
-	revision     string
-	latestInput  string
-	currentInput string
-	files        repoFiles
-	root         string
-	atRevision   map[string][]byte
+	executions map[testGroupKey]TestExecution
+	// revision and latestInput are the revision and digest of the evidence
+	// file's latest run, for executions recorded before they carried their
+	// own revision.
+	revision    string
+	latestInput string
+	freshness   inputFreshness
+	files       repoFiles
+	root        string
+	// atRevision holds test sources as they were at the revision a test ran
+	// at, by revision and path.
+	atRevision map[string][]byte
 }
 
 // composeImplementationReview composes the whole-scope implementation review:
 // implementation owned by requirements, evidence owned by scenarios.
-func composeImplementationReview(context reviewContext) (ReviewSnapshotV1, error) {
-	inputDigest, err := computeInputDigest(context.files, context.root)
-	if err != nil {
-		return ReviewSnapshotV1{}, err
-	}
+func composeImplementationReview(context reviewContext) ReviewSnapshotV1 {
+	inputDigest := context.index.reviewedDigest
 	runs := reviewRuns{
-		executions: map[testGroupKey]TestExecution{}, currentInput: inputDigest,
-		files: context.files, root: context.root,
+		executions: map[testGroupKey]TestExecution{}, files: context.files, root: context.root,
+		freshness: context.index.freshness,
 	}
 	var evidence Evidence
 	if readJSONFrom(context.files, filepath.Join(context.root, defaultEvidencePath), &evidence) {
@@ -76,7 +79,7 @@ func composeImplementationReview(context reviewContext) (ReviewSnapshotV1, error
 		Implementation: &ReviewImplementation{
 			Specifications: specifications, ChangedFiles: reviewChangedFiles(context.root, context.request.Scope),
 		},
-	}, nil
+	}
 }
 
 func composeReviewRequirement(
@@ -184,46 +187,66 @@ func reviewTestSummary(level string, location IndexLocation) string {
 }
 
 // sourceRun is a test's last stored run and, as a separate fact, whether its
-// source changed since. A run belongs to the evidence file's latest run when
-// it used that run's inputs; only then are its revision and its source at
-// that revision known.
+// source changed since. The run's revision is known when the execution
+// records it, or, for evidence that does not, when it belongs to the
+// evidence file's latest run; only then is its source at that revision
+// known.
 func (runs reviewRuns) sourceRun(location IndexLocation) *ReviewSourceRun {
 	execution, found := runs.executions[testGroupKey{Path: location.Path, Selector: pointerValue(location.Selector)}]
 	if !found {
 		return &ReviewSourceRun{Outcome: "not-run", Comparison: "not-run"}
 	}
 	run := &ReviewSourceRun{Outcome: execution.Outcome, Comparison: "unknown"}
-	if execution.InputDigest != runs.latestInput {
+	revision := runs.revisionOf(execution)
+	if revision == "" {
 		return run
 	}
-	run.Revision = runs.revision
-	if earlier, known := runs.atRevision[location.Path]; known {
+	run.Revision = revision
+	if earlier, known := runs.atRevision[revision+"\x00"+location.Path]; known {
 		current, err := runs.files.readFile(filepath.Join(runs.root, filepath.FromSlash(location.Path)))
 		run.Comparison = choose(err == nil && bytes.Equal(current, earlier), "unchanged", "changed")
 	}
 	return run
 }
 
-// testSourcesAtRevision reads, in one git call, every test source of the
-// latest run as it was at that run's revision. A source that was not
+// revisionOf is the committed revision an execution ran at, or "" when it is
+// unknown or the worktree was not committed.
+func (runs reviewRuns) revisionOf(execution TestExecution) string {
+	switch {
+	case execution.TestedRevision != "":
+		return choose(execution.TestedRevision == "uncommitted", "", execution.TestedRevision)
+	case execution.InputDigest == runs.latestInput:
+		return runs.revision
+	default:
+		return ""
+	}
+}
+
+// testSourcesAtRevision reads, in one git call per revision, every test
+// source as it was at the revision its test ran at. A source that was not
 // committed at that revision is left out and compares as unknown.
 func testSourcesAtRevision(runs reviewRuns, scenarios []IndexScenario) map[string][]byte {
-	if runs.revision == "" {
-		return map[string][]byte{}
-	}
-	paths := make([]string, 0)
+	byRevision := map[string][]string{}
 	for _, scenario := range scenarios {
 		for _, evidence := range scenario.Evidence {
 			for _, test := range evidence.Tests {
 				key := testGroupKey{Path: test.Path, Selector: pointerValue(test.Selector)}
-				if execution, ran := runs.executions[key]; ran && execution.InputDigest == runs.latestInput {
-					paths = append(paths, test.Path)
+				if execution, ran := runs.executions[key]; ran && runs.revisionOf(execution) != "" {
+					revision := runs.revisionOf(execution)
+					byRevision[revision] = append(byRevision[revision], test.Path)
 				}
 			}
 		}
 	}
-	slices.Sort(paths)
-	return revisionFiles(runs.root, runs.revision, slices.Compact(paths))
+	sources := map[string][]byte{}
+	for _, revision := range slices.Sorted(maps.Keys(byRevision)) {
+		paths := byRevision[revision]
+		slices.Sort(paths)
+		for path, content := range revisionFiles(runs.root, revision, slices.Compact(paths)) {
+			sources[revision+"\x00"+path] = content
+		}
+	}
+	return sources
 }
 
 // revisionFiles reads repository files as they were at one revision, relative
@@ -281,6 +304,7 @@ func reviewEvidenceExecution(runs reviewRuns, tests []IndexLocation) ReviewExecu
 	}
 	state := ReviewExecution{Status: "passed", Freshness: "current"}
 	revisions := make([]string, 0, len(tests))
+	reasons := make([]*StaleReason, 0, len(tests))
 	for _, test := range tests {
 		execution, found := runs.executions[testGroupKey{Path: test.Path, Selector: pointerValue(test.Selector)}]
 		if !found {
@@ -289,10 +313,11 @@ func reviewEvidenceExecution(runs reviewRuns, tests []IndexLocation) ReviewExecu
 		if state.Status != "failed" && execution.Outcome != "passed" {
 			state.Status = execution.Outcome
 		}
-		if execution.InputDigest != runs.currentInput {
-			state.Freshness = "stale"
-		}
+		reasons = append(reasons, runs.freshness.reason(execution))
 		revisions = append(revisions, runs.sourceRun(test).Revision)
+	}
+	if state.StaleReason = mergeStaleReasons(reasons); state.StaleReason != nil {
+		state.Freshness = "stale"
 	}
 	slices.Sort(revisions)
 	if revisions = slices.Compact(revisions); len(revisions) == 1 {

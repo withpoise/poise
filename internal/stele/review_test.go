@@ -48,10 +48,10 @@ func storedRun(path, selector, outcome, inputDigest string) TestExecution {
 // revision with the given inputs.
 func writeStoredRuns(t *testing.T, root, inputDigest, revision string, executions ...TestExecution) {
 	t.Helper()
-	evidence := Evidence{
+	evidence := recordedNow(t, root, Evidence{
 		SchemaVersion: evidenceSchemaVersion, InputDigest: inputDigest, TestedRevision: revision,
 		Executions: executions,
-	}
+	})
 	if err := writeJSON(filepath.Join(root, defaultEvidencePath), evidence); err != nil {
 		t.Fatal(err)
 	}
@@ -341,12 +341,15 @@ func TestReviewExecutionStatesAndComparisonVocabulary(t *testing.T) {
 			{Path: location.Path, Selector: selector}: {Outcome: "cancelled", InputDigest: "latest"},
 			{Path: other.Path, Selector: selector}:    {Outcome: "failed", InputDigest: "older"},
 		},
-		revision: "r1", latestInput: "latest", currentInput: "now", files: diskFiles{}, root: t.TempDir(),
+		revision: "r1", latestInput: "latest", files: diskFiles{}, root: t.TempDir(),
 		atRevision: map[string][]byte{},
 	}
-	if got := reviewEvidenceExecution(runs, []IndexLocation{location}); got != (ReviewExecution{
-		Status: "cancelled", Freshness: "stale", RunRevision: "r1",
-	}) {
+	runs.freshness = digestFreshness(&Evidence{Executions: []TestExecution{
+		{Path: location.Path, Selector: &selector, InputDigest: "latest"},
+		{Path: other.Path, Selector: &selector, InputDigest: "older"},
+	}}, "now")
+	if got := reviewEvidenceExecution(runs, []IndexLocation{location}); got.Status != "cancelled" ||
+		got.Freshness != "stale" || got.RunRevision != "r1" || got.StaleReason == nil {
 		t.Fatalf("cancelled = %#v", got)
 	}
 	if got := reviewEvidenceExecution(runs, []IndexLocation{location, other}); got.Status != "failed" ||
@@ -360,7 +363,7 @@ func TestReviewExecutionStatesAndComparisonVocabulary(t *testing.T) {
 	if run := runs.sourceRun(other); run.Revision != "" || run.Comparison != "unknown" {
 		t.Fatalf("a run from an earlier evidence file = %#v", run)
 	}
-	runs.atRevision[location.Path] = []byte("earlier")
+	runs.atRevision["r1\x00"+location.Path] = []byte("earlier")
 	if run := runs.sourceRun(location); run.Comparison != "changed" {
 		t.Fatalf("an unreadable current source = %#v", run)
 	}
@@ -543,5 +546,40 @@ func TestReviewAcceptsAbsoluteInScopePathAndPropagatesRelativeFailure(t *testing
 	_, err = validatedReviewPath(root, []IndexSpecFile{{Path: relative}}, filepath.Join(root, relative))
 	if err == nil || !strings.Contains(err.Error(), "outside the project") {
 		t.Fatalf("error = %v", err)
+	}
+}
+
+// @verifies scn.execution.c6e57ee2839d.unit
+func TestReviewCarriesTheStaleReason(t *testing.T) {
+	root := reviewFixture(t)
+	writeFixture(t, root, "src/money.mts", "export const money = 1;\n")
+	writeFixture(t, root, "tests/value.test.mts", "import { money } from \"../src/money.mts\";\n"+
+		readTestFile(t, root, "tests/value.test.mts")+"void money;\n")
+	current := mustChangeReview(t, root, ReviewSelection{})
+	writeStoredRuns(t, root, current.Repository.InputDigest, "r1",
+		storedRun("tests/value.test.mts", "returns the value", "passed", ""))
+	unit := scenarioEvidence(t, mustChangeReview(t, root, ReviewSelection{}).
+		Implementation.Specifications[0].Requirements[0].Scenarios[0], "unit")
+	if unit.Execution.Freshness != "current" || unit.Execution.StaleReason != nil {
+		t.Fatalf("recorded execution = %#v", unit.Execution)
+	}
+	writeFixture(t, root, "src/money.mts", "export const money = 2;\n")
+	stale := mustChangeReview(t, root, ReviewSelection{})
+	unit = scenarioEvidence(t, stale.Implementation.Specifications[0].Requirements[0].Scenarios[0], "unit")
+	reason := unit.Execution.StaleReason
+	if unit.Execution.Freshness != "stale" || reason == nil ||
+		!slices.Equal(reason.Codes, []string{staleInputsChanged}) ||
+		!slices.Equal(reason.Changed.Files, []string{"src/money.mts"}) {
+		t.Fatalf("stale execution = %#v", unit.Execution)
+	}
+	if !slices.ContainsFunc(stale.Attention, func(item ReviewAttentionItem) bool {
+		return item.Code == "execution-stale" && strings.HasSuffix(item.Reason, "is stale: src/money.mts changed")
+	}) {
+		t.Fatalf("attention = %#v", stale.Attention)
+	}
+	before := reviewSnapshotDigest(stale)
+	reason.Changed.Files = []string{"src/other.mts"}
+	if reviewSnapshotDigest(stale) == before {
+		t.Fatal("the digest does not cover the stale reason")
 	}
 }

@@ -272,7 +272,8 @@ func passingEvidence(t *testing.T, root string, failing ...string) *Evidence {
 		outcome := choose(contains(failing, id), "failed", "passed")
 		evidence.Scenarios = append(evidence.Scenarios, ScenarioOutcome{ID: id, Outcome: outcome})
 	}
-	return evidence
+	recorded := recordedNow(t, root, *evidence)
+	return &recorded
 }
 
 // pngBytes returns a PNG header of the given size, varied by seed.

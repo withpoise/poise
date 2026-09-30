@@ -128,7 +128,8 @@ func TestLSPStatusLenses(t *testing.T) {
 	})
 	messages := client.take("window/showMessage")
 	if response.Error != nil || len(messages) != 1 ||
-		!strings.Contains(string(messages[0].Params), "e2e · approved · failed (stale) — tests/e2e/value.test.mts:2") {
+		!strings.Contains(string(messages[0].Params), "e2e · approved · failed "+
+			"(stale: recorded before scoped inputs (evidence schema 3)) — tests/e2e/value.test.mts:2") {
 		t.Fatalf("showStatus = %#v %#v", response, messages)
 	}
 }
@@ -254,7 +255,7 @@ func currentEvidence(t *testing.T, root, unit, e2e string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	writeFixture(t, root, defaultEvidencePath, `{"schemaVersion":3,"runner":"node","testedRevision":"r",`+
+	writeRecordedNow(t, root, `{"schemaVersion":3,"runner":"node","testedRevision":"r",`+
 		`"inputDigest":"`+digest+`","outcome":"failed","scenarios":[],"executions":[`+
 		`{"path":"tests/value.test.mts","selector":"returns the value","scenarioIds":["scn.demo.bbbbbbbbbbbb"],`+
 		`"outcome":"`+unit+`","reason":null,"inputDigest":"`+digest+`"},`+

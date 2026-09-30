@@ -40,7 +40,7 @@ Plan snapshots declare `markdownVersion: 1`. Version 1 permits headings, paragra
 
 ## Review state and stale actions
 
-Verification-plan approval, linkage, execution, source freshness, and human review remain separate states. Human decisions are stored in `artifacts/review.json` with phase, scope, reviewer, date, decision, note, snapshot digest, and repository revision. Only a current implementation-phase change-level approval sets the report review stage.
+Verification-plan approval, linkage, execution, source freshness, and human review remain separate states. A stale evidence entry's `execution` carries `staleReason`, [why its inputs changed](/reference/cli#why-evidence-is-stale), and its `execution-stale` attention item says the same in one line, such as `The last run of scn.todo.591a3b429cf0.unit is stale: src/todo.ts changed`. The snapshot's `repository.inputDigest` covers the repository input set and every file below `openspec/`, so any reviewed input change makes a decision stale. Human decisions are stored in `artifacts/review.json` with phase, scope, reviewer, date, decision, note, snapshot digest, and repository revision. Only a current implementation-phase change-level approval sets the report review stage.
 
 Every mutation names the digest it was shown. Stele recomposes the snapshot under a project lock; if anything changed, it writes nothing and returns a `stale-snapshot` conflict with the current digest. Only one evidence run executes in a project at a time. Cancelling a run stops its test process tree and writes no evidence.
 

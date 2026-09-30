@@ -43,13 +43,13 @@ func TestRunVerificationLoadsExistingEvidence(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	evidence := Evidence{
+	evidence := recordedNow(t, root, Evidence{
 		InputDigest:    digest,
 		TestedRevision: "tested",
 		Scenarios: []ScenarioOutcome{
 			{ID: "scn.demo.bbbbbbbbbbbb", Outcome: "passed"},
 		},
-	}
+	})
 	if err := writeJSON(filepath.Join(root, "artifacts", "test-results.json"), evidence); err != nil {
 		t.Fatal(err)
 	}
@@ -148,14 +148,9 @@ func TestRunVerificationReturnsDependencyAndOutputErrors(t *testing.T) {
 	t.Run("digest", func(t *testing.T) {
 		root := fixtureRoot(t)
 		writeFixture(t, root, "openspec/changes/example/specs/demo/spec.md", "### Requirement: Demo\n")
-		if err := os.Symlink(
-			filepath.Join(root, "missing.yaml"),
-			filepath.Join(root, "openspec", "broken.yaml"),
-		); err != nil {
-			t.Fatal(err)
-		}
+		writeFixture(t, root, "stele.config.json", `{"inputs":[{"tests":["**"],"files":["/etc/**"]}]}`)
 		if _, err := RunVerification(root, "example", "implementation", ""); err == nil {
-			t.Fatal("expected digest error")
+			t.Fatal("expected an inputs error")
 		}
 	})
 	t.Run("report", func(t *testing.T) {
@@ -677,26 +672,44 @@ func TestEvidenceWithOneFailedTestFails(t *testing.T) {
 // languagesFixture passed for the input digest.
 func storedPassingEvidence(t *testing.T, root string, schemaVersion int, inputDigest string) {
 	t.Helper()
-	if err := writeJSON(filepath.Join(root, defaultEvidencePath), Evidence{
+	evidence := Evidence{
 		SchemaVersion: schemaVersion, Runner: "stele-go/exact-scenario", InputDigest: inputDigest, Outcome: "passed",
 		Scenarios:  []ScenarioOutcome{{ID: "scn.demo.bbbbbbbbbbbb", Outcome: "passed"}},
 		Executions: []TestExecution{},
-	}); err != nil {
+	}
+	if schemaVersion == evidenceSchemaVersion {
+		evidence = recordedNow(t, root, evidence)
+	}
+	if err := writeJSON(filepath.Join(root, defaultEvidencePath), evidence); err != nil {
 		t.Fatal(err)
 	}
 }
 
 // @verifies scn.languageadapters.205f5315b4a0.unit
+// @verifies scn.execution.7973cc8fff5b.unit
 func TestEvidenceIsStaleWhenAnAdapterChanges(t *testing.T) {
 	root, _ := stubbedLanguageProject(t, "generic", "stele-go", "go")
 	writeFixture(t, root, "internal/cart/cart.go", goCartSource)
+	writeFixture(t, root, "src/total.mts", "export const total = 1;\n")
 	t.Setenv(languageStubVersionVariable, "0.1.0")
 	describeMemo.Clear()
-	digest, err := ComputeInputDigest(root)
-	if err != nil {
+	evidence := recordedNow(t, root, Evidence{
+		InputDigest: currentDigest(t, root), Outcome: "passed",
+		Scenarios: []ScenarioOutcome{{ID: "scn.demo.bbbbbbbbbbbb", Outcome: "passed"}},
+		Executions: []TestExecution{
+			{
+				Path: "internal/cart/cart.go", Selector: stringPointer("TestAdd"), Outcome: "passed",
+				ScenarioIDs: []string{"scn.demo.bbbbbbbbbbbb"},
+			},
+			{
+				Path: "src/total.mts", Selector: stringPointer("totals"), Outcome: "passed",
+				ScenarioIDs: []string{"scn.demo.bbbbbbbbbbbb"},
+			},
+		},
+	})
+	if err := writeJSON(filepath.Join(root, defaultEvidencePath), evidence); err != nil {
 		t.Fatal(err)
 	}
-	storedPassingEvidence(t, root, evidenceSchemaVersion, digest)
 	report, err := RunVerification(root, "example", "implementation", "")
 	if err != nil || report.Verdicts.Execution != "passed" {
 		t.Fatalf("with the same adapter = %#v, %v", report.Verdicts, err)
@@ -706,6 +719,44 @@ func TestEvidenceIsStaleWhenAnAdapterChanges(t *testing.T) {
 	report, err = RunVerification(root, "example", "implementation", "")
 	if err != nil || report.Verdicts.Execution != "stale" {
 		t.Fatalf("with another adapter version = %#v, %v", report.Verdicts, err)
+	}
+	inputs, err := newInputContext(diskFiles{}, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	freshness, err := inputs.judge(&evidence)
+	if err != nil {
+		t.Fatal(err)
+	}
+	goReason, tsReason := freshness.reason(evidence.Executions[0]), freshness.reason(evidence.Executions[1])
+	if goReason == nil || !slices.Equal(goReason.Codes, []string{staleAdaptersChanged}) ||
+		goReason.summary() != "stale: stele-go changed from 0.1.0 to 0.2.0" || tsReason != nil {
+		t.Fatalf("reasons = %#v, %#v", goReason, tsReason)
+	}
+}
+
+// @verifies scn.execution.14299b803987.unit
+func TestEvidenceRecordedBeforeScopedInputsIsStale(t *testing.T) {
+	root := languagesFixture(t)
+	writeFixture(t, root, "internal/cart/cart.go", goCartSource)
+	digest := currentDigest(t, root)
+	if err := writeJSON(filepath.Join(root, defaultEvidencePath), Evidence{
+		SchemaVersion: 4, InputDigest: digest, Outcome: "passed",
+		Scenarios: []ScenarioOutcome{{ID: "scn.demo.bbbbbbbbbbbb", Outcome: "passed"}},
+		Executions: []TestExecution{{
+			Path: "internal/cart/cart.go", Selector: stringPointer("TestAdd"), Outcome: "passed",
+			ScenarioIDs: []string{"scn.demo.bbbbbbbbbbbb"}, InputDigest: digest,
+		}},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	report, err := RunVerification(root, "example", "implementation", "")
+	if err != nil || report.Verdicts.Execution != "stale" {
+		t.Fatalf("version 4 evidence = %#v, %v", report.Verdicts, err)
+	}
+	reason := report.Requirements[0].Scenarios[0].Execution.Reason
+	if reason == nil || reason.summary() != "stale: recorded before scoped inputs (evidence schema 4)" {
+		t.Fatalf("reason = %#v", reason)
 	}
 }
 

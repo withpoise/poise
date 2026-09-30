@@ -401,6 +401,64 @@ void test("runs TypeScript and Go scenario tests together", async (context: Test
   assert.equal(verified.status, 0, verified.stdout);
 });
 
+// @verifies scn.execution.08e266827f32.e2e
+void test("keeps evidence current when unrelated files change", async (context: TestContext): Promise<void> => {
+  const root: string = await fs.mkdtemp(path.join(os.tmpdir(), "stele-cli-scoped-"));
+  context.after((): Promise<void> => fs.rm(root, { recursive: true }));
+  await writeProjectFile(root, "package.json", ['{ "type": "module" }', ""]);
+  await writeProjectFile(root, "openspec/changes/cart/specs/cart/spec.md", [
+    "### Requirement: Total a cart", "Verification-ID: req.cart.0123456789ab",
+    "#### Scenario: Add the prices", "Verification-ID: scn.cart.111111111111",
+    "",
+  ]);
+  await writeProjectFile(root, "openspec/changes/cart/linkage-plan.json", [JSON.stringify({
+    schemaVersion: 1,
+    changeId: "cart",
+    requirements: { "req.cart.0123456789ab": "src/cart.mts#total" },
+    scenarios: { "scn.cart.111111111111": "tests/cart.test.mts#adds the prices" },
+  }), ""]);
+  await writeProjectFile(root, "src/cart.mts", [
+    'import { cents } from "./money.mts";',
+    "// @" + "implements req.cart.0123456789ab",
+    "export function total(prices: readonly number[]): number { return cents(prices.reduce((a, b) => a + b, 0)); }",
+    "",
+  ]);
+  await writeProjectFile(root, "src/money.mts", ["export function cents(value: number): number { return value; }", ""]);
+  await writeProjectFile(root, "src/orders.mts", ["export const orders: readonly string[] = [];", ""]);
+  await writeProjectFile(root, "docs/guide.md", ["# Guide", ""]);
+  await writeProjectFile(root, "tests/cart.test.mts", [
+    'import assert from "node:assert/strict";',
+    'import test from "node:test";',
+    'import { total } from "../src/cart.mts";',
+    "// @" + "verifies scn.cart.111111111111.unit",
+    'void test("adds the prices", (): void => { assert.equal(total([1, 2]), 3); });',
+    "",
+  ]);
+  const tested: SpawnSyncReturns<string> = cli(["test", "--root", root, "--change", "cart"]);
+  assert.equal(tested.status, 0, tested.stdout + tested.stderr);
+  const execution = (): string => {
+    const verified: SpawnSyncReturns<string> = cli(["verify", "--root", root, "--change", "cart", "--json"]);
+    const status: unknown = parseVerificationReport(verified.stdout).stages.execution.status;
+    assert.ok(typeof status === "string");
+    return status;
+  };
+  assert.equal(execution(), "passed");
+
+  await writeProjectFile(root, "src/orders.mts", ["export const orders: readonly string[] = ['one'];", ""]);
+  await writeProjectFile(root, "docs/guide.md", ["# A changed guide", ""]);
+  await writeProjectFile(root, "openspec/changes/cart/specs/cart/spec.md", [
+    "### Requirement: Total a cart", "Verification-ID: req.cart.0123456789ab",
+    "#### Scenario: Add the prices", "Verification-ID: scn.cart.111111111111",
+    "- **WHEN** a shopper adds prices", "",
+  ]);
+  assert.equal(execution(), "passed");
+
+  await writeProjectFile(root, "src/money.mts", ["export function cents(value: number): number { return value * 1; }", ""]);
+  assert.equal(execution(), "stale");
+  const human: SpawnSyncReturns<string> = cli(["verify", "--root", root, "--change", "cart", "--color", "never"]);
+  assert.match(human.stdout, /stale: src\/money\.mts changed; run again/v);
+});
+
 // @verifies scn.ids.83b2e0efd623.e2e
 void test("inserts and checks verification IDs", async (context: TestContext): Promise<void> => {
   const root: string = await fs.mkdtemp(path.join(os.tmpdir(), "stele-cli-ids-"));
@@ -642,17 +700,49 @@ void test("checks one target in CI", async (context: TestContext): Promise<void>
   assert.match(human.stdout, /· change checkout-promo · target web\n/v);
 });
 
+/** Evidence and report fields that scoped staleness added or changed on purpose. */
+const SCOPED_INPUT_FIELDS: ReadonlySet<string> = new Set(["inputSets", "seeds", "testedRevision", "widened", "endToEnd"]);
+
 /**
- * Masks what evidence schema 4 changed on purpose: the input digest, which
- * now covers the language adapters, the evidence schema version, and the
- * adapters the evidence lists. Everything else must equal the previous
- * release.
+ * Masks what evidence schemas 4 and 5 changed on purpose: the input digest,
+ * which now covers the language adapters and is scoped to each execution, the
+ * evidence schema version, the adapters the evidence lists, and each
+ * execution's input set. Everything else must equal the previous release.
  */
 function withoutLanguageAdapterChanges(output: string): string {
-  return output
-    .replaceAll(/"inputDigest": "[0-9a-f]{64}"/gv, '"inputDigest": "<input digest>"')
-    .replace(/"schemaVersion": [34],(\n\s+"runner")/v, '"schemaVersion": "<evidence schema>",$1')
-    .replace(/,\n\s+"languageAdapters": \[[^\]]*\]/v, "");
+  const newline: number = output.indexOf("\n");
+  const status: string = output.slice(0, newline);
+  const body: string = output.slice(newline + 1);
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(body);
+  } catch {
+    return output;
+  }
+  return `${status}\n${JSON.stringify(withoutScopedInputs(parsed), null, 2)}`;
+}
+
+function withoutScopedInputs(value: unknown): unknown {
+  if (isArray(value)) {
+    return value.map((item: unknown): unknown => withoutScopedInputs(item));
+  }
+  if (!isRecord(value)) {
+    return value;
+  }
+  const result: Record<string, unknown> = {};
+  for (const [key, item] of Object.entries(value)) {
+    if (SCOPED_INPUT_FIELDS.has(key) || key === "languageAdapters") {
+      continue;
+    }
+    if (key === "inputDigest") {
+      result[key] = "<input digest>";
+    } else if (key === "schemaVersion" && "runner" in value) {
+      result[key] = "<evidence schema>";
+    } else {
+      result[key] = withoutScopedInputs(item);
+    }
+  }
+  return result;
 }
 
 // @verifies scn.verificationtargets.add73aad6d42.e2e
