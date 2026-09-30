@@ -133,13 +133,14 @@ A person approves the planned levels before implementation starts. Until then, t
 npx stele verify --stage proposal --change todo-basics
 ```
 
-Approve in one of three ways:
+`npx stele approve --change todo-basics --show` lists what is waiting, grouped by requirement and scenario, with the review digest. It writes nothing. Then approve in one of these ways:
 
-- In the conversation: `stele-apply` shows the levels and asks "Approve these levels and start implementing?". After your explicit yes, the agent runs `stele approve --change todo-basics --confirmed-in-chat`.
-- In a terminal: `npx stele approve --change todo-basics` shows each entry and asks approve, reject, or skip.
-- In bulk: `npx stele approve --change todo-basics --all --yes`.
+- In the conversation: `stele-apply` shows the levels and the digest and asks "Approve these levels and start implementing?". After your explicit yes, the agent runs `stele approve --change todo-basics --confirmed-in-chat --expect-digest <digest>`.
+- In a terminal, all at once: `npx stele approve --change todo-basics --all` shows the summary and asks once. `--skip <evidence-id>` leaves entries out for later.
+- In a terminal, one by one: `npx stele approve --change todo-basics` shows each entry and asks approve, reject, or skip.
+- In the browser: `npx stele open --change todo-basics --phase plan` opens the plan review, where you approve the entries you choose.
 
-Each approval records the approver (your `git config user.name`, or `--by`), the date, how it was given, and a digest of the entry and the scenario's wording. Rewording the scenario or changing the level or rationale makes the approval stale; whitespace-only edits do not. Teams that want a second check can require pull-request review of plan files.
+Each approval records the approver (your `git config user.name`, or `--by`), the date, how it was given, and a digest of the entry and the scenario's wording, and names one decision in `approval-log.json` beside the plan, which records exactly what you saw. If the plan changed after you looked, the approval is refused instead. Rewording the scenario or changing the level or rationale makes the approval stale, and the next summary shows what changed; whitespace-only edits do not. `npx stele approvals --change todo-basics` lists who approved what, when, and how. To require that only a person approves, set `"approval": { "agents": false }` in `stele.config.json` (see [human-only approval](/reference/cli#human-only-approval)); teams that want a second check can also require pull-request review of plan files.
 
 ## Implement and verify
 

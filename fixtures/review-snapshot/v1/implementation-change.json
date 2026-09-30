@@ -7,10 +7,10 @@
   },
   "selection": {},
   "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
-  "digest": "sha256:86f43390cff906ce08f51bed1247bc3b06227548a1e2e92ba96072bf00f89389",
+  "digest": "sha256:986d30227e6e97a630577ecf88bc4f0b1b60cfe7369484ac882dad06adc3a90b",
   "repository": {
     "dirty": true,
-    "inputDigest": "sha256:dd387b783bdea9fc6311dd727d89bd18a8e2d11764baaa9831e206ddf92004ee"
+    "inputDigest": "sha256:4c4f61c40db3289d3dbcb43e7b1c51e015f5d72b99dfd73602995a96a28edb98"
   },
   "status": {
     "planApproval": "stale",
@@ -189,7 +189,8 @@
                       "date": "2026-09-22",
                       "digest": "sha256:15d4561a838f062c7caf38d0d7e5f409e66fda0698801def6febae39172bc308",
                       "via": "mcp-ui",
-                      "revision": "bc688db1dc1a25860168e9358fac5855c413fab3"
+                      "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
+                      "decision": "sha256:4e455a7c455471b5a7598e0e066d6d3336233aad26cf8a9c7813cee0b7200b92"
                     },
                     "suggestion": false,
                     "placement": "tests/checkout.test.ts",
@@ -268,7 +269,8 @@
                       "date": "2026-09-22",
                       "digest": "sha256:36439cf0b86ae4a933deaf41e6e42cfc96984ea8145999b3e1537369203202a1",
                       "via": "mcp-ui",
-                      "revision": "bc688db1dc1a25860168e9358fac5855c413fab3"
+                      "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
+                      "decision": "sha256:4e455a7c455471b5a7598e0e066d6d3336233aad26cf8a9c7813cee0b7200b92"
                     },
                     "suggestion": false,
                     "placement": "tests/e2e/checkout.test.ts",
@@ -465,7 +467,7 @@
                     "date": "2026-09-22T12:30:00Z",
                     "decision": "changes-requested",
                     "note": "Also reject a basket that only contains whitespace names.",
-                    "snapshotDigest": "sha256:bc658cacfee74cf613f0d59f51fd3718176973fe7de3363e301d2a23ccbd8905",
+                    "snapshotDigest": "sha256:48169c4a97b981469b1ea649892132b49f791030130d54d8b76bb7b3548dbe38",
                     "revision": "bc688db1dc1a25860168e9358fac5855c413fab3"
                   },
                   "history": [
@@ -482,7 +484,7 @@
                       "date": "2026-09-22T12:30:00Z",
                       "decision": "changes-requested",
                       "note": "Also reject a basket that only contains whitespace names.",
-                      "snapshotDigest": "sha256:bc658cacfee74cf613f0d59f51fd3718176973fe7de3363e301d2a23ccbd8905",
+                      "snapshotDigest": "sha256:48169c4a97b981469b1ea649892132b49f791030130d54d8b76bb7b3548dbe38",
                       "revision": "bc688db1dc1a25860168e9358fac5855c413fab3"
                     }
                   ]
@@ -697,6 +699,10 @@
       }
     ],
     "changedFiles": [
+      {
+        "path": "openspec/changes/checkout/approval-log.json",
+        "status": "added"
+      },
       {
         "path": "openspec/changes/checkout/linkage-plan.json",
         "status": "modified"

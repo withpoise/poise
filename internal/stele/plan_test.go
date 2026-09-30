@@ -1,6 +1,7 @@
 package stele
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"os"
@@ -559,5 +560,64 @@ func TestProposalIgnoresAVerificationTableInTheDesign(t *testing.T) {
 	}
 	if readTestFile(t, root, "openspec/changes/example/design.md") != historicalDesignTable {
 		t.Fatal("verification rewrote design.md")
+	}
+}
+
+// @verifies scn.planapproval.a9372002be77.unit
+func TestHumanOnlyProjectReportsAgentConfirmedApprovals(t *testing.T) {
+	root := evidenceFixture(t)
+	writeFixture(t, root, "stele.config.json", humanOnlyConfig)
+	byAgent := approved(t, root, entry(evidenceScenarioID, "unit", "Pure logic."))
+	byAgent.Approval.Via = "agent-confirmed"
+	writeEvidencePlan(t, root, map[string][]EvidenceEntry{
+		evidenceScenarioID: {byAgent},
+		otherScenarioID:    {approved(t, root, entry(otherScenarioID, "unit", "Pure logic."))},
+	})
+	for _, stage := range []string{"proposal", "implementation"} {
+		report := verifyFixture(t, root, stage)
+		refused := diagnosticsWithCode(report.Diagnostics, "PLAN_APPROVAL_NOT_ALLOWED")
+		if len(refused) != 1 || identityOf(refused[0]) != evidenceScenarioID+".unit" ||
+			len(diagnosticsWithCode(report.Diagnostics, "PLAN_UNAPPROVED")) != 0 || report.Verdicts.Linkage != "fail" {
+			t.Fatalf("%s diagnostics = %#v", stage, report.Diagnostics)
+		}
+		if evidence := report.Requirements[0].Scenarios[0].Evidence; evidence[0].Approval != "unapproved" {
+			t.Fatalf("%s evidence = %#v", stage, evidence)
+		}
+	}
+	var stdout, stderr bytes.Buffer
+	Run([]string{"verify", "--stage", "proposal", "--change", "example", "--root", root}, &stdout, &stderr)
+	if !strings.Contains(stdout.String(), "PLAN_APPROVAL_NOT_ALLOWED") ||
+		!strings.Contains(stdout.String(), "stele open --change example --phase plan") {
+		t.Fatalf("report = %s", stdout.String())
+	}
+
+	archived := archivedFixture(t)
+	writeFixture(t, archived, "stele.config.json", humanOnlyConfig)
+	parsed, err := parseScopeSpecs(archived, verificationScope{currentSpecs: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	scenario := parsed.Requirements[0].Scenarios[0]
+	archivedEntry := entry(evidenceScenarioID, "unit", "Pure logic.")
+	archivedEntry.Approval = &EvidenceApproval{
+		Approver: "Agent", Date: "2026-01-01", Via: "agent-confirmed",
+		Digest: evidenceDigest(scenario, archivedEntry),
+	}
+	content, err := json.Marshal(evidencePlanFile{
+		SchemaVersion: 2, ChangeID: "example",
+		Scenarios: map[string]ScenarioEvidence{evidenceScenarioID: {Evidence: []EvidenceEntry{archivedEntry}}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeFixture(t, archived, "openspec/changes/archive/2026-01-01-example/linkage-plan.json", string(content))
+	report, err := verifyScope(verifyRequest{
+		root: archived, scope: verificationScope{currentSpecs: true}, mode: "proposal",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if found := diagnosticsWithCode(report.Diagnostics, "PLAN_APPROVAL_NOT_ALLOWED"); len(found) != 0 {
+		t.Fatalf("archived approvals were reported: %#v", found)
 	}
 }

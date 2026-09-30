@@ -147,6 +147,12 @@ var diagnosticGuides = map[string]diagnosticGuide{
 		stagePlan, "The scenario or the entry changed after it was approved.", "stale approval{s}",
 		"review the change, then run `stele approve {scope}` again",
 	},
+	"PLAN_APPROVAL_NOT_ALLOWED": {
+		stagePlan, "An approval was recorded by an agent, which this project does not accept.",
+		"refused approval{s}",
+		"ask a human to review the entry and approve it in an interactive terminal with `stele approve {scope}`, " +
+			"or in the browser review with `stele open {scope} --phase plan`",
+	},
 	"PLAN_EVIDENCE_MISSING": {
 		stagePlan, "A scenario has no planned evidence.", "unplanned scenario{s}",
 		"add an evidence entry for the scenario to linkage-plan.json, as the stele-plan skill describes",

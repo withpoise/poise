@@ -350,10 +350,16 @@ func TestPlanningSkillDescribesConversationalApproval(t *testing.T) {
 	skill := installedSkill(t, "stele-plan")
 	assertOrdered(t, skill,
 		"## Approval",
+		"Run `stele approve --change <change> --show`",
 		"`PLAN_UNAPPROVED` or `PLAN_APPROVAL_STALE`",
 		"scenario, level, why, and suggested placement",
+		"Show the review digest.",
 		`"Approve these levels and start implementing?"`,
-		"Only after an explicit yes, run `stele approve --change <change> --confirmed-in-chat`",
+		"Only after an explicit yes, run `stele approve --change <change> --confirmed-in-chat "+
+			"--expect-digest <digest>`",
+		"`--skip <evidence-id>`",
+		"requires a human to approve, ask the human to approve",
+		"Never work around the refusal.",
 		"`openspec-update-change` workflow",
 		"ask again",
 		"Never approve silently, and never treat a request to apply or implement as approval.",
@@ -376,7 +382,7 @@ func TestPlanningSkillKeepsThePlanOutOfTheDesign(t *testing.T) {
 		"Never copy the entries into `design.md` as a verification table, and never write an approval state there.",
 		"discuss verification strategy there only where it explains a design decision",
 		"## Approval",
-		"It records the approval in `linkage-plan.json`; there is nothing else to mark.",
+		"It records the decision in `linkage-plan.json` and `approval-log.json`; there is nothing else to mark.",
 	)
 	for _, removed := range []string{"Record the verification table", "design table", "proposed, awaiting approval"} {
 		if strings.Contains(skill, removed) {

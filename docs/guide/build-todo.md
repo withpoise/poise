@@ -120,7 +120,7 @@ npx stele verify --stage proposal --change todo-basics --json
 
 At this point it reports `PLAN_UNAPPROVED` for both entries, and nothing else: a person has not approved the levels yet.
 
-When the levels look right, ask the agent to apply the change. `stele-apply` shows the levels again and asks "Approve these levels and start implementing?". After your explicit yes, it runs `stele approve --change todo-basics --confirmed-in-chat`, which records you as the approver, and only then implements the next two steps. You can also approve in a terminal with `npx stele approve --change todo-basics`.
+When the levels look right, ask the agent to apply the change. `stele-apply` shows the levels again and asks "Approve these levels and start implementing?". After your explicit yes, it runs `stele approve --change todo-basics --confirmed-in-chat --expect-digest <digest>` with the review digest it showed you, which records you as the approver of exactly those entries, and only then implements the next two steps. You can also approve in a terminal with `npx stele approve --change todo-basics --all`, which shows a summary and asks once.
 
 ## 6. Implement the planned declaration
 

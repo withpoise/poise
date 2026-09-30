@@ -28,7 +28,7 @@ OpenSpec shows the apply and archive guidance to the agent, but cannot enforce i
 | OpenSpec step | Stele step |
 |---|---|
 | After writing specifications (`openspec-propose`, `openspec-update-change`) | `stele ids --change <change>`, then `stele verify --stage proposal --change <change>` |
-| Before `openspec-apply-change` starts | Confirm the verification levels in the conversation, then `stele approve --change <change> --confirmed-in-chat`, as the `stele-plan` skill describes |
+| Before `openspec-apply-change` starts | Show `stele approve --change <change> --show` and confirm the verification levels in the conversation, then `stele approve --change <change> --confirmed-in-chat --expect-digest <digest>`, as the `stele-plan` skill describes |
 | After `openspec-apply-change` | `stele validate --change <change>` |
 | OpenSpec's `openspec-verify-change` | Run it after `stele validate` passes; it reviews the implementation, Stele proves the links and tests |
 | Before `openspec-archive-change` | `stele validate --change <change>` must pass |

@@ -1,7 +1,6 @@
 package stele
 
 import (
-	"bufio"
 	"errors"
 	"fmt"
 	"io"
@@ -22,48 +21,24 @@ var (
 	writePlanFile             = writeJSON
 )
 
-var errApprovalNeedsConfirmation = errors.New(
-	"stele approve needs a human decision: run it in an interactive terminal to review each entry, " +
-		"pass --all --yes to approve every pending entry, or, as an agent, pass --confirmed-in-chat " +
-		"only after the human explicitly confirmed the levels in the conversation",
-)
+// planApprovalVias are the provenances the decision service records.
+var planApprovalVias = []string{"cli", "agent-confirmed", "mcp-ui", "local-review"}
 
-// approvalMode says how pending entries are decided.
-type approvalMode uint8
-
-const (
-	approveInteractively approvalMode = iota
-	approveAll
-	approveConfirmedInChat
-)
-
-type approvalRequest struct {
-	root      string
-	scope     verificationScope
-	evidence  []string
-	scenarios []string
-	mode      approvalMode
-	approver  string
-	date      string
-	revision  string
-	input     io.Reader
-	output    io.Writer
-	via       string
-}
-
-// PlanApprovalResult names the entries changed by one atomic approval request.
+// PlanApprovalResult names the entries decided by one approval request and
+// the decisions it recorded.
 type PlanApprovalResult struct {
-	Approved []string
-	Rejected []string
+	Approved  []string
+	Rejected  []string
+	Skipped   []string
+	Decisions []PlanDecision
 }
 
 type approvalResult = PlanApprovalResult
 
 // planDocument is one v2 plan file together with the scenarios it plans.
 type planDocument struct {
-	path     string
-	file     evidencePlanFile
-	modified bool
+	path string
+	file evidencePlanFile
 }
 
 // pendingEntry is an unapproved or stale evidence entry awaiting a decision.
@@ -72,6 +47,39 @@ type pendingEntry struct {
 	scenario Scenario
 	index    int
 	state    string
+}
+
+// evidence returns the plan entry a pending entry refers to.
+func (entry pendingEntry) evidence() *EvidenceEntry {
+	return &entry.document.file.Scenarios[entry.scenario.ID].Evidence[entry.index]
+}
+
+// approvalDocuments are the v2 plans of a scope with the scenarios and
+// requirements they may approve.
+type approvalDocuments struct {
+	documents    []*planDocument
+	scenarios    map[string]Scenario
+	requirements map[string]Requirement
+	// requirementOf maps a scenario ID to its requirement ID, and order lists
+	// the requirement IDs in specification order.
+	requirementOf map[string]string
+	order         []string
+}
+
+// decisionFilters narrow the entries a decision selects.
+type decisionFilters struct {
+	evidence     []string
+	scenarios    []string
+	requirements []string
+	levels       []string
+}
+
+// selects reports whether the filters select an entry of a scenario.
+func (filters decisionFilters) selects(requirementID, scenarioID string, entry EvidenceEntry) bool {
+	return (len(filters.evidence) == 0 || slices.Contains(filters.evidence, entry.ID)) &&
+		(len(filters.scenarios) == 0 || slices.Contains(filters.scenarios, scenarioID)) &&
+		(len(filters.requirements) == 0 || slices.Contains(filters.requirements, requirementID)) &&
+		(len(filters.levels) == 0 || slices.Contains(filters.levels, entry.Level))
 }
 
 func stdinIsTerminal() bool {
@@ -86,92 +94,42 @@ func configuredGitUserName(root string) string {
 	return strings.TrimSpace(string(output))
 }
 
-// approveEvidence records approvals for the pending and stale entries of the
-// selected plans. Interactive review asks per entry; the batch and
-// conversation modes approve every selected entry.
-//
-// @implements req.verificationstrategy.c09342159cf0
-func approveEvidence(request approvalRequest) (approvalResult, error) {
-	result := approvalResult{Approved: []string{}, Rejected: []string{}}
-	documents, scenarios, err := loadApprovalDocuments(request.root, request.scope)
-	if err != nil {
-		return result, err
-	}
-	reader := bufio.NewScanner(request.input)
-	for _, entry := range pendingEntries(documents, scenarios, request) {
-		applyApprovalDecision(request, reader, entry, &result)
-	}
-	for _, document := range documents {
-		if !document.modified {
-			continue
-		}
-		if err := writePlanFile(document.path, document.file); err != nil {
-			return result, err
-		}
-	}
-	return result, nil
-}
-
-func applyApprovalDecision(
-	request approvalRequest,
-	reader *bufio.Scanner,
-	entry pendingEntry,
-	result *approvalResult,
-) {
-	evidence := &entry.document.file.Scenarios[entry.scenario.ID].Evidence[entry.index]
-	decision := "approve"
-	if request.mode == approveInteractively {
-		decision = askDecision(reader, request.output, entry, *evidence)
-	}
-	if decision == "reject" {
-		result.Rejected = append(result.Rejected, evidence.ID)
-		return
-	}
-	if decision != "approve" {
-		return
-	}
-	via := request.via
-	if via == "" {
-		via = choose(request.mode == approveConfirmedInChat, "agent-confirmed", "cli")
-	}
-	evidence.Approval = &EvidenceApproval{
-		Approver: request.approver,
-		Date:     request.date,
-		Digest:   evidenceDigest(entry.scenario, *evidence),
-		Via:      via,
-		Revision: request.revision,
-	}
-	entry.document.modified = true
-	result.Approved = append(result.Approved, evidence.ID)
-}
-
-// PlanApprovalRequest is the explicit approval mutation of Stele's review
-// surfaces. It names every entry it approves and the digest of the snapshot
-// the reviewer saw.
+// PlanApprovalRequest is the one plan decision mutation of Stele's approval
+// surfaces: the command line, the MCP tool, and the local review host. It
+// names the digest of the review the reviewer saw and the entries decided:
+// explicit IDs to approve, or with AllShown every pending or stale entry of
+// that review the filters select, and optionally IDs to reject or skip.
 type PlanApprovalRequest struct {
-	Root           string
-	Review         ReviewRequest
-	EvidenceIDs    []string
+	Root        string
+	Review      ReviewRequest
+	EvidenceIDs []string
+	AllShown    bool
+	Skip        []string
+	Reject      []string
+	// Levels, RequirementIDs, ScenarioIDs, and EvidenceFilter narrow the
+	// entries the decision selects.
+	Levels         []string
+	RequirementIDs []string
+	ScenarioIDs    []string
+	EvidenceFilter []string
 	Approver       string
 	Date           string
 	Via            string
 	ExpectedDigest string
+	Note           string
 }
 
-// ApprovePlanEntries approves exactly the named pending or stale entries of
-// the displayed snapshot, or changes nothing when the snapshot is stale or
-// any entry is not approvable. It shares approveEvidence with the CLI.
+// ApprovePlanEntries records one decision about the selected pending or stale
+// entries of the displayed review, or changes nothing when the review is
+// stale, a named entry is not selectable, or the provenance is refused. It
+// appends the decision to the approval log beside each plan it decides, then
+// writes the approvals, each naming its decision.
 //
 // @implements req.verificationstrategy.c09342159cf0
+// @implements req.planapproval.0c97d5755ec9
 func ApprovePlanEntries(request PlanApprovalRequest) (PlanApprovalResult, error) {
-	if err := validateReviewer(request.Approver); err != nil {
+	if err := validatePlanApprovalRequest(request); err != nil {
 		return approvalResult{}, err
-	}
-	if request.Via != "mcp-ui" && request.Via != "local-review" {
-		return approvalResult{}, fmt.Errorf("unsupported plan approval provenance %q", request.Via)
-	}
-	if len(request.EvidenceIDs) == 0 {
-		return approvalResult{}, errors.New("at least one evidence entry is required")
 	}
 	release, err := lockProjectMutations(request.Root)
 	if err != nil {
@@ -182,84 +140,257 @@ func ApprovePlanEntries(request PlanApprovalRequest) (PlanApprovalResult, error)
 	if err != nil {
 		return approvalResult{}, err
 	}
-	if request.ExpectedDigest == "" || request.ExpectedDigest != current.Digest {
-		return approvalResult{}, &ReviewConflict{CurrentDigest: current.Digest}
-	}
-	if err := requireApprovableEntries(current, request.EvidenceIDs); err != nil {
-		return approvalResult{}, err
-	}
 	files := request.Review.files
 	if files == nil {
 		files = diskFiles{}
 	}
+	if (request.Via == "agent-confirmed" || request.Via == "mcp-ui") &&
+		projectApprovalPolicy(files, request.Root).humanOnly() {
+		return approvalResult{}, errHumanApprovalRequired
+	}
+	if request.ExpectedDigest == "" || request.ExpectedDigest != current.Digest {
+		return approvalResult{}, &ReviewConflict{CurrentDigest: current.Digest}
+	}
 	scope, err := reviewVerificationScope(request.Root, files, current.Scope)
+	if err != nil {
+		return approvalResult{}, err
+	}
+	loaded, err := loadApprovalDocuments(request.Root, scope)
+	if err != nil {
+		return approvalResult{}, err
+	}
+	filters := decisionFilters{
+		evidence: request.EvidenceFilter, scenarios: request.ScenarioIDs,
+		requirements: request.RequirementIDs, levels: request.Levels,
+	}
+	candidates := decisionCandidates(loaded, approvableEvidence(current), filters)
+	outcomes, err := decisionOutcomes(request, current, candidates)
 	if err != nil {
 		return approvalResult{}, err
 	}
 	if request.Date == "" {
 		request.Date = approvalDate()
 	}
-	return approveEvidence(approvalRequest{
-		root: request.Root, scope: scope, evidence: append([]string{}, request.EvidenceIDs...),
-		mode: approveAll, approver: strings.TrimSpace(request.Approver), date: request.Date,
-		revision: current.Revision, input: strings.NewReader(""), output: io.Discard,
-		via: request.Via,
-	})
+	decision := PlanDecision{
+		Reviewer: strings.TrimSpace(request.Approver), Date: request.Date, Via: request.Via,
+		Revision: current.Revision, Scope: current.Scope, Selection: current.Selection,
+		ReviewDigest: current.Digest, Note: strings.TrimSpace(request.Note),
+	}
+	return writePlanDecision(files, candidates, outcomes, decision)
 }
 
-// requireApprovableEntries accepts only distinct pending or stale entries of
-// the displayed snapshot.
-func requireApprovableEntries(snapshot ReviewSnapshotV1, requested []string) error {
-	approvable := approvableEvidence(snapshot)
-	seen := make(map[string]bool, len(requested))
-	for _, id := range requested {
-		if !slices.Contains(approvable, id) {
-			return fmt.Errorf("evidence entry %q is not a pending entry of the displayed review", id)
+// validatePlanApprovalRequest checks a request before any file is read.
+func validatePlanApprovalRequest(request PlanApprovalRequest) error {
+	if err := validateReviewer(request.Approver); err != nil {
+		return err
+	}
+	if !slices.Contains(planApprovalVias, request.Via) {
+		return fmt.Errorf("unsupported plan approval provenance %q", request.Via)
+	}
+	if !request.AllShown && len(request.EvidenceIDs) == 0 && len(request.Reject) == 0 {
+		return errors.New("at least one evidence entry is required")
+	}
+	for _, level := range request.Levels {
+		if !slices.Contains(evidenceLevels, level) {
+			return fmt.Errorf("unknown level %q; use unit, integration, or e2e", level)
 		}
-		if seen[id] {
-			return fmt.Errorf("evidence entry %q is repeated", id)
-		}
-		seen[id] = true
 	}
 	return nil
 }
 
-// loadApprovalDocuments reads the v2 plans of a scope and the scenarios they
-// may approve.
-func loadApprovalDocuments(root string, scope verificationScope) ([]*planDocument, map[string]Scenario, error) {
+// decisionOutcomes assigns an outcome to each decided entry. Every named ID
+// must be a selected pending entry of the displayed review, named once.
+func decisionOutcomes(
+	request PlanApprovalRequest,
+	current ReviewSnapshotV1,
+	candidates []pendingEntry,
+) (map[string]string, error) {
+	approvable := approvableEvidence(current)
+	selectable := make(map[string]bool, len(candidates))
+	for _, candidate := range candidates {
+		selectable[candidate.evidence().ID] = true
+	}
+	outcomes := make(map[string]string)
+	named := []struct {
+		ids     []string
+		outcome string
+	}{
+		{request.EvidenceIDs, outcomeApproved}, {request.Reject, outcomeRejected}, {request.Skip, outcomeSkipped},
+	}
+	for _, group := range named {
+		for _, id := range group.ids {
+			switch {
+			case !slices.Contains(approvable, id):
+				return nil, fmt.Errorf("evidence entry %q is not a pending entry of the displayed review", id)
+			case !selectable[id]:
+				return nil, fmt.Errorf("evidence entry %q is not selected by this decision", id)
+			case outcomes[id] != "":
+				return nil, fmt.Errorf("evidence entry %q is repeated", id)
+			}
+			outcomes[id] = group.outcome
+		}
+	}
+	if request.AllShown {
+		for _, candidate := range candidates {
+			if id := candidate.evidence().ID; outcomes[id] == "" {
+				outcomes[id] = outcomeApproved
+			}
+		}
+	}
+	return outcomes, nil
+}
+
+// emptyApprovalResult decides nothing.
+func emptyApprovalResult() PlanApprovalResult {
+	return approvalResult{Approved: []string{}, Rejected: []string{}, Skipped: []string{}, Decisions: []PlanDecision{}}
+}
+
+// decidedDocuments groups the decided entries by plan document, in order,
+// and names them by outcome in the result.
+func decidedDocuments(
+	candidates []pendingEntry,
+	outcomes map[string]string,
+	result *PlanApprovalResult,
+) ([]*planDocument, map[*planDocument][]pendingEntry) {
+	byDocument := make(map[*planDocument][]pendingEntry)
+	order := make([]*planDocument, 0)
+	lists := map[string]*[]string{
+		outcomeApproved: &result.Approved, outcomeRejected: &result.Rejected, outcomeSkipped: &result.Skipped,
+	}
+	for _, candidate := range candidates {
+		id := candidate.evidence().ID
+		list, decided := lists[outcomes[id]]
+		if !decided {
+			continue
+		}
+		if _, seen := byDocument[candidate.document]; !seen {
+			order = append(order, candidate.document)
+		}
+		byDocument[candidate.document] = append(byDocument[candidate.document], candidate)
+		*list = append(*list, id)
+	}
+	return order, byDocument
+}
+
+// writePlanDecision writes one decision per plan document it decides: first the
+// approval logs, then the approvals. A decision without an approval or a
+// rejection writes nothing.
+func writePlanDecision(
+	files repoFiles,
+	candidates []pendingEntry,
+	outcomes map[string]string,
+	template PlanDecision,
+) (PlanApprovalResult, error) {
+	result := emptyApprovalResult()
+	order, byDocument := decidedDocuments(candidates, outcomes, &result)
+	if len(result.Approved) == 0 && len(result.Rejected) == 0 {
+		return emptyApprovalResult(), nil
+	}
+	logs := make([]ApprovalLog, len(order))
+	for index, document := range order {
+		log, err := readApprovalLog(files, approvalLogPath(document.path))
+		if err != nil {
+			return emptyApprovalResult(), err
+		}
+		decision := documentDecision(template, byDocument[document], outcomes)
+		log.Decisions = append(log.Decisions, decision)
+		logs[index] = log
+		result.Decisions = append(result.Decisions, decision)
+	}
+	for index, document := range order {
+		if err := writeApprovalLogFile(approvalLogPath(document.path), logs[index]); err != nil {
+			return result, err
+		}
+	}
+	for index, document := range order {
+		applyApprovals(byDocument[document], outcomes, template, result.Decisions[index].ID)
+		if err := writePlanFile(document.path, document.file); err != nil {
+			return result, err
+		}
+	}
+	return result, nil
+}
+
+// applyApprovals records the approvals of one decision in its plan.
+func applyApprovals(entries []pendingEntry, outcomes map[string]string, template PlanDecision, decision string) {
+	for _, entry := range entries {
+		evidence := entry.evidence()
+		if outcomes[evidence.ID] != outcomeApproved {
+			continue
+		}
+		evidence.Approval = &EvidenceApproval{
+			Approver: template.Reviewer, Date: template.Date, Digest: evidenceDigest(entry.scenario, *evidence),
+			Via: template.Via, Revision: template.Revision, Decision: decision,
+		}
+		evidence.approvalRefused = false
+	}
+}
+
+// documentDecision builds the decision about one plan's entries, with the
+// content the reviewer saw and its content-digest ID.
+func documentDecision(template PlanDecision, entries []pendingEntry, outcomes map[string]string) PlanDecision {
+	decision := template
+	decision.Entries = make([]DecidedEntry, 0, len(entries))
+	decision.Scenarios = make(map[string]string)
+	for _, entry := range entries {
+		evidence := entry.evidence()
+		decision.Entries = append(decision.Entries, DecidedEntry{
+			ID: evidence.ID, Outcome: outcomes[evidence.ID], Digest: evidenceDigest(entry.scenario, *evidence),
+			Scenario: entry.scenario.ID, Level: evidence.Level, Target: evidence.Target, Rationale: evidence.Rationale,
+		})
+		decision.Scenarios[entry.scenario.ID] = normalizedScenarioText(entry.scenario)
+	}
+	decision.ID = decisionID(decision)
+	return decision
+}
+
+// loadApprovalDocuments reads the v2 plans of a scope and the scenarios and
+// requirements they may approve. In a change of a human-only project,
+// approvals recorded by an agent count as unapproved.
+func loadApprovalDocuments(root string, scope verificationScope) (approvalDocuments, error) {
 	if err := requireScopeSpecs(root, scope); err != nil {
-		return nil, nil, err
+		return approvalDocuments{}, err
 	}
 	parsed, err := parseScopeSpecs(root, scope)
 	if err != nil {
-		return nil, nil, err
+		return approvalDocuments{}, err
 	}
-	scenarios := make(map[string]Scenario)
+	loaded := approvalDocuments{
+		scenarios: map[string]Scenario{}, requirements: map[string]Requirement{}, requirementOf: map[string]string{},
+	}
 	for _, requirement := range parsed.Requirements {
+		loaded.requirements[requirement.ID] = requirement
+		loaded.order = append(loaded.order, requirement.ID)
 		for _, scenario := range requirement.Scenarios {
-			scenarios[scenario.ID] = scenario
+			loaded.scenarios[scenario.ID] = scenario
+			loaded.requirementOf[scenario.ID] = requirement.ID
 		}
 	}
-	paths := scope.spec().PlanPaths(root, scope)
-	documents := make([]*planDocument, 0, len(paths))
-	for _, path := range paths {
+	humanOnly := !scope.currentSpecs && projectApprovalPolicy(scope.files(), root).humanOnly()
+	for _, path := range scope.spec().PlanPaths(root, scope) {
 		if !scope.files().isFile(path) {
 			continue
 		}
 		document, err := readPlanDocumentFrom(scope.files(), path, scope.currentSpecs)
 		if err != nil {
-			return nil, nil, err
+			return approvalDocuments{}, err
 		}
-		if document != nil {
-			documents = append(documents, document)
+		if document == nil {
+			continue
 		}
+		if humanOnly {
+			for id, scenario := range document.file.Scenarios {
+				refuseAgentApprovals(map[string][]EvidenceEntry{id: scenario.Evidence})
+			}
+		}
+		loaded.documents = append(loaded.documents, document)
 	}
-	if len(documents) == 0 {
-		return nil, nil, errors.New(
+	if len(loaded.documents) == 0 {
+		return approvalDocuments{}, errors.New(
 			"no v2 linkage plan found; write one with the stele-plan skill or run stele plan migrate",
 		)
 	}
-	return documents, scenarios, nil
+	return loaded, nil
 }
 
 func readPlanDocumentFrom(files repoFiles, path string, skipV1 bool) (*planDocument, error) {
@@ -284,126 +415,33 @@ func readPlanDocumentFrom(files repoFiles, path string, skipV1 bool) (*planDocum
 	return document, nil
 }
 
-// pendingEntries lists the selected unapproved and stale entries in a stable
-// order. Entries of undeclared scenarios cannot be approved.
-func pendingEntries(documents []*planDocument, scenarios map[string]Scenario, request approvalRequest) []pendingEntry {
-	pending := make([]pendingEntry, 0)
-	for _, document := range documents {
+// decisionCandidates lists, in a stable order, the valid unapproved and stale
+// entries of declared scenarios that the displayed review offers for approval
+// and the filters select.
+func decisionCandidates(loaded approvalDocuments, approvable []string, filters decisionFilters) []pendingEntry {
+	candidates := make([]pendingEntry, 0)
+	for _, document := range loaded.documents {
 		ids := make([]string, 0, len(document.file.Scenarios))
 		for id := range document.file.Scenarios {
 			ids = append(ids, id)
 		}
 		sort.Strings(ids)
 		for _, id := range ids {
-			scenario, declared := scenarios[id]
-			if !declared || (len(request.scenarios) > 0 && !slices.Contains(request.scenarios, id)) {
+			scenario, declared := loaded.scenarios[id]
+			if !declared {
 				continue
 			}
 			for index, entry := range document.file.Scenarios[id].Evidence {
 				state := approvalState(scenario, entry)
 				if state == "approved" || evidenceEntryProblem(scenario, entry, map[string]bool{}) != "" ||
-					(len(request.evidence) > 0 && !slices.Contains(request.evidence, entry.ID)) {
+					!slices.Contains(approvable, entry.ID) || !filters.selects(loaded.requirementOf[id], id, entry) {
 					continue
 				}
-				pending = append(pending, pendingEntry{
-					document: document,
-					scenario: scenario,
-					index:    index,
-					state:    state,
+				candidates = append(candidates, pendingEntry{
+					document: document, scenario: scenario, index: index, state: state,
 				})
 			}
 		}
 	}
-	return pending
-}
-
-// askDecision shows one entry and reads approve, reject, or skip. The end of
-// input skips the remaining entries.
-func askDecision(reader *bufio.Scanner, output io.Writer, entry pendingEntry, evidence EvidenceEntry) string {
-	_, _ = fmt.Fprintf(output, "\n%s %s (%s)\n", entry.scenario.ID, entry.scenario.Title, entry.state)
-	_, _ = fmt.Fprintf(output, "  %s\n", strings.ReplaceAll(strings.TrimSpace(entry.scenario.Text), "\n", "\n  "))
-	_, _ = fmt.Fprintf(output, "Evidence:  %s\nLevel:     %s\nRationale: %s\n", evidence.ID, evidence.Level,
-		evidence.Rationale)
-	if evidence.Placement != "" {
-		_, _ = fmt.Fprintf(output, "Placement: %s (advisory)\n", evidence.Placement)
-	}
-	for {
-		_, _ = fmt.Fprint(output, "Approve, reject, or skip? [a/r/s] ")
-		if !reader.Scan() {
-			_, _ = fmt.Fprintln(output)
-			return "skip"
-		}
-		switch strings.ToLower(strings.TrimSpace(reader.Text())) {
-		case "a", "approve", "y", "yes":
-			return "approve"
-		case "r", "reject":
-			return "reject"
-		case "", "s", "skip":
-			return "skip"
-		}
-	}
-}
-
-func approveCommand(parsed options, stdout, stderr io.Writer) int {
-	mode, err := selectApprovalMode(parsed)
-	if err != nil {
-		return writeCommandError(stderr, err)
-	}
-	approver := parsed.approver
-	if approver == "" {
-		approver = gitUserName(parsed.root)
-	}
-	if approver == "" {
-		return writeCommandError(stderr, errors.New("no approver: set git config user.name or pass --by NAME"))
-	}
-	revision, _ := gitState(parsed.root)
-	result, err := approveEvidence(approvalRequest{
-		root:      parsed.root,
-		scope:     resolveScope(parsed),
-		evidence:  parsed.evidenceIDs,
-		scenarios: parsed.scenarioIDs,
-		mode:      mode,
-		approver:  approver,
-		date:      approvalDate(),
-		revision:  choose(revision == "uncommitted", "", revision),
-		input:     standardInput,
-		output:    stdout,
-	})
-	if err != nil {
-		return writeCommandError(stderr, err)
-	}
-	renderApprovals(stdout, result, mode, approver)
-	return 0
-}
-
-func selectApprovalMode(parsed options) (approvalMode, error) {
-	switch {
-	case parsed.yes && !parsed.all:
-		return 0, errors.New("--yes requires --all")
-	case parsed.confirmedInChat && parsed.all:
-		return 0, errors.New("--confirmed-in-chat cannot be combined with --all")
-	case parsed.confirmedInChat:
-		return approveConfirmedInChat, nil
-	case parsed.all && parsed.yes:
-		return approveAll, nil
-	case inputIsTerminal():
-		return approveInteractively, nil
-	default:
-		return 0, errApprovalNeedsConfirmation
-	}
-}
-
-func renderApprovals(stdout io.Writer, result approvalResult, mode approvalMode, approver string) {
-	if len(result.Approved) == 0 && len(result.Rejected) == 0 {
-		_, _ = fmt.Fprintln(stdout, "No pending or stale evidence entries were decided.")
-		return
-	}
-	via := choose(mode == approveConfirmedInChat, "agent-confirmed", "cli")
-	for _, id := range result.Approved {
-		_, _ = fmt.Fprintf(stdout, "✓ approved %s by %s (via %s)\n", id, approver, via)
-	}
-	if len(result.Rejected) > 0 {
-		_, _ = fmt.Fprintf(stdout, "Rejected, revise these entries and ask again: %s\n",
-			strings.Join(result.Rejected, ", "))
-	}
+	return candidates
 }
