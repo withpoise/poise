@@ -116,7 +116,7 @@ The guide's workflow gains `pull-requests: write`, writes `artifacts/stele-summa
 
 ## Verification plan
 
-Proposed, awaiting approval.
+Approved by jensvansteen on 2026-09-30, confirmed in chat.
 
 | Scenario | Level | Evidence ID | Placement (advisory) | Rationale |
 |---|---|---|---|---|
