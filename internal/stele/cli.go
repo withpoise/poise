@@ -512,6 +512,14 @@ func registerOutputFlags(flags *flag.FlagSet, command string, parsed *options) {
 	}
 }
 
+// registerSummaryFlags adds the pull request summary options of check,
+// validate, and verify.
+func registerSummaryFlags(flags *flag.FlagSet, parsed *options) {
+	flags.StringVar(&parsed.summaryPath, "summary-file", "", "pull request summary path")
+	flags.StringVar(&parsed.stepSummaryMode, "step-summary", "auto", "GitHub Actions step summary: auto or never")
+	flags.StringVar(&parsed.summaryBase, "summary-base", "", "Git revision the pull request summary compares with")
+}
+
 // registerCommandFlags adds the options that only some commands accept.
 func registerCommandFlags(flags *flag.FlagSet, command string, parsed *options) {
 	switch command {
@@ -552,9 +560,7 @@ func registerCommandFlags(flags *flag.FlagSet, command string, parsed *options) 
 		flags.StringVar(&parsed.reviewScenarioID, "scenario", "", "scenario ID")
 	case "verify", "validate", "check":
 		flags.BoolVar(&parsed.strictVersions, "strict-versions", false, "fail on backend version drift")
-		flags.StringVar(&parsed.summaryPath, "summary-file", "", "pull request summary path")
-		flags.StringVar(&parsed.stepSummaryMode, "step-summary", "auto", "GitHub Actions step summary: auto or never")
-		flags.StringVar(&parsed.summaryBase, "summary-base", "", "Git revision the pull request summary compares with")
+		registerSummaryFlags(flags, parsed)
 		fallthrough
 	case "test":
 		flags.Var(listFlag{&parsed.selectedTargets}, "target", "targets to cover")
