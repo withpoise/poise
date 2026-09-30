@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0-rc.15 — Release candidate
+
 - **The verification plan is the single source of planned evidence.** The `stele-plan` skill no longer asks for a verification table in `design.md` or to mark it approved: `linkage-plan.json` is the only record of each scenario's evidence entries and their approval, and `design.md` explains the technical approach, discussing verification strategy only where it explains a design decision. `stele init` adds a matching rule for the `design` artifact to `openspec/config.yaml`. Stele never read the table, and a table in an existing or archived `design.md` stays as it is, as design text ([#85](https://github.com/jensvansteen/stele/issues/85)).
 - `stele init` never overwrites an installed skill. To pick up the new planning guidance in an existing project, delete `.agents/skills/stele-plan/` and run `stele init` again.
 - The `PLAN_UNAPPROVED` fix line asks a human to review the planned levels in `linkage-plan.json` instead of `design.md`.
