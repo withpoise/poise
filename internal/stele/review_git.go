@@ -11,26 +11,52 @@ import (
 // reviewChangedFiles reports saved-worktree changes relative to the local
 // default-branch merge base. Missing local Git context is not an error.
 func reviewChangedFiles(root string, scope ReviewScope) []ReviewChangedFile {
-	if scope.Kind != "change" {
+	changes := reviewChangeSet(root, scope)
+	if changes.statuses == nil {
 		return nil
+	}
+	paths := mapsKeys(changes.statuses)
+	sort.Strings(paths)
+	result := make([]ReviewChangedFile, 0, len(paths))
+	for _, path := range paths {
+		result = append(result, ReviewChangedFile{Path: path, Status: changes.statuses[path]})
+	}
+	return result
+}
+
+// reviewChanges is a change's changed files: the merge base they are
+// relative to, each path's status, and the added paths Git does not track.
+// statuses is nil without local Git context.
+type reviewChanges struct {
+	base      string
+	statuses  map[string]string
+	untracked map[string]bool
+}
+
+// reviewChangeSet computes the saved-worktree changes of a change against
+// the merge base of HEAD and the default branch, with paths relative to the
+// project root.
+func reviewChangeSet(root string, scope ReviewScope) reviewChanges {
+	if scope.Kind != "change" {
+		return reviewChanges{}
 	}
 	base := reviewDefaultBranch(root)
 	if base == "" {
-		return nil
+		return reviewChanges{}
 	}
 	mergeBase, ok := reviewGitOutput(root, "merge-base", "HEAD", base)
 	if !ok || mergeBase == "" {
-		return nil
+		return reviewChanges{}
 	}
-	tracked, ok := reviewGitBytes(root, "diff", "--name-status", "-z", "--no-renames", mergeBase, "--")
+	tracked, ok := reviewGitBytes(root, "diff", "--relative", "--name-status", "-z", "--no-renames", mergeBase, "--")
 	if !ok {
-		return nil
+		return reviewChanges{}
 	}
 	untracked, ok := reviewGitBytes(root, "ls-files", "--others", "--exclude-standard", "-z")
 	if !ok {
-		return nil
+		return reviewChanges{}
 	}
-	statuses := map[string]string{}
+	changes := reviewChanges{base: mergeBase, statuses: map[string]string{}, untracked: map[string]bool{}}
 	fields := bytes.Split(tracked, []byte{0})
 	for index := 0; index+1 < len(fields); index += 2 {
 		status, path := string(fields[index]), filepath.ToSlash(string(fields[index+1]))
@@ -39,25 +65,20 @@ func reviewChangedFiles(root string, scope ReviewScope) []ReviewChangedFile {
 		}
 		switch status[0] {
 		case 'A':
-			statuses[path] = "added"
+			changes.statuses[path] = "added"
 		case 'D':
-			statuses[path] = "removed"
+			changes.statuses[path] = "removed"
 		default:
-			statuses[path] = "modified"
+			changes.statuses[path] = "modified"
 		}
 	}
 	for value := range bytes.SplitSeq(untracked, []byte{0}) {
 		if path := filepath.ToSlash(string(value)); path != "" {
-			statuses[path] = "added"
+			changes.statuses[path] = "added"
+			changes.untracked[path] = true
 		}
 	}
-	paths := mapsKeys(statuses)
-	sort.Strings(paths)
-	result := make([]ReviewChangedFile, 0, len(paths))
-	for _, path := range paths {
-		result = append(result, ReviewChangedFile{Path: path, Status: statuses[path]})
-	}
-	return result
+	return changes
 }
 
 func reviewDefaultBranch(root string) string {

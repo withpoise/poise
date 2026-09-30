@@ -103,6 +103,10 @@ The page loads `workspace/stylex.css` and a host-written module that calls `moun
 | `media/<sha256 hex>?change=ID` | A capture's media within the named change, as for a review host. |
 | `api/project` | The project snapshot, as for a review host. |
 | `api/record`, `api/approve`, `api/run` | The review actions; the body's `scope` and `selection` name the reviewed change or the current specifications. |
+| `api/source?revision=<40 hex>&path=` | The text of a file at a commit, with `X-Stele-Blob` naming its blob. `path` is relative to the project root and must be a regular file tracked at that commit, of at most 1 MiB of UTF-8 text. `revision=worktree` serves the saved working-tree file, tracked or not ignored and no symbolic link, only while the working tree is dirty. A malformed revision or path is `400`; an unknown commit, an untracked path, a directory, a symbolic link, or a submodule is `404` `unavailable`; binary or larger content is `422` `unsupported`. |
+| `api/diff?change=ID&path=` | `{ base, revision, path, status, diff }`: the unified diff of a path in the change's changed-file list against the same merge base core uses for that list; an untracked added file is diffed against an empty file. Any other path is `404` `unavailable`; a diff larger than 1 MiB is `422` `unsupported`. |
+| `api/history?change=ID` | An archived change (by identity or archive folder) with `documents` (`proposal`, `design`, `tasks`, `linkagePlan`, `approvalLog`, whichever exist as regular text files) and its delta `specs` by capability. |
+| `api/history?capability=ID` | `{ capability, changes }`: the archived changes whose delta specifications include the capability, newest first; an empty list for a current capability no archived change touched, `404` `unavailable` for an unknown one. |
 
 Workspace errors are JSON `{ "error": { "code", "message" } }`. A change that does not exist, an unsupported phase, or a change without a UI plan is `404` with code `unavailable`; a stale digest is `409` with code `stale` and `currentDigest`; a refused guard is `403` with code `forbidden`. A review host started for one scope keeps its own responses.
 
