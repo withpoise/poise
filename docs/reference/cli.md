@@ -21,6 +21,7 @@ stele ui discover [selections...] [--change ID | --specs] [--expect-digest DIGES
 stele ui capture [selections...] [--change ID | --specs] [--preview] [--expect-digest DIGEST] [--root PATH] [--json]
 stele ui approve [scopes...] [--change ID | --specs] [--all --yes | --confirmed-in-chat] [--by NAME] [--expect-digest DIGEST] [--root PATH]
 stele ui show [selections...] [--change ID | --specs] [--phase plan|implementation] [--color auto|always|never] [--root PATH] [--json]
+stele open [--change ID | --specs] [--phase plan|implementation] [--path SPEC] [--requirement ID | --scenario ID] [--no-browser] [--idle-timeout DURATION] [--root PATH]
 stele mcp --root PATH
 stele language conformance [--fixtures DIR] [--cases DIR] [--timeout DURATION] [--json] -- <command> [arguments...]
 stele lsp
@@ -363,6 +364,21 @@ Choose exactly one owning scope with `--change ID` or `--specs`. Without either 
 
 The digest covers the phase, scope, and selection and the reviewed saved inputs: for a plan, every planning artifact and the verification plan; for an implementation, specification prose, plan entries and approvals, anchors, excerpts and the digest of every linked source file, execution evidence, and the repository input digest. It excludes the digest field itself, the revision, the worktree state, attention, and human review records. Identical inputs produce byte-identical output and the same digest. See [MCP review](/guide/mcp-review) for the contract.
 
+## `stele open`
+
+Opens the full review of a change or the current specifications in your browser, from local repository state. It takes the same scope, `--phase`, `--path`, `--requirement`, and `--scenario` options as [`stele review`](#stele-review), composes that review first, and exits with code `2`, before listening, when the selection is invalid.
+
+It then starts a local review host on `127.0.0.1` at a port the operating system chooses, prints one URL on standard output, and opens that URL in the system browser (`open` on macOS, `xdg-open` on Linux). The URL contains a random 256-bit session token and is valid only while the command runs. Status lines go to standard error.
+
+| Option | Meaning |
+|---|---|
+| `--no-browser` | Print the URL without starting a browser. When the browser cannot be started, Stele says so and keeps serving. |
+| `--idle-timeout DURATION` | Stop after this long without a request, such as `10m` (default `30m`). `0` never stops. A request in progress, such as an evidence run, keeps the host running. |
+
+The browser review can switch between the plan and implementation phases, refresh, run an offered run action, approve explicitly chosen plan entries, and record an `approved` or `changes-requested` decision. Every action names the digest the reviewer saw and goes through the same services as `stele approve` and MCP: a stale digest writes nothing. Plan approvals record the reviewer's name and `via: local-review`.
+
+Ctrl-C or the idle timeout stops the host and exits with code `0`; an evidence run in progress is cancelled and writes no evidence. A build without the embedded review renderer, such as a contributor build, refuses with exit code `2` and points to `stele review --json` and `stele mcp`. See [Review in the browser](/guide/mcp-review#review-in-the-browser) for the host's security model and routes.
+
 ## `stele mcp`
 
 Runs a local MCP server over standard input and output for one required `--root PATH`. Standard output contains only MCP protocol messages and logs use standard error. The canonical root is fixed for the session; tool arguments cannot choose another project.
@@ -446,6 +462,8 @@ Records approvals for the pending and stale evidence entries of a version 2 plan
 | `--specs` | Approve entries in the version 2 plans of archived changes |
 
 Without a terminal, `--all --yes`, or `--confirmed-in-chat`, the command approves nothing and exits with code `2`. It also exits with code `2` when no approver name is known or the plan is still version 1. Rejected and skipped entries stay unapproved and are offered again next time.
+
+Approvals recorded elsewhere carry their own `via`: `mcp-ui` from the MCP approval tool and `local-review` from the browser review of [`stele open`](#stele-open) or `stele_open_full_review`. Verification accepts all four values and reports any other with `PLAN_EVIDENCE_INVALID`.
 
 ## `stele ui`
 

@@ -377,3 +377,89 @@ func decodeInstalledResult(t *testing.T, result *mcp.CallToolResult, destination
 		t.Fatal(fmt.Errorf("decode installed result: %w", err))
 	}
 }
+
+// @verifies scn.reviewhost.ed442b41c924.e2e
+// @verifies scn.reviewhost.d429b65141dd.e2e
+// @verifies scn.reviewhost.b57e5a087589.e2e
+func TestInstalledOpenJourney(t *testing.T) {
+	if os.Getenv("STELE_VERIFY_RENDERER_FIXTURES") != "1" {
+		t.Skip("release-only stele open browser journey")
+	}
+	if os.Getenv("STELE_UI_SOURCE_CHECKOUT") == "" {
+		t.Fatal("release stele open journey needs pinned browser tooling")
+	}
+	root := testRepositoryRoot(t)
+	working := t.TempDir()
+	environment := setEnvironmentVariable(testEnvironment(), "NPM_CONFIG_CACHE", filepath.Join(working, "npm-cache"))
+	pack := runCommand(root, environment, "npm", "pack", "--ignore-scripts", "--json", "--pack-destination", working)
+	requireCommandSuccess(t, "pack embedded Stele for the stele open journey", pack)
+	var inventory []struct {
+		Filename string `json:"filename"`
+	}
+	if err := json.Unmarshal([]byte(pack.stdout), &inventory); err != nil || len(inventory) != 1 {
+		t.Fatalf("decode stele open journey package: %v\n%s", err, pack.stdout)
+	}
+	consumer := filepath.Join(working, "consumer")
+	mustCreateDirectory(t, consumer)
+	mustWriteFile(t, filepath.Join(consumer, "package.json"), "{\"name\":\"consumer\",\"private\":true}\n")
+	requireCommandSuccess(t, "install embedded Stele for the stele open journey", runCommand(consumer, environment,
+		"npm", "install", "--offline", "--no-audit", "--no-fund", filepath.Join(working, inventory[0].Filename)))
+	stele := packageExecutable(consumer, "stele")
+	requireCommandSuccess(t, "initialize stele open journey project", runCommand(consumer, environment, stele, "init"))
+	writeInstalledReviewProject(t, consumer)
+
+	// The system browser is a stub on PATH that records the one argument it
+	// was given; the journey then loads that URL in a real browser.
+	opener := filepath.Join(working, "opener")
+	mustCreateDirectory(t, opener)
+	record := filepath.Join(working, "opened-url")
+	for _, name := range []string{"open", "xdg-open"} {
+		script := "#!/bin/sh\nprintf '%s' \"$1\" > \"$STELE_OPENER_RECORD\"\n"
+		if err := os.WriteFile(filepath.Join(opener, name), []byte(script), 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	path := os.Getenv("PATH")
+	for _, entry := range environment {
+		if value, found := strings.CutPrefix(entry, "PATH="); found {
+			path = value
+		}
+	}
+	environment = setEnvironmentVariable(environment, "PATH", opener+string(os.PathListSeparator)+path)
+	environment = setEnvironmentVariable(environment, "STELE_OPENER_RECORD", record)
+	environment = setEnvironmentVariable(environment, "STELE_INSTALLED_BINARY", stele)
+	environment = setEnvironmentVariable(environment, "STELE_PROJECT_ROOT", consumer)
+	journey := runCommand(root, environment, "node", "tests/review-ui/local-host.mjs")
+	requireCommandSuccess(t, "run installed stele open browser journey", journey)
+	for _, expected := range []string{
+		"verified stele open handed the system browser its loopback URL",
+		"verified plan approval from the browser full review",
+		"verified stele open stops on interrupt",
+	} {
+		if !strings.Contains(journey.stdout, expected) {
+			t.Errorf("stele open journey missed %q:\n%s", expected, journey.stdout)
+		}
+	}
+	var plan struct {
+		Scenarios map[string]struct {
+			Evidence []struct {
+				Approval *struct {
+					Via      string `json:"via"`
+					Approver string `json:"approver"`
+				} `json:"approval"`
+			} `json:"evidence"`
+		} `json:"scenarios"`
+	}
+	readJSONFile(t, filepath.Join(consumer, "openspec/changes/example/linkage-plan.json"), &plan)
+	approval := plan.Scenarios["scn.example.abcdef012345"].Evidence[0].Approval
+	if approval == nil || approval.Via != "local-review" || approval.Approver != "Browser journey" {
+		t.Fatalf("browser approval = %#v", approval)
+	}
+	verify := runCommand(consumer, environment, stele, "verify", "--stage", "proposal", "--change", "example",
+		"--json")
+	for _, code := range []string{"PLAN_EVIDENCE_INVALID", "PLAN_UNAPPROVED"} {
+		if strings.Contains(verify.stdout, code) {
+			t.Fatalf("proposal verification after a browser approval reports %s:\n%s", code, verify.stdout)
+		}
+	}
+}
