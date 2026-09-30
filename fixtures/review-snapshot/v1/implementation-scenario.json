@@ -9,10 +9,10 @@
     "scenarioId": "scn.checkout.2b3c4d5e6f7a"
   },
   "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
-  "digest": "sha256:fa741490f684adc4ad2da01a87e1ceffef4841934c377d74d91947fe1c7366e5",
+  "digest": "sha256:6da132c796e6ffa7d8b7c1bbe4de4346e31371d357a1d92fa4fd10878fb561a6",
   "repository": {
     "dirty": true,
-    "inputDigest": "cd48fa961563c57850418f0d3e29994c14d4a516650c52b81e2b2e206fbc6d20"
+    "inputDigest": "sha256:dd387b783bdea9fc6311dd727d89bd18a8e2d11764baaa9831e206ddf92004ee"
   },
   "status": {
     "planApproval": "approved",
@@ -191,7 +191,18 @@
                     "execution": {
                       "status": "passed",
                       "freshness": "stale",
-                      "runRevision": "bc688db1dc1a25860168e9358fac5855c413fab3"
+                      "runRevision": "bc688db1dc1a25860168e9358fac5855c413fab3",
+                      "staleReason": {
+                        "codes": [
+                          "inputs-changed"
+                        ],
+                        "changed": {
+                          "files": [
+                            "tests/checkout.test.ts"
+                          ],
+                          "total": 1
+                        }
+                      }
                     },
                     "sourceComparison": {
                       "status": "changed",
@@ -250,7 +261,7 @@
                     "linkage": "linked",
                     "execution": {
                       "status": "failed",
-                      "freshness": "stale",
+                      "freshness": "current",
                       "runRevision": "bc688db1dc1a25860168e9358fac5855c413fab3"
                     },
                     "sourceComparison": {
@@ -372,21 +383,9 @@
         "requirementId": "req.checkout.1a2b3c4d5e6f",
         "scenarioId": "scn.checkout.2b3c4d5e6f7a"
       }
-    },
-    {
-      "class": "staleness",
-      "code": "execution-stale",
-      "reason": "scn.checkout.2b3c4d5e6f7a.e2e last ran with repository inputs that have changed since",
-      "target": {
-        "kind": "evidence",
-        "id": "scn.checkout.2b3c4d5e6f7a.e2e",
-        "path": "openspec/changes/checkout/specs/checkout/spec.md",
-        "requirementId": "req.checkout.1a2b3c4d5e6f",
-        "scenarioId": "scn.checkout.2b3c4d5e6f7a"
-      }
     }
   ],
-  "attentionTotal": 3,
+  "attentionTotal": 2,
   "humanReview": {
     "status": "not-reviewed"
   },

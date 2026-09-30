@@ -160,10 +160,10 @@ Each scenario lists its evidence:
 | `state` | `outcome` | Meaning |
 |---|---|---|
 | `executed` | `passed` or `failed` | Every test of the entry ran with the current inputs |
-| `stale` | `passed` or `failed` | The last outcome, recorded before an input changed |
+| `stale` | `passed` or `failed` | The last outcome, recorded before one of its inputs changed |
 | `not-run` | `not-run` | A test of the entry has no recorded execution |
 
-The input digest covers the whole repository, so any edit to an input marks every outcome stale until the tests run again.
+Each execution is bound to its own [input set](/reference/cli#inputs-of-an-execution): the files its test can reach and the configuration of its run. Editing a file no test of the entry reaches leaves the outcome current. A `stale` execution has a `reason`, [the codes and files](/reference/cli#why-evidence-is-stale) that made it stale, combined over the entry's tests.
 
 ## Targets
 

@@ -202,14 +202,17 @@ func TestScenarioOutcomesRequireEveryLinkedTest(t *testing.T) {
 		{Path: "a.test.ts", Selector: &first, Outcome: "failed", InputDigest: "digest"},
 		{Path: "b.test.ts", Selector: &second, Outcome: "passed", InputDigest: "digest"},
 	}
-	outcomes := scenarioOutcomes(parsed, groups, executions, "digest")
+	current := digestFreshness(&Evidence{Executions: executions}, "digest")
+	outcomes := scenarioOutcomes(parsed, groups, executions, current)
 	if len(outcomes) != 1 || outcomes[0].Outcome != "failed" {
 		t.Fatalf("a failing linked test was masked: %#v", outcomes)
 	}
-	if outcomes := scenarioOutcomes(parsed, groups, executions[1:], "digest"); outcomes[0].Outcome != "not-run" {
+	if outcomes := scenarioOutcomes(parsed, groups, executions[1:],
+		digestFreshness(&Evidence{Executions: executions}, "digest")); outcomes[0].Outcome != "not-run" {
 		t.Fatalf("a test without an execution did not count as not run: %#v", outcomes)
 	}
-	if outcomes := scenarioOutcomes(parsed, groups[1:], executions[1:], "other"); outcomes[0].Outcome != "stale" {
+	if outcomes := scenarioOutcomes(parsed, groups[1:], executions[1:],
+		digestFreshness(&Evidence{Executions: executions}, "other")); outcomes[0].Outcome != "stale" {
 		t.Fatalf("an execution for other inputs did not count as stale: %#v", outcomes)
 	}
 }

@@ -1,0 +1,474 @@
+{
+  "schemaVersion": 2,
+  "changeId": "scoped-staleness",
+  "scenarios": {
+    "scn.execution.08e266827f32": {
+      "evidence": [
+        {
+          "id": "scn.execution.08e266827f32.unit",
+          "level": "unit",
+          "rationale": "Closure over a stub adapter's dependency answers and a digest comparison are pure.",
+          "placement": "internal/stele/inputs_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:d93605b9fc836361cfb3f8bea89cbe66b696fdbbc3074f83b0f75ba6c0cac671",
+            "via": "agent-confirmed",
+            "revision": "3a55523339fdf7f7ba5c2bf1cbfafdbdaef122bc"
+          }
+        },
+        {
+          "id": "scn.execution.08e266827f32.e2e",
+          "level": "e2e",
+          "rationale": "A distinct risk: the installed executable with the real TypeScript adapter, the real Node runner, and the evidence file round trip must agree; only running `stele test`, editing, and `stele verify` through the package shows it.",
+          "placement": "tests/cli.test.mts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:79c177dbe5983bb54660970bcd87fa545153e2a07e48e9eaa0686f5a21b916bd",
+            "via": "agent-confirmed",
+            "revision": "3a55523339fdf7f7ba5c2bf1cbfafdbdaef122bc"
+          }
+        }
+      ]
+    },
+    "scn.execution.0e3a21c69771": {
+      "evidence": [
+        {
+          "id": "scn.execution.0e3a21c69771.unit",
+          "level": "unit",
+          "rationale": "The external rule and the recorded reason are pure over stub answers and a temporary `package.json`.",
+          "placement": "internal/stele/inputs_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:d4f2bd159bfc4d7226d014427096dca5e320304b39a97a934d64f8ca41aad872",
+            "via": "agent-confirmed",
+            "revision": "3a55523339fdf7f7ba5c2bf1cbfafdbdaef122bc"
+          }
+        }
+      ]
+    },
+    "scn.execution.0ff37a37b8f5": {
+      "evidence": [
+        {
+          "id": "scn.execution.0ff37a37b8f5.unit",
+          "level": "unit",
+          "rationale": "Same matching, plus the scope decision; no browser is needed to prove which files are inputs.",
+          "placement": "internal/stele/inputs_config_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:2eea16f6b88ba7def771bef9a106f0c8eb2fb81968016963e8f8a3b1dfb040d3",
+            "via": "agent-confirmed",
+            "revision": "3a55523339fdf7f7ba5c2bf1cbfafdbdaef122bc"
+          }
+        }
+      ]
+    },
+    "scn.execution.14299b803987": {
+      "evidence": [
+        {
+          "id": "scn.execution.14299b803987.unit",
+          "level": "unit",
+          "rationale": "Decoding a version 4 file and its reason is pure.",
+          "placement": "internal/stele/verify_test.go, beside the schema 3 test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:946d7b8a86546af99046904302947ef6ea2ef3c6114b1a02789fb3dba4f5047b",
+            "via": "agent-confirmed",
+            "revision": "3a55523339fdf7f7ba5c2bf1cbfafdbdaef122bc"
+          }
+        }
+      ]
+    },
+    "scn.execution.2f84d0feaf72": {
+      "evidence": [
+        {
+          "id": "scn.execution.2f84d0feaf72.unit",
+          "level": "unit",
+          "rationale": "Seeds from anchors and their closure are pure over an index and stub answers.",
+          "placement": "internal/stele/inputs_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:73c5e3337f406079c1c76873e43129374af58bc9354fcab4320521cd0da2f7c2",
+            "via": "agent-confirmed",
+            "revision": "3a55523339fdf7f7ba5c2bf1cbfafdbdaef122bc"
+          }
+        }
+      ]
+    },
+    "scn.execution.4b89406cc9f8": {
+      "evidence": [
+        {
+          "id": "scn.execution.4b89406cc9f8.unit",
+          "level": "unit",
+          "rationale": "The project snapshot composes in process from saved state, as its own tests do.",
+          "placement": "internal/stele/project_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:beca9054c817f041f54a85548f8015596f2ffa6a09a0898c2bf0e68f5f2c18fe",
+            "via": "agent-confirmed",
+            "revision": "3a55523339fdf7f7ba5c2bf1cbfafdbdaef122bc"
+          }
+        }
+      ]
+    },
+    "scn.execution.4c41682d746e": {
+      "evidence": [
+        {
+          "id": "scn.execution.4c41682d746e.unit",
+          "level": "unit",
+          "rationale": "Directory expansion runs over a temporary directory with recorded Go answers.",
+          "placement": "internal/stele/inputs_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:195bff70d8a958b98350723e38e9e594833aad00574eea95a713864d40fb9f3f",
+            "via": "agent-confirmed",
+            "revision": "3a55523339fdf7f7ba5c2bf1cbfafdbdaef122bc"
+          }
+        }
+      ]
+    },
+    "scn.execution.56e12e212987": {
+      "evidence": [
+        {
+          "id": "scn.execution.56e12e212987.unit",
+          "level": "unit",
+          "rationale": "The level comes from the evidence ID; the decision is pure.",
+          "placement": "internal/stele/inputs_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:9b7bea978c69d6a29bde6c803b3b5a8ff6c15b6552a988bc541c27a4c247529e",
+            "via": "agent-confirmed",
+            "revision": "3a55523339fdf7f7ba5c2bf1cbfafdbdaef122bc"
+          }
+        }
+      ]
+    },
+    "scn.execution.6170a6c21543": {
+      "evidence": [
+        {
+          "id": "scn.execution.6170a6c21543.unit",
+          "level": "unit",
+          "rationale": "Configuration discovery walks a temporary tree; no runner has to run.",
+          "placement": "internal/stele/inputs_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:98575ea766272549e36f42dee6467b8e58306c572f026628e7e36ca7c06b4954",
+            "via": "agent-confirmed",
+            "revision": "3a55523339fdf7f7ba5c2bf1cbfafdbdaef122bc"
+          }
+        }
+      ]
+    },
+    "scn.execution.65d0fc9f2865": {
+      "evidence": [
+        {
+          "id": "scn.execution.65d0fc9f2865.unit",
+          "level": "unit",
+          "rationale": "Rendering the human and JSON reports and the index from a fixture with a recorded set is pure.",
+          "placement": "internal/stele/report_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:3fa2ffc5ca30fd3ba2e2c1f32bccdd2c4ccd0f08ec588ad1758f4429cbc6fa23",
+            "via": "agent-confirmed",
+            "revision": "3a55523339fdf7f7ba5c2bf1cbfafdbdaef122bc"
+          }
+        }
+      ]
+    },
+    "scn.execution.7973cc8fff5b": {
+      "evidence": [
+        {
+          "id": "scn.execution.7973cc8fff5b.unit",
+          "level": "unit",
+          "rationale": "A stub whose described version changes proves the per-language effect and the reason in process.",
+          "placement": "internal/stele/verify_test.go, beside the adapter staleness test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:978ae1518cb514d8cb55f8ab420fcc7c0104ded0e45332e5326b3d354cc45863",
+            "via": "agent-confirmed",
+            "revision": "3a55523339fdf7f7ba5c2bf1cbfafdbdaef122bc"
+          }
+        }
+      ]
+    },
+    "scn.execution.902c9f75194c": {
+      "evidence": [
+        {
+          "id": "scn.execution.902c9f75194c.unit",
+          "level": "unit",
+          "rationale": "Manifest and `go.mod` reading and the built-in list are pure.",
+          "placement": "internal/stele/inputs_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:5d0e36e60c4c40900a2d5e5f1ee4fb44fbc8f05f2284215fd8beaf1a57f7b219",
+            "via": "agent-confirmed",
+            "revision": "3a55523339fdf7f7ba5c2bf1cbfafdbdaef122bc"
+          }
+        }
+      ]
+    },
+    "scn.execution.9236faff432d": {
+      "evidence": [
+        {
+          "id": "scn.execution.9236faff432d.unit",
+          "level": "unit",
+          "rationale": "Reading `replace` directives from a temporary `go.mod` is pure.",
+          "placement": "internal/stele/inputs_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:fa43b1969ea6d39e71c287d8cebd7de835b58fdb6063bae22c6f950bae86a490",
+            "via": "agent-confirmed",
+            "revision": "3a55523339fdf7f7ba5c2bf1cbfafdbdaef122bc"
+          }
+        }
+      ]
+    },
+    "scn.execution.9a00f2ddefa2": {
+      "evidence": [
+        {
+          "id": "scn.execution.9a00f2ddefa2.unit",
+          "level": "unit",
+          "rationale": "A recording stub adapter counts requests and files, and a counting file view counts reads, in process.",
+          "placement": "internal/stele/inputs_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:4b77dd8b60b13656c1ff05283d2d870d13a7bfc6093511298abf392c1309c6e6",
+            "via": "agent-confirmed",
+            "revision": "3a55523339fdf7f7ba5c2bf1cbfafdbdaef122bc"
+          }
+        }
+      ]
+    },
+    "scn.execution.a09ae061d5db": {
+      "evidence": [
+        {
+          "id": "scn.execution.a09ae061d5db.unit",
+          "level": "unit",
+          "rationale": "Editing files below `openspec/` in a temporary project and recomputing both scopes' digests proves the exclusion in process.",
+          "placement": "internal/stele/inputs_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:400417e4e1adc81bf32f5ff25a8f2f150c634f079da7b518d6813a53fb46b245",
+            "via": "agent-confirmed",
+            "revision": "3a55523339fdf7f7ba5c2bf1cbfafdbdaef122bc"
+          }
+        }
+      ]
+    },
+    "scn.execution.a70f24b45cfe": {
+      "evidence": [
+        {
+          "id": "scn.execution.a70f24b45cfe.unit",
+          "level": "unit",
+          "rationale": "Comparing a recorded set's digest with the current one after a file edit is in-process logic over a temporary project with a stub adapter.",
+          "placement": "internal/stele/verify_test.go, the existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:3a8b7086717602debfc5ee4a54512c15ee39fe85f2a14de26320403278f05edb",
+            "via": "agent-confirmed",
+            "revision": "3a55523339fdf7f7ba5c2bf1cbfafdbdaef122bc"
+          }
+        }
+      ]
+    },
+    "scn.execution.bfd33f77fb58": {
+      "evidence": [
+        {
+          "id": "scn.execution.bfd33f77fb58.unit",
+          "level": "unit",
+          "rationale": "The repository set's extensions and the scoped closure through `.mts`/`.cts` are pure over recorded adapter answers; the risk is a missing extension, which a file list shows.",
+          "placement": "internal/stele/files_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:b33484ef020dffa6f18cc32b5f2d27ae538233e89fc09b08752bdb6389b84a00",
+            "via": "agent-confirmed",
+            "revision": "3a55523339fdf7f7ba5c2bf1cbfafdbdaef122bc"
+          }
+        }
+      ]
+    },
+    "scn.execution.c2bc906ee03f": {
+      "evidence": [
+        {
+          "id": "scn.execution.c2bc906ee03f.unit",
+          "level": "unit",
+          "rationale": "Component condensation is pure graph logic.",
+          "placement": "internal/stele/inputs_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:30dbb528146d428c4847030ba24bbcc2286bd1242c89fb17f305404be105b557",
+            "via": "agent-confirmed",
+            "revision": "3a55523339fdf7f7ba5c2bf1cbfafdbdaef122bc"
+          }
+        }
+      ]
+    },
+    "scn.execution.c6e57ee2839d": {
+      "evidence": [
+        {
+          "id": "scn.execution.c6e57ee2839d.unit",
+          "level": "unit",
+          "rationale": "Composing the snapshot over a temporary project is in process; the fixture regeneration covers the contract shape.",
+          "placement": "internal/stele/review_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:bcb2c10bafcfb3fb61dc2ef3175a4d9157d6cfa78827072890e172c561e37cdb",
+            "via": "agent-confirmed",
+            "revision": "3a55523339fdf7f7ba5c2bf1cbfafdbdaef122bc"
+          }
+        }
+      ]
+    },
+    "scn.execution.c70fddeb1cbc": {
+      "evidence": [
+        {
+          "id": "scn.execution.c70fddeb1cbc.unit",
+          "level": "unit",
+          "rationale": "The merge and per-execution comparison run in process with the recording runner; no test process is needed.",
+          "placement": "internal/stele/runner_test.go, beside the merge tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:c61730de20fcccdbebe612f5a5f40625f0cbc2ceaa3f8d0384c0abee6b5f9f6e",
+            "via": "agent-confirmed",
+            "revision": "3a55523339fdf7f7ba5c2bf1cbfafdbdaef122bc"
+          }
+        }
+      ]
+    },
+    "scn.execution.d72cff03cfa1": {
+      "evidence": [
+        {
+          "id": "scn.execution.d72cff03cfa1.unit",
+          "level": "unit",
+          "rationale": "Glob matching of `tests` and `files` over a temporary tree is pure.",
+          "placement": "internal/stele/inputs_config_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:542ce1458cd9e8c5baea5816527967f4ecba6634e967ac084cb7cb41df584484",
+            "via": "agent-confirmed",
+            "revision": "3a55523339fdf7f7ba5c2bf1cbfafdbdaef122bc"
+          }
+        }
+      ]
+    },
+    "scn.execution.de4d375cb67a": {
+      "evidence": [
+        {
+          "id": "scn.execution.de4d375cb67a.unit",
+          "level": "unit",
+          "rationale": "Transitive closure is graph logic over stub answers.",
+          "placement": "internal/stele/inputs_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:ad369a96b39994f0e0f95d06da0f5b410d5761630b9f991161f2366688cbf300",
+            "via": "agent-confirmed",
+            "revision": "3a55523339fdf7f7ba5c2bf1cbfafdbdaef122bc"
+          }
+        },
+        {
+          "id": "scn.execution.de4d375cb67a.integration",
+          "level": "integration",
+          "rationale": "A distinct risk: the pinned adapters' real `resolved` answers (JavaScript-to-TypeScript extension mapping, `tsconfig` `paths`, Go package directories) must be what the closure expects; stubs cannot show it.",
+          "placement": "tests/languages_builtin_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:ed61dfd407ad99644e58b1b2bb43c45502eb35422b43145487a80c37818bc545",
+            "via": "agent-confirmed",
+            "revision": "3a55523339fdf7f7ba5c2bf1cbfafdbdaef122bc"
+          }
+        }
+      ]
+    },
+    "scn.execution.e47c6fd4b1e6": {
+      "evidence": [
+        {
+          "id": "scn.execution.e47c6fd4b1e6.unit",
+          "level": "unit",
+          "rationale": "Strict decoding and the exit code run in process.",
+          "placement": "internal/stele/inputs_config_test.go, like the runners decoding tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:7586127781e83414992a7d9d2e3235518be9de6a81fcfae04569653fa58dbb35",
+            "via": "agent-confirmed",
+            "revision": "3a55523339fdf7f7ba5c2bf1cbfafdbdaef122bc"
+          }
+        }
+      ]
+    },
+    "scn.languageadapters.1d62c0fc9823": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.1d62c0fc9823.unit",
+          "level": "unit",
+          "rationale": "Evidence assembly with injected stubs is pure; only the version number and adapter placement change.",
+          "placement": "internal/stele/runner_test.go, the existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:410989dc2b7c9f6610cc2638ddb335b8eb8c23b97b7e9c9e68da24684f3980c1",
+            "via": "agent-confirmed",
+            "revision": "3a55523339fdf7f7ba5c2bf1cbfafdbdaef122bc"
+          }
+        }
+      ]
+    },
+    "scn.languageadapters.205f5315b4a0": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.205f5315b4a0.unit",
+          "level": "unit",
+          "rationale": "Same stub; now only the Go executions go stale.",
+          "placement": "internal/stele/verify_test.go, the existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:061b50fce1e7c5177ec25ecbe3ace7028f6dd53f947643a9efb4499c9b2bf576",
+            "via": "agent-confirmed",
+            "revision": "3a55523339fdf7f7ba5c2bf1cbfafdbdaef122bc"
+          }
+        }
+      ]
+    },
+    "scn.languageadapters.68816f943f6e": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.68816f943f6e.unit",
+          "level": "unit",
+          "rationale": "Decoding a version 3 file is pure.",
+          "placement": "internal/stele/verify_test.go, the existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:d999f6c23352d6db92b78b1fbf76464c08f7fa26664957a6eb4a14d910cffc2c",
+            "via": "agent-confirmed",
+            "revision": "3a55523339fdf7f7ba5c2bf1cbfafdbdaef122bc"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -409,12 +409,8 @@ func writeRuns(root, revision string, fixture script) error {
 	if len(fixture.Runs) == 0 {
 		return nil
 	}
-	inputDigest, err := stele.ComputeInputDigest(root)
-	if err != nil {
-		return err
-	}
 	evidence := stele.Evidence{
-		SchemaVersion: 3, Runner: "stele-go/exact-scenario", TestedRevision: revision, InputDigest: inputDigest,
+		Runner: "stele-go/exact-scenario", TestedRevision: revision,
 		Outcome: "failed", Scenarios: []stele.ScenarioOutcome{}, Executions: []stele.TestExecution{},
 	}
 	changed := make([]string, 0)
@@ -422,11 +418,13 @@ func writeRuns(root, revision string, fixture script) error {
 		selector := scripted.Selector
 		evidence.Executions = append(evidence.Executions, stele.TestExecution{
 			Path: scripted.Path, Selector: &selector, ScenarioIDs: []string{}, Outcome: scripted.Outcome,
-			InputDigest: inputDigest,
 		})
 		if scripted.SourceChanged {
 			changed = append(changed, scripted.Path)
 		}
+	}
+	if err := stele.RecordCurrentInputs(root, &evidence); err != nil {
+		return err
 	}
 	content, err := json.MarshalIndent(evidence, "", "  ")
 	if err != nil {

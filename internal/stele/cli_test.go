@@ -1244,6 +1244,7 @@ func TestStoredAndStaleExecutions(t *testing.T) {
 	run := testRun{evidence: Evidence{InputDigest: "now", Executions: []TestExecution{
 		{Path: "a", InputDigest: "now"}, {Path: "b", InputDigest: "old"},
 	}}}
+	run.freshness = digestFreshness(&run.evidence, "now")
 	if stale := staleExecutions(run); len(stale) != 1 || stale[0].Path != "b" {
 		t.Fatalf("stale executions = %#v", stale)
 	}

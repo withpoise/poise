@@ -1,7 +1,6 @@
 package stele
 
 import (
-	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -64,22 +63,19 @@ func TestComputeInputDigestTracksAcceptedInputs(t *testing.T) {
 	}
 }
 
-func TestComputeInputDigestReturnsPathAndReadErrors(t *testing.T) {
+func TestComputeInputDigestReturnsConfigurationErrorsAndRecordsUnreadableFiles(t *testing.T) {
 	root := fixtureRoot(t)
 	writeFixture(t, root, "src/demo.go", "package demo\n")
-	originalRelativePath := relativePath
-	t.Cleanup(func() { relativePath = originalRelativePath })
-	relativePath = func(string, string) (string, error) { return "", errors.New("relative failed") }
-	if _, err := ComputeInputDigest(root); err == nil {
-		t.Fatal("expected relative path error")
-	}
-
-	relativePath = originalRelativePath
+	before := currentDigest(t, root)
 	broken := filepath.Join(root, "src", "broken.go")
 	if err := os.Symlink(filepath.Join(root, "missing.go"), broken); err != nil {
 		t.Fatal(err)
 	}
+	if after := currentDigest(t, root); after == before {
+		t.Fatal("an unreadable input left the digest unchanged")
+	}
+	writeFixture(t, root, "stele.config.json", `{"inputs":1}`)
 	if _, err := ComputeInputDigest(root); err == nil {
-		t.Fatal("expected broken symlink read error")
+		t.Fatal("expected a configuration error")
 	}
 }

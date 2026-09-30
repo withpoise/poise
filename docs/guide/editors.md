@@ -57,10 +57,10 @@ On an anchor, the card shows the requirement's title, scope, and text, or the sc
 
 ---
 
-`unit` · approved · passed (stale)
+`unit` · approved · passed (stale: src/todo.ts changed)
 ```
 
-An evidence anchor such as `@verifies scn.todo.591a3b429cf0.unit` adds its evidence entry's level, approval, and last outcome, marked `(stale)` when the verified inputs changed since the run. When a requirement or scenario exists in several scopes, for example in the current specifications and in a change that modifies it, the hover shows one card per scope, labelled.
+An evidence anchor such as `@verifies scn.todo.591a3b429cf0.unit` adds its evidence entry's level, approval, and last outcome, marked stale with [the reason](/reference/cli#why-evidence-is-stale) when an input of its tests changed since the run. When a requirement or scenario exists in several scopes, for example in the current specifications and in a change that modifies it, the hover shows one card per scope, labelled.
 
 On a heading, the card lists where the behavior is implemented and tested: for a scenario each evidence entry with its level, approval, outcome, and test locations, or `planned, no test`; for a requirement its implementations and every scenario's evidence.
 
@@ -113,7 +113,7 @@ Fix: add `@verifies <evidence-id>` above the test the plan's placement names
 | Active change whose `linkage-plan.json` has an approved entry | `implementation` |
 | Active change without an approved entry | `proposal` |
 
-`PLAN_UNAPPROVED` is never published: it is expected on every entry while a change is planned, and the status lens marks unapproved entries instead. Two codes come from the stored test outcomes, on the scenario heading and on each test anchor of the entry: `EXECUTION_FAILED` (warning) when the last run failed, and `EXECUTION_STALE` (information) when it ran before the verified inputs changed. A finding that several scopes report at the same place is published once. When a problem is fixed, the file gets an empty list.
+`PLAN_UNAPPROVED` is never published: it is expected on every entry while a change is planned, and the status lens marks unapproved entries instead. Two codes come from the stored test outcomes, on the scenario heading and on each test anchor of the entry: `EXECUTION_FAILED` (warning) when the last run failed, and `EXECUTION_STALE` (information) when an input of its tests changed since, with the reason, such as `The last result of scn.todo.591a3b429cf0.unit is stale: src/todo.ts changed.` A finding that several scopes report at the same place is published once. When a problem is fixed, the file gets an empty list.
 
 ### The annotation quick fix
 

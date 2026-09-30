@@ -185,3 +185,111 @@ func extractedLanguageFile(t *testing.T, home, sha256, name string) string {
 	}
 	return found
 }
+
+// @verifies scn.execution.de4d375cb67a.integration
+func TestBuiltInAdaptersBoundTheInputsOfARun(t *testing.T) {
+	repositoryRoot := testRepositoryRoot(t)
+	stele := filepath.Join(repositoryRoot, "dist", "stele")
+	environment := append(os.Environ(), "PATH="+realNodeDirectory(t)+string(os.PathListSeparator)+os.Getenv("PATH"))
+	project := t.TempDir()
+	write := func(name, content string) {
+		t.Helper()
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(project, name)), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(project, name), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for name, content := range map[string]string{
+		"openspec/changes/demo/specs/demo/spec.md": "### Requirement: Demo\nVerification-ID: req.demo.aaaaaaaaaaaa\n" +
+			"#### Scenario: Go\nVerification-ID: scn.demo.bbbbbbbbbbbb\n" +
+			"#### Scenario: TypeScript\nVerification-ID: scn.demo.cccccccccccc\n",
+		"go.mod": "module example.com/app\n\ngo 1.24\n",
+		"internal/cart/cart.go": "package cart\n\nimport \"example.com/app/internal/money\"\n\n" +
+			"func Total() int { return money.Cents() }\n",
+		"internal/cart/cart_test.go": "package cart\n\nimport \"testing\"\n\n" +
+			"// @verifies scn.demo.bbbbbbbbbbbb.unit\n" +
+			"func TestTotal(t *testing.T) { _ = Total() }\n",
+		"internal/money/money.go": "package money\n\nfunc Cents() int { return 1 }\n",
+		"package.json":            "{\"type\":\"module\"}\n",
+		"tsconfig.json":           "{\"compilerOptions\":{\"baseUrl\":\".\",\"paths\":{\"@lib/*\":[\"lib/*\"]}}}\n",
+		"src/price.ts":            "import { rate } from \"@lib/rate\";\nexport const price = rate;\n",
+		"src/other.ts":            "export const other = 1;\n",
+		"lib/rate.ts":             "export const rate = 1;\n",
+		"tests/price.test.mts": "import test from \"node:test\";\nimport { price } from \"../src/price.js\";\n" +
+			"// @verifies scn.demo.cccccccccccc.unit\nvoid test(\"prices\", () => { void price; });\n",
+	} {
+		write(name, content)
+	}
+	run := func(arguments ...string) []byte {
+		t.Helper()
+		command := exec.Command(stele, append(arguments, "--root", project)...)
+		command.Env = environment
+		output, _ := command.Output()
+		return output
+	}
+	run("test", "--change", "demo")
+	var evidence struct {
+		Executions []struct {
+			Path        string `json:"path"`
+			InputDigest string `json:"inputDigest"`
+		} `json:"executions"`
+		InputSets []struct {
+			Digest string            `json:"digest"`
+			Scope  string            `json:"scope"`
+			Files  map[string]string `json:"files"`
+		} `json:"inputSets"`
+	}
+	content, err := os.ReadFile(filepath.Join(project, "artifacts", "test-results.json"))
+	if err != nil || json.Unmarshal(content, &evidence) != nil || len(evidence.Executions) != 2 {
+		t.Fatalf("evidence = %s, %v", content, err)
+	}
+	want := map[string][]string{
+		"internal/cart/cart_test.go": {"internal/cart/cart.go", "go.mod", "internal/money/money.go"},
+		"tests/price.test.mts":       {"lib/rate.ts", "package.json", "src/price.ts", "tsconfig.json"},
+	}
+	for _, execution := range evidence.Executions {
+		for _, set := range evidence.InputSets {
+			if set.Digest != execution.InputDigest {
+				continue
+			}
+			for _, file := range want[execution.Path] {
+				if set.Scope != "scoped" || set.Files[file] == "" || set.Files["src/other.ts"] != "" {
+					t.Fatalf("%s inputs = %s %v", execution.Path, set.Scope, set.Files)
+				}
+			}
+		}
+	}
+	executionStates := func() map[string]string {
+		var report struct {
+			Requirements []struct {
+				Scenarios []struct {
+					ID        string `json:"id"`
+					Execution struct {
+						State string `json:"state"`
+					} `json:"execution"`
+				} `json:"scenarios"`
+			} `json:"requirements"`
+		}
+		if err := json.Unmarshal(run("verify", "--change", "demo", "--json"), &report); err != nil {
+			t.Fatal(err)
+		}
+		states := map[string]string{}
+		for _, scenario := range report.Requirements[0].Scenarios {
+			states[scenario.ID] = scenario.Execution.State
+		}
+		return states
+	}
+	write("src/other.ts", "export const other = 2;\n")
+	if states := executionStates(); states["scn.demo.bbbbbbbbbbbb"] == "stale" ||
+		states["scn.demo.cccccccccccc"] == "stale" {
+		t.Fatalf("an unrelated change made evidence stale: %v", states)
+	}
+	write("lib/rate.ts", "export const rate = 2;\n")
+	write("internal/money/money.go", "package money\n\nfunc Cents() int { return 2 }\n")
+	if states := executionStates(); states["scn.demo.bbbbbbbbbbbb"] != "stale" ||
+		states["scn.demo.cccccccccccc"] != "stale" {
+		t.Fatalf("a transitive change left evidence current: %v", states)
+	}
+}
