@@ -12,7 +12,7 @@ An `@implements` anchor in a TypeScript or JavaScript file SHALL resolve to the 
 - a class member, named `Class.member`;
 - a method or property of an object literal that initializes a top-level variable, named `variable.key`;
 - a function declared inside the body of another declaration, named after it, such as `App.validate`;
-- an `export default` function, class, or expression, named `default`.
+- an `export default` function or class under its own name, and an anonymous default export, such as `export default () => …`, named `default`.
 
 The declaration line SHALL be the line of the declaration's first token, including `export` and other modifiers, even when the initializer continues on later lines. A line that starts no declaration, such as an `if` statement or a destructuring declaration, SHALL leave the anchor without a selector.
 
@@ -25,8 +25,8 @@ Verification-ID: scn.tsanchors.d9c63d091a3e
 #### Scenario: Qualify members, nested functions, and default exports
 Verification-ID: scn.tsanchors.46ad1ddc24c1
 
-- **WHEN** `@implements` anchors precede the method `add(item)` of `class Cart`, a function `validate` declared inside `function App()`, and `export default function Page()`
-- **THEN** the anchors resolve to `Cart.add`, `App.validate`, and `default`
+- **WHEN** `@implements` anchors precede the method `add(item)` of `class Cart`, a function `validate` declared inside `function App()`, `export default () => <main />`, and `export default function Named()`
+- **THEN** the anchors resolve to `Cart.add`, `App.validate`, `default`, and `Named`
 
 #### Scenario: Leave statements unresolved
 Verification-ID: scn.tsanchors.f389d6548fcf

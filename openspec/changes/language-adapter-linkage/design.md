@@ -96,7 +96,7 @@ Alternatives considered:
 `discoverAnchorFiles` stays. Its extension filter becomes the set of routed extensions, so JavaScript files in the same folders are found. `scanAnchors` groups the discovered files by adapter and sends each adapter one request with the tags `captures`, `implements`, `presents`, and `verifies`, in canonical order. It validates each response with the existing `decodeLanguageAnalyze` and turns it into anchors:
 
 - **Anchor text.** For every annotation, core rebuilds `@<tag> <text>` and runs the existing grammars (`parseBehavioralAnchors`, `uiAnchors`) on it, so identities, evidence suffixes, steps, descriptions, and UI families parse exactly as today for every language. The annotation's column orders anchors that share a line (`offset`).
-- **Kind.** The file's `role`. Discovery still chooses which files are read, including its existing rules for code files below `tests/`.
+- **Kind.** The file's `role`. Discovery still chooses which files are read; a code file that only the `tests/` folder or a target's `tests/` subfolder reaches is analyzed but contributes no anchors, as before, unless a runner's folder names it.
 - **Code anchors.** The bound declaration's `name` and `line` become `Selector` and `DeclarationLine`.
 - **Test anchors.** The runner is found as today (`testRunners.entryFor`). Vitest, Jest, and Playwright files join the title path with spaces. Every other file, including Node and Go files and other languages' test files, uses the test's own title. A `step`, a template or unknown title, an empty title, and, outside title-path runners, a `suite` leave the anchor without a selector. So `test.each`, `describe.each`, and interpolated titles stay unresolved, as the link-index requirement "Leave parameterized test names unresolved" already states.
 - **Errors.** A non-zero adapter exit, an invalid response, or a file error `syntax` or `unreadable` makes the command exit with code `2`, naming the adapter, file, line, and message, with the adapter's standard error. This extends the existing Go rule to every language.
@@ -135,9 +135,11 @@ Alternative considered: freeze after a third adapter (Ruby or Swift) proves the 
 
 ### 6. Behavior differences, and how core's own anchors stay checked
 
-The differences are listed in `proposal.md`. Only the TypeScript naming ones can bind an existing anchor differently (`Class.member`, `variable.key`, `Outer.inner`, `default`). They are **BREAKING** for version 1 plans and for anything that shows `@implements` selectors, but not for version 2 linkage, which does not compare code selectors. Test selectors, which execution depends on, are unchanged for every form the old scanners resolved. The Go differences only resolve anchors that used to be unresolved. The comparison below must confirm both claims.
+The differences are listed in `proposal.md`. Only the TypeScript naming ones can bind an existing anchor differently (`Class.member`, `variable.key`, `Outer.inner`). They are **BREAKING** for version 1 plans and for anything that shows `@implements` selectors, but not for version 2 linkage, which does not compare code selectors. Test selectors, which execution depends on, are unchanged for every form the old scanners resolved. The Go differences only resolve anchors that used to be unresolved. The comparison below must confirm both claims.
 
-Core verifies itself with its own specifications, so the switch is gated on a comparison. Before the scanners are deleted, a temporary test runs both the old scanners and the pinned adapters over core, `stele-examples`, and `stele-ui`. It lists every anchor whose kind, selector, or declaration line differs, and every anchor that appears or disappears. Each difference must be one of the listed changes, and differences in core's own tree are fixed in the same pull request. The result is recorded in this design before the comparison code is removed. JavaScript files in core's scanned folders (`scripts/*.mjs`, `tests/**/*.mjs`, `internal/stele/templates/*.mjs`) hold no anchors today, and discovery does not read the code files below `tests/`.
+Core verifies itself with its own specifications, so the switch is gated on a comparison. Before the scanners are deleted, a temporary test runs both the old scanners and the pinned adapters over core, `stele-examples`, and `stele-ui`. It lists every anchor whose kind, selector, or declaration line differs, and every anchor that appears or disappears. Each difference must be one of the listed changes, and differences in core's own tree are fixed in the same pull request. The result is recorded in this design before the comparison code is removed.
+
+**Comparison result** (`stele index --all` of a build of `main` 0a7756a against this change's build with `stele-languages` 0.1.0-rc.1): Stele's own tree, 711 anchors; `stele-ui`, 47 anchors; the `stele-examples` todo app, 13 anchors. No anchor differs in kind, selector, or declaration line, and none appears or disappears. The comparison caught two anchors of this change that only the new binding resolved, a stack of seven `@implements` lines (the old Go scanner counted comment lines) and an anchor on a `var`; both were moved so that the published Stele of `verify:self` and the local build of `check:changes` read Stele's tree alike. The recorded cases also confirmed one plan correction: a named `export default function` keeps its name; only an anonymous default export is `default` (scenario `scn.tsanchors.46ad1ddc24c1` was reworded). JavaScript files in core's scanned folders (`scripts/*.mjs`, `tests/**/*.mjs`, `internal/stele/templates/*.mjs`) hold no anchors today, and code files below `tests/` contribute no anchors.
 
 During the transition the two CI gates use different scanners. `verify:self` runs the published Stele, which still has the old scanners. `check:changes` runs the local build with adapters. Both must pass on the same tree, and they can, because the comparison shows core's test selectors are identical. After the release that ships this change, `stele-published` is bumped and both gates use adapters.
 
@@ -171,7 +173,7 @@ MODIFIED is the only form that works for requirements another active change adds
 4. `ordered-implementation-anchors`
 5. this change
 
-Steps 1 to 4 are complete and only need archiving. Each MODIFIED block copies the owning change's current text. If that text changes before it is archived, this change must be synchronized (`openspec-update-change`) and its approvals renewed. `language-adapter-protocol`'s delta has no `## Purpose`, so this change's delta carries one. It takes effect only if this change creates the capability; otherwise the maintainer copies it into the TBD placeholder.
+Steps 1 to 4 are complete and only need archiving, which waits until a release lets the published Stele of `verify:self` check them; implementation does not wait for it. Each MODIFIED block copies the owning change's current text. If that text changes before it is archived, this change must be synchronized (`openspec-update-change`) and its approvals renewed. `language-adapter-protocol`'s delta has no `## Purpose`, so this change's delta carries one. It takes effect only if this change creates the capability; otherwise the maintainer copies it into the TBD placeholder.
 
 ### 8. JavaScript is scanned but not yet run
 
@@ -191,9 +193,9 @@ The built-in TypeScript adapter describes JavaScript, so routing sends `.js`, `.
 
 ## Migration Plan
 
-1. `stele-languages` publishes `languages-v0.1.0` as Decision 1 requires.
-2. Archive the four changes in the order above.
-3. Implement behind no flag. The comparison (Decision 6) must be clean before the scanners are deleted.
+1. `stele-languages` publishes a `languages-v<version>` release as Decision 1 requires; this change pins `languages-v0.1.0-rc.1`.
+2. Implement behind no flag. The comparison (Decision 6) must be clean before the scanners are deleted.
+3. Before this change is archived, archive the four changes in the order above.
 4. Release. Consumers see stale evidence once and re-run `stele test`. Projects with version 1 plans that target renamed TypeScript members re-run `stele plan migrate` or update their targets.
 5. Bump `stele-published` to that release, so `verify:self` also uses adapters.
 
