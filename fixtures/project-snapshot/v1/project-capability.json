@@ -1,0 +1,541 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "name": "bookshop"
+  },
+  "revision": "d5d685bc0ec868840d73888aadea4e1685e1b134",
+  "repository": {
+    "dirty": true,
+    "inputDigest": "c518c40a2f83dc7bf554138a6b4fc2362fa0eeff30242384d8225d44bc2d9445"
+  },
+  "digest": "sha256:5d9253c147ad753ccbbe6ed717fd51373dc93794a9baca210d87a5d9ff02b079",
+  "selection": {
+    "capabilities": [
+      "catalog"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "cart",
+      "path": "openspec/specs/cart/spec.md",
+      "purpose": "Let shoppers collect the books they want to buy.",
+      "changes": [],
+      "counts": {
+        "requirements": 1,
+        "scenarios": 2,
+        "execution": {
+          "passed": 0,
+          "failed": 1,
+          "stale": 0,
+          "notRun": 1
+        }
+      },
+      "humanReview": {
+        "status": "not-reviewed"
+      }
+    },
+    {
+      "id": "catalog",
+      "path": "openspec/specs/catalog/spec.md",
+      "purpose": "Let shoppers find the books the shop sells.",
+      "changes": [
+        "search"
+      ],
+      "counts": {
+        "requirements": 1,
+        "scenarios": 2,
+        "execution": {
+          "passed": 1,
+          "failed": 0,
+          "stale": 1,
+          "notRun": 0
+        }
+      },
+      "humanReview": {
+        "status": "not-reviewed"
+      },
+      "requirements": [
+        {
+          "id": "req.catalog.1a2b3c4d5e6f",
+          "title": "List books",
+          "text": "The catalog SHALL load the books in stock and list them by title.",
+          "source": {
+            "path": "openspec/specs/catalog/spec.md",
+            "line": 10
+          },
+          "linkage": "linked",
+          "implementations": [
+            {
+              "path": "src/catalog/list.ts",
+              "line": 1,
+              "selector": "loadBooks",
+              "summary": "loadBooks at src/catalog/list.ts:1",
+              "digest": "sha256:386612fb58507a64b89b638967fbf84879494a342dd6a9fc1f526701a60deb70",
+              "step": 1,
+              "description": "Load the books in stock"
+            },
+            {
+              "path": "src/catalog/list.ts",
+              "line": 6,
+              "selector": "sortByTitle",
+              "summary": "sortByTitle at src/catalog/list.ts:6",
+              "digest": "sha256:386612fb58507a64b89b638967fbf84879494a342dd6a9fc1f526701a60deb70",
+              "step": 2,
+              "description": "Sort them by title"
+            }
+          ],
+          "implementationFlow": {
+            "steps": [
+              {
+                "step": 1,
+                "contributors": [
+                  {
+                    "path": "src/catalog/list.ts",
+                    "line": 1,
+                    "selector": "loadBooks",
+                    "description": "Load the books in stock"
+                  }
+                ]
+              },
+              {
+                "step": 2,
+                "contributors": [
+                  {
+                    "path": "src/catalog/list.ts",
+                    "line": 6,
+                    "selector": "sortByTitle",
+                    "description": "Sort them by title"
+                  }
+                ]
+              }
+            ]
+          },
+          "humanReview": {
+            "status": "not-reviewed"
+          },
+          "scenarios": [
+            {
+              "id": "scn.catalog.2b3c4d5e6f7a",
+              "title": "List books by title",
+              "text": "- **WHEN** a shopper opens the catalog\n- **THEN** the books in stock are listed by title",
+              "steps": [
+                {
+                  "keyword": "WHEN",
+                  "text": "a shopper opens the catalog"
+                },
+                {
+                  "keyword": "THEN",
+                  "text": "the books in stock are listed by title"
+                }
+              ],
+              "source": {
+                "path": "openspec/specs/catalog/spec.md",
+                "line": 15
+              },
+              "linkage": "linked",
+              "execution": "stale",
+              "evidence": [
+                {
+                  "id": "scn.catalog.2b3c4d5e6f7a.unit",
+                  "level": "unit",
+                  "approval": "approved",
+                  "suggestion": false,
+                  "placement": "tests/catalog.test.ts",
+                  "linkage": "linked",
+                  "execution": {
+                    "status": "passed",
+                    "freshness": "current",
+                    "runRevision": "d5d685bc0ec868840d73888aadea4e1685e1b134"
+                  },
+                  "sourceComparison": {
+                    "status": "unchanged"
+                  },
+                  "tests": [
+                    {
+                      "path": "tests/catalog.test.ts",
+                      "line": 5,
+                      "selector": "lists books by title",
+                      "summary": "unit test \"lists books by title\" at tests/catalog.test.ts:5",
+                      "digest": "sha256:3a2cc84e6f6f46c8e84cd12855f812555f123fff4c36da318b44290290a3af23",
+                      "run": {
+                        "outcome": "passed",
+                        "revision": "d5d685bc0ec868840d73888aadea4e1685e1b134",
+                        "comparison": "unchanged"
+                      }
+                    }
+                  ],
+                  "actions": []
+                },
+                {
+                  "id": "scn.catalog.2b3c4d5e6f7a.e2e",
+                  "level": "e2e",
+                  "approval": "approved",
+                  "suggestion": false,
+                  "placement": "tests/e2e/catalog.test.ts",
+                  "linkage": "linked",
+                  "execution": {
+                    "status": "passed",
+                    "freshness": "stale"
+                  },
+                  "sourceComparison": {
+                    "status": "unknown"
+                  },
+                  "tests": [
+                    {
+                      "path": "tests/e2e/catalog.test.ts",
+                      "line": 3,
+                      "selector": "lists books in the storefront",
+                      "summary": "e2e test \"lists books in the storefront\" at tests/e2e/catalog.test.ts:3",
+                      "digest": "sha256:bfceb623264a14a108b21a39f8edfe2b448080573e3c3f1b800259f39abf3ca0",
+                      "run": {
+                        "outcome": "passed",
+                        "comparison": "unknown"
+                      }
+                    }
+                  ],
+                  "actions": []
+                }
+              ],
+              "humanReview": {
+                "status": "not-reviewed"
+              },
+              "actions": []
+            },
+            {
+              "id": "scn.catalog.3c4d5e6f7a8b",
+              "title": "Show an empty catalog",
+              "text": "- **WHEN** no book is in stock\n- **THEN** the catalog says that it is empty",
+              "steps": [
+                {
+                  "keyword": "WHEN",
+                  "text": "no book is in stock"
+                },
+                {
+                  "keyword": "THEN",
+                  "text": "the catalog says that it is empty"
+                }
+              ],
+              "source": {
+                "path": "openspec/specs/catalog/spec.md",
+                "line": 21
+              },
+              "linkage": "linked",
+              "execution": "passed",
+              "evidence": [
+                {
+                  "id": "scn.catalog.3c4d5e6f7a8b.unit",
+                  "level": "unit",
+                  "approval": "approved",
+                  "suggestion": false,
+                  "placement": "tests/catalog.test.ts",
+                  "linkage": "linked",
+                  "execution": {
+                    "status": "passed",
+                    "freshness": "current",
+                    "runRevision": "d5d685bc0ec868840d73888aadea4e1685e1b134"
+                  },
+                  "sourceComparison": {
+                    "status": "unchanged"
+                  },
+                  "tests": [
+                    {
+                      "path": "tests/catalog.test.ts",
+                      "line": 10,
+                      "selector": "shows an empty catalog",
+                      "summary": "unit test \"shows an empty catalog\" at tests/catalog.test.ts:10",
+                      "digest": "sha256:3a2cc84e6f6f46c8e84cd12855f812555f123fff4c36da318b44290290a3af23",
+                      "run": {
+                        "outcome": "passed",
+                        "revision": "d5d685bc0ec868840d73888aadea4e1685e1b134",
+                        "comparison": "unchanged"
+                      }
+                    }
+                  ],
+                  "actions": []
+                }
+              ],
+              "humanReview": {
+                "status": "not-reviewed"
+              },
+              "actions": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "id": "gift-cards",
+      "stage": "approved",
+      "basis": {
+        "planApproval": {
+          "status": "approved",
+          "approved": 1,
+          "stale": 0,
+          "total": 1
+        },
+        "tasks": {
+          "done": 0,
+          "total": 2
+        },
+        "anchored": false,
+        "verdicts": {
+          "linkage": "fail",
+          "execution": "not-run",
+          "overall": "fail"
+        },
+        "humanReview": "not-reviewed"
+      },
+      "blockedBy": [
+        "not-started",
+        "tasks-incomplete",
+        "linkage-failing",
+        "evidence-not-run",
+        "human-review-pending"
+      ],
+      "counts": {
+        "requirements": 1,
+        "scenarios": 1
+      },
+      "attentionTotal": 3,
+      "capabilities": [
+        "gift-cards"
+      ]
+    },
+    {
+      "id": "order-history",
+      "stage": "implementing",
+      "basis": {
+        "planApproval": {
+          "status": "approved",
+          "approved": 1,
+          "stale": 0,
+          "total": 1
+        },
+        "tasks": {
+          "done": 2,
+          "total": 4
+        },
+        "anchored": true,
+        "verdicts": {
+          "linkage": "pass",
+          "execution": "failed",
+          "overall": "fail"
+        },
+        "humanReview": "not-reviewed"
+      },
+      "blockedBy": [
+        "tasks-incomplete",
+        "evidence-failing",
+        "human-review-pending"
+      ],
+      "counts": {
+        "requirements": 1,
+        "scenarios": 1
+      },
+      "attentionTotal": 2,
+      "capabilities": [
+        "order-history"
+      ]
+    },
+    {
+      "id": "returns",
+      "stage": "reviewed",
+      "basis": {
+        "planApproval": {
+          "status": "approved",
+          "approved": 1,
+          "stale": 0,
+          "total": 1
+        },
+        "tasks": {
+          "done": 2,
+          "total": 2
+        },
+        "anchored": true,
+        "verdicts": {
+          "linkage": "pass",
+          "execution": "passed",
+          "overall": "pass"
+        },
+        "humanReview": "approved"
+      },
+      "blockedBy": [],
+      "counts": {
+        "requirements": 1,
+        "scenarios": 1
+      },
+      "attentionTotal": 0,
+      "capabilities": [
+        "returns"
+      ]
+    },
+    {
+      "id": "search",
+      "stage": "verified",
+      "basis": {
+        "planApproval": {
+          "status": "approved",
+          "approved": 1,
+          "stale": 0,
+          "total": 1
+        },
+        "tasks": {
+          "done": 3,
+          "total": 3
+        },
+        "anchored": true,
+        "verdicts": {
+          "linkage": "pass",
+          "execution": "passed",
+          "overall": "pass"
+        },
+        "humanReview": "not-reviewed"
+      },
+      "blockedBy": [
+        "human-review-pending"
+      ],
+      "counts": {
+        "requirements": 1,
+        "scenarios": 1
+      },
+      "attentionTotal": 1,
+      "capabilities": [
+        "catalog"
+      ]
+    },
+    {
+      "id": "wishlist",
+      "stage": "planned",
+      "basis": {
+        "planApproval": {
+          "status": "unapproved",
+          "approved": 0,
+          "stale": 0,
+          "total": 1
+        },
+        "tasks": {
+          "done": 0,
+          "total": 3
+        },
+        "anchored": false,
+        "verdicts": {
+          "linkage": "fail",
+          "execution": "not-run",
+          "overall": "fail"
+        },
+        "humanReview": "not-reviewed"
+      },
+      "blockedBy": [
+        "plan-unapproved",
+        "not-started",
+        "tasks-incomplete",
+        "linkage-failing",
+        "evidence-not-run",
+        "human-review-pending"
+      ],
+      "counts": {
+        "requirements": 1,
+        "scenarios": 1
+      },
+      "attentionTotal": 4,
+      "capabilities": [
+        "wishlist"
+      ]
+    }
+  ],
+  "attention": [
+    {
+      "scope": {
+        "kind": "specs",
+        "id": "specs"
+      },
+      "class": "failure",
+      "code": "execution-failed",
+      "reason": "The last run of scn.cart.5e6f7a8b9c0d.unit failed",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.cart.5e6f7a8b9c0d.unit",
+        "path": "openspec/specs/cart/spec.md",
+        "requirementId": "req.cart.4d5e6f7a8b9c",
+        "scenarioId": "scn.cart.5e6f7a8b9c0d"
+      }
+    },
+    {
+      "scope": {
+        "kind": "change",
+        "id": "order-history"
+      },
+      "class": "failure",
+      "code": "evidence-failed",
+      "reason": "Evidence of change order-history failed its last run",
+      "target": {
+        "kind": "change",
+        "id": "order-history"
+      }
+    },
+    {
+      "scope": {
+        "kind": "specs",
+        "id": "specs"
+      },
+      "class": "staleness",
+      "code": "execution-stale",
+      "reason": "scn.catalog.2b3c4d5e6f7a.e2e last ran with repository inputs that have changed since",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.catalog.2b3c4d5e6f7a.e2e",
+        "path": "openspec/specs/catalog/spec.md",
+        "requirementId": "req.catalog.1a2b3c4d5e6f",
+        "scenarioId": "scn.catalog.2b3c4d5e6f7a"
+      }
+    },
+    {
+      "scope": {
+        "kind": "specs",
+        "id": "specs"
+      },
+      "class": "missing",
+      "code": "evidence-missing",
+      "reason": "scn.cart.6f7a8b9c0d1e has no planned evidence",
+      "target": {
+        "kind": "scenario",
+        "id": "scn.cart.6f7a8b9c0d1e",
+        "path": "openspec/specs/cart/spec.md",
+        "requirementId": "req.cart.4d5e6f7a8b9c",
+        "scenarioId": "scn.cart.6f7a8b9c0d1e"
+      }
+    },
+    {
+      "scope": {
+        "kind": "specs",
+        "id": "specs"
+      },
+      "class": "pending-decision",
+      "code": "changes-requested",
+      "reason": "Fixture Reviewer requested changes that have not been reviewed again",
+      "target": {
+        "kind": "scenario",
+        "id": "scn.cart.5e6f7a8b9c0d",
+        "path": "openspec/specs/cart/spec.md",
+        "requirementId": "req.cart.4d5e6f7a8b9c",
+        "scenarioId": "scn.cart.5e6f7a8b9c0d"
+      }
+    },
+    {
+      "scope": {
+        "kind": "change",
+        "id": "wishlist"
+      },
+      "class": "pending-decision",
+      "code": "plan-unapproved",
+      "reason": "1 of 1 verification-plan entries of change wishlist await approval",
+      "target": {
+        "kind": "change",
+        "id": "wishlist"
+      }
+    }
+  ],
+  "attentionTotal": 6
+}

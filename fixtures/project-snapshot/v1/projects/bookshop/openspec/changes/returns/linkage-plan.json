@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 2,
+  "changeId": "returns",
+  "scenarios": {
+    "scn.returns.6d7e8f9a0b1c": {
+      "evidence": [
+        {
+          "id": "scn.returns.6d7e8f9a0b1c.unit",
+          "level": "unit",
+          "rationale": "The behavior is in-process logic.",
+          "placement": "tests/returns.test.ts",
+          "approval": {
+            "approver": "Fixture Reviewer",
+            "date": "2026-09-30",
+            "digest": "sha256:3d54da2ce710c5a79f8824924ec53fc24676bb4e7b0969d0317331f0e9a8aa24",
+            "via": "cli"
+          }
+        }
+      ]
+    }
+  }
+}

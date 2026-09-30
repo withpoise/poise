@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 2,
+  "changeId": "cart",
+  "scenarios": {
+    "scn.cart.5e6f7a8b9c0d": {
+      "evidence": [
+        {
+          "id": "scn.cart.5e6f7a8b9c0d.unit",
+          "level": "unit",
+          "rationale": "Adding is in-process logic over an injected catalog.",
+          "placement": "tests/cart.test.ts",
+          "approval": {
+            "approver": "Fixture Reviewer",
+            "date": "2026-09-30",
+            "digest": "sha256:14985fade72a56a1165d240ccf4c71204370f075e55fd539c5314b32c7cef7ab",
+            "via": "cli"
+          }
+        }
+      ]
+    }
+  }
+}

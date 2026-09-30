@@ -1,17 +1,19 @@
-// Command reviewfixtures regenerates the canonical ReviewSnapshotV1 fixtures
-// from the committed fixture project with the real review composer, or checks
-// that the committed snapshots are current.
+// Command reviewfixtures regenerates the canonical ReviewSnapshotV1 and
+// ProjectSnapshotV1 fixtures from their committed fixture projects with the
+// real composers, or checks that the committed snapshots are current.
 //
-//	go run ./tools/reviewfixtures                    # write fixtures/review-snapshot/v1/*.json
+//	go run ./tools/reviewfixtures                    # write fixtures/{review,project}-snapshot/v1/*.json
 //	go run ./tools/reviewfixtures --check            # fail when a committed snapshot differs
 //	go run ./tools/reviewfixtures --materialize DIR  # prepare the first fixture project in DIR
 //	go run ./tools/reviewfixtures --materialize DIR --project checkout-ui
+//	go run ./tools/reviewfixtures --materialize DIR --project bookshop
 package main
 
 import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -27,7 +29,20 @@ import (
 	"github.com/jensvansteen/stele/internal/stele"
 )
 
-const fixtureDirectory = "fixtures/review-snapshot/v1"
+const (
+	fixtureDirectory        = "fixtures/review-snapshot/v1"
+	projectFixtureDirectory = "fixtures/project-snapshot/v1"
+)
+
+// commitScript is the fixed identity, date, and message of a fixture commit.
+type commitScript struct {
+	Author  string `json:"author"`
+	Date    string `json:"date"`
+	Message string `json:"message"`
+}
+
+// errUnknownProject reports a --project name no fixture.json lists.
+var errUnknownProject = errors.New("unknown fixture project")
 
 // corpus is fixture.json: one script per fixture project.
 type corpus struct {
@@ -38,13 +53,9 @@ type corpus struct {
 // UI commands, decisions, and snapshots the generator applies and composes,
 // in order.
 type script struct {
-	Project string `json:"project"`
-	Change  string `json:"change"`
-	Commit  struct {
-		Author  string `json:"author"`
-		Date    string `json:"date"`
-		Message string `json:"message"`
-	} `json:"commit"`
+	Project string       `json:"project"`
+	Change  string       `json:"change"`
+	Commit  commitScript `json:"commit"`
 	Approve struct {
 		Approver    string   `json:"approver"`
 		Date        string   `json:"date"`
@@ -114,42 +125,83 @@ func run(arguments []string, repository string, stdout, stderr io.Writer) int {
 	if err := flags.Parse(arguments); err != nil {
 		return 2
 	}
-	directory := filepath.Join(repository, filepath.FromSlash(fixtureDirectory))
 	if *materialized != "" {
-		if _, err := materialize(directory, *project, *materialized); err != nil {
+		if err := materializeAny(repository, *project, *materialized); err != nil {
 			_, _ = fmt.Fprintf(stderr, "reviewfixtures: %v\n", err)
 			return 2
 		}
 		_, _ = fmt.Fprintf(stdout, "prepared %s\n", *materialized)
 		return 0
 	}
-	snapshots, err := generate(directory)
-	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "reviewfixtures: %v\n", err)
-		return 2
-	}
 	stale := 0
-	for _, name := range sortedNames(snapshots) {
-		path := filepath.Join(directory, name)
-		if *check {
-			committed, readErr := os.ReadFile(path)
-			if readErr != nil || !bytes.Equal(committed, snapshots[name]) {
-				_, _ = fmt.Fprintf(stderr, "reviewfixtures: %s is not current; run go run ./tools/reviewfixtures\n",
-					filepath.ToSlash(filepath.Join(fixtureDirectory, name)))
-				stale++
-			}
-			continue
-		}
-		if err := os.WriteFile(path, snapshots[name], 0o644); err != nil {
+	for _, fixtures := range fixtureCorpora {
+		count, err := writeCorpus(repository, fixtures, *check, stdout, stderr)
+		if err != nil {
 			_, _ = fmt.Fprintf(stderr, "reviewfixtures: %v\n", err)
 			return 2
 		}
-		_, _ = fmt.Fprintf(stdout, "wrote %s\n", filepath.ToSlash(filepath.Join(fixtureDirectory, name)))
+		stale += count
 	}
 	if stale > 0 {
 		return 1
 	}
 	return 0
+}
+
+// writeCorpus generates one corpus and writes its snapshots, or with check
+// reports each committed snapshot that is not current and returns their
+// number.
+func writeCorpus(repository string, fixtures fixtureCorpus, check bool, stdout, stderr io.Writer) (int, error) {
+	directory := filepath.Join(repository, filepath.FromSlash(fixtures.directory))
+	snapshots, err := fixtures.generate(directory)
+	if err != nil {
+		return 0, err
+	}
+	stale := 0
+	for _, name := range sortedNames(snapshots) {
+		path := filepath.Join(directory, name)
+		published := filepath.ToSlash(filepath.Join(fixtures.directory, name))
+		if check {
+			committed, readErr := os.ReadFile(path)
+			if readErr != nil || !bytes.Equal(committed, snapshots[name]) {
+				_, _ = fmt.Fprintf(stderr, "reviewfixtures: %s is not current; run go run ./tools/reviewfixtures\n",
+					published)
+				stale++
+			}
+			continue
+		}
+		if err := os.WriteFile(path, snapshots[name], 0o644); err != nil {
+			return 0, err
+		}
+		_, _ = fmt.Fprintf(stdout, "wrote %s\n", published)
+	}
+	return stale, nil
+}
+
+// fixtureCorpus is one fixture directory and how its snapshots are generated.
+type fixtureCorpus struct {
+	directory string
+	generate  func(directory string) (map[string][]byte, error)
+}
+
+var fixtureCorpora = []fixtureCorpus{
+	{directory: fixtureDirectory, generate: generate},
+	{directory: projectFixtureDirectory, generate: generateProjectSnapshots},
+}
+
+// materializeAny prepares a named project of the review corpus, or else of
+// the project corpus; without a name, the first review fixture project.
+func materializeAny(repository, name, root string) error {
+	_, err := materialize(filepath.Join(repository, filepath.FromSlash(fixtureDirectory)), name, root)
+	if err == nil || name == "" {
+		return err
+	}
+	if _, projectErr := materializeProjectSnapshot(
+		filepath.Join(repository, filepath.FromSlash(projectFixtureDirectory)), name, root,
+	); projectErr == nil || !errors.Is(projectErr, errUnknownProject) {
+		return projectErr
+	}
+	return err
 }
 
 func sortedNames(snapshots map[string][]byte) []string {
@@ -221,7 +273,7 @@ func materialize(directory, name, root string) (script, error) {
 			return fixture, prepare(directory, fixture, root)
 		}
 	}
-	return script{}, fmt.Errorf("fixture.json has no project %q", name)
+	return script{}, fmt.Errorf("fixture.json has no project %q: %w", name, errUnknownProject)
 }
 
 // prepare copies a fixture project into root as a fresh repository with one
@@ -231,7 +283,7 @@ func prepare(directory string, fixture script, root string) error {
 	if err := copyTree(filepath.Join(directory, filepath.FromSlash(fixture.Project)), root); err != nil {
 		return err
 	}
-	revision, err := commit(root, fixture)
+	revision, err := commit(root, fixture.Commit)
 	if err != nil {
 		return err
 	}
@@ -300,22 +352,22 @@ func copyTree(source, target string) error {
 // content are fixed, so its revision is the same on every machine. Git runs
 // without any inherited GIT_ variable and pinned to root's own repository, so
 // it can never write to a repository that a Git hook's environment names.
-func commit(root string, fixture script) (string, error) {
+func commit(root string, fixture commitScript) (string, error) {
 	root, err := filepath.Abs(root)
 	if err != nil {
 		return "", err
 	}
-	name, email, _ := strings.Cut(strings.TrimSuffix(fixture.Commit.Author, ">"), " <")
+	name, email, _ := strings.Cut(strings.TrimSuffix(fixture.Author, ">"), " <")
 	environment := append(withoutGitVariables(os.Environ()),
 		"GIT_DIR="+filepath.Join(root, ".git"), "GIT_WORK_TREE="+root,
-		"GIT_AUTHOR_NAME="+name, "GIT_AUTHOR_EMAIL="+email, "GIT_AUTHOR_DATE="+fixture.Commit.Date,
-		"GIT_COMMITTER_NAME="+name, "GIT_COMMITTER_EMAIL="+email, "GIT_COMMITTER_DATE="+fixture.Commit.Date,
+		"GIT_AUTHOR_NAME="+name, "GIT_AUTHOR_EMAIL="+email, "GIT_AUTHOR_DATE="+fixture.Date,
+		"GIT_COMMITTER_NAME="+name, "GIT_COMMITTER_EMAIL="+email, "GIT_COMMITTER_DATE="+fixture.Date,
 		"GIT_CONFIG_GLOBAL="+os.DevNull, "GIT_CONFIG_NOSYSTEM=1",
 	)
 	for _, arguments := range [][]string{
 		{"init", "--quiet", "--object-format=sha1"},
 		{"add", "--all"},
-		{"commit", "--quiet", "--no-verify", "--message", fixture.Commit.Message},
+		{"commit", "--quiet", "--no-verify", "--message", fixture.Message},
 		{"branch", "--move", "main"},
 		{"update-ref", "refs/remotes/origin/main", "refs/heads/main"},
 		{"symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"},

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 2,
+  "changeId": "catalog",
+  "scenarios": {
+    "scn.catalog.2b3c4d5e6f7a": {
+      "evidence": [
+        {
+          "id": "scn.catalog.2b3c4d5e6f7a.unit",
+          "level": "unit",
+          "rationale": "Sorting is in-process logic over an injected stock.",
+          "placement": "tests/catalog.test.ts",
+          "approval": {
+            "approver": "Fixture Reviewer",
+            "date": "2026-09-30",
+            "digest": "sha256:de163de733bc761c41da0163e1f6422a107737e2d1c5c79bb42df990dea023ba",
+            "via": "cli"
+          }
+        },
+        {
+          "id": "scn.catalog.2b3c4d5e6f7a.e2e",
+          "level": "e2e",
+          "rationale": "Only the storefront proves shoppers see the order.",
+          "placement": "tests/e2e/catalog.test.ts",
+          "approval": {
+            "approver": "Fixture Reviewer",
+            "date": "2026-09-30",
+            "digest": "sha256:91cefeb64bbcb1b6347109931695ca6c270c31750442d338aea9c3604f18e88b",
+            "via": "cli"
+          }
+        }
+      ]
+    },
+    "scn.catalog.3c4d5e6f7a8b": {
+      "evidence": [
+        {
+          "id": "scn.catalog.3c4d5e6f7a8b.unit",
+          "level": "unit",
+          "rationale": "The empty message is in-process logic.",
+          "placement": "tests/catalog.test.ts",
+          "approval": {
+            "approver": "Fixture Reviewer",
+            "date": "2026-09-30",
+            "digest": "sha256:787e8c50a60f3b5762fe65a56e6494ab3873698dc2cc6ce14763ee581de54a5c",
+            "via": "cli"
+          }
+        }
+      ]
+    }
+  }
+}
