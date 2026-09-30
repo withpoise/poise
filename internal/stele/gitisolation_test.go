@@ -18,6 +18,13 @@ var fixtureRepositoryTests = []string{
 	"TestReviewCarriesOnlyRepositoryProvenance",
 	"TestReviewComparesSourcesSeparatelyFromExecution",
 	"TestUIWarnsAboutCommittedGeneratedMedia",
+	"TestSummaryLeadsWithTheChangeThePullRequestChanges",
+	"TestSummarySaysThePullRequestChangesNoActiveChange",
+	"TestSummaryCollapsesAnUnchangedChangeToOneLine",
+	"TestSummaryFallsBackWhenTheBaseCannotBeCompared",
+	"TestSummaryIgnoresFilesTheRunWrites",
+	"TestSummaryBaseReasons",
+	"TestSummaryBaseListsChangedFilesFromTheProjectRoot",
 }
 
 // redirectingGitEnvironments are the Git variables that point Git at the
