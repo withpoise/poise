@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 2,
+  "changeId": "checkout-ui",
+  "scenarios": {
+    "scn.storefront.2b3c4d5e6f7a": {
+      "evidence": [
+        {
+          "id": "scn.storefront.2b3c4d5e6f7a.unit",
+          "level": "unit",
+          "rationale": "The journey's order confirmation is in-process logic.",
+          "placement": "tests/storefront.test.ts"
+        }
+      ]
+    },
+    "scn.storefront.4d5e6f7a8b9c": {
+      "evidence": [
+        {
+          "id": "scn.storefront.4d5e6f7a8b9c.unit",
+          "level": "unit",
+          "rationale": "Component selection is a pure mapping.",
+          "placement": "tests/storefront.test.ts"
+        }
+      ]
+    }
+  }
+}

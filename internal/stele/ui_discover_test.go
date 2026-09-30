@@ -194,3 +194,147 @@ func TestUIDiscoveryRefreshesARemoteInventoryWithoutProviderCode(t *testing.T) {
 		t.Fatalf("stored refresh = %#v", stored)
 	}
 }
+
+// @verifies scn.designcoverage.6466d97ff123.integration
+func TestUIDiscoveryRejectsMalformedDesignDeclarations(t *testing.T) {
+	root := capturedFixture(t)
+	writeFixture(t, root, "design/cart-light.png", "cart light")
+	cartLight := UiDesignCell{Locator: "design/cart-light.png", Digest: uiContentDigest([]byte("cart light"))}
+	thumbnail := writeMedia(t, root, "artifacts/ui/thumbnails/cart.png", "image/png", pngBytes(390, 844, 1))
+	valid := flowMembers()
+	valid[0].Designs = map[string]UiDesignCell{"light-wide": {
+		Locator: cartLight.Locator, Digest: cartLight.Digest, Thumbnail: thumbnail,
+	}}
+	writeAdapterInventory(t, root, map[string][]UiInventoryMember{uiFlowScope: valid})
+	if code, stdout, stderr := runUI(t, root, "discover", "--change", "checkout"); code != 0 {
+		t.Fatalf("valid designs = %d\n%s%s", code, stdout, stderr)
+	}
+	current := readTestFile(t, root, uiInventoryArtifacts+"/"+uiFlowScope+".json")
+	approved := readTestFile(t, root, "openspec/changes/checkout/"+uiInventoriesDir+"/"+uiFlowScope+".json")
+	if !strings.Contains(current, `"thumbnail"`) {
+		t.Fatalf("the discovered inventory lost its thumbnail:\n%s", current)
+	}
+	for _, test := range []struct {
+		name    string
+		member  int
+		designs map[string]UiDesignCell
+		want    string
+	}{
+		{
+			"unlisted variant", 1,
+			map[string]UiDesignCell{"dark-compact": cartLight},
+			`member address: designs.dark-compact declares a design for variant "dark-compact", ` +
+				"which the member does not list",
+		},
+		{
+			"design and reason", 0,
+			map[string]UiDesignCell{"light-wide": {
+				Locator: cartLight.Locator, Digest: cartLight.Digest, NotApplicable: "none",
+			}},
+			"member cart: designs.light-wide declares both a design and a notApplicable reason",
+		},
+		{
+			"changed file", 0,
+			map[string]UiDesignCell{"light-wide": {Locator: cartLight.Locator, Digest: digestOf("x")}},
+			"member cart: designs.light-wide.locator design/cart-light.png does not match its digest",
+		},
+		{
+			"missing file", 0,
+			map[string]UiDesignCell{"light-wide": {Locator: "design/absent.png", Digest: digestOf("x")}},
+			"member cart: designs.light-wide.locator design/absent.png cannot be read",
+		},
+		{
+			"escaping file", 0,
+			map[string]UiDesignCell{"light-wide": {Locator: "../cart.png", Digest: digestOf("x")}},
+			"UI_REFERENCE_UNSAFE: member cart: designs.light-wide.locator ../cart.png is unsafe",
+		},
+		{
+			"thumbnail under src", 0,
+			map[string]UiDesignCell{"light-wide": {
+				Locator: cartLight.Locator, Digest: cartLight.Digest,
+				Thumbnail: &UiMediaRef{
+					Ref: "src/cart.png", Digest: thumbnail.Digest, MediaType: "image/png", Bytes: 33,
+					Width: 390, Height: 844,
+				},
+			}},
+			"UI_REFERENCE_UNSAFE: member cart: designs.light-wide.thumbnail src/cart.png is unsafe: " +
+				"a thumbnail must lie under artifacts/ui/",
+		},
+		{
+			"thumbnail metadata", 0,
+			map[string]UiDesignCell{"light-wide": {
+				Locator: cartLight.Locator, Digest: cartLight.Digest,
+				Thumbnail: &UiMediaRef{
+					Ref: thumbnail.Ref, Digest: thumbnail.Digest, MediaType: "video/webm", Bytes: 33,
+				},
+			}},
+			"member cart: designs.light-wide.thumbnail " + thumbnail.Ref + " is invalid: media type video/webm " +
+				"cannot be a thumbnail reference",
+		},
+		{
+			"thumbnail bytes", 0,
+			map[string]UiDesignCell{"light-wide": {
+				Locator: cartLight.Locator, Digest: cartLight.Digest,
+				Thumbnail: &UiMediaRef{
+					Ref: thumbnail.Ref, Digest: digestOf("x"), MediaType: "image/png", Bytes: 33,
+					Width: 390, Height: 844,
+				},
+			}},
+			"UI_MEDIA_DIGEST_MISMATCH: member cart: designs.light-wide.thumbnail reference " + thumbnail.Ref +
+				" does not match its digest",
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			members := flowMembers()
+			members[test.member].Designs = test.designs
+			writeAdapterInventory(t, root, map[string][]UiInventoryMember{uiFlowScope: members})
+			code, stdout, _ := runUI(t, root, "discover", "--change", "checkout")
+			if code != 1 || !strings.Contains(stdout, "invalid      "+uiFlowScope+" — the inventory is invalid: "+
+				test.want) {
+				t.Fatalf("discover = %d\n%s", code, stdout)
+			}
+			snapshot := "openspec/changes/checkout/" + uiInventoriesDir + "/" + uiFlowScope + ".json"
+			if readTestFile(t, root, uiInventoryArtifacts+"/"+uiFlowScope+".json") != current ||
+				readTestFile(t, root, snapshot) != approved {
+				t.Fatal("a failed refresh replaced an inventory")
+			}
+			var discovery UiDiscoveryFile
+			mustJSONUnmarshal(t, readTestFile(t, root, uiDiscoveryPath), &discovery)
+			if discovery.Scopes[0].Status != "invalid" || !strings.Contains(discovery.Scopes[0].Reason, test.want) {
+				t.Fatalf("refresh record = %#v", discovery.Scopes[0])
+			}
+		})
+	}
+}
+
+func TestUIDiscoveryChecksRemoteDesignLocators(t *testing.T) {
+	root := uiFixture(t)
+	withSyntheticAdapter(t, root,
+		`, "providers": {"figma": {"allowedPrefixes": ["https://www.figma.com/design/AbCdEf/"]}}`)
+	scope := componentScope(root)
+	scope.Design = UiDesign{
+		Provider: "figma", Locator: "https://www.figma.com/design/AbCdEf/Shop", Digest: digestOf("figma"),
+	}
+	writeUIPlan(t, root, UiPlan{SchemaVersion: 1, ChangeID: "checkout", Scopes: []UiScope{scope}})
+	button := func(locator string) UiInventoryMember {
+		return UiInventoryMember{
+			Key: "button", Kind: "component", Title: "Button", SourceDigest: digestOf("button"),
+			Variants: map[string][]string{"light": {"render"}},
+			Designs:  map[string]UiDesignCell{"light": {Locator: locator, Digest: digestOf("frame")}},
+		}
+	}
+	writeAdapterInventory(t, root, map[string][]UiInventoryMember{uiComponentScope: {
+		button("https://www.figma.com/design/AbCdEf/Shop?node-id=1-2"),
+	}})
+	if code, stdout, stderr := runUI(t, root, "discover", "--change", "checkout"); code != 0 {
+		t.Fatalf("allowed locator = %d\n%s%s", code, stdout, stderr)
+	}
+	writeAdapterInventory(t, root, map[string][]UiInventoryMember{uiComponentScope: {
+		button("https://www.figma.com/design/AbCdEf/Shop?token=secret"),
+	}})
+	code, stdout, _ := runUI(t, root, "discover", "--change", "checkout")
+	if code != 1 || !strings.Contains(stdout, "UI_REFERENCE_UNSAFE: member button: designs.light.locator "+
+		"https://www.figma.com/design/AbCdEf/Shop?token=REDACTED is unsafe") || strings.Contains(stdout, "secret") {
+		t.Fatalf("credential locator = %d\n%s", code, stdout)
+	}
+}

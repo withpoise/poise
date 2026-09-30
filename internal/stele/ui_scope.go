@@ -254,6 +254,7 @@ func (model *uiModel) loadScope(input uiLoadInput, state *uiScopeState, results 
 	state.approval = uiApprovalState(state)
 	if state.selected {
 		model.diagnostics = append(model.diagnostics, uiApprovalDiagnostics(state)...)
+		model.diagnostics = append(model.diagnostics, designMissingDiagnostics(state, model.config)...)
 	}
 	state.input = uiInputDigest(input.scope.files(), input.root, state.anchors, state.mapping,
 		inventoryDigestOf(state.approved), design)
@@ -458,9 +459,11 @@ func behaviorTexts(parsed ParsedSpecs) map[string]string {
 // uiMappingDigest fingerprints what a reviewer approves for a scope: its
 // kind, links and the normalized text of the linked behavior, the design
 // source, the entrypoint and target, every variant's environment, and the
-// inventory digest. The title and preview are presentation only.
+// inventory digest, and a declared design coverage policy. The title and
+// preview are presentation only.
 //
 // @implements req.uiverification.54c3d4cf9e98
+// @implements req.designcoverage.613b1f4c22b9
 func uiMappingDigest(scope UiScope, texts map[string]string, inventoryDigest string) string {
 	type linkedText struct {
 		ID   string `json:"id"`
@@ -494,9 +497,12 @@ func uiMappingDigest(scope UiScope, texts map[string]string, inventoryDigest str
 		Target           string               `json:"target"`
 		Variants         []variantEnvironment `json:"variants"`
 		InventoryDigest  string               `json:"inventoryDigest"`
+		// DesignCoverage is only present when the scope declares a policy,
+		// so every other scope keeps its digest.
+		DesignCoverage *UiDesignCoveragePolicy `json:"designCoverage,omitempty"`
 	}{
 		scope.Kind, behavior, sorted(scope.Links.BehaviorEvidence), design, scope.Entrypoint, scope.Target, variants,
-		inventoryDigest,
+		inventoryDigest, scope.DesignCoverage,
 	})
 	return uiContentDigest(payload)
 }

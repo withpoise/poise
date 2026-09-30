@@ -99,20 +99,28 @@ type UiApproval struct {
 	Revision        string `json:"revision,omitempty"`
 }
 
+// UiDesignCoveragePolicy is a scope's design coverage policy: whether a
+// variant without a design is a finding, for the scope and per variant.
+type UiDesignCoveragePolicy struct {
+	Missing  string            `json:"missing,omitempty"`
+	Variants map[string]string `json:"variants,omitempty"`
+}
+
 // UiScope is one high-level UI verification scope: a flow, a surface set,
 // or a component set.
 type UiScope struct {
-	ID         string        `json:"id,omitempty"`
-	Kind       string        `json:"kind"`
-	Links      UiLinks       `json:"links"`
-	Title      string        `json:"title,omitempty"`
-	Design     UiDesign      `json:"design"`
-	Entrypoint UiEntrypoint  `json:"entrypoint"`
-	Target     string        `json:"target,omitempty"`
-	Defaults   *UiDefaults   `json:"defaults,omitempty"`
-	Variants   []UiVariant   `json:"variants"`
-	Approval   *UiApproval   `json:"approval,omitempty"`
-	extra      uiScopeExtras // not serialized
+	ID             string                  `json:"id,omitempty"`
+	Kind           string                  `json:"kind"`
+	Links          UiLinks                 `json:"links"`
+	Title          string                  `json:"title,omitempty"`
+	Design         UiDesign                `json:"design"`
+	Entrypoint     UiEntrypoint            `json:"entrypoint"`
+	Target         string                  `json:"target,omitempty"`
+	Defaults       *UiDefaults             `json:"defaults,omitempty"`
+	Variants       []UiVariant             `json:"variants"`
+	DesignCoverage *UiDesignCoveragePolicy `json:"designCoverage,omitempty"`
+	Approval       *UiApproval             `json:"approval,omitempty"`
+	extra          uiScopeExtras           // not serialized
 }
 
 // uiScopeExtras is what loading learns about a scope beyond its fields.
@@ -312,7 +320,33 @@ func uiScopeProblem(scope UiScope) string {
 	if problem := uiVariantsProblem(scope); problem != "" {
 		return problem
 	}
+	if problem := uiCoveragePolicyProblem(scope); problem != "" {
+		return problem
+	}
 	return uiApprovalProblem(scope.Approval)
+}
+
+// uiCoveragePolicyProblem checks a scope's design coverage policy: known
+// values, and only variants the scope plans.
+//
+// @implements req.designcoverage.b9137b924c6e
+func uiCoveragePolicyProblem(scope UiScope) string {
+	policy := scope.DesignCoverage
+	if policy == nil {
+		return ""
+	}
+	if policy.Missing != "" && !contains(uiCoveragePolicies, policy.Missing) {
+		return fmt.Sprintf("field designCoverage.missing must be required or optional, not %q", policy.Missing)
+	}
+	for _, variant := range sortedKeys(policy.Variants) {
+		if _, planned := scope.variant(variant); !planned {
+			return fmt.Sprintf("field designCoverage.variants names variant %q, which the scope does not plan", variant)
+		}
+		if value := policy.Variants[variant]; !contains(uiCoveragePolicies, value) {
+			return fmt.Sprintf("field designCoverage.variants.%s must be required or optional, not %q", variant, value)
+		}
+	}
+	return ""
 }
 
 func uiLinksProblem(links UiLinks) string {

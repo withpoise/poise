@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "scope": "ui.storefront.536940dd0110",
+  "provider": "file",
+  "providerVersion": "1.0.0",
+  "members": [
+    {
+      "key": "badge",
+      "kind": "component",
+      "title": "Badge",
+      "sourceDigest": "sha256:8805cdea2b197df5fd555dc359a7f5beed2e6d65de498ce3df3de94d78e1e262",
+      "design": {
+        "ref": "design/badge.png",
+        "digest": "sha256:87a24294dc28cf96ccf9271ee5cb341722795779e1696e10663ca84de97d2b0e"
+      },
+      "variants": {
+        "dark": [
+          "render"
+        ],
+        "light": [
+          "render"
+        ]
+      }
+    },
+    {
+      "key": "button",
+      "kind": "component",
+      "title": "Button",
+      "sourceDigest": "sha256:c3e2d78f3ff335724b4029f06505b511e4f8f01e258828de29849b36b40b55d0",
+      "variants": {
+        "dark": [
+          "render"
+        ],
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "dark": {
+          "locator": "design/button-dark.png",
+          "digest": "sha256:424b4b23934ad3358969547f325bfbfb624a69c103c553d3f327d0a9602a327b"
+        },
+        "light": {
+          "locator": "design/button-light.png",
+          "digest": "sha256:9f20ba68edd99f57151bf27ad59109b161a54e73fea9de11c7f9ccc40627060e"
+        }
+      }
+    },
+    {
+      "key": "field",
+      "kind": "component",
+      "title": "Field",
+      "sourceDigest": "sha256:c0d2856b74d0df05b9d4456b177950351bd88e98b77f12574dfb7a911acee0d0",
+      "variants": {
+        "dark": [
+          "render"
+        ],
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/field-light.png",
+          "digest": "sha256:9b4aae28c3f65ed20ae60dbea7f74d3ed644ecce763105287aadd7bebf357db9"
+        }
+      }
+    },
+    {
+      "key": "icon",
+      "kind": "component",
+      "title": "Icon",
+      "sourceDigest": "sha256:c2d4b446a44ce54fab8e01150e24dd24f3d850c7c14dcfe31f6321341dd86874",
+      "variants": {
+        "dark": [
+          "render"
+        ],
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "dark": {
+          "notApplicable": "Icons inherit the text color, so one light design serves both themes."
+        },
+        "light": {
+          "locator": "design/components.png",
+          "digest": "sha256:5549471341c2bc97191c54356ed949943698258289a74bbbf1ad39e0a9cd6510"
+        }
+      }
+    }
+  ],
+  "digest": "sha256:71f60cdc31d190533201a7933067531cd9535aa247a0d9fa1b02a3b793803417"
+}

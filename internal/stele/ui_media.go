@@ -31,6 +31,7 @@ var uiMediaTypes = map[string][]string{
 	"recording":     {"video/mp4", "video/webm"},
 	"accessibility": {"application/json"},
 	"interaction":   {"application/json"},
+	"thumbnail":     {"image/png", "image/jpeg", "image/webp"},
 }
 
 // uiAllowedMediaTypes is every media type a manifest may declare.
