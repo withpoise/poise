@@ -1,0 +1,567 @@
+{
+  "schemaVersion": 1,
+  "phase": "plan",
+  "scope": {
+    "kind": "change",
+    "id": "checkout-ui"
+  },
+  "selection": {},
+  "revision": "e26be0e089610fd24e31906b38743e4a6eb286e2",
+  "digest": "sha256:bd0bb7e7c9420a9c3dd87c79242cb873eeea2d8ceb6e4ee934f551722fb98210",
+  "repository": {
+    "dirty": false
+  },
+  "status": {
+    "planApproval": "unapproved",
+    "linkage": "not-applicable",
+    "execution": "not-applicable",
+    "humanReview": "not-reviewed"
+  },
+  "plan": {
+    "markdownVersion": 1,
+    "artifacts": [
+      {
+        "kind": "proposal",
+        "path": "openspec/changes/checkout-ui/proposal.md",
+        "presence": "present",
+        "format": "markdown",
+        "digest": "sha256:5cee1b8208724f139c68a2f58a74b449371ecf6c0655dbfd8e75df45d3af74d5",
+        "text": "## Why\n\nThe storefront checkout and its components have designs for desktop and mobile, light and dark, but reviewers cannot see which designs exist before they approve the UI plan.\n\n## What Changes\n\n- Present the checkout journey as a flow with a recording of its review step.\n- Present the storefront components as a component set in light and dark.\n\n## Impact\n\n- New `src/storefront.ts` surface and its capture producer.\n"
+      },
+      {
+        "kind": "specification",
+        "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+        "presence": "present",
+        "format": "markdown",
+        "digest": "sha256:d60169ff2a0282b28832efdabbd6e8ddb3aad8c81e4764ddf7fd88d93dc00293",
+        "text": "\u003c!-- stele: spec v1 --\u003e\n## ADDED Requirements\n\n### Requirement: Checkout journey\nVerification-ID: req.storefront.1a2b3c4d5e6f\n\nThe storefront SHALL take a shopper from the cart to a confirmed order.\n\n#### Scenario: Complete a purchase\nVerification-ID: scn.storefront.2b3c4d5e6f7a\n\n- **WHEN** a shopper pays for the cart\n- **THEN** the order is confirmed\n\n### Requirement: Storefront components\nVerification-ID: req.storefront.3c4d5e6f7a8b\n\nThe storefront SHALL build its screens from the design-system components.\n\n#### Scenario: Components render as designed\nVerification-ID: scn.storefront.4d5e6f7a8b9c\n\n- **WHEN** a component is shown in the light or dark theme\n- **THEN** it renders as its design shows\n"
+      },
+      {
+        "kind": "design",
+        "path": "openspec/changes/checkout-ui/design.md",
+        "presence": "present",
+        "format": "markdown",
+        "digest": "sha256:32322b091a31d0545a722ee4dab6503d9bcdf3f565fc5cece836b2ef5cb15d46",
+        "text": "## Decisions\n\n### Require every checkout design\n\nThe checkout flow requires a design for each checkpoint and variant (`req.storefront.1a2b3c4d5e6f`); the components only show their gaps.\n"
+      },
+      {
+        "kind": "tasks",
+        "path": "openspec/changes/checkout-ui/tasks.md",
+        "presence": "present",
+        "format": "markdown",
+        "digest": "sha256:6f6e7bb453180bbc4f97ca80df70a39a7f4e1456bb5f9a07dec6a1a0718e5a03",
+        "text": "## 1. Storefront\n\n- [x] 1.1 Present the checkout journey (`req.storefront.1a2b3c4d5e6f`)\n- [ ] 1.2 Present the storefront components (`req.storefront.3c4d5e6f7a8b`)\n"
+      },
+      {
+        "kind": "verification-plan",
+        "path": "openspec/changes/checkout-ui/linkage-plan.json",
+        "presence": "present",
+        "format": "json",
+        "digest": "sha256:711fd633d9d13a225385029f2205413eaaec88d0a7c1785bed9acec6d2f505bf"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "req.storefront.1a2b3c4d5e6f",
+        "title": "Checkout journey",
+        "text": "The storefront SHALL take a shopper from the cart to a confirmed order.",
+        "source": {
+          "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+          "line": 4
+        },
+        "links": [
+          {
+            "kind": "design",
+            "path": "openspec/changes/checkout-ui/design.md",
+            "line": 5
+          },
+          {
+            "kind": "tasks",
+            "path": "openspec/changes/checkout-ui/tasks.md",
+            "line": 3
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "scn.storefront.2b3c4d5e6f7a",
+            "title": "Complete a purchase",
+            "text": "- **WHEN** a shopper pays for the cart\n- **THEN** the order is confirmed",
+            "steps": [
+              {
+                "keyword": "WHEN",
+                "text": "a shopper pays for the cart"
+              },
+              {
+                "keyword": "THEN",
+                "text": "the order is confirmed"
+              }
+            ],
+            "source": {
+              "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+              "line": 9
+            },
+            "requirementId": "req.storefront.1a2b3c4d5e6f",
+            "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+            "evidenceIds": [
+              "scn.storefront.2b3c4d5e6f7a.unit"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "req.storefront.3c4d5e6f7a8b",
+        "title": "Storefront components",
+        "text": "The storefront SHALL build its screens from the design-system components.",
+        "source": {
+          "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+          "line": 15
+        },
+        "links": [
+          {
+            "kind": "tasks",
+            "path": "openspec/changes/checkout-ui/tasks.md",
+            "line": 4
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "scn.storefront.4d5e6f7a8b9c",
+            "title": "Components render as designed",
+            "text": "- **WHEN** a component is shown in the light or dark theme\n- **THEN** it renders as its design shows",
+            "steps": [
+              {
+                "keyword": "WHEN",
+                "text": "a component is shown in the light or dark theme"
+              },
+              {
+                "keyword": "THEN",
+                "text": "it renders as its design shows"
+              }
+            ],
+            "source": {
+              "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+              "line": 20
+            },
+            "requirementId": "req.storefront.3c4d5e6f7a8b",
+            "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+            "evidenceIds": [
+              "scn.storefront.4d5e6f7a8b9c.unit"
+            ]
+          }
+        ]
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "scn.storefront.2b3c4d5e6f7a",
+        "title": "Complete a purchase",
+        "text": "- **WHEN** a shopper pays for the cart\n- **THEN** the order is confirmed",
+        "steps": [
+          {
+            "keyword": "WHEN",
+            "text": "a shopper pays for the cart"
+          },
+          {
+            "keyword": "THEN",
+            "text": "the order is confirmed"
+          }
+        ],
+        "source": {
+          "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+          "line": 9
+        },
+        "requirementId": "req.storefront.1a2b3c4d5e6f",
+        "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+        "evidenceIds": [
+          "scn.storefront.2b3c4d5e6f7a.unit"
+        ]
+      },
+      {
+        "id": "scn.storefront.4d5e6f7a8b9c",
+        "title": "Components render as designed",
+        "text": "- **WHEN** a component is shown in the light or dark theme\n- **THEN** it renders as its design shows",
+        "steps": [
+          {
+            "keyword": "WHEN",
+            "text": "a component is shown in the light or dark theme"
+          },
+          {
+            "keyword": "THEN",
+            "text": "it renders as its design shows"
+          }
+        ],
+        "source": {
+          "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+          "line": 20
+        },
+        "requirementId": "req.storefront.3c4d5e6f7a8b",
+        "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+        "evidenceIds": [
+          "scn.storefront.4d5e6f7a8b9c.unit"
+        ]
+      }
+    ],
+    "entries": [
+      {
+        "evidenceId": "scn.storefront.2b3c4d5e6f7a.unit",
+        "scenarioId": "scn.storefront.2b3c4d5e6f7a",
+        "requirementId": "req.storefront.1a2b3c4d5e6f",
+        "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+        "level": "unit",
+        "rationale": "The journey's order confirmation is in-process logic.",
+        "placement": "tests/storefront.test.ts",
+        "approval": "unapproved",
+        "suggestion": true
+      },
+      {
+        "evidenceId": "scn.storefront.4d5e6f7a8b9c.unit",
+        "scenarioId": "scn.storefront.4d5e6f7a8b9c",
+        "requirementId": "req.storefront.3c4d5e6f7a8b",
+        "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+        "level": "unit",
+        "rationale": "Component selection is a pure mapping.",
+        "placement": "tests/storefront.test.ts",
+        "approval": "unapproved",
+        "suggestion": true
+      }
+    ],
+    "designCoverage": [
+      {
+        "scope": "ui.storefront.536940dd0110",
+        "behavior": [
+          "scn.storefront.4d5e6f7a8b9c"
+        ],
+        "variants": [
+          {
+            "key": "light",
+            "policy": "optional",
+            "policySource": "default"
+          },
+          {
+            "key": "dark",
+            "policy": "optional",
+            "policySource": "default"
+          }
+        ],
+        "rows": [
+          {
+            "key": "badge",
+            "kind": "component",
+            "title": "Badge",
+            "cells": [
+              {
+                "variant": "light",
+                "state": "present",
+                "design": {
+                  "locator": "design/badge.png",
+                  "digest": "sha256:87a24294dc28cf96ccf9271ee5cb341722795779e1696e10663ca84de97d2b0e",
+                  "memberWide": true
+                }
+              },
+              {
+                "variant": "dark",
+                "state": "present",
+                "design": {
+                  "locator": "design/badge.png",
+                  "digest": "sha256:87a24294dc28cf96ccf9271ee5cb341722795779e1696e10663ca84de97d2b0e",
+                  "memberWide": true
+                }
+              }
+            ]
+          },
+          {
+            "key": "button",
+            "kind": "component",
+            "title": "Button",
+            "cells": [
+              {
+                "variant": "light",
+                "state": "present",
+                "design": {
+                  "locator": "design/button-light.png",
+                  "digest": "sha256:9f20ba68edd99f57151bf27ad59109b161a54e73fea9de11c7f9ccc40627060e"
+                }
+              },
+              {
+                "variant": "dark",
+                "state": "present",
+                "design": {
+                  "locator": "design/button-dark.png",
+                  "digest": "sha256:424b4b23934ad3358969547f325bfbfb624a69c103c553d3f327d0a9602a327b"
+                }
+              }
+            ]
+          },
+          {
+            "key": "field",
+            "kind": "component",
+            "title": "Field",
+            "cells": [
+              {
+                "variant": "light",
+                "state": "present",
+                "design": {
+                  "locator": "design/field-light.png",
+                  "digest": "sha256:9b4aae28c3f65ed20ae60dbea7f74d3ed644ecce763105287aadd7bebf357db9"
+                }
+              },
+              {
+                "variant": "dark",
+                "state": "missing-optional"
+              }
+            ]
+          },
+          {
+            "key": "icon",
+            "kind": "component",
+            "title": "Icon",
+            "cells": [
+              {
+                "variant": "light",
+                "state": "present",
+                "design": {
+                  "locator": "design/components.png",
+                  "digest": "sha256:5549471341c2bc97191c54356ed949943698258289a74bbbf1ad39e0a9cd6510"
+                }
+              },
+              {
+                "variant": "dark",
+                "state": "not-applicable",
+                "reason": "Icons inherit the text color, so one light design serves both themes."
+              }
+            ]
+          }
+        ],
+        "counts": {
+          "present": 6,
+          "missingRequired": 0,
+          "missingOptional": 1,
+          "notApplicable": 1
+        }
+      },
+      {
+        "scope": "ui.storefront.701e258f646e",
+        "behavior": [
+          "req.storefront.1a2b3c4d5e6f",
+          "scn.storefront.2b3c4d5e6f7a"
+        ],
+        "variants": [
+          {
+            "key": "desktop",
+            "policy": "required",
+            "policySource": "scope"
+          },
+          {
+            "key": "mobile",
+            "policy": "required",
+            "policySource": "scope"
+          }
+        ],
+        "rows": [
+          {
+            "key": "cart",
+            "kind": "checkpoint",
+            "order": 1,
+            "title": "Cart",
+            "cells": [
+              {
+                "variant": "desktop",
+                "state": "present",
+                "design": {
+                  "locator": "design/cart-desktop.png",
+                  "digest": "sha256:9a51cad88590be2af572eeb2238f438f6925a6c369307cff77b071946d1e9f61"
+                }
+              },
+              {
+                "variant": "mobile",
+                "state": "present",
+                "design": {
+                  "locator": "design/cart-mobile.png",
+                  "digest": "sha256:6dc2233ac13aafb00577a79a71b76d786d3d3ca73734421f9ed663c6afbd98f9"
+                }
+              }
+            ]
+          },
+          {
+            "key": "payment",
+            "kind": "checkpoint",
+            "order": 2,
+            "title": "Payment",
+            "change": "moved",
+            "approvedOrder": 3,
+            "cells": [
+              {
+                "variant": "desktop",
+                "state": "present",
+                "design": {
+                  "locator": "design/payment-desktop.png",
+                  "digest": "sha256:f05ff4ba8c4b9e3811f2ee66e579b4f50c49e101045050703e2c58d0c4b961b6"
+                }
+              },
+              {
+                "variant": "mobile",
+                "state": "missing-required"
+              }
+            ]
+          },
+          {
+            "key": "address",
+            "kind": "checkpoint",
+            "order": 3,
+            "title": "Address",
+            "change": "moved",
+            "approvedOrder": 2,
+            "cells": [
+              {
+                "variant": "desktop",
+                "state": "present",
+                "design": {
+                  "locator": "design/address-desktop.png",
+                  "digest": "sha256:f4999313ae630c0799a1cfde648685582cf2e11227c2cece962876e48f8d04d3"
+                }
+              },
+              {
+                "variant": "mobile",
+                "state": "not-applicable"
+              }
+            ]
+          },
+          {
+            "key": "review",
+            "kind": "checkpoint",
+            "order": 4,
+            "title": "Review",
+            "change": "added",
+            "cells": [
+              {
+                "variant": "desktop",
+                "state": "present",
+                "design": {
+                  "locator": "design/review-desktop.png",
+                  "digest": "sha256:be1edbbe270b619b18908ab9af0d56c3cf854db4232281e6b1d65019075f3114"
+                }
+              },
+              {
+                "variant": "mobile",
+                "state": "present",
+                "design": {
+                  "locator": "design/review-mobile.png",
+                  "digest": "sha256:861f106f3662425a98e52e0840d4f2bd17130f94701a918bcc6bc811b62dd8bd"
+                }
+              }
+            ]
+          }
+        ],
+        "removed": [
+          {
+            "key": "confirmation",
+            "kind": "checkpoint",
+            "order": 4,
+            "title": "Confirmation"
+          }
+        ],
+        "recording": {
+          "design": {
+            "provider": "file",
+            "locator": "design/checkout-flow.png",
+            "digest": "sha256:e8a152d283fc14d862cc96e8f64e1a570f5dc1dbb66609bec5430df77f4e2211"
+          },
+          "cells": [
+            {
+              "variant": "desktop",
+              "state": "present",
+              "checkpoints": [
+                "review"
+              ]
+            },
+            {
+              "variant": "mobile",
+              "state": "not-applicable"
+            }
+          ]
+        },
+        "counts": {
+          "present": 6,
+          "missingRequired": 1,
+          "missingOptional": 0,
+          "notApplicable": 1
+        }
+      }
+    ]
+  },
+  "attention": [
+    {
+      "class": "missing",
+      "code": "design-missing",
+      "reason": "ui.storefront.701e258f646e has no mobile design for payment, which the scope policy requires",
+      "target": {
+        "kind": "ui-design",
+        "id": "ui.storefront.701e258f646e.payment.mobile",
+        "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+        "requirementId": "req.storefront.1a2b3c4d5e6f",
+        "scenarioId": "scn.storefront.2b3c4d5e6f7a"
+      }
+    },
+    {
+      "class": "pending-decision",
+      "code": "human-review-pending",
+      "reason": "No reviewer has signed off on this review yet",
+      "target": {
+        "kind": "change",
+        "id": "checkout-ui"
+      }
+    },
+    {
+      "class": "suggestion",
+      "code": "evidence-suggested",
+      "reason": "Proposed unit evidence scn.storefront.2b3c4d5e6f7a.unit awaits explicit plan approval",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.storefront.2b3c4d5e6f7a.unit",
+        "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+        "requirementId": "req.storefront.1a2b3c4d5e6f",
+        "scenarioId": "scn.storefront.2b3c4d5e6f7a"
+      }
+    },
+    {
+      "class": "suggestion",
+      "code": "evidence-suggested",
+      "reason": "Proposed unit evidence scn.storefront.4d5e6f7a8b9c.unit awaits explicit plan approval",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.storefront.4d5e6f7a8b9c.unit",
+        "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+        "requirementId": "req.storefront.3c4d5e6f7a8b",
+        "scenarioId": "scn.storefront.4d5e6f7a8b9c"
+      }
+    }
+  ],
+  "attentionTotal": 4,
+  "humanReview": {
+    "status": "not-reviewed"
+  },
+  "actions": [
+    {
+      "kind": "approve-plan",
+      "scope": {
+        "kind": "change",
+        "id": "checkout-ui"
+      },
+      "evidenceIds": [
+        "scn.storefront.2b3c4d5e6f7a.unit",
+        "scn.storefront.4d5e6f7a8b9c.unit"
+      ]
+    },
+    {
+      "kind": "record-review",
+      "scope": {
+        "kind": "change",
+        "id": "checkout-ui"
+      },
+      "decisions": [
+        "approved",
+        "changes-requested"
+      ]
+    }
+  ]
+}

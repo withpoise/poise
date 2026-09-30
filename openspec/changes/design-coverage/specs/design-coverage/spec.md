@@ -46,7 +46,7 @@ Each cell SHALL have exactly one state:
 - `missing-required` when the member lists the variant, declares nothing for it, and the variant's policy is `required`;
 - `missing-optional` in the same case when the policy is `optional`.
 
-A member's scope-wide or member-wide design reference SHALL NOT make a variant cell `present`. Each row SHALL carry the member's change against the approved snapshot, `added`, `moved` with its approved position, or `changed`, when there is one. Members of the approved snapshot that the current inventory lacks SHALL follow the current rows as `removed` rows without cells, in their approved order. The matrix SHALL carry the number of cells in each state.
+A member's member-wide `design` reference SHALL make `present` every variant cell of that member that the member lists and declares nothing for, with the reference's path as the locator and its digest; a variant's own declaration SHALL take precedence over it. The scope's own design source SHALL NOT make a cell `present`. Each row SHALL carry the member's change against the approved snapshot, `added`, `moved` with its approved position, or `changed`, when there is one. Members of the approved snapshot that the current inventory lacks SHALL follow the current rows as `removed` rows without cells, in their approved order. The matrix SHALL carry the number of cells in each state.
 
 A flow scope SHALL add one recording row after its checkpoint rows, with one cell per variant. The cell SHALL list the checkpoints whose `recording` capture the inventory plans for that variant, SHALL carry the scope's flow design source, and SHALL be `not-applicable` when no checkpoint plans a recording for that variant.
 

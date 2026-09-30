@@ -34,7 +34,7 @@ A member gains an optional `designs` object: variant key → `{locator, selector
 
 - *Alternative: declare designs in `ui-verification-plan.json`.* Rejected: the plan is high-level on purpose (`stele-plan` forbids one entry per screen), and designs change with the design tool, which is exactly what discovery refreshes.
 - *Alternative: a separate coverage file written by the adapter.* Rejected: a second artifact with its own freshness and digest, while the inventory already has refresh, delta, and approval semantics.
-- *Alternative: infer presence from the existing member `design` reference.* Rejected: one file cannot say which variant it covers; counting it for every variant would hide exactly the gaps this change exists to show. A member-wide `design` stays shown as today but never makes a cell `present` (see Open questions).
+- *Alternative: ignore the existing member `design` reference.* Rejected by the maintainer: a member-wide `design` is the adapter saying that one design serves all of the member's variants, so it counts as `present` for every variant the member lists and declares nothing for. A variant's own declaration, a design or a `notApplicable` reason, takes precedence. The cell names the member-wide file as its design, so a reviewer sees where the design came from.
 
 Design cells reuse the scope provider: a remote locator must start with an allowed prefix of the scope's provider; a `file` locator is contained and digest-checked at discovery only, like member references today.
 
@@ -113,9 +113,14 @@ No migration is required. Projects without a UI plan are byte-identical. Project
 
 ## Open Questions
 
-1. **Member-wide `design` references.** Should an existing member `design` (one contained file) count as `present` for a member with exactly one applicable variant? This change says never, to avoid hiding gaps; a narrow exception would reduce noise for single-variant members.
-2. **"Members the change touches."** Rows are the scope's inventory members. Should a later change narrow the implementation-phase matrix to members whose `implementation` reference or `@presents` source appears in the snapshot's changed files?
-3. **Optional gaps as suggestions.** Should `missing-optional` cells appear as `suggestion`-class attention items, or stay silent as specified?
+Resolved with the maintainer before implementation:
+
+1. **Member-wide `design` references.** A member-wide `design` counts as `present` for every variant the member lists, unless the variant declares its own design or `notApplicable` reason.
+2. **"Members the change touches."** Rows are the members of the scopes the change's UI plan names; there is no further narrowing.
+3. **Optional gaps.** `missing-optional` cells are shown as information only and add no attention item, not even a suggestion.
+
+Still open, as follow-ups:
+
 4. **Figma and Paper adapters need flow mappings (follow-up, not in this change).** `@stele/ui-figma` and `@stele/ui-paper` map only screens and components today. Flow coverage is usable end to end with them only once they map a flow scope's checkpoints, for example from ordered frames in a section or from prototype connections starting at a flow's starting point, and emit per-variant `designs` for each checkpoint.
 5. **Provenance of derived members.** Does the core inventory need a provider-neutral field saying a member was derived from the provider's own code mapping (for example an `origin` with an opaque reference), so review can show that a component's identity comes from Code Connect or Paper rather than from the adapter's own discovery? This change adds none; members derived that way are ordinary members.
 6. **Behavior pinned to design regions (follow-up).** A browser could show which parts of a screen or checkpoint are specified if a requirement or scenario could be linked to a region of a design (a node or a rectangle, Zeplin-annotation style). Should the member contract reserve room for this, for example an optional per-member `regions` list with a key, a per-variant node reference or rectangle in design coordinates, and linked requirement or scenario IDs validated like scope links (`UI_PLAN_UNKNOWN_ID`), or should scope links carry per-link node references instead? This change reserves nothing. Adding an optional field later is additive for Stele's contracts, but because inventories are decoded strictly, an older Stele would reject inventories from an adapter that emits it, so the field should be settled before adapters depend on it.

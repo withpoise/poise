@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Design coverage for UI scopes.** Every UI scope shows which of its members have a design for each planned variant: `present`, `missing-required`, `missing-optional`, or `not-applicable`. Flows show their checkpoints in order with `added`, `moved`, and `removed` marks and a recording row per variant. `stele ui show` prints the matrix in both phases, and `UiReviewV1`, the verification report's `ui` scopes (without thumbnails), and the `plan` and `implementation` bodies of `ReviewSnapshotV1` add it as the optional field `designCoverage`; implementation-phase cells carry their capture states. `stele ui approve` shows it before asking. See [Design coverage](https://jensvansteen.github.io/stele/guide/ui-verification#design-coverage).
+- Adapters declare per-variant designs with the optional member field `designs` of `UiAdapterInventoryV1`: a locator, selector, digest, and optional display-only thumbnail, or a `notApplicable` reason. A member-wide `design` counts for every variant without its own declaration. Discovery rejects a malformed declaration and reports an unsafe locator or thumbnail as `UI_REFERENCE_UNSAFE`. Thumbnails are not part of the inventory digest and are left out of approved snapshots. An inventory without `designs` keeps its digest.
+- A design coverage policy, `ui.designCoverage.missing` in `stele.config.json` and `designCoverage` on a UI scope with per-variant overrides, makes a gap `required`; each `missing-required` cell is the new error `UI_DESIGN_MISSING` in both stages and a `design-missing` attention item of review snapshots. The default is `optional`, so no current project gains a finding. A scope's declared policy joins its mapping digest; the project policy does not.
+- Review snapshots of a change or the current specifications with a UI plan now carry design coverage, so their digest changes once: a human review decision recorded on such a change before upgrading shows as stale and needs to be made again. Snapshots without a UI plan are unchanged, and `schemaVersion` stays `1`.
+- The canonical review fixtures add the `checkout-ui` project with `plan-design-coverage.json` and `implementation-design-coverage.json`; the existing snapshots are unchanged.
+
 ## 0.1.0-rc.14 — Release candidate
 
 Everything below, up to 0.1.0-rc.6, is new since that release: 0.1.0-rc.7 and rc.8 were published without their own notes, and rc.9–rc.13 were never published.
