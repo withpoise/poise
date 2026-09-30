@@ -1412,3 +1412,37 @@ func TestStepSummaryRespectsGitHubsLimit(t *testing.T) {
 		t.Fatalf("a full step summary changed the run: %d, %q", code, runStderr)
 	}
 }
+
+// @verifies scn.ids.4f8911cdd5c5.unit
+func TestMigrateCheckWritesNothing(t *testing.T) {
+	root := fixtureRoot(t)
+	current := annotationCanonical + "\n### Requirement: Keep\nVerification-ID: req.keep.aaaaaaaaaaaa\n"
+	writeFixture(t, root, "openspec/specs/keep/spec.md", current)
+	code, stdout, stderr := runCommand(t, "ids", "--migrate", "--check", "--root", root)
+	if code != 1 || !strings.Contains(stdout, "WOULD MIGRATE openspec/specs/keep/spec.md") ||
+		!strings.Contains(stdout, "1 specification files are not format version 2 yet") ||
+		readTestFile(t, root, "openspec/specs/keep/spec.md") != current {
+		t.Fatalf("check = %d, %q, %q", code, stdout, stderr)
+	}
+	if code, stdout, stderr = runCommand(t, "ids", "--migrate", "--root", root); code != 0 {
+		t.Fatalf("migrate = %d, %q, %q", code, stdout, stderr)
+	}
+	if code, stdout, stderr = runCommand(t, "ids", "--migrate", "--check", "--root", root); code != 0 {
+		t.Fatalf("check after the migration = %d, %q, %q", code, stdout, stderr)
+	}
+}
+
+// @verifies scn.ids.4d28dc7c702b.unit
+func TestMigrateRefusesOneChange(t *testing.T) {
+	root := fixtureRoot(t)
+	writeFixture(t, root, "openspec/changes/grow/specs/keep/spec.md",
+		annotationCanonical+"\n### Requirement: Keep\nVerification-ID: req.keep.aaaaaaaaaaaa\n")
+	code, stdout, stderr := runCommand(t, "ids", "--migrate", "--change", "grow", "--root", root)
+	if code != 2 || stdout != "" ||
+		!strings.Contains(stderr, "covers the current specifications and every active change") {
+		t.Fatalf("migrate --change = %d, %q, %q", code, stdout, stderr)
+	}
+	if !strings.Contains(readTestFile(t, root, "openspec/changes/grow/specs/keep/spec.md"), "Verification-ID:") {
+		t.Fatal("a refused migration wrote a file")
+	}
+}

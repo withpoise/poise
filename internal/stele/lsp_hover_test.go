@@ -250,6 +250,8 @@ func TestLSPHoverShowsARequirementsImplementationFlow(t *testing.T) {
 	root := lspFlowFixture(t)
 	_, text := hoverAt(t, openLSP(t, root, lspCapabilities()), root, lspChangeSpec, 3, 5)
 	want := strings.Join([]string{
+		"**Verification-ID:** `req.demo.aaaaaaaaaaaa`",
+		"",
 		"**Requirement:** Return value · `example`",
 		"",
 		"The system SHALL return the stored value.",

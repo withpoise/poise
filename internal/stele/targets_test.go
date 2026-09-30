@@ -960,7 +960,7 @@ func TestTargetsFromKeepsAndRemovesTargets(t *testing.T) {
 	for file, want := range map[string]string{
 		"kept":    "<!-- stele: spec v1; targets: ios -->\n# kept\n",
 		"removed": annotationCanonical + "\n# removed\n",
-		"plain":   annotationCanonical + "\n# plain\n",
+		"plain":   annotationCanonicalV2 + "\n# plain\n",
 	} {
 		if content := readTestFile(t, root, "openspec/specs/"+file+"/spec.md"); content != want {
 			t.Fatalf("%s = %q", file, content)

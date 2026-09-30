@@ -93,19 +93,22 @@ func TestLSPAnnotationQuickFixWritesTheBytesOfAnnotate(t *testing.T) {
 		"",
 	} {
 		for _, encoding := range []string{encodingUTF16, encodingUTF8} {
-			edit, missing := annotationEdit("spec.md", text, encoding)
-			if !missing || applyTextEdit(text, edit, encoding) != insertAnnotation(text) {
+			edit, missing := annotationEdit("spec.md", text, encoding, SpecAnnotation{})
+			annotated := insertAnnotation(text, chooseAnnotationVersion(text, SpecAnnotation{}))
+			if !missing || applyTextEdit(text, edit, encoding) != annotated {
 				t.Fatalf("%s edit of %q = %#v", encoding, text, edit)
 			}
 		}
 	}
-	if edit, _ := annotationEdit("spec.md", byteOrderMark+"x", encodingUTF16); edit.Range.Start.Character != 1 {
+	none := SpecAnnotation{}
+	if edit, _ := annotationEdit("spec.md", byteOrderMark+"x", encodingUTF16, none); edit.Range.Start.Character != 1 {
 		t.Fatalf("UTF-16 edit after a byte order mark = %#v", edit)
 	}
-	if edit, _ := annotationEdit("spec.md", byteOrderMark+"x", encodingUTF8); edit.Range.Start.Character != 3 {
+	if edit, _ := annotationEdit("spec.md", byteOrderMark+"x", encodingUTF8, none); edit.Range.Start.Character != 3 {
 		t.Fatalf("UTF-8 edit after a byte order mark = %#v", edit)
 	}
-	if edit, _ := annotationEdit("spec.md", "a\r\nb", encodingUTF16); edit.NewText != annotationCanonical+"\r\n" {
+	if edit, _ := annotationEdit("spec.md", "a\r\nb", encodingUTF16, none); edit.NewText !=
+		annotationCanonicalV2+"\r\n" {
 		t.Fatalf("CRLF edit = %#v", edit)
 	}
 }
@@ -116,11 +119,11 @@ func TestLSPLeavesBrokenAnnotationsToAPerson(t *testing.T) {
 	client := openLSP(t, root, lspCapabilities())
 	for index, text := range []string{
 		"<!-- stele: spec -->\n" + unannotatedSpec,
-		"<!-- stele: spec v2 -->\n" + unannotatedSpec,
+		"<!-- stele: spec v3 -->\n" + unannotatedSpec,
 		"## ADDED Requirements\n\n<!-- stele: spec v1 -->\n" +
 			strings.TrimPrefix(unannotatedSpec, "## ADDED Requirements\n"),
 	} {
-		if _, offered := annotationEdit("spec.md", text, encodingUTF16); offered {
+		if _, offered := annotationEdit("spec.md", text, encodingUTF16, SpecAnnotation{}); offered {
 			t.Fatalf("an annotation edit was offered for %q", text)
 		}
 		uri := openDocument(client, root, lspChangeSpec, text, index+1)
@@ -161,7 +164,8 @@ func TestLSPAppliesTheAnnotationFixThroughACommand(t *testing.T) {
 	}
 	edit := applied.Edit.Changes[uri]
 	if applied.Label != "Add Stele annotation" || len(edit) != 1 ||
-		applyTextEdit(unannotatedSpec, edit[0], encodingUTF16) != insertAnnotation(unannotatedSpec) {
+		applyTextEdit(unannotatedSpec, edit[0], encodingUTF16) != insertAnnotation(unannotatedSpec,
+			chooseAnnotationVersion(unannotatedSpec, SpecAnnotation{})) {
 		t.Fatalf("applyEdit = %s", edits[0].Params)
 	}
 	writeFixture(t, root, lspChangeSpec, evidenceSpec)
@@ -173,5 +177,38 @@ func TestLSPAppliesTheAnnotationFixThroughACommand(t *testing.T) {
 		if failed.Error == nil {
 			t.Fatalf("addAnnotation %s = %#v", target, failed)
 		}
+	}
+}
+
+// @verifies scn.languageserver.3e1017373b19.unit
+func TestLSPAnnotationQuickFixFollowsTheChosenVersion(t *testing.T) {
+	root := lspFixture(t)
+	for text, want := range map[string]string{
+		hideMetadata(unannotatedSpec): annotationCanonicalV2 + "\n",
+		unannotatedSpec:               annotationCanonical + "\n",
+	} {
+		writeFixture(t, root, lspChangeSpec, text)
+		client := openLSP(t, root, lspCapabilities())
+		uri := openDocument(client, root, lspChangeSpec, text, 1)
+		var actions []lspCodeAction
+		client.result(codeActionsAt(client, uri, 0, nil), &actions)
+		if len(actions) != 1 || actions[0].Edit.DocumentChanges[0].Edits[0].NewText != want {
+			t.Fatalf("actions for %q = %#v", text[:40], actions)
+		}
+		edit := actions[0].Edit.DocumentChanges[0].Edits[0]
+		if applyTextEdit(text, edit, encodingUTF16) != insertAnnotation(text, chooseAnnotationVersion(text,
+			currentSpecAnnotation(root, lspChangeSpec))) {
+			t.Fatalf("the fix is not what stele annotate writes for %q", text[:40])
+		}
+	}
+	if currentSpecAnnotation(root, "openspec/specs/demo/spec.md").State != annotationMissing ||
+		currentSpecAnnotation(root, "openspec/changes/archive/x/specs/demo/spec.md").State != annotationMissing ||
+		currentSpecAnnotation(root, "openspec/changes/example/specs/none/spec.md").State != annotationMissing {
+		t.Fatal("a file that is not a delta spec with a current specification has a current annotation")
+	}
+	writeFixture(t, root, "openspec/specs/demo/spec.md", annotationCanonical+"\n# demo\n")
+	if current := currentSpecAnnotation(root, lspChangeSpec); current.State != annotationAnnotated ||
+		current.Version != "v1" {
+		t.Fatalf("the current annotation of a delta spec = %#v", current)
 	}
 }

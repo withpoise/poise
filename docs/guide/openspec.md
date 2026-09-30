@@ -14,7 +14,7 @@ The `stele-propose`, `stele-apply`, and `stele-archive` skills are the default e
 | `stele` workflow schema | `openspec/schemas/stele/` | A fork of `spec-driven` with a `verification` artifact between `design` and `tasks`. It generates `linkage-plan.json`, and `tasks` and apply require it. |
 | Default schema | `schema:` in `openspec/config.yaml` | Switched from `spec-driven` to `stele`. Any other default stays selected, and init prints how to switch. |
 | Apply and archive guidance | `operations` in `openspec/config.yaml` | Reminders to confirm the verification levels, add anchors, run the Stele gates, and restore the annotation after archiving. An archive entry written by an earlier Stele is replaced, not duplicated. |
-| Annotated specification template | `openspec/schemas/stele/templates/spec.md` | Starts new delta specs with the [`<!-- stele: spec v1 -->` annotation](/concepts/spec-format). |
+| Annotated specification template | `openspec/schemas/stele/templates/spec.md` | Starts new delta specs with the [`<!-- stele: spec v2 -->` annotation](/concepts/spec-format). |
 | Planning rule | `rules.verification` in `openspec/config.yaml` | Points the `verification` artifact to the `stele-plan` skill. |
 
 Your own configuration and comments are kept, and init only adds entries that are missing.

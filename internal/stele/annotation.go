@@ -8,15 +8,18 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 )
 
 // The annotation that marks a Stele specification file. Stele always writes
 // the canonical form; readers accept the grammar in docs/concepts/spec-format.md.
 const (
-	annotationCanonical = "<!-- stele: spec v1 -->"
-	annotationVersion   = "v1"
-	byteOrderMark       = "\xef\xbb\xbf"
+	annotationCanonical   = "<!-- stele: spec v1 -->"
+	annotationCanonicalV2 = "<!-- stele: spec v2 -->"
+	annotationVersionV1   = "v1"
+	annotationVersionV2   = "v2"
+	byteOrderMark         = "\xef\xbb\xbf"
 )
 
 // Annotation states of a specification file.
@@ -96,7 +99,7 @@ func (classifier *annotationClassifier) line(number int, text string) {
 		return
 	}
 	classifier.annotation.Version = match[1]
-	classifier.annotation.State = choose(match[1] == annotationVersion, annotationAnnotated, annotationUnsupported)
+	classifier.annotation.State = choose(versionForm(match[1]) != "", annotationAnnotated, annotationUnsupported)
 	// Text before the first ";" is whitespace; every part after one is a field.
 	for _, field := range strings.Split(match[2], ";")[1:] {
 		classifier.annotation.fields = append(classifier.annotation.fields, strings.TrimSpace(field))
@@ -117,7 +120,7 @@ func targetsField(field string) (string, bool) {
 	return match[2], true
 }
 
-// readTargets reads the targets field; version 1 allows it once.
+// readTargets reads the targets field; versions 1 and 2 allow it once.
 //
 // @implements req.specannotation.331a671f3614
 func (classifier *annotationClassifier) readTargets(value string) {
@@ -161,7 +164,7 @@ func (classifier *annotationClassifier) diagnostics(fix string) []Diagnostic {
 	case annotationMissing:
 		diagnostics = append(diagnostics, diagnostic("SPEC_ANNOTATION_MISSING", "warning",
 			fmt.Sprintf("%s has no Stele annotation on its first line; run `%s` to add `%s`.",
-				path, fix, annotationCanonical), path, 1, ""))
+				path, fix, annotationCanonicalV2), path, 1, ""))
 	case annotationMisplaced:
 		for _, line := range classifier.misplaced {
 			diagnostics = append(diagnostics, diagnostic("SPEC_ANNOTATION_MISPLACED", "warning",
@@ -171,7 +174,7 @@ func (classifier *annotationClassifier) diagnostics(fix string) []Diagnostic {
 	case annotationMalformed:
 		diagnostics = append(diagnostics, diagnostic("SPEC_ANNOTATION_MALFORMED", "error",
 			fmt.Sprintf("The first line of %s starts a Stele annotation but does not match `%s`.",
-				path, annotationCanonical), path, 1, ""))
+				path, annotationCanonicalV2), path, 1, ""))
 	case annotationUnsupported:
 		diagnostics = append(diagnostics, diagnostic("SPEC_ANNOTATION_UNSUPPORTED", "error",
 			fmt.Sprintf("%s declares Stele specification format %s, which Stele %s does not support; "+
@@ -180,7 +183,7 @@ func (classifier *annotationClassifier) diagnostics(fix string) []Diagnostic {
 	for _, field := range classifier.fields {
 		diagnostics = append(diagnostics, diagnostic("SPEC_ANNOTATION_FIELD_IGNORED", "warning",
 			fmt.Sprintf("Field %q in the Stele annotation of %s is ignored: format %s defines only the targets field.",
-				field, path, annotationVersion), path, 1, ""))
+				field, path, annotation.Version), path, 1, ""))
 	}
 	if annotation.State == annotationAnnotated {
 		for _, problem := range classifier.targetProblems {
@@ -200,33 +203,30 @@ func classifyAnnotation(path, content string) *annotationClassifier {
 	return classifier
 }
 
-// insertAnnotation adds the canonical annotation as the first line, after a
-// byte order mark, ending it like the file's first line or with a line feed.
-// Every other byte is kept.
-func insertAnnotation(content string) string {
-	return insertTargetedAnnotation(content, nil)
+// insertAnnotation adds the canonical annotation of a version as the first
+// line, after a byte order mark, ending it like the file's first line or with
+// a line feed. Every other byte is kept.
+func insertAnnotation(content, version string) string {
+	return insertTargetedAnnotation(content, nil, version)
 }
 
 // insertTargetedAnnotation inserts the annotation like insertAnnotation, with
 // a targets field when targets are given.
-func insertTargetedAnnotation(content string, targets []string) string {
+func insertTargetedAnnotation(content string, targets []string, version string) string {
 	body := strings.TrimPrefix(content, byteOrderMark)
 	bom := content[:len(content)-len(body)]
 	terminator := "\n"
 	if lines := splitLinesKeepEnds(body); len(lines) > 0 && lineTerminator(lines[0]) != "" {
 		terminator = lineTerminator(lines[0])
 	}
-	return bom + annotationLine(targets, nil) + terminator + body
+	return bom + annotationLine(version, targets, nil) + terminator + body
 }
 
-// annotationLine writes the canonical annotation with an optional targets
-// field followed by other fields as written.
-func annotationLine(targets []string, others []string) string {
-	if targets == nil && len(others) == 0 {
-		return annotationCanonical
-	}
+// annotationLine writes the canonical annotation of a version with an
+// optional targets field followed by other fields as written.
+func annotationLine(version string, targets []string, others []string) string {
 	var line strings.Builder
-	line.WriteString("<!-- stele: spec " + annotationVersion)
+	line.WriteString("<!-- stele: spec " + version)
 	if targets != nil {
 		line.WriteString("; targets: " + strings.Join(targets, ", "))
 	}
@@ -283,6 +283,11 @@ type AnnotationFile struct {
 	State   string  `json:"state"`
 	Version *string `json:"version"`
 	Changed bool    `json:"changed"`
+	// Normalized tells whether metadata lines were, or with --check would be,
+	// rewritten into the form of the file's version, and Unconverted lists
+	// the lines that cannot be because their value contains `--`.
+	Normalized  bool  `json:"normalized,omitempty"`
+	Unconverted []int `json:"unconvertedLines,omitempty"`
 }
 
 // AnnotationResult reports the annotations of the files in the selected scopes.
@@ -302,8 +307,12 @@ type plannedAnnotation struct {
 
 // planAnnotation reads one file and plans the insertion of a missing
 // annotation, with the targets of the capability's current specification
-// when the file is a delta spec. With targetsFrom, it also plans setting the
-// targets of a current specification from the archived delta spec.
+// when the file is a delta spec, and the rewriting of metadata lines whose
+// form does not match an annotated file's version. With targetsFrom, it also
+// plans setting the targets of a current specification from the archived
+// delta spec.
+//
+// @implements req.specannotation.c4d7843868f5
 func planAnnotation(root string, scope verificationScope, file, targetsFrom string, check bool) (plannedAnnotation,
 	error,
 ) {
@@ -314,47 +323,81 @@ func planAnnotation(root string, scope verificationScope, file, targetsFrom stri
 	name, _, _ := scopeName(scope)
 	path := repositoryPath(root, file)
 	annotation := classifyAnnotation(path, string(content)).result()
-	planned := plannedAnnotation{file: file, entry: annotationEntry(name, annotation)}
-	if check {
-		return planned, nil
-	}
-	targets := capabilityTargets(root, scope, scope.spec().Capability(scope, path))
+	planned := plannedAnnotation{file: file, entry: annotationEntry(name, annotation), content: string(content)}
+	current := capabilityAnnotation(root, scope, scope.spec().Capability(scope, path))
+	targets := annotationTargets(current)
 	if targetsFrom != "" {
 		var archived bool
 		if targets, archived = archivedTargets(targetsFrom, capabilityOf(path)); !archived {
-			targets = annotation.Targets
-			if !annotation.TargetsDeclared {
-				targets = nil
-			}
+			targets = annotationTargets(annotation)
 		}
 	}
+	form := annotationForm(annotation)
 	switch {
 	case annotation.State == annotationMissing:
-		planned.content = insertTargetedAnnotation(string(content), targets)
-		planned.entry.Changed = true
+		version := chooseAnnotationVersion(planned.content, current)
+		planned.content = insertTargetedAnnotation(planned.content, targets, version)
+		planned.entry.Changed, form = true, versionForm(version)
 	case annotation.State == annotationAnnotated && targetsFrom != "" &&
 		(annotation.TargetsDeclared != (targets != nil) || !slices.Equal(annotation.Targets, targets)):
-		planned.content = replaceAnnotationTargets(string(content), annotation, targets)
+		planned.content = replaceAnnotationTargets(planned.content, annotation, targets)
 		planned.entry.Changed = true
 	}
+	if form != "" {
+		normalized, changed, left := convertMetadataForm(planned.content, form)
+		planned.content, planned.entry.Unconverted = normalized, left
+		planned.entry.Normalized = changed
+		planned.entry.Changed = planned.entry.Changed || changed
+	}
+	if check {
+		planned.entry.Changed = false
+	}
 	return planned, nil
+}
+
+// chooseAnnotationVersion is the version stele annotate inserts: the version
+// of the file's first metadata line, and for a file without one, the version
+// of its capability's current specification, or version 2. After an
+// archive, it makes the new specification of a version 2 change version 2.
+//
+// @implements req.specannotation.c4d7843868f5
+// @implements req.specannotation.e6a0854ce4dd
+func chooseAnnotationVersion(content string, current SpecAnnotation) string {
+	if form := firstMetadataForm(content); form != "" {
+		return formVersion(form)
+	}
+	if form := annotationForm(current); form != "" {
+		return current.Version
+	}
+	return annotationVersionV2
+}
+
+// annotationTargets is the targets field of an annotation, or nil without one.
+func annotationTargets(annotation SpecAnnotation) []string {
+	if !annotation.TargetsDeclared {
+		return nil
+	}
+	return append([]string{}, annotation.Targets...)
+}
+
+// capabilityAnnotation returns the annotation of a capability's current
+// specification, for a delta spec of a change; otherwise, or without a
+// readable current specification, a missing annotation.
+func capabilityAnnotation(root string, scope verificationScope, capability string) SpecAnnotation {
+	if scope.currentSpecs || capability == "" {
+		return SpecAnnotation{State: annotationMissing}
+	}
+	content, err := readSpecFile(scope.spec().CurrentSpecFile(root, capability))
+	if err != nil {
+		return SpecAnnotation{State: annotationMissing}
+	}
+	return classifyAnnotation("", string(content)).result()
 }
 
 // capabilityTargets returns the targets that a capability's current
 // specification declares, for a delta spec of a change, or nil.
 func capabilityTargets(root string, scope verificationScope, capability string) []string {
-	if scope.currentSpecs || capability == "" {
-		return nil
-	}
-	content, err := readSpecFile(scope.spec().CurrentSpecFile(root, capability))
-	if err != nil {
-		return nil
-	}
-	annotation := classifyAnnotation("", string(content)).result()
-	if !annotation.TargetsDeclared {
-		return nil
-	}
-	return annotation.Targets
+	return annotationTargets(capabilityAnnotation(root, scope, capability))
 }
 
 // archivedTargets reads the targets of a capability's delta spec in an
@@ -387,7 +430,16 @@ func replaceAnnotationTargets(content string, annotation SpecAnnotation, targets
 			others = append(others, field)
 		}
 	}
-	return bom + annotationLine(targets, others) + lineTerminator(lines[0]) + strings.Join(lines[1:], "")
+	return bom + annotationLine(annotation.Version, targets, others) + lineTerminator(lines[0]) +
+		strings.Join(lines[1:], "")
+}
+
+// stateVersion is the version of an annotated file, or "" otherwise.
+func (file AnnotationFile) stateVersion() string {
+	if file.State != annotationAnnotated || file.Version == nil {
+		return ""
+	}
+	return *file.Version
 }
 
 func annotationEntry(scope string, annotation SpecAnnotation) AnnotationFile {
@@ -435,7 +487,8 @@ func annotateScopes(root string, scopes []verificationScope, check bool, targets
 			}
 			planned = append(planned, plan)
 			result.Files = append(result.Files, plan.entry)
-			if plan.entry.State != annotationAnnotated && !plan.entry.Changed {
+			if (plan.entry.State != annotationAnnotated && !plan.entry.Changed) || len(plan.entry.Unconverted) > 0 ||
+				(check && plan.entry.Normalized) {
 				result.Verdict = "fail"
 			}
 		}
@@ -521,7 +574,8 @@ func renderAnnotations(stdout io.Writer, result AnnotationResult) {
 	}
 	renderAnnotationFiles(stdout, result.Files)
 	if result.Verdict == "fail" {
-		_, _ = fmt.Fprintln(stdout, "✗ some specification files lack a valid Stele annotation")
+		_, _ = fmt.Fprintln(stdout,
+			"✗ some specification files lack a valid Stele annotation or hold metadata of the other form")
 	}
 }
 
@@ -529,6 +583,11 @@ func renderAnnotations(stdout io.Writer, result AnnotationResult) {
 func renderAnnotationFiles(stdout io.Writer, files []AnnotationFile) {
 	for _, file := range files {
 		switch {
+		case len(file.Unconverted) > 0:
+			_, _ = fmt.Fprintf(stdout, "  LEFT %s lines %s hold a value with `--`, which a comment cannot hold\n",
+				file.Path, joinInts(file.Unconverted))
+		case file.Normalized && file.State == annotationAnnotated:
+			_, _ = fmt.Fprintf(stdout, "  %s %s\n", choose(file.Changed, "normalized", "NOT NORMALIZED"), file.Path)
 		case file.Changed:
 			_, _ = fmt.Fprintf(stdout, "  annotated %s\n", file.Path)
 		case file.State != annotationAnnotated:
@@ -536,4 +595,13 @@ func renderAnnotationFiles(stdout io.Writer, files []AnnotationFile) {
 				annotationProblem[file.State])
 		}
 	}
+}
+
+// joinInts writes numbers separated by commas.
+func joinInts(values []int) string {
+	parts := make([]string, 0, len(values))
+	for _, value := range values {
+		parts = append(parts, strconv.Itoa(value))
+	}
+	return strings.Join(parts, ", ")
 }
