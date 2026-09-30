@@ -1,0 +1,498 @@
+{
+  "schemaVersion": 2,
+  "changeId": "quiet-verification-ids",
+  "scenarios": {
+    "scn.ids.0db6a666b9d4": {
+      "evidence": [
+        {
+          "id": "scn.ids.0db6a666b9d4.unit",
+          "level": "unit",
+          "rationale": "JSON output is deterministic in-process output.",
+          "placement": "internal/stele/ids_test.go, existing test"
+        }
+      ]
+    },
+    "scn.ids.1f44342aea82": {
+      "evidence": [
+        {
+          "id": "scn.ids.1f44342aea82.unit",
+          "level": "unit",
+          "rationale": "Byte preservation is in-process over temporary files.",
+          "placement": "internal/stele/ids_test.go, existing test"
+        }
+      ]
+    },
+    "scn.ids.2428e33398d4": {
+      "evidence": [
+        {
+          "id": "scn.ids.2428e33398d4.unit",
+          "level": "unit",
+          "rationale": "Byte-level conversion, archive exclusion, and idempotence are in-process over a temporary project.",
+          "placement": "internal/stele/ids_migrate_test.go, a new test file beside ids_test.go"
+        }
+      ]
+    },
+    "scn.ids.4d28dc7c702b": {
+      "evidence": [
+        {
+          "id": "scn.ids.4d28dc7c702b.unit",
+          "level": "unit",
+          "rationale": "Refusing --change is argument validation in the CLI entry point.",
+          "placement": "internal/stele/cli_test.go"
+        }
+      ]
+    },
+    "scn.ids.4f8911cdd5c5": {
+      "evidence": [
+        {
+          "id": "scn.ids.4f8911cdd5c5.unit",
+          "level": "unit",
+          "rationale": "Check mode and its exit codes run in process through the CLI entry point.",
+          "placement": "internal/stele/cli_test.go, beside the ids check tests"
+        }
+      ]
+    },
+    "scn.ids.5db1e2400079": {
+      "evidence": [
+        {
+          "id": "scn.ids.5db1e2400079.unit",
+          "level": "unit",
+          "rationale": "Leaving files with a broken annotation or a -- value and still converting the rest is deterministic in-process logic.",
+          "placement": "internal/stele/ids_migrate_test.go"
+        }
+      ]
+    },
+    "scn.ids.83b2e0efd623": {
+      "evidence": [
+        {
+          "id": "scn.ids.83b2e0efd623.unit",
+          "level": "unit",
+          "rationale": "Insertion in both forms is in-process over a temporary change.",
+          "placement": "internal/stele/ids_test.go, existing test extended to a version 2 delta"
+        },
+        {
+          "id": "scn.ids.83b2e0efd623.e2e",
+          "level": "e2e",
+          "rationale": "Distinct risk: what the installed CLI prints and exits with after inserting.",
+          "placement": "tests/cli.test.mts, existing test"
+        }
+      ]
+    },
+    "scn.ids.9211a14a8ec9": {
+      "evidence": [
+        {
+          "id": "scn.ids.9211a14a8ec9.unit",
+          "level": "unit",
+          "rationale": "Check mode is in-process logic.",
+          "placement": "internal/stele/ids_test.go, existing test"
+        }
+      ]
+    },
+    "scn.ids.f66a12f01e2d": {
+      "evidence": [
+        {
+          "id": "scn.ids.f66a12f01e2d.e2e",
+          "level": "e2e",
+          "rationale": "The promise is that the installed CLI reports the same approvals, freshness, and index before and after; only running the real executable end to end proves no digest path moved.",
+          "placement": "tests/cli.test.mts, on a temporary project with an approved plan, UI mapping, and evidence"
+        }
+      ]
+    },
+    "scn.languageserver.106cfbc87c5b": {
+      "evidence": [
+        {
+          "id": "scn.languageserver.106cfbc87c5b.unit",
+          "level": "unit",
+          "rationale": "An in-process session clears the diagnostic after an edit.",
+          "placement": "internal/stele/lsp_diagnostics_test.go, existing test"
+        }
+      ]
+    },
+    "scn.languageserver.132776ebe7c1": {
+      "evidence": [
+        {
+          "id": "scn.languageserver.132776ebe7c1.unit",
+          "level": "unit",
+          "rationale": "Definition from an anchor and from a comment line runs in an in-process session.",
+          "placement": "internal/stele/lsp_definition_test.go"
+        }
+      ]
+    },
+    "scn.languageserver.2d35637c302f": {
+      "evidence": [
+        {
+          "id": "scn.languageserver.2d35637c302f.unit",
+          "level": "unit",
+          "rationale": "Annotation diagnostics in an in-process session; the unsupported example moves from v2 to v3.",
+          "placement": "internal/stele/lsp_diagnostics_test.go, existing test"
+        }
+      ]
+    },
+    "scn.languageserver.3e1017373b19": {
+      "evidence": [
+        {
+          "id": "scn.languageserver.3e1017373b19.unit",
+          "level": "unit",
+          "rationale": "The fix's version must equal the annotate writer's choice; comparing both in process covers it.",
+          "placement": "internal/stele/lsp_codeaction_test.go"
+        }
+      ]
+    },
+    "scn.languageserver.3efdcf7c5cf2": {
+      "evidence": [
+        {
+          "id": "scn.languageserver.3efdcf7c5cf2.unit",
+          "level": "unit",
+          "rationale": "The message composition from the catalogue is in-process.",
+          "placement": "internal/stele/lsp_diagnostics_test.go, existing test"
+        }
+      ]
+    },
+    "scn.languageserver.4b2f05995999": {
+      "evidence": [
+        {
+          "id": "scn.languageserver.4b2f05995999.unit",
+          "level": "unit",
+          "rationale": "Refusing the fix for broken annotations is in-process; the unsupported example moves to v3.",
+          "placement": "internal/stele/lsp_codeaction_test.go, existing test"
+        }
+      ]
+    },
+    "scn.languageserver.4edc5f1a06b4": {
+      "evidence": [
+        {
+          "id": "scn.languageserver.4edc5f1a06b4.unit",
+          "level": "unit",
+          "rationale": "Code actions are answered in an in-process session.",
+          "placement": "internal/stele/lsp_codeaction_test.go, existing test"
+        }
+      ]
+    },
+    "scn.languageserver.4ff8b9cb33d7": {
+      "evidence": [
+        {
+          "id": "scn.languageserver.4ff8b9cb33d7.unit",
+          "level": "unit",
+          "rationale": "The inlay hint request, range filtering, and labels run in an in-process session.",
+          "placement": "internal/stele/lsp_inlay_test.go, a new test file with an in-process session"
+        }
+      ]
+    },
+    "scn.languageserver.53c81eb42bf4": {
+      "evidence": [
+        {
+          "id": "scn.languageserver.53c81eb42bf4.unit",
+          "level": "unit",
+          "rationale": "The command fallback runs in an in-process session.",
+          "placement": "internal/stele/lsp_codeaction_test.go, existing test"
+        }
+      ]
+    },
+    "scn.languageserver.5df656e62280": {
+      "evidence": [
+        {
+          "id": "scn.languageserver.5df656e62280.unit",
+          "level": "unit",
+          "rationale": "Stage selection is in-process logic of the session.",
+          "placement": "internal/stele/lsp_diagnostics_test.go, existing test"
+        }
+      ]
+    },
+    "scn.languageserver.72a3e3ef9ecb": {
+      "evidence": [
+        {
+          "id": "scn.languageserver.72a3e3ef9ecb.unit",
+          "level": "unit",
+          "rationale": "An in-process session publishes the stale information.",
+          "placement": "internal/stele/lsp_diagnostics_test.go, existing test"
+        }
+      ]
+    },
+    "scn.languageserver.8431050348d1": {
+      "evidence": [
+        {
+          "id": "scn.languageserver.8431050348d1.unit",
+          "level": "unit",
+          "rationale": "An in-process session publishes the removed-behavior error.",
+          "placement": "internal/stele/lsp_diagnostics_test.go, existing test"
+        }
+      ]
+    },
+    "scn.languageserver.a38c78f74cd4": {
+      "evidence": [
+        {
+          "id": "scn.languageserver.a38c78f74cd4.unit",
+          "level": "unit",
+          "rationale": "The card is composed from an in-process index with links in both directions.",
+          "placement": "internal/stele/lsp_hover_test.go"
+        }
+      ]
+    },
+    "scn.languageserver.e33a998bdf85": {
+      "evidence": [
+        {
+          "id": "scn.languageserver.e33a998bdf85.unit",
+          "level": "unit",
+          "rationale": "An in-process session publishes the diagnostic.",
+          "placement": "internal/stele/lsp_diagnostics_test.go, existing test"
+        }
+      ]
+    },
+    "scn.languageserver.e6a664740343": {
+      "evidence": [
+        {
+          "id": "scn.languageserver.e6a664740343.unit",
+          "level": "unit",
+          "rationale": "An in-process session publishes the diagnostic.",
+          "placement": "internal/stele/lsp_diagnostics_test.go, existing test"
+        }
+      ]
+    },
+    "scn.languageserver.fe68c635aa85": {
+      "evidence": [
+        {
+          "id": "scn.languageserver.fe68c635aa85.unit",
+          "level": "unit",
+          "rationale": "Comparing the edit's bytes with the annotate writer is in-process.",
+          "placement": "internal/stele/lsp_codeaction_test.go, existing test"
+        }
+      ]
+    },
+    "scn.specannotation.0d7c07caa518": {
+      "evidence": [
+        {
+          "id": "scn.specannotation.0d7c07caa518.unit",
+          "level": "unit",
+          "rationale": "Whitespace, CRLF, and byte order mark tolerance is pure parsing of one line.",
+          "placement": "internal/stele/annotation_test.go, existing test"
+        }
+      ]
+    },
+    "scn.specannotation.0de8bd2cbe54": {
+      "evidence": [
+        {
+          "id": "scn.specannotation.0de8bd2cbe54.unit",
+          "level": "unit",
+          "rationale": "Classifying a first line as version 1 or 2 is a pure function of the line; no I/O is needed.",
+          "placement": "internal/stele/annotation_test.go, beside the existing classifier tests"
+        }
+      ]
+    },
+    "scn.specannotation.10178af5c550": {
+      "evidence": [
+        {
+          "id": "scn.specannotation.10178af5c550.unit",
+          "level": "unit",
+          "rationale": "Malformed annotation detection is pure parsing.",
+          "placement": "internal/stele/annotation_test.go, existing test"
+        }
+      ]
+    },
+    "scn.specannotation.1aaf0a9528b5": {
+      "evidence": [
+        {
+          "id": "scn.specannotation.1aaf0a9528b5.unit",
+          "level": "unit",
+          "rationale": "Carrying a version 1 capability's targets and version is in-process over temporary files; proves the version 1 path still works.",
+          "placement": "internal/stele/ids_test.go, existing test"
+        }
+      ]
+    },
+    "scn.specannotation.2681b7fc2880": {
+      "evidence": [
+        {
+          "id": "scn.specannotation.2681b7fc2880.unit",
+          "level": "unit",
+          "rationale": "Misplaced annotation detection and its policy severity are pure logic over file lines.",
+          "placement": "internal/stele/annotation_test.go, existing test"
+        }
+      ]
+    },
+    "scn.specannotation.4306024a55c2": {
+      "evidence": [
+        {
+          "id": "scn.specannotation.4306024a55c2.integration",
+          "level": "integration",
+          "rationale": "Strict validation, delta parsing, and archive merging belong to the real bundled OpenSpec; the risk is OpenSpec rejecting or dropping a comment.",
+          "placement": "internal/stele/annotation_test.go, using the openSpec helper of workflowschema_test.go"
+        }
+      ]
+    },
+    "scn.specannotation.6434ff2d493c": {
+      "evidence": [
+        {
+          "id": "scn.specannotation.6434ff2d493c.unit",
+          "level": "unit",
+          "rationale": "Field parsing and the warning are pure logic over the first line and a configuration value.",
+          "placement": "internal/stele/annotation_test.go, existing test"
+        }
+      ]
+    },
+    "scn.specannotation.6bd9c9356646": {
+      "evidence": [
+        {
+          "id": "scn.specannotation.6bd9c9356646.unit",
+          "level": "unit",
+          "rationale": "Idempotence of annotate with normalization is in-process over a temporary project.",
+          "placement": "internal/stele/annotation_test.go, existing test"
+        }
+      ]
+    },
+    "scn.specannotation.79f9cdfa9110": {
+      "evidence": [
+        {
+          "id": "scn.specannotation.79f9cdfa9110.unit",
+          "level": "unit",
+          "rationale": "Form checking against the file's version is a pure parser case with exact codes and lines.",
+          "placement": "internal/stele/specs_test.go"
+        }
+      ]
+    },
+    "scn.specannotation.7a12f1bf3cf0": {
+      "evidence": [
+        {
+          "id": "scn.specannotation.7a12f1bf3cf0.unit",
+          "level": "unit",
+          "rationale": "Annotating a new capability's delta in version 2 with ID comments and matching line numbers is in-process over a temporary change.",
+          "placement": "internal/stele/ids_test.go, existing test updated to expect v2 comments"
+        }
+      ]
+    },
+    "scn.specannotation.83d1cca317e3": {
+      "evidence": [
+        {
+          "id": "scn.specannotation.83d1cca317e3.integration",
+          "level": "integration",
+          "rationale": "The template reaches the agent only through the real bundled OpenSpec printing its instructions; a unit test of the template string cannot show that.",
+          "placement": "internal/stele/workflowschema_test.go, existing test updated to expect v2"
+        }
+      ]
+    },
+    "scn.specannotation.891dc5981a64": {
+      "evidence": [
+        {
+          "id": "scn.specannotation.891dc5981a64.unit",
+          "level": "unit",
+          "rationale": "Malformed and misplaced comments are pure parser cases; the same table as the version 1 lines proves identical diagnostics.",
+          "placement": "internal/stele/specs_test.go and speclinks_test.go, table-driven"
+        }
+      ]
+    },
+    "scn.specannotation.8c8c986f5527": {
+      "evidence": [
+        {
+          "id": "scn.specannotation.8c8c986f5527.unit",
+          "level": "unit",
+          "rationale": "The inserted version is a pure function of the file's first metadata line and its capability's current annotation; a table covers each branch.",
+          "placement": "internal/stele/annotation_test.go, table-driven"
+        }
+      ]
+    },
+    "scn.specannotation.a4d928d777c6": {
+      "evidence": [
+        {
+          "id": "scn.specannotation.a4d928d777c6.unit",
+          "level": "unit",
+          "rationale": "Rewriting lines of the other form, leaving an unconvertible title, and keeping text and IDs are in-process over temporary files.",
+          "placement": "internal/stele/annotation_test.go, beside the scope tests"
+        }
+      ]
+    },
+    "scn.specannotation.a518efc1ddd8": {
+      "evidence": [
+        {
+          "id": "scn.specannotation.a518efc1ddd8.unit",
+          "level": "unit",
+          "rationale": "Check mode writing nothing and its JSON are in-process through the CLI entry point.",
+          "placement": "internal/stele/cli_test.go, existing test"
+        },
+        {
+          "id": "scn.specannotation.a518efc1ddd8.e2e",
+          "level": "e2e",
+          "rationale": "Distinct risk: the installed executable's exit code and JSON on standard output, which the in-process test cannot show.",
+          "placement": "tests/cli.test.mts, existing test"
+        }
+      ]
+    },
+    "scn.specannotation.b5089df30606": {
+      "evidence": [
+        {
+          "id": "scn.specannotation.b5089df30606.unit",
+          "level": "unit",
+          "rationale": "Parser, verification, and index run in process; comparing the index JSON of a version 1 and a version 2 copy of one fixture is the direct proof that both forms mean the same.",
+          "placement": "internal/stele/specs_test.go, with a v1 and a v2 copy of one fixture"
+        }
+      ]
+    },
+    "scn.specannotation.c1a89d2bc235": {
+      "evidence": [
+        {
+          "id": "scn.specannotation.c1a89d2bc235.unit",
+          "level": "unit",
+          "rationale": "The set of supported versions is pure logic; the risk is still accepting an unknown version after v2 became valid.",
+          "placement": "internal/stele/annotation_test.go, existing test moved from v2 to v3"
+        }
+      ]
+    },
+    "scn.specannotation.c1e6a83408c6": {
+      "evidence": [
+        {
+          "id": "scn.specannotation.c1e6a83408c6.unit",
+          "level": "unit",
+          "rationale": "Byte preservation of the insert is in-process logic over temporary files; the risk is the chosen version or line ending.",
+          "placement": "internal/stele/annotation_test.go, existing test updated to expect v2"
+        }
+      ]
+    },
+    "scn.specannotation.cef3e06a8ba8": {
+      "evidence": [
+        {
+          "id": "scn.specannotation.cef3e06a8ba8.integration",
+          "level": "integration",
+          "rationale": "The risk is a real Markdown renderer showing the comments; only rendering with the documentation site's own renderer (VitePress createMarkdownRenderer) can show it.",
+          "placement": "tests/spec-format.test.mts, a new Node test"
+        }
+      ]
+    },
+    "scn.specannotation.db2f08beff7a": {
+      "evidence": [
+        {
+          "id": "scn.specannotation.db2f08beff7a.unit",
+          "level": "unit",
+          "rationale": "Leaving broken files and still annotating others is in-process over temporary files.",
+          "placement": "internal/stele/annotation_test.go, existing test"
+        }
+      ]
+    },
+    "scn.specannotation.dfe775967c44": {
+      "evidence": [
+        {
+          "id": "scn.specannotation.dfe775967c44.unit",
+          "level": "unit",
+          "rationale": "Init annotating once and leaving archives alone is in-process over a temporary project.",
+          "placement": "internal/stele/init_test.go, existing test"
+        }
+      ]
+    },
+    "scn.specannotation.e419861e4e50": {
+      "evidence": [
+        {
+          "id": "scn.specannotation.e419861e4e50.unit",
+          "level": "unit",
+          "rationale": "Carrying targets and the current specification's version is in-process logic over temporary files.",
+          "placement": "internal/stele/annotation_test.go, beside the annotate scope tests"
+        }
+      ]
+    },
+    "scn.specannotation.f0d8e6fbaa2d": {
+      "evidence": [
+        {
+          "id": "scn.specannotation.f0d8e6fbaa2d.unit",
+          "level": "unit",
+          "rationale": "Policy-dependent exit codes of ids --check are in-process logic.",
+          "placement": "internal/stele/ids_test.go, existing test"
+        }
+      ]
+    }
+  }
+}
