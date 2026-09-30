@@ -1,0 +1,412 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "tests/e2e/checkout.spec.ts",
+      "language": "typescript",
+      "role": "test",
+      "declarations": [],
+      "tests": [
+        {
+          "kind": "suite",
+          "titlePath": [
+            {
+              "title": "Checkout"
+            }
+          ],
+          "line": 3,
+          "endLine": 14
+        },
+        {
+          "kind": "suite",
+          "titlePath": [
+            {
+              "title": "Checkout"
+            },
+            {
+              "title": "Payment"
+            }
+          ],
+          "line": 5,
+          "endLine": 13
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "Checkout"
+            },
+            {
+              "title": "Payment"
+            },
+            {
+              "title": "pays @fast"
+            }
+          ],
+          "line": 8,
+          "endLine": 11
+        },
+        {
+          "kind": "step",
+          "titlePath": [
+            {
+              "title": "Checkout"
+            },
+            {
+              "title": "Payment"
+            },
+            {
+              "title": "pays @fast"
+            },
+            {
+              "title": "fills the card"
+            }
+          ],
+          "line": 10,
+          "endLine": 10
+        }
+      ],
+      "annotations": [
+        {
+          "tag": "verifies",
+          "text": "scn.demo.000000000011",
+          "line": 2,
+          "column": 4,
+          "binding": {
+            "test": 0
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.000000000012",
+          "line": 4,
+          "column": 6,
+          "binding": {
+            "test": 1
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.000000000013",
+          "line": 7,
+          "column": 10,
+          "binding": {
+            "test": 2
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.000000000014",
+          "line": 9,
+          "column": 12,
+          "binding": {
+            "test": 3
+          }
+        }
+      ],
+      "dependencies": [
+        {
+          "specifier": "@playwright/test",
+          "kind": "static",
+          "line": 1,
+          "resolved": null
+        }
+      ]
+    },
+    {
+      "path": "tests/node/cart.test.ts",
+      "language": "typescript",
+      "role": "test",
+      "declarations": [],
+      "tests": [
+        {
+          "kind": "suite",
+          "titlePath": [
+            {
+              "title": "Cart"
+            }
+          ],
+          "line": 3,
+          "endLine": 6
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "Cart"
+            },
+            {
+              "title": "adds an item"
+            }
+          ],
+          "line": 5,
+          "endLine": 5
+        }
+      ],
+      "annotations": [
+        {
+          "tag": "verifies",
+          "text": "scn.demo.000000000031",
+          "line": 2,
+          "column": 4,
+          "binding": {
+            "test": 0
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.000000000032",
+          "line": 4,
+          "column": 6,
+          "binding": {
+            "test": 1
+          }
+        }
+      ],
+      "dependencies": [
+        {
+          "specifier": "node:test",
+          "kind": "static",
+          "line": 1,
+          "resolved": null
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/cart.test.ts",
+      "language": "typescript",
+      "role": "test",
+      "declarations": [],
+      "tests": [
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "stands alone"
+            }
+          ],
+          "line": 3,
+          "endLine": 3
+        },
+        {
+          "kind": "suite",
+          "titlePath": [
+            {
+              "title": "Checkout"
+            }
+          ],
+          "line": 4,
+          "endLine": 13
+        },
+        {
+          "kind": "suite",
+          "titlePath": [
+            {
+              "title": "Checkout"
+            },
+            {
+              "title": "Cart"
+            }
+          ],
+          "line": 5,
+          "endLine": 10
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "Checkout"
+            },
+            {
+              "title": "Cart"
+            },
+            {
+              "title": "adds an item"
+            }
+          ],
+          "line": 7,
+          "endLine": 7
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "Checkout"
+            },
+            {
+              "title": "Cart"
+            },
+            {
+              "title": "removes an item"
+            }
+          ],
+          "line": 9,
+          "endLine": 9
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "Checkout"
+            },
+            {
+              "title": "pays"
+            }
+          ],
+          "line": 12,
+          "endLine": 12
+        }
+      ],
+      "annotations": [
+        {
+          "tag": "verifies",
+          "text": "scn.demo.000000000001",
+          "line": 2,
+          "column": 4,
+          "binding": {
+            "test": 0
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.000000000002",
+          "line": 6,
+          "column": 8,
+          "binding": {
+            "test": 3
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.000000000003",
+          "line": 8,
+          "column": 8,
+          "binding": {
+            "test": 4
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.000000000004",
+          "line": 11,
+          "column": 6,
+          "binding": {
+            "test": 5
+          }
+        }
+      ],
+      "dependencies": [
+        {
+          "specifier": "vitest",
+          "kind": "static",
+          "line": 1,
+          "resolved": null
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/rows.test.ts",
+      "language": "typescript",
+      "role": "test",
+      "declarations": [],
+      "tests": [
+        {
+          "kind": "suite",
+          "titlePath": [
+            {
+              "title": "row %s",
+              "template": true
+            }
+          ],
+          "line": 2,
+          "endLine": 5
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "row %s",
+              "template": true
+            },
+            {
+              "title": "adds"
+            }
+          ],
+          "line": 4,
+          "endLine": 4
+        },
+        {
+          "kind": "suite",
+          "titlePath": [
+            {
+              "title": null
+            }
+          ],
+          "line": 6,
+          "endLine": 9
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": null
+            },
+            {
+              "title": "removes"
+            }
+          ],
+          "line": 8,
+          "endLine": 8
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "after the blocks"
+            }
+          ],
+          "line": 11,
+          "endLine": 11
+        }
+      ],
+      "annotations": [
+        {
+          "tag": "verifies",
+          "text": "scn.demo.000000000021",
+          "line": 3,
+          "column": 6,
+          "binding": {
+            "test": 1
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.000000000022",
+          "line": 7,
+          "column": 6,
+          "binding": {
+            "test": 3
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.000000000023",
+          "line": 10,
+          "column": 4,
+          "binding": {
+            "test": 4
+          }
+        }
+      ],
+      "dependencies": [
+        {
+          "specifier": "vitest",
+          "kind": "static",
+          "line": 1,
+          "resolved": null
+        }
+      ]
+    }
+  ],
+  "inputs": []
+}

@@ -1,0 +1,214 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "src/watchlist.ts",
+      "language": "typescript",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "WatchlistButton",
+          "exported": true,
+          "line": 3,
+          "endLine": 5
+        },
+        {
+          "kind": "constant",
+          "name": "getWatchlist",
+          "exported": true,
+          "line": 7,
+          "endLine": 9
+        },
+        {
+          "kind": "constant",
+          "name": "Route",
+          "exported": true,
+          "line": 11,
+          "endLine": 13
+        },
+        {
+          "kind": "property",
+          "name": "Route.component",
+          "exported": true,
+          "line": 12,
+          "endLine": 12
+        },
+        {
+          "kind": "constant",
+          "name": "watchlistSchema",
+          "exported": true,
+          "line": 15,
+          "endLine": 17
+        },
+        {
+          "kind": "property",
+          "name": "watchlistSchema.id",
+          "exported": true,
+          "line": 16,
+          "endLine": 16
+        },
+        {
+          "kind": "class",
+          "name": "Store",
+          "exported": true,
+          "line": 19,
+          "endLine": 19
+        },
+        {
+          "kind": "type",
+          "name": "Watchlist",
+          "exported": true,
+          "line": 21,
+          "endLine": 21
+        },
+        {
+          "kind": "interface",
+          "name": "Listing",
+          "exported": true,
+          "line": 23,
+          "endLine": 23
+        },
+        {
+          "kind": "enum",
+          "name": "Status",
+          "exported": true,
+          "line": 25,
+          "endLine": 25
+        },
+        {
+          "kind": "variable",
+          "name": "counter",
+          "exported": false,
+          "line": 27,
+          "endLine": 27
+        },
+        {
+          "kind": "function",
+          "name": "listings",
+          "exported": true,
+          "line": 29,
+          "endLine": 29
+        },
+        {
+          "kind": "namespace",
+          "name": "Paths",
+          "exported": true,
+          "line": 31,
+          "endLine": 31
+        }
+      ],
+      "tests": [],
+      "annotations": [
+        {
+          "tag": "implements",
+          "text": "req.demo.000000000001",
+          "line": 2,
+          "column": 4,
+          "binding": {
+            "declaration": 0
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.demo.000000000002",
+          "line": 6,
+          "column": 4,
+          "binding": {
+            "declaration": 1
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.demo.000000000003",
+          "line": 10,
+          "column": 4,
+          "binding": {
+            "declaration": 2
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.demo.000000000004",
+          "line": 14,
+          "column": 4,
+          "binding": {
+            "declaration": 4
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.demo.000000000006",
+          "line": 18,
+          "column": 4,
+          "binding": {
+            "declaration": 6
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.demo.000000000007",
+          "line": 20,
+          "column": 4,
+          "binding": {
+            "declaration": 7
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.demo.000000000008",
+          "line": 22,
+          "column": 4,
+          "binding": {
+            "declaration": 8
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.demo.000000000009",
+          "line": 24,
+          "column": 4,
+          "binding": {
+            "declaration": 9
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.demo.00000000000a",
+          "line": 26,
+          "column": 4,
+          "binding": {
+            "declaration": 10
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.demo.00000000000b",
+          "line": 28,
+          "column": 4,
+          "binding": {
+            "declaration": 11
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.demo.00000000000c",
+          "line": 30,
+          "column": 4,
+          "binding": {
+            "declaration": 12
+          }
+        }
+      ],
+      "dependencies": [
+        {
+          "specifier": "zod",
+          "kind": "static",
+          "line": 1,
+          "resolved": null
+        }
+      ]
+    }
+  ],
+  "inputs": []
+}

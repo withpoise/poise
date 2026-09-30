@@ -361,6 +361,8 @@ type Evidence struct {
 	Outcome        string            `json:"outcome"`
 	Scenarios      []ScenarioOutcome `json:"scenarios"`
 	Executions     []TestExecution   `json:"executions"`
+	// LanguageAdapters are the language adapters that analyzed the run.
+	LanguageAdapters []EvidenceLanguageAdapter `json:"languageAdapters"`
 }
 
 // IdentityInsertion is one Verification-ID that was inserted or, when checking, is missing.
@@ -396,4 +398,6 @@ type Config struct {
 	UI json.RawMessage `json:"ui,omitempty"`
 	// Runners is the optional ordered test-runner configuration.
 	Runners json.RawMessage `json:"runners,omitempty"`
+	// Languages maps language adapter names to their entries.
+	Languages json.RawMessage `json:"languages,omitempty"`
 }

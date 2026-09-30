@@ -1,0 +1,22 @@
+{
+  "description": "Annotation text inside Go string literals is not an annotation",
+  "language": "go",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "captures",
+      "implements",
+      "presents",
+      "verifies"
+    ],
+    "files": [
+      {
+        "path": "internal/fixtures/fixtures.go"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

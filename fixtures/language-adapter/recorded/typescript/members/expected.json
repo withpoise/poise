@@ -1,0 +1,140 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "src/cart.ts",
+      "language": "typescript",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "Cart",
+          "exported": true,
+          "line": 1,
+          "endLine": 6
+        },
+        {
+          "kind": "method",
+          "name": "Cart.add",
+          "exported": true,
+          "line": 3,
+          "endLine": 5
+        },
+        {
+          "kind": "function",
+          "name": "App",
+          "exported": true,
+          "line": 7,
+          "endLine": 13
+        },
+        {
+          "kind": "function",
+          "name": "App.validate",
+          "exported": false,
+          "line": 9,
+          "endLine": 11
+        },
+        {
+          "kind": "constant",
+          "name": "routes",
+          "exported": true,
+          "line": 14,
+          "endLine": 17
+        },
+        {
+          "kind": "method",
+          "name": "routes.checkout",
+          "exported": true,
+          "line": 16,
+          "endLine": 16
+        }
+      ],
+      "tests": [],
+      "annotations": [
+        {
+          "tag": "implements",
+          "text": "req.demo.000000000001",
+          "line": 2,
+          "column": 6,
+          "binding": {
+            "declaration": 1
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.demo.000000000002",
+          "line": 8,
+          "column": 6,
+          "binding": {
+            "declaration": 3
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.demo.000000000003",
+          "line": 15,
+          "column": 6,
+          "binding": {
+            "declaration": 5
+          }
+        }
+      ],
+      "dependencies": []
+    },
+    {
+      "path": "src/named.ts",
+      "language": "typescript",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "Named",
+          "exported": true,
+          "line": 2,
+          "endLine": 4
+        }
+      ],
+      "tests": [],
+      "annotations": [
+        {
+          "tag": "implements",
+          "text": "req.demo.000000000005",
+          "line": 1,
+          "column": 4,
+          "binding": {
+            "declaration": 0
+          }
+        }
+      ],
+      "dependencies": []
+    },
+    {
+      "path": "src/page.ts",
+      "language": "typescript",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "default",
+          "exported": true,
+          "line": 2,
+          "endLine": 2
+        }
+      ],
+      "tests": [],
+      "annotations": [
+        {
+          "tag": "implements",
+          "text": "req.demo.000000000004",
+          "line": 1,
+          "column": 4,
+          "binding": {
+            "declaration": 0
+          }
+        }
+      ],
+      "dependencies": []
+    }
+  ],
+  "inputs": []
+}

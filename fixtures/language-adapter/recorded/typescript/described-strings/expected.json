@@ -1,0 +1,58 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "tests/strings.test.ts",
+      "language": "typescript",
+      "role": "test",
+      "declarations": [
+        {
+          "kind": "constant",
+          "name": "described",
+          "exported": false,
+          "line": 2,
+          "endLine": 2
+        },
+        {
+          "kind": "constant",
+          "name": "text",
+          "exported": false,
+          "line": 3,
+          "endLine": 3
+        }
+      ],
+      "tests": [
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "described"
+            }
+          ],
+          "line": 5,
+          "endLine": 5
+        }
+      ],
+      "annotations": [
+        {
+          "tag": "verifies",
+          "text": "scn.demo.222222222222.unit In a comment",
+          "line": 4,
+          "column": 4,
+          "binding": {
+            "test": 0
+          }
+        }
+      ],
+      "dependencies": [
+        {
+          "specifier": "node:test",
+          "kind": "static",
+          "line": 1,
+          "resolved": null
+        }
+      ]
+    }
+  ],
+  "inputs": []
+}

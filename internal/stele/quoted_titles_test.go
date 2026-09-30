@@ -6,67 +6,6 @@ import (
 	"testing"
 )
 
-// @verifies scn.tsanchors.9d13fb101ff4.unit
-func TestScanAnchorsReadsQuotedTitles(t *testing.T) {
-	root := fixtureRoot(t)
-	writeFixture(t, root, "stele.config.json", titlePathRunners)
-	writeFixture(t, root, "tests/contract.test.ts", `import { it } from "node:test";
-// @verifies scn.demo.000000000001
-it("shows the resident's contract", () => {});
-// @verifies scn.demo.000000000002
-it('shows the \'draft\' badge', () => {});
-// @verifies scn.demo.000000000003
-test(`+"`"+`quotes "double" and 'single' \`+"`"+`tick\`+"`"+``+"`"+`, () => {});
-// @verifies scn.demo.000000000004
-it(
-  "lists the member's listings",
-  () => {},
-);
-// @verifies scn.demo.000000000005
-it("escapes \\ a backslash, a \"quote\", and a\ttab", () => {});
-// @verifies scn.demo.000000000006
-it("", () => {});
-// @verifies scn.demo.000000000007
-it("hex \x41 escape", () => {});
-// @verifies scn.demo.000000000008
-it("continues \
-on the next line", () => {});
-// @verifies scn.demo.000000000009
-it("never ends, () => {});
-`)
-	writeFixture(t, root, "tests/unit/watchlist.test.tsx", `import { describe, it } from "vitest";
-describe("the member's watchlist", () => {
-  // @verifies scn.demo.00000000000a
-  it('shows "saved" listings', () => {});
-});
-// @verifies scn.demo.00000000000b
-describe(`+"`"+`the ${name} block`+"`"+`, () => {});
-`)
-	wantSelectors(t, scanTestAnchors(t, root), map[string]string{
-		"scn.demo.000000000001": "shows the resident's contract",
-		"scn.demo.000000000002": "shows the 'draft' badge",
-		"scn.demo.000000000003": "quotes \"double\" and 'single' `tick`",
-		"scn.demo.000000000004": "lists the member's listings",
-		"scn.demo.000000000005": "escapes \\ a backslash, a \"quote\", and a\ttab",
-		"scn.demo.000000000006": "<none>",
-		"scn.demo.000000000007": "<none>",
-		"scn.demo.000000000008": "<none>",
-		"scn.demo.000000000009": "<none>",
-		"scn.demo.00000000000a": "the member's watchlist shows \"saved\" listings",
-		"scn.demo.00000000000b": "<none>",
-	})
-	for escaped, name := range map[string]string{
-		`the resident's \# 2 \\ back`: `the resident's # 2 \ back`,
-		`plain`:                       `plain`,
-		`trailing \`:                  `trailing \`,
-		`other \n escape`:             `other \n escape`,
-	} {
-		if got := unescapeTAPName(escaped); got != name {
-			t.Errorf("unescapeTAPName(%q) = %q, want %q", escaped, got, name)
-		}
-	}
-}
-
 // @verifies scn.tsanchors.c8f952c6dcbb.integration
 func TestNodeRunsTitlesWithQuotesAndHashes(t *testing.T) {
 	root := fixtureRoot(t)

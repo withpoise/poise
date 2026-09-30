@@ -1,0 +1,22 @@
+{
+  "description": "Anchors before a statement or after more than six blank lines have no binding",
+  "language": "go",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "captures",
+      "implements",
+      "presents",
+      "verifies"
+    ],
+    "files": [
+      {
+        "path": "internal/demo/demo.go"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

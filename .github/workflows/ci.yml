@@ -76,11 +76,17 @@ jobs:
           node-version: 24
           cache: ${{ matrix.runner == 'linux' && 'npm' || '' }}
       - run: npm ci
+      # Every build embeds the pinned stele-languages release, which the
+      # token must be able to read.
       - name: Test, race-check, and enforce 100% core coverage
+        env:
+          STELE_RELEASE_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}
         run: npm test
       - name: Build documentation
         run: npm run docs:build
       - name: Verify packed npm boundary
+        env:
+          STELE_RELEASE_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}
         run: npm pack --dry-run
 
   # The two Stele gates run as their own Linux jobs, in parallel with the

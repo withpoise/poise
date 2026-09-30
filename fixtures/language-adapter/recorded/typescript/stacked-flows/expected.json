@@ -1,0 +1,42 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "src/checkout.ts",
+      "language": "typescript",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "checkout",
+          "exported": true,
+          "line": 3,
+          "endLine": 3
+        }
+      ],
+      "tests": [],
+      "annotations": [
+        {
+          "tag": "implements",
+          "text": "req.checkout.123456789abc.2 Reserve inventory",
+          "line": 1,
+          "column": 4,
+          "binding": {
+            "declaration": 0
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.payment.abcdef012345.1 Authorize the card",
+          "line": 2,
+          "column": 4,
+          "binding": {
+            "declaration": 0
+          }
+        }
+      ],
+      "dependencies": []
+    }
+  ],
+  "inputs": []
+}

@@ -1,0 +1,22 @@
+{
+  "description": "Annotations in line comments, block comments, and JSDoc lines",
+  "language": "typescript",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "captures",
+      "implements",
+      "presents",
+      "verifies"
+    ],
+    "files": [
+      {
+        "path": "src/comments.ts"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

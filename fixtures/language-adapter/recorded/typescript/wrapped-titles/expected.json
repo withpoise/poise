@@ -1,0 +1,62 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "tests/watchlist.test.ts",
+      "language": "typescript",
+      "role": "test",
+      "declarations": [],
+      "tests": [
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "adds a listing to the watchlist"
+            }
+          ],
+          "line": 3,
+          "endLine": 6
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "removes a listing"
+            }
+          ],
+          "line": 8,
+          "endLine": 12
+        }
+      ],
+      "annotations": [
+        {
+          "tag": "verifies",
+          "text": "scn.demo.000000000001",
+          "line": 2,
+          "column": 4,
+          "binding": {
+            "test": 0
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.000000000002",
+          "line": 7,
+          "column": 4,
+          "binding": {
+            "test": 1
+          }
+        }
+      ],
+      "dependencies": [
+        {
+          "specifier": "node:test",
+          "kind": "static",
+          "line": 1,
+          "resolved": null
+        }
+      ]
+    }
+  ],
+  "inputs": []
+}

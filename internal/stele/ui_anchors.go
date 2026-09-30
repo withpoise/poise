@@ -24,21 +24,13 @@ var uiAnchors = regexpGrammar(uiAnchorPattern, func(match []string) Anchor {
 	return Anchor{Annotation: match[3], ID: match[4]}
 })
 
-// scanUIAnchors finds the UI anchor families in the files the behavioral
-// scanner reads, with the same comment forms and declaration binding.
+// scanUIAnchors finds the UI anchor families in the same analysis as the
+// behavioral anchors, with the same comment forms and declaration binding.
 //
 // @implements req.uiverification.8336345897c2
 func scanUIAnchors(repo repoFiles, root string) ([]Anchor, error) {
-	anchors := make([]Anchor, 0)
-	for _, file := range discoverAnchorFiles(repo, root) {
-		found, err := scanAnchorFileWith(repo, root, file, uiAnchors)
-		if err != nil {
-			return nil, err
-		}
-		anchors = append(anchors, found...)
-	}
-	sort.Slice(anchors, func(i, j int) bool { return anchorSortKey(anchors[i]) < anchorSortKey(anchors[j]) })
-	return anchors, nil
+	scan, err := analyzeLanguages(repo, root)
+	return scan.ui, err
 }
 
 // uiAnchorInput is what UI anchor checks need: the scope's UI scopes, the

@@ -1,0 +1,90 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "tests/names.test.mts",
+      "language": "typescript",
+      "role": "test",
+      "declarations": [
+        {
+          "kind": "constant",
+          "name": "size",
+          "exported": false,
+          "line": 2,
+          "endLine": 2
+        }
+      ],
+      "tests": [
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": null
+            }
+          ],
+          "line": 4,
+          "endLine": 4
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "adds %i todos",
+              "template": true
+            }
+          ],
+          "line": 6,
+          "endLine": 6
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "adds todos"
+            }
+          ],
+          "line": 8,
+          "endLine": 8
+        }
+      ],
+      "annotations": [
+        {
+          "tag": "verifies",
+          "text": "scn.demo.aaaaaaaaaaaa",
+          "line": 3,
+          "column": 4,
+          "binding": {
+            "test": 0
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.bbbbbbbbbbbb",
+          "line": 5,
+          "column": 4,
+          "binding": {
+            "test": 1
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.cccccccccccc",
+          "line": 7,
+          "column": 4,
+          "binding": {
+            "test": 2
+          }
+        }
+      ],
+      "dependencies": [
+        {
+          "specifier": "node:test",
+          "kind": "static",
+          "line": 1,
+          "resolved": null
+        }
+      ]
+    }
+  ],
+  "inputs": []
+}

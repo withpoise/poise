@@ -1,0 +1,25 @@
+{
+  "description": "Code and test anchors in JavaScript sources bind like TypeScript ones",
+  "language": "javascript",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "captures",
+      "implements",
+      "presents",
+      "verifies"
+    ],
+    "files": [
+      {
+        "path": "src/cart.js"
+      },
+      {
+        "path": "tests/cart.test.mjs"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

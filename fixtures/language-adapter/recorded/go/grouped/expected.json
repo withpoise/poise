@@ -1,0 +1,116 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "cart/cart.go",
+      "language": "go",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "variable",
+          "name": "DefaultCart",
+          "exported": true,
+          "line": 4,
+          "endLine": 4
+        },
+        {
+          "kind": "constant",
+          "name": "Limit",
+          "exported": true,
+          "line": 7,
+          "endLine": 7
+        },
+        {
+          "kind": "interface",
+          "name": "Store",
+          "exported": true,
+          "line": 10,
+          "endLine": 12
+        },
+        {
+          "kind": "constant",
+          "name": "Alpha",
+          "exported": true,
+          "line": 15,
+          "endLine": 15
+        },
+        {
+          "kind": "constant",
+          "name": "Beta",
+          "exported": true,
+          "line": 17,
+          "endLine": 17
+        },
+        {
+          "kind": "type",
+          "name": "First",
+          "exported": true,
+          "line": 22,
+          "endLine": 22
+        },
+        {
+          "kind": "type",
+          "name": "Second",
+          "exported": true,
+          "line": 23,
+          "endLine": 23
+        },
+        {
+          "kind": "function",
+          "name": "New",
+          "exported": true,
+          "line": 26,
+          "endLine": 26
+        }
+      ],
+      "tests": [],
+      "annotations": [
+        {
+          "tag": "implements",
+          "text": "req.demo.000000000001",
+          "line": 3,
+          "column": 4,
+          "binding": {
+            "declaration": 0
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.demo.000000000002",
+          "line": 6,
+          "column": 4,
+          "binding": {
+            "declaration": 1
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.demo.000000000003",
+          "line": 9,
+          "column": 4,
+          "binding": {
+            "declaration": 2
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.demo.000000000004",
+          "line": 16,
+          "column": 5,
+          "binding": {
+            "declaration": 4
+          }
+        },
+        {
+          "tag": "implements",
+          "text": "req.demo.000000000005",
+          "line": 20,
+          "column": 4,
+          "binding": null
+        }
+      ],
+      "dependencies": []
+    }
+  ],
+  "inputs": []
+}

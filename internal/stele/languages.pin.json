@@ -1,0 +1,103 @@
+{
+  "repository": "jensvansteen/stele-languages",
+  "tag": "languages-v0.1.0-rc.1",
+  "asset": "stele-languages-0.1.0-rc.1.tgz",
+  "assetSha256": "60f7fd7277bdf28832e6e0415ab488f5f37a0ea14225a16c876a90628139fe12",
+  "manifest": {
+    "schemaVersion": 1,
+    "package": "@stele/languages",
+    "version": "0.1.0-rc.1",
+    "buildRevision": "095579e307fdf992bb5b60937c37bc4b8c409401",
+    "conformedTo": "0.1.0-rc.13",
+    "protocolVersions": [
+      1
+    ],
+    "adapters": [
+      {
+        "name": "stele-go",
+        "version": "0.1.0",
+        "languages": [
+          {
+            "id": "go",
+            "extensions": [
+              ".go"
+            ]
+          }
+        ],
+        "files": [
+          {
+            "path": "go/LICENSE.golang",
+            "platform": "any",
+            "executable": false,
+            "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+          },
+          {
+            "path": "go/stele-language-go-darwin-amd64",
+            "platform": "darwin-amd64",
+            "executable": true,
+            "sha256": "c84cc9e923cdc71310f6fe4b0c3a284610af7035b6ed4c276ab287713ede0a19"
+          },
+          {
+            "path": "go/stele-language-go-darwin-arm64",
+            "platform": "darwin-arm64",
+            "executable": true,
+            "sha256": "61c4c14c26c6191a7e8c213a9e1ba55b1aa3ec104026ef10bf5c7d288042e4ff"
+          },
+          {
+            "path": "go/stele-language-go-linux-amd64",
+            "platform": "linux-amd64",
+            "executable": true,
+            "sha256": "b5dc0cc88ce75b7717c384d81ca1a5990e80a83f0148d3cfe890495e05fa151c"
+          },
+          {
+            "path": "go/stele-language-go-linux-arm64",
+            "platform": "linux-arm64",
+            "executable": true,
+            "sha256": "edc77183ba14a0f49c2d1769c66a16fc41a18798a9af4a99fef2fee6527f6901"
+          }
+        ]
+      },
+      {
+        "name": "stele-typescript",
+        "version": "0.1.0",
+        "runtime": {
+          "node": ">=24.0.0"
+        },
+        "languages": [
+          {
+            "id": "javascript",
+            "extensions": [
+              ".cjs",
+              ".js",
+              ".jsx",
+              ".mjs"
+            ]
+          },
+          {
+            "id": "typescript",
+            "extensions": [
+              ".cts",
+              ".mts",
+              ".ts",
+              ".tsx"
+            ]
+          }
+        ],
+        "files": [
+          {
+            "path": "typescript/stele-language-typescript.cjs",
+            "platform": "any",
+            "executable": true,
+            "sha256": "27d206e7f789586e7c09c21dc60689e665d0f56d76cb5b60acae38aa1269b10b"
+          },
+          {
+            "path": "typescript/stele-language-typescript.cjs.LEGAL.txt",
+            "platform": "any",
+            "executable": false,
+            "sha256": "ab1fbb4a8cd93f8da2ecaf67e418c748cd6c2ef00609e7d60923fc46aa5745da"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -672,3 +672,50 @@ func TestEvidenceWithOneFailedTestFails(t *testing.T) {
 		t.Fatalf("unit evidence = %#v", unit)
 	}
 }
+
+// storedPassingEvidence stores evidence of a schema version saying that the scenario of
+// languagesFixture passed for the input digest.
+func storedPassingEvidence(t *testing.T, root string, schemaVersion int, inputDigest string) {
+	t.Helper()
+	if err := writeJSON(filepath.Join(root, defaultEvidencePath), Evidence{
+		SchemaVersion: schemaVersion, Runner: "stele-go/exact-scenario", InputDigest: inputDigest, Outcome: "passed",
+		Scenarios:  []ScenarioOutcome{{ID: "scn.demo.bbbbbbbbbbbb", Outcome: "passed"}},
+		Executions: []TestExecution{},
+	}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// @verifies scn.languageadapters.205f5315b4a0.unit
+func TestEvidenceIsStaleWhenAnAdapterChanges(t *testing.T) {
+	root, _ := stubbedLanguageProject(t, "generic", "stele-go", "go")
+	writeFixture(t, root, "internal/cart/cart.go", goCartSource)
+	t.Setenv(languageStubVersionVariable, "0.1.0")
+	describeMemo.Clear()
+	digest, err := ComputeInputDigest(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	storedPassingEvidence(t, root, evidenceSchemaVersion, digest)
+	report, err := RunVerification(root, "example", "implementation", "")
+	if err != nil || report.Verdicts.Execution != "passed" {
+		t.Fatalf("with the same adapter = %#v, %v", report.Verdicts, err)
+	}
+	t.Setenv(languageStubVersionVariable, "0.2.0")
+	describeMemo.Clear()
+	report, err = RunVerification(root, "example", "implementation", "")
+	if err != nil || report.Verdicts.Execution != "stale" {
+		t.Fatalf("with another adapter version = %#v, %v", report.Verdicts, err)
+	}
+}
+
+// @verifies scn.languageadapters.68816f943f6e.unit
+func TestEvidenceFromBeforeLanguageAdaptersIsStale(t *testing.T) {
+	root := languagesFixture(t)
+	writeFixture(t, root, "internal/cart/cart.go", goCartSource)
+	storedPassingEvidence(t, root, 3, strings.Repeat("0", 64))
+	report, err := RunVerification(root, "example", "implementation", "")
+	if err != nil || report.Verdicts.Execution != "stale" {
+		t.Fatalf("version 3 evidence = %#v, %v", report.Verdicts, err)
+	}
+}

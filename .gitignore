@@ -9,3 +9,6 @@ REPORT.md
 TRANSFER.md
 internal/stele/reviewui/dist/
 .package.json.unpacked
+.cache/
+internal/stele/languages/dist/*/*.gz
+internal/stele/languages/dist/*/*.partial

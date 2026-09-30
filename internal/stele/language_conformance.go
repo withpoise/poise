@@ -2,7 +2,6 @@ package stele
 
 import (
 	"bytes"
-	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -10,7 +9,6 @@ import (
 	"io/fs"
 	"maps"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -97,7 +95,19 @@ type LanguageConformanceResult struct {
 	Cases           []LanguageCaseResult    `json:"cases"`
 	Uncovered       []string                `json:"uncovered,omitempty"`
 	Passed          bool                    `json:"passed"`
+	// Protocol is the protocol version the cases check, and its status.
+	Protocol LanguageProtocolStatus `json:"protocol"`
 }
+
+// LanguageProtocolStatus is a protocol version and whether it is frozen.
+type LanguageProtocolStatus struct {
+	Version int    `json:"version"`
+	Status  string `json:"status"`
+}
+
+// languageProtocolFrozen is protocol version 1's status: frozen, so a
+// change to its requests, responses, or rules needs a new version.
+var languageProtocolFrozen = LanguageProtocolStatus{Version: languageProtocolVersion, Status: "frozen"}
 
 // languageExchange is what one adapter run wrote and how it ended.
 type languageExchange struct {
@@ -111,25 +121,7 @@ type languageExchange struct {
 // standard input, from the current directory, and stops it after timeout.
 // It returns an error only when the command could not be started.
 var runLanguageAdapter = func(command []string, input []byte, timeout time.Duration) (languageExchange, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), timeout)
-	defer cancel()
-	process := exec.CommandContext(ctx, command[0], command[1:]...)
-	process.WaitDelay = time.Second
-	var stdout, stderr bytes.Buffer
-	process.Stdin, process.Stdout, process.Stderr = bytes.NewReader(input), &stdout, &stderr
-	err := process.Run()
-	exchange := languageExchange{stdout: stdout.Bytes(), stderr: stderr.Bytes(), timedOut: ctx.Err() != nil}
-	var exit *exec.ExitError
-	switch {
-	case exchange.timedOut:
-		return exchange, nil
-	case errors.As(err, &exit):
-		exchange.exitCode = exit.ExitCode()
-		return exchange, nil
-	case err != nil:
-		return exchange, err
-	}
-	return exchange, nil
+	return execLanguageAdapter("", command, input, timeout)
 }
 
 // languageCommand runs `stele language <subcommand>`.
@@ -211,10 +203,11 @@ func defaultLanguageFixtures() (string, error) {
 // any extra cases, and runs every case of a protocol or described language.
 //
 // @implements req.languageadapters.88fea658fdc5
+// @implements req.languageadapters.2ba744f9531b Report the frozen protocol version
 func runLanguageConformance(options languageConformanceOptions) (LanguageConformanceResult, error) {
 	result := LanguageConformanceResult{
 		SchemaVersion: 1, ProtocolVersion: languageProtocolVersion,
-		Cases: []LanguageCaseResult{},
+		Cases: []LanguageCaseResult{}, Protocol: languageProtocolFrozen,
 	}
 	fixtures := options.fixtures
 	if fixtures == "" {
@@ -657,8 +650,8 @@ func joinPath(path, key string) string {
 
 // writeLanguageConformance writes the human report of a conformance run.
 func writeLanguageConformance(stdout io.Writer, result LanguageConformanceResult) {
-	_, _ = fmt.Fprintf(stdout, "stele %s · language conformance · %s %s\n", Version, result.Adapter.Name,
-		result.Adapter.Version)
+	_, _ = fmt.Fprintf(stdout, "stele %s · language conformance · %s %s · protocol version %d (%s)\n", Version,
+		result.Adapter.Name, result.Adapter.Version, result.Protocol.Version, result.Protocol.Status)
 	for _, language := range result.Languages {
 		_, _ = fmt.Fprintf(stdout, "  %s: %s\n", language.ID, strings.Join(language.Extensions, " "))
 	}

@@ -91,6 +91,12 @@ func buildLSPViews(root string, view, saved repoFiles) (*lspBuild, error) {
 	}
 	build := &lspBuild{index: BuildIndex(input), verdicts: map[string]ReportVerdicts{}, backend: onDisk}
 	build.findings = lspFindings(build.index, checks)
+	for _, item := range shared.languageErrors {
+		build.findings[item.Source.Path] = append(build.findings[item.Source.Path], lspFinding{
+			line: item.Source.Line, severity: lspSeverity(item.Severity), code: item.Code,
+			message: item.Message + "\n" + guideFor(item.Code).meaning,
+		})
+	}
 	for _, check := range checks {
 		build.verdicts[check.name] = check.report.Verdicts
 	}

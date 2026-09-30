@@ -603,6 +603,9 @@ func withConfig(parsed options) (options, error) {
 	if _, err = parseTestRunners(config.Runners); err != nil {
 		return options{}, err
 	}
+	if _, err = parseLanguagesConfig(config.Languages); err != nil {
+		return options{}, err
+	}
 	if parsed.specs || parsed.allScopes {
 		return parsed, nil
 	}

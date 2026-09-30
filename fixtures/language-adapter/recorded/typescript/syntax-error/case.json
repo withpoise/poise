@@ -1,0 +1,22 @@
+{
+  "description": "A file that does not parse is a syntax error",
+  "language": "typescript",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "captures",
+      "implements",
+      "presents",
+      "verifies"
+    ],
+    "files": [
+      {
+        "path": "src/broken.ts"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

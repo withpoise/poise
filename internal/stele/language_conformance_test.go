@@ -602,3 +602,18 @@ func TestConformanceReportsAProjectThatCannotBeCopied(t *testing.T) {
 		t.Errorf("unreadable = %#v", item)
 	}
 }
+
+// @verifies scn.languageadapters.54e4b28dd69c.unit
+func TestConformanceReportsTheFrozenProtocol(t *testing.T) {
+	command := useLanguageStub(t, "replay", "go")
+	arguments := append([]string{"--fixtures", canonicalLanguageFixtures(t), "--"}, command...)
+	code, stdout, _ := runConformance(t, append([]string{"--json"}, arguments...)...)
+	if result := conformanceJSON(t, stdout); code != 0 || result.Protocol != (LanguageProtocolStatus{
+		Version: 1, Status: "frozen",
+	}) {
+		t.Fatalf("conformance = %d, %#v", code, result.Protocol)
+	}
+	if _, text, _ := runConformance(t, arguments...); !strings.Contains(text, "protocol version 1 (frozen)") {
+		t.Fatalf("text = %s", text)
+	}
+}

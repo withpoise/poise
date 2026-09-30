@@ -1,0 +1,30 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "src/start.ts",
+      "language": "typescript",
+      "role": "code",
+      "declarations": [],
+      "tests": [],
+      "annotations": [
+        {
+          "tag": "implements",
+          "text": "req.demo.000000000001",
+          "line": 1,
+          "column": 4,
+          "binding": null
+        },
+        {
+          "tag": "implements",
+          "text": "req.demo.000000000002",
+          "line": 3,
+          "column": 4,
+          "binding": null
+        }
+      ],
+      "dependencies": []
+    }
+  ],
+  "inputs": []
+}

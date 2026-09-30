@@ -414,7 +414,7 @@ func TestDriftSilentWhenVersionsMatch(t *testing.T) {
 	writeFixture(t, root, ".claude/skills/openspec-propose/SKILL.md", pinnedSkill("openspec-propose"))
 	writeFixture(t, root, "openspec/schemas/stele/schema.yaml",
 		"# Stele workflow schema, forked from OpenSpec "+OpenSpecVersion+" spec-driven by stele "+Version+".\n")
-	t.Setenv("PATH", fixtureRoot(t))
+	t.Setenv("PATH", pathWithNode(t, fixtureRoot(t)))
 	stubOpenSpecSetup(t, nil, nil)
 	for _, command := range [][]string{{"verify", "--change", "example"}, {"init"}} {
 		code, _, stderr := runCommand(t, append(command, "--root", root)...)

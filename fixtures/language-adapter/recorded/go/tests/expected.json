@@ -1,0 +1,240 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "internal/store/store_test.go",
+      "language": "go",
+      "role": "test",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "TestSave",
+          "exported": true,
+          "line": 6,
+          "endLine": 6
+        },
+        {
+          "kind": "function",
+          "name": "Test",
+          "exported": true,
+          "line": 10,
+          "endLine": 10
+        },
+        {
+          "kind": "function",
+          "name": "helper",
+          "exported": false,
+          "line": 13,
+          "endLine": 13
+        },
+        {
+          "kind": "function",
+          "name": "Testing",
+          "exported": true,
+          "line": 16,
+          "endLine": 16
+        },
+        {
+          "kind": "function",
+          "name": "TestBench",
+          "exported": true,
+          "line": 19,
+          "endLine": 19
+        },
+        {
+          "kind": "function",
+          "name": "TestTwo",
+          "exported": true,
+          "line": 22,
+          "endLine": 22
+        },
+        {
+          "kind": "function",
+          "name": "TestValue",
+          "exported": true,
+          "line": 25,
+          "endLine": 25
+        },
+        {
+          "kind": "function",
+          "name": "TestOther",
+          "exported": true,
+          "line": 28,
+          "endLine": 28
+        },
+        {
+          "kind": "method",
+          "name": "suite.TestMethod",
+          "exported": true,
+          "line": 31,
+          "endLine": 31
+        },
+        {
+          "kind": "function",
+          "name": "TestGeneric",
+          "exported": true,
+          "line": 34,
+          "endLine": 34
+        },
+        {
+          "kind": "function",
+          "name": "TestPair",
+          "exported": true,
+          "line": 37,
+          "endLine": 37
+        },
+        {
+          "kind": "type",
+          "name": "TestType",
+          "exported": true,
+          "line": 40,
+          "endLine": 40
+        },
+        {
+          "kind": "function",
+          "name": "TestSlice",
+          "exported": true,
+          "line": 43,
+          "endLine": 43
+        }
+      ],
+      "tests": [
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "TestSave"
+            }
+          ],
+          "line": 6,
+          "endLine": 6
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "Test"
+            }
+          ],
+          "line": 10,
+          "endLine": 10
+        }
+      ],
+      "annotations": [
+        {
+          "tag": "verifies",
+          "text": "scn.demo.aaaaaaaaaaaa",
+          "line": 5,
+          "column": 4,
+          "binding": {
+            "test": 0
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.bbbbbbbbbbbb",
+          "line": 8,
+          "column": 4,
+          "binding": {
+            "test": 1
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.cccccccccccc.unit",
+          "line": 9,
+          "column": 4,
+          "binding": {
+            "test": 1
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.dddddddddddd",
+          "line": 12,
+          "column": 4,
+          "binding": null
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.eeeeeeeeeeee",
+          "line": 15,
+          "column": 4,
+          "binding": null
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.ffffffffffff",
+          "line": 18,
+          "column": 4,
+          "binding": null
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.111111111111",
+          "line": 21,
+          "column": 4,
+          "binding": null
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.222222222222",
+          "line": 24,
+          "column": 4,
+          "binding": null
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.444444444444",
+          "line": 27,
+          "column": 4,
+          "binding": null
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.555555555555",
+          "line": 30,
+          "column": 4,
+          "binding": null
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.666666666666",
+          "line": 33,
+          "column": 4,
+          "binding": null
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.777777777777",
+          "line": 36,
+          "column": 4,
+          "binding": null
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.888888888888",
+          "line": 39,
+          "column": 4,
+          "binding": null
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.999999999999",
+          "line": 42,
+          "column": 4,
+          "binding": null
+        }
+      ],
+      "dependencies": [
+        {
+          "specifier": "testing",
+          "kind": "static",
+          "line": 3,
+          "resolved": null
+        }
+      ]
+    }
+  ],
+  "inputs": []
+}

@@ -1,0 +1,51 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "cart/cart_test.go",
+      "language": "go",
+      "role": "test",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "TestName",
+          "exported": true,
+          "line": 6,
+          "endLine": 6
+        }
+      ],
+      "tests": [
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "TestName"
+            }
+          ],
+          "line": 6,
+          "endLine": 6
+        }
+      ],
+      "annotations": [
+        {
+          "tag": "verifies",
+          "text": "scn.demo.000000000001",
+          "line": 5,
+          "column": 4,
+          "binding": {
+            "test": 0
+          }
+        }
+      ],
+      "dependencies": [
+        {
+          "specifier": "testing",
+          "kind": "static",
+          "line": 3,
+          "resolved": null
+        }
+      ]
+    }
+  ],
+  "inputs": []
+}

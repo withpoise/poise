@@ -1,0 +1,89 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "tests/menu.test.ts",
+      "language": "typescript",
+      "role": "test",
+      "declarations": [
+        {
+          "kind": "constant",
+          "name": "LIST_TITLE",
+          "exported": false,
+          "line": 2,
+          "endLine": 2
+        }
+      ],
+      "tests": [
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "café menu"
+            }
+          ],
+          "line": 4,
+          "endLine": 4
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "lists todos"
+            }
+          ],
+          "line": 6,
+          "endLine": 6
+        },
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "hex A escape"
+            }
+          ],
+          "line": 8,
+          "endLine": 8
+        }
+      ],
+      "annotations": [
+        {
+          "tag": "verifies",
+          "text": "scn.demo.000000000001",
+          "line": 3,
+          "column": 4,
+          "binding": {
+            "test": 0
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.000000000002",
+          "line": 5,
+          "column": 4,
+          "binding": {
+            "test": 1
+          }
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.000000000003",
+          "line": 7,
+          "column": 4,
+          "binding": {
+            "test": 2
+          }
+        }
+      ],
+      "dependencies": [
+        {
+          "specifier": "node:test",
+          "kind": "static",
+          "line": 1,
+          "resolved": null
+        }
+      ]
+    }
+  ],
+  "inputs": []
+}

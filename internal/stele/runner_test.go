@@ -65,9 +65,6 @@ func TestGroupScenarioTestsUsesTypedTargetsAndSortsIDs(t *testing.T) {
 	if got := groups[1].IDs; len(got) != 2 || got[0] != "scn.demo.aaaaaaaaaaaa" || got[1] != "scn.demo.bbbbbbbbbbbb" {
 		t.Fatalf("shared target IDs were not sorted: %#v", got)
 	}
-	if supportedSource("README.md") {
-		t.Fatal("Markdown must not be scanned for anchors")
-	}
 }
 
 func TestDiscoverScenarioTestsReturnsDependencyErrors(t *testing.T) {
@@ -575,7 +572,7 @@ func TestRunSelectedScenarioMergesEvidence(t *testing.T) {
 	root := behaviorFixture(t)
 	recordTests(t)
 	runTargets(t, root)
-	if stored := storedEvidence(t, root); stored.Outcome != "passed" || stored.SchemaVersion != 3 {
+	if stored := storedEvidence(t, root); stored.Outcome != "passed" || stored.SchemaVersion != evidenceSchemaVersion {
 		t.Fatalf("full run = %#v", stored)
 	}
 
@@ -896,5 +893,38 @@ func TestDescriptionsStayOutOfTheExecutionKey(t *testing.T) {
 			unit.Execution != (ExecutionState{State: "executed", Outcome: "passed"}) {
 			t.Fatalf("%s unit evidence = %#v", want.scenario, unit)
 		}
+	}
+}
+
+// @verifies scn.languageadapters.1d62c0fc9823.unit
+func TestEvidenceRecordsTheLanguageAdaptersOfARun(t *testing.T) {
+	root := behaviorFixture(t)
+	writeFixture(t, root, "internal/demo/demo.go",
+		"package demo\n\n// @implements req.demo.dddddddddddd\nfunc Store() {}\n")
+	recordTests(t)
+	runTargets(t, root)
+	stored := storedEvidence(t, root)
+	pin := pinnedLanguages()
+	names := make([]string, 0)
+	for _, adapter := range stored.LanguageAdapters {
+		builtIn := builtInLanguageAdapters()[adapter.Name]
+		if adapter.Version != builtIn.manifest.Version || adapter.Source != languageSourceBuiltIn ||
+			adapter.ArtifactSha256 != builtIn.executable.Sha256 || !strings.HasPrefix(adapter.OutputDigest, "sha256:") {
+			t.Fatalf("adapter = %#v of %s", adapter, pin.Tag)
+		}
+		names = append(names, adapter.Name)
+	}
+	if stored.SchemaVersion != 4 || !slices.Equal(names, []string{"stele-go", "stele-typescript"}) {
+		t.Fatalf("evidence = %#v", stored)
+	}
+}
+
+func TestTestsStopWhenTheLanguagesCannotBeAnalyzed(t *testing.T) {
+	root := behaviorFixture(t)
+	original := scanScenarioLanguages
+	t.Cleanup(func() { scanScenarioLanguages = original })
+	scanScenarioLanguages = func(string) ([]EvidenceLanguageAdapter, error) { return nil, errors.New("no adapters") }
+	if _, err := runScopeTests(testRequest{root: root, scope: changeScope("example")}); err == nil {
+		t.Fatal("tests ran without the language adapters")
 	}
 }

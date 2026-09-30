@@ -1,0 +1,177 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "src/module.mts",
+      "language": "typescript",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "loadModule",
+          "exported": true,
+          "line": 2,
+          "endLine": 2
+        }
+      ],
+      "tests": [],
+      "annotations": [
+        {
+          "tag": "implements",
+          "text": "req.demo.cccccccccccc",
+          "line": 1,
+          "column": 4,
+          "binding": {
+            "declaration": 0
+          }
+        }
+      ],
+      "dependencies": []
+    },
+    {
+      "path": "src/store.ts",
+      "language": "typescript",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "store",
+          "exported": true,
+          "line": 2,
+          "endLine": 2
+        }
+      ],
+      "tests": [],
+      "annotations": [
+        {
+          "tag": "implements",
+          "text": "req.demo.aaaaaaaaaaaa",
+          "line": 1,
+          "column": 4,
+          "binding": {
+            "declaration": 0
+          }
+        }
+      ],
+      "dependencies": []
+    },
+    {
+      "path": "src/view.ts",
+      "language": "typescript",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "View",
+          "exported": true,
+          "line": 2,
+          "endLine": 2
+        }
+      ],
+      "tests": [],
+      "annotations": [
+        {
+          "tag": "implements",
+          "text": "req.demo.bbbbbbbbbbbb",
+          "line": 1,
+          "column": 4,
+          "binding": {
+            "declaration": 0
+          }
+        }
+      ],
+      "dependencies": []
+    },
+    {
+      "path": "tests/module.test.mts",
+      "language": "typescript",
+      "role": "test",
+      "declarations": [],
+      "tests": [
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "loads module"
+            }
+          ],
+          "line": 2,
+          "endLine": 2
+        }
+      ],
+      "annotations": [
+        {
+          "tag": "verifies",
+          "text": "scn.demo.ffffffffffff",
+          "line": 1,
+          "column": 4,
+          "binding": {
+            "test": 0
+          }
+        }
+      ],
+      "dependencies": []
+    },
+    {
+      "path": "tests/store.test.ts",
+      "language": "typescript",
+      "role": "test",
+      "declarations": [],
+      "tests": [
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "stores value"
+            }
+          ],
+          "line": 2,
+          "endLine": 2
+        }
+      ],
+      "annotations": [
+        {
+          "tag": "verifies",
+          "text": "scn.demo.dddddddddddd",
+          "line": 1,
+          "column": 4,
+          "binding": {
+            "test": 0
+          }
+        }
+      ],
+      "dependencies": []
+    },
+    {
+      "path": "tests/view.spec.ts",
+      "language": "typescript",
+      "role": "test",
+      "declarations": [],
+      "tests": [
+        {
+          "kind": "test",
+          "titlePath": [
+            {
+              "title": "renders view"
+            }
+          ],
+          "line": 2,
+          "endLine": 2
+        }
+      ],
+      "annotations": [
+        {
+          "tag": "verifies",
+          "text": "scn.demo.eeeeeeeeeeee",
+          "line": 1,
+          "column": 4,
+          "binding": {
+            "test": 0
+          }
+        }
+      ],
+      "dependencies": []
+    }
+  ],
+  "inputs": []
+}

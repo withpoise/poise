@@ -1,0 +1,30 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "tests/other.test.mts",
+      "language": "typescript",
+      "role": "test",
+      "declarations": [],
+      "tests": [],
+      "annotations": [
+        {
+          "tag": "verifies",
+          "text": "scn.demo.aaaaaaaaaaaa",
+          "line": 1,
+          "column": 4,
+          "binding": null
+        },
+        {
+          "tag": "verifies",
+          "text": "scn.demo.bbbbbbbbbbbb",
+          "line": 3,
+          "column": 4,
+          "binding": null
+        }
+      ],
+      "dependencies": []
+    }
+  ],
+  "inputs": []
+}

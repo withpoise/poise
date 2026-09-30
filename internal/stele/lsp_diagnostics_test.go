@@ -291,8 +291,10 @@ func TestLSPBuildErrors(t *testing.T) {
 		t.Fatalf("build = %#v, %v", build, err)
 	}
 	writeFixture(t, root, "src/broken.go", "package broken\n\nfunc (\n")
-	if _, err := buildLSPProject(newLSPFiles(root)); err == nil || !strings.Contains(err.Error(), "broken.go") {
-		t.Fatalf("a saved file that does not parse = %v", err)
+	broken, err := buildLSPProject(newLSPFiles(root))
+	if err != nil || len(broken.findings["src/broken.go"]) != 1 ||
+		broken.findings["src/broken.go"][0].code != "LANGUAGE_FILE_ERROR" {
+		t.Fatalf("a saved file that does not parse = %#v, %v", broken, err)
 	}
 	for _, failing := range []struct {
 		view, saved repoFiles

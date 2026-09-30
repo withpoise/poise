@@ -1,0 +1,28 @@
+{
+  "description": "Class members, object-literal entries, and nested functions are named after their container; an anonymous default export is named default, a named one keeps its name",
+  "language": "typescript",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "captures",
+      "implements",
+      "presents",
+      "verifies"
+    ],
+    "files": [
+      {
+        "path": "src/cart.ts"
+      },
+      {
+        "path": "src/named.ts"
+      },
+      {
+        "path": "src/page.ts"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

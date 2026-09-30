@@ -1,0 +1,22 @@
+{
+  "description": "Code anchors before an if statement and a destructuring declaration have no binding",
+  "language": "typescript",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "captures",
+      "implements",
+      "presents",
+      "verifies"
+    ],
+    "files": [
+      {
+        "path": "src/start.ts"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "description": "Code anchors bind to variables whatever their initializer, and to functions, classes, types, interfaces, and enums",
+  "language": "typescript",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "captures",
+      "implements",
+      "presents",
+      "verifies"
+    ],
+    "files": [
+      {
+        "path": "src/watchlist.ts"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

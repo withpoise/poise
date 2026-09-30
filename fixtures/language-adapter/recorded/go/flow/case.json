@@ -1,0 +1,22 @@
+{
+  "description": "Stacked Go implementation anchors keep their own steps and descriptions and bind to one function",
+  "language": "go",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "captures",
+      "implements",
+      "presents",
+      "verifies"
+    ],
+    "files": [
+      {
+        "path": "internal/checkout/checkout.go"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

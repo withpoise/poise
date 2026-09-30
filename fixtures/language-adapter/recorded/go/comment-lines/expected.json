@@ -1,0 +1,33 @@
+{
+  "protocolVersion": 1,
+  "files": [
+    {
+      "path": "cart/cart.go",
+      "language": "go",
+      "role": "code",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "Add",
+          "exported": true,
+          "line": 14,
+          "endLine": 14
+        }
+      ],
+      "tests": [],
+      "annotations": [
+        {
+          "tag": "implements",
+          "text": "req.demo.000000000001",
+          "line": 3,
+          "column": 4,
+          "binding": {
+            "declaration": 0
+          }
+        }
+      ],
+      "dependencies": []
+    }
+  ],
+  "inputs": []
+}

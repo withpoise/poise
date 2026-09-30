@@ -1,0 +1,22 @@
+{
+  "description": "A title a formatter wrapped onto the next line belongs to the call on the line of the call",
+  "language": "typescript",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "captures",
+      "implements",
+      "presents",
+      "verifies"
+    ],
+    "files": [
+      {
+        "path": "tests/watchlist.test.ts"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

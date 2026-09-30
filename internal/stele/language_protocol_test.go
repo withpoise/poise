@@ -497,3 +497,23 @@ func TestLanguageSchemasMatchTheValidator(t *testing.T) {
 		}
 	}
 }
+
+// frozenLanguageSchemas are the SHA-256 digests of the version 1 schemas as
+// the release that froze the protocol ships them.
+var frozenLanguageSchemas = map[string]string{
+	"request.schema.json":  "ad126c6a42ee0b4143830f29207fa42baf39ced82e0dd05bcc7d6da1836a1f33",
+	"response.schema.json": "bbc941a95e8484fc3a1f5ec1a35c0c328de3bf1d1bcdd3bf8de467093680e56b",
+}
+
+// @verifies scn.languageadapters.a45835c34fa3.unit
+func TestTheVersion1SchemasAreFrozen(t *testing.T) {
+	for name, digest := range frozenLanguageSchemas {
+		content, err := os.ReadFile(filepath.Join(canonicalLanguageFixtures(t), name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if sha256Hex(content) != digest {
+			t.Errorf("%s changed; protocol version 1 is frozen, so a change needs protocol version 2", name)
+		}
+	}
+}

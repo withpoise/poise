@@ -2,7 +2,6 @@ package stele
 
 import (
 	"encoding/json"
-	"errors"
 	"math"
 	"os"
 	"path/filepath"
@@ -11,55 +10,6 @@ import (
 	"strings"
 	"testing"
 )
-
-// @verifies scn.verify.36f0ef1f337f.unit
-func TestScanAnchorsResolvesTypeScriptDeclarations(t *testing.T) {
-	root := fixtureRoot(t)
-	writeFixture(t, root, "src/store.ts", `// @implements req.demo.aaaaaaaaaaaa
-export function store() {}
-`)
-	writeFixture(t, root, "src/view.tsx", `// @implements req.demo.bbbbbbbbbbbb
-export class View {}
-`)
-	writeFixture(t, root, "src/module.mts", `// @implements req.demo.cccccccccccc
-export async function loadModule() {}
-`)
-	writeFixture(t, root, "tests/store.test.ts", `// @verifies scn.demo.dddddddddddd
-test("stores value", () => {})
-`)
-	writeFixture(t, root, "tests/view.spec.tsx", `// @verifies scn.demo.eeeeeeeeeeee
-it("renders view", () => {})
-`)
-	writeFixture(t, root, "tests/module.test.mts", `// @verifies scn.demo.ffffffffffff
-test("loads module", () => {})
-`)
-
-	anchors, err := ScanAnchors(root)
-	if err != nil {
-		t.Fatal(err)
-	}
-	expected := []struct {
-		identity string
-		path     string
-		selector string
-	}{
-		{"req.demo.aaaaaaaaaaaa", "src/store.ts", "store"},
-		{"req.demo.bbbbbbbbbbbb", "src/view.tsx", "View"},
-		{"req.demo.cccccccccccc", "src/module.mts", "loadModule"},
-		{"scn.demo.dddddddddddd", "tests/store.test.ts", "stores value"},
-		{"scn.demo.eeeeeeeeeeee", "tests/view.spec.tsx", "renders view"},
-		{"scn.demo.ffffffffffff", "tests/module.test.mts", "loads module"},
-	}
-	if len(anchors) != len(expected) {
-		t.Fatalf("expected %d anchors, got %#v", len(expected), anchors)
-	}
-	for index, item := range expected {
-		assertAnchor(t, anchors, item.identity, item.path, item.selector)
-		if anchors[index].ID != item.identity {
-			t.Fatalf("anchors are not deterministically ordered: %#v", anchors)
-		}
-	}
-}
 
 func TestScanAnchorsSupportsTypeScriptDeclarationsAndServerFiles(t *testing.T) {
 	root := fixtureRoot(t)
@@ -78,7 +28,7 @@ export async function load() {}
 // @implements req.demo.555555555555
 export class Store {}
 // @implements req.demo.666666666666
-save() {}
+function save() {}
 // @implements req.demo.777777777777
 if (true) {}
 `)
@@ -113,46 +63,6 @@ describe("not an exact test", () => {})
 	}
 }
 
-func TestSupportedSourceUsesConsumerScope(t *testing.T) {
-	for _, path := range []string{"source.ts", "component.tsx", "module.mts", "UPPER.TS", "source.go"} {
-		if !supportedSource(path) {
-			t.Errorf("expected %s to be supported", path)
-		}
-	}
-	for _, path := range []string{
-		"source.js",
-		"source.jsx",
-		"source.mjs",
-		"source.cts",
-		"README.md",
-	} {
-		if supportedSource(path) {
-			t.Errorf("expected %s to be unsupported", path)
-		}
-	}
-}
-
-// @verifies scn.verify.0d43596abe4a.unit
-func TestScanAnchorsIgnoresUnsupportedConsumerLanguages(t *testing.T) {
-	root := fixtureRoot(t)
-	for _, path := range []string{
-		"src/source.js",
-		"src/source.jsx",
-		"src/source.mjs",
-		"src/source.cts",
-	} {
-		writeFixture(t, root, path, "// @implements req.demo.aaaaaaaaaaaa\nfunction ignored() {}\n")
-	}
-
-	anchors, err := ScanAnchors(root)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(anchors) != 0 {
-		t.Fatalf("expected unsupported files to be ignored, got %#v", anchors)
-	}
-}
-
 func TestScanAnchorsReturnsReadAndPathErrors(t *testing.T) {
 	t.Run("read", func(t *testing.T) {
 		root := fixtureRoot(t)
@@ -168,33 +78,6 @@ func TestScanAnchorsReturnsReadAndPathErrors(t *testing.T) {
 			t.Fatal("expected read error")
 		}
 	})
-
-	t.Run("relative path", func(t *testing.T) {
-		root := fixtureRoot(t)
-		writeFixture(t, root, "src/demo.ts", `// @implements req.demo.aaaaaaaaaaaa
-function demo() {}
-`)
-		original := relativePath
-		t.Cleanup(func() { relativePath = original })
-		relativePath = func(string, string) (string, error) {
-			return "", errors.New("relative failed")
-		}
-		if _, err := ScanAnchors(root); err == nil {
-			t.Fatal("expected relative path error")
-		}
-	})
-}
-
-func TestAdjacentDeclarationReturnsNilAfterComments(t *testing.T) {
-	lines := []string{"// anchor", "// comment", "", "/* note */", "* detail"}
-	selector, line := adjacentDeclaration(
-		lines, typeScriptCodeText(lines),
-		0,
-		func(_ int, line string) string { return declarationSelector(line, "code") },
-	)
-	if selector != nil || line != nil {
-		t.Fatalf("adjacentDeclaration = %v, %v", selector, line)
-	}
 }
 
 func assertAnchor(t *testing.T, anchors []Anchor, identity, path, selector string) {
@@ -218,101 +101,6 @@ func assertAnchorHasNoSelector(t *testing.T, anchors []Anchor, identity string) 
 		}
 	}
 	t.Fatalf("anchor %s not found in %#v", identity, anchors)
-}
-
-// @verifies scn.tsanchors.f4c1eb23c2ab.unit
-func TestScanAnchorsResolvesExpressionTestCalls(t *testing.T) {
-	root := fixtureRoot(t)
-	writeFixture(t, root, "tests/forms.test.mts", `import test, { it } from "node:test";
-// @verifies scn.demo.aaaaaaaaaaaa
-void test("adds a todo", (): void => {});
-// @verifies scn.demo.bbbbbbbbbbbb
-await it("removes a todo", (): void => {});
-// @verifies scn.demo.cccccccccccc
-test("lists todos", (): void => {});
-// @verifies scn.demo.dddddddddddd.e2e
-void   test('keeps evidence ids', (): void => {});
-`)
-	anchors, err := ScanAnchors(root)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for identity, selector := range map[string]string{
-		"scn.demo.aaaaaaaaaaaa": "adds a todo",
-		"scn.demo.bbbbbbbbbbbb": "removes a todo",
-		"scn.demo.cccccccccccc": "lists todos",
-		"scn.demo.dddddddddddd": "keeps evidence ids",
-	} {
-		assertAnchor(t, anchors, identity, "tests/forms.test.mts", selector)
-	}
-}
-
-// @verifies scn.tsanchors.f5c807c92cad.unit
-func TestScanAnchorsIgnoresOtherExpressionCalls(t *testing.T) {
-	root := fixtureRoot(t)
-	writeFixture(t, root, "tests/other.test.mts", `// @verifies scn.demo.aaaaaaaaaaaa
-void run("adds a todo");
-// @verifies scn.demo.bbbbbbbbbbbb
-voidtest("joined", () => {});
-`)
-	anchors, err := ScanAnchors(root)
-	if err != nil {
-		t.Fatal(err)
-	}
-	assertAnchorHasNoSelector(t, anchors, "scn.demo.aaaaaaaaaaaa")
-	assertAnchorHasNoSelector(t, anchors, "scn.demo.bbbbbbbbbbbb")
-}
-
-// @verifies scn.tsanchors.e3be49f14532.unit
-func TestScanAnchorsIgnoresTypeScriptStringLiterals(t *testing.T) {
-	root := fixtureRoot(t)
-	writeFixture(t, root, "src/strings.mts", "const single = '// @implements req.demo.111111111111';\n"+
-		"const double = \"// @implements req.demo.222222222222 \\\" still text\";\n"+
-		"const escaped = '\\' // @implements req.demo.333333333333';\n"+
-		"const template = `first line\n"+
-		"// @implements req.demo.444444444444\n"+
-		"${ { nested: \"} // @implements req.demo.555555555555\" }.nested } after\n"+
-		"${`inner ${1} // @implements req.demo.666666666666`} \\` // @implements req.demo.999999999999`;\n"+
-		"const unterminated = \"// @implements req.demo.777777777777\n"+
-		"// @implements req.demo.888888888888\n"+
-		"export function after(): void {}\n")
-	anchors, err := ScanAnchors(root)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(anchors) != 1 || anchors[0].ID != "req.demo.888888888888" {
-		t.Fatalf("expected only the real comment anchor, got %#v", anchors)
-	}
-	assertAnchor(t, anchors, "req.demo.888888888888", "src/strings.mts", "after")
-}
-
-// @verifies scn.tsanchors.e6114f49ffdc.unit
-func TestScanAnchorsReadsEveryCommentForm(t *testing.T) {
-	root := fixtureRoot(t)
-	writeFixture(t, root, "src/comments.ts", `const value = 1; // @implements req.demo.111111111111
-/* @implements req.demo.222222222222 */ const other = 2;
-/**
- * Stores a value.
- * @implements req.demo.333333333333
- */
-export function store(): void {}
-/* first */ /* @implements req.demo.444444444444 */
-export class Box {}
-`)
-	anchors, err := ScanAnchors(root)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(anchors) != 4 {
-		t.Fatalf("expected four anchors, got %#v", anchors)
-	}
-	assertAnchor(t, anchors, "req.demo.333333333333", "src/comments.ts", "store")
-	assertAnchor(t, anchors, "req.demo.444444444444", "src/comments.ts", "Box")
-	for _, anchor := range anchors {
-		if anchor.ID == "req.demo.111111111111" && anchor.Line != 1 {
-			t.Fatalf("line comment anchor reported at line %d", anchor.Line)
-		}
-	}
 }
 
 func TestAnchorsSplitEvidenceIDs(t *testing.T) {
@@ -606,59 +394,4 @@ func TestParseRejectsAmbiguousStepSuffixes(t *testing.T) {
 	if resolved, err := ScanAnchors(root); err != nil || len(resolved) != 0 {
 		t.Fatalf("ScanAnchors resolved invalid flow anchors: %#v, %v", resolved, err)
 	}
-}
-
-// @verifies scn.tsanchors.273bfac7ed26.unit
-func TestScanAnchorsBindsStackedFlowsToOneDeclaration(t *testing.T) {
-	root := fixtureRoot(t)
-	writeFixture(t, root, "src/checkout.ts", "// @implements req.checkout.123456789abc.2 Reserve inventory\n"+
-		"// @implements req.payment.abcdef012345.1 Authorize the card\n"+
-		"export function reserveAndAuthorize() {}\n")
-	anchors, err := ScanAnchors(root)
-	if err != nil {
-		t.Fatal(err)
-	}
-	want := []flowAnchor{
-		{id: "req.checkout.123456789abc", step: 2, description: "Reserve inventory"},
-		{id: "req.payment.abcdef012345", step: 1, description: "Authorize the card"},
-	}
-	if got := flowAnchors(anchors); !slices.Equal(got, want) {
-		t.Fatalf("anchors =\n%#v\nwant\n%#v", got, want)
-	}
-	for _, anchor := range anchors {
-		if pointerValue(anchor.Selector) != "reserveAndAuthorize" || anchor.DeclarationLine == nil ||
-			*anchor.DeclarationLine != 3 {
-			t.Fatalf("anchor is not bound to the function: %#v", anchor)
-		}
-	}
-}
-
-// @verifies scn.tsanchors.f39ae9632175.unit
-func TestScanAnchorsIgnoresDescribedAnchorTextInStrings(t *testing.T) {
-	root := fixtureRoot(t)
-	writeFixture(t, root, "src/strings.ts", "const single = '// @implements req.demo.111111111111.1 In a string';\n"+
-		"const template = `\n// @implements req.demo.111111111111.2 In a template\n`;\n"+
-		"const described = \"@verifies scn.demo.222222222222.unit Described\";\n"+
-		"// @implements req.demo.111111111111.3 In a comment\n"+
-		"export function real() {}\n")
-	writeFixture(t, root, "tests/strings.test.ts",
-		"const text = \"// @verifies scn.demo.222222222222.unit In a string\";\n"+
-			"// @verifies scn.demo.222222222222.unit In a comment\n"+
-			"test(\"real\", () => {})\n")
-	anchors, err := ScanAnchors(root)
-	if err != nil {
-		t.Fatal(err)
-	}
-	want := []flowAnchor{
-		{id: "req.demo.111111111111", step: 3, description: "In a comment"},
-		{
-			id: "scn.demo.222222222222", evidence: "scn.demo.222222222222.unit", level: "unit",
-			description: "In a comment",
-		},
-	}
-	if got := flowAnchors(anchors); !slices.Equal(got, want) {
-		t.Fatalf("anchors =\n%#v\nwant\n%#v", got, want)
-	}
-	assertAnchor(t, anchors, "req.demo.111111111111", "src/strings.ts", "real")
-	assertAnchor(t, anchors, "scn.demo.222222222222", "tests/strings.test.ts", "real")
 }

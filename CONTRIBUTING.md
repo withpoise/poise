@@ -17,11 +17,14 @@ npm run docs:build
 npm run docs:preview
 ```
 
+Every build embeds the first-party language adapters of the `stele-languages` release pinned in `internal/stele/languages.pin.json`, so building needs read access to the releases of the private `jensvansteen/stele-languages` repository. Authenticate with `gh auth login`, or set `GH_TOKEN` or `STELE_RELEASE_TOKEN` to a token that can read them. `npm run languages:stage` (run by `npm test` and `npm run build`) downloads the pinned asset once into the gitignored `.cache/stele-languages/`, verifies it against the pin, and stages it for embedding; a fresh checkout compiles without it, but the Go tests and every executable need it. To move to a new adapter release, update the pin with the release's manifest and the SHA-256 from its `.sha256` file, and check that `npm run verify` passes: packing proves the embedded adapters against the canonical and recorded conformance cases. The recorded cases in `fixtures/language-adapter/recorded/` are the adapters' answers that Stele's own tests rely on; regenerate one only after reviewing the change in binding it shows.
+
 Useful contributor commands:
 
 | Command | Purpose |
 |---|---|
-| `npm run build` | Compile the native `dist/stele` executable |
+| `npm run build` | Stage the pinned language adapters and compile the native `dist/stele` executable |
+| `npm run languages:stage` | Download, verify, and stage the pinned language adapters for embedding |
 | `npm run lint` | Run the pinned Go and TypeScript lint policies |
 | `npm run typecheck` | Run Go vet and strict TypeScript checking |
 | `npm run type-coverage` | Require 100% TypeScript type coverage |

@@ -160,6 +160,8 @@ type sharedVerifyInput struct {
 	retired     map[string]bool
 	inputDigest string
 	evidence    *Evidence
+	// languageErrors are the files the language server could not analyze.
+	languageErrors []Diagnostic
 }
 
 // loadVerifyInput reads what verifyLoaded checks for one scope: the scope's
@@ -190,10 +192,11 @@ func loadVerifyInput(request verifyRequest) (verifyInput, error) {
 // saved, the files tests run against.
 func loadSharedVerifyInput(root string, scope verificationScope, saved repoFiles) (sharedVerifyInput, error) {
 	files := scope.files()
-	anchors, err := scanAnchors(files, root)
+	scan, err := analyzeLanguages(files, root)
 	if err != nil {
 		return sharedVerifyInput{}, err
 	}
+	anchors := scan.behavioral
 	declared, retired, err := scope.spec().DeclaredIdentities(root)
 	if err != nil {
 		return sharedVerifyInput{}, err
@@ -204,7 +207,7 @@ func loadSharedVerifyInput(root string, scope verificationScope, saved repoFiles
 	}
 	shared := sharedVerifyInput{
 		anchors: resolvableAnchors(anchors), flowInvalid: flowInvalidAnchors(anchors), declared: declared,
-		retired: retired, inputDigest: inputDigest,
+		retired: retired, inputDigest: inputDigest, languageErrors: scan.fileErrors,
 	}
 	var evidence Evidence
 	if readJSONFrom(files, filepath.Join(root, defaultEvidencePath), &evidence) {

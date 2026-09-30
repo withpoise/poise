@@ -2,7 +2,9 @@
 
 A language adapter tells Stele how code is understood: which declaration an `@implements` annotation names, which named test a `@verifies` annotation selects, which declarations could carry an anchor, and which files a file depends on. The protocol is versioned JSON over standard input and output, so an adapter can be written in any language and proven with the conformance cases Stele ships.
 
-This page defines **protocol version 1**. It is a draft until a Stele release marks it frozen; until then it may still change.
+This page defines **protocol version 1**, which is **frozen**: its requests, responses, and rules no longer change, and the version 1 schemas in the package stay byte-identical. A change to any of them is a new protocol version, which an adapter opts into by listing it in `protocolVersions`. Canonical cases may still be added for rules this page already states. `stele language conformance` reports the protocol version it checks and that it is frozen.
+
+Stele reads every anchor through language adapters; core has no language scanner of its own. Every Stele executable embeds the first-party adapters for TypeScript and JavaScript, and for Go, and a project can add or replace adapters in `stele.config.json`. See [Built-in adapters](#built-in-adapters), [Configuring adapters](#configuring-adapters), and [How Stele uses an analysis](#how-stele-uses-an-analysis).
 
 - The JSON Schemas are [`request.schema.json`](https://github.com/jensvansteen/stele/blob/main/fixtures/language-adapter/v1/request.schema.json) and [`response.schema.json`](https://github.com/jensvansteen/stele/blob/main/fixtures/language-adapter/v1/response.schema.json) in `fixtures/language-adapter/v1/` of the package.
 - The canonical conformance cases are in `fixtures/language-adapter/v1/cases/`, and `stele language conformance` runs them. See [Conformance](#conformance).
@@ -209,9 +211,58 @@ The same request must produce byte-identical standard output, whatever the order
 ### TypeScript and JavaScript
 
 - **Role:** a file whose name contains `.test.` or `.spec.` is a test file.
-- **Declarations:** top-level functions, classes, interfaces, type aliases, enums (including `const enum`), and namespaces; top-level variables, one per declared identifier (destructuring is not reported), as `function` when initialized with a function or arrow function, `constant` for another `const`, and `variable` otherwise; class members as `Class.member`: methods, getters, setters, and fields initialized with a function as `method`, other fields as `field`, never the constructor; and the properties of an object literal that initializes a top-level variable, directly or as the first argument of a call, as `variable.key`: `method` for a method or a function value, `property` otherwise. Functions declared inside the body of any reported function, at any depth and also inside callbacks, as function declarations or variables initialized with a function, are `function` declarations named after their enclosing declaration, such as `App.runValidation`, and are never exported; classes inside a body are not entered. Overload signatures and their implementation are one declaration, starting at the first signature. `export default` of a function or class is named `default`; of another expression that is not an identifier, it is a `constant` named `default`. `exported` is true for a declaration with `export`, one named in a local `export { … }` list or by `export default name`, and a member or property of an exported container that is neither `private` nor `#private`.
+- **Declarations:** top-level functions, classes, interfaces, type aliases, enums (including `const enum`), and namespaces; top-level variables, one per declared identifier (destructuring is not reported), as `function` when initialized with a function or arrow function, `constant` for another `const`, and `variable` otherwise; class members as `Class.member`: methods, getters, setters, and fields initialized with a function as `method`, other fields as `field`, never the constructor; and the properties of an object literal that initializes a top-level variable, directly or as the first argument of a call, as `variable.key`: `method` for a method or a function value, `property` otherwise. Functions declared inside the body of any reported function, at any depth and also inside callbacks, as function declarations or variables initialized with a function, are `function` declarations named after their enclosing declaration, such as `App.runValidation`, and are never exported; classes inside a body are not entered. Overload signatures and their implementation are one declaration, starting at the first signature. `export default` of an anonymous function or class is named `default`, while a named one keeps its own name; of another expression that is not an identifier, it is a `constant` named `default`. `exported` is true for a declaration with `export`, one named in a local `export { … }` list or by `export default name`, and a member or property of an exported container that is neither `private` nor `#private`.
 - **Tests:** calls of `test` and `it` (`test`), `describe` and `test.describe` (`suite`), and `test.step` (`step`), with any chain of modifiers such as `.only`, `.skip`, `.todo`, `.concurrent`, or `.serial`, anywhere in a test file. `.each(…)` and `.for(…)` make the title a `template`. A title is exact when it is a string literal, a template literal without substitutions, or an identifier naming a top-level `const` initialized with one; otherwise it is `null`.
 - **Dependencies:** `import` and `export … from` declarations (`type` when the whole declaration is type-only), `import x = require(…)` and `require(…)` calls (`static`), and `import(…)` (`dynamic`). A relative specifier resolves against the file's directory: the path itself when it is a file, then the TypeScript source for a JavaScript extension (`.js`→`.ts`, `.tsx`; `.jsx`→`.tsx`; `.mjs`→`.mts`; `.cjs`→`.cts`), then the path with `.ts`, `.tsx`, `.d.ts`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, `.cjs` appended, then the same names as `index` inside it as a directory. Any other specifier first tries the `paths` of the nearest `tsconfig.json` from the file's directory up to the root (the pattern with the longest prefix before its `*`, each substitution relative to `baseUrl` or the configuration's directory, resolved the same way), then the specifier relative to its `baseUrl` when it has one; `extends` is not followed. Then come the workspace packages whose directories the `workspaces` of the root `package.json` name (paths whose segments may be `*`): a specifier equal to a package's `name` resolves to the package directory, and one below it resolves inside the package as a relative path would, or to the package directory when that does not resolve. When an analyzed file has a non-relative specifier, the nearest `tsconfig.json` of that file, the root `package.json`, and each workspace package's `package.json` are inputs, those that exist.
+
+## Built-in adapters
+
+Every Stele executable embeds the adapters of one pinned release of [`jensvansteen/stele-languages`](https://github.com/jensvansteen/stele-languages), named in the repository's `internal/stele/languages.pin.json`:
+
+| Adapter | Languages | Runs as |
+|---|---|---|
+| `stele-typescript` | `javascript` (`.cjs`, `.js`, `.jsx`, `.mjs`), `typescript` (`.cts`, `.mts`, `.ts`, `.tsx`) | `node <file>`; needs Node.js 24 or newer on `PATH` |
+| `stele-go` | `go` (`.go`) | a static executable for the executable's own platform |
+
+A built-in adapter needs no configuration and no network access. Its name, version, and languages come from the pin, so Stele starts no describe process for it. Before it runs one, Stele extracts the adapter's files into `<user cache directory>/stele/languages/<SHA-256 of its executable file>/`, or into the system temporary directory when there is no writable user cache, and replaces a file whose content no longer matches its pinned SHA-256. An adapter that no file of the project needs is never started, so a Go-only project never starts Node.js. When a run needs `stele-typescript` and Node.js is missing or too old, the command exits with code `2` and names the adapter and the requirement.
+
+The build verifies the pinned release before it embeds anything: the asset's SHA-256, a manifest equal to the pinned one, and every listed file's SHA-256. It selects each adapter's executable file per platform by the manifest's `platform` and `executable` fields, never by file name. Each platform's executable embeds the TypeScript adapter and only its own platform's Go adapter. Packing the npm package also proves the embedded adapters: each must describe itself as pinned and pass every canonical case of its languages and Stele's own recorded cases in `fixtures/language-adapter/recorded/`.
+
+## Configuring adapters
+
+`stele.config.json` may contain `languages`, an object that maps an adapter name to an entry:
+
+```json
+{
+  "languages": {
+    "stele-python": { "command": ["uvx", "stele-python"] },
+    "stele-go": { "command": ["./tools/stele-go"] },
+    "stele-typescript": { "extensions": [".ts", ".tsx", ".mts", ".cts"] }
+  }
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `command` | The program and its arguments, started without a shell from the project root. A program that contains a `/` is resolved against the project root; any other program is looked up on `PATH`. Required for a name that is not built in; for a built-in name it replaces the embedded adapter |
+| `extensions` | A non-empty list that narrows the extensions the adapter handles; each must be one the adapter describes |
+| `enabled` | `true` by default; `false` turns the adapter off |
+
+The object is decoded strictly: an unknown field, a name that is not a valid adapter name, a missing or empty `command`, an empty string in `command`, or an extension that is not lowercase or does not start with `.` makes every command exit with code `2`, naming `languages.<name>`. A configured command is described through the protocol, and it must describe itself with its entry's name. Each discovered file goes to the enabled adapter that handles its extension. Two enabled adapters that handle one extension, or an `extensions` entry the adapter does not describe, make every command that reads anchors exit with code `2`; narrow one adapter or turn one off.
+
+## How Stele uses an analysis
+
+Stele discovers files in the conventional folders (`bin`, `cmd`, `internal`, `pkg`, `src`, `public`, `tools`, `scripts`, `tests`), the folders of [targets](/guide/targets) and [test runners](/reference/cli#test-runners), and the project root (`*.go`, `server.ts`, `server.tsx`, `server.mts`), keeping the files an enabled adapter handles. It sends each adapter **one** analyze request with all of its files and the tags `captures`, `implements`, `presents`, and `verifies`, validates the response strictly, and builds the anchors:
+
+- Stele reads each annotation's identity, evidence suffix, step, and description from its tag and text with one grammar for every language.
+- An anchor's kind is its file's `role`. A code file below `tests/` contributes anchors only when a runner's folder names it.
+- A code anchor's selector is the bound declaration's `name`.
+- A test anchor's selector is composed for the runner that runs the file: the title path joined by single spaces in files of a Vitest, Jest, or Playwright entry, and the test's own title otherwise (Node, Go, and other languages). A binding to a `step`, a `suite` outside those three runners, and any template, unknown, or empty title in the composed titles leave the anchor without a selector.
+- An adapter that exits with another code than `0`, an invalid response, and a file error `syntax` or `unreadable` make the command exit with code `2`, naming the adapter, the file and line, and the adapter's standard error.
+
+The language server sends the unsaved text of open documents as `content` and keeps each file's analysis by adapter, path, and content digest, so an edit sends only the changed files. A file error in an open document becomes a `LANGUAGE_FILE_ERROR` diagnostic at its line, and the other files keep their anchors.
+
+Evidence (schema version 4) lists in `languageAdapters` every adapter that analyzed a file of the run, with its `name`, `version`, `source` (`built-in` or `configured`), `artifactSha256`, and `outputDigest`. The input digest includes each such adapter's name, version, and artifact digest, so evidence recorded with another adapter is stale. A built-in adapter's artifact is its embedded executable file. A configured adapter's artifact digest is the SHA-256 of its command's JSON followed by the content of every command element that names a file inside the project; a program outside the project is identified by its name and version only.
 
 ## Conformance
 

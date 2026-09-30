@@ -2,6 +2,7 @@ import { execFileSync, spawnSync, type SpawnSyncReturns } from "node:child_proce
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { cachedArchive, readPin as readLanguagePin, stage as stageLanguages } from "./languages-release.mts";
 import { downloadAndVerify, readPin } from "./review-ui-release.mts";
 
 const root: string = path.resolve(import.meta.dirname, "..");
@@ -32,6 +33,19 @@ const targets: readonly (readonly [string, string])[] = [
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
 rmSync(embedded, { recursive: true, force: true });
+
+// @implements req.languageadapters.bbf7276fccca Embed the pinned adapters in every build, or build nothing
+function stageLanguageAdapters(): void {
+  const pin = readLanguagePin();
+  stageLanguages(cachedArchive(pin), pin);
+}
+
+try {
+  stageLanguageAdapters();
+} catch (error: unknown) {
+  process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+  process.exit(2);
+}
 
 // @implements req.mcpreview.b7f336f20b8c
 function rendererBuildRequested(): boolean {
@@ -119,6 +133,17 @@ try {
     }
     if (platform === process.platform && architecture === hostArchitecture) {
       copyFileSync(output, path.join(dist, "stele"));
+    }
+  }
+  // Packing proves the embedded adapters: each describes itself as pinned and
+  // passes the canonical cases and Stele's recorded ones.
+  if (process.exitCode === undefined && process.env.STELE_VERIFY_LANGUAGES === "1") {
+    const proof: SpawnSyncReturns<Buffer> = spawnSync(
+      "go", ["test", "-tags=integration", "-run", "^TestBuiltInLanguageAdapters", "-count=1", "./tests"],
+      { cwd: root, stdio: ["inherit", 2, 2], env: process.env },
+    );
+    if (proof.status !== 0) {
+      throw new Error("the embedded language adapters failed their proof; no package is built");
     }
   }
   if (withRenderer && process.exitCode === undefined) {

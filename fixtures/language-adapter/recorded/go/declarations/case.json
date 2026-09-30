@@ -1,0 +1,28 @@
+{
+  "description": "Code anchors bind to functions, methods named Receiver.Method, and types",
+  "language": "go",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "captures",
+      "implements",
+      "presents",
+      "verifies"
+    ],
+    "files": [
+      {
+        "path": "internal/store/store.go"
+      },
+      {
+        "path": "main.go"
+      },
+      {
+        "path": "pkg/api/api.go"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}

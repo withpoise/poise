@@ -1,0 +1,22 @@
+{
+  "description": "Stacked implementation anchors with steps and descriptions bind to one declaration",
+  "language": "typescript",
+  "request": {
+    "protocolVersion": 1,
+    "operation": "analyze",
+    "tags": [
+      "captures",
+      "implements",
+      "presents",
+      "verifies"
+    ],
+    "files": [
+      {
+        "path": "src/checkout.ts"
+      }
+    ]
+  },
+  "expect": {
+    "exitCode": 0
+  }
+}
