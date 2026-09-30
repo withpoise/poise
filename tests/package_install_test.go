@@ -31,7 +31,6 @@ type commandResult struct {
 // @verifies scn.terminalreport.cd40642c50e6.e2e
 // @verifies scn.validate.ddff25a243df.e2e
 // @verifies scn.languageadapters.553cf7dbd533.e2e
-// @verifies scn.adaptercontracts.8eaba3426a66.e2e
 func TestPackedPackageInitializesAndValidatesSeparateConsumer(t *testing.T) {
 	repositoryRoot := testRepositoryRoot(t)
 	consumerRoot, packagedPaths := installPackedPackage(t, repositoryRoot)
@@ -48,14 +47,6 @@ func TestPackedPackageInitializesAndValidatesSeparateConsumer(t *testing.T) {
 		"fixtures/language-adapter/v1/cases/protocol/unsupported-file/case.json",
 		"fixtures/language-adapter/v1/cases/go/declarations/expected.json",
 		"fixtures/language-adapter/v1/cases/typescript/tests/project/tests/cart.test.ts",
-		"fixtures/test-runner/v1/report.schema.json",
-		"fixtures/test-runner/v1/outcomes.json",
-		"fixtures/test-runner/v1/project/e2e/journeys/checkout.spec.ts",
-		"fixtures/ui-adapter/v1/request.schema.json",
-		"fixtures/ui-adapter/v1/inventory.schema.json",
-		"fixtures/ui-adapter/v1/result.schema.json",
-		"fixtures/ui-adapter/v1/capture-request.json",
-		"fixtures/ui-adapter/v1/project/design/checkout.png",
 	} {
 		if !packagedPaths[path] {
 			t.Errorf("packed package is missing %s", path)
@@ -163,11 +154,32 @@ func namesUIAdapter(name string) string {
 	return ""
 }
 
-// @verifies scn.uiverification.1f0737d45671.unit
-func TestPackedPackageShipsTheUIContractWithoutAConcreteAdapter(t *testing.T) {
-	repositoryRoot := testRepositoryRoot(t)
-	temporaryRoot := t.TempDir()
-	environment := setEnvironmentVariable(testEnvironment(), "NPM_CONFIG_CACHE", filepath.Join(temporaryRoot, "cache"))
+// @verifies scn.adaptercontracts.8eaba3426a66.e2e
+func TestPackedPackageShipsTheAdapterContracts(t *testing.T) {
+	shipped := map[string]bool{}
+	for _, path := range packedFiles(t, testRepositoryRoot(t)) {
+		shipped[path] = true
+	}
+	for _, path := range []string{
+		"fixtures/test-runner/v1/report.schema.json",
+		"fixtures/test-runner/v1/outcomes.json",
+		"fixtures/test-runner/v1/project/e2e/journeys/checkout.spec.ts",
+		"fixtures/ui-adapter/v1/request.schema.json",
+		"fixtures/ui-adapter/v1/inventory.schema.json",
+		"fixtures/ui-adapter/v1/result.schema.json",
+		"fixtures/ui-adapter/v1/capture-request.json",
+		"fixtures/ui-adapter/v1/project/design/checkout.png",
+	} {
+		if !shipped[path] {
+			t.Errorf("packed package is missing %s", path)
+		}
+	}
+}
+
+// packedFiles lists the files npm would pack, without building the package.
+func packedFiles(t *testing.T, repositoryRoot string) []string {
+	t.Helper()
+	environment := setEnvironmentVariable(testEnvironment(), "NPM_CONFIG_CACHE", filepath.Join(t.TempDir(), "cache"))
 	pack := runCommand(repositoryRoot, environment, "npm", "pack", "--dry-run", "--json", "--ignore-scripts")
 	requireCommandSuccess(t, "list the packed files", pack)
 	var packed []struct {
@@ -178,9 +190,20 @@ func TestPackedPackageShipsTheUIContractWithoutAConcreteAdapter(t *testing.T) {
 	if err := json.Unmarshal([]byte(pack.stdout), &packed); err != nil || len(packed) != 1 {
 		t.Fatalf("decode npm pack output: %v\n%s", err, pack.stdout)
 	}
+	paths := make([]string, 0, len(packed[0].Files))
 	for _, file := range packed[0].Files {
-		if adapter := namesUIAdapter(file.Path); adapter != "" || strings.HasPrefix(file.Path, "tests/") {
-			t.Errorf("the package ships %s", file.Path)
+		paths = append(paths, file.Path)
+	}
+	return paths
+}
+
+// @verifies scn.uiverification.1f0737d45671.unit
+func TestPackedPackageShipsTheUIContractWithoutAConcreteAdapter(t *testing.T) {
+	repositoryRoot := testRepositoryRoot(t)
+	temporaryRoot := t.TempDir()
+	for _, path := range packedFiles(t, repositoryRoot) {
+		if adapter := namesUIAdapter(path); adapter != "" || strings.HasPrefix(path, "tests/") {
+			t.Errorf("the package ships %s", path)
 		}
 	}
 
