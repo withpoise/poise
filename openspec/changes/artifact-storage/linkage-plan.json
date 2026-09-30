@@ -8,7 +8,14 @@
           "id": "scn.artifactstorage.14fd811c0122.unit",
           "level": "unit",
           "rationale": "Captured human, JSON, and error output are searched for the test credentials and signature after an injected `403`.",
-          "placement": "internal/stele/artifacts_store_test.go"
+          "placement": "internal/stele/artifacts_store_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:3dd09efba5e66f21be4cc3338970c88e81d9cfca6e70735072d5b6b79924e042",
+            "via": "agent-confirmed",
+            "revision": "2d626ec1f9deb8b59b96a33f7adc6fbe5a01db78"
+          }
         }
       ]
     },
@@ -18,7 +25,14 @@
           "id": "scn.artifactstorage.2a6f83301ab9.unit",
           "level": "unit",
           "rationale": "The fake verifies the presigned request at injected times before and after expiry, and records no request during signing.",
-          "placement": "internal/stele/artifacts_url_test.go"
+          "placement": "internal/stele/artifacts_url_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:10acf1fb9ff121cc6bb85361f64445d782fa0555ac74015e34a906d746fabb2f",
+            "via": "agent-confirmed",
+            "revision": "2d626ec1f9deb8b59b96a33f7adc6fbe5a01db78"
+          }
         }
       ]
     },
@@ -28,7 +42,14 @@
           "id": "scn.artifactstorage.340c0de00543.unit",
           "level": "unit",
           "rationale": "Environment handling and the exit code of the in-process command need no server.",
-          "placement": "internal/stele/artifacts_push_test.go"
+          "placement": "internal/stele/artifacts_push_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:dc539235b88e9230b7f2bfed432cd1256cf27c22c6929ea8b50a685a9432dc37",
+            "via": "agent-confirmed",
+            "revision": "2d626ec1f9deb8b59b96a33f7adc6fbe5a01db78"
+          }
         }
       ]
     },
@@ -38,7 +59,14 @@
           "id": "scn.artifactstorage.3f9aaf46d076.unit",
           "level": "unit",
           "rationale": "Signing is a pure function of the published inputs and fixed times.",
-          "placement": "internal/stele/artifacts_sigv4_test.go"
+          "placement": "internal/stele/artifacts_sigv4_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:063c19b5b9b7e3dcc71459c09386b3a0f575467ea5848be8ba26361c44ad5bc1",
+            "via": "agent-confirmed",
+            "revision": "2d626ec1f9deb8b59b96a33f7adc6fbe5a01db78"
+          }
         }
       ]
     },
@@ -48,7 +76,14 @@
           "id": "scn.artifactstorage.4f9692b6a217.unit",
           "level": "unit",
           "rationale": "Strict decoding and message redaction are pure over the configuration bytes.",
-          "placement": "internal/stele/artifacts_config_test.go"
+          "placement": "internal/stele/artifacts_config_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:44381373d307d3954e179e81c59ce567716ed695f359fa9bd1fcdcbec025aed8",
+            "via": "agent-confirmed",
+            "revision": "2d626ec1f9deb8b59b96a33f7adc6fbe5a01db78"
+          }
         }
       ]
     },
@@ -58,7 +93,14 @@
           "id": "scn.artifactstorage.921f3c137f31.integration",
           "level": "integration",
           "rationale": "The digest must be taken from the file a real runner child process reported, through the same report path as today's attachments.",
-          "placement": "internal/stele/runner_integration_test.go, beside the Playwright attachment tests"
+          "placement": "internal/stele/runner_integration_test.go, beside the Playwright attachment tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:05cde047028e69e9882866a968aec82dc98a025ec76a89ce317eb9b7f292c467",
+            "via": "agent-confirmed",
+            "revision": "2d626ec1f9deb8b59b96a33f7adc6fbe5a01db78"
+          }
         }
       ]
     },
@@ -68,7 +110,14 @@
           "id": "scn.artifactstorage.a098294b4808.unit",
           "level": "unit",
           "rationale": "Local checks run before any request; temporary files and the fake's empty log prove it.",
-          "placement": "internal/stele/artifacts_push_test.go"
+          "placement": "internal/stele/artifacts_push_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:03fca1d2a133171aa4368050fb254ab60257a6c485da46c434a8ffdf72e3e02f",
+            "via": "agent-confirmed",
+            "revision": "2d626ec1f9deb8b59b96a33f7adc6fbe5a01db78"
+          }
         }
       ]
     },
@@ -78,13 +127,27 @@
           "id": "scn.artifactstorage.c61df96664e4.unit",
           "level": "unit",
           "rationale": "Keys, content types, request sequence, and record updates are checked against the in-process fake S3 with temporary records.",
-          "placement": "internal/stele/artifacts_push_test.go"
+          "placement": "internal/stele/artifacts_push_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:13add517e325159c7cc8dc620ad24098fd72b78478f2381bff4567c2c9d12574",
+            "via": "agent-confirmed",
+            "revision": "2d626ec1f9deb8b59b96a33f7adc6fbe5a01db78"
+          }
         },
         {
           "id": "scn.artifactstorage.c61df96664e4.e2e",
           "level": "e2e",
           "rationale": "Distinct risk: the built executable must read environment credentials, parse the command, write records, and exit correctly against a real HTTP server.",
-          "placement": "tests/cli.test.mts"
+          "placement": "tests/cli.test.mts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:ae612a338b253a84e400f355f6f92665277c8ed30cea3fc873866be2bbdb3363",
+            "via": "agent-confirmed",
+            "revision": "2d626ec1f9deb8b59b96a33f7adc6fbe5a01db78"
+          }
         }
       ]
     },
@@ -94,7 +157,14 @@
           "id": "scn.artifactstorage.c842bdfd5d1f.unit",
           "level": "unit",
           "rationale": "The fake's request log proves no second `PUT` or `DELETE`, including the injected `412` race.",
-          "placement": "internal/stele/artifacts_push_test.go"
+          "placement": "internal/stele/artifacts_push_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:93a3c324742e4bd69d480ed929f9a34c3e6c74cac39b2f9b7e4d25057fb09990",
+            "via": "agent-confirmed",
+            "revision": "2d626ec1f9deb8b59b96a33f7adc6fbe5a01db78"
+          }
         }
       ]
     },
@@ -104,7 +174,14 @@
           "id": "scn.artifactstorage.dc8edb129de7.unit",
           "level": "unit",
           "rationale": "Reading `go.mod`, `go.sum`, and `package.json` is enough to prove the dependency boundary.",
-          "placement": "internal/stele/artifacts_sigv4_test.go"
+          "placement": "internal/stele/artifacts_sigv4_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:2a69b57b0ab0435f831c56c741c7d66a64ea0c67092722cf249be6a1d91f48f1",
+            "via": "agent-confirmed",
+            "revision": "2d626ec1f9deb8b59b96a33f7adc6fbe5a01db78"
+          }
         }
       ]
     },
@@ -114,7 +191,14 @@
           "id": "scn.artifactstorage.e207579e2674.unit",
           "level": "unit",
           "rationale": "A dry run with no credentials and an unreachable endpoint must complete and write nothing.",
-          "placement": "internal/stele/artifacts_push_test.go"
+          "placement": "internal/stele/artifacts_push_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:f1640fe2fb9b679c97dd7fe23690b32ee9824855810305dabcc7c2ed1b059012",
+            "via": "agent-confirmed",
+            "revision": "2d626ec1f9deb8b59b96a33f7adc6fbe5a01db78"
+          }
         }
       ]
     },
@@ -124,7 +208,14 @@
           "id": "scn.artifactstorage.f3f5124344ac.e2e",
           "level": "e2e",
           "rationale": "Only the built executable run as a CI job, through test, push, url, verify with annotations, and review, shows every file and stream a link could leak into.",
-          "placement": "tests/cli.test.mts"
+          "placement": "tests/cli.test.mts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:62f059b741c9bc6405b0f93df0e0f90391451a8b4be2b1ddbe0952d497dfe390",
+            "via": "agent-confirmed",
+            "revision": "2d626ec1f9deb8b59b96a33f7adc6fbe5a01db78"
+          }
         }
       ]
     },
@@ -134,7 +225,14 @@
           "id": "scn.artifactstorage.fad26b1731e5.e2e",
           "level": "e2e",
           "rationale": "Only running the installed new executable and the pinned previous release on the same fixture proves byte-identical outputs and no network use.",
-          "placement": "tests/cli.test.mts, beside the release-comparison checks"
+          "placement": "tests/cli.test.mts, beside the release-comparison checks",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:35e029d5db60812c3297e560b7047d905ea178a8ee9048134e11edc1ceb05dae",
+            "via": "agent-confirmed",
+            "revision": "2d626ec1f9deb8b59b96a33f7adc6fbe5a01db78"
+          }
         }
       ]
     },
@@ -144,7 +242,14 @@
           "id": "scn.artifactstorage.ff29621e9801.unit",
           "level": "unit",
           "rationale": "Failure injection and an injected sleep make the retry count and outcomes deterministic in process.",
-          "placement": "internal/stele/artifacts_store_test.go"
+          "placement": "internal/stele/artifacts_store_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:38d4d9f795e224ba4f44a9ec6956d45446839fd5d6ff72802d7187bbee9ecd4a",
+            "via": "agent-confirmed",
+            "revision": "2d626ec1f9deb8b59b96a33f7adc6fbe5a01db78"
+          }
         }
       ]
     }
