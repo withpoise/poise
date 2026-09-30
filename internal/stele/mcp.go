@@ -84,6 +84,9 @@ type mcpApprovePlanInput struct {
 	EvidenceIDs    []string        `json:"evidenceIds"`
 	Reviewer       string          `json:"reviewer"`
 	ExpectedDigest string          `json:"expectedDigest"`
+	// Via is the approval provenance a trusted host sets; MCP input never
+	// carries it, and an empty value records `mcp-ui`.
+	Via string `json:"-"`
 }
 
 type mcpRecordReviewInput struct {
@@ -404,7 +407,8 @@ func requireCurrentSnapshot(snapshot ReviewSnapshotV1, expected string) error {
 }
 
 // ApprovePlan approves the explicitly named entries through the shared
-// approval service with `via: mcp-ui` and returns the refreshed snapshot.
+// approval service with `via: mcp-ui`, or the provenance of the host that
+// asked, and returns the refreshed snapshot.
 func (backend *diskMCPReviewBackend) ApprovePlan(
 	ctx context.Context,
 	input mcpApprovePlanInput,
@@ -415,7 +419,8 @@ func (backend *diskMCPReviewBackend) ApprovePlan(
 	}
 	_, err := ApprovePlanEntries(PlanApprovalRequest{
 		Root: backend.root, Review: backend.reviewRequest(review), EvidenceIDs: input.EvidenceIDs,
-		Approver: input.Reviewer, Via: "mcp-ui", ExpectedDigest: input.ExpectedDigest,
+		Approver: input.Reviewer, Via: choose(input.Via == "", "mcp-ui", input.Via),
+		ExpectedDigest: input.ExpectedDigest,
 	})
 	if err != nil {
 		return ReviewSnapshotV1{}, err
@@ -482,20 +487,18 @@ func newMCPReviewServerWithRenderer(
 				URI: request.Params.URI, MIMEType: reviewUIMIMEType, Text: string(content),
 			}}}, nil
 		})
-		if makeFullReviewOpener != nil {
-			openFull := readTool("stele_open_full_review",
-				"Open the server-owned loopback full review for the displayed snapshot", openFullReviewInputSchema())
-			openFull.OutputSchema = openFullReviewOutputSchema()
-			opener := makeFullReviewOpener(ctx, renderer)
-			server.AddTool(openFull, mcpToolHandler(stderr, nil,
-				func(callCtx context.Context, _ *mcp.CallToolRequest, raw json.RawMessage) (any, error) {
-					var input mcpOpenFullInput
-					if err := decodeMCPInput(raw, &input); err != nil {
-						return nil, err
-					}
-					return opener(callCtx, backend, input)
-				}))
-		}
+		openFull := readTool("stele_open_full_review",
+			"Open the server-owned loopback full review for the displayed snapshot", openFullReviewInputSchema())
+		openFull.OutputSchema = openFullReviewOutputSchema()
+		opener := makeFullReviewOpener(ctx, renderer)
+		server.AddTool(openFull, mcpToolHandler(stderr, nil,
+			func(callCtx context.Context, _ *mcp.CallToolRequest, raw json.RawMessage) (any, error) {
+				var input mcpOpenFullInput
+				if err := decodeMCPInput(raw, &input); err != nil {
+					return nil, err
+				}
+				return opener(callCtx, backend, input)
+			}))
 	}
 	return server
 }

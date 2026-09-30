@@ -167,7 +167,7 @@ func ApprovePlanEntries(request PlanApprovalRequest) (PlanApprovalResult, error)
 	if err := validateReviewer(request.Approver); err != nil {
 		return approvalResult{}, err
 	}
-	if request.Via != "mcp-ui" {
+	if request.Via != "mcp-ui" && request.Via != "local-review" {
 		return approvalResult{}, fmt.Errorf("unsupported plan approval provenance %q", request.Via)
 	}
 	if len(request.EvidenceIDs) == 0 {

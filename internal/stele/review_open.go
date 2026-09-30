@@ -3,7 +3,6 @@ package stele
 import (
 	"context"
 	"errors"
-	"io/fs"
 )
 
 type mcpOpenFullInput struct {
@@ -23,8 +22,6 @@ type mcpOpenFullOutput struct {
 }
 
 type fullReviewOpener func(context.Context, mcpReviewBackend, mcpOpenFullInput) (mcpOpenFullOutput, error)
-
-var makeFullReviewOpener func(context.Context, fs.FS) fullReviewOpener
 
 // @implements req.mcpreview.934577649ea6
 func currentFullReview(
