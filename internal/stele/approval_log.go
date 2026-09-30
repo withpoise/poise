@@ -41,6 +41,7 @@ type PlanDecision struct {
 	Reviewer     string          `json:"reviewer"`
 	Date         string          `json:"date"`
 	Via          string          `json:"via"`
+	Login        string          `json:"login,omitempty"`
 	Revision     string          `json:"revision,omitempty"`
 	Scope        ReviewScope     `json:"scope"`
 	Selection    ReviewSelection `json:"selection,omitzero"`

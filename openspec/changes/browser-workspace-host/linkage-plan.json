@@ -1,0 +1,312 @@
+{
+  "schemaVersion": 2,
+  "changeId": "browser-workspace-host",
+  "scenarios": {
+    "scn.workspacehost.003b1bf74191": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.003b1bf74191.unit",
+          "level": "unit",
+          "rationale": "Reading documents from a temporary archive folder, including a symbolic link that must not be followed, needs only the file system.",
+          "placement": "internal/stele/review_host_workspace_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:1e70e24079005ee78f3e866c999156e605b159823d127c36f77a297c32549bed",
+            "via": "agent-confirmed",
+            "revision": "be0707c395bb92b78ffdb9e04f7d346e6fef69ef",
+            "decision": "sha256:7757ea8a1b6eff2cec2a4d7281665e08eae4b14f9915d3828077761edd7dee10"
+          }
+        }
+      ]
+    },
+    "scn.workspacehost.0fa839620063": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.0fa839620063.integration",
+          "level": "integration",
+          "rationale": "Reading a blob at a commit needs a real Git repository with history; a stub would not prove the revision and blob name.",
+          "placement": "internal/stele/review_host_source_test.go, with the git fixture helpers",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:d410bd1b343c5c4cfc5ea139f47e42492d9f5a6973cfedbb2b6d0d1c726e3728",
+            "via": "agent-confirmed",
+            "revision": "be0707c395bb92b78ffdb9e04f7d346e6fef69ef",
+            "decision": "sha256:7757ea8a1b6eff2cec2a4d7281665e08eae4b14f9915d3828077761edd7dee10"
+          }
+        }
+      ]
+    },
+    "scn.workspacehost.142259186c8a": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.142259186c8a.unit",
+          "level": "unit",
+          "rationale": "Guards and attribution are request-header logic over a fixture project; the shared approval and review services and proposal verification run in process, so the recorded provenance and its acceptance are proven without Tailscale.",
+          "placement": "internal/stele/review_host_remote_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:2b9787e13e1237d0ce3f4cba880c35c7548becf8c1f64a2006d7fe6dc089646a",
+            "via": "agent-confirmed",
+            "revision": "be0707c395bb92b78ffdb9e04f7d346e6fef69ef",
+            "decision": "sha256:7757ea8a1b6eff2cec2a4d7281665e08eae4b14f9915d3828077761edd7dee10"
+          }
+        }
+      ]
+    },
+    "scn.workspacehost.1ff3381b60bd": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.1ff3381b60bd.unit",
+          "level": "unit",
+          "rationale": "Option parsing and the port check run in process; a held listener stands in for another process.",
+          "placement": "internal/stele/review_open_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:a41a07fc981cc89ed4a8878a16d983f4806b42bb418309ed123f1b0b1ccfd2b5",
+            "via": "agent-confirmed",
+            "revision": "be0707c395bb92b78ffdb9e04f7d346e6fef69ef",
+            "decision": "sha256:7757ea8a1b6eff2cec2a4d7281665e08eae4b14f9915d3828077761edd7dee10"
+          }
+        }
+      ]
+    },
+    "scn.workspacehost.336fda5cbe14": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.336fda5cbe14.integration",
+          "level": "integration",
+          "rationale": "Whether a path is in the changed-file list comes from real Git state of the same fixture as the diff scenario.",
+          "placement": "internal/stele/review_host_source_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:0b00677b2921a9b41ff55851c26b5bc008c6a60e4e3399d6fa499396be83054d",
+            "via": "agent-confirmed",
+            "revision": "be0707c395bb92b78ffdb9e04f7d346e6fef69ef",
+            "decision": "sha256:7757ea8a1b6eff2cec2a4d7281665e08eae4b14f9915d3828077761edd7dee10"
+          }
+        }
+      ]
+    },
+    "scn.workspacehost.3f51e841fcee": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.3f51e841fcee.unit",
+          "level": "unit",
+          "rationale": "Comparing the host's snapshots with ComposeReviewSnapshot for the same selection on a fixture, and the approval through the shared service, runs in process.",
+          "placement": "internal/stele/review_host_workspace_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:1819dcd6dee9b06e62eea7e853cdb3029c5fae0368df38d771122948b1296b97",
+            "via": "agent-confirmed",
+            "revision": "be0707c395bb92b78ffdb9e04f7d346e6fef69ef",
+            "decision": "sha256:7757ea8a1b6eff2cec2a4d7281665e08eae4b14f9915d3828077761edd7dee10"
+          }
+        }
+      ]
+    },
+    "scn.workspacehost.5c71cd0b6e8d": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.5c71cd0b6e8d.integration",
+          "level": "integration",
+          "rationale": "Tracked-at-revision, symbolic link, submodule, and size refusals depend on real Git object modes and the real working tree.",
+          "placement": "internal/stele/review_host_source_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:a6420185e76aa4713acd25efaa4bda8c438cc567866ac98b6430d4450de12bc4",
+            "via": "agent-confirmed",
+            "revision": "be0707c395bb92b78ffdb9e04f7d346e6fef69ef",
+            "decision": "sha256:7757ea8a1b6eff2cec2a4d7281665e08eae4b14f9915d3828077761edd7dee10"
+          }
+        }
+      ]
+    },
+    "scn.workspacehost.5d264dc91f82": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.5d264dc91f82.unit",
+          "level": "unit",
+          "rationale": "Each refusal (missing entry, traversal, symbolic link, disallowed type, embedded renderer without a workspace entry) is a pure check over temporary files before listening.",
+          "placement": "internal/stele/review_host_workspace_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:90f20893e6a7228454c97b203d012df99588c1760c1ed734542abfe2f7ce4543",
+            "via": "agent-confirmed",
+            "revision": "be0707c395bb92b78ffdb9e04f7d346e6fef69ef",
+            "decision": "sha256:7757ea8a1b6eff2cec2a4d7281665e08eae4b14f9915d3828077761edd7dee10"
+          }
+        }
+      ]
+    },
+    "scn.workspacehost.608cd4cdcfdc": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.608cd4cdcfdc.integration",
+          "level": "integration",
+          "rationale": "The diff must use the same real merge base as the changed-file list, which only a real repository with a default branch shows.",
+          "placement": "internal/stele/review_host_source_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:b9a818ea4509bc00beaea4c0de856dc8098a619f9fffd8d0caaf29e8e536e210",
+            "via": "agent-confirmed",
+            "revision": "be0707c395bb92b78ffdb9e04f7d346e6fef69ef",
+            "decision": "sha256:7757ea8a1b6eff2cec2a4d7281665e08eae4b14f9915d3828077761edd7dee10"
+          }
+        }
+      ]
+    },
+    "scn.workspacehost.78c70eec691d": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.78c70eec691d.unit",
+          "level": "unit",
+          "rationale": "Renderer validation and asset serving over a temporary directory and an httptest handler are fully decidable in process.",
+          "placement": "internal/stele/review_host_workspace_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:b675e2b55b9a5aca3f14b6020dd5d1662d877fd481527776afba1ad834d3d9f9",
+            "via": "agent-confirmed",
+            "revision": "be0707c395bb92b78ffdb9e04f7d346e6fef69ef",
+            "decision": "sha256:7757ea8a1b6eff2cec2a4d7281665e08eae4b14f9915d3828077761edd7dee10"
+          }
+        }
+      ]
+    },
+    "scn.workspacehost.81ee67bec431": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.81ee67bec431.unit",
+          "level": "unit",
+          "rationale": "Each forged or missing identity, Host, Origin, or peer is a handcrafted request to the handler; checking that no file was read or written needs only a recording backend.",
+          "placement": "internal/stele/review_host_remote_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:1d42a63b5d110520fbd79ed579c6a14151e4a4fbbaff145a7bb63280c1e6952f",
+            "via": "agent-confirmed",
+            "revision": "be0707c395bb92b78ffdb9e04f7d346e6fef69ef",
+            "decision": "sha256:7757ea8a1b6eff2cec2a4d7281665e08eae4b14f9915d3828077761edd7dee10"
+          }
+        }
+      ]
+    },
+    "scn.workspacehost.a4edc8f429fc": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.a4edc8f429fc.unit",
+          "level": "unit",
+          "rationale": "Origin parsing and the people configuration are validated in process before listening.",
+          "placement": "internal/stele/review_open_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:a1ce22114ecfabc1d010674273301fb340e087cf52877c9aa5aee2ca94f366f7",
+            "via": "agent-confirmed",
+            "revision": "be0707c395bb92b78ffdb9e04f7d346e6fef69ef",
+            "decision": "sha256:7757ea8a1b6eff2cec2a4d7281665e08eae4b14f9915d3828077761edd7dee10"
+          }
+        }
+      ]
+    },
+    "scn.workspacehost.acc24fce3f2f": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.acc24fce3f2f.integration",
+          "level": "integration",
+          "rationale": "A real listener on the requested loopback port and a real HTTP client prove the bind address, the printed URL, the page's entry references, and the session route together; an in-process handler cannot show the port binding.",
+          "placement": "internal/stele/review_open_test.go, beside the existing stele open tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:8289d6e9fd7b88baa5272f043da5eb5bc291cecc9874759c46b3253c46ad6203",
+            "via": "agent-confirmed",
+            "revision": "be0707c395bb92b78ffdb9e04f7d346e6fef69ef",
+            "decision": "sha256:7757ea8a1b6eff2cec2a4d7281665e08eae4b14f9915d3828077761edd7dee10"
+          }
+        }
+      ]
+    },
+    "scn.workspacehost.b86b486ab214": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.b86b486ab214.unit",
+          "level": "unit",
+          "rationale": "Capability history is a scan of temporary archive folders and current specifications.",
+          "placement": "internal/stele/review_host_workspace_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:823a83a2dbd6412c04d2f2bbbbc54d0b49540c629a3a106264dfd28e2f44fa4c",
+            "via": "agent-confirmed",
+            "revision": "be0707c395bb92b78ffdb9e04f7d346e6fef69ef",
+            "decision": "sha256:7757ea8a1b6eff2cec2a4d7281665e08eae4b14f9915d3828077761edd7dee10"
+          }
+        }
+      ]
+    },
+    "scn.workspacehost.c58ae540d1f3": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.c58ae540d1f3.unit",
+          "level": "unit",
+          "rationale": "Ignoring identity headers without an origin is handler logic over a fixture project, checked through the recorded decision.",
+          "placement": "internal/stele/review_host_remote_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:bb802317f7de9e363e3aedc830a78968c474f271e746a687f0ff51f921b314bf",
+            "via": "agent-confirmed",
+            "revision": "be0707c395bb92b78ffdb9e04f7d346e6fef69ef",
+            "decision": "sha256:7757ea8a1b6eff2cec2a4d7281665e08eae4b14f9915d3828077761edd7dee10"
+          }
+        }
+      ]
+    },
+    "scn.workspacehost.eb0d86cc67a5": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.eb0d86cc67a5.unit",
+          "level": "unit",
+          "rationale": "The list joins the project snapshot with the archive folders of a temporary project; no outside tool is needed.",
+          "placement": "internal/stele/review_host_workspace_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:687820461e4d0d35539dafedbc98d47dbe98f60957b2240805c737711dcc8ee4",
+            "via": "agent-confirmed",
+            "revision": "be0707c395bb92b78ffdb9e04f7d346e6fef69ef",
+            "decision": "sha256:7757ea8a1b6eff2cec2a4d7281665e08eae4b14f9915d3828077761edd7dee10"
+          }
+        }
+      ]
+    },
+    "scn.workspacehost.f43b09a36de5": {
+      "evidence": [
+        {
+          "id": "scn.workspacehost.f43b09a36de5.unit",
+          "level": "unit",
+          "rationale": "Unknown targets and stale digests are decided by the handler and the shared services over a fixture project.",
+          "placement": "internal/stele/review_host_workspace_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:182d50defce258fe63cad6bd21406292496edd40138b269c059582320ebf1b24",
+            "via": "agent-confirmed",
+            "revision": "be0707c395bb92b78ffdb9e04f7d346e6fef69ef",
+            "decision": "sha256:7757ea8a1b6eff2cec2a4d7281665e08eae4b14f9915d3828077761edd7dee10"
+          }
+        }
+      ]
+    }
+  }
+}

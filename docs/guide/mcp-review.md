@@ -96,6 +96,59 @@ The verified file is served from the host's own address with byte ranges, so the
 
 Availability depends on the environment, so it never enters `UiReviewV1`, a review snapshot, or a digest; the `api/media` route reports it per digest instead.
 
+## The browser workspace
+
+`stele open --workspace` serves the whole project, not one review, to the `workspace` entry of `@stele/review-ui`: the change list, the plan and implementation review of any change or of the current specifications, and the project snapshot. The host keeps every guard of a review host (loopback peer, exact `Host` and `Origin`, the session token, same-origin JSON `POST`, the content security policy, no CORS) and acts only through the same services.
+
+```bash
+npx stele open --workspace --port 7420 --renderer ../stele-ui/packages/review-ui/dist --no-browser
+```
+
+Until a pinned renderer release contains the workspace entry, pass `--renderer` with a local build; the embedded renderer without a workspace entry is refused with exit code `2`. The renderer directory's `workspace/` holds `index.js`, `stylex.css`, and an optional `manifest.json` whose `assets` lists further files, each `assets/<name>` with a `.js`, `.css`, `.woff2`, `.svg`, or `.png` extension. The host serves exactly these files; anything else, or a file that leaves the directory through a symbolic link, is refused before listening or answered `404`.
+
+The page loads `workspace/stylex.css` and a host-written module that calls `mount(element, { baseUrl })` from `workspace/index.js`. The renderer requests everything relative to `baseUrl`:
+
+| Route | Result |
+|---|---|
+| `api/session` | `{ schemaVersion: 1, mode: "workspace", remote, viewer?, routes }`: whether the request came through [Tailscale Serve](#remote-review-through-tailscale-serve), its viewer's `reviewer` and `login`, and every route the host grants, so a renderer shows an honest unavailable state for a missing one. |
+| `api/changes` | `{ revision, dirty, changes: [{ id, stage, tasks: { done, total }, archived: false }], archived: [{ id, archivedAs, date, capabilities }] }`: the active changes of the project snapshot by identity and the folders under `openspec/changes/archive/`, newest first. |
+| `api/snapshot?change=ID&phase=` | The `ReviewSnapshotV1` of a change, or of the current specifications with `specs=1`, with optional `path`, `requirement`, or `scenario`. |
+| `api/ui?change=ID&phase=` | The change's `UiReviewV1`. |
+| `media/<sha256 hex>?change=ID` | A medium the named change (or, with `specs=1`, the current specifications) references, from the workspace or [artifact storage](#media-from-artifact-storage), as for a review host: captures, previews, thumbnails, baselines, design images, and attachments. |
+| `api/media/<sha256 hex>?change=ID` | Where the host serves that medium from, or why it cannot, as for a review host. |
+| `api/project` | The project snapshot, as for a review host. |
+| `api/record`, `api/approve`, `api/run` | The review actions; the body's `scope` and `selection` name the reviewed change or the current specifications. |
+| `api/source?revision=<40 hex>&path=` | The text of a file at a commit, with `X-Stele-Blob` naming its blob. `path` is relative to the project root and must be a regular file tracked at that commit, of at most 1 MiB of UTF-8 text. `revision=worktree` serves the saved working-tree file, tracked or not ignored and no symbolic link, only while the working tree is dirty. A malformed revision or path is `400`; an unknown commit, an untracked path, a directory, a symbolic link, or a submodule is `404` `unavailable`; binary or larger content is `422` `unsupported`. |
+| `api/diff?change=ID&path=` | `{ base, revision, path, status, diff }`: the unified diff of a path in the change's changed-file list against the same merge base core uses for that list; an untracked added file is diffed against an empty file. Any other path is `404` `unavailable`; a diff larger than 1 MiB is `422` `unsupported`. |
+| `api/history?change=ID` | An archived change (by identity or archive folder) with `documents` (`proposal`, `design`, `tasks`, `linkagePlan`, `approvalLog`, whichever exist as regular text files) and its delta `specs` by capability. |
+| `api/history?capability=ID` | `{ capability, changes }`: the archived changes whose delta specifications include the capability, newest first; an empty list for a current capability no archived change touched, `404` `unavailable` for an unknown one. |
+
+Workspace errors are JSON `{ "error": { "code", "message" } }`. A change that does not exist, an unsupported phase, or a change without a UI plan is `404` with code `unavailable`; a stale digest is `409` with code `stale` and `currentDigest`; a refused guard is `403` with code `forbidden`. A review host started for one scope keeps its own responses.
+
+## Remote review through Tailscale Serve
+
+To review from another machine of your tailnet, serve the workspace through [Tailscale Serve](https://tailscale.com/kb/1312/serve) on the machine that holds the repository. Map each tailnet login allowed to review to the approver name its decisions record, in `stele.config.json`:
+
+```json
+{ "review": { "remote": { "people": { "jens@example.com": "jensvansteen" } } } }
+```
+
+Then start the host with the public origin Tailscale Serve will use, and point Tailscale Serve at the loopback port:
+
+```bash
+npx stele open --workspace --port 7420 --origin https://mac-mini.example.ts.net:7443 --no-browser --idle-timeout 0
+tailscale serve --bg --https=7443 http://127.0.0.1:7420
+```
+
+Open the printed URL, which starts with the origin, on the other machine. Tailscale Serve terminates TLS on the tailnet, forwards to the loopback listener with the original `Host`, and sets `Tailscale-User-Login` from the tailnet identity, replacing any copy a client sent. With `--origin`, the host:
+
+- still listens on `127.0.0.1` only, requires a loopback peer and the session token, and keeps its content security policy and same-origin JSON `POST` rule, with no CORS;
+- accepts exactly the origin's `Host` and `Origin`, and refuses `127.0.0.1:<port>`, so one host has one origin;
+- requires exactly one `Tailscale-User-Login` that `review.remote.people` lists, and refuses anything else with `403` before reading project data;
+- records plan approvals and review decisions with the mapped approver, `via: remote-review`, and the login; a request that names another reviewer is refused. `api/session` reports `remote: true` and the viewer.
+
+Without `--origin`, identity headers are ignored and decisions record `via: local-review`. `--origin` without `--workspace`, an origin that is not `https` or has a path, query, fragment, or credentials, or a project without `review.remote.people` exits with code `2`.
+
 ## Canonical fixtures
 
 `fixtures/review-snapshot/v1/` holds plan and implementation snapshots for change-wide and focused scopes, composed by the real composer from committed fixture projects. `plan-design-coverage.json` and `implementation-design-coverage.json` review the `checkout-ui` project, whose UI plan has a flow and a component set with present, missing, and not-applicable cells, a moved and a removed checkpoint, and stored captures. The fixtures ship in `stele-spec` so `stele-ui` can pin the contract by Stele version.

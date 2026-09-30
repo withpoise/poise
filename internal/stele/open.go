@@ -3,8 +3,10 @@ package stele
 import (
 	"context"
 	"errors"
+	"flag"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"os/exec"
 	"os/signal"
@@ -47,35 +49,48 @@ var errNoReviewRenderer = errors.New("this build has no review renderer, so it c
 // @implements req.reviewhost.e83f5975e78a
 // @implements req.reviewhost.789807549cb3
 // @implements req.reviewhost.a6a545131bdd
+// @implements req.workspacehost.f0f1862cd007
 func openCommand(parsed options, stdout, stderr io.Writer) int {
-	renderer := fullReviewRenderer(openRendererFiles)
-	if renderer == nil {
-		return writeCommandError(stderr, errNoReviewRenderer)
+	renderer, rendererDir, err := openRenderer(parsed)
+	if err != nil {
+		return writeCommandError(stderr, err)
 	}
 	if parsed.idleTimeout < 0 {
 		return writeCommandError(stderr, errors.New("--idle-timeout must not be negative"))
+	}
+	remote, err := openRemote(parsed)
+	if err != nil {
+		return writeCommandError(stderr, err)
 	}
 	backend, err := newDiskMCPReviewBackend(parsed.root)
 	if err != nil {
 		return writeCommandError(stderr, err)
 	}
-	snapshot, err := backend.GetReview(context.Background(), openReviewInput(parsed))
-	if err != nil {
-		return writeCommandError(stderr, err)
+	config := reviewHostConfig{
+		backend: backend, renderer: renderer, rendererDir: rendererDir, idleTimeout: parsed.idleTimeout,
+		workspace: parsed.workspace, root: backend.root, port: parsed.port, remote: remote,
+	}
+	serving := "the project workspace"
+	if remote != nil {
+		serving += " for " + remote.origin + " through Tailscale Serve"
+	}
+	var snapshot ReviewSnapshotV1
+	if !parsed.workspace {
+		if snapshot, err = backend.GetReview(context.Background(), openReviewInput(parsed)); err != nil {
+			return writeCommandError(stderr, err)
+		}
+		config.scope, config.selection = snapshot.Scope, snapshot.Selection
+		serving = "the " + snapshot.Phase + " review of " + scopeLabel(snapshot.Scope)
 	}
 	ctx, stop := openSignalContext()
 	defer stop()
-	host, err := startReviewHost(ctx, reviewHostConfig{
-		backend: backend, scope: snapshot.Scope, selection: snapshot.Selection, renderer: renderer,
-		idleTimeout: parsed.idleTimeout,
-	})
+	host, err := startReviewHost(ctx, config)
 	if err != nil {
 		return writeCommandError(stderr, err)
 	}
-	address := host.pageURL(snapshot.Phase)
+	address := choose(parsed.workspace, host.workspaceURL(), host.pageURL(snapshot.Phase))
 	_, _ = fmt.Fprintln(stdout, address)
-	_, _ = fmt.Fprintf(stderr, "stele: serving the %s review of %s on 127.0.0.1 only; press Ctrl-C to stop\n",
-		snapshot.Phase, scopeLabel(snapshot.Scope))
+	_, _ = fmt.Fprintf(stderr, "stele: serving %s on 127.0.0.1 only; press Ctrl-C to stop\n", serving)
 	if !parsed.noBrowser {
 		if err := launchBrowser(address); err != nil {
 			_, _ = fmt.Fprintf(stderr, "stele: could not open a browser (%v); open the URL above\n", err)
@@ -104,4 +119,82 @@ func openReviewInput(parsed options) mcpReviewInput {
 
 func scopeLabel(scope ReviewScope) string {
 	return choose(scope.Kind == "specs", "the current specifications", "change "+scope.ID)
+}
+
+var errWorkspaceSelection = errors.New("--workspace serves the whole project; it cannot be combined with " +
+	"--change, --specs, --phase, --path, --requirement, or --scenario")
+
+// checkOpenOptions refuses a workspace host with a review selection and a
+// port outside 1 to 65535, and marks a workspace host as selecting no scope.
+//
+// @implements req.workspacehost.f0f1862cd007
+func checkOpenOptions(flags *flag.FlagSet, parsed *options) error {
+	var err error
+	flags.Visit(func(set *flag.Flag) {
+		switch set.Name {
+		case "change", "specs", "phase", "path", "requirement", "scenario":
+			if parsed.workspace {
+				err = errWorkspaceSelection
+			}
+		case "port":
+			if parsed.port < 1 || parsed.port > 65535 {
+				err = errors.New("--port must be between 1 and 65535")
+			}
+		case "origin":
+			if !parsed.workspace {
+				err = errors.New("--origin needs --workspace")
+			}
+		}
+	})
+	parsed.withoutScope = parsed.withoutScope || parsed.workspace
+	return err
+}
+
+// openRenderer is the renderer entry `stele open` serves: the embedded
+// entry, or the entry directory of a local build given with --renderer,
+// resolved once.
+//
+// @implements req.workspacehost.53b2c305f484
+func openRenderer(parsed options) (fs.FS, string, error) {
+	entry := choose(parsed.workspace, workspaceRendererEntry, "full")
+	if parsed.rendererDir == "" {
+		if openRendererFiles == nil {
+			return nil, "", errNoReviewRenderer
+		}
+		renderer, _ := fs.Sub(openRendererFiles, "reviewui/dist/"+entry) // A constant valid path never fails.
+		if _, err := fs.Stat(renderer, "index.js"); parsed.workspace && err != nil {
+			return nil, "", errNoWorkspaceRenderer
+		}
+		return renderer, "", nil
+	}
+	directory, err := absolutePath(parsed.rendererDir)
+	if err == nil {
+		directory, err = filepath.EvalSymlinks(filepath.Join(directory, entry))
+	}
+	if err != nil {
+		return nil, "", fmt.Errorf("the renderer directory %s has no %s entry", parsed.rendererDir, entry)
+	}
+	return os.DirFS(directory), directory, nil
+}
+
+var errNoWorkspaceRenderer = errors.New("the embedded review renderer has no workspace entry; " +
+	"pass --renderer DIR with the dist directory of a @stele/review-ui build that has one")
+
+// openRemote is the remote access --origin asks for, with the people of the
+// project's configuration, or nil without --origin.
+//
+// @implements req.workspacehost.5be97a2ac66f
+func openRemote(parsed options) (*reviewHostRemote, error) {
+	if parsed.origin == "" {
+		return nil, nil
+	}
+	origin, err := parseRemoteOrigin(parsed.origin)
+	if err != nil {
+		return nil, err
+	}
+	if len(parsed.remotePeople) == 0 {
+		return nil, errors.New("--origin needs review.remote.people in stele.config.json, which maps each " +
+			"tailnet login allowed to review to an approver name")
+	}
+	return &reviewHostRemote{origin: origin, people: parsed.remotePeople}, nil
 }
