@@ -638,13 +638,15 @@ func requireCheckGate(t *testing.T, consumerRoot string, environment []string, s
 }
 
 // testEnvironment is the environment of every command this test starts,
-// without GitHub Actions unless a step sets it, so the output is the same
+// without GitHub Actions and its step summary unless a step sets them, so the output is the same
 // locally and in CI, and without any GIT_ variable, which Git exports to its
 // hooks pointing at the repository being committed to, so Git in a consumer
 // project never reaches this repository.
 func testEnvironment() []string {
-	environment := removeEnvironmentVariable(
-		removeEnvironmentVariable(os.Environ(), "GITHUB_ACTIONS"), "GITHUB_WORKSPACE")
+	environment := os.Environ()
+	for _, name := range []string{"GITHUB_ACTIONS", "GITHUB_WORKSPACE", "GITHUB_STEP_SUMMARY"} {
+		environment = removeEnvironmentVariable(environment, name)
+	}
 	filtered := make([]string, 0, len(environment))
 	for _, variable := range environment {
 		if !strings.HasPrefix(variable, "GIT_") {

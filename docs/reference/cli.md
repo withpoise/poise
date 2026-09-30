@@ -8,10 +8,10 @@ The npm package exposes the compiled Go executable directly as the `stele` comma
 stele init [--change ID] [--tools TOOLS] [--refresh-schema] [--strict-versions] [--root PATH]
 stele ids [--change ID] [--check] [--root PATH] [--json]
 stele annotate [--change ID | --specs | --all] [--check] [--root PATH] [--json]
-stele check [--change ID | --specs | --all] [--root PATH] [--report-file PATH] [--evidence-file PATH] [--json] [--strict-versions] [OUTPUT]
-stele verify [--stage proposal|implementation] [--change ID | --specs | --all] [--root PATH] [--report-file PATH] [--json] [--strict-versions] [OUTPUT]
+stele check [--change ID | --specs | --all] [--root PATH] [--report-file PATH] [--evidence-file PATH] [--json] [--strict-versions] [SUMMARY] [OUTPUT]
+stele verify [--stage proposal|implementation] [--change ID | --specs | --all] [--root PATH] [--report-file PATH] [--json] [--strict-versions] [SUMMARY] [OUTPUT]
 stele test [targets...] [--change ID | --specs | --all] [--root PATH] [--evidence-file PATH] [--json] [OUTPUT]
-stele validate [--change ID | --specs | --all] [--root PATH] [--report-file PATH] [--evidence-file PATH] [--json] [--strict-versions] [OUTPUT]
+stele validate [--change ID | --specs | --all] [--root PATH] [--report-file PATH] [--evidence-file PATH] [--json] [--strict-versions] [SUMMARY] [OUTPUT]
 stele index [--change ID | --specs | --all] [--root PATH] [--output-file PATH] [--json]
 stele review [--change ID | --specs] [--phase plan|implementation] [--path SPEC] [--requirement ID | --scenario ID] [--root PATH] [--output-file PATH] [--json]
 stele project [--outline | --capability ID...] [--root PATH] [--output-file PATH] [--json]
@@ -29,7 +29,7 @@ stele help
 stele version
 ```
 
-`OUTPUT` is `[--details] [--quiet] [--color auto|always|never] [--annotations auto|github|never]`; see [Terminal output](#terminal-output). `stele --version` prints the version of the npm package that contains the binary, such as `0.1.0-rc.4`; a binary built outside the package build prints `0.0.0-dev`.
+`OUTPUT` is `[--details] [--quiet] [--color auto|always|never] [--annotations auto|github|never]`; see [Terminal output](#terminal-output). `SUMMARY` is `[--summary-file PATH] [--step-summary auto|never]`; see [Pull request summary](#pull-request-summary). `stele --version` prints the version of the npm package that contains the binary, such as `0.1.0-rc.4`; a binary built outside the package build prints `0.0.0-dev`.
 
 ## `stele init`
 
@@ -290,6 +290,8 @@ One CI gate for a scope. It runs three steps and always runs all of them, even w
 1. **Verification-IDs**, as `stele ids --check` does, for every selected scope, including the current specifications.
 2. **Annotations**, as `stele annotate --check` does.
 3. **Validation**, as `stele validate` does, with `--all`, `--report-file`, `--evidence-file`, `--strict-versions`, and the output options passed through.
+
+With `--summary-file` or in GitHub Actions, `check` writes one [pull request summary](#pull-request-summary) for the whole run, and names a failed ID or annotation step in its verdict.
 
 ```bash
 npx stele check --change todo-basics   # while a change is in progress
@@ -619,9 +621,46 @@ When annotations are on, `validate`, `verify`, `test`, and `check` write one [wo
 - Paths are relative to `GITHUB_WORKSPACE` when the project root lies inside it, so `--root app` gives `file=app/src/todo.ts`, and relative to the root otherwise. Values are escaped as GitHub requires, and identical lines are written once.
 - Standard output, JSON output, report and evidence files, and exit codes do not change. `--quiet` and `--json` do not turn annotations off.
 
+### Pull request summary
+
+`check`, `validate`, and `verify` can also render the run as one GitHub-flavoured Markdown summary for pull request review, whatever the verdict:
+
+| Option | Meaning |
+|---|---|
+| `--summary-file PATH` | Write the summary to `PATH`, resolved from the project root; missing directories are created. A file that cannot be written exits with code `2` |
+| `--step-summary auto` | Default. In GitHub Actions (`GITHUB_ACTIONS=true` and `GITHUB_STEP_SUMMARY` set), append the summary to the step summary after the run |
+| `--step-summary never` | Never write the step summary |
+
+Any other `--step-summary` value exits with code `2` before running anything. Standard output, JSON output, report and evidence files, annotations, and exit codes are the same with and without these options, and `--quiet` and `--json` keep the summary.
+
+For one scope, the summary starts with a heading naming the scope and its verdict. With `--all` it starts with a table of every scope and its verdict, then a section per active change, then the current specifications in a collapsed section. A section has:
+
+- **the verdict line**, with the same reasons and notes as the terminal verdict line, and for `check` a failed ID or annotation step;
+- **a status line**: the linkage, test execution, and UI verdicts, approved plan entries out of all, and the human review state of the change's implementation review (`not reviewed`, `approved`, `changes requested`, or `stale`, with the reviewed revision), which never changes a verdict;
+- **Needs attention**: breaking changes, then findings grouped by diagnostic code with their count, meaning, and first five identities, then failed tests by name, `path:line`, and evidence ID, then the number of stale tests, failed UI captures, and a human review that requested changes or went stale;
+- **Behavior delta** for a change: one collapsed section per capability whose heading counts the added, modified, and removed requirements and scenarios, with a row per requirement and scenario. The current specifications instead list each capability's requirement, scenario, and passed scenario counts;
+- **UI scopes**, when the scope has a UI plan: each scope's ID, kind, mapping approval, verdict, and the number of required captures per state.
+
+The marks compare the change with the current specification of the same capability by Verification-ID:
+
+| Mark | Requirement | Scenario |
+|---|---|---|
+| `+` | Its ID is new | Its requirement is new, or its ID is new |
+| `~` | Its ID exists | Its ID exists with other text or targets |
+| `=` | | Unchanged in a modified requirement |
+| `−` | Listed under `## REMOVED Requirements` | Of a removed requirement, or left out of a modified requirement and declared nowhere else in the change |
+
+Removed requirements and scenarios are also listed as breaking changes. A scenario row shows its plan approval (`approved`, `N of M approved`, or `stale`) and each evidence entry's target, level, and status: `passed`, `failed`, `stale` when it ran with other repository inputs, `not run`, or `missing` when no test anchor names it.
+
+**Size.** A summary is at most 64,000 bytes, so it fits a GitHub comment (65,536 characters) with a marker line. When it would be larger, rows are left out from the end, then attention entries, then capability lines, then scope sections, each time the most that fit; every section that lost something says how many and names the command that shows them in full. Verdict lines stay. In GitHub Actions, a summary that would make the step summary larger than 1 MiB is replaced by its verdict lines, or left out with a warning when even they do not fit; a step summary that cannot be written is a warning and never changes the exit code.
+
+**What it never contains.** Only Stele's own verdicts, states, counts, diagnostic codes and meanings, IDs, requirement and scenario titles, test names, repository paths with line numbers, the revision, and the Stele version. Test output and failure reasons, UI findings, references, and media, test attachment paths, human review notes, environment values, and URLs are left out, so the summary can be posted publicly. Text from specifications and tests is escaped: it cannot open HTML, form links or images, break a table, or mention a user or team.
+
+[Continuous integration](/guide/continuous-integration#summary-on-the-pull-request) has a workflow step that posts the summary as one pull request comment and updates it on every push.
+
 ### Determinism in CI
 
-For identical inputs, the report is byte-identical apart from its durations, and annotations are byte-identical. JSON output, report files, and evidence files never contain durations or progress. Gate on the exit code and read JSON for automation; the human report may change between releases. See [Continuous integration](/guide/continuous-integration) for a GitHub Actions workflow.
+For identical inputs, the report is byte-identical apart from its durations, and annotations and pull request summaries are byte-identical. JSON output, report files, and evidence files never contain durations or progress. Gate on the exit code and read JSON for automation; the human report may change between releases. See [Continuous integration](/guide/continuous-integration) for a GitHub Actions workflow.
 
 ### Diagnostics
 

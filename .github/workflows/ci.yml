@@ -168,3 +168,57 @@ jobs:
           STELE_UI_SOURCE_CHECKOUT: ${{ runner.temp }}/stele-ui-source
           STELE_RELEASE_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}
         run: npm run check:changes
+      # The built Stele also appends each change's pull request summary to
+      # this job's step summary. Its summary files feed the comment job.
+      - name: Keep the pull request summaries
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: stele-pr-summary
+          path: artifacts/pr-summary/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Posts or updates one pull request comment with the summaries that
+  # check-changes wrote. It runs on the Mac, holds only the job token with
+  # pull-requests: write, and never receives a repository secret.
+  pr-summary:
+    name: Post the Stele summary on the pull request
+    needs: check-changes
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft }}
+    runs-on: [self-hosted, stele-mac]
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: stele-pr-summary
+          path: ${{ runner.temp }}/stele-pr-summary
+          merge-multiple: true
+      - name: Post or update the Stele summary comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          SUMMARIES: ${{ runner.temp }}/stele-pr-summary
+          COMMENT: ${{ runner.temp }}/stele-comment.md
+        run: |
+          set -euo pipefail
+          marker='<!-- stele-summary -->'
+          shopt -s nullglob
+          files=("$SUMMARIES"/*.md)
+          if [ ${#files[@]} -eq 0 ]; then echo "No Stele summary to post."; exit 0; fi
+          { echo "$marker"; for file in "${files[@]}"; do cat "$file"; echo; done; } > "$COMMENT"
+          # A comment holds at most 65,536 characters; keep each change's
+          # heading and verdict when all summaries together are longer.
+          if [ "$(wc -c < "$COMMENT")" -gt 65000 ]; then
+            { echo "$marker"; for file in "${files[@]}"; do head -n 3 "$file"; echo; done
+              echo "Every change's full summary is on the check-changes job page."; } > "$COMMENT"
+          fi
+          id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" | head -n 1)
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@"$COMMENT" > /dev/null
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@"$COMMENT" > /dev/null
+          fi
