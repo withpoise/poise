@@ -1,0 +1,432 @@
+{
+  "schemaVersion": 2,
+  "changeId": "review-host",
+  "scenarios": {
+    "scn.reviewhost.02995c29bae9": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.02995c29bae9.integration",
+          "level": "integration",
+          "rationale": "Comparing the route's bytes with the `stele project` command on the same fixture proves one source of truth.",
+          "placement": "internal/stele/review_host_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:90a9fb43f344728123fb90e17b25bcd0e60358955107b4833ef2dae64ed4644d",
+            "via": "agent-confirmed",
+            "revision": "88ef9dae84efdbf4c9e0d45aeb1dde33ecf25bd2"
+          }
+        }
+      ]
+    },
+    "scn.reviewhost.2be8f46fc1c7": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.2be8f46fc1c7.unit",
+          "level": "unit",
+          "rationale": "Resolution over temporary files, `..` references, symbolic links, and altered bytes is decidable in process.",
+          "placement": "internal/stele/review_host_media_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:c6e1a1593687e48672e942fbc3c04b0ddca1c307027a0da13ec8bb78113102c9",
+            "via": "agent-confirmed",
+            "revision": "88ef9dae84efdbf4c9e0d45aeb1dde33ecf25bd2"
+          }
+        }
+      ]
+    },
+    "scn.reviewhost.528281b4f451": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.528281b4f451.integration",
+          "level": "integration",
+          "rationale": "Mutating the fixture between display and action proves the conflict and that no record or run happens.",
+          "placement": "internal/stele/review_host_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:2eaa55182559519f56ee6f37ab200bd4e6302a48a3b0efef0fd5970999cd0d4b",
+            "via": "agent-confirmed",
+            "revision": "88ef9dae84efdbf4c9e0d45aeb1dde33ecf25bd2"
+          }
+        }
+      ]
+    },
+    "scn.reviewhost.5d8295fb9acf": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.5d8295fb9acf.unit",
+          "level": "unit",
+          "rationale": "Headers are a property of the handler, fully observable with a response recorder.",
+          "placement": "internal/stele/review_host_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:24ee9f46cc8abf3d04f4817d0410373b5bcc96a351f7990badac3d3e4a50b1dc",
+            "via": "agent-confirmed",
+            "revision": "88ef9dae84efdbf4c9e0d45aeb1dde33ecf25bd2"
+          }
+        }
+      ]
+    },
+    "scn.reviewhost.82e084e925ff": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.82e084e925ff.integration",
+          "level": "integration",
+          "rationale": "Real HTTP with a `Range` header against stored capture results proves type, bytes, and partial content.",
+          "placement": "internal/stele/review_host_media_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:f50898df15d069da171c11cc18a194c5eb47e8d46cafbef957a8aa4d4b9254bb",
+            "via": "agent-confirmed",
+            "revision": "88ef9dae84efdbf4c9e0d45aeb1dde33ecf25bd2"
+          }
+        }
+      ]
+    },
+    "scn.reviewhost.9f3617fb3c75": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.9f3617fb3c75.unit",
+          "level": "unit",
+          "rationale": "The command in process with a counting listener stub proves the exit code and that nothing listens.",
+          "placement": "internal/stele/review_host_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:3728688535d05921dd4f469833dc1b18ba9c316b53db2f2840c7f1988aaef22e",
+            "via": "agent-confirmed",
+            "revision": "88ef9dae84efdbf4c9e0d45aeb1dde33ecf25bd2"
+          }
+        }
+      ]
+    },
+    "scn.reviewhost.b57e5a087589": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.b57e5a087589.integration",
+          "level": "integration",
+          "rationale": "Cancelling the command's context during a real slow fixture run proves shutdown, no evidence, message, and exit code.",
+          "placement": "internal/stele/review_host_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:3ee2a9c16fb6ec7767a41a61cb9b4335912b26c10a3273e294390041b91d10e7",
+            "via": "agent-confirmed",
+            "revision": "88ef9dae84efdbf4c9e0d45aeb1dde33ecf25bd2"
+          }
+        },
+        {
+          "id": "scn.reviewhost.b57e5a087589.e2e",
+          "level": "e2e",
+          "rationale": "Only a real `SIGINT` to the installed executable proves the signal wiring.",
+          "placement": "tests/review_ui_package_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:e71e7aaf0ad564f7232fd92fa48321e1bcac65f7ed7fe066d9a0e9de7db7aa0c",
+            "via": "agent-confirmed",
+            "revision": "88ef9dae84efdbf4c9e0d45aeb1dde33ecf25bd2"
+          }
+        }
+      ]
+    },
+    "scn.reviewhost.bcb03baf16e8": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.bcb03baf16e8.integration",
+          "level": "integration",
+          "rationale": "Crafted requests against a real listener with a spying backend and file digests prove rejection before any read or write.",
+          "placement": "internal/stele/review_host_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:840fa8769768b0cf5761a7196870874a7b569ac8f128b29778cf3f3c49f287ac",
+            "via": "agent-confirmed",
+            "revision": "88ef9dae84efdbf4c9e0d45aeb1dde33ecf25bd2"
+          }
+        }
+      ]
+    },
+    "scn.reviewhost.d429b65141dd": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.d429b65141dd.integration",
+          "level": "integration",
+          "rationale": "HTTP approval on a fixture project followed by proposal verification proves the shared service, the `local-review` record, and #77 together.",
+          "placement": "internal/stele/review_host_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:db197fe070d853491bb636fdb38bdedda3e934fe6872f2675ec67616a2d62d35",
+            "via": "agent-confirmed",
+            "revision": "88ef9dae84efdbf4c9e0d45aeb1dde33ecf25bd2"
+          }
+        },
+        {
+          "id": "scn.reviewhost.d429b65141dd.e2e",
+          "level": "e2e",
+          "rationale": "Only the real renderer clicking Approve proves the host bootstrap maps the renderer's intent to the approval route.",
+          "placement": "tests/review_ui_package_test.go with tests/review-ui/local-host.mjs",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:fc725cc3d134ef3f710bfd015ac069a600bf615d50261f8e332518b8cbf67ad7",
+            "via": "agent-confirmed",
+            "revision": "88ef9dae84efdbf4c9e0d45aeb1dde33ecf25bd2"
+          }
+        }
+      ]
+    },
+    "scn.reviewhost.dba838f7fcc9": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.dba838f7fcc9.integration",
+          "level": "integration",
+          "rationale": "The launcher stub shows it is not called with `--no-browser`, a failing launcher leaves the host serving, and HTTP proves the focused selection.",
+          "placement": "internal/stele/review_host_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:789e58bed86f310f13162f31da6e42c109dc57230f775cd058087be2c7f194a8",
+            "via": "agent-confirmed",
+            "revision": "88ef9dae84efdbf4c9e0d45aeb1dde33ecf25bd2"
+          }
+        }
+      ]
+    },
+    "scn.reviewhost.e13e893e1747": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.e13e893e1747.integration",
+          "level": "integration",
+          "rationale": "The exact runner executes a real fixture test and the decision lands in `artifacts/review.json`.",
+          "placement": "internal/stele/review_host_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:b5e834f2211a091a26328d83f3dd038a067437036b03446bde9d4a27206ffde8",
+            "via": "agent-confirmed",
+            "revision": "88ef9dae84efdbf4c9e0d45aeb1dde33ecf25bd2"
+          }
+        }
+      ]
+    },
+    "scn.reviewhost.e6cecd48bd23": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.e6cecd48bd23.unit",
+          "level": "unit",
+          "rationale": "Calling the command with a nil renderer is deterministic in every build tag, and stubs prove no composition, port, or browser.",
+          "placement": "internal/stele/review_host_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:981a816c6a01d8a564bba2e4bc9d6473e644224b7b6eb82b5173ae6de9e0e0d7",
+            "via": "agent-confirmed",
+            "revision": "88ef9dae84efdbf4c9e0d45aeb1dde33ecf25bd2"
+          }
+        }
+      ]
+    },
+    "scn.reviewhost.ed442b41c924": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.ed442b41c924.integration",
+          "level": "integration",
+          "rationale": "A real loopback listener with a fake renderer and a recording launcher proves the address, token, launcher argument, and snapshot digest in the ordinary gate.",
+          "placement": "internal/stele/review_host_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:de8bc95bdac4324c1d05ef0d9880aeedf459c6e0da3f33374f2a908de69c46b3",
+            "via": "agent-confirmed",
+            "revision": "88ef9dae84efdbf4c9e0d45aeb1dde33ecf25bd2"
+          }
+        },
+        {
+          "id": "scn.reviewhost.ed442b41c924.e2e",
+          "level": "e2e",
+          "rationale": "Only the installed release binary, a stub `open`/`xdg-open` on `PATH`, and a real browser prove the embedded renderer loads from the URL the command hands the system browser.",
+          "placement": "tests/review_ui_package_test.go with tests/review-ui/local-host.mjs",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:1df3961e724a283f1c57bed2eca74a34561a279c45153acd8b3d8c2993725025",
+            "via": "agent-confirmed",
+            "revision": "88ef9dae84efdbf4c9e0d45aeb1dde33ecf25bd2"
+          }
+        }
+      ]
+    },
+    "scn.reviewhost.f0f6d13a8927": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.f0f6d13a8927.integration",
+          "level": "integration",
+          "rationale": "Real timers with short durations and a slow request prove the idle rule and that work in progress defers it.",
+          "placement": "internal/stele/review_host_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:dbe206124ffefabba99cc773149edcb35fd6ab0934c3dd23361dd7f977438196",
+            "via": "agent-confirmed",
+            "revision": "88ef9dae84efdbf4c9e0d45aeb1dde33ecf25bd2"
+          }
+        }
+      ]
+    },
+    "scn.verificationstrategy.09bee2a82cfa": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.09bee2a82cfa.unit",
+          "level": "unit",
+          "rationale": "Accepting or rejecting a `via` value is a pure plan validation rule.",
+          "placement": "internal/stele/plan_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:99d14ef9c56c19dea5a75944814f16593726ba40412eacfe21bcfa559252ea76",
+            "via": "agent-confirmed",
+            "revision": "88ef9dae84efdbf4c9e0d45aeb1dde33ecf25bd2"
+          }
+        }
+      ]
+    },
+    "scn.verificationstrategy.122427afc2f9": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.122427afc2f9.unit",
+          "level": "unit",
+          "rationale": "Injected terminal input proves interactive decisions in process.",
+          "placement": "internal/stele/approve_test.go, existing",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:a6766336f18ddd01b506a7ac19bf2ebf8667d7ce4867b4c4ebc6b4105a778b88",
+            "via": "agent-confirmed",
+            "revision": "88ef9dae84efdbf4c9e0d45aeb1dde33ecf25bd2"
+          }
+        },
+        {
+          "id": "scn.verificationstrategy.122427afc2f9.e2e",
+          "level": "e2e",
+          "rationale": "The built CLI proves the approval command and later validation.",
+          "placement": "tests/cli.test.mts, existing",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:ca1fad8f1c27da1cc78868c54dcadb00d633312e73cb40a2a97f2c3e4a58d4f1",
+            "via": "agent-confirmed",
+            "revision": "88ef9dae84efdbf4c9e0d45aeb1dde33ecf25bd2"
+          }
+        }
+      ]
+    },
+    "scn.verificationstrategy.1eaf664142c0": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.1eaf664142c0.unit",
+          "level": "unit",
+          "rationale": "Conversation-confirmed mode is option and record logic in process.",
+          "placement": "internal/stele/approve_test.go, existing",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:cbfba0c4248f52298db800c5f73808c8276320127fdc5ba94f94b8fa7bf12061",
+            "via": "agent-confirmed",
+            "revision": "88ef9dae84efdbf4c9e0d45aeb1dde33ecf25bd2"
+          }
+        }
+      ]
+    },
+    "scn.verificationstrategy.2a32cdda489a": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.2a32cdda489a.unit",
+          "level": "unit",
+          "rationale": "The shared service owns selection and provenance.",
+          "placement": "internal/stele/approve_test.go, existing",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:c927276244582b54af420f7eae4c4376d1c4e61e0c1b8d68a21a2f23f85c7c8f",
+            "via": "agent-confirmed",
+            "revision": "88ef9dae84efdbf4c9e0d45aeb1dde33ecf25bd2"
+          }
+        }
+      ]
+    },
+    "scn.verificationstrategy.4988ab3ffb31": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.4988ab3ffb31.unit",
+          "level": "unit",
+          "rationale": "A mutation between read and approval proves atomic rejection.",
+          "placement": "internal/stele/approve_test.go, existing",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:6e6a88f69aa3feb3deb15cbedc3b1bb86527f3edab5766b0a0da8432774ad3c0",
+            "via": "agent-confirmed",
+            "revision": "88ef9dae84efdbf4c9e0d45aeb1dde33ecf25bd2"
+          }
+        }
+      ]
+    },
+    "scn.verificationstrategy.4e5b236cc0c8": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.4e5b236cc0c8.unit",
+          "level": "unit",
+          "rationale": "The refusal depends only on options and terminal state.",
+          "placement": "internal/stele/approve_test.go, existing",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:00c5bee075330b70709947b76012f71f868223f486d1276042ac3f5641f69283",
+            "via": "agent-confirmed",
+            "revision": "88ef9dae84efdbf4c9e0d45aeb1dde33ecf25bd2"
+          }
+        }
+      ]
+    },
+    "scn.verificationstrategy.7efc234ae03e": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.7efc234ae03e.unit",
+          "level": "unit",
+          "rationale": "The existing proposal diagnostic is in-process plan validation.",
+          "placement": "internal/stele/approve_test.go, existing",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:d82a72b860dccdf271a338ed26fe2e1babfa7e8805c1f4d85d1249eba30f2a0c",
+            "via": "agent-confirmed",
+            "revision": "88ef9dae84efdbf4c9e0d45aeb1dde33ecf25bd2"
+          }
+        }
+      ]
+    },
+    "scn.verificationstrategy.9f94fdeabd16": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.9f94fdeabd16.unit",
+          "level": "unit",
+          "rationale": "Digest currentness and whitespace normalization are pure validation rules.",
+          "placement": "internal/stele/approve_test.go, existing",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:581dc461cefc3258921ea64ccfd7994d232b7239b8a72c140576986a90467e59",
+            "via": "agent-confirmed",
+            "revision": "88ef9dae84efdbf4c9e0d45aeb1dde33ecf25bd2"
+          }
+        }
+      ]
+    }
+  }
+}

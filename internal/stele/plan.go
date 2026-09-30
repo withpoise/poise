@@ -19,7 +19,10 @@ const (
 
 var evidenceLevels = []string{"unit", "integration", "e2e"}
 
-var approvalVias = map[string]bool{"cli": true, "agent-confirmed": true}
+// approvalVias are the recorded provenances of a plan approval: the command
+// line, a confirmation given in an agent conversation, the MCP review tool,
+// and the local browser review host.
+var approvalVias = map[string]bool{"cli": true, "agent-confirmed": true, "mcp-ui": true, "local-review": true}
 
 // evidenceSuffixPattern matches the suffix of an evidence ID after its
 // scenario: an optional target, the level, and an optional ordinal, such as
@@ -205,6 +208,8 @@ func approvalState(scenario Scenario, entry EvidenceEntry) string {
 }
 
 // evidenceEntryProblem explains why an entry is malformed, or returns "".
+//
+// @implements req.verificationstrategy.c09342159cf0
 func evidenceEntryProblem(scenario Scenario, entry EvidenceEntry, seen map[string]bool) string {
 	target, level, _, suffixValid := splitTargetedEvidenceID(scenario.ID, entry.ID)
 	switch {
@@ -223,7 +228,7 @@ func evidenceEntryProblem(scenario Scenario, entry EvidenceEntry, seen map[strin
 		return "duplicate evidence ID"
 	case entry.Approval != nil && (entry.Approval.Approver == "" || entry.Approval.Date == "" ||
 		!approvalVias[entry.Approval.Via]):
-		return "approval needs an approver, a date, and via cli or agent-confirmed"
+		return "approval needs an approver, a date, and via cli, agent-confirmed, mcp-ui, or local-review"
 	}
 	return ""
 }

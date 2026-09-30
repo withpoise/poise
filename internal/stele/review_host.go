@@ -1,0 +1,566 @@
+package stele
+
+import (
+	"bytes"
+	"context"
+	"crypto/rand"
+	"crypto/subtle"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"mime"
+	"net"
+	"net/http"
+	"net/url"
+	"regexp"
+	"strings"
+	"sync"
+	"time"
+)
+
+// localReviewVia is the provenance of a plan approval made in the browser
+// full review that the local review host serves.
+const localReviewVia = "local-review"
+
+// fullReviewRendererDir is where a build embeds the full review entry of
+// the pinned renderer.
+const fullReviewRendererDir = "reviewui/dist/full"
+
+// reviewHostAssets are the renderer files a host serves, by request path,
+// with their file name in the renderer directory and their content type.
+var reviewHostAssets = map[string][2]string{
+	"full/index.js":   {"index.js", "text/javascript; charset=utf-8"},
+	"full/stylex.css": {"stylex.css", "text/css; charset=utf-8"},
+}
+
+// reviewHostPolicy is the content security policy of every host response:
+// nothing leaves the host, and nothing can frame, submit, or rebase it.
+var reviewHostPolicy = strings.Join([]string{
+	"default-src 'none'", "script-src 'self'", "style-src 'self'", "img-src 'self' data:",
+	"media-src 'self'", "connect-src 'self'", "font-src 'self'", "object-src 'none'",
+	"base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
+}, "; ")
+
+// reviewMediaDigestPattern is the hexadecimal digest of a media request.
+var reviewMediaDigestPattern = regexp.MustCompile(`^[0-9a-f]{64}$`)
+
+// listenReviewHost opens the host's listener: IPv4 loopback only, at a port
+// the operating system chooses. Tests replace it.
+var listenReviewHost = func() (net.Listener, error) { return net.Listen("tcp4", "127.0.0.1:0") }
+
+// reviewHostData is what the disk backend adds for the host's read-only
+// routes. A backend without it serves no UI review, media, or project
+// snapshot.
+type reviewHostData interface {
+	UIReview(context.Context, mcpReviewInput) (UiReviewV1, error)
+	ReviewMedia(context.Context, ReviewScope, string) (UiMediaRef, []byte, error)
+	Project(context.Context, ProjectRequest) ([]byte, error)
+}
+
+// reviewHostConfig selects what one host serves: one scope and selection
+// of the backend's project, from the full review files of a renderer. The
+// initial digest, when set, is the snapshot the first load must still show.
+// A zero idle timeout never stops the host for inactivity.
+type reviewHostConfig struct {
+	backend       mcpReviewBackend
+	scope         ReviewScope
+	selection     ReviewSelection
+	renderer      fs.FS
+	initialDigest string
+	idleTimeout   time.Duration
+}
+
+// reviewHost is a running host. done closes after it stopped, and reason
+// then says why.
+type reviewHost struct {
+	origin string
+	token  string
+	done   chan struct{}
+	reason string
+}
+
+// pageURL is the host's page for a review phase.
+func (host *reviewHost) pageURL(phase string) string {
+	return host.origin + "/" + host.token + "/?phase=" + url.QueryEscape(phase)
+}
+
+// fullReviewRenderer returns the full review entry of the embedded renderer
+// files, or nil for a build without a renderer.
+func fullReviewRenderer(files fs.FS) fs.FS {
+	if files == nil {
+		return nil
+	}
+	renderer, _ := fs.Sub(files, fullReviewRendererDir) // A constant valid path never fails.
+	return renderer
+}
+
+// startReviewHost checks the renderer files, listens on the loopback
+// address with a fresh session token, and serves until ctx ends or the host
+// is idle. Stopping cancels every request in progress, so a cancelled
+// evidence run writes no evidence.
+//
+// @implements req.reviewhost.427521c61f79
+// @implements req.reviewhost.a6a545131bdd
+func startReviewHost(ctx context.Context, config reviewHostConfig) (*reviewHost, error) {
+	for _, asset := range reviewHostAssets {
+		if info, err := fs.Stat(config.renderer, asset[0]); err != nil || !info.Mode().IsRegular() {
+			return nil, fmt.Errorf("the review renderer has no regular %s", asset[0])
+		}
+	}
+	listener, err := listenReviewHost()
+	if err != nil {
+		return nil, fmt.Errorf("listen on the loopback address: %w", err)
+	}
+	secret := make([]byte, 32)
+	_, _ = rand.Read(secret) // crypto/rand never fails since Go 1.24.
+	host := &reviewHost{
+		origin: "http://" + listener.Addr().String(), token: hex.EncodeToString(secret), done: make(chan struct{}),
+	}
+	activity := &reviewHostActivity{last: time.Now()}
+	requests, cancelRequests := context.WithCancel(context.WithoutCancel(ctx))
+	server := &http.Server{
+		Handler:           activity.track(newReviewHostHandler(config, host.origin, host.token)),
+		ReadHeaderTimeout: 5 * time.Second,
+		BaseContext:       func(net.Listener) context.Context { return requests },
+	}
+	served := make(chan error, 1)
+	go func() { served <- server.Serve(listener) }()
+	go func() {
+		host.reason = activity.wait(ctx, served, config.idleTimeout)
+		cancelRequests()
+		shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		_ = server.Shutdown(shutdown)
+		cancel()
+		close(host.done)
+	}()
+	return host, nil
+}
+
+// reviewHostActivity counts requests in progress and remembers when the
+// last one finished.
+type reviewHostActivity struct {
+	mu       sync.Mutex
+	inFlight int
+	last     time.Time
+}
+
+func (activity *reviewHostActivity) track(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(response http.ResponseWriter, request *http.Request) {
+		activity.mu.Lock()
+		activity.inFlight++
+		activity.mu.Unlock()
+		defer func() {
+			activity.mu.Lock()
+			activity.inFlight--
+			activity.last = time.Now()
+			activity.mu.Unlock()
+		}()
+		next.ServeHTTP(response, request)
+	})
+}
+
+// idleFor reports whether no request is in progress and none finished
+// within timeout.
+func (activity *reviewHostActivity) idleFor(timeout time.Duration) bool {
+	activity.mu.Lock()
+	defer activity.mu.Unlock()
+	return activity.inFlight == 0 && time.Since(activity.last) >= timeout
+}
+
+// wait blocks until ctx ends, the server fails, or the host is idle, and
+// returns why it stopped.
+func (activity *reviewHostActivity) wait(ctx context.Context, served <-chan error, timeout time.Duration) string {
+	var tick <-chan time.Time
+	if timeout > 0 {
+		ticker := time.NewTicker(min(max(timeout/10, 10*time.Millisecond), time.Second))
+		defer ticker.Stop()
+		tick = ticker.C
+	}
+	for {
+		select {
+		case <-ctx.Done():
+			return "interrupted"
+		case err := <-served:
+			return "the server failed: " + err.Error()
+		case <-tick:
+			if activity.idleFor(timeout) {
+				return fmt.Sprintf("no request for %s", timeout)
+			}
+		}
+	}
+}
+
+// reviewHostHandler answers the renderer's requests for one scope and
+// selection, after the guards in authorize.
+type reviewHostHandler struct {
+	config        reviewHostConfig
+	origin        string
+	address       string
+	token         string
+	initialDigest string
+	initialMu     sync.Mutex
+}
+
+func newReviewHostHandler(config reviewHostConfig, origin, token string) http.Handler {
+	return &reviewHostHandler{
+		config: config, origin: origin, address: strings.TrimPrefix(origin, "http://"), token: token,
+		initialDigest: config.initialDigest,
+	}
+}
+
+// ServeHTTP sets the security headers of every response, rejects a request
+// the guards refuse before anything else, and routes the rest.
+//
+// @implements req.reviewhost.427521c61f79
+// @implements req.reviewhost.3bc31d45c45d
+func (host *reviewHostHandler) ServeHTTP(response http.ResponseWriter, request *http.Request) {
+	header := response.Header()
+	header.Set("Cache-Control", "no-store")
+	header.Set("Content-Security-Policy", reviewHostPolicy)
+	header.Set("Referrer-Policy", "no-referrer")
+	header.Set("X-Content-Type-Options", "nosniff")
+	header.Set("X-Frame-Options", "DENY")
+	path, authorized := host.authorize(request)
+	if !authorized {
+		http.Error(response, "Forbidden", http.StatusForbidden)
+		return
+	}
+	switch {
+	case path == "":
+		host.serveText(response, request, "text/html; charset=utf-8", localReviewHTML)
+	case path == "app.js":
+		host.serveText(response, request, "text/javascript; charset=utf-8", localReviewJS)
+	case reviewHostAssets[path][0] != "":
+		host.serveAsset(response, request, reviewHostAssets[path])
+	case path == "api/snapshot":
+		host.snapshot(response, request)
+	case path == "api/record", path == "api/approve", path == "api/run":
+		host.action(response, request, path)
+	case path == "api/ui":
+		host.uiReview(response, request)
+	case path == "api/project":
+		host.project(response, request)
+	case strings.HasPrefix(path, "media/"):
+		host.media(response, request, strings.TrimPrefix(path, "media/"))
+	default:
+		http.NotFound(response, request)
+	}
+}
+
+// authorize accepts a request only from a loopback peer, for the exact
+// listening address, under the session token, and not from another site.
+// A state change must also be a same-origin JSON POST. It returns the path
+// below the token.
+func (host *reviewHostHandler) authorize(request *http.Request) (string, bool) {
+	remote, _, err := net.SplitHostPort(request.RemoteAddr)
+	peer := net.ParseIP(remote)
+	if err != nil || peer == nil || !peer.IsLoopback() || request.Host != host.address {
+		return "", false
+	}
+	token, path, found := strings.Cut(strings.TrimPrefix(request.URL.Path, "/"), "/")
+	if !found || subtle.ConstantTimeCompare([]byte(token), []byte(host.token)) != 1 {
+		return "", false
+	}
+	if site := request.Header.Get("Sec-Fetch-Site"); site != "" && site != "same-origin" && site != "none" {
+		return "", false
+	}
+	origin := request.Header.Get("Origin")
+	if origin != "" && origin != host.origin {
+		return "", false
+	}
+	if request.Method == http.MethodPost {
+		contentType, _, err := mime.ParseMediaType(request.Header.Get("Content-Type"))
+		if origin != host.origin || err != nil || contentType != "application/json" {
+			return "", false
+		}
+	}
+	return path, true
+}
+
+func allowGet(response http.ResponseWriter, request *http.Request) bool {
+	if request.Method != http.MethodGet && request.Method != http.MethodHead {
+		http.Error(response, "Method not allowed", http.StatusMethodNotAllowed)
+		return false
+	}
+	return true
+}
+
+func (host *reviewHostHandler) serveText(
+	response http.ResponseWriter, request *http.Request, contentType, body string,
+) {
+	if !allowGet(response, request) {
+		return
+	}
+	response.Header().Set("Content-Type", contentType)
+	_, _ = io.WriteString(response, body)
+}
+
+func (host *reviewHostHandler) serveAsset(response http.ResponseWriter, request *http.Request, asset [2]string) {
+	if !allowGet(response, request) {
+		return
+	}
+	content, err := fs.ReadFile(host.config.renderer, asset[0])
+	if err != nil {
+		http.Error(response, "Renderer unavailable", http.StatusServiceUnavailable)
+		return
+	}
+	response.Header().Set("Content-Type", asset[1])
+	_, _ = response.Write(content)
+}
+
+func validReviewPhase(phase string) bool {
+	return phase == reviewPhasePlan || phase == reviewPhaseImplementation
+}
+
+func (host *reviewHostHandler) snapshot(response http.ResponseWriter, request *http.Request) {
+	if !allowGet(response, request) {
+		return
+	}
+	phase := request.URL.Query().Get("phase")
+	if !validReviewPhase(phase) {
+		writeHostError(response, http.StatusBadRequest, "Unknown review phase.")
+		return
+	}
+	snapshot, err := host.config.backend.GetReview(request.Context(), mcpReviewInput{
+		Phase: phase, Scope: host.config.scope, Selection: host.config.selection,
+	})
+	if err == nil {
+		host.initialMu.Lock()
+		if host.initialDigest != "" && snapshot.Digest != host.initialDigest {
+			err = &ReviewConflict{CurrentDigest: snapshot.Digest}
+		} else {
+			host.initialDigest = ""
+		}
+		host.initialMu.Unlock()
+	}
+	host.writeResult(response, snapshot, err)
+}
+
+// hostActionInput is the body of a host action: the displayed phase, scope,
+// selection, and digest, and what the reviewer chose.
+type hostActionInput struct {
+	Phase          string            `json:"phase"`
+	Scope          ReviewScope       `json:"scope"`
+	Selection      ReviewSelection   `json:"selection"`
+	ExpectedDigest string            `json:"expectedDigest"`
+	Reviewer       string            `json:"reviewer"`
+	Decision       string            `json:"decision"`
+	Note           string            `json:"note"`
+	EvidenceIDs    []string          `json:"evidenceIds"`
+	Targets        []ReviewRunTarget `json:"targets"`
+}
+
+// action routes a granted action for the host's own scope and selection to
+// the shared service. Plan approvals record the local review provenance.
+func (host *reviewHostHandler) action(response http.ResponseWriter, request *http.Request, path string) {
+	if request.Method != http.MethodPost {
+		http.Error(response, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	request.Body = http.MaxBytesReader(response, request.Body, 64*1024)
+	decoder := json.NewDecoder(request.Body)
+	decoder.DisallowUnknownFields()
+	var input hostActionInput
+	if err := decoder.Decode(&input); err != nil || !errors.Is(decoder.Decode(&struct{}{}), io.EOF) {
+		writeHostError(response, http.StatusBadRequest, "Invalid action.")
+		return
+	}
+	if input.Scope != host.config.scope || input.Selection != host.config.selection || !validReviewPhase(input.Phase) {
+		writeHostError(response, http.StatusBadRequest, "Invalid review scope.")
+		return
+	}
+	backend := host.config.backend
+	var snapshot ReviewSnapshotV1
+	var err error
+	switch path {
+	case "api/record":
+		snapshot, err = backend.RecordReview(request.Context(), mcpRecordReviewInput{
+			Phase: input.Phase, Scope: input.Scope, Selection: input.Selection,
+			Reviewer: input.Reviewer, Decision: input.Decision, Note: input.Note,
+			ExpectedDigest: input.ExpectedDigest,
+		})
+	case "api/approve":
+		snapshot, err = backend.ApprovePlan(request.Context(), mcpApprovePlanInput{
+			Phase: input.Phase, Scope: input.Scope, Selection: input.Selection, EvidenceIDs: input.EvidenceIDs,
+			Reviewer: input.Reviewer, ExpectedDigest: input.ExpectedDigest, Via: localReviewVia,
+		})
+	default:
+		snapshot, err = backend.RunEvidence(request.Context(), mcpRunEvidenceInput{
+			Phase: input.Phase, Scope: input.Scope, Selection: input.Selection,
+			EvidenceIDs: input.EvidenceIDs, Targets: input.Targets, ExpectedDigest: input.ExpectedDigest,
+		}, func(string, float64, float64) {})
+	}
+	host.writeResult(response, snapshot, err)
+}
+
+func (host *reviewHostHandler) writeResult(response http.ResponseWriter, snapshot ReviewSnapshotV1, err error) {
+	var conflict *ReviewConflict
+	switch {
+	case errors.As(err, &conflict):
+		response.Header().Set("Content-Type", "application/json; charset=utf-8")
+		response.WriteHeader(http.StatusConflict)
+		_ = json.NewEncoder(response).Encode(map[string]string{
+			"error": "Review changed. Refresh before trying again.", "currentDigest": conflict.CurrentDigest,
+		})
+	case err != nil:
+		writeHostError(response, http.StatusBadRequest, err.Error())
+	default:
+		writeHostJSON(response, snapshot)
+	}
+}
+
+func writeHostJSON(response http.ResponseWriter, value any) {
+	response.Header().Set("Content-Type", "application/json; charset=utf-8")
+	_ = json.NewEncoder(response).Encode(value)
+}
+
+func writeHostError(response http.ResponseWriter, status int, message string) {
+	response.Header().Set("Content-Type", "application/json; charset=utf-8")
+	response.WriteHeader(status)
+	_ = json.NewEncoder(response).Encode(map[string]string{"error": message})
+}
+
+// uiReview serves the scope's UI review for a phase.
+//
+// @implements req.reviewhost.1c321682351e
+func (host *reviewHostHandler) uiReview(response http.ResponseWriter, request *http.Request) {
+	data, served := host.config.backend.(reviewHostData)
+	if !allowGet(response, request) {
+		return
+	}
+	phase := request.URL.Query().Get("phase")
+	if !served || !validReviewPhase(phase) {
+		writeHostError(response, http.StatusNotFound, "No UI review.")
+		return
+	}
+	review, err := data.UIReview(request.Context(), mcpReviewInput{Phase: phase, Scope: host.config.scope})
+	switch {
+	case errors.Is(err, errNoUIPlan):
+		writeHostError(response, http.StatusNotFound, "This scope has no UI verification plan.")
+	case err != nil:
+		writeHostError(response, http.StatusBadRequest, err.Error())
+	default:
+		writeHostJSON(response, review)
+	}
+}
+
+// media serves one capture media file by its digest, with its declared
+// type and byte ranges, or answers not found.
+//
+// @implements req.reviewhost.1c321682351e
+func (host *reviewHostHandler) media(response http.ResponseWriter, request *http.Request, digest string) {
+	data, served := host.config.backend.(reviewHostData)
+	if !allowGet(response, request) {
+		return
+	}
+	if !served || !reviewMediaDigestPattern.MatchString(digest) {
+		http.NotFound(response, request)
+		return
+	}
+	media, content, err := data.ReviewMedia(request.Context(), host.config.scope, "sha256:"+digest)
+	if err != nil {
+		http.NotFound(response, request)
+		return
+	}
+	response.Header().Set("Content-Type", media.MediaType)
+	http.ServeContent(response, request, "", time.Time{}, bytes.NewReader(content))
+}
+
+// project serves a page of the project snapshot: complete, the outline, or
+// the capabilities the query names.
+//
+// @implements req.reviewhost.91f8a20df2c9
+func (host *reviewHostHandler) project(response http.ResponseWriter, request *http.Request) {
+	data, served := host.config.backend.(reviewHostData)
+	if !allowGet(response, request) {
+		return
+	}
+	if !served {
+		writeHostError(response, http.StatusNotFound, "No project snapshot.")
+		return
+	}
+	query := request.URL.Query()
+	content, err := data.Project(request.Context(), ProjectRequest{
+		Outline: query.Has("outline"), Capabilities: query["capability"],
+	})
+	if err != nil {
+		writeHostError(response, http.StatusBadRequest, err.Error())
+		return
+	}
+	response.Header().Set("Content-Type", "application/json; charset=utf-8")
+	_, _ = response.Write(content)
+}
+
+const localReviewHTML = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stele · Local review</title><link rel="stylesheet" href="./full/stylex.css"></head>
+<body><div id="host-status" role="status"></div><div id="review">Loading review…</div>
+<script type="module" src="./app.js"></script></body></html>`
+
+const localReviewJS = `import { mount } from './full/index.js';
+const base = new URL('.', import.meta.url);
+const root = document.getElementById('review');
+const status = document.getElementById('host-status');
+let current;
+let mounted;
+let pending = false;
+let phaseRequest;
+const capabilities = ['review.navigatePhase', 'review.record', 'review.approvePlan', 'review.run', 'host.refresh'];
+async function request(path, options) {
+  const response = await fetch(new URL(path, base), options);
+  const value = await response.json();
+  if (!response.ok) throw new Error(value.error || 'Review request failed.');
+  return value;
+}
+function render() {
+  const bridge = { snapshot: current, capabilities, phaseRequest, send };
+  if (mounted) mounted.update(bridge);
+  else mounted = mount(root, bridge);
+}
+async function load(phase) {
+  return request('api/snapshot?phase=' + encodeURIComponent(phase));
+}
+async function send(intent) {
+  if (pending || !current || intent.digest !== current.digest) return;
+  pending = true;
+  status.textContent = 'Updating review…';
+  try {
+    if (intent.kind === 'requestPhase') {
+      phaseRequest = { pending: true };
+      render();
+      current = await load(intent.phase);
+      const url = new URL(location.href);
+      url.searchParams.set('phase', current.phase);
+      history.replaceState(null, '', url);
+      phaseRequest = undefined;
+    } else if (intent.kind === 'refresh') {
+      current = await load(current.phase);
+    } else {
+      const path = intent.kind === 'confirmedDecision' ? 'api/record' :
+        intent.kind === 'confirmedApproval' ? 'api/approve' :
+        intent.kind === 'runEvidence' ? 'api/run' : null;
+      if (!path) return;
+      const action = intent.action;
+      current = await request(path, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phase: intent.phase, scope: action.scope, selection: action.selection || {},
+          expectedDigest: intent.digest, reviewer: intent.reviewer, decision: intent.decision,
+          note: intent.note, evidenceIds: action.evidenceIds, targets: action.targets }) });
+    }
+    status.textContent = 'Review updated from Stele.';
+    render();
+  } catch (error) {
+    phaseRequest = intent.kind === 'requestPhase' ? { pending: false, error: error.message } : undefined;
+    status.textContent = error.message;
+    if (error.message.includes('changed')) { current = await load(current.phase); render(); }
+  } finally { pending = false; }
+}
+try {
+  const phase = new URL(location.href).searchParams.get('phase') === 'implementation' ? 'implementation' : 'plan';
+  current = await load(phase);
+  render();
+  status.textContent = 'Local review · changes are recorded in this project.';
+} catch (error) { status.textContent = error.message; }
+`

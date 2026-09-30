@@ -478,3 +478,37 @@ func TestEvidenceForAnInapplicableTargetIsRejected(t *testing.T) {
 		t.Fatalf("diagnostics = %#v", report.Diagnostics)
 	}
 }
+
+// @verifies scn.verificationstrategy.09bee2a82cfa.unit
+func TestProposalAcceptsEveryRecordedApprovalProvenance(t *testing.T) {
+	root := evidenceFixture(t)
+	withVia := func(value EvidenceEntry, via string) EvidenceEntry {
+		value = approved(t, root, value)
+		value.Approval.Via = via
+		return value
+	}
+	other := "scn.demo.cccccccccccc"
+	writeEvidencePlan(t, root, map[string][]EvidenceEntry{
+		evidenceScenarioID: {
+			withVia(entry(evidenceScenarioID, "unit", "Pure logic."), "cli"),
+			withVia(entry(evidenceScenarioID, "integration", "Real files."), "agent-confirmed"),
+			withVia(entry(evidenceScenarioID, "e2e", "Shipped binary."), "mcp-ui"),
+		},
+		other: {withVia(entry(other, "unit", "Pure logic."), "local-review")},
+	})
+	report := verifyFixture(t, root, "proposal")
+	for _, code := range []string{"PLAN_EVIDENCE_INVALID", "PLAN_UNAPPROVED", "PLAN_APPROVAL_STALE"} {
+		if found := diagnosticsWithCode(report.Diagnostics, code); len(found) != 0 {
+			t.Fatalf("%s = %#v", code, found)
+		}
+	}
+	writeEvidencePlan(t, root, map[string][]EvidenceEntry{
+		evidenceScenarioID: {withVia(entry(evidenceScenarioID, "unit", "Pure logic."), "email")},
+		other:              {withVia(entry(other, "unit", "Pure logic."), "local-review")},
+	})
+	invalid := diagnosticsWithCode(verifyFixture(t, root, "proposal").Diagnostics, "PLAN_EVIDENCE_INVALID")
+	if len(invalid) != 1 || identityOf(invalid[0]) != evidenceScenarioID+".unit" ||
+		!strings.Contains(invalid[0].Message, "local-review") {
+		t.Fatalf("PLAN_EVIDENCE_INVALID = %#v", invalid)
+	}
+}
