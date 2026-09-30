@@ -1,0 +1,250 @@
+{
+  "schemaVersion": 2,
+  "changeId": "review-host",
+  "scenarios": {
+    "scn.reviewhost.02995c29bae9": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.02995c29bae9.integration",
+          "level": "integration",
+          "rationale": "Comparing the route's bytes with the `stele project` command on the same fixture proves one source of truth.",
+          "placement": "internal/stele/review_host_test.go"
+        }
+      ]
+    },
+    "scn.reviewhost.2be8f46fc1c7": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.2be8f46fc1c7.unit",
+          "level": "unit",
+          "rationale": "Resolution over temporary files, `..` references, symbolic links, and altered bytes is decidable in process.",
+          "placement": "internal/stele/review_host_media_test.go"
+        }
+      ]
+    },
+    "scn.reviewhost.528281b4f451": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.528281b4f451.integration",
+          "level": "integration",
+          "rationale": "Mutating the fixture between display and action proves the conflict and that no record or run happens.",
+          "placement": "internal/stele/review_host_test.go"
+        }
+      ]
+    },
+    "scn.reviewhost.5d8295fb9acf": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.5d8295fb9acf.unit",
+          "level": "unit",
+          "rationale": "Headers are a property of the handler, fully observable with a response recorder.",
+          "placement": "internal/stele/review_host_test.go"
+        }
+      ]
+    },
+    "scn.reviewhost.82e084e925ff": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.82e084e925ff.integration",
+          "level": "integration",
+          "rationale": "Real HTTP with a `Range` header against stored capture results proves type, bytes, and partial content.",
+          "placement": "internal/stele/review_host_media_test.go"
+        }
+      ]
+    },
+    "scn.reviewhost.9f3617fb3c75": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.9f3617fb3c75.unit",
+          "level": "unit",
+          "rationale": "The command in process with a counting listener stub proves the exit code and that nothing listens.",
+          "placement": "internal/stele/review_host_test.go"
+        }
+      ]
+    },
+    "scn.reviewhost.b57e5a087589": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.b57e5a087589.integration",
+          "level": "integration",
+          "rationale": "Cancelling the command's context during a real slow fixture run proves shutdown, no evidence, message, and exit code.",
+          "placement": "internal/stele/review_host_test.go"
+        },
+        {
+          "id": "scn.reviewhost.b57e5a087589.e2e",
+          "level": "e2e",
+          "rationale": "Only a real `SIGINT` to the installed executable proves the signal wiring.",
+          "placement": "tests/review_ui_package_test.go"
+        }
+      ]
+    },
+    "scn.reviewhost.bcb03baf16e8": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.bcb03baf16e8.integration",
+          "level": "integration",
+          "rationale": "Crafted requests against a real listener with a spying backend and file digests prove rejection before any read or write.",
+          "placement": "internal/stele/review_host_test.go"
+        }
+      ]
+    },
+    "scn.reviewhost.d429b65141dd": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.d429b65141dd.integration",
+          "level": "integration",
+          "rationale": "HTTP approval on a fixture project followed by proposal verification proves the shared service, the `local-review` record, and #77 together.",
+          "placement": "internal/stele/review_host_test.go"
+        },
+        {
+          "id": "scn.reviewhost.d429b65141dd.e2e",
+          "level": "e2e",
+          "rationale": "Only the real renderer clicking Approve proves the host bootstrap maps the renderer's intent to the approval route.",
+          "placement": "tests/review_ui_package_test.go with tests/review-ui/local-host.mjs"
+        }
+      ]
+    },
+    "scn.reviewhost.dba838f7fcc9": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.dba838f7fcc9.integration",
+          "level": "integration",
+          "rationale": "The launcher stub shows it is not called with `--no-browser`, a failing launcher leaves the host serving, and HTTP proves the focused selection.",
+          "placement": "internal/stele/review_host_test.go"
+        }
+      ]
+    },
+    "scn.reviewhost.e13e893e1747": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.e13e893e1747.integration",
+          "level": "integration",
+          "rationale": "The exact runner executes a real fixture test and the decision lands in `artifacts/review.json`.",
+          "placement": "internal/stele/review_host_test.go"
+        }
+      ]
+    },
+    "scn.reviewhost.e6cecd48bd23": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.e6cecd48bd23.unit",
+          "level": "unit",
+          "rationale": "Calling the command with a nil renderer is deterministic in every build tag, and stubs prove no composition, port, or browser.",
+          "placement": "internal/stele/review_host_test.go"
+        }
+      ]
+    },
+    "scn.reviewhost.ed442b41c924": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.ed442b41c924.integration",
+          "level": "integration",
+          "rationale": "A real loopback listener with a fake renderer and a recording launcher proves the address, token, launcher argument, and snapshot digest in the ordinary gate.",
+          "placement": "internal/stele/review_host_test.go"
+        },
+        {
+          "id": "scn.reviewhost.ed442b41c924.e2e",
+          "level": "e2e",
+          "rationale": "Only the installed release binary, a stub `open`/`xdg-open` on `PATH`, and a real browser prove the embedded renderer loads from the URL the command hands the system browser.",
+          "placement": "tests/review_ui_package_test.go with tests/review-ui/local-host.mjs"
+        }
+      ]
+    },
+    "scn.reviewhost.f0f6d13a8927": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.f0f6d13a8927.integration",
+          "level": "integration",
+          "rationale": "Real timers with short durations and a slow request prove the idle rule and that work in progress defers it.",
+          "placement": "internal/stele/review_host_test.go"
+        }
+      ]
+    },
+    "scn.verificationstrategy.09bee2a82cfa": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.09bee2a82cfa.unit",
+          "level": "unit",
+          "rationale": "Accepting or rejecting a `via` value is a pure plan validation rule.",
+          "placement": "internal/stele/plan_test.go"
+        }
+      ]
+    },
+    "scn.verificationstrategy.122427afc2f9": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.122427afc2f9.unit",
+          "level": "unit",
+          "rationale": "Injected terminal input proves interactive decisions in process.",
+          "placement": "internal/stele/approve_test.go, existing"
+        },
+        {
+          "id": "scn.verificationstrategy.122427afc2f9.e2e",
+          "level": "e2e",
+          "rationale": "The built CLI proves the approval command and later validation.",
+          "placement": "tests/cli.test.mts, existing"
+        }
+      ]
+    },
+    "scn.verificationstrategy.1eaf664142c0": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.1eaf664142c0.unit",
+          "level": "unit",
+          "rationale": "Conversation-confirmed mode is option and record logic in process.",
+          "placement": "internal/stele/approve_test.go, existing"
+        }
+      ]
+    },
+    "scn.verificationstrategy.2a32cdda489a": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.2a32cdda489a.unit",
+          "level": "unit",
+          "rationale": "The shared service owns selection and provenance.",
+          "placement": "internal/stele/approve_test.go, existing"
+        }
+      ]
+    },
+    "scn.verificationstrategy.4988ab3ffb31": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.4988ab3ffb31.unit",
+          "level": "unit",
+          "rationale": "A mutation between read and approval proves atomic rejection.",
+          "placement": "internal/stele/approve_test.go, existing"
+        }
+      ]
+    },
+    "scn.verificationstrategy.4e5b236cc0c8": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.4e5b236cc0c8.unit",
+          "level": "unit",
+          "rationale": "The refusal depends only on options and terminal state.",
+          "placement": "internal/stele/approve_test.go, existing"
+        }
+      ]
+    },
+    "scn.verificationstrategy.7efc234ae03e": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.7efc234ae03e.unit",
+          "level": "unit",
+          "rationale": "The existing proposal diagnostic is in-process plan validation.",
+          "placement": "internal/stele/approve_test.go, existing"
+        }
+      ]
+    },
+    "scn.verificationstrategy.9f94fdeabd16": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.9f94fdeabd16.unit",
+          "level": "unit",
+          "rationale": "Digest currentness and whitespace normalization are pure validation rules.",
+          "placement": "internal/stele/approve_test.go, existing"
+        }
+      ]
+    }
+  }
+}
