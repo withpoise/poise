@@ -172,7 +172,7 @@ No user action is required. After upgrading, `stele verify` reports every stored
 
 ## Verification plan
 
-Proposed, awaiting approval.
+Approved by jensvansteen on 2026-09-30, confirmed in chat.
 
 | Scenario | Level | Evidence ID | Placement | Rationale |
 |---|---|---|---|---|
