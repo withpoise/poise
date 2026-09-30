@@ -8,7 +8,14 @@
           "id": "scn.reviewservice.0b0ea0e12cac.unit",
           "level": "unit",
           "rationale": "Plan snapshot composition over a temporary targeted change, with an approval written by the approval service, is in process.",
-          "placement": "internal/stele/review_plan_test.go, beside the plan bundle tests"
+          "placement": "internal/stele/review_plan_test.go, beside the plan bundle tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:63fd0793ccf82cd0552ddbc39fa2cee52f3a40ea79994a252667ba7a9b170a76",
+            "via": "agent-confirmed",
+            "revision": "bf4d4090a49457187e1a5bf3575cf4cd614f4367"
+          }
         }
       ]
     },
@@ -18,7 +25,14 @@
           "id": "scn.reviewservice.5a08b0bb34ed.unit",
           "level": "unit",
           "rationale": "Implementation snapshot composition over temporary targeted and untargeted scopes is in process; no test needs to run.",
-          "placement": "internal/stele/review_test.go, beside the scenario evidence tests"
+          "placement": "internal/stele/review_test.go, beside the scenario evidence tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:c8a5af3d23465c92530284ed80cd93a8c79433bda1ebedf4c9a8cbbcd8df4cc7",
+            "via": "agent-confirmed",
+            "revision": "bf4d4090a49457187e1a5bf3575cf4cd614f4367"
+          }
         }
       ]
     },
@@ -28,7 +42,14 @@
           "id": "scn.reviewservice.d48d9f27b11d.unit",
           "level": "unit",
           "rationale": "Entries and attention of a temporary change whose design disagrees with its plan are asserted in process.",
-          "placement": "internal/stele/review_plan_test.go"
+          "placement": "internal/stele/review_plan_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:9ef3f8007b74f1fe8a6f3c97a9554365d0a963e25c22ed30f7f0859f8b396527",
+            "via": "agent-confirmed",
+            "revision": "bf4d4090a49457187e1a5bf3575cf4cd614f4367"
+          }
         }
       ]
     },
@@ -38,7 +59,14 @@
           "id": "scn.verificationstrategy.17786fd23375.unit",
           "level": "unit",
           "rationale": "Removing step 4's table marking must keep the approval step intact. Embedded template text, in process.",
-          "placement": "internal/stele/init_test.go (existing)"
+          "placement": "internal/stele/init_test.go (existing)",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:e56d61893fe7ee5fac1205c899e0b052bcadfe5aa3b1d2c2c82f611fe44df8e4",
+            "via": "agent-confirmed",
+            "revision": "bf4d4090a49457187e1a5bf3575cf4cd614f4367"
+          }
         }
       ]
     },
@@ -48,7 +76,14 @@
           "id": "scn.verificationstrategy.1ca6af4620e9.unit",
           "level": "unit",
           "rationale": "The target section sits between the rewritten plan and approval sections and could lose its order. Embedded template text, in process.",
-          "placement": "internal/stele/init_test.go (existing)"
+          "placement": "internal/stele/init_test.go (existing)",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:0b0cc0c09b2d44f065615f46b93772ca4b42ec3ae59f41a0eb10474fa6272476",
+            "via": "agent-confirmed",
+            "revision": "bf4d4090a49457187e1a5bf3575cf4cd614f4367"
+          }
         }
       ]
     },
@@ -58,7 +93,14 @@
           "id": "scn.verificationstrategy.417f1b5fbda8.unit",
           "level": "unit",
           "rationale": "A future reader of design Markdown could leak into findings or rewrite the file. Proposal verification of a temporary change with and without the table, compared in process.",
-          "placement": "internal/stele/plan_test.go, beside the PLAN_UNAPPROVED tests"
+          "placement": "internal/stele/plan_test.go, beside the PLAN_UNAPPROVED tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:e16655e737374686dc8dc4d410ddf471d243e5775f24d4e12ce580cec9d1de34",
+            "via": "agent-confirmed",
+            "revision": "bf4d4090a49457187e1a5bf3575cf4cd614f4367"
+          }
         }
       ]
     },
@@ -68,7 +110,14 @@
           "id": "scn.verificationstrategy.4377fdfc72bc.unit",
           "level": "unit",
           "rationale": "The skill could still ask for a table or for marking it approved. The installed text is asserted in process.",
-          "placement": "internal/stele/init_test.go, beside the planning guidance tests"
+          "placement": "internal/stele/init_test.go, beside the planning guidance tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:3ffd7598825e8a475cfe55bd82ef78dbb80948605f3bcf1a7e9ccc9de066e670",
+            "via": "agent-confirmed",
+            "revision": "bf4d4090a49457187e1a5bf3575cf4cd614f4367"
+          }
         }
       ]
     },
@@ -78,7 +127,14 @@
           "id": "scn.verificationstrategy.9dad8263a6c0.unit",
           "level": "unit",
           "rationale": "The new template must not make init overwrite installed skills. Temporary project in process.",
-          "placement": "internal/stele/init_test.go (existing)"
+          "placement": "internal/stele/init_test.go (existing)",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:c47c2ad4e74022b31c4350437787f3cf8d41225e54c57fa6f07229aba05fdf70",
+            "via": "agent-confirmed",
+            "revision": "bf4d4090a49457187e1a5bf3575cf4cd614f4367"
+          }
         }
       ]
     },
@@ -88,7 +144,14 @@
           "id": "scn.verificationstrategy.db32a6eec740.unit",
           "level": "unit",
           "rationale": "The fix line is a catalogue string rendered in process.",
-          "placement": "internal/stele/adoption_test.go, beside TestApprovalGuidanceAsksAHuman"
+          "placement": "internal/stele/adoption_test.go, beside TestApprovalGuidanceAsksAHuman",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:77dae58b89157d24309c6a7e979f930fc2580dfae3bd91861a7fb7c67c352f1d",
+            "via": "agent-confirmed",
+            "revision": "bf4d4090a49457187e1a5bf3575cf4cd614f4367"
+          }
         }
       ]
     },
@@ -98,7 +161,14 @@
           "id": "scn.verificationstrategy.f60e81cbfa96.unit",
           "level": "unit",
           "rationale": "Rewriting \"The plan\" could drop the level, rationale, placement, or format guidance. Embedded template text, in process.",
-          "placement": "internal/stele/init_test.go (existing)"
+          "placement": "internal/stele/init_test.go (existing)",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:c97ca9d5f3d547595ec3097a9d3d48383058f739bb641f7dac56936df4a50816",
+            "via": "agent-confirmed",
+            "revision": "bf4d4090a49457187e1a5bf3575cf4cd614f4367"
+          }
         }
       ]
     },
@@ -108,7 +178,14 @@
           "id": "scn.workflowschema.61671da05c73.integration",
           "level": "integration",
           "rationale": "A second run with the new rule must stay byte-for-byte unchanged; only the real merge script proves it.",
-          "placement": "internal/stele/workflowschema_test.go (existing)"
+          "placement": "internal/stele/workflowschema_test.go (existing)",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:077876a4a7f10707b25ca8f7854825e27ac72b4c44b5da5ca7b05af0872ed55f",
+            "via": "agent-confirmed",
+            "revision": "bf4d4090a49457187e1a5bf3575cf4cd614f4367"
+          }
         }
       ]
     },
@@ -118,7 +195,14 @@
           "id": "scn.workflowschema.6ffeeaa11cce.integration",
           "level": "integration",
           "rationale": "The new design rule is merged by the real Node script with OpenSpec's YAML parser; comments and user rules must survive.",
-          "placement": "internal/stele/workflowschema_test.go (existing)"
+          "placement": "internal/stele/workflowschema_test.go (existing)",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:82edfb0c1b637f9869fc92008d9700a9510a7c44c74a812f12e1441d565995fe",
+            "via": "agent-confirmed",
+            "revision": "bf4d4090a49457187e1a5bf3575cf4cd614f4367"
+          }
         }
       ]
     },
@@ -128,7 +212,14 @@
           "id": "scn.workflowschema.b184c4d2986a.integration",
           "level": "integration",
           "rationale": "Apply and archive guidance must still reach agents through the bundled OpenSpec CLI.",
-          "placement": "internal/stele/workflowschema_test.go (existing)"
+          "placement": "internal/stele/workflowschema_test.go (existing)",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:c57af3a0af0bee18ad18e9fb57e108de98de6f0d627ba333d8f33317436efe93",
+            "via": "agent-confirmed",
+            "revision": "bf4d4090a49457187e1a5bf3575cf4cd614f4367"
+          }
         }
       ]
     },
@@ -138,7 +229,14 @@
           "id": "scn.workflowschema.d0bd5c9ec410.integration",
           "level": "integration",
           "rationale": "Only the bundled OpenSpec CLI proves that openspec instructions design --json returns the rule to an agent.",
-          "placement": "internal/stele/workflowschema_test.go, beside the operationGuidance test"
+          "placement": "internal/stele/workflowschema_test.go, beside the operationGuidance test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-09-30",
+            "digest": "sha256:74a48f7c0250514fd3cb3cdaf1e4c1ac7d8988ddf26237fa34a2789f161a84ee",
+            "via": "agent-confirmed",
+            "revision": "bf4d4090a49457187e1a5bf3575cf4cd614f4367"
+          }
         }
       ]
     }
