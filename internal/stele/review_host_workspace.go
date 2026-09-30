@@ -272,10 +272,8 @@ func (host *reviewHostHandler) routeWorkspace(response http.ResponseWriter, requ
 }
 
 // routeContext is what a registered route receives for a request.
-func (host *reviewHostHandler) routeContext(*http.Request) hostRouteContext {
-	return hostRouteContext{
-		Root: host.config.root, Backend: host.config.backend, Actor: hostActor{Via: localReviewVia},
-	}
+func (host *reviewHostHandler) routeContext(request *http.Request) hostRouteContext {
+	return hostRouteContext{Root: host.config.root, Backend: host.config.backend, Actor: host.actor(request)}
 }
 
 // serveWorkspaceFile serves an entry file of the workspace renderer, or an
@@ -335,7 +333,12 @@ func (host *reviewHostHandler) session(response http.ResponseWriter, request *ht
 		}
 	}
 	sort.Strings(routes)
-	writeHostJSON(response, workspaceSession{SchemaVersion: 1, Mode: "workspace", Routes: routes})
+	session := workspaceSession{SchemaVersion: 1, Mode: "workspace", Routes: routes}
+	if actor := host.actor(request); actor.Login != "" {
+		session.Remote = true
+		session.Viewer = &workspaceViewer{Reviewer: actor.Reviewer, Login: actor.Login}
+	}
+	writeHostJSON(response, session)
 }
 
 const workspaceHTML = `<!doctype html>

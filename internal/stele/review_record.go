@@ -29,6 +29,10 @@ type ReviewDecision struct {
 	Note      string          `json:"note,omitempty"`
 	Digest    string          `json:"snapshotDigest"`
 	Revision  string          `json:"revision,omitempty"`
+	// Via is the review host a decision was made through, and Login the
+	// remote identity of a remote-review decision.
+	Via   string `json:"via,omitempty"`
+	Login string `json:"login,omitempty"`
 }
 
 // ReviewRecord is the versioned human-review history stored separately from
@@ -109,6 +113,8 @@ type RecordReviewRequest struct {
 	Note           string
 	ExpectedDigest string
 	Date           string
+	Via            string
+	Login          string
 }
 
 // ReviewConflict reports the current digest after a stale action.
@@ -159,7 +165,8 @@ func RecordReviewDecision(request RecordReviewRequest) (ReviewSnapshotV1, error)
 	record.Decisions = append(record.Decisions, ReviewDecision{
 		Phase: current.Phase, Scope: current.Scope, Selection: current.Selection,
 		Reviewer: strings.TrimSpace(request.Reviewer), Date: date, Decision: request.Decision,
-		Note: request.Note, Digest: current.Digest, Revision: current.Revision,
+		Note: request.Note, Digest: current.Digest, Revision: current.Revision, Via: request.Via,
+		Login: request.Login,
 	})
 	if err := store.Write(record); err != nil {
 		return ReviewSnapshotV1{}, err

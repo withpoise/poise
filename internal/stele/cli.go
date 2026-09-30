@@ -40,7 +40,8 @@ Usage:
   stele open [--change ID | --specs] [--phase plan|implementation] [--path PATH]
              [--requirement ID | --scenario ID] [--no-browser] [--idle-timeout DURATION] [--port N]
              [--renderer DIR] [--root PATH]
-  stele open --workspace [--port N] [--renderer DIR] [--no-browser] [--idle-timeout DURATION] [--root PATH]
+  stele open --workspace [--port N] [--origin URL] [--renderer DIR] [--no-browser] [--idle-timeout DURATION]
+             [--root PATH]
   stele project [--outline | --capability ID...] [--root PATH] [--output-file PATH] [--json]
   stele mcp --root PATH
   stele artifacts push [DIGEST...] [--dry-run] [--evidence-file PATH] [--root PATH] [--json]
@@ -78,6 +79,8 @@ it in the system browser unless --no-browser is given. It runs until Ctrl-C, or 
 --idle-timeout (default 30m; 0 never stops). Plan approvals made there record via local-review.
 stele open --workspace serves the whole project to the browser workspace instead of one review. --port N
 listens on 127.0.0.1:N, and --renderer DIR serves the renderer from a local @stele/review-ui build.
+--origin https://machine.tailnet.ts.net:PORT accepts exactly that origin through Tailscale Serve, for the
+tailnet logins review.remote.people in stele.config.json maps to approvers; decisions record via remote-review.
 stele approve --show prints the pending and stale plan entries with the review digest and writes nothing;
 --all asks once after that summary in a terminal, --expect-digest approves exactly what a summary showed, and
 --skip leaves entries out. Each approval is one decision in approval-log.json beside the plan; stele approvals
@@ -153,6 +156,10 @@ type options struct {
 	workspace   bool
 	port        int
 	rendererDir string
+	origin      string
+	// remotePeople maps each allowed tailnet login to its approver name,
+	// from review.remote.people of stele.config.json.
+	remotePeople map[string]string
 	// deprecated lists the deprecated flags that were used.
 	deprecated []deprecatedFlag
 	// every is set while one scope of an --all run executes.
@@ -649,6 +656,7 @@ func registerReviewFlags(flags *flag.FlagSet, command string, parsed *options) {
 		flags.BoolVar(&parsed.workspace, "workspace", false, "serve the whole project to the browser workspace")
 		flags.IntVar(&parsed.port, "port", 0, "loopback port to listen on")
 		flags.StringVar(&parsed.rendererDir, "renderer", "", "serve the renderer from this local build directory")
+		flags.StringVar(&parsed.origin, "origin", "", "accept exactly this https origin through Tailscale Serve")
 	}
 }
 
@@ -754,6 +762,9 @@ func withConfig(parsed options) (options, error) {
 		return options{}, err
 	}
 	if parsed.artifactStorage, err = parseArtifactStorage(config.ArtifactStorage); err != nil {
+		return options{}, err
+	}
+	if parsed.remotePeople, err = parseReviewPeople(config.Review); err != nil {
 		return options{}, err
 	}
 	if parsed.specs || parsed.allScopes || parsed.withoutScope {

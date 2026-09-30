@@ -110,7 +110,7 @@ The page loads `workspace/stylex.css` and a host-written module that calls `moun
 
 | Route | Result |
 |---|---|
-| `api/session` | `{ schemaVersion: 1, mode: "workspace", remote, viewer?, routes }`: whether the request is remote, the viewer of a remote request, and every route the host grants, so a renderer shows an honest unavailable state for a missing one. |
+| `api/session` | `{ schemaVersion: 1, mode: "workspace", remote, viewer?, routes }`: whether the request came through [Tailscale Serve](#remote-review-through-tailscale-serve), its viewer's `reviewer` and `login`, and every route the host grants, so a renderer shows an honest unavailable state for a missing one. |
 | `api/changes` | `{ revision, dirty, changes: [{ id, stage, tasks: { done, total }, archived: false }], archived: [{ id, archivedAs, date, capabilities }] }`: the active changes of the project snapshot by identity and the folders under `openspec/changes/archive/`, newest first. |
 | `api/snapshot?change=ID&phase=` | The `ReviewSnapshotV1` of a change, or of the current specifications with `specs=1`, with optional `path`, `requirement`, or `scenario`. |
 | `api/ui?change=ID&phase=` | The change's `UiReviewV1`. |
@@ -124,6 +124,30 @@ The page loads `workspace/stylex.css` and a host-written module that calls `moun
 | `api/history?capability=ID` | `{ capability, changes }`: the archived changes whose delta specifications include the capability, newest first; an empty list for a current capability no archived change touched, `404` `unavailable` for an unknown one. |
 
 Workspace errors are JSON `{ "error": { "code", "message" } }`. A change that does not exist, an unsupported phase, or a change without a UI plan is `404` with code `unavailable`; a stale digest is `409` with code `stale` and `currentDigest`; a refused guard is `403` with code `forbidden`. A review host started for one scope keeps its own responses.
+
+## Remote review through Tailscale Serve
+
+To review from another machine of your tailnet, serve the workspace through [Tailscale Serve](https://tailscale.com/kb/1312/serve) on the machine that holds the repository. Map each tailnet login allowed to review to the approver name its decisions record, in `stele.config.json`:
+
+```json
+{ "review": { "remote": { "people": { "jens@example.com": "jensvansteen" } } } }
+```
+
+Then start the host with the public origin Tailscale Serve will use, and point Tailscale Serve at the loopback port:
+
+```bash
+npx stele open --workspace --port 7420 --origin https://mac-mini.example.ts.net:7443 --no-browser --idle-timeout 0
+tailscale serve --bg --https=7443 http://127.0.0.1:7420
+```
+
+Open the printed URL, which starts with the origin, on the other machine. Tailscale Serve terminates TLS on the tailnet, forwards to the loopback listener with the original `Host`, and sets `Tailscale-User-Login` from the tailnet identity, replacing any copy a client sent. With `--origin`, the host:
+
+- still listens on `127.0.0.1` only, requires a loopback peer and the session token, and keeps its content security policy and same-origin JSON `POST` rule, with no CORS;
+- accepts exactly the origin's `Host` and `Origin`, and refuses `127.0.0.1:<port>`, so one host has one origin;
+- requires exactly one `Tailscale-User-Login` that `review.remote.people` lists, and refuses anything else with `403` before reading project data;
+- records plan approvals and review decisions with the mapped approver, `via: remote-review`, and the login; a request that names another reviewer is refused. `api/session` reports `remote: true` and the viewer.
+
+Without `--origin`, identity headers are ignored and decisions record `via: local-review`. `--origin` without `--workspace`, an origin that is not `https` or has a path, query, fragment, or credentials, or a project without `review.remote.people` exits with code `2`.
 
 ## Canonical fixtures
 
