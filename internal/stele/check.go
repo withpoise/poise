@@ -58,6 +58,7 @@ func checkCommand(parsed options, stdout, stderr io.Writer) int {
 	for _, step := range steps {
 		worst = max(worst, step.ExitCode)
 	}
+	parsed.summary.addCheckSteps([]checkStepSummary{identities, annotations})
 	if parsed.json {
 		writeMachineJSON(stdout, checkResult{
 			SchemaVersion: 1, Verdict: choose(worst == 0, "pass", "fail"),

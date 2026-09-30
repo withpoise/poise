@@ -22,6 +22,8 @@ on:
 
 permissions:
   contents: read
+  # Only for the summary comment; remove it and the last step to skip it.
+  pull-requests: write
 
 jobs:
   stele:
@@ -45,8 +47,8 @@ jobs:
       #     key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       # - run: npx playwright install --with-deps chromium
       - name: Check specifications, plans, anchors, and evidence
-        run: npx stele check --all
-      - name: Keep the verification report and evidence
+        run: npx stele check --all --summary-file artifacts/stele-summary.md
+      - name: Keep the verification report, evidence, and summary
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
@@ -54,12 +56,30 @@ jobs:
           path: |
             artifacts/verification-report.json
             artifacts/test-results.json
+            artifacts/stele-summary.md
+      - name: Post the Stele summary on the pull request
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          test -f artifacts/stele-summary.md || exit 0
+          marker='<!-- stele-summary -->'
+          { echo "$marker"; cat artifacts/stele-summary.md; } > "$RUNNER_TEMP/stele-comment.md"
+          id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" | head -n 1)
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@"$RUNNER_TEMP/stele-comment.md" > /dev/null
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@"$RUNNER_TEMP/stele-comment.md" > /dev/null
+          fi
 ```
 
 - **Node 24** is the Node.js version Stele requires. `cache: npm` caches the npm download cache between runs.
 - **Go projects** uncomment `actions/setup-go`, because Stele runs Go evidence tests with `go test`.
 - **Browser e2e evidence**, such as Playwright tests, needs the browser on the runner. Uncomment the cache and the install step, and install only the browsers your tests use.
-- **The report upload** runs even when the check fails, so the verification report and the evidence of the failing run can be downloaded from the workflow run.
+- **The report upload** runs even when the check fails, so the verification report, the evidence, and the summary of the failing run can be downloaded from the workflow run.
+- **The summary comment** is optional. It needs `pull-requests: write` and posts only for pull requests from the same repository, because a forked pull request's token cannot comment. Without it, the summary still appears on the job page; see [Summary on the pull request](#summary-on-the-pull-request).
 
 ### Findings on the pull request
 
@@ -74,6 +94,26 @@ GitHub shows these inline on the pull request diff, so reviewers see a missing I
 The annotations follow the report: the first five findings of each code, and one annotation that counts the rest; `--details` annotates every finding. GitHub itself shows only the first 10 errors and 10 warnings of a step inline; the job log and the report file keep the full list.
 
 Annotations change nothing else: standard output, `--json`, report and evidence files, and exit codes are the same. `--quiet` and `--json` keep them. Turn them off with `--annotations=never`, or write them outside GitHub Actions with `--annotations=github`.
+
+### Summary on the pull request
+
+Each run of `check`, `validate`, or `verify` in GitHub Actions appends a Markdown summary to the job's page, the step summary. It leads with what each change does to behavior, so a reviewer sees the pull request's effect before its details:
+
+- **Behavior delta.** Per capability, the requirements and scenarios the change adds (`+`), modifies (`~`), or removes (`−`), with unchanged scenarios of a modified requirement marked `=`. Stele compares Verification-IDs and text with the current specifications. Removed behavior is also listed as breaking.
+- **Proof.** Per scenario, the plan approval and each evidence entry's level and status: passed, failed, stale, not run, or missing.
+- **Attention.** Breaking changes, findings grouped by diagnostic code, failed tests by name and location, the number of stale tests, and UI capture counts per UI scope.
+- **Verdict.** The same verdict and reasons as the terminal report, and the human review state, which never changes the verdict.
+
+`--summary-file PATH` writes the same summary to a file, which the workflow above posts as one pull request comment and updates on every push; the hidden `<!-- stele-summary -->` marker finds it again. Posting stays in the workflow: Stele never talks to the GitHub API. If you prefer, post the file with `actions/github-script` instead of `gh`.
+
+The summary is safe to post and fits GitHub's limits:
+
+- It holds only Stele's own verdicts, states, counts, IDs, titles, test names, and paths. Test output and failure reasons, UI findings and images, attachments, review notes, environment values, and URLs are left out, because a comment is not covered by GitHub's secret masking. The job log and the uploaded report keep the detail.
+- Titles are escaped, so a specification cannot inject HTML, links, or mentions.
+- It is at most 64,000 bytes. Rows sit in collapsed sections, and when a large change does not fit, Stele leaves out rows from the end and says how many, and the command that shows them.
+- It is byte-identical for identical inputs and has no timings.
+
+Turn the step summary off with `--step-summary=never`. See [Pull request summary](/reference/cli#pull-request-summary) for the details.
 
 ## Exit codes
 
@@ -106,4 +146,4 @@ So a change reaches `main` approved, implemented, and passing, in one pull reque
 2. Implement it on the same branch until `npx stele check --change <change>` passes.
 3. Merge. Archive the change afterwards, or in the same pull request.
 
-Run `npx stele check --all` locally before you push to see what CI will report.
+Run `npx stele check --all` locally before you push to see what CI will report, and add `--summary-file summary.md` to read the pull request summary it will post.
