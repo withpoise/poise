@@ -14,6 +14,7 @@ stele test [targets...] [--change ID | --specs | --all] [--root PATH] [--evidenc
 stele validate [--change ID | --specs | --all] [--root PATH] [--report-file PATH] [--evidence-file PATH] [--json] [--strict-versions] [SUMMARY] [OUTPUT]
 stele index [--change ID | --specs | --all] [--root PATH] [--output-file PATH] [--json]
 stele review [--change ID | --specs] [--phase plan|implementation] [--path SPEC] [--requirement ID | --scenario ID] [--root PATH] [--output-file PATH] [--json]
+stele project [--outline | --capability ID...] [--root PATH] [--output-file PATH] [--json]
 stele approve [--change ID | --specs] [--evidence ID]... [--scenario ID]... [--all --yes | --confirmed-in-chat] [--by NAME] [--root PATH]
 stele plan migrate [--change ID | --specs] [--root PATH]
 stele ui ids [--change ID] [--check] [--root PATH] [--json]
@@ -379,11 +380,22 @@ The browser review can switch between the plan and implementation phases, refres
 
 Ctrl-C or the idle timeout stops the host and exits with code `0`; an evidence run in progress is cancelled and writes no evidence. A build without the embedded review renderer, such as a contributor build, refuses with exit code `2` and points to `stele review --json` and `stele mcp`. See [Review in the browser](/guide/mcp-review#review-in-the-browser) for the host's security model and routes.
 
+## `stele project`
+
+Prints the canonical [`ProjectSnapshotV1`](/reference/project-snapshot) of the whole project: every current capability with its requirements, scenarios, implementation and test locations, and evidence state, every active change with its lifecycle stage and what blocks the next one, the ordered project attention, and a UI verification summary when UI plans exist. It writes JSON to standard output or the same bytes to `--output-file PATH`; `--json` is accepted for consistency. Composing it never runs a test or writes anything else.
+
+| Option | Meaning |
+|---|---|
+| `--outline` | List every capability with its purpose, changes, and counts, without requirements. |
+| `--capability ID` | Present this capability, a directory under `openspec/specs`, in full and the others as in the outline. Repeatable. |
+
+Every page carries the same digest for the same repository state. An unknown capability, `--outline` with `--capability`, and `--change`, `--specs`, or `--all` exit with code `2` and print no snapshot.
+
 ## `stele mcp`
 
 Runs a local MCP server over standard input and output for one required `--root PATH`. Standard output contains only MCP protocol messages and logs use standard error. The canonical root is fixed for the session; tool arguments cannot choose another project.
 
-The published RC.8 server exposes `stele_list_reviews`, `stele_get_review`, `stele_open_review`, `stele_run_evidence`, `stele_approve_plan`, and `stele_record_review`. It returns structured review data without requiring a renderer. Renderer-enabled builds additionally expose the `ui://stele/review/v1` MCP Apps resource and `stele_open_full_review` for a digest-checked loopback full review. Mutations require the phase, explicit IDs or targets, reviewer identity where applicable, and the current review digest. See [MCP review](/guide/mcp-review) for host setup, persistence, and the distinction between plan approval and human sign-off.
+The server exposes `stele_list_reviews`, `stele_get_review`, `stele_open_review`, `stele_get_project`, `stele_run_evidence`, `stele_approve_plan`, and `stele_record_review`. It returns structured review data without requiring a renderer. Renderer-enabled builds additionally expose the `ui://stele/review/v1` MCP Apps resource and `stele_open_full_review` for a digest-checked loopback full review. Mutations require the phase, explicit IDs or targets, reviewer identity where applicable, and the current review digest. See [MCP review](/guide/mcp-review) for host setup, persistence, and the distinction between plan approval and human sign-off.
 
 ## `stele language conformance`
 

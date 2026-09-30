@@ -37,6 +37,7 @@ Usage:
                [--requirement ID | --scenario ID] [--root PATH] [--output-file PATH] [--json]
   stele open [--change ID | --specs] [--phase plan|implementation] [--path PATH]
              [--requirement ID | --scenario ID] [--no-browser] [--idle-timeout DURATION] [--root PATH]
+  stele project [--outline | --capability ID...] [--root PATH] [--output-file PATH] [--json]
   stele mcp --root PATH
   stele plan migrate [--change ID | --specs] [--root PATH]
   stele language conformance [--fixtures DIR] [--cases DIR] [--timeout DURATION] [--json]
@@ -207,6 +208,8 @@ func Run(arguments []string, stdout, stderr io.Writer) int {
 		command, rest = "ui "+rest[0], rest[1:]
 	case "mcp":
 		return mcpCommand(rest, standardInput, stdout, stderr)
+	case "project":
+		return projectCommand(rest, stdout, stderr)
 	case "language":
 		return languageCommand(rest, stdout, stderr)
 	case "plan":

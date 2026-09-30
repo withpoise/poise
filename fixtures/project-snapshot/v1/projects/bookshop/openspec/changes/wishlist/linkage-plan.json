@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "changeId": "wishlist",
+  "scenarios": {
+    "scn.wishlist.8b9c0d1e2f3a": {
+      "evidence": [
+        {
+          "id": "scn.wishlist.8b9c0d1e2f3a.unit",
+          "level": "unit",
+          "rationale": "The behavior is in-process logic.",
+          "placement": "tests/wishlist.test.ts"
+        }
+      ]
+    }
+  }
+}
