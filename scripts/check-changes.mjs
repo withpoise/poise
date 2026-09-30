@@ -2,6 +2,8 @@
 // for every active change, and exits with the worst code. The current
 // specifications are checked by `npm run verify:self` with the published
 // Stele, so this gate covers only what the published Stele cannot: changes.
+// Each change's pull request summary goes to artifacts/pr-summary/, for the
+// comment that CI posts, and in GitHub Actions to the step summary.
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 
@@ -17,7 +19,8 @@ if (changes.length === 0) {
 }
 let worst = 0;
 for (const change of changes) {
-  const result = spawnSync("./dist/stele", ["check", "--change", change, ...process.argv.slice(2)], {
+  const summary = `artifacts/pr-summary/${change}.md`;
+  const result = spawnSync("./dist/stele", ["check", "--change", change, "--summary-file", summary, ...process.argv.slice(2)], {
     stdio: "inherit",
   });
   worst = Math.max(worst, result.status ?? 2);

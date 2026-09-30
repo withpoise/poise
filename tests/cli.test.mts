@@ -29,11 +29,13 @@ for (const name of Object.keys(process.env)) {
 
 // The environment of every binary these tests start, without GitHub Actions,
 // so the output is the same locally and in CI, and failing fixtures print no
-// annotations into this repository's job log.
+// annotations into this repository's job log and add no summary to its step
+// summary.
 function testEnvironment(): NodeJS.ProcessEnv {
   const environment: NodeJS.ProcessEnv = { ...process.env };
   delete environment.GITHUB_ACTIONS;
   delete environment.GITHUB_WORKSPACE;
+  delete environment.GITHUB_STEP_SUMMARY;
   return environment;
 }
 
@@ -212,6 +214,28 @@ void test("emits identical default JSON for identical inputs", async (context: T
   assert.equal(first.status, 0, first.stderr);
   assert.equal(second.status, 0, second.stderr);
   assert.equal(first.stdout, second.stdout);
+});
+
+// @verifies scn.prsummary.b1e49f1433b5.e2e
+void test("appends the pull request summary to the GitHub Actions step summary", async (
+  context: TestContext,
+): Promise<void> => {
+  const root: string = await passingFixture(context);
+  const step: string = path.join(root, "step-summary.md");
+  await fs.writeFile(step, "earlier step\n");
+  const args: readonly string[] = ["verify", "--root", root, "--change", "example"];
+  const plain: SpawnSyncReturns<string> = cli([...args, "--summary-file", "summary.md"]);
+  const inActions: SpawnSyncReturns<string> = spawnSync("dist/stele", args, {
+    cwd: ROOT,
+    encoding: "utf8",
+    env: { ...testEnvironment(), GITHUB_ACTIONS: "true", GITHUB_STEP_SUMMARY: step },
+  });
+  assert.equal(plain.status, 0, plain.stderr);
+  assert.equal(inActions.status, plain.status, inActions.stderr);
+  assert.equal(inActions.stdout, plain.stdout);
+  const summary: string = await fs.readFile(path.join(root, "summary.md"), "utf8");
+  assert.match(summary, /^### Stele · change `example` · PASSED\n/v);
+  assert.equal(await fs.readFile(step, "utf8"), `earlier step\n\n${summary}`);
 });
 
 // @verifies scn.verify.3a70c9d1ef24.e2e
