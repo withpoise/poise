@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 2,
+  "changeId": "design-coverage",
+  "scenarios": {
+    "scn.designcoverage.15e776814244": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.15e776814244.unit",
+          "level": "unit",
+          "rationale": "Cell classification is a pure function of inventory, variants, and policy.",
+          "placement": "internal/stele/ui_coverage_test.go (new, beside ui_coverage.go)"
+        }
+      ]
+    },
+    "scn.designcoverage.2783f32b4f10": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.2783f32b4f10.unit",
+          "level": "unit",
+          "rationale": "Digest staleness and the rendered approval summary are computed from files, like the existing approval tests.",
+          "placement": "internal/stele/ui_approve_test.go"
+        }
+      ]
+    },
+    "scn.designcoverage.29c81f77ea5e": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.29c81f77ea5e.unit",
+          "level": "unit",
+          "rationale": "Equality with `UiReviewV1` and digest sensitivity are comparisons of two in-process compositions.",
+          "placement": "internal/stele/review_test.go"
+        }
+      ]
+    },
+    "scn.designcoverage.415140a7d4b9": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.415140a7d4b9.unit",
+          "level": "unit",
+          "rationale": "Canonicalization and digest are pure; comparing with a pinned pre-change digest proves compatibility without an adapter.",
+          "placement": "internal/stele/ui_inventory_test.go"
+        }
+      ]
+    },
+    "scn.designcoverage.6466d97ff123": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.6466d97ff123.integration",
+          "level": "integration",
+          "rationale": "The failure must happen at the real discovery boundary: a synthetic adapter child process writes the inventory, and the preserved previous inventories and refresh record are files.",
+          "placement": "internal/stele/ui_discover_test.go"
+        }
+      ]
+    },
+    "scn.designcoverage.85c7c73cef73": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.85c7c73cef73.unit",
+          "level": "unit",
+          "rationale": "Order, delta marks, removed rows, and the recording row derive from two stored inventories.",
+          "placement": "internal/stele/ui_coverage_test.go"
+        }
+      ]
+    },
+    "scn.designcoverage.8740b069c049": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.8740b069c049.unit",
+          "level": "unit",
+          "rationale": "Strict decoding of the config and the plan, and the exit code of the in-process command, need no outside tool.",
+          "placement": "internal/stele/ui_config_test.go (new, beside ui_config.go)"
+        }
+      ]
+    },
+    "scn.designcoverage.8b6d6fac6613": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.8b6d6fac6613.unit",
+          "level": "unit",
+          "rationale": "Composing and rendering `UiReviewV1` from stored inventories needs no adapter.",
+          "placement": "internal/stele/ui_show_test.go"
+        },
+        {
+          "id": "scn.designcoverage.8b6d6fac6613.e2e",
+          "level": "e2e",
+          "rationale": "Distinct risk: only the built executable proves the journey from `ui discover` with a synthetic adapter to `ui show --phase plan --json` and its human output.",
+          "placement": "tests/cli.test.mts"
+        }
+      ]
+    },
+    "scn.designcoverage.94b351106ed7": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.94b351106ed7.integration",
+          "level": "integration",
+          "rationale": "The generator commits fixture projects with real Git and runs the real composer; byte identity of the committed corpus is only provable there.",
+          "placement": "tools/reviewfixtures/main_test.go"
+        }
+      ]
+    },
+    "scn.designcoverage.962e73d50ec5": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.962e73d50ec5.unit",
+          "level": "unit",
+          "rationale": "The absent-inventory branch needs only a plan.",
+          "placement": "internal/stele/ui_coverage_test.go"
+        }
+      ]
+    },
+    "scn.designcoverage.ae3c18490107": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.ae3c18490107.unit",
+          "level": "unit",
+          "rationale": "The lens is pure over the full snapshot.",
+          "placement": "internal/stele/review_attention_test.go"
+        }
+      ]
+    },
+    "scn.designcoverage.d723d99d08c2": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.d723d99d08c2.unit",
+          "level": "unit",
+          "rationale": "Policy resolution and findings in both stages run in process over temporary files.",
+          "placement": "internal/stele/ui_coverage_test.go"
+        }
+      ]
+    },
+    "scn.designcoverage.e08fcffddf7c": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.e08fcffddf7c.integration",
+          "level": "integration",
+          "rationale": "Capture results come from a real adapter child process and the stored manifest; joining them into cells must match the verdict path.",
+          "placement": "internal/stele/ui_capture_test.go"
+        }
+      ]
+    },
+    "scn.designcoverage.e4b28e7991fd": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.e4b28e7991fd.unit",
+          "level": "unit",
+          "rationale": "Plan snapshot composition and attention over a temporary project are in process.",
+          "placement": "internal/stele/review_plan_test.go"
+        }
+      ]
+    },
+    "scn.designcoverage.e91d41ace01d": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.e91d41ace01d.unit",
+          "level": "unit",
+          "rationale": "In-process verification of a temporary project proves no finding and an unchanged verdict and exit code.",
+          "placement": "internal/stele/ui_coverage_test.go"
+        }
+      ]
+    },
+    "scn.designcoverage.ecabd908a0d8": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.ecabd908a0d8.unit",
+          "level": "unit",
+          "rationale": "The report section and diagnostics are composed in process.",
+          "placement": "internal/stele/ui_coverage_test.go"
+        }
+      ]
+    },
+    "scn.designcoverage.f4e84b08fe64": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.f4e84b08fe64.unit",
+          "level": "unit",
+          "rationale": "Mapping digests of two scopes before and after edits are pure.",
+          "placement": "internal/stele/ui_approve_test.go"
+        }
+      ]
+    },
+    "scn.designcoverage.f6612f525f2a": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.f6612f525f2a.unit",
+          "level": "unit",
+          "rationale": "Digest and delta over two in-memory inventories are pure.",
+          "placement": "internal/stele/ui_inventory_test.go"
+        }
+      ]
+    }
+  }
+}
