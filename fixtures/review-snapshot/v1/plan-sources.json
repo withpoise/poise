@@ -1,0 +1,426 @@
+{
+  "schemaVersion": 1,
+  "phase": "plan",
+  "scope": {
+    "kind": "change",
+    "id": "split-rent"
+  },
+  "selection": {},
+  "revision": "48e2ce79da6388b5f45bf02719540ecea065a0f3",
+  "digest": "sha256:3ea14901903e8ee59bf3dd79a63b2ca9cf50978eee0b9ceb9eae8a61e3124c79",
+  "repository": {
+    "dirty": false
+  },
+  "status": {
+    "planApproval": "unapproved",
+    "linkage": "not-applicable",
+    "execution": "not-applicable",
+    "humanReview": "not-reviewed"
+  },
+  "plan": {
+    "markdownVersion": 1,
+    "artifacts": [
+      {
+        "kind": "proposal",
+        "path": "openspec/changes/split-rent/proposal.md",
+        "presence": "present",
+        "format": "markdown",
+        "digest": "sha256:6fffc196730c01efed11b807af08488d82bc496964c04bd0d5441292e8102fa5",
+        "text": "## Why\n\nTenants share homes and want each to pay their share of the rent.\n\n## What Changes\n\n- Split each home's rent equally between its tenants.\n\n## Sources\n\nThe ticket and the product document that asked for this change:\n\n- Source: linear ENG-412\n- Source: notion prd-rent-split\n"
+      },
+      {
+        "kind": "specification",
+        "path": "openspec/changes/split-rent/specs/rent/spec.md",
+        "presence": "present",
+        "format": "markdown",
+        "digest": "sha256:550e51e954ad7143aa2e7f51d223db472b5261a9c87ef1ed76a1c30dc301c6fb",
+        "text": "\u003c!-- stele: spec v2 --\u003e\n## ADDED Requirements\n\n### Requirement: Split rent between tenants\n\u003c!-- id: req.rent.3c4d5e6f7a8b --\u003e\n\u003c!-- source: legacy app/models/rent.rb#L1-L8 --\u003e\nThe system SHALL split each month's rent equally between the tenants of a home.\n\n#### Scenario: Split between two tenants\n\u003c!-- id: scn.rent.4d5e6f7a8b9c --\u003e\n\u003c!-- source: legacy app/models/rent.rb#L10-L42 contradicts --\u003e\n- **WHEN** a rent of 1000.00 is split between two tenants\n- **THEN** each tenant pays 500.00\n\n#### Scenario: Round to the cent\n\u003c!-- id: scn.rent.5e6f7a8b9c0d --\u003e\n\u003c!-- source: none assumption --\u003e\n- **WHEN** a rent of 1000.00 is split between three tenants\n- **THEN** two tenants pay 333.33 and one pays 333.34\n"
+      },
+      {
+        "kind": "design",
+        "path": "openspec/changes/split-rent/design.md",
+        "presence": "absent"
+      },
+      {
+        "kind": "tasks",
+        "path": "openspec/changes/split-rent/tasks.md",
+        "presence": "present",
+        "format": "markdown",
+        "digest": "sha256:11ca1456b8aa1359e03c6a6355ae0053aa2a17ef5fd58d93a713e5002fffbd46",
+        "text": "## 1. Rent\n\n- [ ] 1.1 Split the rent\n"
+      },
+      {
+        "kind": "verification-plan",
+        "path": "openspec/changes/split-rent/linkage-plan.json",
+        "presence": "present",
+        "format": "json",
+        "digest": "sha256:8b3020dc570b3db78b1e38ba580f5ea103c9806a9ecabc43b8a230423d577e27"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "req.rent.3c4d5e6f7a8b",
+        "title": "Split rent between tenants",
+        "text": "The system SHALL split each month's rent equally between the tenants of a home.",
+        "source": {
+          "path": "openspec/changes/split-rent/specs/rent/spec.md",
+          "line": 4
+        },
+        "scenarios": [
+          {
+            "id": "scn.rent.4d5e6f7a8b9c",
+            "title": "Split between two tenants",
+            "text": "- **WHEN** a rent of 1000.00 is split between two tenants\n- **THEN** each tenant pays 500.00",
+            "steps": [
+              {
+                "keyword": "WHEN",
+                "text": "a rent of 1000.00 is split between two tenants"
+              },
+              {
+                "keyword": "THEN",
+                "text": "each tenant pays 500.00"
+              }
+            ],
+            "source": {
+              "path": "openspec/changes/split-rent/specs/rent/spec.md",
+              "line": 9
+            },
+            "requirementId": "req.rent.3c4d5e6f7a8b",
+            "path": "openspec/changes/split-rent/specs/rent/spec.md",
+            "evidenceIds": [
+              "scn.rent.4d5e6f7a8b9c.unit"
+            ],
+            "sources": [
+              {
+                "source": "legacy",
+                "locator": "app/models/rent.rb#L10-L42",
+                "relation": "contradicts",
+                "title": "app/models/rent.rb:10-42",
+                "url": "https://git.example.com/legacy/blob/4f2a0c1d/app/models/rent.rb#L10-L42",
+                "digest": "sha256:a4d7f392b5a70ff036e6770321e8cfe159ecc4863d9153c5c8616b390970f03a",
+                "resolved": true
+              }
+            ]
+          },
+          {
+            "id": "scn.rent.5e6f7a8b9c0d",
+            "title": "Round to the cent",
+            "text": "- **WHEN** a rent of 1000.00 is split between three tenants\n- **THEN** two tenants pay 333.33 and one pays 333.34",
+            "steps": [
+              {
+                "keyword": "WHEN",
+                "text": "a rent of 1000.00 is split between three tenants"
+              },
+              {
+                "keyword": "THEN",
+                "text": "two tenants pay 333.33 and one pays 333.34"
+              }
+            ],
+            "source": {
+              "path": "openspec/changes/split-rent/specs/rent/spec.md",
+              "line": 15
+            },
+            "requirementId": "req.rent.3c4d5e6f7a8b",
+            "path": "openspec/changes/split-rent/specs/rent/spec.md",
+            "evidenceIds": [
+              "scn.rent.5e6f7a8b9c0d.unit"
+            ],
+            "sources": [
+              {
+                "source": "none",
+                "relation": "assumption"
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "source": "legacy",
+            "locator": "app/models/rent.rb#L1-L8",
+            "relation": "derived-from",
+            "resolved": false
+          }
+        ]
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "scn.rent.4d5e6f7a8b9c",
+        "title": "Split between two tenants",
+        "text": "- **WHEN** a rent of 1000.00 is split between two tenants\n- **THEN** each tenant pays 500.00",
+        "steps": [
+          {
+            "keyword": "WHEN",
+            "text": "a rent of 1000.00 is split between two tenants"
+          },
+          {
+            "keyword": "THEN",
+            "text": "each tenant pays 500.00"
+          }
+        ],
+        "source": {
+          "path": "openspec/changes/split-rent/specs/rent/spec.md",
+          "line": 9
+        },
+        "requirementId": "req.rent.3c4d5e6f7a8b",
+        "path": "openspec/changes/split-rent/specs/rent/spec.md",
+        "evidenceIds": [
+          "scn.rent.4d5e6f7a8b9c.unit"
+        ],
+        "sources": [
+          {
+            "source": "legacy",
+            "locator": "app/models/rent.rb#L10-L42",
+            "relation": "contradicts",
+            "title": "app/models/rent.rb:10-42",
+            "url": "https://git.example.com/legacy/blob/4f2a0c1d/app/models/rent.rb#L10-L42",
+            "digest": "sha256:a4d7f392b5a70ff036e6770321e8cfe159ecc4863d9153c5c8616b390970f03a",
+            "resolved": true
+          }
+        ]
+      },
+      {
+        "id": "scn.rent.5e6f7a8b9c0d",
+        "title": "Round to the cent",
+        "text": "- **WHEN** a rent of 1000.00 is split between three tenants\n- **THEN** two tenants pay 333.33 and one pays 333.34",
+        "steps": [
+          {
+            "keyword": "WHEN",
+            "text": "a rent of 1000.00 is split between three tenants"
+          },
+          {
+            "keyword": "THEN",
+            "text": "two tenants pay 333.33 and one pays 333.34"
+          }
+        ],
+        "source": {
+          "path": "openspec/changes/split-rent/specs/rent/spec.md",
+          "line": 15
+        },
+        "requirementId": "req.rent.3c4d5e6f7a8b",
+        "path": "openspec/changes/split-rent/specs/rent/spec.md",
+        "evidenceIds": [
+          "scn.rent.5e6f7a8b9c0d.unit"
+        ],
+        "sources": [
+          {
+            "source": "none",
+            "relation": "assumption"
+          }
+        ]
+      }
+    ],
+    "entries": [
+      {
+        "evidenceId": "scn.rent.4d5e6f7a8b9c.unit",
+        "scenarioId": "scn.rent.4d5e6f7a8b9c",
+        "requirementId": "req.rent.3c4d5e6f7a8b",
+        "path": "openspec/changes/split-rent/specs/rent/spec.md",
+        "level": "unit",
+        "rationale": "Splitting is pure arithmetic.",
+        "placement": "tests/rent.test.ts",
+        "approval": "unapproved",
+        "suggestion": true
+      },
+      {
+        "evidenceId": "scn.rent.5e6f7a8b9c0d.unit",
+        "scenarioId": "scn.rent.5e6f7a8b9c0d",
+        "requirementId": "req.rent.3c4d5e6f7a8b",
+        "path": "openspec/changes/split-rent/specs/rent/spec.md",
+        "level": "unit",
+        "rationale": "Rounding is pure arithmetic.",
+        "placement": "tests/rent.test.ts",
+        "approval": "unapproved",
+        "suggestion": true
+      }
+    ]
+  },
+  "specChanges": [
+    {
+      "capability": "rent",
+      "requirements": [
+        {
+          "id": "req.rent.3c4d5e6f7a8b",
+          "title": "Split rent between tenants",
+          "kind": "added",
+          "after": "### Requirement: Split rent between tenants\nThe system SHALL split each month's rent equally between the tenants of a home.\n\n#### Scenario: Split between two tenants\n- **WHEN** a rent of 1000.00 is split between two tenants\n- **THEN** each tenant pays 500.00\n\n#### Scenario: Round to the cent\n- **WHEN** a rent of 1000.00 is split between three tenants\n- **THEN** two tenants pay 333.33 and one pays 333.34"
+        }
+      ]
+    }
+  ],
+  "changeSources": [
+    {
+      "source": "linear",
+      "locator": "ENG-412",
+      "relation": "derived-from",
+      "title": "Split rent between tenants",
+      "url": "https://linear.app/acme/issue/ENG-412",
+      "digest": "sha256:1a23b5a2f0197f40e2702bc0487defed0bdd3c0457f6867b44f02a4429bc009e",
+      "resolved": true
+    },
+    {
+      "source": "notion",
+      "locator": "prd-rent-split",
+      "relation": "derived-from",
+      "title": "Rent split PRD",
+      "url": "https://www.notion.so/acme/prd-rent-split",
+      "digest": "sha256:29ca200f2d0e7649855a5147fd31828da2b96f1163fcc2a856387a76deb00497",
+      "resolved": true,
+      "drift": {
+        "status": "changed",
+        "observedAt": "2026-10-01T07:00:00Z"
+      }
+    }
+  ],
+  "sourceEntries": [
+    {
+      "source": "legacy",
+      "locator": "app/models/rent.rb#L10-L42",
+      "adapter": {
+        "name": "recorded"
+      },
+      "title": "app/models/rent.rb:10-42",
+      "url": "https://git.example.com/legacy/blob/4f2a0c1d/app/models/rent.rb#L10-L42",
+      "digest": "sha256:a4d7f392b5a70ff036e6770321e8cfe159ecc4863d9153c5c8616b390970f03a",
+      "excerpt": {
+        "text": "    share = total / tenants\n    share.round(2)\n",
+        "truncated": false
+      },
+      "resolvedAt": "2026-09-30T09:00:00Z"
+    },
+    {
+      "source": "linear",
+      "locator": "ENG-412",
+      "adapter": {
+        "name": "recorded"
+      },
+      "title": "Split rent between tenants",
+      "url": "https://linear.app/acme/issue/ENG-412",
+      "digest": "sha256:1a23b5a2f0197f40e2702bc0487defed0bdd3c0457f6867b44f02a4429bc009e",
+      "excerpt": {
+        "text": "Tenants of a shared home want the rent split equally.",
+        "truncated": false
+      },
+      "resolvedAt": "2026-09-30T09:00:00Z"
+    },
+    {
+      "source": "notion",
+      "locator": "prd-rent-split",
+      "adapter": {
+        "name": "recorded"
+      },
+      "title": "Rent split PRD",
+      "url": "https://www.notion.so/acme/prd-rent-split",
+      "digest": "sha256:29ca200f2d0e7649855a5147fd31828da2b96f1163fcc2a856387a76deb00497",
+      "excerpt": {
+        "text": "Split the rent equally. Round each share to the cent.",
+        "truncated": false
+      },
+      "resolvedAt": "2026-09-30T09:00:00Z",
+      "drift": {
+        "status": "changed",
+        "observedAt": "2026-10-01T07:00:00Z",
+        "title": "Rent split PRD",
+        "url": "https://www.notion.so/acme/prd-rent-split",
+        "digest": "sha256:ec3a870a7ef5b8d93c760cc13e381d52d0dea6d7a472d32aaae6c2bb787ece17",
+        "excerpt": {
+          "text": "Split the rent by income. Round each share to the cent.",
+          "truncated": false
+        }
+      }
+    }
+  ],
+  "attention": [
+    {
+      "class": "staleness",
+      "code": "source-drift",
+      "reason": "The source notion prd-rent-split has changed since it was recorded; check the behavior and accept or change it",
+      "target": {
+        "kind": "change",
+        "id": "split-rent"
+      }
+    },
+    {
+      "class": "missing",
+      "code": "source-unresolved",
+      "reason": "The source reference legacy app/models/rent.rb#L1-L8 has no lock entry; run stele sources resolve",
+      "target": {
+        "kind": "requirement",
+        "id": "req.rent.3c4d5e6f7a8b",
+        "path": "openspec/changes/split-rent/specs/rent/spec.md",
+        "requirementId": "req.rent.3c4d5e6f7a8b"
+      }
+    },
+    {
+      "class": "missing",
+      "code": "artifact-missing",
+      "reason": "The change has no design at openspec/changes/split-rent/design.md",
+      "target": {
+        "kind": "artifact",
+        "id": "design",
+        "path": "openspec/changes/split-rent/design.md"
+      }
+    },
+    {
+      "class": "pending-decision",
+      "code": "human-review-pending",
+      "reason": "No reviewer has signed off on this review yet",
+      "target": {
+        "kind": "change",
+        "id": "split-rent"
+      }
+    },
+    {
+      "class": "suggestion",
+      "code": "evidence-suggested",
+      "reason": "Proposed unit evidence scn.rent.4d5e6f7a8b9c.unit awaits explicit plan approval",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.rent.4d5e6f7a8b9c.unit",
+        "path": "openspec/changes/split-rent/specs/rent/spec.md",
+        "requirementId": "req.rent.3c4d5e6f7a8b",
+        "scenarioId": "scn.rent.4d5e6f7a8b9c"
+      }
+    },
+    {
+      "class": "suggestion",
+      "code": "evidence-suggested",
+      "reason": "Proposed unit evidence scn.rent.5e6f7a8b9c0d.unit awaits explicit plan approval",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.rent.5e6f7a8b9c0d.unit",
+        "path": "openspec/changes/split-rent/specs/rent/spec.md",
+        "requirementId": "req.rent.3c4d5e6f7a8b",
+        "scenarioId": "scn.rent.5e6f7a8b9c0d"
+      }
+    }
+  ],
+  "attentionTotal": 6,
+  "humanReview": {
+    "status": "not-reviewed"
+  },
+  "actions": [
+    {
+      "kind": "approve-plan",
+      "scope": {
+        "kind": "change",
+        "id": "split-rent"
+      },
+      "evidenceIds": [
+        "scn.rent.4d5e6f7a8b9c.unit",
+        "scn.rent.5e6f7a8b9c0d.unit"
+      ]
+    },
+    {
+      "kind": "record-review",
+      "scope": {
+        "kind": "change",
+        "id": "split-rent"
+      },
+      "decisions": [
+        "approved",
+        "changes-requested"
+      ]
+    }
+  ]
+}

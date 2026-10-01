@@ -1,0 +1,13 @@
+{
+  "sources": {
+    "legacy": {
+      "adapter": "recorded"
+    },
+    "linear": {
+      "adapter": "recorded"
+    },
+    "notion": {
+      "adapter": "recorded"
+    }
+  }
+}

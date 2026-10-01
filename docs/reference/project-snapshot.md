@@ -56,6 +56,33 @@ A requirement is a review requirement (`id`, `title`, `text`, `source`, `linkage
 
 A scenario is a review scenario (`id`, `title`, `text`, `steps`, `source`, `linkage`, `execution`, `evidence`, `humanReview`) with its targets. Its `execution` is the aggregate status of its evidence: `passed`, `failed`, `stale`, or `not-run`. Each evidence entry carries its `level`, `target` for a targeted specification, `rationale`, `approval` with its `approvalRecord` once approved, `placement`, `tests` with their locations and last run, including its attachments, `execution` (`status`, `freshness`, `runRevision`, and, when stale, `staleReason`: [why its inputs changed](/reference/cli#why-evidence-is-stale)), and `sourceComparison`, exactly as in the review snapshot. Plan approval, linkage, execution, source comparison, and human review are separate states; none implies another.
 
+## Sources and lineage
+
+In a project that uses [sources](/guide/sources), each current requirement and scenario also carries where it came from. A project without sources (no `sources` configured, no lock, and no reference) has none of these fields.
+
+| Field | Meaning |
+|---|---|
+| `sources` | The item's own references, in line order. |
+| `lineage` | The archived changes that shaped the item, in archive order: `changeId`, `archivedAs` (the archive folder), `date`, `kind` (`added`, `modified`, or `renamed`), `renamedFrom` when the change renamed it, and that change's proposal `sources`. |
+| `pending` | The active changes about to change the item, by change ID: `changeId`, `kind` (`modified`, `renamed`, or `removed`), and the change's proposal `sources`. |
+
+Lineage is derived only from the delta specifications of the archived changes, never from Git history. A requirement is followed by its Verification-ID, and through a rename without a requirement block by its title, so a renamed requirement keeps its history. A scenario lists only the changes that first declared it or changed its title or text, so a modification that carries an unchanged scenario along does not claim it. Archive folders are ordered by name, so two changes archived on the same day are ordered by change ID.
+
+Every reference has the same form:
+
+```json
+{ "source": "legacy", "locator": "app/models/rent.rb#L10-L42", "relation": "contradicts",
+  "title": "app/models/rent.rb:10-42", "url": "https://github.com/acme/legacy-rails/blob/4f2a…/app/models/rent.rb#L10-L42",
+  "version": "4f2a0c1d…", "digest": "sha256:…", "resolved": true,
+  "drift": { "status": "changed", "observedAt": "2026-10-03T07:00:00Z" } }
+```
+
+`resolved` is `false` when the lock has no entry for the reference, and absent for `none assumption`. `drift` is present only for an entry with drift. The project snapshot carries no excerpt text: the review snapshot of the same scope has the lock entries with their excerpts in `sourceEntries`.
+
+The complete snapshot also carries `sourceCoverage`, for a source browser: one entry per configured source in name order, with its `adapter`, a Git source's `revision`, and every referenced `locator` with its `title`, `url`, `digest`, `drift` status, `resolved`, and `referencedBy` (each requirement, scenario, or change with its `scope`, and `archived` for an archived change). An outline or capability page leaves `sourceCoverage` out; the digest covers it.
+
+Each lock entry with drift that a reference in use points to adds a `staleness` attention item with code `source-drift`: on the item that holds the reference, on the change for a proposal reference, or, for an archived change's proposal, on the first current requirement whose lineage names it. Drift is for people only. It never fails anything and never changes a verdict or a stage.
+
 ## Changes
 
 Every active change, in ID order.

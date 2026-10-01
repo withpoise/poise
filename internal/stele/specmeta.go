@@ -15,13 +15,14 @@ const (
 
 // Metadata keys: a heading's Verification-ID and a requirement's link.
 const (
-	metadataID   = "id"
-	metadataLink = "relies-on"
+	metadataID     = "id"
+	metadataLink   = "relies-on"
+	metadataSource = "source"
 )
 
 // hiddenMetadataPattern matches a whole-line metadata comment, such as
 // `<!-- id: req.cart.2b3c4d5e6f7a -->`.
-var hiddenMetadataPattern = regexp.MustCompile(`^[ \t]*<!--[ \t]*(id|relies-on)[ \t]*:(.*?)-->[ \t]*$`)
+var hiddenMetadataPattern = regexp.MustCompile(`^[ \t]*<!--[ \t]*(id|relies-on|source)[ \t]*:(.*?)-->[ \t]*$`)
 
 // metadataLine is one Verification-ID or link line of a specification, in
 // either form. value is what follows the key, trimmed for a comment, and as
@@ -44,6 +45,9 @@ func readMetadataLine(text string) (metadataLine, bool) {
 	if match := reliesOnLinePattern.FindStringSubmatch(text); match != nil {
 		return metadataLine{key: metadataLink, value: match[1], form: metadataVisible}, true
 	}
+	if match := sourceLinePattern.FindStringSubmatch(text); match != nil {
+		return metadataLine{key: metadataSource, value: match[1], form: metadataVisible}, true
+	}
 	match := hiddenMetadataPattern.FindStringSubmatch(text)
 	if match == nil {
 		return metadataLine{}, false
@@ -60,12 +64,17 @@ func readMetadataLine(text string) (metadataLine, bool) {
 func metadataText(line metadataLine, form string) (string, bool) {
 	value := strings.TrimSpace(line.value)
 	if form == metadataVisible {
-		return choose(line.key == metadataID, "Verification-ID: ", "Relies on: ") + value, true
+		return visibleMetadataKey[line.key] + " " + value, true
 	}
 	if strings.Contains(value, "--") {
 		return "", false
 	}
 	return "<!-- " + line.key + ": " + value + " -->", true
+}
+
+// visibleMetadataKey is how version 1 writes each metadata key.
+var visibleMetadataKey = map[string]string{
+	metadataID: "Verification-ID:", metadataLink: "Relies on:", metadataSource: "Source:",
 }
 
 // versionForm is the metadata form of a supported format version, or "" for

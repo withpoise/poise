@@ -96,6 +96,7 @@ func openSpecFailure(action, output string, err error) error {
 // @implements req.workflowschema.db5e762d55ea
 // @implements req.specannotation.0784be141698
 // @implements req.specannotation.1707277552af
+// @implements req.specsources.5feb257a1c4c Add the optional Sources section to the proposal template
 func mergeOpenSpecGuidance(root string, patchSchema bool) ([]string, error) {
 	cli, err := openSpecCLI(root)
 	if err != nil {

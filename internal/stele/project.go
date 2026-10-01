@@ -117,6 +117,9 @@ type ProjectSnapshotV1 struct {
 	Attention      []ProjectAttentionItem `json:"attention"`
 	AttentionTotal int                    `json:"attentionTotal"`
 	UI             *ProjectUi             `json:"ui,omitempty"`
+	// SourceCoverage lists, per configured source, the locators the project
+	// references; only in the complete snapshot of a project with references.
+	SourceCoverage []ProjectSourceCoverage `json:"sourceCoverage,omitempty"`
 }
 
 // ProjectRequest selects the page of a project snapshot.
@@ -222,6 +225,7 @@ func (composition *projectComposition) compose() (ProjectSnapshotV1, error) {
 		uiScopes = append(uiScopes, changeUI...)
 	}
 	snapshot.Folders = projectFolders(composition.files, composition.root)
+	snapshot.SourceCoverage = projectSourceCoverage(composition.root, composition.base)
 	snapshot.Attention, snapshot.AttentionTotal = orderProjectAttention(attention)
 	if len(uiScopes) > 0 {
 		snapshot.UI = &ProjectUi{Scopes: uiScopes}
@@ -256,6 +260,7 @@ func (composition *projectComposition) scopeReview(scope ReviewScope) (ReviewSna
 		return ReviewSnapshotV1{}, reviewContext{}, err
 	}
 	full.SpecChanges = reviewSpecChanges(context)
+	attachReviewSources(&full, context)
 	return finalizeReview(full, ReviewSelection{}, composition.record, nil), context, nil
 }
 
@@ -504,6 +509,7 @@ func pageProjectSnapshot(snapshot ProjectSnapshotV1, selection ProjectSelection)
 	}
 	snapshot.Capabilities = capabilities
 	snapshot.Folders = withoutReadmeText(snapshot.Folders)
+	snapshot.SourceCoverage = nil
 	return snapshot, nil
 }
 

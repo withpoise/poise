@@ -154,6 +154,11 @@ type ReviewScenario struct {
 	Evidence    []ReviewEvidence `json:"evidence"`
 	HumanReview HumanReviewState `json:"humanReview"`
 	Actions     []ReviewAction   `json:"actions"`
+	// Sources, Lineage, and Pending are the scenario's provenance; each is
+	// absent when empty.
+	Sources []ReviewSourceRef     `json:"sources,omitempty"`
+	Lineage []ReviewLineageStep   `json:"lineage,omitempty"`
+	Pending []ReviewPendingChange `json:"pending,omitempty"`
 }
 
 // ReviewRequirement is readable requirement content, the implementation it
@@ -175,6 +180,11 @@ type ReviewRequirement struct {
 	ReliesOn   []IndexSpecLink    `json:"reliesOn,omitempty"`
 	ReliedOnBy []IndexSpecLinkEnd `json:"reliedOnBy,omitempty"`
 	Impact     []IndexSpecLinkEnd `json:"impact,omitempty"`
+	// Sources, Lineage, and Pending are the requirement's provenance; each
+	// is absent when empty.
+	Sources []ReviewSourceRef     `json:"sources,omitempty"`
+	Lineage []ReviewLineageStep   `json:"lineage,omitempty"`
+	Pending []ReviewPendingChange `json:"pending,omitempty"`
 }
 
 // ReviewSpecification groups canonical requirements by their source Markdown file.
@@ -240,7 +250,12 @@ type ReviewSnapshotV1 struct {
 	Implementation *ReviewImplementation `json:"implementation,omitempty"`
 	// SpecChanges is what a change does to the current specifications, in
 	// both phases; absent for the current specifications.
-	SpecChanges    []ReviewSpecChange    `json:"specChanges,omitempty"`
+	SpecChanges []ReviewSpecChange `json:"specChanges,omitempty"`
+	// ChangeSources are a change's change-level references, and
+	// SourceEntries the lock entries of every reference the snapshot shows;
+	// both are absent when empty.
+	ChangeSources  []ReviewSourceRef     `json:"changeSources,omitempty"`
+	SourceEntries  []SourceLockEntry     `json:"sourceEntries,omitempty"`
 	Attention      []ReviewAttentionItem `json:"attention"`
 	AttentionTotal int                   `json:"attentionTotal"`
 	HumanReview    HumanReviewState      `json:"humanReview"`
@@ -276,6 +291,7 @@ func ComposeReviewSnapshot(root string, request ReviewRequest) (ReviewSnapshotV1
 		return ReviewSnapshotV1{}, err
 	}
 	full.SpecChanges = reviewSpecChanges(context)
+	attachReviewSources(&full, context)
 	revision, dirty := gitState(context.root)
 	if revision != "uncommitted" {
 		full.Revision = revision
@@ -375,9 +391,11 @@ func reviewVerificationScope(root string, files repoFiles, selected ReviewScope)
 	if err != nil {
 		return verificationScope{}, err
 	}
+	// readConfigFrom has validated the registry.
+	registry, _ := parseSourceRegistry(config.Sources, config.RequireSources)
 	scope := verificationScope{
 		backend: backendWithFiles(adapter, files), unannotated: config.UnannotatedSpecs, targets: targets, ui: ui,
-		storage: storage,
+		storage: storage, sources: registry,
 	}
 	if selected.Kind == "specs" {
 		scope.currentSpecs = true
@@ -509,6 +527,7 @@ func focusReview(full ReviewSnapshotV1, selection ReviewSelection) ReviewSnapsho
 			DesignCoverage: focusDesignCoverage(full.Implementation.DesignCoverage, reviewedBehavior(specifications)),
 		}
 	}
+	focused.SourceEntries = focusSourceEntries(focused)
 	focused.Actions = reviewSnapshotActions(focused)
 	focused.Status = aggregateReview(focused)
 	return focused
@@ -588,6 +607,8 @@ type reviewDigestInput struct {
 	Plan           *ReviewPlan           `json:"plan"`
 	Implementation *ReviewImplementation `json:"implementation"`
 	SpecChanges    []ReviewSpecChange    `json:"specChanges,omitempty"`
+	ChangeSources  []ReviewSourceRef     `json:"changeSources,omitempty"`
+	SourceEntries  []SourceLockEntry     `json:"sourceEntries,omitempty"`
 	Actions        []ReviewAction        `json:"actions"`
 }
 
@@ -601,7 +622,7 @@ func reviewSnapshotDigest(snapshot ReviewSnapshotV1) string {
 		SchemaVersion: snapshot.SchemaVersion, Phase: snapshot.Phase, Scope: snapshot.Scope,
 		Selection: snapshot.Selection, InputDigest: snapshot.Repository.InputDigest, Status: status,
 		Plan: snapshot.Plan, Implementation: snapshot.Implementation, SpecChanges: snapshot.SpecChanges,
-		Actions: snapshot.Actions,
+		ChangeSources: snapshot.ChangeSources, SourceEntries: snapshot.SourceEntries, Actions: snapshot.Actions,
 	})
 	return contentDigest(content)
 }

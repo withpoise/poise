@@ -97,6 +97,7 @@ func annotateInitialSpecs(root string, backend specificationBackend) ([]string, 
 // @implements req.lifecycle.4c9232a6cf44
 // @implements req.specannotation.1707277552af
 // @implements req.uiverification.c76ce8fe3cd7
+// @implements req.specsources.5feb257a1c4c Install the skills that tell agents to cite what they read
 func installSkills(root string) ([]string, error) {
 	created := make([]string, 0)
 	for _, skill := range steleSkills {

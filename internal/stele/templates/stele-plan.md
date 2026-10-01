@@ -91,6 +91,17 @@ Skip this section unless a requirement of the change has a link, which names a r
 - A change that modifies a relied-on requirement reports each relying requirement it keeps as `SPEC_LINK_UPSTREAM_CHANGED`. Tell the human which requirements rely on it; change them in the same change only if their behavior changes too.
 - A change that removes a relied-on requirement fails with `SPEC_LINK_REMOVED` until it modifies or removes each relying requirement.
 
+## Sources
+
+Record where the behavior you plan came from, so a reviewer can check it against its origin. Skip this section only when the project declares no `sources` in `stele.config.json` and the user names none.
+
+- Put the ticket, message, or document that motivated the change in the proposal's `## Sources` section, one reference per line: `- Source: <source> <locator>`, such as `- Source: linear ENG-412`. A change-level reference covers every requirement and scenario the change adds, modifies, or renames.
+- Add a reference to a requirement or scenario only for a more specific source, such as the legacy code range a rule was taken from, or for a relation other than `derived-from`. Write it in the metadata block below the heading, next to its ID: `<!-- source: legacy app/models/rent.rb#L10-L42 -->` in a version 2 specification, `Source: …` in version 1.
+- Use `contradicts` when the behavior deliberately differs from its source, and `dropped` for source behavior the change deliberately leaves out; a `dropped` reference in the proposal needs no requirement.
+- Reference only what you actually read. For behavior you inferred, write `<!-- source: none assumption -->`; never cite a source you did not read to cover a guess.
+- Before reporting the plan, run `stele sources resolve`. For a source you reached through your own tools, such as a Notion page or a Linear issue read through a connector, record exactly what you read: `stele sources record <source> <locator>` with `{"title": …, "url": …, "text": …}` on standard input.
+- When verification reports `SOURCE_DRIFT`, show the recorded and the observed content from the review's `sourceEntries`, say whether the behavior still holds, and ask the human before running `stele sources accept <source> <locator>`. Never accept drift silently.
+
 ## Approval
 
 At the start of applying a change, before any implementation:

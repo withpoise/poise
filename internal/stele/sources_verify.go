@@ -1,0 +1,225 @@
+package stele
+
+import (
+	"errors"
+	"fmt"
+	"strings"
+)
+
+// sourceRegistry returns the scope's source registry, empty and with the
+// policy off when the scope carries none.
+func (scope verificationScope) sourceRegistry() *sourceRegistry {
+	if scope.sources == nil {
+		return &sourceRegistry{sources: map[string]sourceConfig{}, require: requireSourcesOff}
+	}
+	return scope.sources
+}
+
+// scopeSourceUse is one reference of a scope with the identity that holds
+// it, empty for a change-level reference.
+type scopeSourceUse struct {
+	reference SourceRef
+	identity  string
+}
+
+// scopeSourceUses lists a scope's references: the change-level references
+// first, then each requirement's and its scenarios' in specification order.
+func scopeSourceUses(parsed ParsedSpecs) []scopeSourceUse {
+	uses := make([]scopeSourceUse, 0)
+	for _, reference := range parsed.ChangeSources {
+		uses = append(uses, scopeSourceUse{reference: reference})
+	}
+	for _, requirement := range parsed.Requirements {
+		for _, reference := range requirement.Sources {
+			uses = append(uses, scopeSourceUse{reference: reference, identity: requirement.ID})
+		}
+		for _, scenario := range requirement.Scenarios {
+			for _, reference := range scenario.Sources {
+				uses = append(uses, scopeSourceUse{reference: reference, identity: scenario.ID})
+			}
+		}
+	}
+	return uses
+}
+
+// checkSpecSources reads a change's change-level references and checks every
+// reference of the scope against the registry, the lock, and Git, without
+// starting any adapter. A scope without references reads no lock.
+//
+// @implements req.specsources.96f55b00e24d
+// @implements req.specsources.c325666c5961
+// @implements req.specsources.e5c4e56cf55c
+func checkSpecSources(root string, scope verificationScope, parsed *ParsedSpecs) {
+	if !scope.currentSpecs {
+		references, diagnostics := readChangeSources(root, scope)
+		parsed.ChangeSources = references
+		parsed.Diagnostics = append(parsed.Diagnostics, diagnostics...)
+	}
+	registry := scope.sourceRegistry()
+	if !scope.currentSpecs {
+		parsed.Diagnostics = append(parsed.Diagnostics, sourcePolicyDiagnostics(registry.require, *parsed)...)
+	}
+	uses := scopeSourceUses(*parsed)
+	if len(uses) == 0 {
+		return
+	}
+	lock, err := readSourceLock(scope.files(), root)
+	if err != nil && !errors.Is(err, errLockMissing) {
+		parsed.Diagnostics = append(parsed.Diagnostics, diagnostic("SOURCE_LOCK_MALFORMED", "error",
+			fmt.Sprintf("The source lock %s is not valid: %v. Fix it or remove it and run `stele sources resolve`.",
+				sourceLockFile, err), sourceLockFile, 1, ""))
+		lock = SourceLock{}
+	}
+	checker := sourceChecker{
+		root: root, registry: registry, lock: lock, git: map[string]gitCheck{},
+		unavailable: map[string]bool{},
+	}
+	for _, use := range uses {
+		parsed.Diagnostics = append(parsed.Diagnostics, checker.check(use)...)
+	}
+}
+
+// gitCheck is the outcome of checking one Git lock entry against its
+// repository.
+type gitCheck struct {
+	unavailable bool
+	problem     string
+	mismatch    bool
+}
+
+// sourceChecker checks references against the registry and the lock,
+// checking each Git entry once.
+type sourceChecker struct {
+	root        string
+	registry    *sourceRegistry
+	lock        SourceLock
+	git         map[string]gitCheck
+	unavailable map[string]bool
+}
+
+// check reports the findings of one reference.
+func (checker sourceChecker) check(use scopeSourceUse) []Diagnostic {
+	reference := use.reference
+	if reference.none() {
+		return nil
+	}
+	at := func(code, severity, message string) Diagnostic {
+		return diagnostic(code, severity, message, reference.At.Path, reference.At.Line, use.identity)
+	}
+	source, configured := checker.registry.sources[reference.Source]
+	if !configured {
+		return []Diagnostic{at("SOURCE_UNKNOWN", "error", fmt.Sprintf(
+			"The source %s is not declared in stele.config.json; declared sources: %s.", reference.Source,
+			declaredSourceNames(checker.registry)))}
+	}
+	entry, locked := checker.lock.entry(reference.key())
+	if !locked {
+		return []Diagnostic{at("SOURCE_UNRESOLVED", "error", fmt.Sprintf(
+			"The reference %s %s has no entry in %s; run `stele sources resolve`, or `stele sources record` "+
+				"with what you read for a recorded source.", reference.Source, reference.Locator, sourceLockFile))}
+	}
+	diagnostics := make([]Diagnostic, 0)
+	if excerptMismatch(entry) {
+		diagnostics = append(diagnostics, at("SOURCE_LOCK_MISMATCH", "error", fmt.Sprintf(
+			"The lock entry of %s %s has an excerpt that does not match its digest; resolve it again.",
+			reference.Source, reference.Locator)))
+	}
+	if source.Adapter == sourceAdapterGit {
+		diagnostics = append(diagnostics, checker.checkGit(source, entry, at)...)
+	}
+	if entry.Drift != nil {
+		diagnostics = append(diagnostics, at("SOURCE_DRIFT", "warning", fmt.Sprintf(
+			"The source %s %s has %s drift observed at %s; check the specification and run "+
+				"`stele sources accept %s %s`, or change the reference.", reference.Source, reference.Locator,
+			entry.Drift.Status, entry.Drift.ObservedAt, reference.Source, reference.Locator)))
+	}
+	return diagnostics
+}
+
+// checkGit checks a Git entry at its own version against the local
+// repository or cache, warning once per source that is not available.
+func (checker sourceChecker) checkGit(source sourceConfig, entry SourceLockEntry,
+	at func(code, severity, message string) Diagnostic,
+) []Diagnostic {
+	result, checked := checker.git[entry.key()]
+	if !checked {
+		result = checkGitEntry(checker.root, source, entry)
+		checker.git[entry.key()] = result
+	}
+	switch {
+	case result.unavailable && checker.unavailable[source.Name]:
+		return nil
+	case result.unavailable:
+		checker.unavailable[source.Name] = true
+		return []Diagnostic{diagnostic("SOURCE_REPOSITORY_UNAVAILABLE", "warning", fmt.Sprintf(
+			"The repository of source %s is not available locally at the locked revisions, so its entries were "+
+				"checked against the lock alone; run `stele sources resolve` to fetch it.", source.Name), "", 0, "")}
+	case result.problem != "":
+		return []Diagnostic{at("SOURCE_LOCATOR_UNRESOLVED", "error", fmt.Sprintf(
+			"The locked reference %s %s does not resolve: %s.", entry.Source, entry.Locator, result.problem))}
+	case result.mismatch:
+		return []Diagnostic{at("SOURCE_LOCK_MISMATCH", "error", fmt.Sprintf(
+			"The text of %s %s at %s does not match its lock entry's digest.", entry.Source, entry.Locator,
+			entry.Version))}
+	}
+	return nil
+}
+
+// checkGitEntry reads a Git entry's locator at the entry's version.
+func checkGitEntry(root string, source sourceConfig, entry SourceLockEntry) gitCheck {
+	locator, problem := parseGitLocator(entry.Locator)
+	if problem != "" {
+		return gitCheck{problem: problem}
+	}
+	text, problem, err := resolveGitText(root, source, locator, entry.Version)
+	switch {
+	case err != nil:
+		return gitCheck{unavailable: true}
+	case problem != "":
+		return gitCheck{problem: problem}
+	}
+	return gitCheck{mismatch: sourceDigest(text) != entry.Digest}
+}
+
+// declaredSourceNames lists the configured sources for a message.
+func declaredSourceNames(registry *sourceRegistry) string {
+	names := registry.names()
+	if len(names) == 0 {
+		return "none"
+	}
+	return strings.Join(names, ", ")
+}
+
+// sourcePolicyDiagnostics reports, under requireSources warn or error, each
+// requirement and scenario of a change without a reference of its own, of its
+// requirement, or of the change.
+//
+// @implements req.specsources.577310ca31fc
+func sourcePolicyDiagnostics(require string, parsed ParsedSpecs) []Diagnostic {
+	if require != requireSourcesWarn && require != requireSourcesError {
+		return nil
+	}
+	changeCovered := false
+	for _, reference := range parsed.ChangeSources {
+		changeCovered = changeCovered || reference.appliesToItems()
+	}
+	severity := choose(require == requireSourcesError, "error", "warning")
+	diagnostics := make([]Diagnostic, 0)
+	missing := func(kind, id, title string, at Source) {
+		diagnostics = append(diagnostics, diagnostic("SOURCE_MISSING", severity, fmt.Sprintf(
+			"The %s %q has no source reference of its own, of its requirement, or of its change; record where it "+
+				"came from, or none assumption.", kind, title), at.Path, at.Line, id))
+	}
+	for _, requirement := range parsed.Requirements {
+		requirementCovered := changeCovered || len(requirement.Sources) > 0
+		if !requirementCovered {
+			missing("requirement", requirement.ID, requirement.Title, requirement.Source)
+		}
+		for _, scenario := range requirement.Scenarios {
+			if !requirementCovered && len(scenario.Sources) == 0 {
+				missing("scenario", scenario.ID, scenario.Title, scenario.Source)
+			}
+		}
+	}
+	return diagnostics
+}

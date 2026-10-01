@@ -64,6 +64,7 @@ func deriveReviewAttention(snapshot ReviewSnapshotV1) []ReviewAttentionItem {
 	list := attentionList{}
 	addHumanReviewAttention(list, ReviewTarget{Kind: snapshot.Scope.Kind, ID: snapshot.Scope.ID},
 		snapshot.HumanReview, true)
+	addSourceAttention(list, snapshot)
 	if snapshot.Plan != nil {
 		addPlanAttention(list, *snapshot.Plan)
 		addDesignAttention(list, snapshot, snapshot.Plan.DesignCoverage)
@@ -265,6 +266,8 @@ func focusReviewAttention(
 		target := item.Target
 		var keep bool
 		switch {
+		case target.Kind == full.Scope.Kind && strings.HasPrefix(item.Code, "source-"):
+			keep = true
 		case target.Kind == "artifact" || target.Kind == full.Scope.Kind:
 			keep = false
 		case target.Kind == "ui-design":

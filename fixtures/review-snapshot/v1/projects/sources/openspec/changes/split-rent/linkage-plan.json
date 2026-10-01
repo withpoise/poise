@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 2,
+  "changeId": "split-rent",
+  "scenarios": {
+    "scn.rent.4d5e6f7a8b9c": {
+      "evidence": [
+        {
+          "id": "scn.rent.4d5e6f7a8b9c.unit",
+          "level": "unit",
+          "rationale": "Splitting is pure arithmetic.",
+          "placement": "tests/rent.test.ts"
+        }
+      ]
+    },
+    "scn.rent.5e6f7a8b9c0d": {
+      "evidence": [
+        {
+          "id": "scn.rent.5e6f7a8b9c0d.unit",
+          "level": "unit",
+          "rationale": "Rounding is pure arithmetic.",
+          "placement": "tests/rent.test.ts"
+        }
+      ]
+    }
+  }
+}

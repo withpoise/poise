@@ -27,3 +27,11 @@
 ## Impact
 
 <!-- Affected code, APIs, dependencies, systems -->
+
+## Sources
+
+<!-- Optional. What this change came from: the ticket, message, or document that asked for it,
+     one reference per line, such as `- Source: linear ENG-412`. The source name is declared
+     in stele.config.json. Add a relation after the locator when it is not derived-from:
+     contradicts, dropped, or assumption; `- Source: none assumption` marks a guess.
+     Cite only what you actually read, then run `stele sources resolve`. -->

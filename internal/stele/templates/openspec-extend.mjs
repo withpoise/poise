@@ -42,6 +42,15 @@ const VERIFICATION_RULES = [
 const DESIGN_RULES = [
   "Stele: keep evidence entries and their approval in the change's linkage-plan.json, as the stele-plan skill describes; design.md explains the technical approach and discusses verification strategy only where it explains a design decision.",
 ];
+const SOURCES_HEADING = "## Sources";
+const SOURCES_SECTION = `${SOURCES_HEADING}
+
+<!-- Optional. What this change came from: the ticket, message, or document that asked for it,
+     one reference per line, such as \`- Source: linear ENG-412\`. The source name is declared
+     in stele.config.json. Add a relation after the locator when it is not derived-from:
+     contradicts, dropped, or assumption; \`- Source: none assumption\` marks a guess.
+     Cite only what you actually read, then run \`stele sources resolve\`. -->
+`;
 const PLAN_TEMPLATE = `${JSON.stringify(
   { schemaVersion: 2, changeId: "<change>", scenarios: {} },
   null,
@@ -126,6 +135,22 @@ function annotateSpecTemplate(schemaDir) {
   }
 }
 
+// addSourcesSection ends the schema's proposal template with the optional
+// Sources section, unless it already has one.
+function addSourcesSection(schemaDir) {
+  const file = path.join(schemaDir, "templates", "proposal.md");
+  let content;
+  try {
+    content = readFileSync(file, "utf8");
+  } catch {
+    notes.push("The stele schema has no templates/proposal.md; Stele did not add the Sources section.");
+    return;
+  }
+  if (!content.split("\n").includes(SOURCES_HEADING)) {
+    writes.push([file, `${content.trimEnd()}\n\n${SOURCES_SECTION}`]);
+  }
+}
+
 function patchSchema(schemaDir) {
   const file = path.join(schemaDir, "schema.yaml");
   const doc = parse(file);
@@ -163,6 +188,7 @@ function patchSchema(schemaDir) {
   writes.push([file, doc.toString()]);
   writes.push([path.join(schemaDir, "templates", "linkage-plan.json"), PLAN_TEMPLATE]);
   annotateSpecTemplate(schemaDir);
+  addSourcesSection(schemaDir);
 }
 
 function mergeConfig(file) {

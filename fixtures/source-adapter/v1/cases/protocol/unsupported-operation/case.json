@@ -1,0 +1,5 @@
+{
+  "description": "An operation the protocol does not define is refused",
+  "request": { "protocolVersion": 1, "operation": "delete" },
+  "expect": { "exitCode": 2 }
+}

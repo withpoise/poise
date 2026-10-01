@@ -146,6 +146,12 @@ func languageCommand(arguments []string, stdout, stderr io.Writer) int {
 }
 
 func parseLanguageConformance(arguments []string) (languageConformanceOptions, error) {
+	return parseConformanceOptions(arguments, errLanguageUsage)
+}
+
+// parseConformanceOptions reads the options of a conformance command, whose
+// usage names the command.
+func parseConformanceOptions(arguments []string, usage error) (languageConformanceOptions, error) {
 	options := languageConformanceOptions{timeout: languageDefaultTimeout}
 	for index := 0; index < len(arguments); index++ {
 		argument := arguments[index]
@@ -160,7 +166,7 @@ func parseLanguageConformance(arguments []string) (languageConformanceOptions, e
 		}
 		if !inline {
 			if index+1 >= len(arguments) || !slices.Contains([]string{"--fixtures", "--cases", "--timeout"}, name) {
-				return options, fmt.Errorf("unknown or incomplete option %s; %w", argument, errLanguageUsage)
+				return options, fmt.Errorf("unknown or incomplete option %s; %w", argument, usage)
 			}
 			index++
 			value = arguments[index]
@@ -177,11 +183,11 @@ func parseLanguageConformance(arguments []string) (languageConformanceOptions, e
 			}
 			options.timeout = timeout
 		default:
-			return options, fmt.Errorf("unknown option %s; %w", name, errLanguageUsage)
+			return options, fmt.Errorf("unknown option %s; %w", name, usage)
 		}
 	}
 	if len(options.command) == 0 {
-		return options, errLanguageUsage
+		return options, usage
 	}
 	return options, nil
 }

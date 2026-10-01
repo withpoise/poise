@@ -1,0 +1,252 @@
+0
+{
+  "schemaVersion": 1,
+  "phase": "implementation",
+  "scope": {
+    "kind": "change",
+    "id": "todo-edit"
+  },
+  "selection": {},
+  "digest": "sha256:a6702153144a78e6e47e51a5833e76f2ab111352291471ff18a94fcdb0573e1f",
+  "repository": {
+    "dirty": true,
+    "inputDigest": "sha256:5ae911f28104fc6a603fa716a1081557ed827c3ccc9c7dc6960008b43d1b968e"
+  },
+  "status": {
+    "planApproval": "unapproved",
+    "linkage": "linked",
+    "execution": "passed",
+    "humanReview": "not-reviewed"
+  },
+  "implementation": {
+    "specifications": [
+      {
+        "path": "openspec/changes/todo-edit/specs/todo/spec.md",
+        "requirements": [
+          {
+            "id": "req.todo.0123456789ab",
+            "title": "Add a todo",
+            "text": "The application SHALL add a todo from entered text without surrounding whitespace.",
+            "source": {
+              "path": "openspec/changes/todo-edit/specs/todo/spec.md",
+              "line": 4
+            },
+            "links": [
+              {
+                "kind": "design",
+                "path": "openspec/changes/todo-edit/design.md",
+                "line": 3
+              }
+            ],
+            "linkage": "linked",
+            "implementations": [
+              {
+                "path": "src/todo.mts",
+                "line": 1,
+                "selector": "addTodo",
+                "summary": "addTodo at src/todo.mts:1",
+                "digest": "sha256:5281c5cb70349771c93344dd539998f8de780efc5f3eb9be8a61961cb68c60f9",
+                "excerpt": {
+                  "availability": "available",
+                  "language": "typescript",
+                  "startLine": 2,
+                  "endLine": 3,
+                  "focusLine": 2,
+                  "text": "export function addTodo(text: string): { text: string } { return { text: text.trim() }; }\n",
+                  "documentState": "saved"
+                }
+              }
+            ],
+            "scenarios": [
+              {
+                "id": "scn.todo.abcdef012345",
+                "title": "Save entered text",
+                "text": "- **WHEN** a user enters a todo\n- **THEN** the todo is saved",
+                "steps": [
+                  {
+                    "keyword": "WHEN",
+                    "text": "a user enters a todo"
+                  },
+                  {
+                    "keyword": "THEN",
+                    "text": "the todo is saved"
+                  }
+                ],
+                "source": {
+                  "path": "openspec/changes/todo-edit/specs/todo/spec.md",
+                  "line": 9
+                },
+                "linkage": "linked",
+                "execution": "passed",
+                "evidence": [
+                  {
+                    "id": "scn.todo.abcdef012345.unit",
+                    "level": "unit",
+                    "rationale": "Pure logic.",
+                    "approval": "unapproved",
+                    "suggestion": true,
+                    "linkage": "linked",
+                    "execution": {
+                      "status": "passed",
+                      "freshness": "current"
+                    },
+                    "sourceComparison": {
+                      "status": "unknown"
+                    },
+                    "tests": [
+                      {
+                        "path": "tests/todo.test.mts",
+                        "line": 4,
+                        "selector": "saves entered text",
+                        "summary": "unit test \"saves entered text\" at tests/todo.test.mts:4",
+                        "digest": "sha256:b5be7bc19e85ca525524ff80dbc70d4bc2583772614c791fac51f9bebe3ca739",
+                        "run": {
+                          "outcome": "passed",
+                          "comparison": "unknown"
+                        },
+                        "excerpt": {
+                          "availability": "available",
+                          "language": "typescript",
+                          "startLine": 5,
+                          "endLine": 6,
+                          "focusLine": 5,
+                          "text": "void test(\"saves entered text\", (): void =\u003e { assert.equal(addTodo(\" ship \").text, \"ship\"); });\n",
+                          "documentState": "saved"
+                        }
+                      }
+                    ],
+                    "actions": [
+                      {
+                        "kind": "run",
+                        "scope": {
+                          "kind": "change",
+                          "id": "todo-edit"
+                        },
+                        "evidenceIds": [
+                          "scn.todo.abcdef012345.unit"
+                        ],
+                        "targets": [
+                          {
+                            "path": "tests/todo.test.mts",
+                            "selector": "saves entered text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "humanReview": {
+                  "status": "not-reviewed"
+                },
+                "actions": [
+                  {
+                    "kind": "run",
+                    "scope": {
+                      "kind": "change",
+                      "id": "todo-edit"
+                    },
+                    "evidenceIds": [
+                      "scn.todo.abcdef012345.unit"
+                    ],
+                    "targets": [
+                      {
+                        "path": "tests/todo.test.mts",
+                        "selector": "saves entered text"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "humanReview": {
+              "status": "not-reviewed"
+            }
+          }
+        ],
+        "humanReview": {
+          "status": "not-reviewed"
+        }
+      }
+    ]
+  },
+  "specChanges": [
+    {
+      "capability": "todo",
+      "requirements": [
+        {
+          "id": "req.todo.0123456789ab",
+          "title": "Add a todo",
+          "kind": "modified",
+          "before": "### Requirement: Add a todo\n\nThe application SHALL add a todo from entered text.\n\n#### Scenario: Save entered text\n\n- **WHEN** a user enters a todo\n- **THEN** the todo is saved",
+          "after": "### Requirement: Add a todo\n\nThe application SHALL add a todo from entered text without surrounding whitespace.\n\n#### Scenario: Save entered text\n\n- **WHEN** a user enters a todo\n- **THEN** the todo is saved"
+        }
+      ]
+    }
+  ],
+  "attention": [
+    {
+      "class": "pending-decision",
+      "code": "human-review-pending",
+      "reason": "No reviewer has signed off on this review yet",
+      "target": {
+        "kind": "change",
+        "id": "todo-edit"
+      }
+    },
+    {
+      "class": "suggestion",
+      "code": "evidence-suggested",
+      "reason": "Proposed unit evidence scn.todo.abcdef012345.unit awaits explicit plan approval",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.todo.abcdef012345.unit",
+        "path": "openspec/changes/todo-edit/specs/todo/spec.md",
+        "requirementId": "req.todo.0123456789ab",
+        "scenarioId": "scn.todo.abcdef012345"
+      }
+    }
+  ],
+  "attentionTotal": 2,
+  "humanReview": {
+    "status": "not-reviewed"
+  },
+  "actions": [
+    {
+      "kind": "run",
+      "scope": {
+        "kind": "change",
+        "id": "todo-edit"
+      },
+      "evidenceIds": [
+        "scn.todo.abcdef012345.unit"
+      ],
+      "targets": [
+        {
+          "path": "tests/todo.test.mts",
+          "selector": "saves entered text"
+        }
+      ]
+    },
+    {
+      "kind": "approve-plan",
+      "scope": {
+        "kind": "change",
+        "id": "todo-edit"
+      },
+      "evidenceIds": [
+        "scn.todo.abcdef012345.unit"
+      ]
+    },
+    {
+      "kind": "record-review",
+      "scope": {
+        "kind": "change",
+        "id": "todo-edit"
+      },
+      "decisions": [
+        "approved",
+        "changes-requested"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,189 @@
+0
+{
+  "schemaVersion": 1,
+  "project": {
+    "name": "project"
+  },
+  "repository": {
+    "dirty": true,
+    "inputDigest": "sha256:e39393f2534a3b2736b385738220cfd604b293252d791bdebb56d444e9738bf3"
+  },
+  "digest": "sha256:381fc7417d92c90cb3b00bcbdd099d4a0f233b5249ebbef9b98b31959390be8b",
+  "selection": {},
+  "capabilities": [
+    {
+      "id": "todo",
+      "path": "openspec/specs/todo/spec.md",
+      "purpose": "Record the todos a user enters, so the user can manage the work later.",
+      "changes": [
+        "todo-edit"
+      ],
+      "counts": {
+        "requirements": 1,
+        "scenarios": 1,
+        "execution": {
+          "passed": 1,
+          "failed": 0,
+          "stale": 0,
+          "notRun": 0
+        }
+      },
+      "humanReview": {
+        "status": "not-reviewed"
+      },
+      "requirements": [
+        {
+          "id": "req.todo.0123456789ab",
+          "title": "Add a todo",
+          "text": "The application SHALL add a todo from entered text.",
+          "source": {
+            "path": "openspec/specs/todo/spec.md",
+            "line": 9
+          },
+          "linkage": "linked",
+          "implementations": [
+            {
+              "path": "src/todo.mts",
+              "line": 1,
+              "selector": "addTodo",
+              "summary": "addTodo at src/todo.mts:1",
+              "digest": "sha256:5281c5cb70349771c93344dd539998f8de780efc5f3eb9be8a61961cb68c60f9"
+            }
+          ],
+          "humanReview": {
+            "status": "not-reviewed"
+          },
+          "scenarios": [
+            {
+              "id": "scn.todo.abcdef012345",
+              "title": "Save entered text",
+              "text": "- **WHEN** a user enters a todo\n- **THEN** the todo is saved",
+              "steps": [
+                {
+                  "keyword": "WHEN",
+                  "text": "a user enters a todo"
+                },
+                {
+                  "keyword": "THEN",
+                  "text": "the todo is saved"
+                }
+              ],
+              "source": {
+                "path": "openspec/specs/todo/spec.md",
+                "line": 14
+              },
+              "linkage": "linked",
+              "execution": "passed",
+              "evidence": [
+                {
+                  "id": "scn.todo.abcdef012345.unit",
+                  "level": "unit",
+                  "rationale": "Pure logic.",
+                  "approval": "unapproved",
+                  "suggestion": true,
+                  "linkage": "linked",
+                  "execution": {
+                    "status": "passed",
+                    "freshness": "current"
+                  },
+                  "sourceComparison": {
+                    "status": "unknown"
+                  },
+                  "tests": [
+                    {
+                      "path": "tests/todo.test.mts",
+                      "line": 4,
+                      "selector": "saves entered text",
+                      "summary": "unit test \"saves entered text\" at tests/todo.test.mts:4",
+                      "digest": "sha256:b5be7bc19e85ca525524ff80dbc70d4bc2583772614c791fac51f9bebe3ca739",
+                      "run": {
+                        "outcome": "passed",
+                        "comparison": "unknown"
+                      }
+                    }
+                  ],
+                  "actions": []
+                }
+              ],
+              "humanReview": {
+                "status": "not-reviewed"
+              },
+              "actions": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "id": "todo-edit",
+      "stage": "planned",
+      "basis": {
+        "planApproval": {
+          "status": "unapproved",
+          "approved": 0,
+          "stale": 0,
+          "total": 1
+        },
+        "tasks": {
+          "done": 0,
+          "total": 1
+        },
+        "anchored": true,
+        "verdicts": {
+          "linkage": "fail",
+          "execution": "passed",
+          "overall": "fail"
+        },
+        "humanReview": "not-reviewed"
+      },
+      "blockedBy": [
+        "plan-unapproved",
+        "tasks-incomplete",
+        "linkage-failing",
+        "human-review-pending"
+      ],
+      "counts": {
+        "requirements": 1,
+        "scenarios": 1
+      },
+      "attentionTotal": 2,
+      "capabilities": [
+        "todo"
+      ]
+    }
+  ],
+  "attention": [
+    {
+      "scope": {
+        "kind": "change",
+        "id": "todo-edit"
+      },
+      "class": "pending-decision",
+      "code": "plan-unapproved",
+      "reason": "1 of 1 verification-plan entries of change todo-edit await approval",
+      "target": {
+        "kind": "change",
+        "id": "todo-edit"
+      }
+    },
+    {
+      "scope": {
+        "kind": "specs",
+        "id": "specs"
+      },
+      "class": "suggestion",
+      "code": "evidence-suggested",
+      "reason": "Proposed unit evidence scn.todo.abcdef012345.unit awaits explicit plan approval",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.todo.abcdef012345.unit",
+        "path": "openspec/specs/todo/spec.md",
+        "requirementId": "req.todo.0123456789ab",
+        "scenarioId": "scn.todo.abcdef012345"
+      }
+    }
+  ],
+  "attentionTotal": 2
+}

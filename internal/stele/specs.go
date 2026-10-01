@@ -85,6 +85,7 @@ func parseScopeSpecs(root string, scope verificationScope) (ParsedSpecs, error) 
 		resolveSpecTargets(&parsed, scope.targets)
 		compareDeltaTargets(root, scope, &parsed)
 		resolveSpecLinks(root, scope, &parsed)
+		checkSpecSources(root, scope, &parsed)
 		sort.Slice(parsed.Diagnostics, func(i, j int) bool {
 			return diagnosticKey(parsed.Diagnostics[i]) < diagnosticKey(parsed.Diagnostics[j])
 		})
@@ -231,7 +232,7 @@ func (parser *specFileParser) parseLine(line string) {
 		return
 	}
 	meta, isMetadata := readMetadataLine(line)
-	if isMetadata && meta.key == metadataLink && parser.parseReliesOnLine(meta.value) {
+	if isMetadata && parser.parseBlockMetadata(meta) {
 		parser.consume(meta)
 		return
 	}
@@ -263,6 +264,18 @@ func (parser *specFileParser) parseLine(line string) {
 	}
 }
 
+// parseBlockMetadata records a link or source line of a heading's metadata
+// block and reports whether the line is metadata rather than text.
+func (parser *specFileParser) parseBlockMetadata(meta metadataLine) bool {
+	switch meta.key {
+	case metadataLink:
+		return parser.parseReliesOnLine(meta.value)
+	case metadataSource:
+		return parser.parseSourceLine(meta.value)
+	}
+	return false
+}
+
 // consume records a metadata line that verification reads, and reports it
 // when its form is not the one of its file. The line stays metadata, so one
 // line of the wrong form never hides an ID or enters text.
@@ -278,7 +291,7 @@ func (parser *specFileParser) consume(meta metadataLine) {
 		return
 	}
 	written := choose(meta.form == metadataVisible,
-		"a visible "+choose(meta.key == metadataID, "`Verification-ID:`", "`Relies on:`")+" line",
+		"a visible `"+visibleMetadataKey[meta.key]+"` line",
 		"an `<!-- "+meta.key+": … -->` comment")
 	parser.diagnostics = append(parser.diagnostics, diagnostic("SPEC_METADATA_FORM", "error",
 		fmt.Sprintf("Line %d is %s, but this specification is format %s, which writes %s; "+

@@ -31,6 +31,8 @@ type verificationScope struct {
 	ui *UiConfig
 	// storage is the artifactStorage object, nil without one.
 	storage *ArtifactStorageConfig
+	// sources is the source registry and requireSources policy, nil for none.
+	sources *sourceRegistry
 }
 
 func changeScope(changeID string) verificationScope {
@@ -76,7 +78,7 @@ func (parsed options) baseScope() verificationScope {
 	return verificationScope{
 		backend: parsed.backend, unannotated: parsed.unannotated,
 		targets: parsed.projectTargets, selected: parsed.selectedTargets, ui: parsed.uiConfig,
-		storage: parsed.artifactStorage,
+		storage: parsed.artifactStorage, sources: parsed.sourceRegistry,
 	}
 }
 

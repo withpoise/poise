@@ -88,8 +88,7 @@ An adapter keeps one responsibility that matters for drift: it normalizes volati
       "url": "https://github.com/acme/legacy/blob/4f2a…/app/models/rent.rb#L10-L42",
       "version": "4f2a…",
       "digest": "sha256:…",
-      "excerpt": "  def split_rent(…)\n …",
-      "excerptTruncated": false,
+      "excerpt": { "text": "  def split_rent(…)\n …", "truncated": false },
       "resolvedAt": "2026-10-01T09:12:44Z"
     }
   ]

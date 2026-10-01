@@ -11,10 +11,14 @@ import (
 // variable, so a run from a Git hook never reaches the hook's repository.
 //
 // With STELE_TEST_LANGUAGE_ADAPTER set, the test binary is a language adapter
-// instead; see language_adapter_stub_test.go.
+// instead; see language_adapter_stub_test.go. With STELE_TEST_SOURCE_ADAPTER
+// set, it is a source adapter; see sources_helpers_test.go.
 func TestMain(m *testing.M) {
 	if mode := os.Getenv(languageStubModeVariable); mode != "" {
 		os.Exit(runLanguageStub(mode, os.Stdin, os.Stdout, os.Stderr))
+	}
+	if mode := os.Getenv(sourceStubModeVariable); mode != "" {
+		os.Exit(runSourceStub(mode, os.Stdin, os.Stdout, os.Stderr))
 	}
 	for _, name := range []string{"GITHUB_ACTIONS", "GITHUB_WORKSPACE", "GITHUB_STEP_SUMMARY"} {
 		if err := os.Unsetenv(name); err != nil {

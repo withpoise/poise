@@ -1,7 +1,8 @@
 # Canonical `ProjectSnapshotV1` fixtures
 
 These snapshots are composed by Stele's real project composer from the
-committed `projects/bookshop` fixture project, as `fixture.json` scripts it.
+committed `projects/bookshop` and `projects/rentals` fixture projects, as
+`fixture.json` scripts them.
 They are the shared contract between open Stele and every project browser,
 and they ship in the `@jensvansteen/stele-spec` package.
 
@@ -16,8 +17,15 @@ and they ship in the `@jensvansteen/stele-spec` package.
   and no specification yet.
 - `project-outline.json`: the outline page of the same state.
 - `project-capability.json`: the `catalog` page of the same state.
+- `project-sources.json`: the complete snapshot of `rentals`, a project that
+  uses sources. Its requirement's `lineage` names the archived change that
+  added it and the later one that modified it, each with its proposal
+  `sources`; its scenarios list only the changes that shaped them, one with a
+  `contradicts` reference of its own; the active change `weekly-rent` is
+  `pending`; `sourceCoverage` lists every referenced locator per source; and a
+  drifted proposal source adds a `source-drift` attention item.
 
-All three carry the same digest. Regenerate with `go run ./tools/reviewfixtures`,
+The three `bookshop` snapshots carry the same digest. Regenerate with `go run ./tools/reviewfixtures`,
 check with `go run ./tools/reviewfixtures --check`, and prepare the fixture
 project for a browser's tests with
 `go run ./tools/reviewfixtures --materialize DIR --project bookshop`. See the

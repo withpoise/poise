@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stele.dev/schemas/source-adapter/v1/response.schema.json",
+  "title": "Stele source-adapter response, protocol version 1",
+  "description": "What a source adapter writes to standard output, exiting with code 0. Stele computes each result's digest and excerpt from its text. See docs/reference/source-adapters.md.",
+  "oneOf": [{ "$ref": "#/$defs/describe" }, { "$ref": "#/$defs/resolve" }],
+  "$defs": {
+    "adapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+        "version": { "type": "string", "pattern": "^\\S+$" }
+      }
+    },
+    "describe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocolVersion", "adapter", "protocolVersions"],
+      "properties": {
+        "protocolVersion": { "const": 1 },
+        "adapter": { "$ref": "#/$defs/adapter" },
+        "protocolVersions": { "type": "array", "contains": { "const": 1 }, "items": { "type": "integer" } },
+        "locator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["description"],
+          "properties": {
+            "description": { "type": "string", "minLength": 1 },
+            "example": { "type": "string" }
+          }
+        }
+      }
+    },
+    "resolve": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocolVersion", "adapter", "results"],
+      "properties": {
+        "protocolVersion": { "const": 1 },
+        "adapter": { "$ref": "#/$defs/adapter", "description": "The adapter the describe response named." },
+        "results": {
+          "description": "One result per requested locator, in the request's order.",
+          "type": "array",
+          "items": { "oneOf": [{ "$ref": "#/$defs/content" }, { "$ref": "#/$defs/error" }] }
+        }
+      }
+    },
+    "content": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["locator", "title", "text"],
+      "properties": {
+        "locator": { "type": "string" },
+        "title": { "type": "string", "minLength": 1, "pattern": "^[^\\r\\n]*$" },
+        "text": { "type": "string", "description": "The source's text, at most 1 MiB of UTF-8, normalized by the adapter so only meaningful changes count as drift." },
+        "url": { "type": "string", "pattern": "^https?://\\S+$" },
+        "version": { "type": "string", "pattern": "^\\S+$", "description": "The source's own version, such as an edit time." }
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["locator", "error"],
+      "properties": {
+        "locator": { "type": "string" },
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "message"],
+          "properties": {
+            "code": { "enum": ["not-found", "forbidden", "unavailable", "invalid-locator"] },
+            "message": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    }
+  }
+}

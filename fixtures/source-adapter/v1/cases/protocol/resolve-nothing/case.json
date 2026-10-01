@@ -1,0 +1,8 @@
+{
+  "description": "A resolve request without locators gets an empty result list",
+  "request": { "protocolVersion": 1, "operation": "resolve", "source": "docs", "options": {}, "locators": [] },
+  "expect": {
+    "exitCode": 0,
+    "response": { "protocolVersion": 1, "adapter": { "name": "any", "version": "0" }, "results": [] }
+  }
+}

@@ -627,3 +627,49 @@ func TestInitCommandReportsSetupFailures(t *testing.T) {
 		t.Fatalf("init with a failing setup = %d, %q", code, stderr.String())
 	}
 }
+
+// @verifies scn.specsources.20f8a2796c54.integration
+func TestInitInstallsTheCitationGuidance(t *testing.T) {
+	root := openSpecOnlyProject(t)
+	steleInit(t, root)
+	openSpec(t, root, "new", "change", "demo")
+	var instructions struct {
+		Template string `json:"template"`
+	}
+	openSpecJSON(t, root, &instructions, "instructions", "proposal", "--change", "demo")
+	if !strings.Contains(instructions.Template, "\n## Sources\n") ||
+		!strings.Contains(instructions.Template, "`- Source: none assumption` marks a guess") {
+		t.Fatalf("proposal template = %q", instructions.Template)
+	}
+	propose := readTestFile(t, root, ".agents/skills/stele-propose/SKILL.md")
+	plan := readTestFile(t, root, ".agents/skills/stele-plan/SKILL.md")
+	for _, want := range []string{
+		"in the proposal's `## Sources` section",
+		"only for a more specific source",
+		"Reference only what you actually read",
+		"`<!-- source: none assumption -->`",
+		"run `stele sources resolve`",
+		"`stele sources record <source> <locator>`",
+		"ask the human before running `stele sources accept <source> <locator>`",
+	} {
+		if !strings.Contains(plan, want) {
+			t.Errorf("the stele-plan skill lacks %q", want)
+		}
+	}
+	if !strings.Contains(propose, "Sources section of the `stele-plan` skill") {
+		t.Fatalf("the stele-propose skill does not point to the Sources guidance:\n%s", propose)
+	}
+	template := readTestFile(t, root, "openspec/schemas/stele/templates/proposal.md")
+	steleInit(t, root, "--refresh-schema")
+	if readTestFile(t, root, "openspec/schemas/stele/templates/proposal.md") != template ||
+		strings.Count(template, "## Sources") != 1 {
+		t.Fatal("refreshing the schema added the Sources section twice")
+	}
+	if err := os.Remove(filepath.Join(root, "openspec", "schemas", "stele", "templates", "proposal.md")); err != nil {
+		t.Fatal(err)
+	}
+	if output := steleInit(t, root, "--refresh-schema"); !strings.Contains(output, "no templates/proposal.md") &&
+		!fileExists(filepath.Join(root, "openspec", "schemas", "stele", "templates", "proposal.md")) {
+		t.Fatalf("init output = %q", output)
+	}
+}

@@ -144,6 +144,25 @@
           "phase": "implementation"
         }
       ]
+    },
+    {
+      "project": "projects/sources",
+      "change": "split-rent",
+      "commit": {
+        "author": "Stele Fixtures <fixtures@stele.invalid>",
+        "date": "2026-10-01T12:00:00Z",
+        "message": "Sources fixture"
+      },
+      "snapshots": [
+        {
+          "file": "plan-sources.json",
+          "phase": "plan"
+        },
+        {
+          "file": "implementation-sources.json",
+          "phase": "implementation"
+        }
+      ]
     }
   ]
 }

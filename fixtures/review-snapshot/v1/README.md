@@ -1,8 +1,8 @@
 # Canonical `ReviewSnapshotV1` fixtures
 
 These snapshots are composed by Stele's real review composer from the committed
-`projects/checkout`, `projects/checkout-ui`, `projects/share`, and
-`projects/revise` fixture projects, as `fixture.json` scripts them. They are the shared contract between open Stele and
+`projects/checkout`, `projects/checkout-ui`, `projects/share`,
+`projects/revise`, and `projects/sources` fixture projects, as `fixture.json` scripts them. They are the shared contract between open Stele and
 every review renderer, and they ship in the `@jensvansteen/stele-spec` package.
 
 - `plan-change.json`, `plan-scenario.json`: plan-phase reviews of the change and
@@ -29,6 +29,13 @@ every review renderer, and they ship in the `@jensvansteen/stele-spec` package.
   `after` Markdown from the delta, and the previous name of the renamed one;
   the removed requirement keeps its baseline text with both scenarios. Every
   change snapshot carries `specChanges`; the other fixtures only add.
+- `plan-sources.json`, `implementation-sources.json`: both phases of
+  `split-rent`, whose proposal names a Linear issue and a Notion page with
+  changed drift as `changeSources`, whose requirement has a legacy reference
+  without a lock entry, and whose scenarios carry a `contradicts` reference and
+  `none assumption`. Their `sourceEntries` hold the lock entries with excerpts,
+  the drifted one with its observed excerpt, and their attention holds a
+  `source-drift` and a `source-unresolved` item.
 
 Regenerate with `go run ./tools/reviewfixtures`, check with
 `go run ./tools/reviewfixtures --check`, and prepare the fixture project for a

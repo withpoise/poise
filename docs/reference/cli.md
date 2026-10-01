@@ -31,6 +31,9 @@ stele mcp --root PATH
 stele artifacts push [DIGEST...] [--dry-run] [--evidence-file PATH] [--root PATH] [--json]
 stele artifacts url DIGEST [--expires DURATION] [--evidence-file PATH] [--root PATH] [--json]
 stele language conformance [--fixtures DIR] [--cases DIR] [--timeout DURATION] [--json] -- <command> [arguments...]
+stele sources resolve|refresh [--source NAME] [--root PATH] [--json]
+stele sources accept|record SOURCE LOCATOR [--root PATH] [--json]
+stele sources conformance [--fixtures DIR] [--cases DIR] [--timeout DURATION] [--json] -- <command> [arguments...]
 stele lsp
 stele help
 stele version
@@ -555,6 +558,25 @@ The output lists one line per artifact with its outcome, digest, and path, and t
 
 Proves that a language adapter implements the [language-adapter protocol](/reference/language-adapters). It describes the adapter, then runs every protocol case and every case of a language the adapter describes from the package's `fixtures/language-adapter/v1`, or from `--fixtures DIR`, and the cases in `--cases DIR`. Each case runs in a fresh copy of its project; an analyze case must answer with the expected response and, run again with its files in reverse order, with the same bytes. The adapter command runs without a shell from the current directory, and is stopped after `--timeout` (default `60s`). It exits with `0` when every case passes, `1` when any fails, and `2` for invalid arguments or an adapter that cannot be described. `--json` writes the results, with each passed analyze case's output digest. The command reads no project and ignores `stele.config.json`.
 
+## `stele sources`
+
+Resolves, refreshes, and records the [sources](/guide/sources) that specifications and proposals reference. Every subcommand accepts `--root PATH` and `--json`, reads `stele.config.json`, and writes only `openspec/sources.lock.json` (and, for Git sources given by URL, the cache in `.stele/cache/sources/`). Verification never runs these commands or any adapter: it reads the lock and Git.
+
+| Command | What it does | Exit code |
+|---|---|---|
+| `stele sources resolve` | Adds a lock entry for every reference in use without one: current specifications, active changes' delta specs and proposals, and archived proposals. Git sources are read at their pinned revision, `command` and `mcp` sources through their adapter in one request per source. References of `recorded` sources are listed as needing `stele sources record`. Removes entries no reference uses, fetches Git sources given by URL, and leaves every other entry byte for byte unchanged. | `0` when every reference in use has an entry, `1` otherwise |
+| `stele sources refresh [--source NAME]` | Resolves every entry in use again. Unchanged text leaves the entry unchanged, except that a Git entry moves to the configured revision. Changed text is recorded as `drift` beside the recorded content, and a source that is not found as `missing` drift. Never edits a specification or proposal. | `0` when nothing in use has drift and every entry could be resolved, `1` otherwise |
+| `stele sources accept SOURCE LOCATOR` | Makes the observed content of an entry's `changed` drift its content. | `2` for an entry without drift or with `missing` drift |
+| `stele sources record SOURCE LOCATOR` | Reads `{"title", "text", "url"?, "version"?}` from standard input and records it for a `recorded`, `command`, or `mcp` source, as an entry with adapter `recorded`, or as drift of an existing entry with other content. | `2` for invalid input or a `git` source; `1` when it recorded drift |
+| `stele sources conformance [--fixtures DIR] [--cases DIR] [--timeout DURATION] -- <command>` | Proves that a source adapter implements the [source adapter protocol](/reference/source-adapters), against the package's `fixtures/source-adapter/v1` and the cases in `--cases`. Every resolve case runs twice and must write the same bytes. | `0` when every case passes, `1` when any fails, `2` when the adapter cannot be described |
+
+`stele.config.json` declares the sources:
+
+| Field | Meaning |
+|---|---|
+| `sources` | An object from source name (a lowercase letter followed by lowercase letters, digits, or hyphens; never `none`) to its configuration: `adapter` (`git`, `command`, `mcp`, or `recorded`), `excerpt` (default `true`; `false` keeps excerpt text out of the committed lock), and the adapter's options. See the [source adapter reference](/reference/source-adapters#configuration). |
+| `requireSources` | `off` (default), `warn`, or `error`: report `SOURCE_MISSING` for behavior a change adds, modifies, or renames without a source. |
+
 ## `stele lsp`
 
 Runs the Stele language server: a Language Server Protocol server that reads JSON-RPC messages from standard input and writes them to standard output, for editors. Standard output carries only protocol messages; logs go to standard error. It takes no options; `stele lsp --help` prints its usage and exits with code `0`. It serves every workspace folder that contains `openspec/` or `stele.config.json`, with every scope, like `--all`. The session exits with code `0` on `exit` after `shutdown`, and with code `1` on `exit` or the end of input without `shutdown`.
@@ -975,6 +997,14 @@ Every code belongs to one stage, and the report prints its meaning and fix:
 | `SPEC_LINK_REMOVED` | Specifications | A change removes a requirement that current requirements rely on without changing them |
 | `SPEC_LINK_TITLE_STALE` | Specifications | A link's title differs from the relied-on requirement's title (warning) |
 | `SPEC_LINK_UPSTREAM_CHANGED` | Specifications | A change modifies a requirement that current requirements it keeps rely on; the report groups them under the modified requirement (warning) |
+| `SOURCE_REF_MALFORMED`, `SOURCE_REF_MISPLACED` | Specifications | A source line (`<!-- source: … -->`, or `Source:` in version 1) has no locator, an unknown relation, too many words, a lone `none`, or repeats a reference, or lies outside a heading's metadata block; see [Specification sources](/guide/sources) |
+| `SOURCE_UNKNOWN` | Specifications | A reference names a source `stele.config.json` does not declare |
+| `SOURCE_UNRESOLVED` | Specifications | A reference has no entry in `openspec/sources.lock.json`; run `stele sources resolve` or `stele sources record` |
+| `SOURCE_LOCK_MALFORMED`, `SOURCE_LOCK_MISMATCH` | Specifications | The lock is not valid, or an entry's excerpt or Git text does not match its digest |
+| `SOURCE_LOCATOR_UNRESOLVED` | Specifications | A Git entry's path or lines do not exist at its revision |
+| `SOURCE_REPOSITORY_UNAVAILABLE` | Specifications | A Git source's repository or revision is not available locally, so its entries were checked against the lock alone (warning) |
+| `SOURCE_DRIFT` | Specifications | A referenced source changed or disappeared since it was recorded; check the behavior and run `stele sources accept` (warning) |
+| `SOURCE_MISSING` | Specifications | Under `requireSources`, a requirement or scenario of a change has no reference of its own, of its requirement, or of its proposal (warning or error) |
 | `PLAN_UNAPPROVED`, `PLAN_APPROVAL_STALE` | Plan approval | An entry is not approved, or changed since approval; run `stele approve` |
 | `PLAN_APPROVAL_NOT_ALLOWED` | Plan approval | A human-only project refuses an approval an agent recorded; a human approves again with `stele approve` in a terminal or `stele open` |
 | `PLAN_EVIDENCE_MISSING`, `PLAN_EVIDENCE_INVALID`, `PLAN_UNKNOWN_ID`, `PLAN_CHANGE_MISMATCH` | Plan approval | The plan misses, misstates, or does not belong to its scenarios |
