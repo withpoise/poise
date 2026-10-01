@@ -257,7 +257,7 @@ func TestOpenRefusesAnInvalidRemoteConfiguration(t *testing.T) {
 	if *listens != 0 || len(*launched) != 0 {
 		t.Fatalf("listened %d times and opened %#v", *listens, *launched)
 	}
-	if people, err := parseReviewPeople(json.RawMessage(`{"remote":null}`)); err != nil || people != nil {
+	if people, _, err := parseReviewConfig(json.RawMessage(`{"remote":null}`)); err != nil || people != nil {
 		t.Fatalf("review without remote people: %#v %v", people, err)
 	}
 	if canonical, err := parseRemoteOrigin("https://Mac-Mini.Example.ts.net:7443/"); err != nil ||

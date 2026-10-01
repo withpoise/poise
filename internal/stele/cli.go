@@ -168,6 +168,10 @@ type options struct {
 	port        int
 	rendererDir string
 	origin      string
+	// media is the media source of stele open, local or storage, and
+	// mediaSetting the option or setting that chose it.
+	media        string
+	mediaSetting string
 	// remotePeople maps each allowed tailnet login to its approver name,
 	// from review.remote.people of stele.config.json.
 	remotePeople map[string]string
@@ -679,6 +683,8 @@ func registerReviewFlags(flags *flag.FlagSet, command string, parsed *options) {
 		flags.IntVar(&parsed.port, "port", 0, "loopback port to listen on")
 		flags.StringVar(&parsed.rendererDir, "renderer", "", "serve the renderer from this local build directory")
 		flags.StringVar(&parsed.origin, "origin", "", "accept exactly this https origin through Tailscale Serve")
+		flags.StringVar(&parsed.media, "media", "", "serve media from local files first (local) or from "+
+			"artifact storage first (storage)")
 	}
 }
 
@@ -786,8 +792,12 @@ func withConfig(parsed options) (options, error) {
 	if parsed.artifactStorage, err = parseArtifactStorage(config.ArtifactStorage); err != nil {
 		return options{}, err
 	}
-	if parsed.remotePeople, err = parseReviewPeople(config.Review); err != nil {
+	var media string
+	if parsed.remotePeople, media, err = parseReviewConfig(config.Review); err != nil {
 		return options{}, err
+	}
+	if parsed.media == "" && media != "" {
+		parsed.media, parsed.mediaSetting = media, "review.media"
 	}
 	if parsed.specs || parsed.allScopes || parsed.withoutScope {
 		return parsed, nil

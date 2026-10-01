@@ -450,10 +450,19 @@ It then starts a local review host on `127.0.0.1` at a port the operating system
 | `--renderer DIR` | Serve the renderer from `DIR`, the `dist` directory of a local `@stele/review-ui` build, instead of the embedded renderer: `full/` for a review, `workspace/` for `--workspace`. Every file is checked before listening. |
 | `--workspace` | Serve the whole project to the browser workspace instead of one review. It cannot be combined with `--change`, `--specs`, `--phase`, `--path`, `--requirement`, or `--scenario`. See [The browser workspace](/guide/mcp-review#the-browser-workspace). |
 | `--origin URL` | With `--workspace` only: accept exactly this `https` origin, such as `https://machine.tailnet.ts.net:7443`, from Tailscale Serve instead of `127.0.0.1:<port>`, for the tailnet logins `review.remote.people` in `stele.config.json` maps to approvers. See [Remote review through Tailscale Serve](/guide/mcp-review#remote-review-through-tailscale-serve). |
+| `--media local\|storage` | Where the host serves media from. `local` (default) serves the workspace file first and fetches from artifact storage only when it is missing. `storage` fetches every medium from the configured bucket first and serves the workspace file only when the bucket does not have the object. Overrides `review.media` in `stele.config.json`. See [Media from artifact storage](/guide/mcp-review#media-from-artifact-storage). |
 
 The browser review can switch between the plan and implementation phases, refresh, run an offered run action, approve explicitly chosen plan entries, and record an `approved` or `changes-requested` decision. Every action names the digest the reviewer saw and goes through the same services as `stele approve` and MCP: a stale digest writes nothing. Plan approvals record the reviewer's name and `via: local-review`.
 
 The host serves every medium the review references from the workspace first: screenshots, diffs, recordings, design coverage thumbnails, committed baselines, design images, and Playwright attachments. When a file is missing and [`artifactStorage`](#artifact-storage) is configured, it fetches the object from that bucket with `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` from its own environment, checks its size and digest, and serves it from its own address; the browser never sees a storage link. Fetched files stay in a temporary directory that the host removes when it stops.
+
+To review exactly what the bucket holds, choose `--media storage`, or set it for the project:
+
+```json
+{ "review": { "media": "storage" } }
+```
+
+The command-line option overrides the setting, for example `--media local` to work offline in a project that sets `storage`. With `storage`, the host fetches every medium from the bucket first, even when the workspace has it, and serves the workspace file only when the bucket answers that the object does not exist. Any other storage failure, such as a denied key, an unreachable service, or bytes that do not match the digest, shows the medium as unavailable rather than falling back to the workspace. `stele open` with `storage` exits with code `2` before listening when `artifactStorage` is not configured, or when `AWS_ACCESS_KEY_ID` or `AWS_SECRET_ACCESS_KEY` is unset. Any value other than `local` or `storage`, for the option or the setting, also exits with code `2`.
 
 Ctrl-C or the idle timeout stops the host and exits with code `0`; an evidence run in progress is cancelled and writes no evidence. A build without the embedded review renderer, such as a contributor build, refuses with exit code `2` and points to `stele review --json` and `stele mcp`. See [Review in the browser](/guide/mcp-review#review-in-the-browser) for the host's security model and routes.
 

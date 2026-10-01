@@ -100,6 +100,16 @@ The verified file is served from the host's own address with byte ranges, so the
 
 Availability depends on the environment, so it never enters `UiReviewV1`, a review snapshot, or a digest; the `api/media` route reports it per digest instead.
 
+To review what the bucket holds rather than what lies in your workspace, start the host with `--media storage`, or set `"review": { "media": "storage" }` in `stele.config.json`; the option overrides the setting, and `local` is the default. With storage first:
+
+- every medium is fetched from the bucket first, through the same verified path, even when the workspace has a matching file;
+- the workspace file is served, still checked against its digest, only when the bucket answers `404`; an object uploaded later in the session, for example by a run action, is fetched on the next request;
+- any other failure (`403`, a service error, a network error, a redirect, or bytes that do not match) makes the medium unavailable with `storage-failed`, and the workspace file is not served in its place;
+- a fetched object is served from the session's temporary directory for the rest of the host's lifetime, so further views and byte ranges send no request, and the directory is removed when the host stops;
+- `stele open` refuses to start, with exit code `2`, when `artifactStorage` is not configured or `AWS_ACCESS_KEY_ID` or `AWS_SECRET_ACCESS_KEY` is unset, instead of quietly serving the workspace.
+
+`api/media/<hex>` then reports `source` as where the medium was or will be served from: `storage` for an object the session holds or has not asked for yet, `local` after the bucket answered `404` and the workspace file qualifies, and otherwise `unavailable` with a `reason`. Once the session has asked the bucket, `stored` is `true` or `false`. The status never sends a storage request. Without storage first, the answer has no `stored` field and is unchanged.
+
 Two more actions go through core services with the displayed digest, on a review host for its own change and on the [workspace host](#the-browser-workspace) for every active change. Each answers errors as `{ "error": { "code", "message" } }`, and a change the host does not serve as `404` with code `unavailable`:
 
 - `POST api/archive` with `{ "change", "digest", "reviewer" }` archives the change as [`stele archive`](/reference/cli#stele-archive) does, only at that digest, and answers the archive result: its archive directory, the current specifications it updated, the digest, and who archived it (`via: local-review`, or `remote-review` for a remote request). A stale digest is `409` with code `stale` and `currentDigest`; a change with blockers is `422` with code `blocked` and its `blockers`. An archive in the browser is a human action, so a project with `"approval": { "agents": false }` accepts it.

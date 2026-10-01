@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:aa47222d4de347ef2124541e936d2e6d067a2ce2a792943afa1fabd941a384a0",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-01",
+      "via": "agent-confirmed",
+      "revision": "33e4acafde85b2e9bdde7933b46b2bc111e565fb",
+      "scope": {
+        "kind": "change",
+        "id": "media-from-storage"
+      },
+      "reviewDigest": "sha256:703ce5bc3e2dd465404a5df8143e5bce850cc946999a9444be82a92c1e817230",
+      "entries": [
+        {
+          "id": "scn.reviewhost.27855da03bab.unit",
+          "outcome": "approved",
+          "digest": "sha256:35e9b733decc2b0744f829ecf6179676774d0b360ab47c5a251f131e700812fd",
+          "scenario": "scn.reviewhost.27855da03bab",
+          "level": "unit",
+          "rationale": "Reuse is visible as a single GET per object in the fake S3 log across repeated requests and ranges, and removal as the missing session directory after the handler closes."
+        },
+        {
+          "id": "scn.reviewhost.4ebb6167dc5c.unit",
+          "outcome": "approved",
+          "digest": "sha256:e8c1e4967ad02eebf2a8bb739f099f1fe01f1a52fca697e0e61586e461130018",
+          "scenario": "scn.reviewhost.4ebb6167dc5c",
+          "level": "unit",
+          "rationale": "Rejecting unknown values is option and configuration validation; in-process `Run` calls with a temporary `stele.config.json` show the exit code and the named option or setting."
+        },
+        {
+          "id": "scn.reviewhost.518398762fa3.unit",
+          "outcome": "approved",
+          "digest": "sha256:190ff3dcc3a7a4b8d2c8b95a8e8f4e0a567be6afab70fd70d3f28293b9230986",
+          "scenario": "scn.reviewhost.518398762fa3",
+          "level": "unit",
+          "rationale": "The risk is a silent local fallback on a storage failure; fake S3 answers of 403 AccessDenied and altered bytes beside matching local files prove the host serves nothing, reports storage-failed, and keeps no session file."
+        },
+        {
+          "id": "scn.reviewhost.8f63e9443b2b.unit",
+          "outcome": "approved",
+          "digest": "sha256:fe22123b38ad502c9b61ecd9e26fcca5aa07d3ce7d46591023004446091eacaf",
+          "scenario": "scn.reviewhost.8f63e9443b2b",
+          "level": "unit",
+          "rationale": "Bytes match in both places, so only the fake S3 request log and the status route can prove the source; the scoped and workspace host handlers against the in-process fake show one GET per object, the media types and range, and the status fields."
+        },
+        {
+          "id": "scn.reviewhost.b782936f6d2c.unit",
+          "outcome": "approved",
+          "digest": "sha256:0a2f60f93f774d9ee58f3e95caf02284ea005187a18200003ab84f9def0195b2",
+          "scenario": "scn.reviewhost.b782936f6d2c",
+          "level": "unit",
+          "rationale": "A fake S3 that answers 404 with a matching local file, and with no local file, decides the local fallback, the not-found answer, and the status fields in process."
+        },
+        {
+          "id": "scn.reviewhost.e1be748fc2ba.unit",
+          "outcome": "approved",
+          "digest": "sha256:413f0625fecf86aa999eb515a69c114533ce437f7d62c282316e9526a5ee7615",
+          "scenario": "scn.reviewhost.e1be748fc2ba",
+          "level": "unit",
+          "rationale": "Precedence of `--media` over `review.media` is decided by option parsing; running `Run([\"open\", …])` in process with a stub renderer, a test configuration, and the in-process fake S3 shows through its request log which source each host used, with no real browser or bucket needed."
+        },
+        {
+          "id": "scn.reviewhost.ff5450f9ccea.unit",
+          "outcome": "approved",
+          "digest": "sha256:9538fa13d666dca3715010e688b18267658935557b9f5d043c5efd043a24dd3c",
+          "scenario": "scn.reviewhost.ff5450f9ccea",
+          "level": "unit",
+          "rationale": "The refusal happens before listening, so `Run([\"open\", …])` in process with a stubbed environment lookup proves the exit code, the message, that no URL is printed, and through the empty fake S3 log that no request is sent, for scoped and workspace hosts."
+        }
+      ],
+      "scenarios": {
+        "scn.reviewhost.27855da03bab": "Reuse fetched media for the host's lifetime - **WHEN** a host with media source `storage` serves a screenshot three times and a recording with three different byte ranges, and is then stopped - **THEN** the storage server's request log shows one `GET` for each object, every answer carries the verified bytes, and the session directory is gone after the host stops",
+        "scn.reviewhost.4ebb6167dc5c": "Reject an unknown media source - **WHEN** `stele open` runs with `--media remote`, or `stele.config.json` sets `review.media` to `\"bucket\"` - **THEN** the command exits with code `2`, naming `--media` or `review.media` and the accepted values",
+        "scn.reviewhost.518398762fa3": "Show a storage failure instead of the local file - **WHEN** a host with media source `storage` requests an object the storage server answers with `403 AccessDenied`, and another it answers with bytes that do not match the digest, while both local files exist and match - **THEN** the host answers not found for both, serves no local bytes, reports `source` `unavailable` with reason `storage-failed`, and keeps nothing in its session directory for either digest",
+        "scn.reviewhost.8f63e9443b2b": "Serve the stored copy although a local copy exists - **WHEN** a scoped host and a `--workspace` host, each with media source `storage`, serve a review whose PNG screenshot and MP4 recording exist both locally and in the configured bucket, and the renderer requests the screenshot and a byte range of the recording, then asks for their status - **THEN** the storage server's request log shows one `GET` for each object per host, the host answers with the screenshot as `image/png` and the requested range as `video/mp4`, and each status reports `source` `storage` and `stored` `true`",
+        "scn.reviewhost.b782936f6d2c": "Serve the local file only when the bucket lacks the object - **WHEN** a host with media source `storage` serves a screenshot whose object the storage server answers with `404` and whose local file matches its digest, and a second screenshot that is missing both in the bucket and locally - **THEN** the host serves the first from the local file and reports `source` `local` with `stored` `false`, and answers not found for the second with `source` `unavailable`, reason `not-stored`, and `stored` `false`",
+        "scn.reviewhost.e1be748fc2ba": "Let the command line override the configured media source - **WHEN** `review.media` is `\"storage\"` and `stele open` runs with `--media local`, and then `review.media` is `\"local\"` and `stele open` runs with `--media storage`, with storage configured and credentials set - **THEN** the first host serves a medium that exists locally from the local file and sends no storage request, and the second host fetches it from storage",
+        "scn.reviewhost.ff5450f9ccea": "Refuse storage media without configuration or credentials - **WHEN** `stele open --media storage` runs, once in a project without `artifactStorage`, and once with `artifactStorage` configured but `AWS_SECRET_ACCESS_KEY` unset, and `stele open --workspace` runs with `review.media` `\"storage\"` and no credentials - **THEN** each exits with code `2` before listening, its message names `artifactStorage` or the missing variable, no URL is printed, and no storage request is sent"
+      }
+    }
+  ]
+}
