@@ -13,7 +13,7 @@ See proposal.md for motivation. What exists:
 
 **Goals:** a validated, input-bound, clearly advisory assessment that the browser can show as the prototype's overview and impact labels; generation only on explicit request through a configured command; an agent path that needs no command; zero influence on anything deterministic.
 
-**Non-Goals:** calling a model from core; a built-in model client or default advisor; using the advisory for ordering, attention, gating, or summaries; a change-level impact label (see open questions); rendering (follow-up in `stele-ui`); the scoped (non-workspace) review host; advisory for specification-scope reviews.
+**Non-Goals:** calling a model from core; a built-in model client or default advisor; using the advisory or its impact labels for ordering, attention, gating, or summaries; rendering (follow-up in `stele-ui`, which shows all three impact labels including `low`); the scoped review host of `stele open --change` (Jens, 1 October 2026: workspace host only); advisory for specification-scope reviews.
 
 ## Decisions
 
@@ -22,6 +22,7 @@ All requirements go in `advisory-review`, including the snapshot field, the MCP 
 - Alternative: split across `review-service`, `mcp-review`, `review-host`. More natural for a reader of each capability, but it would MODIFY requirements other active changes also touch.
 
 ### 2. Bound to the whole-change digest, projected outside it
+The projected object is flat, as Jens's contract states: `{ state: "current" | "stale", ...AdvisoryV1 }`, or `{ state: "invalid", problems }` with none of the stored fields (an invalid file may not even parse). The same object is what the snapshot carries, what `GET api/advisory` and `POST api/advise` answer, what `stele advise --json` prints, and what `stele_record_advisory` returns, so a renderer has one shape to handle.
 `inputDigest` is always the whole-change (empty selection) snapshot digest of the phase, the digest a renderer's overview shows. `finalizeReview` attaches the advisory after `full.Digest` is computed, to the full and the focused snapshot alike, judged against `full.Digest`. `reviewDigestInput` does not get the field, so it is excluded by construction, and fixtures stay byte-identical (`omitempty`).
 - Alternative: bind to the focused digest. A per-requirement view would then show every advisory as stale.
 
@@ -31,7 +32,9 @@ A path is an advisory file when it is `openspec/changes/<id>/advisory/<anything>
 - Risk: a project that keeps other files in an `advisory/` folder of a change would have them excluded too. The folder name is reserved by this change and documented.
 
 ### 4. Validation in two layers
-`validateAdvisoryDocument(raw)` is snapshot-independent: strict JSON decoding (`DisallowUnknownFields`, required fields via pointer checks), enums, size limits, single-line plain text without control characters, restricted Markdown v1 in `overview.summary`. `validateAdvisoryAgainst(advisory, snapshot)` checks change, phase, requirement IDs (from `Implementation.Specifications` or the plan's delta requirements), duplicates, and paths (`changedFiles` or present `plan.artifacts[].path`). Recording runs both; the projection runs both when `inputDigest` is current and only the first when stale, since a stale advisory's IDs refer to another snapshot.
+`validateAdvisoryDocument(raw)` is snapshot-independent: strict JSON decoding (`DisallowUnknownFields`, required fields via pointer checks), enums (`phase`, each requirement `impact`, and the optional change-level `overview.impact`, all `high`/`moderate`/`low`), size limits, single-line plain text without control characters, restricted Markdown v1 in `overview.summary`. `validateAdvisoryAgainst(advisory, snapshot)` checks change, phase, requirement IDs (from `Implementation.Specifications` or the plan's delta requirements), duplicates, and paths (`changedFiles` or present `plan.artifacts[].path`). Recording runs both; the projection runs both when `inputDigest` is current and only the first when stale, since a stale advisory's IDs refer to another snapshot.
+
+Every problem is `{ code, message, path? }` with `path` a JSON location such as `requirements[2].paths[0]`. Codes: `ADVISORY_UNREADABLE` (missing file is not a problem, unreadable or non-JSON is), `ADVISORY_SCHEMA` (version, missing field, wrong type, bad enum), `ADVISORY_UNKNOWN_FIELD`, `ADVISORY_LIMIT` (size or count), `ADVISORY_TEXT` (multi-line or control characters), `ADVISORY_MARKDOWN`, `ADVISORY_SCOPE` (change or phase mismatch), `ADVISORY_UNKNOWN_REQUIREMENT`, `ADVISORY_DUPLICATE_REQUIREMENT`, `ADVISORY_PATH` (not clean, outside the project, or not among the snapshot's files), and `ADVISORY_STALE` for a record whose `inputDigest` is not current. Problems are sorted by path, then code.
 
 Limits: document 256 KiB; `generator.name`/`model`/`version` 1–100 characters; `overview.summary` 1–4,000 characters; `overview.focus` at most 8 items of 1–300 characters; `requirements` at most 500; per requirement 1–5 `reasons` and 0–5 `reviewFocus` of 1–500 characters, and at most 20 `paths`.
 
@@ -50,7 +53,7 @@ Restricted Markdown v1 is already defined for plan artifacts as a vocabulary tha
 `{ schemaVersion: 1, change, phase, snapshot, diffs: [{ path, status, diff, truncated }] }`, `snapshot` without its `advisory` field, `diffs` in `changedFiles` order, built with the host's diff function. Per-file 64 KiB, total 1 MiB; a diff cut or omitted for the total bound keeps its entry with `truncated: true`. Output is read up to 1 MiB; more is a failure. Standard error is kept up to the last 4 KiB for the report.
 
 ### 8. Host routes in their own file
-`review_host_advisory.go` registers `api/advisory` and `api/advise` in `workspaceHostRoutes` from `init`, like `review_host_archive.go`. Phase is required. `404 unavailable` covers a change that is not active, no configured command for `POST`, and a malformed request where the host already uses that code; `400 invalid` for a bad body. The response of `POST` is the `GET` body after writing, so the renderer refreshes in one round trip. Remote requests use `hostActor` for `requestedBy`; generation is not a decision, so it needs no reviewer field and no `approval.agents` check.
+`review_host_advisory.go` registers `api/advisory` and `api/advise` in `workspaceHostRoutes` from `init`, like `review_host_archive.go`. Phase is required. `GET` answers the advisory object directly (the renderer already has the current digest from its snapshot), or `404 unavailable` when there is none or the change is not active. `POST` answers the stored advisory object directly; `404 unavailable` covers no configured command and an inactive change; `400 invalid` a bad body; `422 invalid` carries `problems`. Whether to offer "Generate" is answered by the session: `api/advise` is listed in the session's routes only when `advisory.command` is configured, so the session route listing gains a per-route availability check (a small predicate map beside `workspaceHostRoutes`). The scoped review host does not get these routes. Remote requests use `hostActor` for `requestedBy`; generation is not a decision, so it needs no reviewer field and no `approval.agents` check.
 
 ### 9. Example advisor
 `docs/public/examples/advisory/claude-advisor.mjs` (Node, no dependencies) reads the input from stdin, writes it to a temporary file, runs `claude -p` with the prompt from `advisory-prompt.md`, `--output-format json`, and no tools, parses the reply's `result` as AdvisoryV1 (tolerating a fenced JSON block), and prints it; any other reply exits non-zero with a message. The guide shows the `stele.config.json` entry. The e2e test runs it through the packed `stele` with a stand-in `claude` script on `PATH`, so no model or network is ever used in tests.
@@ -67,8 +70,9 @@ Validation, storage, projection, the exclusions, and generation are tested in Go
 - [Stale advisories accumulate in archived history] → intended: they show what the reviewer was told at the time.
 - [Renderer lags] → the field is optional; renderers that ignore it keep working.
 
-## Open questions
+## Resolved questions (coordinator for Jens, 1 October 2026)
 
-- The prototype also shows a change-level impact label ("Change impact: High"). The requested contract has `overview.summary` and `focus` only. Add an optional `overview.impact` now, or keep labels per requirement?
-- Should `low` be shown by the renderer at all, or only `high`/`moderate` as in the prototype? (Contract keeps `low` so an advisor can say "assessed, not important" rather than leaving a requirement unassessed.)
-- Should `POST api/advise` also be offered by the scoped review host (`stele open --change`)? This change serves it from the workspace host only, as requested.
+- A change-level label is added as optional `overview.impact` (`high`/`moderate`/`low`), validated like the requirement labels and never used by any verdict.
+- `low` is a valid label and the renderer shows it.
+- Only the workspace host serves the advisory routes.
+- `GET api/advisory` returns the advisory object directly and `404 unavailable` when there is none; `POST api/advise` returns the stored advisory object; problems are `{ code, message, path? }`.

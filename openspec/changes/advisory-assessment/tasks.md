@@ -1,12 +1,12 @@
 ## 1. Contract and validation
 
-- [ ] 1.1 Add `advisory.go` with the AdvisoryV1 types, strict decoding, limits, plain-text and restricted Markdown v1 checks (`validateAdvisoryDocument`), and the snapshot checks (`validateAdvisoryAgainst`: change, phase, requirement IDs and duplicates, `changedFiles` or present plan artifact paths); verify `advisory_test.go` for acceptance and every rejection.
+- [ ] 1.1 Add `advisory.go` with the AdvisoryV1 types (including optional `overview.impact`), strict decoding, `{ code, message, path? }` problems with `ADVISORY_*` codes, limits, plain-text and restricted Markdown v1 checks (`validateAdvisoryDocument`), and the snapshot checks (`validateAdvisoryAgainst`: change, phase, requirement IDs and duplicates, `changedFiles` or present plan artifact paths); verify `advisory_test.go` for acceptance, the change-level impact, and every rejection.
 
 ## 2. Storage, projection, and isolation
 
 - [ ] 2.1 Add `isAdvisoryPath` and the canonical temp-file-and-rename writer for `openspec/changes/<change>/advisory/<phase>.json`; verify replacement leaves the other phase byte-identical.
 - [ ] 2.2 Exclude advisory files from `reviewedDigest` (`inputs.go`), `reviewChangeSet` (`review_git.go`), and `WORKTREE_DIRTY` (`archive.go`).
-- [ ] 2.3 Add the optional `advisory` field to `ReviewSnapshotV1`, projected in `finalizeReview` after `full.Digest` (current, stale, invalid), not in `reviewDigestInput`; confirm `go run ./tools/reviewfixtures --check` is unchanged; verify the digest, stale, invalid, and verdict-isolation tests.
+- [ ] 2.3 Add the optional `advisory` field to `ReviewSnapshotV1` as the flat object (`{ state, ...AdvisoryV1 }` or `{ state: "invalid", problems }`), projected in `finalizeReview` after `full.Digest`, not in `reviewDigestInput`; confirm `go run ./tools/reviewfixtures --check` is unchanged; verify the digest, stale, invalid, and verdict-isolation tests.
 
 ## 3. Generation and recording
 
@@ -17,7 +17,7 @@
 
 ## 4. Host routes
 
-- [ ] 4.1 Add `review_host_advisory.go` registering `GET api/advisory` and `POST api/advise` through `workspaceHostRoutes`, with `requestedBy` from `hostActor`, `409 stale`/`busy`, `404 unavailable`, `422 failed`/`timeout`/`invalid`, request-context cancellation; verify `review_host_advisory_test.go` and the session route list.
+- [ ] 4.1 Add `review_host_advisory.go` registering `GET api/advisory` (advisory object, `404 unavailable` when none) and `POST api/advise` (stored advisory object) through `workspaceHostRoutes`, with `requestedBy` from `hostActor`, `409 stale`/`busy`, `404 unavailable`, `422 failed`/`timeout`/`invalid` with problems, request-context cancellation, and `api/advise` in the session's routes only when a command is configured; workspace host only; verify `review_host_advisory_test.go` and the session route list.
 
 ## 5. Example advisor and documentation
 

@@ -4,7 +4,7 @@
 ### Requirement: Validate advisory assessments against their review snapshot
 Verification-ID: req.advisoryreview.56e49150d91c
 
-Stele SHALL accept an advisory assessment only as an AdvisoryV1 JSON document: `{ "schemaVersion": 1, "change", "phase", "inputDigest", "generatedAt", "generator": { "name", "model", "version"?, "requestedBy" }, "overview": { "summary", "focus" }, "requirements": [{ "id", "impact", "reasons", "reviewFocus", "paths" }] }`, where `phase` is `plan` or `implementation`, `inputDigest` is the digest of the whole-change review snapshot of that phase that the assessment was produced for, and `impact` is `high`, `moderate`, or `low`. Decoding SHALL be strict: an unknown field, a missing required field, or a wrong type is invalid. Stele SHALL validate that:
+Stele SHALL accept an advisory assessment only as an AdvisoryV1 JSON document: `{ "schemaVersion": 1, "change", "phase", "inputDigest", "generatedAt", "generator": { "name", "model", "version"?, "requestedBy" }, "overview": { "summary", "focus", "impact"? }, "requirements": [{ "id", "impact", "reasons", "reviewFocus", "paths" }] }`, where `phase` is `plan` or `implementation`, `inputDigest` is the digest of the whole-change review snapshot of that phase that the assessment was produced for, and each `impact` is `high`, `moderate`, or `low`: a requirement's `impact` rates that requirement, and the optional `overview.impact` rates the change as a whole. Both are model-authored importance labels for a reviewer. Decoding SHALL be strict: an unknown field, a missing required field, or a wrong type is invalid. Stele SHALL validate that:
 
 - `change` and `phase` name the change and phase being recorded;
 - `overview.summary` is restricted Markdown version 1 (no links, images, raw HTML, tables, or footnotes) of at most 4,000 characters, and every other text (`overview.focus`, `reasons`, `reviewFocus`, and the generator fields) is a single line of plain text without control characters, within the documented limits on its length and count;
@@ -12,17 +12,22 @@ Stele SHALL accept an advisory assessment only as an AdvisoryV1 JSON document: `
 - every path is repository-relative and clean, and is one of that snapshot's `changedFiles` for the implementation phase, or one of its present plan artifacts for the plan phase;
 - the document is at most 256 KiB.
 
-A validation failure SHALL list every problem with its JSON location, and the assessment SHALL NOT be written.
+A validation failure SHALL list every problem as `{ "code", "message", "path"? }`, where `code` is a stable `ADVISORY_*` code, `message` is readable, and `path` is the problem's JSON location when it has one, and the assessment SHALL NOT be written.
 
 #### Scenario: Accept a valid implementation advisory
 Verification-ID: scn.advisoryreview.cf838173accd
 - **WHEN** an advisory for the implementation phase of `checkout` rates one requirement of its current snapshot `high` with two reasons, a review focus, and a path among the snapshot's changed files, and leaves the other requirements unassessed
 - **THEN** validation reports no problem
 
+#### Scenario: Accept a change-level impact and reject an unknown one
+Verification-ID: scn.advisoryreview.b038aed71ac3
+- **WHEN** one advisory sets `overview.impact` to `moderate`, another leaves it out, and a third sets it to `critical`
+- **THEN** the first two are valid, and the third is invalid with one problem at `overview.impact`
+
 #### Scenario: Reject an advisory that does not match its snapshot or the contract
 Verification-ID: scn.advisoryreview.72711f37dc9a
 - **WHEN** an advisory names a requirement ID that is not in the snapshot, a path outside its changed files, a summary with a Markdown link and raw HTML, `schemaVersion` 2, an unknown field, and a reason longer than the limit
-- **THEN** validation reports each problem at its JSON location and nothing is written
+- **THEN** validation reports each problem as `{ code, message, path }` with its JSON location, and nothing is written
 
 ### Requirement: Store the latest advisory per change and phase
 Verification-ID: req.advisoryreview.bb12b2919867
@@ -37,7 +42,7 @@ Verification-ID: scn.advisoryreview.cae59cb56ace
 ### Requirement: Show the advisory in review snapshots without reviewing it
 Verification-ID: req.advisoryreview.7c019f15b49a
 
-A review snapshot of a change SHALL carry the stored advisory of its phase, when one exists, as `advisory: { "state", "advisory"?, "problems"? }`, and SHALL omit the field when none exists. The state SHALL be `current` when the stored advisory's `inputDigest` equals the digest of the whole-change snapshot of that phase and it passes every validation against that snapshot; `stale` when it was produced for another digest and passes the validations that do not depend on a snapshot (schema, limits, text, and Markdown); and `invalid`, with the validation problems and without the advisory, when the stored file cannot be read or fails the validations that apply to it. A stale advisory SHALL still be shown, labelled stale. A focused snapshot SHALL carry the same advisory and state as the whole-change snapshot.
+A review snapshot of a change SHALL carry the stored advisory of its phase, when one exists, as an `advisory` object, and SHALL omit the field when none exists. The object SHALL be `{ "state": "current" | "stale", ...AdvisoryV1 }`, the stored document's fields beside its state, or `{ "state": "invalid", "problems" }`. The state SHALL be `current` when the stored advisory's `inputDigest` equals the digest of the whole-change snapshot of that phase and it passes every validation against that snapshot; `stale` when it was produced for another digest and passes the validations that do not depend on a snapshot (schema, limits, text, and Markdown); and `invalid`, with the validation problems and none of the stored fields, when the stored file cannot be read or fails the validations that apply to it. A stale advisory SHALL still be shown, labelled stale. A focused snapshot SHALL carry the same advisory and state as the whole-change snapshot.
 
 The `advisory` field SHALL be excluded from the snapshot digest. Files below a change's `advisory/` directory, active or archived, SHALL be excluded from the snapshot's reviewed input digest and from its `changedFiles`, so recording an advisory never changes the digest it is bound to. The snapshot `schemaVersion` SHALL stay `1`.
 
@@ -111,17 +116,17 @@ Verification-ID: scn.advisoryreview.804c31bb65d1
 ### Requirement: Serve advisories through the workspace host
 Verification-ID: req.advisoryreview.9d98cccc0464
 
-The workspace host SHALL serve `GET api/advisory?change=<change>&phase=<phase>` with `{ "change", "phase", "digest", "canGenerate", "advisory" }`, where `digest` is the current whole-change snapshot digest, `canGenerate` says whether an advisory command is configured, and `advisory` is the snapshot's advisory field or `null`. It SHALL serve `POST api/advise` with the strictly decoded body `{ "change", "phase", "digest" }` by generating as `stele advise` does, recording `generator.requestedBy` as `{ "via": "local-review" }` or, for a request the host accepted as remote, `{ "via": "remote-review", "reviewer", "login" }`, and SHALL answer with the refreshed `api/advisory` body. It SHALL answer a digest that is not current with `409` and code `stale` and the current digest; a generation already running in the project with `409` and code `busy`; no configured command, or a change that is not active, with `404` and code `unavailable`; and a failing, timed-out, or invalid generation with `422` and code `failed`, `timeout`, or `invalid` and the reason. Aborting the request SHALL stop the command and write nothing. Every refusal SHALL write nothing. The routes SHALL keep every request guard of the host and SHALL be listed in the session's routes.
+The workspace host SHALL serve `GET api/advisory?change=<change>&phase=<phase>` with the advisory object of the whole-change snapshot of that phase, exactly as the snapshot carries it, and SHALL answer `404` with code `unavailable` when the change has no stored advisory for that phase or is not an active change. It SHALL serve `POST api/advise` with the strictly decoded body `{ "change", "phase", "digest" }` by generating as `stele advise` does, recording `generator.requestedBy` as `{ "via": "local-review" }` or, for a request the host accepted as remote, `{ "via": "remote-review", "reviewer", "login" }`, and SHALL answer `200` with the stored advisory object. It SHALL answer a digest that is not current with `409` and code `stale` and the current digest; a generation already running in the project with `409` and code `busy`; no configured command, or a change that is not active, with `404` and code `unavailable`; and a failing, timed-out, or invalid generation with `422` and code `failed`, `timeout`, or `invalid`, the reason, and for invalid output its `problems`. Aborting the request SHALL stop the command and write nothing. Every refusal SHALL write nothing. Errors SHALL use the host's body `{ "error": { "code", "message" } }` with those extra fields. The routes SHALL keep every request guard of the host. The session's routes SHALL list `api/advisory`, and SHALL list `api/advise` only when an advisory command is configured. Only the workspace host serves these routes; the review host of `stele open --change` does not.
 
 #### Scenario: Read and generate an advisory in the browser
 Verification-ID: scn.advisoryreview.8696137208a6
 - **WHEN** the browser posts `{ "change": "checkout", "phase": "implementation", "digest": <current digest> }` to `api/advise` on a host with a configured fake advisor, then reads `api/advisory`
-- **THEN** both answer `200` with `canGenerate` true and the advisory in state `current`, whose `requestedBy` is `local-review`
+- **THEN** both answer `200` with the same advisory object in state `current`, whose `requestedBy` is `local-review`, and the session lists `api/advise`
 
 #### Scenario: Refuse stale, busy, unavailable, and failed generations
 Verification-ID: scn.advisoryreview.31a82360948e
-- **WHEN** the browser posts an earlier digest, posts while another generation runs, posts to a host without an advisory command, or posts while the advisor exits non-zero
-- **THEN** the host answers `409` `stale` with the current digest, `409` `busy`, `404` `unavailable`, or `422` `failed`, and no advisory file changes
+- **WHEN** the browser reads `api/advisory` for a phase without an advisory, posts an earlier digest, posts while another generation runs, posts to a host without an advisory command, or posts while the advisor exits non-zero
+- **THEN** the host answers `404` `unavailable`, `409` `stale` with the current digest, `409` `busy`, `404` `unavailable` with `api/advise` absent from the session's routes, or `422` `failed`, and no advisory file changes
 
 #### Scenario: Cancel a generation by aborting the request
 Verification-ID: scn.advisoryreview.fff914192620

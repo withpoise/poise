@@ -12,6 +12,16 @@
         }
       ]
     },
+    "scn.advisoryreview.b038aed71ac3": {
+      "evidence": [
+        {
+          "id": "scn.advisoryreview.b038aed71ac3.unit",
+          "level": "unit",
+          "rationale": "The change-level label is one optional enum in the snapshot-independent validator; an in-process test of present, absent, and unknown values proves it and the problem's location.",
+          "placement": "internal/stele/advisory_test.go"
+        }
+      ]
+    },
     "scn.advisoryreview.72711f37dc9a": {
       "evidence": [
         {
@@ -137,7 +147,7 @@
         {
           "id": "scn.advisoryreview.8696137208a6.unit",
           "level": "unit",
-          "rationale": "The routes are handlers on the workspace host; httptest against the handler with a stand-in advisor, as review_host_archive_test.go does, proves the bodies and requestedBy for local and remote actors.",
+          "rationale": "The routes are handlers on the workspace host; httptest against the handler with a stand-in advisor, as review_host_archive_test.go does, proves the advisory object both routes answer, requestedBy for local and remote actors, and the session's route listing.",
           "placement": "internal/stele/review_host_advisory_test.go"
         }
       ]
@@ -147,7 +157,7 @@
         {
           "id": "scn.advisoryreview.31a82360948e.unit",
           "level": "unit",
-          "rationale": "Each refusal is a handler branch; httptest with a held advisory lock (busy), no command (unavailable), an earlier digest (stale), and a failing script (failed) proves codes and that nothing is written.",
+          "rationale": "Each refusal is a handler branch; httptest with no stored advisory (GET unavailable), a held advisory lock (busy), no command (unavailable, route not listed), an earlier digest (stale), and a failing script (failed) proves codes and that nothing is written.",
           "placement": "internal/stele/review_host_advisory_test.go"
         }
       ]
