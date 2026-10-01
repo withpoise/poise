@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The embedded review renderer is `@stele/review-ui` `0.1.0-rc.5`: the browser workspace's specification browser shows planned capability folders in a project that has no specifications yet.
+
 ## 0.1.0-rc.16 — Release candidate
 
 - **The browser workspace works from an installed release.** Release builds embed the `workspace` entry of the pinned renderer, now `@stele/review-ui` `0.1.0-rc.4`, beside the full review, so `stele open --workspace` needs no `--renderer` and works offline. `--renderer DIR` still serves a local renderer build instead. A release build fails before producing an executable when the pinned renderer lacks the workspace entry. A build without an embedded renderer refuses `--workspace` without `--renderer` with a message naming it and exit code `2`.

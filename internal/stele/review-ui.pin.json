@@ -1,13 +1,13 @@
 {
   "repository": "jensvansteen/stele-ui",
-  "tag": "review-ui-v0.1.0-rc.4",
-  "asset": "stele-review-ui-0.1.0-rc.4.tgz",
-  "assetSha256": "84f36d4e5e090737abc1c8803cf7517f218619ace4738d3051ef72df45f341c6",
+  "tag": "review-ui-v0.1.0-rc.5",
+  "asset": "stele-review-ui-0.1.0-rc.5.tgz",
+  "assetSha256": "e1f5b5eb191c55514d3fe4a63b2fae599ea7eaaf713ca06ea5f171494e88264a",
   "manifest": {
     "schemaVersion": 1,
     "package": "@stele/review-ui",
-    "version": "0.1.0-rc.4",
-    "buildRevision": "7ca1f5d1fdea3a4317a39a660688bfbffe1a60a7",
+    "version": "0.1.0-rc.5",
+    "buildRevision": "fb5d0751d4ed0dd79a6cf0788118dfbce31b9778",
     "supportedReviewSnapshotVersions": [
       1
     ],
@@ -312,7 +312,7 @@
         "files": [
           {
             "path": "dist/workspace/index.js",
-            "sha256": "0976cbcc31c1c008fad710a4ed597d09b00e89a17600c4492fe8ab9342df6b7c"
+            "sha256": "4be431aef45f71f4eaf14419cceceb27491a311006573e75a493638ac8948d61"
           },
           {
             "path": "dist/workspace/stylex.css",
