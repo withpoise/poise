@@ -4,7 +4,7 @@
 
 ## 2. Reference grammar
 
-- [ ] 2.1 Rewrite `parseSourceValue` in `sources_refs.go`: source name, free-text reference, optional resolve part (link or `<source>:<locator>`), `none`, and the malformed cases; replace `Locator`/`Relation` on `SourceRef` with `Reference` and `Resolve`
+- [ ] 2.1 Rewrite `parseSourceValue` in `sources_refs.go`: source name, free-text reference, optional resolve part (link or `<source>:<locator>`), `none` with its optional reason (shown as `note`), and the malformed cases; replace `Locator`/`Relation` on `SourceRef` with `Reference` and `Resolve`
 - [ ] 2.2 Accept the rc.18 forms with `SOURCE_REF_DEPRECATED`: a trailing relation word removed before the resolve part is recognized, and `none assumption` read as `none`, each with the rewritten line
 - [ ] 2.3 Make `SOURCE_REF_MISPLACED` a warning whose message shows the line rewritten for the heading's metadata block, prefixing `<source>` when needed
 - [ ] 2.4 Read the proposal's `## Sources` section with the same grammar and drop the change-level `dropped` exception
@@ -24,7 +24,7 @@
 
 ## 5. Skills, schema, and documentation
 
-- [ ] 5.1 Update the `stele-propose` and `stele-plan` skill templates and the `stele` schema's proposal template: cite `<source> <reference>`, add a resolve part only with a link or a locator, `none` for assumptions, differences in the requirement's text
+- [ ] 5.1 Update the `stele-propose` and `stele-plan` skill templates and the `stele` schema's proposal template: cite `<source> <reference>`, add a resolve part only with a link or a locator, `none` with an optional reason for assumptions, differences in the requirement's text
 - [ ] 5.2 Rewrite the sources guide as "attribution first, resolution optional", with the tokenization table, the Colochousing rewrite of prose `Source:` and `Refactor:` lines, and the rc.18 migration; update the configuration, CLI, diagnostics, project snapshot, and MCP review references
 - [ ] 5.3 Add the change to `CHANGELOG.md` under "Unreleased", marking the relation removal and the snapshot reshaping as breaking for the candidate series
 

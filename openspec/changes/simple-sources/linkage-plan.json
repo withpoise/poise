@@ -188,6 +188,16 @@
         }
       ]
     },
+    "scn.specsources.ca5acc1672b0": {
+      "evidence": [
+        {
+          "id": "scn.specsources.ca5acc1672b0.unit",
+          "level": "unit",
+          "rationale": "Reading the reason, never recognizing a resolve part after none, and the snapshot's note are parser and composer logic over one temporary project; no outside tool is involved.",
+          "placement": "internal/stele/sources_refs_test.go, table-driven, composing the project snapshot as project_lineage_test.go does"
+        }
+      ]
+    },
     "scn.specsources.cbed124ad940": {
       "evidence": [
         {

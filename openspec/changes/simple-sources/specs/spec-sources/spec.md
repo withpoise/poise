@@ -6,20 +6,22 @@ Verification-ID: req.specsources.5362cfff6707
 
 A requirement or scenario MAY reference the sources of its behavior with one or more source lines in the metadata block directly below its heading. In a specification of format version 2, a source line SHALL be a metadata comment with the key `source`, written `<!-- source: <value> -->` and following the whole-line grammar of the `id` and `relies-on` comments; in format version 1 it SHALL be a visible line `Source: <value>`. Stele SHALL read a `source` comment exactly as a `Source:` line with the same value, and SHALL report a source line in the other version's form as `SPEC_METADATA_FORM`, as for the other metadata keys. `stele ids --migrate` and `stele annotate` SHALL convert source lines between the two forms as they convert links.
 
-The value SHALL be `<source> <reference> [<resolve>]`, or the single word `none`, which marks behavior that no source supports, such as an agent's assumption. Stele SHALL split the value into tokens at runs of spaces and tabs and read them as follows:
+The value SHALL be `<source> <reference> [<resolve>]`, or the word `none` optionally followed by a free-text reason, such as `none inferred from the legacy admin UI`, which marks behavior that no source supports, such as an agent's assumption. Stele SHALL split the value into tokens at runs of spaces and tabs and read them as follows:
 
-- The first token SHALL be the source name: a lowercase letter followed by lowercase letters, digits, or hyphens, other than `none`.
+- When the first token is `none`, every following token SHALL belong to the reason, joined by single spaces, and the reference SHALL have no resolve part, whatever its tokens: `none` is never resolved.
+
+- Otherwise the first token SHALL be the source name: a lowercase letter followed by lowercase letters, digits, or hyphens, other than `none`.
 - When the value has at least three tokens and its last token is a resolve part, that token SHALL be the reference's resolve part, and the tokens between the source name and it SHALL be the reference. Otherwise every token after the source name SHALL belong to the reference, so with exactly two tokens the second is always the reference.
 - A token SHALL be a resolve part when it is a link, which starts with `http://` or `https://`, or a locator, which starts with the reference's own source name followed by `:`. Any other token, such as `note:pricing`, a locator prefix of another source, or a quoted or parenthesized word, SHALL be reference text.
 - The reference SHALL be its tokens joined by single spaces. It is free text: quotes, parentheses, commas, and colons have no meaning to Stele.
 - The locator of a resolve part SHALL be the text after `<source>:`, which Stele passes to the source's adapter unchanged. A link SHALL be shown as a link and is never resolved.
 
-Until Stele 0.1.0, Stele SHALL also accept the forms of 0.1.0-rc.18, each with a `SOURCE_REF_DEPRECATED` warning that names the file and line and shows the line rewritten: `none assumption` SHALL be read as `none`, and when a value of at least three tokens other than `none` ends with `derived-from`, `contradicts`, `dropped`, or `assumption`, that word SHALL be removed before the resolve part is recognized.
+Until Stele 0.1.0, Stele SHALL also accept the forms of 0.1.0-rc.18, each with a `SOURCE_REF_DEPRECATED` warning that names the file and line and shows the line rewritten: `none assumption` SHALL be read as `none` without a reason, and when a value of at least three tokens other than `none` ends with `derived-from`, `contradicts`, `dropped`, or `assumption`, that word SHALL be removed before the resolve part is recognized.
 
 The metadata block of a heading SHALL hold its Verification-ID, at most one `Targets:` line, a requirement's links, and any number of source lines, in any order, and a source line SHALL NOT end the block. A source line in the metadata block SHALL NOT be part of the requirement's or scenario's text, so it never enters the index `text`, a scenario's steps, or an approval digest. Verification SHALL report, naming the file and line:
 
-- `SOURCE_REF_MALFORMED`, as an error, for a value without a reference, with a first token that is not a source name, with `none` followed by anything other than the deprecated `assumption`, with a resolve part that starts with `http://` or `https://` but is not an absolute URL with a host, with a locator that is empty, or that repeats the source and reference of another source line of the same heading;
-- `SOURCE_REF_MISPLACED`, as a warning, for a source line outside the metadata block of a requirement or scenario heading. The line SHALL stay part of the text it is in, and the message SHALL show it rewritten to be moved directly below the heading: its value unchanged when it starts with a source name, and otherwise prefixed with `<source>`.
+- `SOURCE_REF_MALFORMED`, as an error, for a value without a reference, with a first token that is not a source name or `none`, with a resolve part that starts with `http://` or `https://` but is not an absolute URL with a host, with a locator that is empty, or that repeats the source and reference of another source line of the same heading;
+- `SOURCE_REF_MISPLACED`, as a warning, for a source line outside the metadata block of a requirement or scenario heading. The line SHALL stay part of the text it is in, and the message SHALL show it rewritten to be moved directly below the heading: its value unchanged when it starts with a source name or `none`, and otherwise prefixed with `<source>`.
 
 Source findings SHALL be specification findings, so `--target` never hides them.
 
@@ -32,8 +34,8 @@ Verification-ID: scn.specsources.e4e5b278cff1
 #### Scenario: Reject malformed references
 Verification-ID: scn.specsources.54e161fd996e
 
-- **WHEN** one scenario holds the references `notion`, `ADM-CHG-01, ADM-CHG-02`, `none ADM-CHG-01`, `notion ADM-CHG-01 https://`, `legacy rent split legacy:`, and `notion ADM-CHG-01` twice
-- **THEN** verification reports `SOURCE_REF_MALFORMED` for the first five lines and the second repeated line, each with its file and line, and fails
+- **WHEN** one scenario holds the references `notion`, `ADM-CHG-01, ADM-CHG-02`, `notion ADM-CHG-01 https://`, `legacy rent split legacy:`, and `notion ADM-CHG-01` twice
+- **THEN** verification reports `SOURCE_REF_MALFORMED` for the first four lines and the second repeated line, each with its file and line, and fails
 
 #### Scenario: Convert references between the two forms
 Verification-ID: scn.specsources.68c011533a0d
@@ -46,6 +48,11 @@ Verification-ID: scn.specsources.319acd1ab6a6
 - **WHEN** a scenario holds the references `notion ADM-CHG-01 https://www.notion.so/acme/ADM-CHG-01-3f2a9c`, `notion ADM-CHG-02 notion:3f2a9c`, `notion https://www.notion.so/acme/ADM-CHG-03`, `notion meeting note:pricing`, `linear ENG-412 notion:3f2a9c`, `notion glossary "Charge type"`, and `refactor charge_type (schema/billing/charge-config.ts)`
 - **THEN** the first has the reference `ADM-CHG-01` and the link as its resolve part, the second the reference `ADM-CHG-02` and the locator `3f2a9c`, and the others no resolve part and the references `https://www.notion.so/acme/ADM-CHG-03`, `meeting note:pricing`, `ENG-412 notion:3f2a9c`, `glossary "Charge type"`, and `charge_type (schema/billing/charge-config.ts)`, and verification reports no malformed reference
 
+#### Scenario: Give an assumption a reason
+Verification-ID: scn.specsources.ca5acc1672b0
+- **WHEN** a requirement holds the reference `none inferred from the legacy admin UI`, one of its scenarios `none see https://example.com/admin none:x`, and another `none`, and the project snapshot is composed
+- **THEN** the first is `none` with the reason `inferred from the legacy admin UI`, the second `none` with the reason `see https://example.com/admin none:x` and no resolve part, the third `none` without a reason, verification reports no source finding and reads no lock, and the snapshot gives the first two their reasons as `note` and the third no `note`
+
 #### Scenario: Warn about source lines in prose
 Verification-ID: scn.specsources.7c17d02a1baf
 - **WHEN** a requirement's body text is followed by the lines `Source: ADM-CHG-01, ADM-CHG-02, glossary "Charge type"` and `Source: notion ADM-CHG-03`, and verification runs
@@ -54,7 +61,7 @@ Verification-ID: scn.specsources.7c17d02a1baf
 #### Scenario: Accept the deprecated relations with a warning
 Verification-ID: scn.specsources.6583cb157502
 - **WHEN** a scenario holds the references `legacy app/models/rent.rb#L10-L42 contradicts`, `notion ADM-CHG-01 https://www.notion.so/acme/ADM-CHG-01 dropped`, `none assumption`, and `notion contradicts`
-- **THEN** the first has the reference `app/models/rent.rb#L10-L42` and no resolve part, the second the reference `ADM-CHG-01` and the link, the third is `none`, each of the three with a `SOURCE_REF_DEPRECATED` warning showing its line rewritten, the fourth has the reference `contradicts` and no warning, and verification passes
+- **THEN** the first has the reference `app/models/rent.rb#L10-L42` and no resolve part, the second the reference `ADM-CHG-01` and the link, the third is `none` without a reason, each of the three with a `SOURCE_REF_DEPRECATED` warning showing its line rewritten, the fourth has the reference `contradicts` and no warning, and verification passes
 
 ### Requirement: Reference the sources of a change in its proposal
 Verification-ID: req.specsources.1afc3ec53695
@@ -150,7 +157,7 @@ Verification-ID: scn.specsources.cbed124ad940
 ### Requirement: Require sources by policy
 Verification-ID: req.specsources.577310ca31fc
 
-The `requireSources` field of `stele.config.json` SHALL be `off`, `warn`, or `error`, and SHALL default to `off`. Under `warn` or `error`, verification of a change SHALL report `SOURCE_MISSING`, with that severity, at the heading of each requirement and scenario that the change's delta specs add, modify, or rename and that has no reference of its own, of its requirement when it is a scenario, or of the change's proposal. Every well-formed reference SHALL count, whether or not it has a resolve part, and so SHALL `none`. Current specifications SHALL NOT be checked. Any other value SHALL stop the command with exit code `2`, naming the accepted values.
+The `requireSources` field of `stele.config.json` SHALL be `off`, `warn`, or `error`, and SHALL default to `off`. Under `warn` or `error`, verification of a change SHALL report `SOURCE_MISSING`, with that severity, at the heading of each requirement and scenario that the change's delta specs add, modify, or rename and that has no reference of its own, of its requirement when it is a scenario, or of the change's proposal. Every well-formed reference SHALL count, whether or not it has a resolve part, and so SHALL `none`, with or without a reason. Current specifications SHALL NOT be checked. Any other value SHALL stop the command with exit code `2`, naming the accepted values.
 
 #### Scenario: Report behavior without a source
 Verification-ID: scn.specsources.a81b95630d06
@@ -161,7 +168,7 @@ Verification-ID: scn.specsources.a81b95630d06
 ### Requirement: Guide agents to cite what they read
 Verification-ID: req.specsources.5feb257a1c4c
 
-The `stele-propose` and `stele-plan` skills and the `stele` workflow schema that `stele init` installs SHALL tell agents to cite a source as `<source> <reference>`, naming what they read in their own words, such as a requirement code or a file; to put the ticket, document, or message that motivated a change in its proposal's `## Sources` section; to add a reference to a requirement or scenario only for a more specific source; to reference only what they actually read, and to write `none` for behavior they inferred; to add a resolve part only when they have one, the link they opened or `<source>:<locator>` for a source with an adapter; to run `stele sources resolve`, or `stele sources record` with exactly what they read for a source they reached through their own tools, before reporting a plan with a locator; to state a deliberate difference from a source in the requirement's text; and, when verification reports drift, to show the recorded and the observed content and ask the human before running `stele sources accept`. The schema's proposal template SHALL contain an optional `## Sources` section that explains the reference format.
+The `stele-propose` and `stele-plan` skills and the `stele` workflow schema that `stele init` installs SHALL tell agents to cite a source as `<source> <reference>`, naming what they read in their own words, such as a requirement code or a file; to put the ticket, document, or message that motivated a change in its proposal's `## Sources` section; to add a reference to a requirement or scenario only for a more specific source; to reference only what they actually read, and to write `none`, optionally followed by a short reason, for behavior they inferred; to add a resolve part only when they have one, the link they opened or `<source>:<locator>` for a source with an adapter; to run `stele sources resolve`, or `stele sources record` with exactly what they read for a source they reached through their own tools, before reporting a plan with a locator; to state a deliberate difference from a source in the requirement's text; and, when verification reports drift, to show the recorded and the observed content and ask the human before running `stele sources accept`. The schema's proposal template SHALL contain an optional `## Sources` section that explains the reference format.
 
 #### Scenario: Install the citation guidance
 Verification-ID: scn.specsources.20f8a2796c54

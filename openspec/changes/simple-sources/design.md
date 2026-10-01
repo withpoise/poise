@@ -41,6 +41,8 @@ A value is `<source> <reference> [<resolve>]`. The last token is the resolve par
 | `notion https://www.notion.so/acme/ADM-CHG-03` | the URL (two tokens) | none |
 | `notion meeting note:pricing` | `meeting note:pricing` | none (`note` is not the source) |
 | `linear ENG-412 notion:3f2a9c` | `ENG-412 notion:3f2a9c` | none (another source's prefix) |
+| `none inferred from the legacy admin UI` | reason `inferred from the legacy admin UI` | never (`none` is never resolved) |
+| `none see https://example.com/admin` | reason `see https://example.com/admin` | never |
 | `notion ADM-CHG-01 https://` | | malformed: a link without a host |
 | `legacy rent split legacy:` | | malformed: an empty locator |
 
@@ -64,7 +66,7 @@ Attribution needs no registry. A registry with `{ "title": "…" }` gives a disp
 
 ### D4. Relations are removed, with a deprecation window
 
-The relation was the hardest part to write correctly and rarely carried information a reviewer did not get from the requirement text. A deliberate difference from a source belongs in the requirement, where it is approved. `Source: none` keeps the one relation that mattered, an explicit assumption.
+The relation was the hardest part to write correctly and rarely carried information a reviewer did not get from the requirement text. A deliberate difference from a source belongs in the requirement, where it is approved. `Source: none` keeps the one relation that mattered, an explicit assumption, and may carry a free-text reason (`Source: none inferred from the legacy admin UI`) that snapshots show as the assumption's `note`. Every token after `none` belongs to the reason, so `none` never has a resolve part.
 
 Until Stele 0.1.0, a trailing relation word and `none assumption` are read with a `SOURCE_REF_DEPRECATED` warning that shows the rewritten line. The relation word is removed before the resolve part is recognized, so `notion ADM-CHG-01 https://… dropped` still has its link. A two-token value is never shortened, so `notion contradicts` is the reference `contradicts`.
 
@@ -90,7 +92,7 @@ A change-level `dropped` reference no longer applies to nothing. During the wind
                 "drift": { "status": "changed", "observedAt": "2026-10-03T07:00:00Z" } } }
 ```
 
-An attribution-only reference is `{ "source": "notion", "reference": "ADM-CHG-01" }`, a link adds `resolve` and `url`, and a locator without a lock entry has `"unresolved": true`. `sourceCoverage` lists references with their resolve parts and holders, per source name used or configured. `sourceEntries` in the review snapshot is the lock's own shape and does not change.
+An attribution-only reference is `{ "source": "notion", "reference": "ADM-CHG-01" }`, `none` with a reason is `{ "source": "none", "note": "inferred from the legacy admin UI" }`, a link adds `resolve` and `url`, and a locator without a lock entry has `"unresolved": true`. `sourceCoverage` lists references with their resolve parts and holders, per source name used or configured. `sourceEntries` in the review snapshot is the lock's own shape and does not change.
 
 - *Alternative: keep `locator`, `relation`, and the flat fields as deprecated aliases.* No released renderer reads them: the pinned renderer predates rc.18. Aliases would put two shapes in every digest for a reader that does not exist.
 
@@ -115,10 +117,12 @@ Snapshot schema versions stay at 1, because every source field is still optional
 
 Only where they explain the design. The tokenizer, the deprecations, and the misplaced hint are pure functions over spec strings, so table-driven unit tests prove every edge case of D1. Git resolution keeps its real-repository integration tests, because the risk is the stripped locator reaching Git unchanged. The archive-to-project path keeps its end-to-end test with the built executable, because the reshaped reference must survive `stele archive` and the bundled OpenSpec.
 
-## Open Questions
+## Resolved Questions
 
-1. Should a link on a source with an adapter be passed to that adapter, so it can be locked and drift? The plan says no: a link is only a link.
-2. Should Git references pin their own revision, such as `legacy:app/models/rent.rb#L10-L42@4f2a…`? The plan says no: the configured revision stays the only pin, and moving it is a refresh.
-3. Should verification warn, with `SOURCE_REF_DEPRECATED`, about a two-token reference whose source has an adapter and whose reference has an rc.18 lock entry, suggesting the `<source>:<locator>` rewrite before `resolve` prunes the entry? The plan relies on the changelog.
-4. Is Stele 0.1.0 the right end of the deprecation window for relation words and `none assumption`?
-5. Should `none` accept a free-text reason, such as `none inferred from the screenshots`? The plan accepts only `none`.
+Answered by Jens on 2026-10-01:
+
+1. A link stays a link: it is never passed to an adapter, locked, or checked for drift, even on a source with an adapter.
+2. Git references do not pin their own revision; the configured revision stays the only pin.
+3. A changelog note is enough for rc.18 two-token references that lose resolution; verification adds no extra warning.
+4. Stele 0.1.0 ends the deprecation window for relation words and `none assumption`.
+5. `none` may carry an optional free-text reason, shown as the assumption's `note`. With any tokens after `none` there is no resolve part: `none` is never resolvable.
