@@ -1,0 +1,258 @@
+{
+  "schemaVersion": 2,
+  "changeId": "simple-sources",
+  "scenarios": {
+    "scn.projectsnapshot.1a639227cfcf": {
+      "evidence": [
+        {
+          "id": "scn.projectsnapshot.1a639227cfcf.unit",
+          "level": "unit",
+          "rationale": "Coverage by reference, attention, and outline omission are composed in process from one temporary project with a lock.",
+          "placement": "internal/stele/project_lineage_test.go"
+        }
+      ]
+    },
+    "scn.projectsnapshot.3299dedcca61": {
+      "evidence": [
+        {
+          "id": "scn.projectsnapshot.3299dedcca61.e2e",
+          "level": "e2e",
+          "rationale": "The risk is the whole path a user takes: resolve, archive through stele archive and the bundled OpenSpec, then stele project; only the built executable on a temporary project proves the new reference shape survives archiving.",
+          "placement": "tests/cli.test.mts, beside the stele project tests"
+        }
+      ]
+    },
+    "scn.reviewservice.820c891748e3": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.820c891748e3.unit",
+          "level": "unit",
+          "rationale": "The review composer is in-process; one temporary change with a drifted locator, a missing one, and a link proves the shape, the entries, and the attention items.",
+          "placement": "internal/stele/review_sources_test.go"
+        }
+      ]
+    },
+    "scn.reviewservice.b0294f873ba8": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.b0294f873ba8.unit",
+          "level": "unit",
+          "rationale": "Comparing the specs-scope review with the project snapshot composed from the same temporary project proves the shared lineage in the new reference shape.",
+          "placement": "internal/stele/review_sources_test.go"
+        }
+      ]
+    },
+    "scn.specsources.1980f6ff755c": {
+      "evidence": [
+        {
+          "id": "scn.specsources.1980f6ff755c.unit",
+          "level": "unit",
+          "rationale": "Reading the Sources section with the new grammar and applying every reference to the change's items is in-process over a temporary change and lock.",
+          "placement": "internal/stele/sources_proposal_test.go"
+        },
+        {
+          "id": "scn.specsources.1980f6ff755c.integration",
+          "level": "integration",
+          "rationale": "Distinct risk: the bundled OpenSpec's proposal validation rejecting a comment with a link in it; only the real OpenSpec proves strict validation passes.",
+          "placement": "internal/stele/sources_proposal_test.go, using the openSpec helper"
+        }
+      ]
+    },
+    "scn.specsources.20f8a2796c54": {
+      "evidence": [
+        {
+          "id": "scn.specsources.20f8a2796c54.integration",
+          "level": "integration",
+          "rationale": "The proposal template reaches agents through the bundled OpenSpec's instructions output, so the real OpenSpec is the one outside tool; the rewritten skill text is asserted on the installed files.",
+          "placement": "internal/stele/workflowschema_test.go and init_test.go"
+        }
+      ]
+    },
+    "scn.specsources.319acd1ab6a6": {
+      "evidence": [
+        {
+          "id": "scn.specsources.319acd1ab6a6.unit",
+          "level": "unit",
+          "rationale": "Recognizing the resolve part is a pure function of the value; a table of the documented edge cases is the most direct proof that the rule is unambiguous.",
+          "placement": "internal/stele/sources_refs_test.go, table-driven"
+        }
+      ]
+    },
+    "scn.specsources.33106a624df4": {
+      "evidence": [
+        {
+          "id": "scn.specsources.33106a624df4.unit",
+          "level": "unit",
+          "rationale": "The unknown-source warning and the passing result come from verification over a temporary project with a parsed configuration; no outside tool is involved.",
+          "placement": "internal/stele/sources_config_test.go"
+        }
+      ]
+    },
+    "scn.specsources.348220ff7a15": {
+      "evidence": [
+        {
+          "id": "scn.specsources.348220ff7a15.unit",
+          "level": "unit",
+          "rationale": "Which references are in use, and the add, prune, and keep decisions, are lock logic over a temporary project with a recorded source.",
+          "placement": "internal/stele/sources_lock_test.go"
+        }
+      ]
+    },
+    "scn.specsources.53408fc84281": {
+      "evidence": [
+        {
+          "id": "scn.specsources.53408fc84281.unit",
+          "level": "unit",
+          "rationale": "The warning and the absence of lock findings are decided by verification over two temporary projects; resolve writing nothing is lock logic in the same process.",
+          "placement": "internal/stele/sources_verify_test.go, a new file beside sources_lock_test.go"
+        }
+      ]
+    },
+    "scn.specsources.54e161fd996e": {
+      "evidence": [
+        {
+          "id": "scn.specsources.54e161fd996e.unit",
+          "level": "unit",
+          "rationale": "Each malformed value is decided by the tokenizer alone; a table of values over one spec string covers every rule without I/O.",
+          "placement": "internal/stele/sources_refs_test.go, table-driven"
+        }
+      ]
+    },
+    "scn.specsources.5876f181f3c8": {
+      "evidence": [
+        {
+          "id": "scn.specsources.5876f181f3c8.integration",
+          "level": "integration",
+          "rationale": "Missing paths and out-of-range lines are decided against real Git objects at a revision.",
+          "placement": "internal/stele/sources_git_test.go"
+        }
+      ]
+    },
+    "scn.specsources.6583cb157502": {
+      "evidence": [
+        {
+          "id": "scn.specsources.6583cb157502.unit",
+          "level": "unit",
+          "rationale": "Removing a trailing relation before recognizing the resolve part, and the warning text, are tokenizer logic over spec strings.",
+          "placement": "internal/stele/sources_refs_test.go, table-driven"
+        }
+      ]
+    },
+    "scn.specsources.68c011533a0d": {
+      "evidence": [
+        {
+          "id": "scn.specsources.68c011533a0d.unit",
+          "level": "unit",
+          "rationale": "Conversion is a byte-level rewrite of one file in memory; a free-text value with spaces is the new risk, and the existing migrate tests run in process.",
+          "placement": "internal/stele/ids_migrate_test.go, beside the link conversion cases"
+        }
+      ]
+    },
+    "scn.specsources.7b2e2f4fa03e": {
+      "evidence": [
+        {
+          "id": "scn.specsources.7b2e2f4fa03e.unit",
+          "level": "unit",
+          "rationale": "Resolve, refresh, verification, and the review snapshot run in process over a temporary project with a recorded source; no adapter or network is involved, which is the point.",
+          "placement": "internal/stele/sources_lock_test.go, composing the review as review_sources_test.go does"
+        }
+      ]
+    },
+    "scn.specsources.7c17d02a1baf": {
+      "evidence": [
+        {
+          "id": "scn.specsources.7c17d02a1baf.unit",
+          "level": "unit",
+          "rationale": "The severity, the rewritten hint, the text the line stays in, and the passing verification result are all decided in process over a temporary change.",
+          "placement": "internal/stele/sources_refs_test.go, beside the misplaced-line case"
+        }
+      ]
+    },
+    "scn.specsources.97e54e62d47e": {
+      "evidence": [
+        {
+          "id": "scn.specsources.97e54e62d47e.unit",
+          "level": "unit",
+          "rationale": "Verification and the project snapshot are composed in process from the same temporary project, before and after the configuration change, which proves attribution needs no registry or lock.",
+          "placement": "internal/stele/sources_config_test.go, composing the project snapshot as project_lineage_test.go does"
+        }
+      ]
+    },
+    "scn.specsources.a81b95630d06": {
+      "evidence": [
+        {
+          "id": "scn.specsources.a81b95630d06.unit",
+          "level": "unit",
+          "rationale": "The policy is a pure check over parsed items and change references under each configured severity.",
+          "placement": "internal/stele/sources_policy_test.go"
+        }
+      ]
+    },
+    "scn.specsources.cbed124ad940": {
+      "evidence": [
+        {
+          "id": "scn.specsources.cbed124ad940.unit",
+          "level": "unit",
+          "rationale": "A counting stub adapter in process proves verification never starts it while reporting the missing entry and the mismatch.",
+          "placement": "internal/stele/sources_lock_test.go, beside verify_test.go"
+        }
+      ]
+    },
+    "scn.specsources.d790aea6bc2b": {
+      "evidence": [
+        {
+          "id": "scn.specsources.d790aea6bc2b.integration",
+          "level": "integration",
+          "rationale": "Reading blobs and line ranges at pinned commits needs real Git repositories, a sibling one and the project's own with an abandoned branch; the new risk is that the locator after the source prefix reaches Git unchanged.",
+          "placement": "internal/stele/sources_git_test.go, with the fixtureGit helpers"
+        }
+      ]
+    },
+    "scn.specsources.e4e5b278cff1": {
+      "evidence": [
+        {
+          "id": "scn.specsources.e4e5b278cff1.unit",
+          "level": "unit",
+          "rationale": "Splitting the three-part grammar in both forms, metadata-block order, text exclusion, and unchanged approval digests are pure parser and digest logic over spec strings.",
+          "placement": "internal/stele/sources_refs_test.go, beside the existing format cases"
+        },
+        {
+          "id": "scn.specsources.e4e5b278cff1.integration",
+          "level": "integration",
+          "rationale": "Distinct risk the unit test cannot cover: the real bundled OpenSpec rejecting free-text references with quotes and parentheses in strict validation, or dropping them while archiving.",
+          "placement": "internal/stele/sources_refs_test.go, using the openSpec helper"
+        }
+      ]
+    },
+    "scn.specsources.e8f249a7d09f": {
+      "evidence": [
+        {
+          "id": "scn.specsources.e8f249a7d09f.unit",
+          "level": "unit",
+          "rationale": "A missing reference and the section boundary are decided by the proposal reader over a string.",
+          "placement": "internal/stele/sources_proposal_test.go"
+        }
+      ]
+    },
+    "scn.specsources.f2e6c089417a": {
+      "evidence": [
+        {
+          "id": "scn.specsources.f2e6c089417a.unit",
+          "level": "unit",
+          "rationale": "Configuration validation and the exit code 2 path run in process through the CLI entry point with temporary configurations.",
+          "placement": "internal/stele/sources_config_test.go, beside inputs_config_test.go"
+        }
+      ]
+    },
+    "scn.specsources.fb8d77c34c67": {
+      "evidence": [
+        {
+          "id": "scn.specsources.fb8d77c34c67.integration",
+          "level": "integration",
+          "rationale": "The offline check reads the real local repository; moving it away and disabling network access proves the warning and the lock-only fallback.",
+          "placement": "internal/stele/sources_git_test.go"
+        }
+      ]
+    }
+  }
+}
