@@ -17,10 +17,11 @@ func driftProject(t *testing.T, texts map[string]string) (root, legacy string, c
 		"notion": map[string]any{"adapter": "command", "command": command},
 		"legacy": map[string]any{"adapter": "git", "repository": relativeTo(t, root, legacy), "revision": revision},
 	}, "")
-	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: notion prd",
-		"- Source: notion gone"))
+	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: notion prd notion:prd",
+		"- Source: notion gone notion:gone"))
 	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(
-		[]string{"<!-- source: legacy rent.rb#L1-L2 -->"}, []string{"<!-- source: legacy rent.rb#L3 -->"}))
+		[]string{"<!-- source: legacy rent.rb#L1-L2 legacy:rent.rb#L1-L2 -->"},
+		[]string{"<!-- source: legacy rent.rb#L3 legacy:rent.rb#L3 -->"}))
 	return root, legacy, command
 }
 
@@ -103,8 +104,8 @@ func TestAcceptDriftAfterCheckingTheSpecification(t *testing.T) {
 	command, _ := useSourceStub(t, "replay", map[string]string{"3f2a9c": "Old.", "gone": "Old.", "same": "Same."})
 	root := commandSourceProject(t, command, "3f2a9c", "gone", "same")
 	sourceConfigJSON(t, root, map[string]any{"notion": map[string]any{"adapter": "command", "command": command}}, "")
-	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: notion 3f2a9c",
-		"- Source: notion gone", "- Source: notion same"))
+	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: notion 3f2a9c notion:3f2a9c",
+		"- Source: notion gone notion:gone", "- Source: notion same notion:same"))
 	if code, _, _ := runSources(t, "", "resolve", "--root", root); code != 0 {
 		t.Fatal("resolve failed")
 	}
@@ -162,8 +163,8 @@ func TestRefreshCoversEveryKindOfSource(t *testing.T) {
 		"notes": map[string]any{"adapter": "recorded"},
 		"down":  map[string]any{"adapter": "command", "command": []string{"down"}},
 	}, "")
-	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: docs alpha",
-		"- Source: notes n1", "- Source: down d1"))
+	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: docs alpha docs:alpha",
+		"- Source: notes n1 notes:n1", "- Source: down d1 down:d1"))
 	if code, _, _ := runSources(t, recordedPage, "record", "notes", "n1", "--root", root); code != 0 {
 		t.Fatal("record failed")
 	}

@@ -1,8 +1,56 @@
 # Specification sources
 
-A specification says what the software does, and anchors say where the code does it. Sources say where the behavior came from: the ticket that asked for a change, the product document a rule was written from, the legacy code a rebuild copies or deliberately departs from. Stele keeps sources in the specifications and proposals people and agents already read, resolves them through configurable adapters, verifies them offline against a committed lock, and reports when a source changes.
+A specification says what the software does, and anchors say where the code does it. Sources say where the behavior came from: the ticket that asked for a change, the product document a rule was written from, the legacy code a rebuild copies. Most of the time that is all a source line does: it records, in the files people and agents already read, where the information came from. Stele needs no configuration for that.
 
-Stele knows no vendor. Each project names its sources in `stele.config.json` and picks how each one is resolved: from a Git repository at a pinned commit, through an adapter program, through any MCP server with the generic MCP adapter, or by recording exactly what an agent read.
+When a reference should also be checked, a third part resolves it: a link that reviews show, or a locator that Stele resolves through an adapter, records in a committed lock, verifies offline, and watches for changes. Attribution comes first; resolution is optional.
+
+## Reference a source
+
+A source line names a source and, in free text, what was read:
+
+```markdown
+### Requirement: Charge types
+<!-- id: req.billing.4a5b6c7d8e9f -->
+<!-- source: notion ADM-CHG-01 -->
+<!-- source: refactor charge_type (schema/billing/charge-config.ts) -->
+The system SHALL offer the charge types fixed rent, utilities, and one-off costs.
+```
+
+The first word is the source name: a lowercase letter followed by lowercase letters, digits, or hyphens. Everything after it is the reference, free text that may hold spaces, quotes, and parentheses: a requirement code, a glossary term, a file. Put source lines in the metadata block below a requirement or scenario heading, next to its ID. A version 1 specification writes the same value on a visible `Source:` line, and `stele ids --migrate` and `stele annotate` convert between the two forms.
+
+Without `sources` in `stele.config.json`, every source name is accepted. References are metadata: they never enter requirement or scenario text or an approval digest, so adding or changing one never makes an approval stale.
+
+## Mark an assumption
+
+`<!-- source: none -->` marks behavior that no source supports, such as a guess an agent made. It may carry a reason, which reviews show as the assumption's note:
+
+```markdown
+<!-- source: none inferred from the legacy admin UI -->
+```
+
+A `none` reference is never resolved. It is the reviewer's cue to check the behavior with the product owner.
+
+A reference has no relation. When the behavior deliberately differs from what the source says or does, say so in the requirement's text, where it is reviewed and approved.
+
+## Resolve a source (optional)
+
+An optional last word resolves the reference. It is recognized only when the value has at least three words, and only in two forms:
+
+- a **link**, starting with `http://` or `https://`. Reviews show it as the reference's link. Stele never fetches, locks, or checks a link.
+- a **locator**, the reference's own source name, a colon, and what the source's adapter resolves: `notion:3f2a9c`, `legacy:app/models/rent.rb#L10-L42`. Stele resolves it through the source's adapter, locks it, and reports when it changes.
+
+| Source line | Reference | Resolve part |
+|---|---|---|
+| `notion ADM-CHG-01` | `ADM-CHG-01` | none |
+| `notion ADM-CHG-01 https://www.notion.so/acme/ADM-CHG-01-3f2a9c` | `ADM-CHG-01` | a link |
+| `notion ADM-CHG-01 notion:3f2a9c` | `ADM-CHG-01` | the locator `3f2a9c` |
+| `legacy rent split legacy:app/models/rent.rb#L10-L42` | `rent split` | the locator `app/models/rent.rb#L10-L42` |
+| `notion https://www.notion.so/acme/ADM-CHG-03` | the URL: with two words, the second is always the reference | none |
+| `notion meeting note:pricing` | `meeting note:pricing`: `note` is not the source | none |
+| `linear ENG-412 notion:3f2a9c` | `ENG-412 notion:3f2a9c`: another source's prefix is text | none |
+| `none see https://example.com/admin` | none; the reason is `see https://example.com/admin` | never |
+
+A link without a host, such as `https://`, and an empty locator, such as `legacy:`, are malformed.
 
 ## Reference the sources of a change
 
@@ -14,43 +62,49 @@ Most changes come from one ticket, thread, or document. Name it once, in the pro
 The ticket and the product document that asked for this change:
 
 - Source: linear ENG-412
-- Source: notion 3f2a9c4b1e8d4c0f9a7b2c1d0e9f8a7b
-- Source: legacy app/exports/csv_export.rb dropped
+- Source: notion Rent split PRD https://www.notion.so/acme/3f2a9c
 ```
 
-Each line is a source name, a locator, and an optional relation. A list marker is allowed, and the hidden form `<!-- source: linear ENG-412 -->` works too. Other lines of the section are prose. A `dropped` reference records material the change deliberately leaves out, even when no requirement mentions it; it applies to no requirement.
+Each line has the grammar of a specification's source line. A list marker is allowed, and the hidden form `<!-- source: linear ENG-412 -->` works too. Other lines of the section are prose, and a `Source:` line elsewhere in the proposal is ordinary text.
 
-## Reference the source of one rule
+## Lines that stay text
 
-When a requirement or scenario comes from something more specific than the change, such as a range of the legacy code, put the reference in the metadata block below its heading, next to its ID:
+A `Source:` line outside a heading's metadata block, such as one at the end of a requirement's text, stays part of that text. Verification warns with `SOURCE_REF_MISPLACED` and shows the line to write instead, directly below the heading. Prose such as this:
 
 ```markdown
-### Requirement: Split rent between tenants
-<!-- id: req.rent.4a5b6c7d8e9f -->
-<!-- source: legacy app/models/rent.rb#L10-L42 -->
-The system SHALL split each month's rent equally between the tenants of a home.
-
-#### Scenario: Round to the cent
-<!-- id: scn.rent.5b6c7d8e9f0a -->
-<!-- source: legacy app/models/rent.rb#L44-L51 contradicts -->
-- **WHEN** a rent of 1000.00 is split between three tenants
-- **THEN** two tenants pay 333.33 and one pays 333.34
+The system SHALL offer the charge types fixed rent, utilities, and one-off costs.
+Source: ADM-CHG-01, ADM-CHG-02, glossary "Charge type"
+Refactor: charge_type (schema/billing/charge-config.ts)
 ```
 
-A version 1 specification writes the same value on a visible `Source:` line. `stele ids --migrate` and `stele annotate` convert between the two forms.
+becomes metadata below the heading, each line with a source name:
 
-| Relation | Meaning |
-|---|---|
-| `derived-from` (default) | The behavior is taken from the source. |
-| `contradicts` | The behavior deliberately differs from what the source says or does. |
-| `dropped` | Behavior of the source is deliberately not carried over. |
-| `assumption` | The behavior is inferred, not stated by the source. |
+```markdown
+### Requirement: Charge types
+Verification-ID: req.billing.4a5b6c7d8e9f
+Source: notion ADM-CHG-01, ADM-CHG-02, glossary "Charge type"
+Source: refactor charge_type (schema/billing/charge-config.ts)
+The system SHALL offer the charge types fixed rent, utilities, and one-off costs.
+```
 
-`<!-- source: none assumption -->` marks behavior that no source supports, such as a guess an agent made. It is a reference in its own right, and the reviewer's cue to check the behavior with the product owner.
-
-References are metadata. They never enter requirement or scenario text or an approval digest, so adding or changing one never makes an approval stale.
+Moving a line out of the text changes the text it was in, so an approval bound to that text becomes stale.
 
 ## Configure sources
+
+Configuration is optional. Declare a source to give it a display name, or to resolve its locators:
+
+```json
+{
+  "sources": {
+    "notion": { "title": "Colochousing Notion" },
+    "refactor": { "title": "Abandoned refactor branch" }
+  }
+}
+```
+
+Once `sources` declares any source, a reference to a name it does not declare is a `SOURCE_UNKNOWN` warning, so a typo shows up. A locator for a source without an adapter is a `SOURCE_NO_ADAPTER` warning: nothing can resolve it.
+
+To resolve locators, give the source an `adapter`:
 
 <!-- connector configurations -->
 ```json
@@ -105,16 +159,16 @@ References are metadata. They never enter requirement or scenario text or an app
 }
 ```
 
-- **`git`** is built in. `repository` is a path relative to the project root or an `https:`, `ssh:`, or `file:` URL, and `revision` a full commit name. Pin the revision: a branch would make verification depend on when it runs. Locators are `path`, `path#L12`, or `path#L12-L40`. A legacy codebase, an abandoned refactor branch (the project's own repository at that branch's last commit), and another app all work the same way. `browse` builds the link a review shows.
+- **`git`** is built in. `repository` is a path relative to the project root or an `https:`, `ssh:`, or `file:` URL, and `revision` a full commit name. Pin the revision: a branch would make verification depend on when it runs. Locators are `path`, `path#L12`, or `path#L12-L40`, written `legacy:app/models/rent.rb#L10-L42`. A legacy codebase, an abandoned refactor branch (the project's own repository at that branch's last commit), and another app all work the same way. `browse` builds the link a review shows.
 - **`command`** runs any program that speaks the [source adapter protocol](/reference/source-adapters), with `options` passed to it unchanged.
 - **`mcp`** is a command source whose options follow the generic MCP source adapter contract: which MCP server to start or reach, which tool to call with which arguments, and how its result maps to a title, text, URL, and version. The generic adapter is published as `@jensvansteen/stele-source-mcp`.
-- **`recorded`** has no adapter. Content arrives through `stele sources record`.
+- **`recorded`** has no adapter program. Content arrives through `stele sources record`.
 
-Credentials never go in the configuration. Adapters read them from their environment; an MCP header may name an environment variable as `${NAME}`.
+Any source may also have a `title`. Credentials never go in the configuration. Adapters read them from their environment; an MCP header may name an environment variable as `${NAME}`.
 
 ## Record what you read
 
-An agent that read a Notion page or a Linear issue through its own tools records exactly what it read:
+An agent that read a Notion page or a Linear issue through its own tools, and cited it with a locator such as `figma-notes:onboarding-flow`, records exactly what it read:
 
 ```sh
 stele sources record figma-notes onboarding-flow <<'EOF'
@@ -126,7 +180,7 @@ This works for `recorded`, `command`, and `mcp` sources. Recording other content
 
 ## The lock
 
-`stele sources resolve` resolves every reference without a lock entry and writes `openspec/sources.lock.json`: per source and locator, the adapter, title, URL, version, a `sha256:` digest of the text, an excerpt of at most 4 KiB, and when it was resolved. It removes entries no reference uses, and it leaves every other entry byte for byte unchanged.
+`stele sources resolve` resolves every locator of a source with an adapter that has no lock entry and writes `openspec/sources.lock.json`: per source and locator, the adapter, title, URL, version, a `sha256:` digest of the text, an excerpt of at most 4 KiB, and when it was resolved. It removes entries no reference uses, and it leaves every other entry byte for byte unchanged. References without a resolve part, links, and `none` never need the lock: a project that only attributes has no lock at all.
 
 **The lock is committed, with its excerpts.** Anyone who can read the repository can read the excerpts of every source. For a source whose text must stay private, such as a private Slack channel, set `"excerpt": false`: the lock then keeps only the title, URL, and digest, and drift is still detected.
 
@@ -135,9 +189,11 @@ Verification reads only the lock and Git. It never starts an adapter, so CI need
 | Situation | Code | Severity |
 |---|---|---|
 | A malformed source line | `SOURCE_REF_MALFORMED` | Error |
-| A source line outside a heading's metadata block | `SOURCE_REF_MISPLACED` | Error |
-| A source name the configuration does not declare | `SOURCE_UNKNOWN` | Error |
-| A reference without a lock entry | `SOURCE_UNRESOLVED` | Error |
+| A source line outside a heading's metadata block | `SOURCE_REF_MISPLACED` | Warning |
+| A relation or `none assumption` from 0.1.0-rc.18 | `SOURCE_REF_DEPRECATED` | Warning |
+| A source name the configured `sources` do not declare | `SOURCE_UNKNOWN` | Warning |
+| A locator of a source without an adapter | `SOURCE_NO_ADAPTER` | Warning |
+| A locator without a lock entry | `SOURCE_UNRESOLVED` | Error |
 | A lock that is not valid | `SOURCE_LOCK_MALFORMED` | Error |
 | A lock entry whose excerpt or Git text does not match its digest | `SOURCE_LOCK_MISMATCH` | Error |
 | A Git entry whose path or lines do not exist at its revision | `SOURCE_LOCATOR_UNRESOLVED` | Error |
@@ -159,16 +215,24 @@ Drift never fails verification and never makes an approval or evidence stale. It
 
 ## Require sources
 
-`"requireSources": "warn"` or `"error"` reports `SOURCE_MISSING` for every requirement and scenario a change adds, modifies, or renames without a reference of its own, of its requirement, or of its proposal. `none assumption` counts. It is `off` by default, and current specifications are never checked.
+`"requireSources": "warn"` or `"error"` reports `SOURCE_MISSING` for every requirement and scenario a change adds, modifies, or renames without a reference of its own, of its requirement, or of its proposal. Every reference counts, with or without a resolve part, and so does `none`. It is `off` by default, and current specifications are never checked.
 
 ## Provenance after archiving
 
 Sources stay linked when you read the current specifications. For every current requirement and scenario, the [project snapshot](/reference/project-snapshot#sources-and-lineage) gives its lineage: the archived change that introduced it and every later change that modified or renamed it, in archive order, each with that change's proposal sources. It also gives the active changes about to change it, and its own references. Lineage is derived only from the archived delta specs, never from Git history.
 
+## Upgrade from 0.1.0-rc.18
+
+0.1.0-rc.18 references were `<source> <locator> [relation]`, and every one was resolved. They keep parsing:
+
+- A trailing `derived-from`, `contradicts`, `dropped`, or `assumption` is removed with a `SOURCE_REF_DEPRECATED` warning that shows the rewritten line, and `none assumption` is read as `none`. Stele 0.1.0 stops removing them, and the words then count as reference text.
+- A two-word reference such as `legacy app/models/rent.rb#L10-L42` is now attribution only, and the next `stele sources resolve` removes its lock entry. To keep it resolved, add the locator: `legacy rent split legacy:app/models/rent.rb#L10-L42`. The lock key stays the same, so the entry is kept.
+- `Source:` lines in prose become warnings instead of errors.
+
 ## A rebuild, end to end
 
-1. Configure the legacy repository and the abandoned refactor branch as `git` sources, and the product documents as `mcp` or `recorded` sources.
-2. Plan each change with `stele-propose`. The agent puts the product document in the proposal's `## Sources`, cites the legacy file range each rule came from, marks deliberate differences with `contradicts`, and writes `none assumption` where it guessed.
+1. Plan each change with `stele-propose`. The agent cites what it read, such as `notion ADM-CHG-01` or `refactor charge_type (schema/billing/charge-config.ts)`, puts the product document in the proposal's `## Sources`, and writes `none` with a reason where it guessed.
+2. Add a link when the agent has one, and a locator for sources worth re-checking, such as the legacy repository configured as a `git` source.
 3. Run `stele sources resolve`, and `stele sources record` for what the agent read through its own tools. Commit the lock.
 4. Review: every requirement shows where it came from, and every guess is visible.
-5. Later, `stele sources refresh` reports which documents changed, and `stele project` keeps showing each rule's origin after its change is archived.
+5. Later, `stele sources refresh` reports which resolved sources changed, and `stele project` keeps showing each rule's origin after its change is archived.

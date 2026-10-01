@@ -6,8 +6,8 @@
     "id": "split-rent"
   },
   "selection": {},
-  "revision": "48e2ce79da6388b5f45bf02719540ecea065a0f3",
-  "digest": "sha256:3ea14901903e8ee59bf3dd79a63b2ca9cf50978eee0b9ceb9eae8a61e3124c79",
+  "revision": "1907fbbd5830c450f033de464d9fe10615108cf1",
+  "digest": "sha256:37c853707f2b067772745a271922c5ac1c3f20d33399983d312b85f58353e7a5",
   "repository": {
     "dirty": false
   },
@@ -25,16 +25,16 @@
         "path": "openspec/changes/split-rent/proposal.md",
         "presence": "present",
         "format": "markdown",
-        "digest": "sha256:6fffc196730c01efed11b807af08488d82bc496964c04bd0d5441292e8102fa5",
-        "text": "## Why\n\nTenants share homes and want each to pay their share of the rent.\n\n## What Changes\n\n- Split each home's rent equally between its tenants.\n\n## Sources\n\nThe ticket and the product document that asked for this change:\n\n- Source: linear ENG-412\n- Source: notion prd-rent-split\n"
+        "digest": "sha256:196729863151c665eb5b780dfce82b1691a59b545add8305d1b50d7e622c4df6",
+        "text": "## Why\n\nTenants share homes and want each to pay their share of the rent.\n\n## What Changes\n\n- Split each home's rent equally between its tenants.\n\n## Sources\n\nThe ticket and the product document that asked for this change:\n\n- Source: linear ENG-412 linear:ENG-412\n- Source: notion Rent split PRD notion:prd-rent-split\n"
       },
       {
         "kind": "specification",
         "path": "openspec/changes/split-rent/specs/rent/spec.md",
         "presence": "present",
         "format": "markdown",
-        "digest": "sha256:550e51e954ad7143aa2e7f51d223db472b5261a9c87ef1ed76a1c30dc301c6fb",
-        "text": "\u003c!-- stele: spec v2 --\u003e\n## ADDED Requirements\n\n### Requirement: Split rent between tenants\n\u003c!-- id: req.rent.3c4d5e6f7a8b --\u003e\n\u003c!-- source: legacy app/models/rent.rb#L1-L8 --\u003e\nThe system SHALL split each month's rent equally between the tenants of a home.\n\n#### Scenario: Split between two tenants\n\u003c!-- id: scn.rent.4d5e6f7a8b9c --\u003e\n\u003c!-- source: legacy app/models/rent.rb#L10-L42 contradicts --\u003e\n- **WHEN** a rent of 1000.00 is split between two tenants\n- **THEN** each tenant pays 500.00\n\n#### Scenario: Round to the cent\n\u003c!-- id: scn.rent.5e6f7a8b9c0d --\u003e\n\u003c!-- source: none assumption --\u003e\n- **WHEN** a rent of 1000.00 is split between three tenants\n- **THEN** two tenants pay 333.33 and one pays 333.34\n"
+        "digest": "sha256:89965a7e7ea87163e3b705772c410b612b095b4064e1a427916b4003c6a1a6f3",
+        "text": "\u003c!-- stele: spec v2 --\u003e\n## ADDED Requirements\n\n### Requirement: Split rent between tenants\n\u003c!-- id: req.rent.3c4d5e6f7a8b --\u003e\n\u003c!-- source: legacy charge rule legacy:app/models/rent.rb#L1-L8 --\u003e\n\u003c!-- source: refactor charge_type (schema/billing/charge-config.ts) --\u003e\nThe system SHALL split each month's rent equally between the tenants of a home.\n\n#### Scenario: Split between two tenants\n\u003c!-- id: scn.rent.4d5e6f7a8b9c --\u003e\n\u003c!-- source: legacy rent split legacy:app/models/rent.rb#L10-L42 --\u003e\n- **WHEN** a rent of 1000.00 is split between two tenants\n- **THEN** each tenant pays 500.00\n\n#### Scenario: Round to the cent\n\u003c!-- id: scn.rent.5e6f7a8b9c0d --\u003e\n\u003c!-- source: none inferred from the legacy admin UI --\u003e\n\u003c!-- source: notion pricing glossary https://www.notion.so/acme/pricing-glossary --\u003e\n- **WHEN** a rent of 1000.00 is split between three tenants\n- **THEN** two tenants pay 333.33 and one pays 333.34\n"
       },
       {
         "kind": "design",
@@ -83,7 +83,7 @@
             ],
             "source": {
               "path": "openspec/changes/split-rent/specs/rent/spec.md",
-              "line": 9
+              "line": 10
             },
             "requirementId": "req.rent.3c4d5e6f7a8b",
             "path": "openspec/changes/split-rent/specs/rent/spec.md",
@@ -93,12 +93,14 @@
             "sources": [
               {
                 "source": "legacy",
-                "locator": "app/models/rent.rb#L10-L42",
-                "relation": "contradicts",
-                "title": "app/models/rent.rb:10-42",
+                "sourceTitle": "Legacy Rails app",
+                "reference": "rent split",
+                "resolve": "legacy:app/models/rent.rb#L10-L42",
                 "url": "https://git.example.com/legacy/blob/4f2a0c1d/app/models/rent.rb#L10-L42",
-                "digest": "sha256:a4d7f392b5a70ff036e6770321e8cfe159ecc4863d9153c5c8616b390970f03a",
-                "resolved": true
+                "resolved": {
+                  "title": "app/models/rent.rb:10-42",
+                  "digest": "sha256:a4d7f392b5a70ff036e6770321e8cfe159ecc4863d9153c5c8616b390970f03a"
+                }
               }
             ]
           },
@@ -118,7 +120,7 @@
             ],
             "source": {
               "path": "openspec/changes/split-rent/specs/rent/spec.md",
-              "line": 15
+              "line": 16
             },
             "requirementId": "req.rent.3c4d5e6f7a8b",
             "path": "openspec/changes/split-rent/specs/rent/spec.md",
@@ -128,7 +130,14 @@
             "sources": [
               {
                 "source": "none",
-                "relation": "assumption"
+                "note": "inferred from the legacy admin UI"
+              },
+              {
+                "source": "notion",
+                "sourceTitle": "Rentals Notion",
+                "reference": "pricing glossary",
+                "resolve": "https://www.notion.so/acme/pricing-glossary",
+                "url": "https://www.notion.so/acme/pricing-glossary"
               }
             ]
           }
@@ -136,9 +145,15 @@
         "sources": [
           {
             "source": "legacy",
-            "locator": "app/models/rent.rb#L1-L8",
-            "relation": "derived-from",
-            "resolved": false
+            "sourceTitle": "Legacy Rails app",
+            "reference": "charge rule",
+            "resolve": "legacy:app/models/rent.rb#L1-L8",
+            "unresolved": true
+          },
+          {
+            "source": "refactor",
+            "sourceTitle": "Abandoned refactor branch",
+            "reference": "charge_type (schema/billing/charge-config.ts)"
           }
         ]
       }
@@ -160,7 +175,7 @@
         ],
         "source": {
           "path": "openspec/changes/split-rent/specs/rent/spec.md",
-          "line": 9
+          "line": 10
         },
         "requirementId": "req.rent.3c4d5e6f7a8b",
         "path": "openspec/changes/split-rent/specs/rent/spec.md",
@@ -170,12 +185,14 @@
         "sources": [
           {
             "source": "legacy",
-            "locator": "app/models/rent.rb#L10-L42",
-            "relation": "contradicts",
-            "title": "app/models/rent.rb:10-42",
+            "sourceTitle": "Legacy Rails app",
+            "reference": "rent split",
+            "resolve": "legacy:app/models/rent.rb#L10-L42",
             "url": "https://git.example.com/legacy/blob/4f2a0c1d/app/models/rent.rb#L10-L42",
-            "digest": "sha256:a4d7f392b5a70ff036e6770321e8cfe159ecc4863d9153c5c8616b390970f03a",
-            "resolved": true
+            "resolved": {
+              "title": "app/models/rent.rb:10-42",
+              "digest": "sha256:a4d7f392b5a70ff036e6770321e8cfe159ecc4863d9153c5c8616b390970f03a"
+            }
           }
         ]
       },
@@ -195,7 +212,7 @@
         ],
         "source": {
           "path": "openspec/changes/split-rent/specs/rent/spec.md",
-          "line": 15
+          "line": 16
         },
         "requirementId": "req.rent.3c4d5e6f7a8b",
         "path": "openspec/changes/split-rent/specs/rent/spec.md",
@@ -205,7 +222,14 @@
         "sources": [
           {
             "source": "none",
-            "relation": "assumption"
+            "note": "inferred from the legacy admin UI"
+          },
+          {
+            "source": "notion",
+            "sourceTitle": "Rentals Notion",
+            "reference": "pricing glossary",
+            "resolve": "https://www.notion.so/acme/pricing-glossary",
+            "url": "https://www.notion.so/acme/pricing-glossary"
           }
         ]
       }
@@ -251,24 +275,27 @@
   "changeSources": [
     {
       "source": "linear",
-      "locator": "ENG-412",
-      "relation": "derived-from",
-      "title": "Split rent between tenants",
+      "reference": "ENG-412",
+      "resolve": "linear:ENG-412",
       "url": "https://linear.app/acme/issue/ENG-412",
-      "digest": "sha256:1a23b5a2f0197f40e2702bc0487defed0bdd3c0457f6867b44f02a4429bc009e",
-      "resolved": true
+      "resolved": {
+        "title": "Split rent between tenants",
+        "digest": "sha256:1a23b5a2f0197f40e2702bc0487defed0bdd3c0457f6867b44f02a4429bc009e"
+      }
     },
     {
       "source": "notion",
-      "locator": "prd-rent-split",
-      "relation": "derived-from",
-      "title": "Rent split PRD",
+      "sourceTitle": "Rentals Notion",
+      "reference": "Rent split PRD",
+      "resolve": "notion:prd-rent-split",
       "url": "https://www.notion.so/acme/prd-rent-split",
-      "digest": "sha256:29ca200f2d0e7649855a5147fd31828da2b96f1163fcc2a856387a76deb00497",
-      "resolved": true,
-      "drift": {
-        "status": "changed",
-        "observedAt": "2026-10-01T07:00:00Z"
+      "resolved": {
+        "title": "Rent split PRD",
+        "digest": "sha256:29ca200f2d0e7649855a5147fd31828da2b96f1163fcc2a856387a76deb00497",
+        "drift": {
+          "status": "changed",
+          "observedAt": "2026-10-01T07:00:00Z"
+        }
       }
     }
   ],
@@ -334,7 +361,7 @@
     {
       "class": "staleness",
       "code": "source-drift",
-      "reason": "The source notion prd-rent-split has changed since it was recorded; check the behavior and accept or change it",
+      "reason": "The source notion notion:prd-rent-split has changed since it was recorded; check the behavior and accept or change it",
       "target": {
         "kind": "change",
         "id": "split-rent"
@@ -343,7 +370,7 @@
     {
       "class": "missing",
       "code": "source-unresolved",
-      "reason": "The source reference legacy app/models/rent.rb#L1-L8 has no lock entry; run stele sources resolve",
+      "reason": "The source reference legacy legacy:app/models/rent.rb#L1-L8 has no lock entry; run stele sources resolve",
       "target": {
         "kind": "requirement",
         "id": "req.rent.3c4d5e6f7a8b",

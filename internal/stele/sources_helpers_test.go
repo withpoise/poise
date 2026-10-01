@@ -290,3 +290,40 @@ func writeLock(t *testing.T, root string, texts map[string]string) SourceLock {
 	}
 	return lock
 }
+
+// sourceVerification is the outcome of checking a scope's specifications
+// with the project's source registry: its diagnostics, whether none of them
+// is an error, and the parsed specifications.
+type sourceVerification struct {
+	Diagnostics []Diagnostic
+	Passed      bool
+	parsed      ParsedSpecs
+}
+
+// verifySourceScope parses a scope with the registry of the project's
+// configuration, or none without a configuration.
+func verifySourceScope(t *testing.T, root string, scope verificationScope) sourceVerification {
+	t.Helper()
+	if config, err := readConfig(root); err == nil {
+		registry, err := parseSourceRegistry(config.Sources, config.RequireSources)
+		if err != nil {
+			t.Fatal(err)
+		}
+		scope.sources = registry
+	}
+	parsed, err := parseScopeSpecs(root, scope)
+	if err != nil {
+		t.Fatal(err)
+	}
+	passed := !slices.ContainsFunc(parsed.Diagnostics, func(item Diagnostic) bool { return item.Severity == "error" })
+	return sourceVerification{Diagnostics: parsed.Diagnostics, Passed: passed, parsed: parsed}
+}
+
+// diagnosticMessages lists the messages of diagnostics.
+func diagnosticMessages(diagnostics []Diagnostic) []string {
+	messages := make([]string, 0, len(diagnostics))
+	for _, item := range diagnostics {
+		messages = append(messages, item.Message)
+	}
+	return messages
+}

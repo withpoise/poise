@@ -31,9 +31,11 @@ every review renderer, and they ship in the `@jensvansteen/stele-spec` package.
   change snapshot carries `specChanges`; the other fixtures only add.
 - `plan-sources.json`, `implementation-sources.json`: both phases of
   `split-rent`, whose proposal names a Linear issue and a Notion page with
-  changed drift as `changeSources`, whose requirement has a legacy reference
-  without a lock entry, and whose scenarios carry a `contradicts` reference and
-  `none assumption`. Their `sourceEntries` hold the lock entries with excerpts,
+  changed drift as `changeSources`, whose requirement has a legacy locator
+  without a lock entry and an attribution-only reference to a source with only
+  a title, and whose scenarios carry a resolved legacy locator, a `none`
+  reference with its note, and a link. Their `sourceEntries` hold the lock
+  entries with excerpts,
   the drifted one with its observed excerpt, and their attention holds a
   `source-drift` and a `source-unresolved` item.
 

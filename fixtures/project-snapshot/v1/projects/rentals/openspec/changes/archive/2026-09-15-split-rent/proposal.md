@@ -8,5 +8,5 @@ Tenants share homes.
 
 ## Sources
 
-- Source: linear ENG-412
-- Source: notion prd-rent-split
+- Source: linear ENG-412 linear:ENG-412
+- Source: notion Rent split PRD notion:prd-rent-split

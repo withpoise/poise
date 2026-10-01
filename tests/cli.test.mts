@@ -2087,24 +2087,32 @@ function cliWithInput(args: readonly string[], input: string): SpawnSyncReturns<
 
 interface SourceRefView {
   readonly source: string;
-  readonly locator?: string;
-  readonly relation: string;
-  readonly title?: string;
+  readonly sourceTitle?: string;
+  readonly reference?: string;
+  readonly resolve?: string;
   readonly url?: string;
+  readonly title?: string;
   readonly digest?: string;
+  readonly unresolved: boolean;
 }
 
 function sourceRefs(value: unknown): readonly SourceRefView[] {
   assert.ok(isArray(value));
   return value.map((item: unknown): SourceRefView => {
     assert.ok(isRecord(item));
-    assert.ok(typeof item.source === "string" && typeof item.relation === "string");
+    assert.ok(typeof item.source === "string");
+    assert.equal(item.relation, undefined);
+    assert.equal(item.locator, undefined);
+    const resolved: unknown = item.resolved;
+    assert.ok(resolved === undefined || isRecord(resolved));
     return {
-      source: item.source, relation: item.relation,
-      ...(typeof item.locator === "string" ? { locator: item.locator } : {}),
-      ...(typeof item.title === "string" ? { title: item.title } : {}),
+      source: item.source, unresolved: item.unresolved === true,
+      ...(typeof item.sourceTitle === "string" ? { sourceTitle: item.sourceTitle } : {}),
+      ...(typeof item.reference === "string" ? { reference: item.reference } : {}),
+      ...(typeof item.resolve === "string" ? { resolve: item.resolve } : {}),
       ...(typeof item.url === "string" ? { url: item.url } : {}),
-      ...(typeof item.digest === "string" ? { digest: item.digest } : {}),
+      ...(resolved !== undefined && typeof resolved.title === "string" ? { title: resolved.title } : {}),
+      ...(resolved !== undefined && typeof resolved.digest === "string" ? { digest: resolved.digest } : {}),
     };
   });
 }
@@ -2131,7 +2139,7 @@ void test("shows an archived change's sources on the current specification", asy
     sources: {
       legacy: { adapter: "git", repository: "../legacy", revision },
       linear: { adapter: "recorded" },
-      notion: { adapter: "recorded" },
+      notion: { title: "Colochousing Notion" },
     },
   }, null, 2), ""]);
   await writeProjectFile(root, "openspec/specs/rent/spec.md", [
@@ -2141,14 +2149,14 @@ void test("shows an archived change's sources on the current specification", asy
   const change = "openspec/changes/split";
   await writeProjectFile(root, `${change}/proposal.md`, [
     "## Why", "", "Tenants share homes and split the rent.", "", "## What Changes", "", "- Split rent.", "",
-    "## Sources", "", "- Source: linear ENG-412", "<!-" + "- source: notion 3f2a9c -->", "",
+    "## Sources", "", "- Source: linear ENG-412 linear:ENG-412", "<!-" + "- source: notion ADM-CHG-01 -->", "",
   ]);
   await writeProjectFile(root, `${change}/tasks.md`, ["## 1. Work", "", "- [x] 1.1 Split rent", ""]);
   await writeProjectFile(root, `${change}/specs/rent/spec.md`, [
     "<!-" + "- stele: spec v2 -->", "## ADDED Requirements", "", "### Requirement: Split rent",
     `<!-- id: ${requirement} -->`, "The system SHALL split rent equally between tenants.", "",
     "#### Scenario: Split between two", `<!-- id: ${scenario} -->`,
-    "<!-" + "- source: legacy app/models/rent.rb#L10-L42 contradicts -->",
+    "<!-" + "- source: legacy rent split legacy:app/models/rent.rb#L10-L42 -->",
     "- **WHEN** two tenants share a home", "- **THEN** each pays half", "",
   ]);
   await writeProjectFile(root, `${change}/linkage-plan.json`, [JSON.stringify({
@@ -2162,14 +2170,9 @@ void test("shows an archived change's sources on the current specification", asy
     'import assert from "node:assert/strict";', 'import test from "node:test";', 'import { split } from "../src/rent.mts";',
     "// @" + `verifies ${scenario}.unit`, 'void test("splits rent", (): void => { assert.equal(split(1000), 500); });', "",
   ]);
-  for (const [locator, source, page] of [
-    ["ENG-412", "linear", { title: "Split rent between tenants", url: "https://linear.app/acme/issue/ENG-412", text: "Split it." }],
-    ["3f2a9c", "notion", { title: "Rent split PRD", url: "https://www.notion.so/acme/3f2a9c", text: "Equal shares." }],
-  ] as const) {
-    const recorded: SpawnSyncReturns<string> = cliWithInput(["sources", "record", source, locator, "--root", root],
-      JSON.stringify(page));
-    assert.equal(recorded.status, 0, recorded.stdout + recorded.stderr);
-  }
+  const recorded: SpawnSyncReturns<string> = cliWithInput(["sources", "record", "linear", "ENG-412", "--root", root],
+    JSON.stringify({ title: "Split rent between tenants", url: "https://linear.app/acme/issue/ENG-412", text: "Split it." }));
+  assert.equal(recorded.status, 0, recorded.stdout + recorded.stderr);
   const resolved: SpawnSyncReturns<string> = cli(["sources", "resolve", "--root", root]);
   assert.equal(resolved.status, 0, resolved.stdout + resolved.stderr);
   const approved: SpawnSyncReturns<string> = cli(["approve", "--root", root, "--change", "split", "--all", "--yes", "--by", "Tester"]);
@@ -2210,15 +2213,20 @@ void test("shows an archived change's sources on the current specification", asy
   assert.equal(step.kind, "added");
   assert.match(String(step.archivedAs), /^\d{4}-\d{2}-\d{2}-split$/v);
   assert.equal(step.date, String(step.archivedAs).slice(0, 10));
-  assert.deepEqual(sourceRefs(step.sources).map((item: SourceRefView): string => `${item.source} ${item.locator ?? ""} ${item.title ?? ""} ${item.url ?? ""}`), [
-    "linear ENG-412 Split rent between tenants https://linear.app/acme/issue/ENG-412",
-    "notion 3f2a9c Rent split PRD https://www.notion.so/acme/3f2a9c",
+  const stepSources: readonly SourceRefView[] = sourceRefs(step.sources);
+  assert.deepEqual(stepSources.map((item: SourceRefView): string => [
+    item.source, item.sourceTitle, item.reference, item.resolve, item.url, item.title, String(item.unresolved),
+  ].map((part: string | undefined): string => part ?? "").join("|")), [
+    "linear||ENG-412|linear:ENG-412|https://linear.app/acme/issue/ENG-412|Split rent between tenants|false",
+    "notion|Colochousing Notion|ADM-CHG-01||||false",
   ]);
+  assert.match(stepSources[0]?.digest ?? "", /^sha256:[0-9a-f]{64}$/v);
   const currentScenario: unknown = current.scenarios[0];
   assert.ok(isRecord(currentScenario));
   const [legacyReference] = sourceRefs(currentScenario.sources);
   assert.ok(legacyReference !== undefined);
-  assert.equal(legacyReference.relation, "contradicts");
+  assert.equal(legacyReference.reference, "rent split");
+  assert.equal(legacyReference.resolve, "legacy:app/models/rent.rb#L10-L42");
   assert.equal(legacyReference.title, "app/models/rent.rb:10-42");
   assert.match(legacyReference.digest ?? "", /^sha256:[0-9a-f]{64}$/v);
 });

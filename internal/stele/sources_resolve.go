@@ -185,13 +185,13 @@ func loadSourceWorkspace(root string) (*sourceWorkspace, error) {
 	}, nil
 }
 
-// inUse lists the distinct source and locator keys in use, except none, in
-// order, with the configured sources' references first checked.
+// inUse lists the distinct source and locator keys in use, in order: the
+// locators of configured sources with an adapter.
 func (workspace *sourceWorkspace) inUse() []SourceRef {
 	seen := map[string]bool{}
 	references := make([]SourceRef, 0)
 	for _, use := range workspace.uses {
-		if use.reference.none() || seen[use.reference.key()] {
+		if !workspace.registry.inUse(use.reference) || seen[use.reference.key()] {
 			continue
 		}
 		seen[use.reference.key()] = true
@@ -316,15 +316,7 @@ func resolveSources(workspace *sourceWorkspace) (SourceCommandResult, error) {
 
 // resolveMissing resolves the missing locators of one source.
 func (workspace *sourceWorkspace) resolveMissing(name string, locators []string, result *SourceCommandResult) {
-	source, configured := workspace.registry.sources[name]
-	if !configured {
-		for _, locator := range locators {
-			result.Unresolved = append(result.Unresolved, SourceProblem{
-				Source: name, Locator: locator, Problem: "the source is not declared in stele.config.json",
-			})
-		}
-		return
-	}
+	source := workspace.registry.sources[name]
 	if source.Adapter == sourceAdapterRecorded {
 		for _, locator := range locators {
 			result.NeedsRecord = append(result.NeedsRecord, SourceKey{Source: name, Locator: locator})
@@ -380,8 +372,7 @@ func refreshSources(workspace *sourceWorkspace, only string) (SourceCommandResul
 	entries := make([]SourceRef, 0)
 	for _, reference := range workspace.inUse() {
 		_, found := workspace.lock.entry(reference.key())
-		_, configured := workspace.registry.sources[reference.Source]
-		if found && configured && (only == "" || reference.Source == only) {
+		if found && (only == "" || reference.Source == only) {
 			entries = append(entries, reference)
 		}
 	}
@@ -507,6 +498,9 @@ func recordSource(workspace *sourceWorkspace, name, locator string, input []byte
 	case source.Adapter == sourceAdapterGit:
 		return result, fmt.Errorf("source %s is a git source, whose content Stele reads itself; run stele sources "+
 			"resolve", name)
+	case source.Adapter == "":
+		return result, fmt.Errorf("source %s has no adapter, so its references are attribution only; configure "+
+			"an adapter such as recorded to record content", name)
 	}
 	if locator == "" || strings.ContainsAny(locator, " \t\r\n") {
 		return result, fmt.Errorf("the locator %q is not valid: it must be non-empty text without whitespace", locator)

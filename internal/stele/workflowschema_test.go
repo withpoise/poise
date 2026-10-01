@@ -638,16 +638,20 @@ func TestInitInstallsTheCitationGuidance(t *testing.T) {
 	}
 	openSpecJSON(t, root, &instructions, "instructions", "proposal", "--change", "demo")
 	if !strings.Contains(instructions.Template, "\n## Sources\n") ||
-		!strings.Contains(instructions.Template, "`- Source: none assumption` marks a guess") {
+		!strings.Contains(instructions.Template, "`- Source: none <reason>` marks an assumption") ||
+		!strings.Contains(instructions.Template, "`<source>:<locator>` for a source with an adapter") {
 		t.Fatalf("proposal template = %q", instructions.Template)
 	}
 	propose := readTestFile(t, root, ".agents/skills/stele-propose/SKILL.md")
 	plan := readTestFile(t, root, ".agents/skills/stele-plan/SKILL.md")
 	for _, want := range []string{
+		"Cite a source as `<source> <reference>`",
 		"in the proposal's `## Sources` section",
 		"only for a more specific source",
 		"Reference only what you actually read",
-		"`<!-- source: none assumption -->`",
+		"`<!-- source: none -->`, optionally followed by a short reason",
+		"say so in the requirement's text",
+		"Add a third part only when you have one",
 		"run `stele sources resolve`",
 		"`stele sources record <source> <locator>`",
 		"ask the human before running `stele sources accept <source> <locator>`",

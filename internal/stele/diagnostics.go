@@ -131,17 +131,27 @@ var diagnosticGuides = map[string]diagnosticGuide{
 	},
 	"SOURCE_REF_MALFORMED": {
 		stageSpecifications,
-		"A source line has no locator, an unknown relation, too many words, a lone none, or repeats a reference.",
+		"A source line has no reference, no source name, a link without a host, an empty locator, or repeats one.",
 		"malformed source reference{s}",
-		"write `<!-- source: <source> <locator> [relation] -->` (`Source:` in version 1), or `none assumption`",
+		"write `<!-- source: <source> <reference> [<resolve>] -->` (`Source:` in version 1), or `none`",
+	},
+	"SOURCE_REF_DEPRECATED": {
+		stageSpecifications, "A source line ends with a relation or reads `none assumption`, which Stele 0.1.0 drops.",
+		"deprecated source reference{s}",
+		"remove the relation and state a deliberate difference in the text; write `none` for an assumption",
 	},
 	"SOURCE_REF_MISPLACED": {
 		stageSpecifications, "A source line is not in a requirement or scenario heading's metadata block.",
-		"misplaced source reference{s}", "move it directly below the heading, next to its Verification-ID",
+		"misplaced source reference{s}",
+		"move it directly below the heading, next to its Verification-ID, starting with a source name",
 	},
 	"SOURCE_UNKNOWN": {
-		stageSpecifications, "A reference names a source that stele.config.json does not declare.",
+		stageSpecifications, "A reference names a source that the sources of stele.config.json do not declare.",
 		"unknown source{s}", "declare the source under sources in stele.config.json, or fix the name",
+	},
+	"SOURCE_NO_ADAPTER": {
+		stageSpecifications, "A reference has a locator, but its source has no adapter to resolve it.",
+		"unresolvable locator{s}", "give the source an adapter in stele.config.json, or remove the locator",
 	},
 	"SOURCE_UNRESOLVED": {
 		stageSpecifications, "A reference has no entry in openspec/sources.lock.json.",
@@ -172,7 +182,7 @@ var diagnosticGuides = map[string]diagnosticGuide{
 	"SOURCE_MISSING": {
 		stageSpecifications, "A requirement or scenario of a change has no source reference, under requireSources.",
 		"unsourced item{s}",
-		"add a source line, a reference to the change's proposal, or `none assumption`",
+		"add a source line, a reference to the change's proposal, or `none`",
 	},
 	"SPEC_TARGETS_MISMATCH": {
 		stageSpecifications,

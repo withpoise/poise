@@ -564,17 +564,17 @@ Resolves, refreshes, and records the [sources](/guide/sources) that specificatio
 
 | Command | What it does | Exit code |
 |---|---|---|
-| `stele sources resolve` | Adds a lock entry for every reference in use without one: current specifications, active changes' delta specs and proposals, and archived proposals. Git sources are read at their pinned revision, `command` and `mcp` sources through their adapter in one request per source. References of `recorded` sources are listed as needing `stele sources record`. Removes entries no reference uses, fetches Git sources given by URL, and leaves every other entry byte for byte unchanged. | `0` when every reference in use has an entry, `1` otherwise |
+| `stele sources resolve` | Adds a lock entry for every reference in use without one: every reference whose resolve part is a locator (`<source>:<locator>`) of a source with an adapter, in current specifications, active changes' delta specs and proposals, and archived proposals. References without a resolve part, links, and `none` are never locked. Git sources are read at their pinned revision, `command` and `mcp` sources through their adapter in one request per source. References of `recorded` sources are listed as needing `stele sources record`. Removes entries no reference uses, fetches Git sources given by URL, and leaves every other entry byte for byte unchanged. | `0` when every reference in use has an entry, `1` otherwise |
 | `stele sources refresh [--source NAME]` | Resolves every entry in use again. Unchanged text leaves the entry unchanged, except that a Git entry moves to the configured revision. Changed text is recorded as `drift` beside the recorded content, and a source that is not found as `missing` drift. Never edits a specification or proposal. | `0` when nothing in use has drift and every entry could be resolved, `1` otherwise |
 | `stele sources accept SOURCE LOCATOR` | Makes the observed content of an entry's `changed` drift its content. | `2` for an entry without drift or with `missing` drift |
-| `stele sources record SOURCE LOCATOR` | Reads `{"title", "text", "url"?, "version"?}` from standard input and records it for a `recorded`, `command`, or `mcp` source, as an entry with adapter `recorded`, or as drift of an existing entry with other content. | `2` for invalid input or a `git` source; `1` when it recorded drift |
+| `stele sources record SOURCE LOCATOR` | Reads `{"title", "text", "url"?, "version"?}` from standard input and records it for a `recorded`, `command`, or `mcp` source, as an entry with adapter `recorded`, or as drift of an existing entry with other content. `LOCATOR` is the text after `<source>:` in the reference. | `2` for invalid input, a `git` source, or a source without an adapter; `1` when it recorded drift |
 | `stele sources conformance [--fixtures DIR] [--cases DIR] [--timeout DURATION] -- <command>` | Proves that a source adapter implements the [source adapter protocol](/reference/source-adapters), against the package's `fixtures/source-adapter/v1` and the cases in `--cases`. Every resolve case runs twice and must write the same bytes. | `0` when every case passes, `1` when any fails, `2` when the adapter cannot be described |
 
 `stele.config.json` declares the sources:
 
 | Field | Meaning |
 |---|---|
-| `sources` | An object from source name (a lowercase letter followed by lowercase letters, digits, or hyphens; never `none`) to its configuration: `adapter` (`git`, `command`, `mcp`, or `recorded`), `excerpt` (default `true`; `false` keeps excerpt text out of the committed lock), and the adapter's options. See the [source adapter reference](/reference/source-adapters#configuration). |
+| `sources` | Optional. An object from source name (a lowercase letter followed by lowercase letters, digits, or hyphens; never `none`) to its configuration: an optional `title` (a display name), and, to resolve locators, `adapter` (`git`, `command`, `mcp`, or `recorded`), `excerpt` (default `true`; `false` keeps excerpt text out of the committed lock), and the adapter's options. A source without `adapter` has only a `title`. Without `sources`, every source name is accepted as attribution. See the [source adapter reference](/reference/source-adapters#configuration). |
 | `requireSources` | `off` (default), `warn`, or `error`: report `SOURCE_MISSING` for behavior a change adds, modifies, or renames without a source. |
 
 ## `stele lsp`
@@ -997,9 +997,12 @@ Every code belongs to one stage, and the report prints its meaning and fix:
 | `SPEC_LINK_REMOVED` | Specifications | A change removes a requirement that current requirements rely on without changing them |
 | `SPEC_LINK_TITLE_STALE` | Specifications | A link's title differs from the relied-on requirement's title (warning) |
 | `SPEC_LINK_UPSTREAM_CHANGED` | Specifications | A change modifies a requirement that current requirements it keeps rely on; the report groups them under the modified requirement (warning) |
-| `SOURCE_REF_MALFORMED`, `SOURCE_REF_MISPLACED` | Specifications | A source line (`<!-- source: … -->`, or `Source:` in version 1) has no locator, an unknown relation, too many words, a lone `none`, or repeats a reference, or lies outside a heading's metadata block; see [Specification sources](/guide/sources) |
-| `SOURCE_UNKNOWN` | Specifications | A reference names a source `stele.config.json` does not declare |
-| `SOURCE_UNRESOLVED` | Specifications | A reference has no entry in `openspec/sources.lock.json`; run `stele sources resolve` or `stele sources record` |
+| `SOURCE_REF_MALFORMED` | Specifications | A source line (`<!-- source: … -->`, or `Source:` in version 1) has no reference, does not start with a source name or `none`, has a link without a host or an empty locator, or repeats a reference; see [Specification sources](/guide/sources) |
+| `SOURCE_REF_MISPLACED` | Specifications | A source line lies outside a heading's metadata block, so it stays text; the message shows it rewritten to move below the heading (warning) |
+| `SOURCE_REF_DEPRECATED` | Specifications | A source line ends with a 0.1.0-rc.18 relation (`derived-from`, `contradicts`, `dropped`, `assumption`) or reads `none assumption`; it is read without it until Stele 0.1.0, and the message shows the rewritten line (warning) |
+| `SOURCE_UNKNOWN` | Specifications | A project that declares `sources` has a reference to a name it does not declare; the reference is attribution only (warning) |
+| `SOURCE_NO_ADAPTER` | Specifications | A reference has a locator (`<source>:<locator>`), but its source has no adapter to resolve it (warning) |
+| `SOURCE_UNRESOLVED` | Specifications | A reference with a locator of a source with an adapter has no entry in `openspec/sources.lock.json`; run `stele sources resolve` or `stele sources record` |
 | `SOURCE_LOCK_MALFORMED`, `SOURCE_LOCK_MISMATCH` | Specifications | The lock is not valid, or an entry's excerpt or Git text does not match its digest |
 | `SOURCE_LOCATOR_UNRESOLVED` | Specifications | A Git entry's path or lines do not exist at its revision |
 | `SOURCE_REPOSITORY_UNAVAILABLE` | Specifications | A Git source's repository or revision is not available locally, so its entries were checked against the lock alone (warning) |

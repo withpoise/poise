@@ -1,6 +1,7 @@
 package stele
 
 import (
+	"maps"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -12,19 +13,33 @@ type ReviewSourceDrift struct {
 	ObservedAt string `json:"observedAt"`
 }
 
-// ReviewSourceRef is one source reference as snapshots show it: the
-// reference, and what the lock recorded for it. Resolved is absent for
-// `none assumption`, which has nothing to resolve.
+// ReviewSourceResolution is what the lock recorded for a reference in use.
+type ReviewSourceResolution struct {
+	Title   string             `json:"title"`
+	Version string             `json:"version,omitempty"`
+	Digest  string             `json:"digest"`
+	Drift   *ReviewSourceDrift `json:"drift,omitempty"`
+}
+
+// ReviewSourceRef is one source reference as snapshots show it: the source
+// and the reference text, or none with its note, the resolve part as
+// written, and for a reference in use what the lock recorded for it, or
+// unresolved when the lock has no entry.
 type ReviewSourceRef struct {
-	Source   string             `json:"source"`
-	Locator  string             `json:"locator,omitempty"`
-	Relation string             `json:"relation"`
-	Title    string             `json:"title,omitempty"`
-	URL      string             `json:"url,omitempty"`
-	Version  string             `json:"version,omitempty"`
-	Digest   string             `json:"digest,omitempty"`
-	Resolved *bool              `json:"resolved,omitempty"`
-	Drift    *ReviewSourceDrift `json:"drift,omitempty"`
+	Source      string                  `json:"source"`
+	SourceTitle string                  `json:"sourceTitle,omitempty"`
+	Reference   string                  `json:"reference,omitempty"`
+	Note        string                  `json:"note,omitempty"`
+	Resolve     string                  `json:"resolve,omitempty"`
+	URL         string                  `json:"url,omitempty"`
+	Resolved    *ReviewSourceResolution `json:"resolved,omitempty"`
+	Unresolved  bool                    `json:"unresolved,omitempty"`
+}
+
+// lockKey is the source and locator of a resolved reference's lock entry:
+// the text of its resolve part after `<source>:`.
+func (reference ReviewSourceRef) lockKey() string {
+	return reference.Source + "\x00" + strings.TrimPrefix(reference.Resolve, reference.Source+":")
 }
 
 // ReviewLineageStep is one archived change that shaped a current
@@ -46,19 +61,22 @@ type ReviewPendingChange struct {
 	Sources  []ReviewSourceRef `json:"sources,omitempty"`
 }
 
-// sourceView resolves references against the lock for snapshots.
+// sourceView resolves references against the registry and the lock for
+// snapshots.
 type sourceView struct {
-	lock SourceLock
+	registry *sourceRegistry
+	lock     SourceLock
 }
 
 // loadSourceView reads the lock through the scope's files. A missing or
-// invalid lock leaves every reference unresolved; verification reports why.
-func loadSourceView(files repoFiles, root string) sourceView {
-	lock, err := readSourceLock(files, root)
+// invalid lock leaves every reference in use unresolved; verification
+// reports why.
+func loadSourceView(scope verificationScope, root string) sourceView {
+	lock, err := readSourceLock(scope.files(), root)
 	if err != nil {
 		lock = SourceLock{}
 	}
-	return sourceView{lock: lock}
+	return sourceView{registry: scope.sourceRegistry(), lock: lock}
 }
 
 // refs shows references with what the lock recorded for them, nil for none,
@@ -71,18 +89,35 @@ func (view sourceView) refs(references []SourceRef) []ReviewSourceRef {
 	}
 	shown := make([]ReviewSourceRef, 0, len(references))
 	for _, reference := range references {
-		item := ReviewSourceRef{Source: reference.Source, Locator: reference.Locator, Relation: reference.Relation}
-		if !reference.none() {
-			entry, found := view.lock.entry(reference.key())
-			item.Resolved = &found
-			item.Title, item.URL, item.Version, item.Digest = entry.Title, entry.URL, entry.Version, entry.Digest
-			if entry.Drift != nil {
-				item.Drift = &ReviewSourceDrift{Status: entry.Drift.Status, ObservedAt: entry.Drift.ObservedAt}
-			}
-		}
-		shown = append(shown, item)
+		shown = append(shown, view.ref(reference))
 	}
 	return shown
+}
+
+// ref shows one reference: a link as its URL, and a reference in use with
+// its lock entry, or as unresolved.
+//
+// @implements req.projectsnapshot.81dd0068cc8e
+// @implements req.specsources.66dec2ed2552
+func (view sourceView) ref(reference SourceRef) ReviewSourceRef {
+	item := ReviewSourceRef{
+		Source: reference.Source, SourceTitle: view.registry.sources[reference.Source].Title,
+		Reference: reference.Reference, Note: reference.Note, Resolve: reference.Resolve, URL: reference.Link,
+	}
+	if !view.registry.inUse(reference) {
+		return item
+	}
+	entry, found := view.lock.entry(reference.key())
+	if !found {
+		item.Unresolved = true
+		return item
+	}
+	item.URL = entry.URL
+	item.Resolved = &ReviewSourceResolution{Title: entry.Title, Version: entry.Version, Digest: entry.Digest}
+	if entry.Drift != nil {
+		item.Resolved.Drift = &ReviewSourceDrift{Status: entry.Drift.Status, ObservedAt: entry.Drift.ObservedAt}
+	}
+	return item
 }
 
 // itemSources maps each indexed requirement and scenario, by ID and source
@@ -105,7 +140,7 @@ func itemSources(index Index) map[string][]SourceRef {
 //
 // @implements req.reviewservice.6239c18314cc
 func attachReviewSources(snapshot *ReviewSnapshotV1, context reviewContext) {
-	view := loadSourceView(context.files, context.root)
+	view := loadSourceView(context.scope, context.root)
 	own := itemSources(context.index)
 	if !context.scope.currentSpecs {
 		snapshot.ChangeSources = view.refs(context.index.changeSources[context.request.Scope.ID])
@@ -179,11 +214,11 @@ func shownSourceKeys(snapshot ReviewSnapshotV1) map[string]bool {
 	return keys
 }
 
-// addSourceKeys adds the source and locator of references to keys.
+// addSourceKeys adds the source and locator of resolved references to keys.
 func addSourceKeys(keys map[string]bool, references []ReviewSourceRef) {
 	for _, reference := range references {
-		if reference.Source != sourceNone {
-			keys[reference.Source+"\x00"+reference.Locator] = true
+		if reference.Resolved != nil {
+			keys[reference.lockKey()] = true
 		}
 	}
 }
@@ -513,14 +548,14 @@ func scenarioTarget(requirement ReviewTarget, id string) ReviewTarget {
 func addReferenceAttention(list attentionList, target ReviewTarget, references []ReviewSourceRef) {
 	for _, reference := range references {
 		switch {
-		case reference.Resolved != nil && !*reference.Resolved:
+		case reference.Unresolved:
 			list.add(attentionMissing, "source-unresolved", target,
 				"The source reference %s %s has no lock entry; run stele sources resolve", reference.Source,
-				reference.Locator)
-		case reference.Drift != nil:
+				reference.Resolve)
+		case reference.Resolved != nil && reference.Resolved.Drift != nil:
 			list.add(attentionStaleness, "source-drift", target,
 				"The source %s %s has %s since it was recorded; check the behavior and accept or change it",
-				reference.Source, reference.Locator, driftPhrase(reference.Drift.Status))
+				reference.Source, reference.Resolve, driftPhrase(reference.Resolved.Drift.Status))
 		}
 	}
 }
@@ -532,15 +567,15 @@ func addLineageAttention(list attentionList, target ReviewTarget, lineage []Revi
 ) {
 	for _, step := range lineage {
 		for _, reference := range step.Sources {
-			key := step.ArchivedAs + "\x00" + reference.Source + "\x00" + reference.Locator
-			if reference.Drift == nil || reported[key] {
+			key := step.ArchivedAs + "\x00" + reference.Source + "\x00" + reference.Resolve
+			if reference.Resolved == nil || reference.Resolved.Drift == nil || reported[key] {
 				continue
 			}
 			reported[key] = true
 			list.add(attentionStaleness, "source-drift", target,
 				"The source %s %s of archived change %s has %s since it was recorded; check the behavior and "+
-					"accept or change it", reference.Source, reference.Locator, step.ChangeID,
-				driftPhrase(reference.Drift.Status))
+					"accept or change it", reference.Source, reference.Resolve, step.ChangeID,
+				driftPhrase(reference.Resolved.Drift.Status))
 		}
 	}
 }
@@ -574,29 +609,30 @@ type ProjectSourceHolder struct {
 	Archived bool   `json:"archived,omitempty"`
 }
 
-// ProjectSourceLocator is one referenced locator of a source with what the
-// lock recorded for it and what references it.
-type ProjectSourceLocator struct {
-	Locator      string                `json:"locator"`
-	Title        string                `json:"title,omitempty"`
-	URL          string                `json:"url,omitempty"`
-	Digest       string                `json:"digest,omitempty"`
-	Resolved     bool                  `json:"resolved"`
-	Drift        string                `json:"drift,omitempty"`
-	ReferencedBy []ProjectSourceHolder `json:"referencedBy"`
+// ProjectSourceReference is one distinct reference and resolve part of a
+// source, as references show it, and what references it.
+type ProjectSourceReference struct {
+	Reference    string                  `json:"reference"`
+	Resolve      string                  `json:"resolve,omitempty"`
+	URL          string                  `json:"url,omitempty"`
+	Resolved     *ReviewSourceResolution `json:"resolved,omitempty"`
+	Unresolved   bool                    `json:"unresolved,omitempty"`
+	ReferencedBy []ProjectSourceHolder   `json:"referencedBy"`
 }
 
-// ProjectSourceCoverage is one configured source and the locators the
-// project references.
+// ProjectSourceCoverage is one source the configuration declares or a
+// reference uses, and the references the project makes to it.
 type ProjectSourceCoverage struct {
-	Source   string                 `json:"source"`
-	Adapter  string                 `json:"adapter"`
-	Revision string                 `json:"revision,omitempty"`
-	Locators []ProjectSourceLocator `json:"locators"`
+	Source     string                   `json:"source"`
+	Title      string                   `json:"title,omitempty"`
+	Adapter    string                   `json:"adapter,omitempty"`
+	Revision   string                   `json:"revision,omitempty"`
+	References []ProjectSourceReference `json:"references"`
 }
 
-// projectSourceCoverage lists every configured source with the locators the
-// project references, or nil when the project has no references.
+// projectSourceCoverage lists every source the configuration declares or a
+// reference uses, with the references the project makes to it, or nil when
+// the project has no references.
 //
 // @implements req.projectsnapshot.81dd0068cc8e
 func projectSourceCoverage(root string, base verificationScope) []ProjectSourceCoverage {
@@ -604,40 +640,44 @@ func projectSourceCoverage(root string, base verificationScope) []ProjectSourceC
 	if len(uses) == 0 {
 		return nil
 	}
-	view := loadSourceView(base.files(), root)
-	registry := base.sourceRegistry()
-	coverage := make([]ProjectSourceCoverage, 0, len(registry.sources))
-	for _, name := range registry.names() {
-		source := registry.sources[name]
+	view := loadSourceView(base, root)
+	names := map[string]bool{}
+	for name := range view.registry.sources {
+		names[name] = true
+	}
+	for _, use := range uses {
+		if !use.reference.none() {
+			names[use.reference.Source] = true
+		}
+	}
+	coverage := make([]ProjectSourceCoverage, 0, len(names))
+	for _, name := range slices.Sorted(maps.Keys(names)) {
+		source := view.registry.sources[name]
 		item := ProjectSourceCoverage{
-			Source: name, Adapter: source.Adapter, Revision: source.Revision,
-			Locators: []ProjectSourceLocator{},
+			Source: name, Title: source.Title, Adapter: source.Adapter, Revision: source.Revision,
+			References: []ProjectSourceReference{},
 		}
 		positions := map[string]int{}
 		for _, use := range uses {
 			if use.reference.Source != name {
 				continue
 			}
-			position, found := positions[use.reference.Locator]
+			key := use.reference.Reference + "\x00" + use.reference.Resolve
+			position, found := positions[key]
 			if !found {
-				entry, resolved := view.lock.entry(use.reference.key())
-				locator := ProjectSourceLocator{
-					Locator: use.reference.Locator, Title: entry.Title, URL: entry.URL,
-					Digest: entry.Digest, Resolved: resolved, ReferencedBy: []ProjectSourceHolder{},
-				}
-				if entry.Drift != nil {
-					locator.Drift = entry.Drift.Status
-				}
-				position = len(item.Locators)
-				positions[use.reference.Locator] = position
-				item.Locators = append(item.Locators, locator)
+				shown := view.ref(use.reference)
+				position = len(item.References)
+				positions[key] = position
+				item.References = append(item.References, ProjectSourceReference{
+					Reference: shown.Reference, Resolve: shown.Resolve, URL: shown.URL, Resolved: shown.Resolved,
+					Unresolved: shown.Unresolved, ReferencedBy: []ProjectSourceHolder{},
+				})
 			}
-			item.Locators[position].ReferencedBy = append(item.Locators[position].ReferencedBy, ProjectSourceHolder{
-				Kind: use.kind, ID: use.id, Scope: use.scope, Archived: use.archived,
-			})
+			item.References[position].ReferencedBy = append(item.References[position].ReferencedBy,
+				ProjectSourceHolder{Kind: use.kind, ID: use.id, Scope: use.scope, Archived: use.archived})
 		}
-		slices.SortFunc(item.Locators, func(left, right ProjectSourceLocator) int {
-			return strings.Compare(left.Locator, right.Locator)
+		slices.SortFunc(item.References, func(left, right ProjectSourceReference) int {
+			return strings.Compare(left.Reference+"\x00"+left.Resolve, right.Reference+"\x00"+right.Resolve)
 		})
 		coverage = append(coverage, item)
 	}

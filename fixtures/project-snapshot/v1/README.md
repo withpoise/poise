@@ -20,10 +20,12 @@ and they ship in the `@jensvansteen/stele-spec` package.
 - `project-sources.json`: the complete snapshot of `rentals`, a project that
   uses sources. Its requirement's `lineage` names the archived change that
   added it and the later one that modified it, each with its proposal
-  `sources`; its scenarios list only the changes that shaped them, one with a
-  `contradicts` reference of its own; the active change `weekly-rent` is
-  `pending`; `sourceCoverage` lists every referenced locator per source; and a
-  drifted proposal source adds a `source-drift` attention item.
+  `sources`, resolved through a locator or shown as a link; its scenarios list
+  only the changes that shaped them, one with a locator reference of its own
+  and one with a `none` reference and its note; the active change
+  `weekly-rent` is `pending`, with an attribution-only proposal reference and a
+  source that has only a title; `sourceCoverage` lists every reference per
+  source; and a drifted proposal source adds a `source-drift` attention item.
 
 The three `bookshop` snapshots carry the same digest. Regenerate with `go run ./tools/reviewfixtures`,
 check with `go run ./tools/reviewfixtures --check`, and prepare the fixture

@@ -14,16 +14,14 @@ func TestChangeSourcesApplyToTheChangesBehavior(t *testing.T) {
 		"<!-- id: scn.rent.222222222222 -->\n- **THEN** rent is charged\n")
 	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal(
 		"The ticket and the product document that asked for it:", "- Source: linear ENG-412",
-		"<!-- source: notion 3f2a9c -->", "- Source: legacy app/exports/csv.rb dropped"))
+		"<!-- source: notion ADM-CHG-01 https://www.notion.so/acme/ADM-CHG-01 -->",
+		"- Source: notion pricing page notion:3f2a9c"))
 	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil, nil)+
 		"\n## MODIFIED Requirements\n\n### Requirement: Charge rent\n<!-- id: req.rent.111111111111 -->\n"+
 		"The system SHALL charge rent on the first day.\n\n#### Scenario: Charge monthly\n"+
 		"<!-- id: scn.rent.222222222222 -->\n- **THEN** rent is charged\n")
-	writeLock(t, root, map[string]string{
-		"linear ENG-412": "Split", "notion 3f2a9c": "PRD",
-		"legacy app/exports/csv.rb": "csv",
-	})
-	scope := verificationScope{changeID: "split", sources: recordedSources("legacy", "linear", "notion")}
+	writeLock(t, root, map[string]string{"notion 3f2a9c": "PRD"})
+	scope := verificationScope{changeID: "split", sources: recordedSources("linear", "notion")}
 	scope.sources.require = requireSourcesError
 	parsed, err := parseScopeSpecs(root, scope)
 	if err != nil {
@@ -31,21 +29,12 @@ func TestChangeSourcesApplyToTheChangesBehavior(t *testing.T) {
 	}
 	if len(parsed.ChangeSources) != 3 || parsed.ChangeSources[0].Source != "linear" ||
 		parsed.ChangeSources[0].At != (Source{Path: "openspec/changes/split/proposal.md", Line: 12}) ||
-		parsed.ChangeSources[1].Source != "notion" || parsed.ChangeSources[2].Relation != relationDropped {
+		parsed.ChangeSources[1].Link != "https://www.notion.so/acme/ADM-CHG-01" ||
+		parsed.ChangeSources[2].Locator != "3f2a9c" || parsed.ChangeSources[2].Reference != "pricing page" {
 		t.Fatalf("change sources = %#v", parsed.ChangeSources)
 	}
 	if found := codes(parsed.Diagnostics, "SOURCE_"); len(found) != 0 {
 		t.Fatalf("source findings = %v", found)
-	}
-	// Only the dropped reference left: it applies to no requirement.
-	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal(
-		"- Source: legacy app/exports/csv.rb dropped"))
-	parsed, err = parseScopeSpecs(root, scope)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if found := codes(parsed.Diagnostics, "SOURCE_MISSING"); len(found) != 4 {
-		t.Fatalf("a dropped reference must cover nothing: %v", found)
 	}
 }
 
@@ -55,7 +44,8 @@ func TestOpenSpecValidatesAProposalWithSources(t *testing.T) {
 	directory := "openspec/changes/split/"
 	writeFixture(t, root, directory+"proposal.md", sourceProposal(
 		"The ticket and the product document that asked for it:", "- Source: linear ENG-412",
-		"<!-- source: notion 3f2a9c -->", "- Source: legacy app/exports/csv.rb dropped"))
+		"<!-- source: notion ADM-CHG-01 https://www.notion.so/acme/ADM-CHG-01 -->",
+		"- Source: notion pricing page notion:3f2a9c"))
 	writeFixture(t, root, directory+"tasks.md", "## 1. Work\n\n- [ ] 1.1 Split rent\n")
 	writeFixture(t, root, directory+"specs/rent/spec.md", "## Purpose\n\nSplit the rent of shared homes fairly "+
 		"between the tenants.\n\n"+strings.TrimPrefix(sourceSpecV2(nil, nil), "<!-- stele: spec v2 -->\n"))
@@ -85,7 +75,7 @@ func TestMalformedChangeLevelReferenceIsReported(t *testing.T) {
 	if len(malformed) != 2 || malformed[0] != 9 || malformed[1] != 11 {
 		t.Fatalf("malformed lines = %v", malformed)
 	}
-	if len(parsed.ChangeSources) != 2 || parsed.ChangeSources[1].Locator != "ENG-2" {
+	if len(parsed.ChangeSources) != 2 || parsed.ChangeSources[1].Reference != "ENG-2" {
 		t.Fatalf("change sources = %#v", parsed.ChangeSources)
 	}
 }

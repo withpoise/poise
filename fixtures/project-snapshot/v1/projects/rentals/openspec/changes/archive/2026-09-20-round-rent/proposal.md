@@ -8,4 +8,4 @@ Shares must add up to the rent.
 
 ## Sources
 
-- Source: linear ENG-430
+- Source: linear ENG-430 https://linear.app/acme/issue/ENG-430
