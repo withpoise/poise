@@ -179,6 +179,15 @@ npx stele open --change my-change
 
 Without credentials the review still opens; each missing medium says that credentials are needed instead of showing a broken image. See [Media from artifact storage](/guide/mcp-review#media-from-artifact-storage).
 
+To review exactly what CI stored, rather than what your workspace holds, serve media from the bucket first. Keep the read-only key in a private environment file that is never committed, such as `~/.config/stele/acme.env` with `AWS_ACCESS_KEY_ID=…` and `AWS_SECRET_ACCESS_KEY=…` lines, and load it only into the environment of a subshell that runs the command. For a [remote review](/guide/mcp-review#remote-review-through-tailscale-serve) of the workspace:
+
+```bash
+( set -a; . ~/.config/stele/acme.env; set +a
+  npx stele open --workspace --media storage --port 7420 --origin https://mac-mini.example.ts.net:7443 --no-browser )
+```
+
+With `--media storage`, the workspace file is used only for objects the bucket does not have, and `stele open` refuses to start without `artifactStorage` or credentials. Set `"review": { "media": "storage" }` in `stele.config.json` to make it the project's default; `--media local` overrides it offline.
+
 ### Keeping artifacts forever
 
 Stele never deletes, overwrites, expires, or locks an object, and never changes a bucket's lifecycle, versioning, or Object Lock settings. To keep every specification browsable with its visuals:

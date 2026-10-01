@@ -19,6 +19,18 @@ import (
 // stored object through.
 const reviewStoredLinkExpiry = 60 * time.Second
 
+// The media sources of a review host: local files first, with storage as
+// the fallback, or artifact storage first.
+const (
+	reviewMediaLocal   = "local"
+	reviewMediaStorage = "storage"
+)
+
+// validMediaSource reports whether a media source is one a host accepts.
+func validMediaSource(source string) bool {
+	return source == reviewMediaLocal || source == reviewMediaStorage
+}
+
 // The reasons a medium cannot be shown.
 const (
 	reviewMediaNotConfigured = "storage-not-configured"
@@ -36,6 +48,9 @@ type reviewMediaStatus struct {
 	Message string `json:"message,omitempty"`
 	Status  int    `json:"status,omitempty"`
 	Code    string `json:"code,omitempty"`
+	// Stored, with storage first, says whether the bucket holds the object
+	// once this session asked it.
+	Stored *bool `json:"stored,omitempty"`
 }
 
 // reviewMediaFailure is why a stored medium cannot be shown, with the
@@ -129,19 +144,25 @@ func reviewMediaUnavailable(config *ArtifactStorageConfig) *reviewMediaFailure {
 		}
 	}
 	if _, err := readArtifactCredentials(artifactLookup); err != nil {
-		missing := make([]string, 0, 2)
-		for _, name := range []string{"AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"} {
-			if artifactLookup(name) == "" {
-				missing = append(missing, name)
-			}
-		}
 		return &reviewMediaFailure{
 			reason: reviewMediaNoCredentials,
 			message: "This file is not in the workspace. To show it from artifact storage, set " +
-				strings.Join(missing, " and ") + " where stele open runs.",
+				strings.Join(missingArtifactCredentials(), " and ") + " where stele open runs.",
 		}
 	}
 	return nil
+}
+
+// missingArtifactCredentials names the credential variables the
+// environment lacks.
+func missingArtifactCredentials() []string {
+	missing := make([]string, 0, 2)
+	for _, name := range []string{"AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"} {
+		if artifactLookup(name) == "" {
+			missing = append(missing, name)
+		}
+	}
+	return missing
 }
 
 // status reports where the host serves a digest from, or why it cannot,
@@ -164,6 +185,50 @@ func (stored *reviewStoredMedia) status(match reviewMediaMatch, digest string) r
 		status.Source, status.Reason, status.Message = "unavailable", failure.reason, failure.message
 		status.Status, status.Code = failure.status, failure.code
 	}
+	return status
+}
+
+// held reports whether the session directory holds the verified object of
+// a digest.
+func (stored *reviewStoredMedia) held(digest string) bool {
+	stored.mu.Lock()
+	defer stored.mu.Unlock()
+	if stored.directory == "" {
+		return false
+	}
+	_, err := os.Stat(filepath.Join(stored.directory, strings.TrimPrefix(digest, "sha256:")))
+	return err == nil
+}
+
+// storageFirstStatus reports, with storage first and without a request,
+// where the host serves a digest from: storage when this session holds the
+// object or has not asked for it yet, the local file after the storage
+// service answered 404, and otherwise why it cannot.
+//
+// @implements req.reviewhost.e0b1564adcbe
+func (stored *reviewStoredMedia) storageFirstStatus(match *reviewMediaMatch, digest string) reviewMediaStatus {
+	status := reviewMediaStatus{Digest: digest, Source: reviewMediaStorage}
+	if stored.held(digest) {
+		status.Stored = boolPointer(true)
+		return status
+	}
+	failure := reviewMediaUnavailable(match.storage)
+	if failure == nil {
+		recorded, failed := stored.failure(digest)
+		if !failed {
+			return status
+		}
+		failure = &recorded
+		if failure.reason == reviewMediaNotStored {
+			status.Stored = boolPointer(false)
+			if match.readLocal(); match.local != nil {
+				status.Source = reviewMediaLocal
+				return status
+			}
+		}
+	}
+	status.Source, status.Reason, status.Message = "unavailable", failure.reason, failure.message
+	status.Status, status.Code = failure.status, failure.code
 	return status
 }
 

@@ -85,6 +85,9 @@ type reviewHostConfig struct {
 	root          string
 	port          int
 	remote        *reviewHostRemote
+	// mediaStorage serves every medium from artifact storage first, and a
+	// local file only when the bucket lacks the object.
+	mediaStorage bool
 }
 
 // reviewHost is a running host. done closes after it stopped, and reason
@@ -520,25 +523,35 @@ func (host *reviewHostHandler) uiReview(response http.ResponseWriter, request *h
 	}
 }
 
-// media serves one media file by its digest, from the verified local file
-// or, when none qualifies, from a verified copy of the stored object, with
-// its type and byte ranges, or answers not found.
+// media serves one media file by its digest, with its type and byte
+// ranges, or answers not found: from the verified local file or, when none
+// qualifies, from a verified copy of the stored object; or, with storage
+// first, from the verified stored copy, and from the local file only when
+// the storage service answers that the object does not exist.
 //
 // @implements req.reviewhost.1c321682351e
 // @implements req.reviewhost.7b1fe565c978
+// @implements req.reviewhost.e0b1564adcbe
 func (host *reviewHostHandler) media(response http.ResponseWriter, request *http.Request, digest string) {
 	match, found := host.mediaMatch(response, request, digest)
 	if !found {
 		return
 	}
-	content := io.ReadSeeker(bytes.NewReader(match.local))
-	head := match.local
-	if match.local == nil {
-		path, failure := host.stored.fetch(request.Context(), match, "sha256:"+digest)
-		if failure != nil {
+	var path string
+	if host.config.mediaStorage || match.local == nil {
+		var failure *reviewMediaFailure
+		path, failure = host.stored.fetch(request.Context(), match, "sha256:"+digest)
+		if failure != nil && host.config.mediaStorage && failure.reason == reviewMediaNotStored {
+			match.readLocal()
+		}
+		if failure != nil && match.local == nil {
 			http.NotFound(response, request)
 			return
 		}
+	}
+	content := io.ReadSeeker(bytes.NewReader(match.local))
+	head := match.local
+	if path != "" {
 		file, err := os.Open(path)
 		if err != nil {
 			http.NotFound(response, request)
@@ -563,11 +576,17 @@ func (host *reviewHostHandler) media(response http.ResponseWriter, request *http
 // cannot, without a storage request.
 //
 // @implements req.reviewhost.7b1fe565c978
+// @implements req.reviewhost.e0b1564adcbe
 func (host *reviewHostHandler) mediaStatus(response http.ResponseWriter, request *http.Request, digest string) {
 	match, found := host.mediaMatch(response, request, digest)
-	if found {
-		writeHostJSON(response, host.stored.status(match, "sha256:"+digest))
+	if !found {
+		return
 	}
+	if host.config.mediaStorage {
+		writeHostJSON(response, host.stored.storageFirstStatus(&match, "sha256:"+digest))
+		return
+	}
+	writeHostJSON(response, host.stored.status(match, "sha256:"+digest))
 }
 
 // mediaMatch answers a GET for a digest the scope references with what the
@@ -588,6 +607,11 @@ func (host *reviewHostHandler) mediaMatch(response http.ResponseWriter, request 
 	if err != nil {
 		http.NotFound(response, request)
 		return reviewMediaMatch{}, false
+	}
+	// With storage first, the workspace file is read only once the bucket
+	// lacks the object.
+	if !host.config.mediaStorage {
+		match.readLocal()
 	}
 	return match, true
 }
