@@ -355,6 +355,48 @@
         "scn.specsources.f2e6c089417a": "Reject an invalid source configuration - **WHEN** `stele verify` runs, in turn, with a source named `none`, a `git` source whose `revision` is `main`, a `command` source with an empty `command`, and a `recorded` source with a field `token` - **THEN** each run prints no report, names the source and the field, and exits with code `2`",
         "scn.specsources.fb8d77c34c67": "Check the lock offline - **WHEN** a lock entry's excerpt and digest are edited by hand, and verification runs once with the source's repository present and once with it moved away and without network access - **THEN** the first run reports `SOURCE_LOCK_MISMATCH` naming the reference and fails, and the second run reports one `SOURCE_REPOSITORY_UNAVAILABLE` warning for the source and still reports the mismatch from the lock alone"
       }
+    },
+    {
+      "id": "sha256:c03b5e8a272293419a680d1a54c598a0608359f5754faa78f0ac7808039b5daa",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-01",
+      "via": "agent-confirmed",
+      "revision": "6b7faa8539d147e4b7be0f45b8a85b5a33e8f74c",
+      "scope": {
+        "kind": "change",
+        "id": "spec-sources"
+      },
+      "reviewDigest": "sha256:82750c7cf97845ce733f0d6d6580bff9937d1a5fcc09c68d978dff56c4e0c176",
+      "entries": [
+        {
+          "id": "scn.projectsnapshot.1a639227cfcf.unit",
+          "outcome": "approved",
+          "digest": "sha256:429ea67e6a0875fc69a4278e91497c27c22be652cfe3052369812ca6ed78691a",
+          "scenario": "scn.projectsnapshot.1a639227cfcf",
+          "level": "unit",
+          "rationale": "Coverage and paging are projections of the composed snapshot; an in-process fixture proves contents and the shared digest."
+        },
+        {
+          "id": "scn.specsources.1980f6ff755c.unit",
+          "outcome": "approved",
+          "digest": "sha256:ba0ee2b17ab886949f753504a9f255b92700800411fe883911118a34da0853ff",
+          "scenario": "scn.specsources.1980f6ff755c",
+          "level": "unit",
+          "rationale": "Reading the Sources section and applying it to the change's items is in-process over a temporary change."
+        },
+        {
+          "id": "scn.specsources.1980f6ff755c.integration",
+          "outcome": "approved",
+          "digest": "sha256:efe0f8bd41d4c0c5e502870fc5456c771f70ed09d66d703fe34b2e15c7819eb6",
+          "scenario": "scn.specsources.1980f6ff755c",
+          "level": "integration",
+          "rationale": "Distinct risk: the bundled OpenSpec's proposal validation rejecting the extra section or the comments; only the real OpenSpec proves strict validation passes."
+        }
+      ],
+      "scenarios": {
+        "scn.projectsnapshot.1a639227cfcf": "Cover the referenced locators of each source - **WHEN** two current requirements reference different ranges of `app/models/rent.rb` in the `legacy` source, an archived change's proposal references a Notion page whose entry has `changed` drift, and an active change's scenario references a Notion page without a lock entry - **THEN** `sourceCoverage` lists `legacy` with its revision and both locators with the requirement that references each, and `notion` with the drifted page referenced by the archived change and the unresolved page referenced by the scenario, the project attention lists one `source-drift` item of class `staleness` for the drifted page, pointing to the current requirements whose lineage names the archived change, while no stage or verdict changes, and an outline composed from the same state has no `sourceCoverage`, the same attention, and the same digest",
+        "scn.specsources.1980f6ff755c": "Apply a change's sources to its behavior - **WHEN** a proposal's `## Sources` section holds a prose line, `- Source: linear ENG-412`, `\u003c!-- source: notion 3f2a9c --\u003e`, and `- Source: legacy app/exports/csv.rb dropped`, and the change's delta spec adds one requirement and modifies another, none of which mentions CSV export, and the lock has entries for the three references - **THEN** the change has the three change-level references in line order, the first two apply to every requirement and scenario of the change, the `dropped` reference is recorded for the change and applies to none of them, the prose line is no reference, OpenSpec strict validation passes, and verification reports no source finding"
+      }
     }
   ]
 }

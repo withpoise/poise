@@ -30,10 +30,10 @@
           "approval": {
             "approver": "jensvansteen",
             "date": "2026-10-01",
-            "digest": "sha256:e9a5f4fde0fbfa48541f834f7bcaea811a309b93a6bb29b6053307942800ee70",
+            "digest": "sha256:429ea67e6a0875fc69a4278e91497c27c22be652cfe3052369812ca6ed78691a",
             "via": "agent-confirmed",
-            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
-            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+            "revision": "6b7faa8539d147e4b7be0f45b8a85b5a33e8f74c",
+            "decision": "sha256:c03b5e8a272293419a680d1a54c598a0608359f5754faa78f0ac7808039b5daa"
           }
         }
       ]
@@ -192,10 +192,10 @@
           "approval": {
             "approver": "jensvansteen",
             "date": "2026-10-01",
-            "digest": "sha256:1cc74ae70b116baa79cbb0a7548b297630ca4eda4c79ada5e1899d6b1d1d64f3",
+            "digest": "sha256:ba0ee2b17ab886949f753504a9f255b92700800411fe883911118a34da0853ff",
             "via": "agent-confirmed",
-            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
-            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+            "revision": "6b7faa8539d147e4b7be0f45b8a85b5a33e8f74c",
+            "decision": "sha256:c03b5e8a272293419a680d1a54c598a0608359f5754faa78f0ac7808039b5daa"
           }
         },
         {
@@ -206,10 +206,10 @@
           "approval": {
             "approver": "jensvansteen",
             "date": "2026-10-01",
-            "digest": "sha256:ff4cb47b0210d6cb2f02cef4ea0168417a440950c68c764d5a560e46b65e748d",
+            "digest": "sha256:efe0f8bd41d4c0c5e502870fc5456c771f70ed09d66d703fe34b2e15c7819eb6",
             "via": "agent-confirmed",
-            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
-            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+            "revision": "6b7faa8539d147e4b7be0f45b8a85b5a33e8f74c",
+            "decision": "sha256:c03b5e8a272293419a680d1a54c598a0608359f5754faa78f0ac7808039b5daa"
           }
         }
       ]
