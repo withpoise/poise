@@ -158,7 +158,7 @@ Version 1 grows only by additive, optional fields, as `ReviewSnapshotV1` does. A
 
 ## Canonical fixtures
 
-`fixtures/project-snapshot/v1/` holds a complete snapshot, an outline, and one capability page, composed by the real composer from the committed `projects/bookshop` project, with a change at every lifecycle stage. They ship in `stele-spec` so a browser can pin the contract by Stele version.
+`fixtures/project-snapshot/v1/` holds a complete snapshot, an outline, and one capability page, composed by the real composer from the committed `projects/bookshop` project, with a change at every lifecycle stage. They ship in `@jensvansteen/stele-spec` so a browser can pin the contract by Stele version.
 
 ```bash
 go run ./tools/reviewfixtures                              # regenerate

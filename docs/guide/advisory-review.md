@@ -37,7 +37,7 @@ The package ships an example advisor in [`scripts/advisory/`](https://github.com
 ```json
 {
   "advisory": {
-    "command": ["node", "node_modules/stele-spec/scripts/advisory/claude-advisor.mjs"],
+    "command": ["node", "node_modules/@jensvansteen/stele-spec/scripts/advisory/claude-advisor.mjs"],
     "timeoutSeconds": 600
   }
 }

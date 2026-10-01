@@ -20,14 +20,16 @@ const (
 	changeGateRun = "run: npm run check:changes"
 	guideCheckRun = "run: npx stele check --all --summary-file artifacts/stele-summary.md " +
 		"--summary-base \"${GITHUB_BASE_REF:+origin/$GITHUB_BASE_REF}\""
-	fullHistory    = "fetch-depth: 0"
-	guideNodeLine  = "node-version: 24"
-	linuxRunner    = "runs-on: ubuntu-latest"
-	selfGateJob    = "  self-verify:"
-	changeGateJob  = "  check-changes:"
-	stepCondition  = "if:"
-	continueOnErr  = "continue-on-error"
-	trustedPRGuard = "if: github.event_name == 'push' || " +
+	fullHistory       = "fetch-depth: 0"
+	guideNodeLine     = "node-version: 24"
+	guidePackages     = "packages: read"
+	guideInstallToken = "NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}"
+	linuxRunner       = "runs-on: ubuntu-latest"
+	selfGateJob       = "  self-verify:"
+	changeGateJob     = "  check-changes:"
+	stepCondition     = "if:"
+	continueOnErr     = "continue-on-error"
+	trustedPRGuard    = "if: github.event_name == 'push' || " +
 		"github.event.pull_request.head.repo.full_name == github.repository"
 	summaryJob      = "  pr-summary:"
 	summaryJobGuard = "if: ${{ !cancelled() && github.event_name == 'pull_request' && " +
@@ -119,13 +121,15 @@ func TestContinuousIntegrationGuideOffersTheGate(t *testing.T) {
 		t.Fatalf("continuous-integration.md: %s", strings.Join(problems, "; "))
 	}
 	for name, broken := range map[string]string{
-		"without the check":   strings.Replace(guide, guideCheckRun, "run: npm test", 1),
-		"with another Node":   strings.Replace(guide, guideNodeLine, "node-version: 22", 1),
-		"with no YAML block":  strings.ReplaceAll(guide, "```yaml", "```text"),
-		"without the marker":  strings.ReplaceAll(guide, summaryMarker, "<!-- other -->"),
-		"without permission":  strings.Replace(guide, "  "+summaryPermission, "  pull-requests: read", 1),
-		"posting from forks":  strings.Replace(guide, " && "+summaryForkGuard, "", 1),
-		"without the history": strings.Replace(guide, fullHistory, "fetch-depth: 1", 1),
+		"without the check":         strings.Replace(guide, guideCheckRun, "run: npm test", 1),
+		"with another Node":         strings.Replace(guide, guideNodeLine, "node-version: 22", 1),
+		"with no YAML block":        strings.ReplaceAll(guide, "```yaml", "```text"),
+		"without the marker":        strings.ReplaceAll(guide, summaryMarker, "<!-- other -->"),
+		"without permission":        strings.Replace(guide, "  "+summaryPermission, "  pull-requests: read", 1),
+		"posting from forks":        strings.Replace(guide, " && "+summaryForkGuard, "", 1),
+		"without the history":       strings.Replace(guide, fullHistory, "fetch-depth: 1", 1),
+		"without package access":    strings.Replace(guide, "  "+guidePackages, "  packages: none", 1),
+		"without the install token": strings.Replace(guide, guideInstallToken, "CI: true", 1),
 	} {
 		if len(guideWorkflowProblems(broken)) == 0 {
 			t.Errorf("the guide guard misses a workflow %s", name)
@@ -262,6 +266,9 @@ func guideWorkflowProblems(guide string) []string {
 	if !containsLine(workflow, fullHistory) {
 		problems = append(problems, "the workflow does not check out the history the summary compares with")
 	}
+	if !containsLine(workflow, guidePackages) || !containsLine(workflow, guideInstallToken) {
+		problems = append(problems, "the workflow cannot install Stele from GitHub Packages")
+	}
 	if !containsLine(workflow, guideNodeLine) {
 		problems = append(problems, "the workflow does not use Node 24")
 	}
@@ -324,4 +331,132 @@ func readText(t *testing.T, path string) string {
 		t.Fatalf("read %s: %v", path, err)
 	}
 	return string(content)
+}
+
+const (
+	publishRun     = `NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/publish.npmrc" node scripts/publish-packages.mts release`
+	visibilityRun  = "run: node scripts/package-visibility.mts"
+	platformPack   = "node scripts/platform-packages.mts release"
+	releaseCreate  = `gh release create "$GITHUB_REF_NAME" \`
+	publishToken   = "NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}"
+	registryLine   = `export const registry = "https://npm.pkg.github.com";`
+	publishOrder   = "export const packageNames: readonly string[] = [...platforms.map(platformPackage), mainPackage];"
+	tagMapping     = `const tag = version.includes("-") ? "next" : "latest";`
+	publishLoop    = "for (const name of packageNames) {"
+	registryOption = `return spawnSync("npm", [...arguments_, "--registry", registry], { encoding: "utf8" });`
+)
+
+// releaseFiles are the release workflow and the scripts that publish.
+type releaseFiles struct{ workflow, publish, distribution string }
+
+// @verifies scn.distribution.553b0099d9cc.unit
+func TestReleaseWorkflowPublishesOnlyToGitHubPackages(t *testing.T) {
+	root := testRepositoryRoot(t)
+	files := releaseFiles{
+		workflow:     readText(t, filepath.Join(root, ".github", "workflows", "release.yml")),
+		publish:      readText(t, filepath.Join(root, "scripts", "publish-packages.mts")),
+		distribution: readText(t, filepath.Join(root, "scripts", "distribution.mts")),
+	}
+	if problems := releaseProblems(files); len(problems) > 0 {
+		t.Fatalf("release: %s", strings.Join(problems, "; "))
+	}
+	withWorkflow := func(old, replacement string) releaseFiles {
+		broken := files
+		broken.workflow = strings.Replace(files.workflow, old, replacement, 1)
+		return broken
+	}
+	visibilityStep := "      - name: Require every package to be private\n        env:\n" +
+		"          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n        " + visibilityRun + "\n"
+	for name, broken := range map[string]releaseFiles{
+		"requesting an OIDC token": withWorkflow("  packages: write\n", "  packages: write\n  id-token: write\n"),
+		"without packages: write":  withWorkflow("  packages: write\n", "  packages: read\n"),
+		"publishing to npmjs": withWorkflow(publishRun,
+			publishRun+"\n          npm publish release/x.tgz --registry https://registry.npmjs.org"),
+		"staging on npm":                withWorkflow(publishRun, publishRun+"\n          npm stage publish"),
+		"on macOS":                      withWorkflow("runs-on: ubuntu-latest", "runs-on: macos-15"),
+		"without the platform packages": withWorkflow(platformPack, "true"),
+		"without the publish step":      withWorkflow(publishRun, "true"),
+		"without the workflow token":    withWorkflow(publishToken, "NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}"),
+		"without the visibility check":  withWorkflow(visibilityStep, ""),
+		"with a skippable visibility check": withWorkflow(visibilityRun,
+			visibilityRun+"\n        continue-on-error: true"),
+		"checking visibility after the release": {strings.Replace(files.workflow, visibilityStep, "", 1) +
+			visibilityStep, files.publish, files.distribution},
+		"with another registry": {files.workflow, files.publish, strings.Replace(files.distribution,
+			registryLine, `export const registry = "https://registry.npmjs.org";`, 1)},
+		"publishing the main package first": {files.workflow, files.publish, strings.Replace(files.distribution,
+			publishOrder, "export const packageNames: readonly string[] = "+
+				"[mainPackage, ...platforms.map(platformPackage)];", 1)},
+		"mapping a prerelease to latest": {
+			files.workflow,
+			strings.Replace(files.publish, tagMapping, `const tag = version.includes("-") ? "latest" : "next";`, 1),
+			files.distribution,
+		},
+		"publishing without the registry": {
+			files.workflow,
+			strings.Replace(files.publish, registryOption,
+				`return spawnSync("npm", arguments_, { encoding: "utf8" });`, 1),
+			files.distribution,
+		},
+	} {
+		if len(releaseProblems(broken)) == 0 {
+			t.Errorf("the release guard misses a release %s", name)
+		}
+	}
+	if !strings.Contains(files.workflow, visibilityStep) {
+		t.Fatalf("release.yml does not contain the expected visibility step:\n%s", visibilityStep)
+	}
+}
+
+// releaseProblems lists how the release could publish anywhere but GitHub
+// Packages, out of order, under the wrong tag, or without checking that every
+// package is private before the GitHub Release exists.
+func releaseProblems(files releaseFiles) []string {
+	problems := make([]string, 0)
+	workflow := files.workflow
+	for _, forbidden := range []string{"id-token", "registry.npmjs.org", "npm publish", "npm stage", "macos"} {
+		if strings.Contains(workflow, forbidden) {
+			problems = append(problems, "the workflow contains "+forbidden)
+		}
+	}
+	if !containsLine(block(workflow, "permissions:"), "packages: write") {
+		problems = append(problems, "the workflow lacks packages: write")
+	}
+	if !containsLine(workflow, "runs-on: ubuntu-latest") {
+		problems = append(problems, "the workflow does not run on ubuntu-latest")
+	}
+	position := map[string]int{}
+	for index, step := range jobSteps(block(workflow, "jobs:")) {
+		for _, marker := range []string{platformPack, publishRun, visibilityRun, releaseCreate} {
+			if containsLine(step, marker) {
+				position[marker] = index + 1
+				if marker != releaseCreate && (strings.Contains(step, stepCondition+" ") ||
+					strings.Contains(step, continueOnErr)) {
+					problems = append(problems, "a publishing step may be skipped or fail without failing the job")
+				}
+			}
+		}
+		if containsLine(step, publishRun) && !containsLine(step, publishToken) {
+			problems = append(problems, "the publish step does not use the workflow token")
+		}
+	}
+	order := []string{platformPack, publishRun, visibilityRun, releaseCreate}
+	for index, marker := range order {
+		if position[marker] == 0 {
+			problems = append(problems, "the workflow lacks "+marker)
+		} else if index > 0 && position[marker] <= position[order[index-1]] {
+			problems = append(problems, marker+" does not follow "+order[index-1])
+		}
+	}
+	for _, line := range []string{tagMapping, publishLoop, registryOption} {
+		if !containsLine(files.publish, line) {
+			problems = append(problems, "publish-packages.mts lacks "+line)
+		}
+	}
+	for _, line := range []string{registryLine, publishOrder} {
+		if !containsLine(files.distribution, line) {
+			problems = append(problems, "distribution.mts lacks "+line)
+		}
+	}
+	return problems
 }

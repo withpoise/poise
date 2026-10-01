@@ -10,6 +10,8 @@ npx stele check --all
 
 ## GitHub Actions
 
+Stele is installed from GitHub Packages, so the repository needs the `.npmrc` from [Getting started](/guide/getting-started#set-up-a-project), and read access to the five Stele packages: an owner of the packages adds the repository under "Manage Actions access" in each package's settings, for `@jensvansteen/stele-spec` and its platform packages `@jensvansteen/stele-darwin-arm64`, `-darwin-x64`, `-linux-arm64`, and `-linux-x64`. The workflow's own `GITHUB_TOKEN` with `packages: read` then installs them.
+
 Copy this workflow to `.github/workflows/stele.yml`:
 
 ```yaml
@@ -22,6 +24,8 @@ on:
 
 permissions:
   contents: read
+  # Installs Stele from GitHub Packages.
+  packages: read
   # Only for the summary comment; remove it and the last step to skip it.
   pull-requests: write
 
@@ -43,7 +47,11 @@ jobs:
       #   with:
       #     go-version-file: go.mod
       #     cache: true
+      # The committed .npmrc points @jensvansteen at GitHub Packages and reads
+      # the token from NODE_AUTH_TOKEN.
       - run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # Projects with browser e2e evidence, such as Playwright:
       # - uses: actions/cache@v6
       #   with:

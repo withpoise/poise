@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 2,
+  "changeId": "private-distribution",
+  "scenarios": {
+    "scn.distribution.0a23b5e3486f": {
+      "evidence": [
+        {
+          "id": "scn.distribution.0a23b5e3486f.e2e",
+          "level": "e2e",
+          "rationale": "Only a real npm pack runs prepack and postpack and shows the manifests npm actually puts in the tarballs, including that the repository's package.json is restored.",
+          "placement": "tests/package_install_test.go, beside the existing packed-package test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:5f6ce5e7a4f19ace2129ee3149f0202bd862c5c61cfcaa6581f901afd796b9e8",
+            "via": "agent-confirmed",
+            "revision": "a4a675ac08946f9ab48096d63cf1468f440d451a",
+            "decision": "sha256:bae4520dde81ebfa5a3b3dc56417ecf6fe321b34945712a1e03a1993cf43d931"
+          }
+        }
+      ]
+    },
+    "scn.distribution.11e6e28bb52e": {
+      "evidence": [
+        {
+          "id": "scn.distribution.11e6e28bb52e.unit",
+          "level": "unit",
+          "rationale": "The decision is a pure function of five API answers; running the check script against a stub `gh` on PATH that answers private, public, internal, and a failed request proves it names the offending package and fails, without querying GitHub. The guard proves the workflow runs it.",
+          "placement": "tests/package-visibility.test.mts, a Node test beside the other script tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:cad5940802fe90e13b3cb0832b24282a472fda78ad06adfc140bf7b1ce1efb70",
+            "via": "agent-confirmed",
+            "revision": "a4a675ac08946f9ab48096d63cf1468f440d451a",
+            "decision": "sha256:bae4520dde81ebfa5a3b3dc56417ecf6fe321b34945712a1e03a1993cf43d931"
+          }
+        }
+      ]
+    },
+    "scn.distribution.2803d86a5385": {
+      "evidence": [
+        {
+          "id": "scn.distribution.2803d86a5385.e2e",
+          "level": "e2e",
+          "rationale": "The launcher path exists only when npm skipped lifecycle scripts; a real --ignore-scripts install and two runs of the installed command show it replaces itself and then runs natively.",
+          "placement": "tests/package_install_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:2d623137c4b94235b7b1c7e31d7aceeb322f14a975202c32e7f9b07a8e831e22",
+            "via": "agent-confirmed",
+            "revision": "a4a675ac08946f9ab48096d63cf1468f440d451a",
+            "decision": "sha256:bae4520dde81ebfa5a3b3dc56417ecf6fe321b34945712a1e03a1993cf43d931"
+          }
+        }
+      ]
+    },
+    "scn.distribution.2fd74e858b60": {
+      "evidence": [
+        {
+          "id": "scn.distribution.2fd74e858b60.e2e",
+          "level": "e2e",
+          "rationale": "Platform selection depends on npm's os/cpu filtering, the scoped .npmrc with a token, postinstall, and the binary finding the bundled OpenSpec CLI from its installed location; only a real install against an in-process stand-in registry and running the installed stele covers them together without the network.",
+          "placement": "tests/package_install_test.go, extending the separate-consumer test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:6c3520d0e60d8f8d4d18ef7762638265d13874040447bbef908f471ee3d66f95",
+            "via": "agent-confirmed",
+            "revision": "a4a675ac08946f9ab48096d63cf1468f440d451a",
+            "decision": "sha256:bae4520dde81ebfa5a3b3dc56417ecf6fe321b34945712a1e03a1993cf43d931"
+          }
+        }
+      ]
+    },
+    "scn.distribution.3a42062cce89": {
+      "evidence": [
+        {
+          "id": "scn.distribution.3a42062cce89.e2e",
+          "level": "e2e",
+          "rationale": "The failure a consumer sees comes from npm skipping an unavailable optional dependency and then postinstall or the launcher; installing against a stand-in registry without this platform's package, and with --omit=optional, shows the named error and that no binary is placed.",
+          "placement": "tests/package_install_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:a7dcb795838de561038b2aaa7823357a1f8934fe184eff8e218c5d068a3c9553",
+            "via": "agent-confirmed",
+            "revision": "a4a675ac08946f9ab48096d63cf1468f440d451a",
+            "decision": "sha256:bae4520dde81ebfa5a3b3dc56417ecf6fe321b34945712a1e03a1993cf43d931"
+          }
+        }
+      ]
+    },
+    "scn.distribution.553b0099d9cc": {
+      "evidence": [
+        {
+          "id": "scn.distribution.553b0099d9cc.unit",
+          "level": "unit",
+          "rationale": "The risk is a workflow edit that reopens a public publication path, reorders publishing, or drops the visibility check; reading release.yml and mutating it in process proves the guard catches each such edit, and a real release run cannot be exercised without publishing.",
+          "placement": "tests/workflow_test.go, beside the ci.yml and guide guards",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:a79856b18f03bb552032243c77d723ba74f76f081eaf178935e2369611aac885",
+            "via": "agent-confirmed",
+            "revision": "a4a675ac08946f9ab48096d63cf1468f440d451a",
+            "decision": "sha256:bae4520dde81ebfa5a3b3dc56417ecf6fe321b34945712a1e03a1993cf43d931"
+          }
+        }
+      ]
+    },
+    "scn.distribution.ad07b7ac4a2d": {
+      "evidence": [
+        {
+          "id": "scn.distribution.ad07b7ac4a2d.e2e",
+          "level": "e2e",
+          "rationale": "The tarball inventories and the host binary's reported version are only real after npm packs the five packages from one build; a staged directory alone would not prove what npm includes.",
+          "placement": "tests/package_install_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:d7bb1f7cc4df17e3d231c3ae634f6d67456f0656ad9720214b26b4951bf3e01f",
+            "via": "agent-confirmed",
+            "revision": "a4a675ac08946f9ab48096d63cf1468f440d451a",
+            "decision": "sha256:bae4520dde81ebfa5a3b3dc56417ecf6fe321b34945712a1e03a1993cf43d931"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -7,11 +7,14 @@ on:
 
 permissions:
   contents: write
+  # Publishes to GitHub Packages, and reads the packages' visibility back.
+  packages: write
 
 jobs:
   publish:
     # Private releases are deliberately disabled if repository visibility is
-    # ever changed. package.json also blocks registry publication.
+    # ever changed. Packages go only to GitHub Packages; the repository's
+    # package.json stays private, so a checkout cannot be published.
     if: github.event.repository.private == true
     runs-on: ubuntu-latest
     steps:
@@ -65,7 +68,7 @@ jobs:
           else
             echo 'release_flag=' >> "$GITHUB_OUTPUT"
           fi
-      - name: Pack private npm-compatible artifact
+      - name: Pack the main and platform packages
         env:
           STELE_EMBED_REVIEW_UI: "1"
           STELE_VERIFY_RENDERER_FIXTURES: "1"
@@ -74,13 +77,25 @@ jobs:
         run: |
           mkdir -p release
           npm pack --pack-destination release
+          node scripts/platform-packages.mts release
+      - name: Publish to GitHub Packages
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s\n' '@jensvansteen:registry=https://npm.pkg.github.com' \
+            '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' > "$RUNNER_TEMP/publish.npmrc"
+          NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/publish.npmrc" node scripts/publish-packages.mts release
+      - name: Require every package to be private
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/package-visibility.mts
       - name: Create versioned private GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_FLAG: ${{ steps.channel.outputs.release_flag }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            dist/stele-darwin-* dist/stele-linux-* release/stele-spec-*.tgz \
+            dist/stele-darwin-* dist/stele-linux-* release/jensvansteen-stele-*.tgz \
             --verify-tag \
             --title "$GITHUB_REF_NAME" \
             --generate-notes \

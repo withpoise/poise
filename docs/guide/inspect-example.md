@@ -1,6 +1,6 @@
 # Inspect the finished Todo example
 
-Use the private [`stele-examples`](https://github.com/jensvansteen/stele-examples) repository when you want to see the completed evidence layer before adding Stele to your own project. The example installs `stele-spec` from npm and imports no source from the Stele repository.
+Use the private [`stele-examples`](https://github.com/jensvansteen/stele-examples) repository when you want to see the completed evidence layer before adding Stele to your own project. The example installs `@jensvansteen/stele-spec` from GitHub Packages and imports no source from the Stele repository.
 
 If you want to create the OpenSpec plan and implementation yourself first, use [Build a Todo feature with OpenSpec and Stele](/guide/build-todo). This page starts from the finished repository and focuses on reviewing the result.
 

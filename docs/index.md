@@ -41,7 +41,8 @@ Stele turns plain-English software behavior into a maintainable evidence graph. 
 </div>
 
 ```bash
-npm install --save-dev stele-spec@next
+# .npmrc points @jensvansteen at GitHub Packages: see Getting started
+npm install --save-dev @jensvansteen/stele-spec@next
 npx stele init
 # Ask your agent: "Use stele-propose to plan <your change>."
 npx stele validate --change <your-change>

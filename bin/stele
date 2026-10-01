@@ -1,0 +1,22 @@
+#!/usr/bin/env node
+// The installed `stele` command before the native binary replaces this file.
+// npm's postinstall normally does that at install; when the install skipped
+// lifecycle scripts, the first run does it and then runs the binary.
+import { spawnSync } from "node:child_process";
+import { binaryPath, installBinary } from "../scripts/platform-binary.mjs";
+
+try {
+  installBinary();
+} catch (error) {
+  process.stderr.write(`stele: ${error instanceof Error ? error.message : String(error)}\n`);
+  process.exit(1);
+}
+const result = spawnSync(binaryPath, process.argv.slice(2), { stdio: "inherit" });
+if (result.error) {
+  process.stderr.write(`stele: ${result.error.message}\n`);
+  process.exit(1);
+}
+if (result.signal) {
+  process.kill(process.pid, result.signal);
+}
+process.exit(result.status ?? 1);
