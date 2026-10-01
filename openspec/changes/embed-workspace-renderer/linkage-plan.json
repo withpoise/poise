@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "changeId": "embed-workspace-renderer",
+  "scenarios": {
+    "scn.reviewuiembedding.026de439a264": {
+      "evidence": [
+        {
+          "id": "scn.reviewuiembedding.026de439a264.e2e",
+          "level": "e2e",
+          "rationale": "Only the packed and installed release executable proves the workspace bytes were extracted, embedded under the reviewui build tag, and served offline without npm; an in-process test would use files the build never shipped.",
+          "placement": "tests/review_ui_package_test.go, beside TestInstalledEmbeddedReviewWorksWithoutNPMOrNetwork, gated on STELE_EMBED_REVIEW_UI=1"
+        }
+      ]
+    },
+    "scn.reviewuiembedding.cff3974e3e08": {
+      "evidence": [
+        {
+          "id": "scn.reviewuiembedding.cff3974e3e08.unit",
+          "level": "unit",
+          "rationale": "Pin validation and archive inventory checks are pure functions over a pin and a tar archive; altered pins and an archive with a removed workspace file exercise every refusal without GitHub.",
+          "placement": "tests/review-ui-release.test.mts, beside the existing pin and archive rejection tests"
+        }
+      ]
+    },
+    "scn.reviewuiembedding.11272fd6979e": {
+      "evidence": [
+        {
+          "id": "scn.reviewuiembedding.11272fd6979e.unit",
+          "level": "unit",
+          "rationale": "Renderer selection is in-process: replacing the embedded files with a stub workspace entry and passing a temporary --renderer directory shows which bytes the host serves.",
+          "placement": "internal/stele/review_open_test.go, beside the existing stele open renderer tests"
+        }
+      ]
+    },
+    "scn.reviewuiembedding.044c138db60c": {
+      "evidence": [
+        {
+          "id": "scn.reviewuiembedding.044c138db60c.unit",
+          "level": "unit",
+          "rationale": "The refusal happens before listening; with no embedded files and stubbed listener and browser launcher, the test proves the message, exit code, and that nothing opened.",
+          "placement": "internal/stele/review_open_test.go, beside the existing stele open refusal tests"
+        }
+      ]
+    }
+  }
+}
