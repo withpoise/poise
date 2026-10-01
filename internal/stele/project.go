@@ -254,7 +254,7 @@ func (composition *projectComposition) scopeReview(scope ReviewScope) (ReviewSna
 		return ReviewSnapshotV1{}, reviewContext{}, err
 	}
 	full.SpecChanges = reviewSpecChanges(context)
-	return finalizeReview(full, ReviewSelection{}, composition.record), context, nil
+	return finalizeReview(full, ReviewSelection{}, composition.record, nil), context, nil
 }
 
 // report verifies one scope at the implementation stage from stored

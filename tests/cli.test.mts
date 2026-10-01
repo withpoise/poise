@@ -1968,3 +1968,72 @@ void test("reports the requirements that rely on a modified requirement", async 
   assert.match(upstream.map((item: unknown): string => isRecord(item) ? String(item.message) : "").join("\n"),
     /^req\.adminrents\.dddddddddddd "List overdue rents" in admin\/rents relies on req\.domainbilling\.aaaaaaaaaaaa/v);
 });
+
+// standInClaude writes a `claude` executable that saves its standard input
+// and arguments beside itself and prints a Claude Code JSON result.
+async function standInClaude(directory: string, result: string): Promise<void> {
+  const reply: string = JSON.stringify({
+    type: "result", is_error: false, result, modelUsage: { "claude-stand-in": {} },
+  });
+  await fs.writeFile(path.join(directory, "reply.json"), reply);
+  await fs.writeFile(path.join(directory, "claude"), [
+    "#!/bin/sh",
+    `cat > '${path.join(directory, "prompt.txt")}'`,
+    `printf '%s\\n' "$@" > '${path.join(directory, "arguments.txt")}'`,
+    `cat '${path.join(directory, "reply.json")}'`,
+    "",
+  ].join("\n"), { mode: 0o755 });
+}
+
+// @verifies scn.advisoryreview.1ca678115fae.e2e
+void test("runs the example Claude Code advisor through stele advise", async (context: TestContext): Promise<void> => {
+  const root: string = await passingFixture(context);
+  const bin: string = await fs.mkdtemp(path.join(os.tmpdir(), "stele-claude-"));
+  context.after((): Promise<void> => fs.rm(bin, { recursive: true }));
+  const advisor: string = path.join(ROOT, "scripts/advisory/claude-advisor.mjs");
+  await fs.writeFile(path.join(root, "stele.config.json"), JSON.stringify({
+    schemaVersion: 1, adapter: "openspec", advisory: { command: ["node", advisor], timeoutSeconds: 60 },
+  }));
+  const answer: string = JSON.stringify({
+    overview: {
+      summary: "Saving entered text is the whole change; check **empty input**.",
+      focus: ["What happens to empty text"],
+      impact: "moderate",
+    },
+    requirements: [{
+      id: "req.todo.0123456789ab", impact: "high", reasons: ["A lost todo is lost user data."],
+      reviewFocus: ["Check that the text is stored unchanged."], paths: [],
+    }],
+  });
+  await standInClaude(bin, "Here is the assessment:\n```json\n" + answer + "\n```\n");
+  const environment: NodeJS.ProcessEnv = { ...testEnvironment(), PATH: `${bin}:${process.env.PATH ?? ""}` };
+  const advise = (): SpawnSyncReturns<string> => spawnSync("dist/stele",
+    ["advise", "--root", root, "--change", "example", "--json"], { cwd: ROOT, encoding: "utf8", env: environment });
+  const result: SpawnSyncReturns<string> = advise();
+  assert.equal(result.status, 0, result.stderr);
+  const advisory: unknown = JSON.parse(result.stdout);
+  assert.ok(isRecord(advisory) && isRecord(advisory.generator) && isRecord(advisory.overview));
+  assert.equal(advisory.state, "current");
+  assert.equal(advisory.change, "example");
+  assert.equal(advisory.overview.impact, "moderate");
+  assert.deepEqual(advisory.generator, {
+    name: "claude-code-example", model: "claude-stand-in", version: "1", requestedBy: { via: "cli" },
+  });
+  const review: SpawnSyncReturns<string> = cli(["review", "--root", root, "--change", "example", "--json"]);
+  const snapshot: unknown = JSON.parse(review.stdout);
+  assert.ok(isRecord(snapshot));
+  assert.equal(advisory.inputDigest, snapshot.digest);
+  assert.deepEqual(snapshot.advisory, advisory);
+  const prompt: string = await fs.readFile(path.join(bin, "prompt.txt"), "utf8");
+  assert.match(prompt, /consequence of a mistake/v);
+  assert.match(prompt, /"change":"example","phase":"implementation"/v);
+  assert.match(await fs.readFile(path.join(bin, "arguments.txt"), "utf8"), /^-p\n--output-format\njson\n--tools\n\n/v);
+  const stored: string = await fs.readFile(path.join(root, "openspec/changes/example/advisory/implementation.json"),
+    "utf8");
+  await standInClaude(bin, "I cannot assess this change.");
+  const refused: SpawnSyncReturns<string> = advise();
+  assert.equal(refused.status, 1);
+  assert.match(refused.stderr, /the model's reply is not an advisory/v);
+  assert.equal(await fs.readFile(path.join(root, "openspec/changes/example/advisory/implementation.json"), "utf8"),
+    stored);
+});

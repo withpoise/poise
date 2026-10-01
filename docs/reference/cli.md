@@ -15,6 +15,8 @@ stele validate [--change ID | --specs | --all] [--root PATH] [--report-file PATH
 stele index [--change ID | --specs | --all] [--root PATH] [--output-file PATH] [--json]
 stele review [--change ID | --specs] [--phase plan|implementation] [--path SPEC] [--requirement ID | --scenario ID] [--root PATH] [--output-file PATH] [--json]
 stele project [--outline | --capability ID...] [--root PATH] [--output-file PATH] [--json]
+stele advise --change ID [--phase plan|implementation] [--print-input] [--root PATH] [--json]
+stele advise --record FILE [--change ID] [--phase plan|implementation] [--root PATH] [--json]
 stele approve [--change ID | --specs] [--evidence ID]... [--scenario ID]... [--requirement ID]... [--level LEVEL]... [--show | --all [--yes | --expect-digest DIGEST] [--skip ID]... | --confirmed-in-chat [--expect-digest DIGEST] [--skip ID]...] [--by NAME] [--root PATH]
 stele approvals [--change ID | --specs] [--root PATH] [--json]
 stele plan migrate [--change ID | --specs] [--root PATH]
@@ -466,11 +468,28 @@ Prints the canonical [`ProjectSnapshotV1`](/reference/project-snapshot) of the w
 
 Every page carries the same digest for the same repository state. An unknown capability, `--outline` with `--capability`, and `--change`, `--specs`, or `--all` exit with code `2` and print no snapshot.
 
+## `stele advise`
+
+```bash
+stele advise --change ID [--phase plan|implementation] [--json]
+stele advise --change ID [--phase plan|implementation] --print-input
+stele advise --record FILE [--change ID] [--phase plan|implementation] [--json]
+```
+
+Produces or records an [advisory](/guide/advisory-review): a model-authored overview of what deserves a reviewer's attention, which never changes a verdict. Without `--record`, it runs the command in `advisory.command` of `stele.config.json` from the project root with the [advisor input](/reference/advisory#advisor-input) on standard input, sets `inputDigest`, `generatedAt`, and `generator.requestedBy` (`cli`), validates the [AdvisoryV1](/reference/advisory) document the command prints, and stores it in `openspec/changes/ID/advisory/PHASE.json`, replacing the previous advisory of that phase. `--phase` defaults to `implementation`. `--print-input` prints the input and runs nothing. `--record FILE` validates and stores an advisory produced elsewhere, only when its `inputDigest` is the current digest of its change and phase; `--change` and `--phase` then only restrict what the file may name.
+
+| Option | Meaning |
+|---|---|
+| `"advisory": { "command": [...], "timeoutSeconds": N }` | The advisor, an argument list run without a shell; `timeoutSeconds` is 1 to 3600, default 300. |
+| `--json` | Print the stored advisory as the review snapshot carries it, with its `state`. |
+
+A failing advisor, a timeout, more than 1 MiB of output, invalid output, a stale record, another advisor running in the project, or an interrupt exits `1`, names the reason, and writes nothing. A missing command, an unknown change, and invalid options exit `2`.
+
 ## `stele mcp`
 
 Runs a local MCP server over standard input and output for one required `--root PATH`. Standard output contains only MCP protocol messages and logs use standard error. The canonical root is fixed for the session; tool arguments cannot choose another project.
 
-The server exposes `stele_list_reviews`, `stele_get_review`, `stele_open_review`, `stele_get_project`, `stele_run_evidence`, `stele_approve_plan`, and `stele_record_review`. It returns structured review data without requiring a renderer. Renderer-enabled builds additionally expose the `ui://stele/review/v1` MCP Apps resource and `stele_open_full_review` for a digest-checked loopback full review. Mutations require the phase, explicit IDs or targets, reviewer identity where applicable, and the current review digest. See [MCP review](/guide/mcp-review) for host setup, persistence, and the distinction between plan approval and human sign-off.
+The server exposes `stele_list_reviews`, `stele_get_review`, `stele_open_review`, `stele_get_project`, `stele_run_evidence`, `stele_approve_plan`, `stele_record_review`, and `stele_record_advisory`. It returns structured review data without requiring a renderer. Renderer-enabled builds additionally expose the `ui://stele/review/v1` MCP Apps resource and `stele_open_full_review` for a digest-checked loopback full review. Mutations require the phase, explicit IDs or targets, reviewer identity where applicable, and the current review digest. See [MCP review](/guide/mcp-review) for host setup, persistence, and the distinction between plan approval and human sign-off.
 
 ## `stele artifacts`
 

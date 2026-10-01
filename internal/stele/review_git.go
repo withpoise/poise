@@ -35,7 +35,9 @@ type reviewChanges struct {
 
 // reviewChangeSet computes the saved-worktree changes of a change against
 // the merge base of HEAD and the default branch, with paths relative to the
-// project root.
+// project root. Advisory files are not changes under review.
+//
+// @implements req.advisoryreview.7c019f15b49a
 func reviewChangeSet(root string, scope ReviewScope) reviewChanges {
 	if scope.Kind != "change" {
 		return reviewChanges{}
@@ -60,7 +62,7 @@ func reviewChangeSet(root string, scope ReviewScope) reviewChanges {
 	fields := bytes.Split(tracked, []byte{0})
 	for index := 0; index+1 < len(fields); index += 2 {
 		status, path := string(fields[index]), filepath.ToSlash(string(fields[index+1]))
-		if path == "" {
+		if path == "" || isAdvisoryPath(path) {
 			continue
 		}
 		switch status[0] {
@@ -73,7 +75,7 @@ func reviewChangeSet(root string, scope ReviewScope) reviewChanges {
 		}
 	}
 	for value := range bytes.SplitSeq(untracked, []byte{0}) {
-		if path := filepath.ToSlash(string(value)); path != "" {
+		if path := filepath.ToSlash(string(value)); path != "" && !isAdvisoryPath(path) {
 			changes.statuses[path] = "added"
 			changes.untracked[path] = true
 		}

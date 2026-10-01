@@ -245,6 +245,9 @@ type ReviewSnapshotV1 struct {
 	AttentionTotal int                   `json:"attentionTotal"`
 	HumanReview    HumanReviewState      `json:"humanReview"`
 	Actions        []ReviewAction        `json:"actions"`
+	// Advisory is the stored model-authored assessment of a change's phase,
+	// judged against the whole-change digest and excluded from the digest.
+	Advisory *ReviewAdvisory `json:"advisory,omitempty"`
 }
 
 // reviewContext is the validated saved state a snapshot is composed from.
@@ -282,7 +285,9 @@ func ComposeReviewSnapshot(root string, request ReviewRequest) (ReviewSnapshotV1
 	if err != nil {
 		return ReviewSnapshotV1{}, err
 	}
-	return finalizeReview(full, context.request.Selection, record), nil
+	return finalizeReview(full, context.request.Selection, record, func(whole ReviewSnapshotV1) *ReviewAdvisory {
+		return projectReviewAdvisory(context.files, context.root, whole)
+	}), nil
 }
 
 func loadReviewContext(root string, request ReviewRequest) (reviewContext, error) {
@@ -456,10 +461,16 @@ func countReviewScenarios(scenarios []IndexScenario, id, path string) int {
 // review, derives attention, and then applies the focused selection as a lens.
 // Digests are computed before any human review is projected, so a recorded
 // decision never changes the digest it was recorded against.
-func finalizeReview(full ReviewSnapshotV1, selection ReviewSelection, record ReviewRecord) ReviewSnapshotV1 {
+func finalizeReview(
+	full ReviewSnapshotV1, selection ReviewSelection, record ReviewRecord,
+	advisory func(ReviewSnapshotV1) *ReviewAdvisory,
+) ReviewSnapshotV1 {
 	full.Actions = reviewSnapshotActions(full)
 	full.Status = aggregateReview(full)
 	full.Digest = reviewSnapshotDigest(full)
+	if advisory != nil {
+		full.Advisory = advisory(full)
+	}
 	focusedDigest := full.Digest
 	if selection != (ReviewSelection{}) {
 		focusedDigest = reviewSnapshotDigest(focusReview(full, selection))

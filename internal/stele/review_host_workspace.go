@@ -83,6 +83,11 @@ type hostRoute func(ctx hostRouteContext, response http.ResponseWriter, request 
 // path never replaces a built-in route.
 var workspaceHostRoutes = map[string]hostRoute{}
 
+// workspaceRouteAvailable decides, per registered route that is not always
+// offered, whether a project offers it; the session lists only offered
+// routes.
+var workspaceRouteAvailable = map[string]func(root string) bool{}
+
 // workspaceBuiltinRoutes are the routes every workspace host grants.
 var workspaceBuiltinRoutes = []string{
 	"api/approve", "api/changes", "api/diff", "api/history", "api/media", "api/project", "api/record",
@@ -328,6 +333,9 @@ func (host *reviewHostHandler) session(response http.ResponseWriter, request *ht
 	}
 	routes := slices.Clone(workspaceBuiltinRoutes)
 	for route := range workspaceHostRoutes {
+		if available := workspaceRouteAvailable[route]; available != nil && !available(host.config.root) {
+			continue
+		}
 		if !slices.Contains(routes, route) {
 			routes = append(routes, route)
 		}

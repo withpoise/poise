@@ -39,6 +39,7 @@
   "files": [
     "dist/",
     "scripts/select-binary.mjs",
+    "scripts/advisory/",
     "fixtures/review-snapshot/v1/",
     "fixtures/project-snapshot/v1/",
     "fixtures/language-adapter/v1/",

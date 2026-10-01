@@ -352,6 +352,9 @@ func TestMCPProtocolSurfacesBackendErrors(t *testing.T) {
 			"scope": scope, "selection": selection, "reviewer": "Jens", "decision": "approved",
 			"expectedDigest": digest,
 		},
+		"stele_record_advisory": map[string]any{
+			"change": "example", "phase": "implementation", "digest": digest, "advisory": map[string]any{},
+		},
 	}
 	for _, name := range mcpReviewToolNames {
 		result := callMCPTool(t, session, name, arguments[name])

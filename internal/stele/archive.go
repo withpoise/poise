@@ -336,7 +336,9 @@ func decisionTarget(scope ReviewScope, selection ReviewSelection) string {
 
 // worktreeBlockers reports uncommitted paths of the change: its directory,
 // the current specifications of its capabilities, and its changed files.
-// Generated artifacts never block.
+// Generated artifacts and advisories never block.
+//
+// @implements req.advisoryreview.007cb66c2a0b
 func worktreeBlockers(root, change string, snapshot ReviewSnapshotV1) []ArchiveBlocker {
 	paths := []string{"openspec/changes/" + change}
 	for _, capability := range snapshot.SpecChanges {
@@ -357,7 +359,7 @@ func worktreeBlockers(root, change string, snapshot ReviewSnapshotV1) []ArchiveB
 	}
 	dirty := make([]string, 0)
 	for entry := range bytes.SplitSeq(output, []byte{0}) {
-		if len(entry) > 3 {
+		if len(entry) > 3 && !isAdvisoryPath(filepath.ToSlash(string(entry[3:]))) {
 			dirty = append(dirty, filepath.ToSlash(string(entry[3:])))
 		}
 	}

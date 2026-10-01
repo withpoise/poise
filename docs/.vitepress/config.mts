@@ -36,6 +36,7 @@ export default defineConfig({
           { text: "Use a local package", link: "/guide/local-package" },
           { text: "Editor integration", link: "/guide/editors" },
           { text: "MCP review", link: "/guide/mcp-review" },
+          { text: "Advisory review overview", link: "/guide/advisory-review" },
         ],
       },
       {
@@ -56,6 +57,7 @@ export default defineConfig({
           { text: "CLI", link: "/reference/cli" },
           { text: "Link index", link: "/reference/link-index" },
           { text: "Project snapshot", link: "/reference/project-snapshot" },
+          { text: "Advisory assessment", link: "/reference/advisory" },
           { text: "Language adapters", link: "/reference/language-adapters" },
           { text: "Package architecture", link: "/reference/architecture" },
           { text: "Versions", link: "/reference/versions" },
