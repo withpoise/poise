@@ -3,7 +3,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { cachedArchive, readPin as readLanguagePin, stage as stageLanguages } from "./languages-release.mts";
-import { downloadAndVerify, readPin } from "./review-ui-release.mts";
+import { downloadAndVerify, readPin, workspaceFiles } from "./review-ui-release.mts";
 
 const root: string = path.resolve(import.meta.dirname, "..");
 const dist: string = path.join(root, "dist");
@@ -87,8 +87,10 @@ if (withRenderer) {
       throw new Error("release-only renderer rejection tests failed");
     }
     const pin = await readPin();
+    // The browser workspace entry is embedded whole: its entry files and
+    // every asset the pin lists for it.
     const files = ["dist/compact/index.js", "dist/compact/stylex.css", "dist/full/index.js",
-      "dist/full/stylex.css", "dist/mcp/index.html"];
+      "dist/full/stylex.css", "dist/mcp/index.html", ...workspaceFiles(pin).map((file) => file.path)];
     for (const file of files) {
       const destination = path.join(embedded, file.slice("dist/".length));
       mkdirSync(path.dirname(destination), { recursive: true });
@@ -148,8 +150,8 @@ try {
   }
   if (withRenderer && process.exitCode === undefined) {
     const installedPattern = process.env.STELE_VERIFY_RENDERER_FIXTURES === "1"
-      ? "^TestInstalled(?:EmbeddedReviewWorksWithoutNPMOrNetwork|MCPAppsJourney)$"
-      : "^TestInstalledEmbeddedReviewWorksWithoutNPMOrNetwork$";
+      ? "^TestInstalled(?:EmbeddedReviewWorksWithoutNPMOrNetwork|EmbeddedWorkspaceWorksWithoutNPMOrNetwork|MCPAppsJourney)$"
+      : "^TestInstalledEmbedded(?:Review|Workspace)WorksWithoutNPMOrNetwork$";
     const installed: SpawnSyncReturns<Buffer> = spawnSync(
       "go", ["test", "-tags=integration", "-run", installedPattern, "-count=1", "./tests"],
       { cwd: root, stdio: ["inherit", 2, 2], env: process.env },

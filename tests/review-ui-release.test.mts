@@ -46,3 +46,51 @@ void test("renderer release rejects an altered asset and a mismatched file diges
     rmSync(temporary, { recursive: true, force: true });
   }
 });
+
+// A committed pin with its entries replaced; the workspace entry defaults to
+// the pinned one.
+type RendererPin = ReturnType<typeof validatePin>;
+function pinWith(pin: RendererPin, workspace: { path: string; sha256: string }[] | undefined): RendererPin {
+  const others = Object.fromEntries(Object.entries(pin.manifest.entries).filter(([name]) => name !== "workspace"));
+  return { ...pin, manifest: { ...pin.manifest, entries: workspace === undefined ? others : { ...others, workspace: { files: workspace } } } };
+}
+
+// @verifies scn.reviewuiembedding.cff3974e3e08.unit
+void test("renderer release pin requires the browser workspace entry", async () => {
+  const pin = await readPin();
+  const digest = "a".repeat(64);
+  const entry = ["index.js", "stylex.css", "manifest.json"].map((name) => ({ path: `dist/workspace/${name}`, sha256: digest }));
+  assert.ok(validatePin(pinWith(pin, [...entry, { path: "dist/workspace/assets/chunk-1.js", sha256: digest }])));
+  assert.throws(() => validatePin(pinWith(pin, undefined)), /invalid committed renderer pin/u);
+  for (const missing of entry) {
+    assert.throws(() => validatePin(pinWith(pin, entry.filter((file) => file !== missing))),
+      new RegExp(`workspace entry lacks ${missing.path}`, "u"));
+  }
+  for (const stray of ["dist/workspace/page.html", "dist/workspace/assets/page.html", "dist/workspace/other.js"]) {
+    assert.throws(() => validatePin(pinWith(pin, [...entry, { path: stray, sha256: digest }])),
+      /neither an entry file nor an asset/u);
+  }
+});
+
+// @verifies scn.reviewuiembedding.cff3974e3e08.unit
+void test("renderer release rejects an archive without a pinned workspace file", async (t) => {
+  const archive = process.env.STELE_VERIFIED_REVIEW_UI_ARCHIVE;
+  if (archive === undefined) {
+    t.skip("release-only verified renderer archive");
+    return;
+  }
+  const pin = await readPin();
+  const temporary = mkdtempSync(path.join(tmpdir(), "stele-review-ui-workspace-"));
+  try {
+    const members = execFileSync("tar", ["-tzf", archive], { encoding: "utf8" }).trim().split("\n");
+    execFileSync("tar", ["-xzf", archive, "-C", temporary]);
+    const missing = path.join(temporary, "missing.tgz");
+    execFileSync("tar", ["-czf", missing, "-C", temporary,
+      ...members.filter((name) => name !== "package/dist/workspace/stylex.css")]);
+    const digest = createHash("sha256").update(readFileSync(missing)).digest("hex");
+    await assert.rejects(verifyArchive(missing, { ...pin, assetSha256: digest }),
+      /archive inventory differs from pin/u);
+  } finally {
+    rmSync(temporary, { recursive: true, force: true });
+  }
+});
