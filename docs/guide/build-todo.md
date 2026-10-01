@@ -10,11 +10,11 @@ Start in a new TypeScript project:
 
 ```bash
 npm init -y
-npm install --save-dev stele-spec@next
+npm install --save-dev @jensvansteen/stele-spec@next
 npx stele init
 ```
 
-`stele init` initializes OpenSpec with the bundled CLI, adds the `stele` workflow schema and guidance, and installs the Stele skills. See [Getting started](/guide/getting-started#set-up-a-project) for the details.
+Stele is installed from GitHub Packages, so first add the `.npmrc` and token from [Getting started](/guide/getting-started#set-up-a-project). `stele init` initializes OpenSpec with the bundled CLI, adds the `stele` workflow schema and guidance, and installs the Stele skills. See [Getting started](/guide/getting-started#set-up-a-project) for the details.
 
 ## 2. Plan the behavior with your agent
 

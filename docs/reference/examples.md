@@ -12,7 +12,7 @@ Follow the [Todo example walkthrough](/guide/inspect-example) to run it and trac
 2. Each requirement and scenario carries a stable ID.
 3. The linkage plan names expected implementation and test declarations.
 4. Source and tests carry matching anchors.
-5. The installed `stele-spec` npm package runs validation from the example repository.
+5. The installed `@jensvansteen/stele-spec` npm package runs validation from the example repository.
 6. Generated evidence is available as JSON files for review and CI.
 
 ## Run a local example

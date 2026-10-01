@@ -1,12 +1,12 @@
 {
-  "name": "stele-spec",
+  "name": "@jensvansteen/stele-spec",
   "version": "0.1.0-rc.15",
   "private": true,
   "packageManager": "npm@11.13.0",
   "type": "module",
   "bin": {
     "openspec": "node_modules/@fission-ai/openspec/bin/openspec.js",
-    "stele": "dist/stele"
+    "stele": "bin/stele"
   },
   "description": "Maintain software from plain-English specifications with deterministic implementation evidence",
   "license": "MIT",
@@ -37,8 +37,9 @@
     "x64"
   ],
   "files": [
-    "dist/",
+    "bin/",
     "scripts/select-binary.mjs",
+    "scripts/platform-binary.mjs",
     "scripts/advisory/",
     "fixtures/review-snapshot/v1/",
     "fixtures/project-snapshot/v1/",

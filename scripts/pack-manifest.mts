@@ -3,6 +3,7 @@
 // `postpack` from the manifest it read before packing, so `postpack` still
 // restores the original file.
 import { copyFileSync, existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { manifestString, platformPackage, platforms, readManifestText, registry } from "./distribution.mts";
 
 const manifestPath = "package.json";
 const backupPath = ".package.json.unpacked";
@@ -14,13 +15,11 @@ const backupPath = ".package.json.unpacked";
 const consumerScripts: readonly string[] = ["postinstall"];
 
 // @implements req.distribution.45385884b7bd
+// @implements req.distribution.4b886787b396 Make the packed manifest publishable only to GitHub Packages
 function stripDevelopmentScripts(): void {
   copyFileSync(manifestPath, backupPath);
-  const manifest: unknown = JSON.parse(readFileSync(manifestPath, "utf8"));
-  if (typeof manifest !== "object" || manifest === null) {
-    throw new Error("package.json is not an object");
-  }
-  const scripts: unknown = "scripts" in manifest ? manifest.scripts : {};
+  const manifest = readManifestText(readFileSync(manifestPath, "utf8"));
+  const scripts: unknown = manifest.scripts ?? {};
   const kept: Record<string, unknown> = {};
   if (typeof scripts === "object" && scripts !== null) {
     for (const [name, command] of Object.entries(scripts) as [string, unknown][]) {
@@ -29,7 +28,22 @@ function stripDevelopmentScripts(): void {
       }
     }
   }
-  writeFileSync(manifestPath, `${JSON.stringify({ ...manifest, scripts: kept }, null, 2)}\n`);
+  // The repository stays private, so `npm publish` from a checkout refuses;
+  // the packed manifest is publishable, and only to GitHub Packages.
+  const published: Record<string, unknown> = { ...manifest };
+  delete published.private;
+  delete published.devDependencies;
+  writeFileSync(manifestPath, `${JSON.stringify({
+    ...published,
+    scripts: kept,
+    optionalDependencies: platformDependencies(manifestString(manifest, "version")),
+    publishConfig: { registry },
+  }, null, 2)}\n`);
+}
+
+// @implements req.distribution.ddd50eb340cf Depend on every platform package at the exact version
+function platformDependencies(version: string): Record<string, string> {
+  return Object.fromEntries(platforms.map((platform) => [platformPackage(platform), version]));
 }
 
 function restoreManifest(): void {

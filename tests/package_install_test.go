@@ -12,6 +12,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -26,6 +27,7 @@ type commandResult struct {
 }
 
 // @verifies scn.init.cbf5781012fa.e2e
+// @verifies scn.distribution.2fd74e858b60.e2e
 // @verifies scn.distribution.b51579c78185.e2e
 // @verifies scn.validate.10388560c2dc.e2e
 // @verifies scn.terminalreport.cd40642c50e6.e2e
@@ -33,13 +35,11 @@ type commandResult struct {
 // @verifies scn.languageadapters.553cf7dbd533.e2e @verifies scn.languageadapters.561dae8a096b.e2e
 func TestPackedPackageInitializesAndValidatesSeparateConsumer(t *testing.T) {
 	repositoryRoot := testRepositoryRoot(t)
-	consumerRoot, packagedPaths := installPackedPackage(t, repositoryRoot)
+	consumerRoot, packagedPaths := installPackedPackage(t)
 	for _, path := range []string{
-		"dist/stele-darwin-arm64",
-		"dist/stele-darwin-amd64",
-		"dist/stele-linux-arm64",
-		"dist/stele-linux-amd64",
+		"bin/stele",
 		"scripts/select-binary.mjs",
+		"scripts/platform-binary.mjs",
 		"scripts/advisory/claude-advisor.mjs",
 		"scripts/advisory/advisory-prompt.md",
 		"fixtures/review-snapshot/v1/plan-change.json",
@@ -53,6 +53,16 @@ func TestPackedPackageInitializesAndValidatesSeparateConsumer(t *testing.T) {
 		if !packagedPaths[path] {
 			t.Errorf("packed package is missing %s", path)
 		}
+	}
+
+	// Only this machine's platform package came from the registry, and its
+	// binary replaced the launcher.
+	installed := installedPlatformPackages(t, consumerRoot)
+	if !slices.Equal(installed, []string{hostPlatformPackage()}) {
+		t.Fatalf("installed platform packages %v, want only %s", installed, hostPlatformPackage())
+	}
+	if !isNativeBinary(installedBinary(t, consumerRoot)) {
+		t.Fatal("postinstall did not place the native binary")
 	}
 
 	// The consumer has no OpenSpec setup: stele init runs the bundled OpenSpec.
@@ -411,61 +421,23 @@ func requireConsumerManifest(t *testing.T, consumerRoot string) {
 	var manifest struct {
 		Scripts map[string]string `json:"scripts"`
 	}
-	readJSONFile(t, filepath.Join(consumerRoot, "node_modules", "stele-spec", "package.json"), &manifest)
+	readJSONFile(t, filepath.Join(consumerRoot, "node_modules", "@jensvansteen", "stele-spec", "package.json"),
+		&manifest)
 	if len(manifest.Scripts) != 1 || manifest.Scripts["postinstall"] == "" {
 		t.Fatalf("the installed package.json has the scripts %v, want only postinstall", manifest.Scripts)
 	}
 }
 
-// installPackedPackage packs this repository and installs the package into a
-// separate consumer project, returning the consumer and the packed paths.
-func installPackedPackage(t *testing.T, repositoryRoot string) (string, map[string]bool) {
+// installPackedPackage packs this repository and its platform packages and
+// installs the main package into a separate consumer project whose platform
+// packages come from a stand-in registry, returning the consumer and the
+// main package's packed paths.
+func installPackedPackage(t *testing.T) (string, map[string]bool) {
 	t.Helper()
-	temporaryRoot, err := os.MkdirTemp("", "stele-package-")
-	if err != nil {
-		t.Fatalf("create temporary package directory: %v", err)
-	}
-	t.Cleanup(func() {
-		if err := os.RemoveAll(temporaryRoot); err != nil {
-			t.Errorf("remove temporary package directory: %v", err)
-		}
-	})
-	npmEnvironment := setEnvironmentVariable(testEnvironment(), "NPM_CONFIG_CACHE",
-		filepath.Join(temporaryRoot, "npm-cache"))
-	manifestBefore, err := os.ReadFile(filepath.Join(repositoryRoot, "package.json"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	pack := runCommand(repositoryRoot, npmEnvironment, "npm", "pack", "--json", "--pack-destination", temporaryRoot)
-	requireCommandSuccess(t, "pack Stele", pack)
-	if manifestAfter, err := os.ReadFile(filepath.Join(repositoryRoot, "package.json")); err != nil ||
-		!bytes.Equal(manifestAfter, manifestBefore) {
-		t.Fatalf("packing changed the repository's package.json: %v", err)
-	}
-	var packedFiles []struct {
-		Filename string `json:"filename"`
-		Files    []struct {
-			Path string `json:"path"`
-		} `json:"files"`
-	}
-	if err := json.Unmarshal([]byte(pack.stdout), &packedFiles); err != nil {
-		t.Fatalf("decode npm pack output %q: %v", pack.stdout, err)
-	}
-	if len(packedFiles) != 1 || packedFiles[0].Filename == "" {
-		t.Fatalf("expected one packed filename, got %#v", packedFiles)
-	}
-	packagedPaths := make(map[string]bool, len(packedFiles[0].Files))
-	for _, file := range packedFiles[0].Files {
-		packagedPaths[file.Path] = true
-	}
-	consumerRoot := filepath.Join(temporaryRoot, "consumer")
-	mustCreateDirectory(t, consumerRoot)
-	mustWriteFile(t, filepath.Join(consumerRoot, "package.json"),
-		"{\"name\":\"consumer\",\"private\":true,\"type\":\"module\"}\n")
-	install := runCommand(consumerRoot, npmEnvironment, "npm", "install", "--no-audit", "--no-fund",
-		filepath.Join(temporaryRoot, packedFiles[0].Filename))
+	release := packRelease(t)
+	consumerRoot, _, install := installFromStandInRegistry(t, release)
 	requireCommandSuccess(t, "install packed Stele package", install)
-	return consumerRoot, packagedPaths
+	return consumerRoot, release.mainFiles
 }
 
 // requiredModules lists the modules go.mod pins, the only third-party code

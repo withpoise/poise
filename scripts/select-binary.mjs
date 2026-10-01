@@ -1,20 +1,14 @@
-import { chmodSync, copyFileSync, existsSync } from "node:fs";
+import { existsSync } from "node:fs";
 import path from "node:path";
+import { installBinary } from "./platform-binary.mjs";
 
-const root = path.resolve(import.meta.dirname, "..");
-const dist = path.join(root, "dist");
-const architecture = process.arch === "x64" ? "amd64" : process.arch;
-const source = path.join(dist, `stele-${process.platform}-${architecture}`);
-
-// Source checkouts are installed before their first build. Packed packages must
-// contain the selected binary, and installs fail visibly if they do not.
-if (!existsSync(source) && existsSync(path.join(root, "go.mod"))) {
-  process.exit(0);
+// A source checkout installs before its first build and runs ./dist/stele;
+// there is no platform package to select from.
+if (!existsSync(path.join(import.meta.dirname, "..", "go.mod"))) {
+  try {
+    installBinary();
+  } catch (error) {
+    process.stderr.write(`stele: ${error instanceof Error ? error.message : String(error)}\n`);
+    process.exitCode = 1;
+  }
 }
-if (!existsSync(source)) {
-  throw new Error(`Stele does not include a binary for ${process.platform}/${process.arch}`);
-}
-
-const executable = path.join(dist, "stele");
-copyFileSync(source, executable);
-chmodSync(executable, 0o755);

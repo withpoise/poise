@@ -7,7 +7,7 @@ Stele lets teams describe and maintain a codebase in plain English, then determi
 [OpenSpec](https://github.com/Fission-AI/OpenSpec) is Stele's first specification foundation. Stele extends its requirements and scenarios with stable identities, planned code and test targets, exact execution, and reproducible evidence for CI and review. OpenSpec owns the behavioral source of truth; Stele verifies the evidence graph around it.
 
 The verifier is written in Go and distributed through an npm package. npm handles installation and pins the bundled OpenSpec CLI; the installed `stele` command invokes the native binary directly.
-The package includes binaries for macOS and Linux on ARM64 and x64; installation selects the matching binary.
+Each binary, for macOS and Linux on ARM64 and x64, is its own platform package, such as `@jensvansteen/stele-linux-x64`; npm installs only the one for the machine.
 
 [OpenSpec](https://github.com/Fission-AI/OpenSpec) can describe a codebase in any programming language. Stele integrates deterministically with TypeScript and Go: it resolves anchors in `.ts`, `.tsx`, `.mts`, and `.go` source, executes exact named `.ts` and `.mts` tests through Node, runs exact Go tests through `go test`, and, when `stele.config.json` configures [test runners](https://jensvansteen.github.io/stele/reference/cli#test-runners), runs `.ts`, `.mts`, and `.tsx` tests through Vitest, Jest, or Playwright. Additional execution environments will arrive through later adapters.
 
@@ -24,12 +24,17 @@ OpenSpec remains the behavioral source of truth. Stele reports planning, linkage
 
 ## Get started
 
-The actively developed Stele core is currently distributed privately. Maintainers install an npm-compatible tarball from a private GitHub release or build one from a checkout with `npm pack`. The older RC.7 remains available from npm for existing evaluation installs.
+Stele is distributed privately through GitHub Packages as `@jensvansteen/stele-spec`. Point the `@jensvansteen` scope at GitHub Packages in the project's `.npmrc`, with the token taken from the environment (a classic personal access token with `read:packages` locally; `GITHUB_TOKEN` with `packages: read` in CI):
 
-With an authorized private release tarball, install it and let Stele set up the project:
+```ini
+@jensvansteen:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+```
+
+Then install it and let Stele set up the project:
 
 ```bash
-npm install --save-dev ./vendor/stele-spec-0.1.0-rc.15.tgz
+npm install --save-dev @jensvansteen/stele-spec@next
 npx stele init
 ```
 
@@ -43,7 +48,7 @@ The agent writes the OpenSpec proposal, specifications with Verification-IDs (`s
 
 Prefer OpenSpec's own skills? They keep working: the `stele` schema adds the planning step to new changes. See [Use Stele with OpenSpec](docs/guide/openspec.md).
 
-The installed dependency pins Stele and its compatible OpenSpec CLI for both local use and CI. Keep the tarball in private storage and pin its exact digest in CI. To test an unreleased checkout without publishing it, create and install a tarball as described in [Use a local package](docs/guide/local-package.md).
+The installed dependency pins Stele and its compatible OpenSpec CLI for both local use and CI; pin an exact version for reproducible builds. The older public `stele-spec` candidates rc.1 to rc.7 remain on npmjs.com unchanged, and no later version is published there. To test an unreleased checkout without publishing it, create and install a tarball as described in [Use a local package](docs/guide/local-package.md).
 
 The independent [`stele-examples`](https://github.com/jensvansteen/stele-examples) repository proves this package boundary with a Todo application. It imports no source files from this checkout.
 
