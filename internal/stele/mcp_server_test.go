@@ -74,6 +74,13 @@ func (backend *fakeMCPBackend) RecordReview(context.Context, mcpRecordReviewInpu
 	return backend.snapshot, nil
 }
 
+func (backend *fakeMCPBackend) RecordAdvisory(context.Context, mcpRecordAdvisoryInput) (ReviewAdvisory, error) {
+	if backend.err != nil {
+		return ReviewAdvisory{}, backend.err
+	}
+	return ReviewAdvisory{State: advisoryStateCurrent}, nil
+}
+
 func fakeSnapshot() ReviewSnapshotV1 {
 	return ReviewSnapshotV1{
 		SchemaVersion: 1, Phase: reviewPhaseImplementation, Scope: ReviewScope{Kind: "change", ID: "checkout"},

@@ -166,8 +166,35 @@ func reviewOutputSchema() map[string]any {
 				"attentionTotal": map[string]any{"type": "integer", "minimum": 0},
 				"humanReview":    map[string]any{"type": "object"},
 				"actions":        map[string]any{"type": "array"},
+				"advisory":       map[string]any{"type": "object"},
 			},
 		}},
+	}
+}
+
+// recordAdvisoryInputSchema is the input of stele_record_advisory: the
+// change, phase, and displayed digest, and the AdvisoryV1 document.
+func recordAdvisoryInputSchema() map[string]any {
+	return map[string]any{
+		"type": "object", "additionalProperties": false,
+		"required": []string{"change", "phase", "digest", "advisory"},
+		"properties": map[string]any{
+			"change":   map[string]any{"type": "string", "minLength": 1},
+			"phase":    reviewPhaseSchema(),
+			"digest":   digestSchema(),
+			"advisory": map[string]any{"type": "object"},
+		},
+	}
+}
+
+// advisoryOutputSchema is the advisory as a snapshot carries it.
+func advisoryOutputSchema() map[string]any {
+	return map[string]any{
+		"type": "object", "required": []string{"state"},
+		"properties": map[string]any{
+			"state":    map[string]any{"type": "string", "enum": []string{"current", "stale", "invalid"}},
+			"problems": map[string]any{"type": "array"},
+		},
 	}
 }
 

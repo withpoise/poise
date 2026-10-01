@@ -427,3 +427,60 @@ func TestMCPPlanApprovalIsRefusedInAHumanOnlyProject(t *testing.T) {
 		t.Fatal("a refused MCP approval changed the plan")
 	}
 }
+
+// mcpPayload is a tool result's structured content as JSON fields.
+func mcpPayload(t *testing.T, result *mcp.CallToolResult) map[string]json.RawMessage {
+	t.Helper()
+	content, _ := json.Marshal(result.StructuredContent)
+	var payload map[string]json.RawMessage
+	if err := json.Unmarshal(content, &payload); err != nil {
+		t.Fatal(err)
+	}
+	return payload
+}
+
+// @verifies scn.advisoryreview.804c31bb65d1.unit
+func TestMCPRecordsAnAdvisoryForTheDisplayedDigest(t *testing.T) {
+	fixedAdvisoryTime(t)
+	root := advisoryFixture(t)
+	backend, err := newDiskMCPReviewBackend(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	session := connectMCPOverPipes(t, backend, io.Discard)
+	digest := wholeReview(t, root, reviewPhaseImplementation).Digest
+	call := func(digest string, document map[string]any) *mcp.CallToolResult {
+		return callMCPTool(t, session, "stele_record_advisory", map[string]any{
+			"change": "example", "phase": "implementation", "digest": digest, "advisory": document,
+		})
+	}
+	result := call(digest, advisoryDocument(digest))
+	var advisory ReviewAdvisory
+	content, _ := json.Marshal(result.StructuredContent)
+	if result.IsError || json.Unmarshal(content, &advisory) != nil || advisory.State != advisoryStateCurrent ||
+		advisory.Generator.RequestedBy != (AdvisoryRequester{Via: "mcp"}) {
+		t.Fatalf("record = %s", content)
+	}
+	stored := readTestFile(t, root, advisoryRelativePath("example", "implementation"))
+	stale := call("sha256:"+strings.Repeat("0", 64), advisoryDocument(digest))
+	if !stale.IsError || string(mcpPayload(t, stale)["code"]) != `"stale-snapshot"` ||
+		string(mcpPayload(t, stale)["currentDigest"]) != `"`+digest+`"` {
+		t.Fatalf("stale = %#v", stale.StructuredContent)
+	}
+	document := advisoryDocument(digest)
+	advisoryPart(t, document, "overview")["summary"] = "[link](https://example.com)"
+	invalid := call(digest, document)
+	if !invalid.IsError || string(mcpPayload(t, invalid)["code"]) != `"invalid-advisory"` ||
+		!strings.Contains(string(mcpPayload(t, invalid)["problems"]), "ADVISORY_MARKDOWN") {
+		t.Fatalf("invalid = %#v", invalid.StructuredContent)
+	}
+	missing := callMCPTool(t, session, "stele_record_advisory", map[string]any{
+		"change": "example", "phase": "implementation", "advisory": advisoryDocument(digest),
+	})
+	if !missing.IsError || !strings.Contains(mcpResultText(t, missing), "needs the digest") {
+		t.Fatalf("missing digest = %#v", missing.StructuredContent)
+	}
+	if readTestFile(t, root, advisoryRelativePath("example", "implementation")) != stored {
+		t.Fatal("a refused MCP record changed the stored advisory")
+	}
+}

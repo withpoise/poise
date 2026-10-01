@@ -23,6 +23,7 @@ Stele has no hosted MCP transport. The server runs next to the repository; inter
 | `stele_run_evidence` | Runs exactly one run action the snapshot offers, reports progress, and returns the refreshed snapshot. |
 | `stele_approve_plan` | Approves explicitly named verification-plan entries with `via: mcp-ui`, as one [recorded decision](/reference/cli#decisions-and-the-approval-log). Verification accepts these approvals. A project with `"approval": {"agents": false}` refuses this tool; approve in the browser review or a terminal instead. |
 | `stele_record_review` | Records a human `approved` or `changes-requested` decision for the displayed phase and scope. |
+| `stele_record_advisory` | Records an agent's model-authored [advisory](/guide/advisory-review) of a change's phase for the displayed `digest`; it never changes a verdict. |
 | `stele_open_full_review` | Renderer-enabled builds only: exchanges the displayed snapshot digest for an opaque, loopback-only full-review URL. |
 
 Every review tool takes `phase` (`plan` or `implementation`, default `implementation`), `scope` (`{"kind":"change","id":"..."}` or `{"kind":"specs","id":"specs"}`), and an optional `selection` with a specification path, requirement ID, or scenario ID. Schemas are closed, so unknown fields are rejected.
@@ -53,7 +54,7 @@ Every mutation names the digest it was shown. Stele recomposes the snapshot unde
 
 ## Rendered review integration
 
-Published RC.8 and ordinary contributor builds have no renderer, `ui://` resource, or full-review URL; their seven structured tools remain available. A release build with `STELE_EMBED_REVIEW_UI=1` fetches one pinned private `@stele/review-ui` asset using `STELE_RELEASE_TOKEN`, verifies its tag, manifest, asset digest, and file digests, then embeds it in the native executables. The token and extracted files are build-time inputs only. Installed users need neither the token nor npm/network access to open the review.
+Published RC.8 and ordinary contributor builds have no renderer, `ui://` resource, or full-review URL; their eight structured tools remain available. A release build with `STELE_EMBED_REVIEW_UI=1` fetches one pinned private `@stele/review-ui` asset using `STELE_RELEASE_TOKEN`, verifies its tag, manifest, asset digest, and file digests, then embeds it in the native executables. The token and extracted files are build-time inputs only. Installed users need neither the token nor npm/network access to open the review.
 
 In an MCP Apps-capable host, register the installed native executable as a local stdio MCP server with arguments `mcp --root /absolute/path/to/project`, then call `stele_open_review` for a change scope and `plan` or `implementation` phase. The compact surface uses the returned snapshot and calls Stele's declared tools for evidence, plan approval, and review decisions. Its Open full review control asks the server for a fresh digest-checked target; the browser URL is loopback-only and contains an unguessable process token. The full review runs on the same local review host as [`stele open`](#review-in-the-browser), so plan approvals made there record `via: local-review`. Restart the host's MCP connection after replacing the executable so it advertises the conditional resource and tool set again.
 
@@ -141,6 +142,7 @@ The page loads `workspace/stylex.css` and a host-written module that calls `moun
 | `api/history?change=ID` | An archived change (by identity or archive folder) with `documents` (`proposal`, `design`, `tasks`, `linkagePlan`, `approvalLog`, whichever exist as regular text files) and its delta `specs` by capability. |
 | `api/history?capability=ID` | `{ capability, changes }`: the archived changes whose delta specifications include the capability, newest first; an empty list for a current capability no archived change touched, `404` `unavailable` for an unknown one. |
 | `api/archive?change=ID`, `POST api/archive`, `POST api/ui-approve` | Archive eligibility, archiving, and UI mapping approval of any active change, as for a review host above. |
+| `api/advisory?change=ID&phase=`, `POST api/advise` | The change's model-authored [advisory](/guide/advisory-review), as its snapshot carries it, and generating one at the displayed digest when `advisory.command` is configured (only then is `api/advise` listed). Never a verdict; see [Workspace routes](/reference/advisory#workspace-routes). |
 
 Workspace errors are JSON `{ "error": { "code", "message" } }`. A change that does not exist, an unsupported phase, or a change without a UI plan is `404` with code `unavailable`; a stale digest is `409` with code `stale` and `currentDigest`; a refused guard is `403` with code `forbidden`. A review host started for one scope keeps its own responses.
 

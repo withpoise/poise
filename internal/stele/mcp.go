@@ -22,7 +22,7 @@ import (
 // mcpReviewToolNames is the exact structured tool set, in registration order.
 var mcpReviewToolNames = []string{
 	"stele_list_reviews", "stele_get_review", "stele_open_review", "stele_get_project",
-	"stele_run_evidence", "stele_approve_plan", "stele_record_review",
+	"stele_run_evidence", "stele_approve_plan", "stele_record_review", "stele_record_advisory",
 }
 
 const (
@@ -115,6 +115,7 @@ type mcpReviewBackend interface {
 	RunEvidence(context.Context, mcpRunEvidenceInput, func(string, float64, float64)) (ReviewSnapshotV1, error)
 	ApprovePlan(context.Context, mcpApprovePlanInput) (ReviewSnapshotV1, error)
 	RecordReview(context.Context, mcpRecordReviewInput) (ReviewSnapshotV1, error)
+	RecordAdvisory(context.Context, mcpRecordAdvisoryInput) (ReviewAdvisory, error)
 }
 
 type diskMCPReviewBackend struct {
@@ -608,6 +609,49 @@ func addMCPMutationTools(server *mcp.Server, backend mcpReviewBackend, stderr io
 			snapshot, err := backend.RecordReview(ctx, input)
 			return mcpReviewOutput{Snapshot: snapshot}, err
 		}))
+	addMCPAdvisoryTool(server, backend, stderr)
+}
+
+// mcpRecordAdvisoryInput is the input of stele_record_advisory.
+type mcpRecordAdvisoryInput struct {
+	Change   string          `json:"change"`
+	Phase    string          `json:"phase"`
+	Digest   string          `json:"digest"`
+	Advisory json.RawMessage `json:"advisory"`
+}
+
+// addMCPAdvisoryTool registers stele_record_advisory, which records an
+// agent's advisory for the displayed digest.
+//
+// @implements req.advisoryreview.e229d28ba99e Record through MCP
+func addMCPAdvisoryTool(server *mcp.Server, backend mcpReviewBackend, stderr io.Writer) {
+	tool := mutationTool("stele_record_advisory",
+		"Record a model-authored advisory of a change's phase for the displayed review digest; it never "+
+			"changes a verdict", recordAdvisoryInputSchema())
+	tool.OutputSchema = advisoryOutputSchema()
+	server.AddTool(tool, mcpToolHandler(stderr, nil,
+		func(ctx context.Context, _ *mcp.CallToolRequest, raw json.RawMessage) (any, error) {
+			var input mcpRecordAdvisoryInput
+			if err := decodeMCPInput(raw, &input); err != nil {
+				return nil, err
+			}
+			return backend.RecordAdvisory(ctx, input)
+		}))
+}
+
+// RecordAdvisory records an agent's advisory for the displayed digest.
+//
+// @implements req.advisoryreview.e229d28ba99e
+func (backend *diskMCPReviewBackend) RecordAdvisory(
+	ctx context.Context, input mcpRecordAdvisoryInput,
+) (ReviewAdvisory, error) {
+	if input.Digest == "" {
+		return ReviewAdvisory{}, errors.New("stele_record_advisory needs the digest of the displayed review")
+	}
+	return RecordAdvisory(ctx, RecordAdvisoryRequest{
+		Root: backend.root, Raw: input.Advisory, Change: input.Change, Phase: input.Phase,
+		ExpectedDigest: input.Digest, RequestedBy: AdvisoryRequester{Via: "mcp"},
+	})
 }
 
 type rawMCPHandler func(context.Context, *mcp.CallToolRequest, json.RawMessage) (any, error)
@@ -641,6 +685,11 @@ func mcpErrorResult(err error) *mcp.CallToolResult {
 		payload["code"] = "cancelled"
 	case errors.Is(err, errRunInProgress):
 		payload["code"] = "run-in-progress"
+	}
+	var invalid *AdvisoryInvalidError
+	if errors.As(err, &invalid) {
+		payload["code"] = "invalid-advisory"
+		payload["problems"] = invalid.Problems
 	}
 	return &mcp.CallToolResult{
 		IsError: true, StructuredContent: payload,

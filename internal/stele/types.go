@@ -450,4 +450,6 @@ type Config struct {
 	Review json.RawMessage `json:"review,omitempty"`
 	// ArtifactStorage is the optional S3-compatible artifact storage.
 	ArtifactStorage json.RawMessage `json:"artifactStorage,omitempty"`
+	// Advisory is the optional advisory command configuration.
+	Advisory json.RawMessage `json:"advisory,omitempty"`
 }

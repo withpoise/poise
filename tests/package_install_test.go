@@ -40,6 +40,8 @@ func TestPackedPackageInitializesAndValidatesSeparateConsumer(t *testing.T) {
 		"dist/stele-linux-arm64",
 		"dist/stele-linux-amd64",
 		"scripts/select-binary.mjs",
+		"scripts/advisory/claude-advisor.mjs",
+		"scripts/advisory/advisory-prompt.md",
 		"fixtures/review-snapshot/v1/plan-change.json",
 		"fixtures/review-snapshot/v1/implementation-change.json",
 		"fixtures/language-adapter/v1/request.schema.json",
@@ -374,9 +376,9 @@ func requireInstalledMCPReview(t *testing.T, consumerRoot, steleExecutable strin
 		}
 		tools++
 	}
-	wantTools := 7
+	wantTools := 8
 	if os.Getenv("STELE_EMBED_REVIEW_UI") == "1" {
-		wantTools = 8 // stele_open_full_review accompanies the verified renderer.
+		wantTools = 9 // stele_open_full_review accompanies the verified renderer.
 	}
 	if tools != wantTools {
 		t.Fatalf("installed MCP server has %d tools, want %d", tools, wantTools)

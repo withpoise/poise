@@ -482,12 +482,14 @@ func (inputs *inputContext) repositorySet() InputSet {
 // reviewedDigest is the digest of what a human reviews besides the
 // repository input set: the specifications, plans, and other artifacts
 // below openspec/, so any reviewed input change makes a review decision
-// stale.
+// stale. Advisories are left out: they are bound to this digest.
+//
+// @implements req.advisoryreview.7c019f15b49a
 func (inputs *inputContext) reviewedDigest() string {
 	repository := inputs.repositorySet()
 	files := slices.Sorted(maps.Keys(repository.Files))
 	for _, file := range inputs.tree("openspec") {
-		if digestSource(inputs.set)(file) {
+		if digestSource(inputs.set)(file) && !isAdvisoryPath(file) {
 			files = append(files, file)
 		}
 	}

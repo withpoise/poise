@@ -45,6 +45,8 @@ Usage:
   stele open --workspace [--port N] [--origin URL] [--renderer DIR] [--no-browser] [--idle-timeout DURATION]
              [--root PATH]
   stele project [--outline | --capability ID...] [--root PATH] [--output-file PATH] [--json]
+  stele advise --change ID [--phase plan|implementation] [--print-input] [--root PATH] [--json]
+  stele advise --record FILE [--change ID] [--phase plan|implementation] [--root PATH] [--json]
   stele mcp --root PATH
   stele artifacts push [DIGEST...] [--dry-run] [--evidence-file PATH] [--root PATH] [--json]
   stele artifacts url DIGEST [--expires DURATION] [--evidence-file PATH] [--root PATH] [--json]
@@ -91,6 +93,10 @@ the browser review approves.
 stele archive --dry-run prints whether core lets a change be archived, with every blocker and the review
 digest, and writes nothing. Without --dry-run it archives only at that digest: the bundled OpenSpec archive,
 then the stele annotate --specs repair, and an archived-by.json record; it never commits or deletes history.
+stele advise runs the command in advisory.command of stele.config.json with the change's review and diffs on
+standard input and stores the model-authored advisory it prints in openspec/changes/ID/advisory/PHASE.json;
+--print-input prints that input instead, and --record stores an advisory produced elsewhere for the current
+review digest. An advisory is guidance for a reviewer and never changes a verdict.
 stele lsp runs the language server for editors over standard input and output.
 --report and --evidence are deprecated aliases of --report-file and --evidence-file until 0.2.0.
 
@@ -241,6 +247,11 @@ func withVersionCheck(code int, parsed options, stderr io.Writer) int {
 	return code
 }
 
+// standaloneCommands parse their own options.
+var standaloneCommands = map[string]func(arguments []string, stdout, stderr io.Writer) int{
+	"lsp": languageServerCommand, "project": projectCommand, "language": languageCommand, "advise": adviseCommand,
+}
+
 // @implements req.verify.999a5d082295
 func Run(arguments []string, stdout, stderr io.Writer) int {
 	if len(arguments) == 0 {
@@ -249,6 +260,9 @@ func Run(arguments []string, stdout, stderr io.Writer) int {
 	}
 
 	command, rest := arguments[0], arguments[1:]
+	if standalone := standaloneCommands[command]; standalone != nil {
+		return standalone(rest, stdout, stderr)
+	}
 	switch command {
 	case "help", "--help", "-h":
 		writeHelp(stdout)
@@ -256,8 +270,6 @@ func Run(arguments []string, stdout, stderr io.Writer) int {
 	case "version", "--version", "-v":
 		_, _ = fmt.Fprintln(stdout, Version)
 		return 0
-	case "lsp":
-		return languageServerCommand(rest, stdout, stderr)
 	case "ui", "artifacts":
 		var err error
 		if command, rest, err = subcommandOf(command, rest); err != nil {
@@ -265,10 +277,6 @@ func Run(arguments []string, stdout, stderr io.Writer) int {
 		}
 	case "mcp":
 		return mcpCommand(rest, standardInput, stdout, stderr)
-	case "project":
-		return projectCommand(rest, stdout, stderr)
-	case "language":
-		return languageCommand(rest, stdout, stderr)
 	case "plan":
 		if len(rest) == 0 || rest[0] != "migrate" {
 			return writeCommandError(stderr, errUnknownPlanCommand)

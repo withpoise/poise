@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:19bd9eccd4d7bd11d2c78e6682a7748d096f92dc17d8fbf76751489804aa0f44",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-01",
+      "via": "agent-confirmed",
+      "revision": "75623a92d2cc2ecf0a8025503abcc8c07d4c5b54",
+      "scope": {
+        "kind": "change",
+        "id": "advisory-assessment"
+      },
+      "reviewDigest": "sha256:bdc6574641f4e8087b6cb0938e08477d7cd04e7ebe3fd11e38ed04e62f4bdb26",
+      "entries": [
+        {
+          "id": "scn.advisoryreview.05f91efabd4d.unit",
+          "outcome": "approved",
+          "digest": "sha256:954e029ab6688fed2e32a1714ae6ef391ef53fbe3ab47e4fff23b62c608495d4",
+          "scenario": "scn.advisoryreview.05f91efabd4d",
+          "level": "unit",
+          "rationale": "Bounding is arithmetic over diff text; injecting large diffs through the diff function in process proves the 64 KiB and 1 MiB cuts and the truncated marks."
+        },
+        {
+          "id": "scn.advisoryreview.1ca678115fae.e2e",
+          "outcome": "approved",
+          "digest": "sha256:fa239ca7e8cd649eb4c10473bffb12ce1a88b68b55840ade1789b2ff1abe09f7",
+          "scenario": "scn.advisoryreview.1ca678115fae",
+          "level": "e2e",
+          "rationale": "The example is only useful as configured by a user: an argv in stele.config.json, a real Node child, and the installed executable. Running the packed stele with a stand-in claude on PATH proves that whole path without a model or network."
+        },
+        {
+          "id": "scn.advisoryreview.1fe66a0e51c0.unit",
+          "outcome": "approved",
+          "digest": "sha256:5b316c6610d94247298fc336539bb305e85b3873ca6f8ad318d549bda99fa4d7",
+          "scenario": "scn.advisoryreview.1fe66a0e51c0",
+          "level": "unit",
+          "rationale": "Isolation is proven by comparing in-process check results, snapshot status, attention, actions, and archive eligibility with and without an uncommitted advisory in a temporary git fixture; the archive eligibility path already runs in process with stubbed OpenSpec."
+        },
+        {
+          "id": "scn.advisoryreview.31a82360948e.unit",
+          "outcome": "approved",
+          "digest": "sha256:e11faeef39b5dd1d7368d649b6bd13458c1a536cd447711e3ad857abb0773003",
+          "scenario": "scn.advisoryreview.31a82360948e",
+          "level": "unit",
+          "rationale": "Each refusal is a handler branch; httptest with no stored advisory (GET unavailable), a held advisory lock (busy), no command (unavailable, route not listed), an earlier digest (stale), and a failing script (failed) proves codes and that nothing is written."
+        },
+        {
+          "id": "scn.advisoryreview.72711f37dc9a.unit",
+          "outcome": "approved",
+          "digest": "sha256:3cd59c5d7c26b5e5a1c741f971bfa9f391e0daf8d1a95ddb0244aede2cdb69a9",
+          "scenario": "scn.advisoryreview.72711f37dc9a",
+          "level": "unit",
+          "rationale": "Each rejection rule (unknown ID, path outside changedFiles, link and raw HTML, schema version, unknown field, length) is a branch of the validator; a table-driven in-process test reaches every one and checks no file is written."
+        },
+        {
+          "id": "scn.advisoryreview.804c31bb65d1.unit",
+          "outcome": "approved",
+          "digest": "sha256:2188a1840c9870ccd75dee17b45b66625c5659f1504cd8154ccd57bc6ee863b5",
+          "scenario": "scn.advisoryreview.804c31bb65d1",
+          "level": "unit",
+          "rationale": "The MCP tool is a schema and a guard over the record service; the existing in-process MCP server test harness calls it over framed JSON-RPC, like the other mutation tools."
+        },
+        {
+          "id": "scn.advisoryreview.81c583302cd1.unit",
+          "outcome": "approved",
+          "digest": "sha256:e81c6f29216e02f0a1a52c09d411576eb98382192dff1852721a103f0cea4dce",
+          "scenario": "scn.advisoryreview.81c583302cd1",
+          "level": "unit",
+          "rationale": "Recording is validation plus storage with core-stamped fields; the in-process CLI entry point used by the other command tests is enough."
+        },
+        {
+          "id": "scn.advisoryreview.858f23e41ef9.unit",
+          "outcome": "approved",
+          "digest": "sha256:c170cb7762e77073bf388bf2a44347154e8ba0407dbd02414a294f1c8cdb79dd",
+          "scenario": "scn.advisoryreview.858f23e41ef9",
+          "level": "unit",
+          "rationale": "Staleness is a digest comparison in the projection; editing an implementation file in a temporary project and recomposing is enough."
+        },
+        {
+          "id": "scn.advisoryreview.8696137208a6.unit",
+          "outcome": "approved",
+          "digest": "sha256:786d34fd70bbd53cf41442e8f2ece8092153ba2056a9077cafdb1c01e391d6d5",
+          "scenario": "scn.advisoryreview.8696137208a6",
+          "level": "unit",
+          "rationale": "The routes are handlers on the workspace host; httptest against the handler with a stand-in advisor, as review_host_archive_test.go does, proves the advisory object both routes answer, requestedBy for local and remote actors, and the session's route listing."
+        },
+        {
+          "id": "scn.advisoryreview.88cb8719a7d7.unit",
+          "outcome": "approved",
+          "digest": "sha256:327c76e4a0905d4ba724e34c9d7388bbe06cce4b39c1a04efa2922cacbdea5a0",
+          "scenario": "scn.advisoryreview.88cb8719a7d7",
+          "level": "unit",
+          "rationale": "Failure, timeout (with a sleeping child and a short timeoutSeconds), and invalid output are branches of the runner; stand-in scripts reach each in process and show the earlier advisory is unchanged and the child is gone."
+        },
+        {
+          "id": "scn.advisoryreview.9a7e88c61df3.unit",
+          "outcome": "approved",
+          "digest": "sha256:41d27e2c7f71bdd6201c613184166c4c5e2b3127263f4f855572886e93e4840f",
+          "scenario": "scn.advisoryreview.9a7e88c61df3",
+          "level": "unit",
+          "rationale": "Generation's risks are the input it sends and the fields core stamps; a small shell script as the configured command records its stdin and prints a document, called through the in-process service and CLI entry point. A real model would add nothing Stele controls."
+        },
+        {
+          "id": "scn.advisoryreview.a77ed97c0111.unit",
+          "outcome": "approved",
+          "digest": "sha256:50a6ce385fd3b07da5f39c89cfccc1154ffcad11ea5adb509aeb68554266bb1f",
+          "scenario": "scn.advisoryreview.a77ed97c0111",
+          "level": "unit",
+          "rationale": "The stale and invalid refusals are branches before any write; the in-process CLI entry point shows the exit code and an unchanged directory."
+        },
+        {
+          "id": "scn.advisoryreview.a99a35bcf145.unit",
+          "outcome": "approved",
+          "digest": "sha256:70b7b6391aa2ed85e8ea25f38228984a031c80407e0c1679a9f13efe54f4816c",
+          "scenario": "scn.advisoryreview.a99a35bcf145",
+          "level": "unit",
+          "rationale": "The invalid state is the projection's error path for unreadable or non-matching files; composing in process shows the problems and an otherwise unchanged snapshot."
+        },
+        {
+          "id": "scn.advisoryreview.b038aed71ac3.unit",
+          "outcome": "approved",
+          "digest": "sha256:0ca0f8e4b0b4bae9bfbffae0a5315d59b802fbe707a9d97d2783b7df1a64510a",
+          "scenario": "scn.advisoryreview.b038aed71ac3",
+          "level": "unit",
+          "rationale": "The change-level label is one optional enum in the snapshot-independent validator; an in-process test of present, absent, and unknown values proves it and the problem's location."
+        },
+        {
+          "id": "scn.advisoryreview.cae59cb56ace.unit",
+          "outcome": "approved",
+          "digest": "sha256:81ecc29ff8a40af86121d8bdb87966ccea22b6fdc460fe320dfd9d068a0b9b19",
+          "scenario": "scn.advisoryreview.cae59cb56ace",
+          "level": "unit",
+          "rationale": "Replacement is a temp-file-and-rename in one directory; a temporary project shows the other phase's file is byte-identical. No outside tool is involved."
+        },
+        {
+          "id": "scn.advisoryreview.cf838173accd.unit",
+          "outcome": "approved",
+          "digest": "sha256:01c0cb8bec7f97ee7ef1b518de1a6ccd6721c8aafe303fe6fd7fa8a9d1c89c31",
+          "scenario": "scn.advisoryreview.cf838173accd",
+          "level": "unit",
+          "rationale": "Validation is pure logic over a decoded document and a composed snapshot; an in-process call with a temporary change project proves acceptance."
+        },
+        {
+          "id": "scn.advisoryreview.ec11b585655f.unit",
+          "outcome": "approved",
+          "digest": "sha256:dd2885fdfcee4e9c2066cccd20ae9b4bf8417a6e23040497c78a78ba4dbd1e89",
+          "scenario": "scn.advisoryreview.ec11b585655f",
+          "level": "unit",
+          "rationale": "The risk is the digest and changedFiles picking up the advisory file; composing the snapshot in process in a temporary git fixture (fixtureGit) before and after writing it, uncommitted, proves both exclusions."
+        },
+        {
+          "id": "scn.advisoryreview.fff914192620.unit",
+          "outcome": "approved",
+          "digest": "sha256:42dcefbd2f1681a19a90d01fffa57780ab2966ad42007e92b4664ce1612fa2c4",
+          "scenario": "scn.advisoryreview.fff914192620",
+          "level": "unit",
+          "rationale": "Cancellation follows the request context into the process group; cancelling an httptest request while a sleeping stand-in runs proves the child stops and nothing is written."
+        }
+      ],
+      "scenarios": {
+        "scn.advisoryreview.05f91efabd4d": "Bound the advisor input - **WHEN** a change has one changed file whose diff exceeds 64 KiB and enough other changed files to exceed 1 MiB of diffs - **THEN** the input cuts that diff at 64 KiB, stops adding diff text at 1 MiB, and marks each cut or omitted diff `truncated`",
+        "scn.advisoryreview.1ca678115fae": "Run the example advisor through stele advise - **WHEN** the installed `stele` runs `stele advise` with the example advisor configured and a stand-in `claude` executable on `PATH` that answers with a JSON reply - **THEN** the stand-in received the prompt file's instructions and the advisor input, and Stele stores a valid advisory",
+        "scn.advisoryreview.1fe66a0e51c0": "Leave verdicts unchanged by a high-impact advisory - **WHEN** `checkout` is checked, reviewed, and assessed for archive eligibility with and without an uncommitted current advisory that rates every requirement `high` - **THEN** the check diagnostics and exit code, the snapshot status, attention, and actions, and the archive eligibility and blockers are identical",
+        "scn.advisoryreview.31a82360948e": "Refuse stale, busy, unavailable, and failed generations - **WHEN** the browser reads `api/advisory` for a phase without an advisory, posts an earlier digest, posts while another generation runs, posts to a host without an advisory command, or posts while the advisor exits non-zero - **THEN** the host answers `404` `unavailable`, `409` `stale` with the current digest, `409` `busy`, `404` `unavailable` with `api/advise` absent from the session's routes, or `422` `failed`, and no advisory file changes",
+        "scn.advisoryreview.72711f37dc9a": "Reject an advisory that does not match its snapshot or the contract - **WHEN** an advisory names a requirement ID that is not in the snapshot, a path outside its changed files, a summary with a Markdown link and raw HTML, `schemaVersion` 2, an unknown field, and a reason longer than the limit - **THEN** validation reports each problem as `{ code, message, path }` with its JSON location, and nothing is written",
+        "scn.advisoryreview.804c31bb65d1": "Record an advisory through MCP - **WHEN** an MCP client calls `stele_record_advisory` with the current digest and a valid advisory, and again with an earlier digest - **THEN** the first call stores it with `requestedBy` `mcp` and returns state `current`, and the second fails with a stale-digest error and writes nothing",
+        "scn.advisoryreview.81c583302cd1": "Record an agent's advisory at the current digest - **WHEN** an agent writes an advisory for the current implementation digest of `checkout` and runs `stele advise --record advisory.json` - **THEN** it is stored with `requestedBy` `cli`, and the snapshot shows it as `current`",
+        "scn.advisoryreview.858f23e41ef9": "Label an advisory stale after the change moves on - **WHEN** a requirement's implementation changes after a current advisory was recorded - **THEN** the snapshot digest changes and the snapshot still carries the advisory, with state `stale`",
+        "scn.advisoryreview.8696137208a6": "Read and generate an advisory in the browser - **WHEN** the browser posts `{ \"change\": \"checkout\", \"phase\": \"implementation\", \"digest\": \u003ccurrent digest\u003e }` to `api/advise` on a host with a configured fake advisor, then reads `api/advisory` - **THEN** both answer `200` with the same advisory object in state `current`, whose `requestedBy` is `local-review`, and the session lists `api/advise`",
+        "scn.advisoryreview.88cb8719a7d7": "Report a failing, slow, or invalid advisor without writing - **WHEN** the configured command exits non-zero, outlives `timeoutSeconds`, or prints a document that names an unknown requirement, while an earlier advisory is stored - **THEN** `stele advise` exits `1` naming the failure, the timeout, or the validation problems, the slow command's processes are stopped, and the earlier advisory is byte-identical",
+        "scn.advisoryreview.9a7e88c61df3": "Generate an advisory with a fake advisor - **WHEN** `stele advise --change checkout --phase implementation` runs a configured command that reads its input and prints an AdvisoryV1 document with a stale `inputDigest` - **THEN** the command received the whole-change snapshot and the diffs of its changed files, and the stored advisory carries the snapshot's digest, a generation time, and `requestedBy` `cli`",
+        "scn.advisoryreview.a77ed97c0111": "Refuse a stale or invalid recorded advisory - **WHEN** the recorded file names an earlier digest, or fails validation - **THEN** `stele advise --record` exits `1` saying it is stale or listing the problems, and nothing is written",
+        "scn.advisoryreview.a99a35bcf145": "Report an unreadable advisory as invalid - **WHEN** `advisory/implementation.json` is not valid JSON, or carries the current digest and names a requirement the change does not have - **THEN** the snapshot carries `advisory` with state `invalid` and the problems, and the rest of the snapshot is composed as without it",
+        "scn.advisoryreview.b038aed71ac3": "Accept a change-level impact and reject an unknown one - **WHEN** one advisory sets `overview.impact` to `moderate`, another leaves it out, and a third sets it to `critical` - **THEN** the first two are valid, and the third is invalid with one problem at `overview.impact`",
+        "scn.advisoryreview.cae59cb56ace": "Replace the previous advisory of a phase - **WHEN** an implementation advisory is recorded for `checkout` that already has an implementation advisory and a plan advisory - **THEN** `advisory/implementation.json` holds exactly the new advisory and `advisory/plan.json` is byte-identical",
+        "scn.advisoryreview.cf838173accd": "Accept a valid implementation advisory - **WHEN** an advisory for the implementation phase of `checkout` rates one requirement of its current snapshot `high` with two reasons, a review focus, and a path among the snapshot's changed files, and leaves the other requirements unassessed - **THEN** validation reports no problem",
+        "scn.advisoryreview.ec11b585655f": "Show a current advisory without changing the digest - **WHEN** the implementation snapshot of `checkout` is composed before and after an advisory for its digest is written to `advisory/implementation.json`, uncommitted - **THEN** both snapshots have the same digest and `changedFiles`, and the second carries the advisory with state `current`",
+        "scn.advisoryreview.fff914192620": "Cancel a generation by aborting the request - **WHEN** the browser aborts a `POST api/advise` request while the advisor is still running - **THEN** the advisor's processes stop and no advisory file changes"
+      }
+    }
+  ]
+}

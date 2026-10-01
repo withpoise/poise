@@ -19,6 +19,10 @@ var notDiagnostics = map[string]bool{
 	"STELE_CHILD_TEST": true, "STELE_FAKE_EXIT": true, "STELE_FAKE_OPENSPEC_VERSION": true,
 	"STELE_OPENSPEC_EXTEND": true, "STELE_UI_REQUEST": true,
 	"AWS_ACCESS_KEY_ID": true, "AWS_SECRET_ACCESS_KEY": true, "AWS_SESSION_TOKEN": true,
+	// Advisory problem codes describe a model-authored advisory, never a verdict.
+	"ADVISORY_UNREADABLE": true, "ADVISORY_SCHEMA": true, "ADVISORY_UNKNOWN_FIELD": true, "ADVISORY_LIMIT": true,
+	"ADVISORY_TEXT": true, "ADVISORY_MARKDOWN": true, "ADVISORY_SCOPE": true, "ADVISORY_UNKNOWN_REQUIREMENT": true,
+	"ADVISORY_DUPLICATE_REQUIREMENT": true, "ADVISORY_PATH": true, "ADVISORY_STALE": true,
 }
 
 // @verifies scn.terminalreport.78fda44eee93.unit

@@ -158,21 +158,26 @@ func (host *reviewHostHandler) diff(response http.ResponseWriter, request *http.
 	revision, _ := gitState(host.config.root)
 	result := workspaceDiff{Base: changes.base, Revision: revision, Path: file, Status: status}
 	var problem *hostSourceProblem
-	if changes.untracked[file] {
-		result.Diff, problem = untrackedDiff(host.config.root, file)
-	} else {
-		output, ok := reviewGitBytes(host.config.root, "diff", "--relative", "--no-color", "--no-ext-diff",
-			"--no-textconv", "--no-renames", changes.base, "--", file)
-		if !ok || len(output) > hostSourceLimit || !utf8.Valid(output) {
-			problem = sourceUnsupported("Git could not diff the path within 1 MiB of text.")
-		}
-		result.Diff = string(output)
-	}
+	result.Diff, problem = changedFileDiff(host.config.root, changes, file)
 	if problem != nil {
 		writeWorkspaceError(response, problem.status, problem.code, problem.message)
 		return
 	}
 	writeHostJSON(response, result)
+}
+
+// changedFileDiff is the unified diff of one of a change's changed files
+// against the merge base of its changed-file list.
+func changedFileDiff(root string, changes reviewChanges, file string) (string, *hostSourceProblem) {
+	if changes.untracked[file] {
+		return untrackedDiff(root, file)
+	}
+	output, ok := reviewGitBytes(root, "diff", "--relative", "--no-color", "--no-ext-diff",
+		"--no-textconv", "--no-renames", changes.base, "--", file)
+	if !ok || len(output) > hostSourceLimit || !utf8.Valid(output) {
+		return "", sourceUnsupported("Git could not diff the path within 1 MiB of text.")
+	}
+	return string(output), nil
 }
 
 // untrackedDiff is the unified diff of an added untracked text file against
