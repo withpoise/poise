@@ -9,6 +9,10 @@
 - `ProjectSnapshotV1` gives each current requirement and scenario of a project that uses sources its `sources`, its `lineage` (the archived changes that introduced, modified, or renamed it, derived only from archived delta specs, each with that change's proposal sources), and its `pending` active changes, plus `sourceCoverage` per source in the complete snapshot and `source-drift` attention. `ReviewSnapshotV1` adds `changeSources`, item `sources`, lineage for the current specifications, and `sourceEntries` with excerpts, with `source-unresolved` and `source-drift` attention. Every field is absent in a project without sources.
 - The `stele-propose` and `stele-plan` skills tell agents to cite what they actually read, mark guesses with `none assumption`, and ask before accepting drift; the `stele` schema's proposal template has an optional `## Sources` section.
 
+## 0.1.0-rc.17 — Release candidate
+
+- The embedded review renderer is `@stele/review-ui` `0.1.0-rc.5`: the browser workspace's specification browser shows planned capability folders in a project that has no specifications yet.
+
 ## 0.1.0-rc.16 — Release candidate
 
 - **The browser workspace works from an installed release.** Release builds embed the `workspace` entry of the pinned renderer, now `@stele/review-ui` `0.1.0-rc.4`, beside the full review, so `stele open --workspace` needs no `--renderer` and works offline. `--renderer DIR` still serves a local renderer build instead. A release build fails before producing an executable when the pinned renderer lacks the workspace entry. A build without an embedded renderer refuses `--workspace` without `--renderer` with a message naming it and exit code `2`.
