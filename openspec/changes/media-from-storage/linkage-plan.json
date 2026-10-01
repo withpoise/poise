@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 2,
+  "changeId": "media-from-storage",
+  "scenarios": {
+    "scn.reviewhost.e1be748fc2ba": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.e1be748fc2ba.unit",
+          "level": "unit",
+          "rationale": "Precedence of `--media` over `review.media` is decided by option parsing; running `Run([\"open\", …])` in process with a stub renderer, a test configuration, and the in-process fake S3 shows through its request log which source each host used, with no real browser or bucket needed.",
+          "placement": "internal/stele/review_host_test.go, beside the existing `stele open` command tests"
+        }
+      ]
+    },
+    "scn.reviewhost.ff5450f9ccea": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.ff5450f9ccea.unit",
+          "level": "unit",
+          "rationale": "The refusal happens before listening, so `Run([\"open\", …])` in process with a stubbed environment lookup proves the exit code, the message, that no URL is printed, and through the empty fake S3 log that no request is sent, for scoped and workspace hosts.",
+          "placement": "internal/stele/review_host_test.go, with the workspace case beside review_host_workspace_test.go's open tests"
+        }
+      ]
+    },
+    "scn.reviewhost.4ebb6167dc5c": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.4ebb6167dc5c.unit",
+          "level": "unit",
+          "rationale": "Rejecting unknown values is option and configuration validation; in-process `Run` calls with a temporary `stele.config.json` show the exit code and the named option or setting.",
+          "placement": "internal/stele/review_host_remote_test.go, beside the `review.remote` configuration tests"
+        }
+      ]
+    },
+    "scn.reviewhost.8f63e9443b2b": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.8f63e9443b2b.unit",
+          "level": "unit",
+          "rationale": "Bytes match in both places, so only the fake S3 request log and the status route can prove the source; the scoped and workspace host handlers against the in-process fake show one GET per object, the media types and range, and the status fields.",
+          "placement": "internal/stele/review_host_storage_test.go, beside the stored media tests"
+        }
+      ]
+    },
+    "scn.reviewhost.b782936f6d2c": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.b782936f6d2c.unit",
+          "level": "unit",
+          "rationale": "A fake S3 that answers 404 with a matching local file, and with no local file, decides the local fallback, the not-found answer, and the status fields in process.",
+          "placement": "internal/stele/review_host_storage_test.go"
+        }
+      ]
+    },
+    "scn.reviewhost.518398762fa3": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.518398762fa3.unit",
+          "level": "unit",
+          "rationale": "The risk is a silent local fallback on a storage failure; fake S3 answers of 403 AccessDenied and altered bytes beside matching local files prove the host serves nothing, reports storage-failed, and keeps no session file.",
+          "placement": "internal/stele/review_host_storage_test.go"
+        }
+      ]
+    },
+    "scn.reviewhost.27855da03bab": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.27855da03bab.unit",
+          "level": "unit",
+          "rationale": "Reuse is visible as a single GET per object in the fake S3 log across repeated requests and ranges, and removal as the missing session directory after the handler closes.",
+          "placement": "internal/stele/review_host_storage_test.go"
+        }
+      ]
+    }
+  }
+}
