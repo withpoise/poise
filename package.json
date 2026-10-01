@@ -1,6 +1,6 @@
 {
   "name": "@jensvansteen/stele-spec",
-  "version": "0.1.0-rc.18",
+  "version": "0.1.0-rc.19",
   "private": true,
   "packageManager": "npm@11.13.0",
   "type": "module",
