@@ -58,11 +58,13 @@ function publish(directory: string): void {
 // Until a stable version exists, latest follows the newest candidate, so a
 // plain install resolves to it.
 function pointLatestAtCandidate(version: string): void {
-  const versions = npm("view", mainPackage, "versions", "--json");
+  // Name the version: without it npm resolves the latest tag, which a first
+  // release does not have yet, and prints nothing.
+  const versions = npm("view", `${mainPackage}@${version}`, "versions", "--json");
   if (versions.status !== 0) {
-    throw new Error(`npm view ${mainPackage} versions failed:\n${versions.stderr}`);
+    throw new Error(`npm view ${mainPackage}@${version} versions failed:\n${versions.stderr}`);
   }
-  const listed: unknown = JSON.parse(versions.stdout);
+  const listed: unknown = versions.stdout.trim() === "" ? [] : JSON.parse(versions.stdout);
   const all: unknown[] = Array.isArray(listed) ? listed : [listed];
   if (all.some((entry: unknown) => typeof entry === "string" && !entry.includes("-"))) {
     return;

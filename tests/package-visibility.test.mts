@@ -111,7 +111,7 @@ function publishWith(view: string): { result: SpawnSyncReturns<string>; log: str
 }
 
 void test("the release publishes platform packages first, only to GitHub Packages, and reruns safely", () => {
-  const fresh = publishWith(`case "$2" in *@*@*) echo "npm error code E404" >&2; exit 1 ;; *) echo '["0.1.0-rc.15"]' ;; esac`);
+  const fresh = publishWith(`case "$3:$2" in versions:*) echo '["0.1.0-rc.15"]' ;; *:*@*@*) echo "npm error code E404" >&2; exit 1 ;; esac`);
   assert.equal(fresh.result.status, 0, fresh.result.stderr);
   const publishes = fresh.log.filter((line) => line.startsWith("publish "));
   assert.deepEqual(publishes.map((line) => path.basename(line.split(" ")[1] ?? "")), [
@@ -130,14 +130,14 @@ void test("the release publishes platform packages first, only to GitHub Package
     assert.equal(fresh.log.filter((line) => line.startsWith("dist-tag add ") && line.includes(" latest ")).length, 5);
   }
 
-  const stable = publishWith(`case "$2" in *@*@*) echo "npm error code E404" >&2; exit 1 ;; *) echo '["0.1.0-rc.15","0.1.0"]' ;; esac`);
+  const stable = publishWith(`case "$3:$2" in versions:*) echo '["0.1.0-rc.15","0.1.0"]' ;; *:*@*@*) echo "npm error code E404" >&2; exit 1 ;; esac`);
   assert.equal(stable.result.status, 0, stable.result.stderr);
   assert.equal(stable.log.filter((line) => line.startsWith("dist-tag")).length, 0);
 
   // A rerun skips the platform package that the failed run already published.
   const integrity = `sha512-${createHash("sha512").update("stele-darwin-arm64").digest("base64")}`;
-  const rerun = publishWith(`case "$2" in *darwin-arm64@*) echo ${integrity} ;; *@*@*) echo "npm error code E404" >&2; ` +
-    `exit 1 ;; *) echo '["0.1.0"]' ;; esac`);
+  const rerun = publishWith(`case "$3:$2" in versions:*) echo '["0.1.0"]' ;; *:*darwin-arm64@*) echo ${integrity} ;; ` +
+    `*:*@*@*) echo "npm error code E404" >&2; exit 1 ;; esac`);
   assert.equal(rerun.result.status, 0, rerun.result.stderr);
   assert.equal(rerun.log.filter((line) => line.startsWith("publish ")).length, 4);
   assert.match(rerun.result.stdout, /stele-darwin-arm64@.* is already published with this tarball; skipped/v);
