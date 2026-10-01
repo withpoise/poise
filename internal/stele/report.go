@@ -209,7 +209,7 @@ func requirementsOfReport(report Report, lines map[string]int) []Requirement {
 }
 
 // capabilityOf returns the capability of a specification path: the directory
-// below the last specs/ segment.
+// below the last specs/ segment, or "" for a file directly in specs/.
 func capabilityOf(path string) string {
 	rooted := "/" + path
 	start := strings.LastIndex(rooted, "/specs/")
@@ -220,7 +220,7 @@ func capabilityOf(path string) string {
 	if slash := strings.LastIndex(within, "/"); slash >= 0 {
 		return within[:slash]
 	}
-	return strings.TrimSuffix(within, ".md")
+	return ""
 }
 
 // baseIdentityOf returns the requirement or scenario an ID names, stripping an

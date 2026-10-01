@@ -1,6 +1,6 @@
 # Specification format
 
-A Stele specification is an OpenSpec specification whose first line declares it:
+A Stele specification is an OpenSpec specification whose first line declares it. As in OpenSpec, a specification is a file named exactly `spec.md` in a capability directory: `openspec/specs/<capability>/spec.md`, or `openspec/changes/<change>/specs/<capability>/spec.md` for a change's delta. A `README.md` or other Markdown file beside it is documentation: Stele never reads it as a specification or writes IDs into it.
 
 ```markdown
 <!-- stele: spec v2 -->

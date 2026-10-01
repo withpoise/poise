@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:631ce0747bf977c77875777cd1133e113b9e5f2824150b72b3894f633b4736ca",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-01",
+      "via": "agent-confirmed",
+      "revision": "3fd586585a01f74f0f678afd13c04ee6375ec314",
+      "scope": {
+        "kind": "change",
+        "id": "spec-file-discovery"
+      },
+      "reviewDigest": "sha256:111632498dcba627d9bf30303442c334dc8626121daed2a184e546e3c9e59262",
+      "entries": [
+        {
+          "id": "scn.backend.2924d9289e3e.unit",
+          "outcome": "approved",
+          "digest": "sha256:322b8fa43112f26aa6b697b3b7ede20066421a5fc08534382a7bfd6b07447b7f",
+          "scenario": "scn.backend.2924d9289e3e",
+          "level": "unit",
+          "rationale": "Declared identities are read from files; a README with a Verification-ID line and an anchor in a temporary project prove the undeclared diagnostic in process."
+        },
+        {
+          "id": "scn.backend.41f33a0e2776.unit",
+          "outcome": "approved",
+          "digest": "sha256:17e92dbc08a93eb6eea0b680cb2874131a59837df9d640759339bb0af5e3f520",
+          "scenario": "scn.backend.41f33a0e2776",
+          "level": "unit",
+          "rationale": "The risk is a write into a README; running the ids and annotate commands in process on a temporary project and comparing README bytes proves it without the installed binary."
+        },
+        {
+          "id": "scn.backend.6a9f86eea401.unit",
+          "outcome": "approved",
+          "digest": "sha256:0ce9358fef02ce6857550ba5d5a839981977be984b02b280505bc0c8d2c2b7af",
+          "scenario": "scn.backend.6a9f86eea401",
+          "level": "unit",
+          "rationale": "Change, archived, and plan-artifact listings all come from the backend; temporary change and archive directories prove them and the empty-scope rejection in process."
+        },
+        {
+          "id": "scn.backend.91d3cf6d3052.unit",
+          "outcome": "approved",
+          "digest": "sha256:f89103973c8da24e63dfd1afb3443ff117699251e8c62f6eedce08c6363077b1",
+          "scenario": "scn.backend.91d3cf6d3052",
+          "level": "unit",
+          "rationale": "Discovery is a path rule over a directory walk; a temporary project shaped like PR #8 run through verify and the project composer in process proves the capability list without another process."
+        },
+        {
+          "id": "scn.projectsnapshot.69379e6fefb6.unit",
+          "outcome": "approved",
+          "digest": "sha256:bd83273ba628697b87e9920249af8115dbaff8fed5a972a29c2a93a1c371c70d",
+          "scenario": "scn.projectsnapshot.69379e6fefb6",
+          "level": "unit",
+          "rationale": "Truncation at a UTF-8 boundary is a pure rule over bytes."
+        },
+        {
+          "id": "scn.projectsnapshot.b82cb6dcf197.unit",
+          "outcome": "approved",
+          "digest": "sha256:d3ceff256d0f84383cf6c106a3ec9a0de06c15a83a55638b579abae40c57b4dd",
+          "scenario": "scn.projectsnapshot.b82cb6dcf197",
+          "level": "unit",
+          "rationale": "Folders are composed from files in process; a PR #8-shaped temporary project proves planned flags, README text, and that capabilities, counts, attention, and stages are unchanged."
+        },
+        {
+          "id": "scn.projectsnapshot.f7062a5a724c.unit",
+          "outcome": "approved",
+          "digest": "sha256:c67119daeae27a6c80b3f681ba5a2a41aed8a20c9e32f74fe2e1882d26c18e5d",
+          "scenario": "scn.projectsnapshot.f7062a5a724c",
+          "level": "unit",
+          "rationale": "Digest coverage and paging are projections of the composed snapshot; composing before and after a README edit and as an outline proves both in process."
+        }
+      ],
+      "scenarios": {
+        "scn.backend.2924d9289e3e": "Declare identities only in specifications - **WHEN** a `README.md` under `openspec/specs/` contains a `Verification-ID:` line and code carries an anchor to that ID - **THEN** the ID is not declared, and verification reports the anchor as naming an identity that no specification declares",
+        "scn.backend.41f33a0e2776": "Never write identities into other Markdown - **WHEN** `stele ids` and `stele annotate` run for the current specifications and for a change whose `README.md` files contain requirement and scenario headings without IDs - **THEN** IDs and annotations are written only into `spec.md` files and every `README.md` keeps its exact bytes",
+        "scn.backend.6a9f86eea401": "Read only spec.md files as change and archived delta specs - **WHEN** a change's `specs/` holds a capability folder with `spec.md` and `README.md` and a second folder with only `README.md`, and an archived change has the same shape - **THEN** the change's delta specs and the review's specification artifacts list only the `spec.md`, the archived change contributes identities only from its `spec.md`, and a change whose `specs/` holds only `README.md` files is rejected as having no delta specs",
+        "scn.backend.91d3cf6d3052": "Read only spec.md files as current specifications - **WHEN** `openspec/specs/` holds a root `README.md`, a flat `legacy.md`, nested capability folders that contain only a `README.md`, and one folder that contains both a `README.md` and a `spec.md` - **THEN** verification and the project snapshot read that one `spec.md` as the only current specification, report exactly one capability named by its folder path, and report no `README` or `legacy` capability and no duplicate capability or identity",
+        "scn.projectsnapshot.69379e6fefb6": "Bound README text - **WHEN** a folder's `README.md` is larger than 16 KiB and ends a multi-byte character across the limit - **THEN** its entry carries at most 16 KiB of valid UTF-8 text, `truncated: true`, and the digest of the complete file",
+        "scn.projectsnapshot.b82cb6dcf197": "Show planned and specified capability folders - **WHEN** a project snapshot is composed for a project whose `openspec/specs/` holds a root `README.md`, nested folders with only a `README.md`, and one folder with a `README.md` and a `spec.md` - **THEN** `folders` lists the root as `.` and not planned, each README-only folder as planned, and the specified folder as not planned, each with its README text and digest, while `capabilities`, counts, attention, and stages contain only the specified capability",
+        "scn.projectsnapshot.f7062a5a724c": "Cover folders in the digest and keep pages small - **WHEN** a README under `openspec/specs/` is edited, and an outline is composed from the same state as the complete snapshot - **THEN** the complete snapshot's digest changes, and the outline lists every folder with its path, `planned`, digest, and `truncated` flag but no README text, and carries the same digest as the complete snapshot"
+      }
+    }
+  ]
+}

@@ -11,7 +11,9 @@ and they ship in the `@jensvansteen/stele-spec` package.
   evidence, and a requested change; and five active changes, one at every
   lifecycle stage: `wishlist` (planned), `gift-cards` (approved),
   `order-history` (implementing), `search` (verified, modifying `catalog`),
-  and `returns` (reviewed).
+  and `returns` (reviewed). Its `folders` list the specs root README, the
+  README beside `catalog`, and the planned `loyalty` folder, which has a README
+  and no specification yet.
 - `project-outline.json`: the outline page of the same state.
 - `project-capability.json`: the `catalog` page of the same state.
 

@@ -40,7 +40,7 @@ The snapshot is composed from saved repository state only. Composing it never ru
 
 ## Capabilities
 
-Each current specification under `openspec/specs` is one capability, in path order.
+Each current specification under `openspec/specs` is one capability, in path order. A specification is a file named exactly `spec.md` in a capability directory, such as `openspec/specs/platform/billing/spec.md`; a `README.md` or any other Markdown file beside it is never a capability.
 
 | Field | Meaning |
 |---|---|
@@ -125,15 +125,32 @@ At most the first 100 items are listed; `attentionTotal` always counts every ite
 
 When the current specifications or a change have a UI verification plan, `ui.scopes` lists each UI scope with its project `scope`, `id`, `kind`, `title`, `target`, `links` to requirements and scenarios, mapping `approval`, number of `members`, capture `verdict`, and, once its inventory has been discovered, `designCoverage`: the number of design coverage cells that are `present`, `missingRequired`, `missingOptional`, and `notApplicable`. Without any UI plan the `ui` field is absent. Captures and inventories themselves are in [`stele ui show --json`](/guide/ui-verification).
 
+## Folders
+
+`folders` lists, in path order, every directory under `openspec/specs` that contains a `README.md`, and `openspec/specs` itself as `.`. It is for navigation only: a folder is never a capability and takes no part in verification, counts, attention, or lifecycle stages. A project without any such README leaves `folders` out.
+
+```json
+{ "path": "loyalty", "planned": true,
+  "readme": { "markdown": "# Loyalty\n\nPlanned: …", "digest": "sha256:4d6c9547…" } }
+```
+
+| Field | Meaning |
+|---|---|
+| `path` | The directory relative to `openspec/specs`, or `.` for `openspec/specs` itself. |
+| `planned` | `true` when the directory has no `spec.md`: a capability folder whose specification is not written yet. Always `false` for `.`. A folder with a `spec.md` of its own is `false` even when it also groups other capabilities. |
+| `readme.markdown` | The README as [restricted Markdown version 1](/guide/mcp-review#restricted-markdown-version-1), at most 16 KiB, cut at a UTF-8 character boundary. Left out in an outline or capability page. |
+| `readme.digest` | The `sha256:` digest of the complete README file. |
+| `readme.truncated` | `true` when the text was cut; left out otherwise. |
+
 ## Size and paging
 
-The snapshot never carries source excerpts, file contents, planning artifact text, human decision history, or review actions; those are in the per-scope review snapshot. Its size grows with the number of requirements, scenarios, evidence entries, and anchors, and the attention list is capped.
+Apart from the bounded README text of [folders](#folders), the snapshot never carries source excerpts, file contents, planning artifact text, human decision history, or review actions; those are in the per-scope review snapshot. Its size grows with the number of requirements, scenarios, evidence entries, and anchors, and the attention list is capped.
 
-A large project can be read in pages. `--outline` lists every capability with its purpose, changes, and counts but no requirements. `--capability ID`, which may be repeated, presents the selected capabilities in full and the others as in the outline. Every page contains the complete project identity, changes, attention, and UI section. An unknown capability, or `--outline` with `--capability`, exits with code `2`. `--change`, `--specs`, and `--all` are rejected: the snapshot always covers the whole project.
+A large project can be read in pages. `--outline` lists every capability with its purpose, changes, and counts but no requirements. `--capability ID`, which may be repeated, presents the selected capabilities in full and the others as in the outline. Every page contains the complete project identity, changes, attention, and UI section, and every folder without its README text; fetch the complete snapshot for README text. An unknown capability, or `--outline` with `--capability`, exits with code `2`. `--change`, `--specs`, and `--all` are rejected: the snapshot always covers the whole project.
 
 ## Digest
 
-The digest covers the complete snapshot, before paging, except the digest itself, the revision, the worktree state, and the selection. Every page of one repository state therefore carries the same digest, so a browser can tell that pages fetched separately belong together. Unlike a review digest, it covers human review, because a new decision changes what the book shows.
+The digest covers the complete snapshot, before paging, except the digest itself, the revision, the worktree state, and the selection. Every page of one repository state therefore carries the same digest, so a browser can tell that pages fetched separately belong together. Unlike a review digest, it covers human review, because a new decision changes what the book shows. It also covers the folders and their README text, so editing a README changes the digest.
 
 ## Compatibility
 

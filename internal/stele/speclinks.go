@@ -2,7 +2,6 @@ package stele
 
 import (
 	"fmt"
-	"path"
 	"slices"
 	"strings"
 	"unicode"
@@ -143,11 +142,8 @@ func linkEnd(scope verificationScope, scopeID string, requirement Requirement) s
 // linkCapability returns the capability path of a current or delta
 // specification file, such as domain/billing.
 func linkCapability(scope verificationScope, file string) string {
-	if within, current := strings.CutPrefix(file, "openspec/specs/"); current {
-		if directory := path.Dir(within); directory != "." {
-			return directory
-		}
-		return strings.TrimSuffix(within, path.Ext(within))
+	if strings.HasPrefix(file, "openspec/specs/") {
+		return capabilityOf(file)
 	}
 	return scope.spec().Capability(scope, file)
 }
