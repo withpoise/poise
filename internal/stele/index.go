@@ -33,6 +33,9 @@ type Index struct {
 	// the digest of the reviewed inputs, for the review composer.
 	freshness      inputFreshness
 	reviewedDigest string
+	// changeSources are each change scope's change-level references, by
+	// scope ID, for reviews.
+	changeSources map[string][]SourceRef
 }
 
 // IndexUiScope is one UI verification scope with its implementation surfaces
@@ -137,6 +140,8 @@ type IndexRequirement struct {
 	// impact lists, for a requirement a change modifies, the current
 	// requirements that directly rely on it and that the change keeps.
 	impact []IndexSpecLinkEnd
+	// sources are the requirement's source references, for reviews.
+	sources []SourceRef
 }
 
 // IndexSpecLink is one `Relies on:` link: the named ID, the title written on
@@ -177,6 +182,8 @@ type IndexScenario struct {
 	// DeclaredTargets and ApplicableTargets are as for a requirement.
 	DeclaredTargets   json.RawMessage `json:"declaredTargets,omitempty"`
 	ApplicableTargets []string        `json:"applicableTargets,omitempty"`
+	// sources are the scenario's source references, for reviews.
+	sources []SourceRef
 }
 
 // IndexEvidence is one planned or anchored piece of evidence of a scenario.
@@ -249,6 +256,7 @@ func BuildIndex(input IndexInput) Index {
 		Requirements:  []IndexRequirement{},
 		Scenarios:     []IndexScenario{},
 		Anchors:       []IndexAnchor{},
+		changeSources: map[string][]SourceRef{},
 	}
 	input.Anchors = resolvableAnchors(input.Anchors)
 	executions := indexExecutions(input.Evidence)
@@ -260,6 +268,7 @@ func BuildIndex(input IndexInput) Index {
 			freshness: input.freshness, targets: input.Targets, selection: input.Selection,
 		})
 		index.Scopes = append(index.Scopes, indexed)
+		index.changeSources[scope.Scope.ID] = scope.Parsed.ChangeSources
 		versions := indexSpecFiles(&index, scope)
 		for _, requirement := range scope.Parsed.Requirements {
 			if !input.Selection.appliesTo(requirement.Targeted, requirement.Targets) {
@@ -282,6 +291,7 @@ func BuildIndex(input IndexInput) Index {
 			entry.ReliesOn = indexReliesOn(requirement)
 			entry.ReliedOnBy = reliedOnBy[specLinkKey(scope.Scope.ID, requirement.ID)]
 			entry.impact = indexLinkEnds(scope.Parsed.links.impact[requirement.ID])
+			entry.sources = requirement.Sources
 			for _, scenario := range requirement.Scenarios {
 				if !input.Selection.appliesTo(scenario.Targeted, scenario.Targets) {
 					continue
@@ -302,6 +312,7 @@ func BuildIndex(input IndexInput) Index {
 					SpecVersion:       versions[scenario.Source.Path],
 					Evidence: indexEvidence(scope.Plan, scenario, input.Anchors, executions, input.freshness,
 						input.Selection),
+					sources: scenario.Sources,
 				})
 			}
 			index.Requirements = append(index.Requirements, entry)

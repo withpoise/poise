@@ -157,3 +157,33 @@ func TestMigrateReportsFilesystemFailures(t *testing.T) {
 	}
 	renderMigration(io.Discard, MigrationResult{Mode: "check"})
 }
+
+// @verifies scn.specsources.68c011533a0d.unit
+func TestMigrateConvertsSourceLines(t *testing.T) {
+	root := fixtureRoot(t)
+	path := "openspec/changes/split/specs/rent/spec.md"
+	original := visibleSpec(sourceSpecV2([]string{"<!-- source: legacy app/models/rent.rb#L10-L42 contradicts -->"},
+		nil))
+	original = strings.ReplaceAll(original, "\n", "\r\n")
+	writeFixture(t, root, path, original)
+	if code, stdout, stderr := runIdentities(t, "--root", root, "--migrate"); code != 0 {
+		t.Fatalf("migrate = %d, %q, %q", code, stdout, stderr)
+	}
+	want := strings.NewReplacer(
+		"<!-- stele: spec v1 -->", "<!-- stele: spec v2 -->",
+		"Verification-ID: req.rent.333333333333", "<!-- id: req.rent.333333333333 -->",
+		"Verification-ID: scn.rent.444444444444", "<!-- id: scn.rent.444444444444 -->",
+		"Source: legacy app/models/rent.rb#L10-L42 contradicts",
+		"<!-- source: legacy app/models/rent.rb#L10-L42 contradicts -->",
+	).Replace(original)
+	if migrated := readTestFile(t, root, path); migrated != want {
+		t.Fatalf("migrated:\n%q\nwant:\n%q", migrated, want)
+	}
+	parsed, err := parseScopeSpecs(root, changeScope("split"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sources := parsed.Requirements[0].Sources; len(sources) != 1 || sources[0].Relation != relationContradicts {
+		t.Fatalf("sources after migration = %#v", sources)
+	}
+}

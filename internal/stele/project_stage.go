@@ -83,6 +83,7 @@ func (composition *projectComposition) change(id string) (ProjectChange, []Proje
 		HumanReview:  "not-reviewed",
 	}
 	var uiScopes []ProjectUiScope
+	var driftAttention []ProjectAttentionItem
 	if len(change.Capabilities) > 0 {
 		if problem := composition.planProblem(id); problem != "" {
 			return unreadableChange(change, problem), unreadableAttention(scope, problem), nil, nil
@@ -99,6 +100,7 @@ func (composition *projectComposition) change(id string) (ProjectChange, []Proje
 			return unreadableChange(change, err.Error()), unreadableAttention(scope, err.Error()), nil, nil
 		}
 		change.Counts, change.AttentionTotal = reviewCounts(review), review.AttentionTotal
+		driftAttention = sourceDriftAttention(scope, review.Attention)
 		basis.PlanApproval, basis.Anchored = planApprovalOf(review), anchoredReview(review)
 		basis.Verdicts = ReportVerdicts{
 			Linkage: report.Verdicts.Linkage, Execution: report.Verdicts.Execution, Overall: report.Verdicts.Overall,
@@ -108,7 +110,7 @@ func (composition *projectComposition) change(id string) (ProjectChange, []Proje
 	}
 	change.Basis = basis
 	change.Stage, change.BlockedBy = deriveProjectStage(*basis)
-	return change, changeAttention(scope, *basis), uiScopes, nil
+	return change, append(changeAttention(scope, *basis), driftAttention...), uiScopes, nil
 }
 
 // planProblem is why a change's linkage plan cannot be read, or "" when it

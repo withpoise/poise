@@ -1,0 +1,5 @@
+{
+  "description": "A resolve request with a field the protocol does not define is refused",
+  "rawRequest": "{\"protocolVersion\":1,\"operation\":\"resolve\",\"source\":\"docs\",\"options\":{},\"locators\":[],\"depth\":2}",
+  "expect": { "exitCode": 2 }
+}

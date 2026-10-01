@@ -53,6 +53,10 @@ Usage:
   stele plan migrate [--change ID | --specs] [--root PATH]
   stele language conformance [--fixtures DIR] [--cases DIR] [--timeout DURATION] [--json]
                              -- <command> [arguments...]
+  stele sources resolve|refresh [--source NAME] [--root PATH] [--json]
+  stele sources accept|record SOURCE LOCATOR [--root PATH] [--json]
+  stele sources conformance [--fixtures DIR] [--cases DIR] [--timeout DURATION] [--json]
+                            -- <command> [arguments...]
   stele lsp
 
 OUTPUT is [--details] [--quiet] [--color auto|always|never] [--annotations auto|github|never]: --details
@@ -78,6 +82,10 @@ only from AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, and AWS_SESSION_TOKEN. stele
 presigned link, 15 minutes by default, that is never written anywhere.
 stele language conformance runs a language adapter against the canonical protocol cases shipped in the
 package's fixtures/language-adapter/v1 and any --cases of its own.
+stele sources resolve records what each source reference in specifications and proposals resolved to in
+openspec/sources.lock.json; refresh records drift there, accept takes the observed content after a person
+checked it, and record stores content an agent read through its own tools. Verification reads only the lock
+and Git; it never runs a source adapter.
 stele open serves the full review from the embedded renderer on 127.0.0.1 only, prints its URL, and opens
 it in the system browser unless --no-browser is given. It runs until Ctrl-C, or until no request arrives for
 --idle-timeout (default 30m; 0 never stops). Plan approvals made there record via local-review.
@@ -146,8 +154,10 @@ type options struct {
 	// artifactStorage is the artifactStorage object, nil without one, and
 	// dryRun and expires the options of stele artifacts.
 	artifactStorage *ArtifactStorageConfig
-	dryRun          bool
-	expires         string
+	// sourceRegistry is the sources object and requireSources policy.
+	sourceRegistry *sourceRegistry
+	dryRun         bool
+	expires        string
 	// withoutScope marks a command that selects no single scope: one that
 	// reads no specifications, or the migration, which covers every scope.
 	withoutScope bool
@@ -250,6 +260,7 @@ func withVersionCheck(code int, parsed options, stderr io.Writer) int {
 // standaloneCommands parse their own options.
 var standaloneCommands = map[string]func(arguments []string, stdout, stderr io.Writer) int{
 	"lsp": languageServerCommand, "project": projectCommand, "language": languageCommand, "advise": adviseCommand,
+	"sources": sourcesCommand,
 }
 
 // @implements req.verify.999a5d082295
@@ -792,6 +803,8 @@ func withConfig(parsed options) (options, error) {
 	if parsed.artifactStorage, err = parseArtifactStorage(config.ArtifactStorage); err != nil {
 		return options{}, err
 	}
+	// readConfig has validated the registry.
+	parsed.sourceRegistry, _ = parseSourceRegistry(config.Sources, config.RequireSources)
 	var media string
 	if parsed.remotePeople, media, err = parseReviewConfig(config.Review); err != nil {
 		return options{}, err

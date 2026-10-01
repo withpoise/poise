@@ -36,7 +36,7 @@ func TestCommittedFixturesAreCurrent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(first) != 9 {
+	if len(first) != 11 {
 		t.Fatalf("snapshots = %d", len(first))
 	}
 	for name, content := range first {
@@ -74,7 +74,7 @@ func TestCommittedProjectFixturesAreCurrent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(first) != 3 {
+	if len(first) != 4 {
 		t.Fatalf("project snapshots = %d", len(first))
 	}
 	for name, content := range first {

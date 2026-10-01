@@ -129,6 +129,51 @@ var diagnosticGuides = map[string]diagnosticGuide{
 		"changed relied-on requirement{s}",
 		"check that each relying requirement still holds, and change it in this change if it does not",
 	},
+	"SOURCE_REF_MALFORMED": {
+		stageSpecifications,
+		"A source line has no locator, an unknown relation, too many words, a lone none, or repeats a reference.",
+		"malformed source reference{s}",
+		"write `<!-- source: <source> <locator> [relation] -->` (`Source:` in version 1), or `none assumption`",
+	},
+	"SOURCE_REF_MISPLACED": {
+		stageSpecifications, "A source line is not in a requirement or scenario heading's metadata block.",
+		"misplaced source reference{s}", "move it directly below the heading, next to its Verification-ID",
+	},
+	"SOURCE_UNKNOWN": {
+		stageSpecifications, "A reference names a source that stele.config.json does not declare.",
+		"unknown source{s}", "declare the source under sources in stele.config.json, or fix the name",
+	},
+	"SOURCE_UNRESOLVED": {
+		stageSpecifications, "A reference has no entry in openspec/sources.lock.json.",
+		"unresolved source reference{s}",
+		"run `stele sources resolve`, or `stele sources record` with what you read for a recorded source",
+	},
+	"SOURCE_LOCK_MALFORMED": {
+		stageSpecifications, "openspec/sources.lock.json is not a valid lock.", "invalid source lock",
+		"restore the lock from version control, or remove it and run `stele sources resolve`",
+	},
+	"SOURCE_LOCK_MISMATCH": {
+		stageSpecifications, "A lock entry's excerpt or Git text does not match its digest.",
+		"mismatched lock entr{ies}", "remove the entry and run `stele sources resolve`; never edit the lock by hand",
+	},
+	"SOURCE_LOCATOR_UNRESOLVED": {
+		stageSpecifications, "A Git lock entry's path or lines do not exist at its revision.",
+		"unresolvable source locator{s}", "fix the locator and run `stele sources resolve`",
+	},
+	"SOURCE_REPOSITORY_UNAVAILABLE": {
+		stageSpecifications, "A Git source's repository or revision is not available locally.",
+		"unavailable source repositor{ies}", "run `stele sources resolve` to fetch it, or check the repository path",
+	},
+	"SOURCE_DRIFT": {
+		stageSpecifications, "A referenced source changed or disappeared since it was recorded.",
+		"drifted source{s}",
+		"check the behavior against the observed source, then run `stele sources accept` or change the reference",
+	},
+	"SOURCE_MISSING": {
+		stageSpecifications, "A requirement or scenario of a change has no source reference, under requireSources.",
+		"unsourced item{s}",
+		"add a source line, a reference to the change's proposal, or `none assumption`",
+	},
 	"SPEC_TARGETS_MISMATCH": {
 		stageSpecifications,
 		"A delta spec declares targets differently from its current specification, with or without the field.",

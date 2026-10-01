@@ -2037,3 +2037,188 @@ void test("runs the example Claude Code advisor through stele advise", async (co
   assert.equal(await fs.readFile(path.join(root, "openspec/changes/example/advisory/implementation.json"), "utf8"),
     stored);
 });
+
+const SOURCES_COMPATIBLE_FIXTURES: string = path.join(ROOT, "tests/fixtures/sources-compatible");
+
+// @verifies scn.specsources.b51333a6c9a4.e2e
+void test("produces the output of the build before sources without sources", async (context: TestContext): Promise<void> => {
+  // The project snapshot's digest covers the project's directory name, so the fixture lives in a fixed one.
+  const parent: string = await fs.mkdtemp(path.join(os.tmpdir(), "stele-cli-source-free-"));
+  context.after((): Promise<void> => fs.rm(parent, { recursive: true }));
+  const root: string = path.join(parent, "project");
+  await fs.cp(await linkFreeFixture(context), root, { recursive: true });
+  const version: string = cli(["--version"]).stdout.trim();
+  const outputs: Readonly<Record<string, SpawnSyncReturns<string>>> = {
+    "validate-specs.txt": cli(["validate", "--specs", "--json", "--root", root]),
+    "index-change.txt": cli(["index", "--change", "todo-edit", "--root", root]),
+    "review-change.txt": cli(["review", "--change", "todo-edit", "--json", "--root", root]),
+    "project.txt": cli(["project", "--json", "--root", root]),
+  };
+  for (const [name, result] of Object.entries(outputs)) {
+    const actual = `${String(result.status)}\n${result.stdout.replaceAll(version, "<version>").replaceAll(root, "<root>")}`;
+    const recorded: string = path.join(SOURCES_COMPATIBLE_FIXTURES, name);
+    if (process.env.STELE_RECORD_SOURCES_COMPATIBLE === "1") {
+      await fs.mkdir(SOURCES_COMPATIBLE_FIXTURES, { recursive: true });
+      await fs.writeFile(recorded, actual);
+    }
+    assert.equal(actual, await fs.readFile(recorded, "utf8"), name);
+  }
+  assert.doesNotMatch(Object.values(outputs).map((result: SpawnSyncReturns<string>): string => result.stdout).join("\n"),
+    /sourceCoverage|sourceEntries|changeSources|"lineage"|SOURCE_/v);
+  await assert.rejects(fs.access(path.join(root, "openspec/sources.lock.json")));
+});
+
+/** Runs git in a directory with a fixed identity and without global configuration. */
+function fixtureGitRun(directory: string, args: readonly string[]): string {
+  const environment: NodeJS.ProcessEnv = {
+    ...testEnvironment(), GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: os.devNull,
+    GIT_AUTHOR_NAME: "Stele", GIT_AUTHOR_EMAIL: "stele@example.com",
+    GIT_COMMITTER_NAME: "Stele", GIT_COMMITTER_EMAIL: "stele@example.com",
+  };
+  const result: SpawnSyncReturns<string> = spawnSync("git", ["-C", directory, ...args], { encoding: "utf8", env: environment });
+  assert.equal(result.status, 0, result.stderr);
+  return result.stdout.trim();
+}
+
+/** Runs stele with standard input. */
+function cliWithInput(args: readonly string[], input: string): SpawnSyncReturns<string> {
+  return spawnSync("dist/stele", args, { cwd: ROOT, encoding: "utf8", env: testEnvironment(), input });
+}
+
+interface SourceRefView {
+  readonly source: string;
+  readonly locator?: string;
+  readonly relation: string;
+  readonly title?: string;
+  readonly url?: string;
+  readonly digest?: string;
+}
+
+function sourceRefs(value: unknown): readonly SourceRefView[] {
+  assert.ok(isArray(value));
+  return value.map((item: unknown): SourceRefView => {
+    assert.ok(isRecord(item));
+    assert.ok(typeof item.source === "string" && typeof item.relation === "string");
+    return {
+      source: item.source, relation: item.relation,
+      ...(typeof item.locator === "string" ? { locator: item.locator } : {}),
+      ...(typeof item.title === "string" ? { title: item.title } : {}),
+      ...(typeof item.url === "string" ? { url: item.url } : {}),
+      ...(typeof item.digest === "string" ? { digest: item.digest } : {}),
+    };
+  });
+}
+
+// @verifies scn.projectsnapshot.3299dedcca61.e2e
+void test("shows an archived change's sources on the current specification", async (context: TestContext): Promise<void> => {
+  const parent: string = await fs.mkdtemp(path.join(os.tmpdir(), "stele-cli-sources-"));
+  context.after((): Promise<void> => fs.rm(parent, { recursive: true }));
+  const legacy: string = path.join(parent, "legacy");
+  const root: string = path.join(parent, "app");
+  await writeProjectFile(legacy, "app/models/rent.rb", Array.from({ length: 50 }, (_: unknown, index: number): string =>
+    `# rent line ${String(index + 1)}`).concat(""));
+  fixtureGitRun(legacy, ["init", "--quiet"]);
+  fixtureGitRun(legacy, ["add", "."]);
+  fixtureGitRun(legacy, ["commit", "--quiet", "--no-gpg-sign", "-m", "legacy"]);
+  const revision: string = fixtureGitRun(legacy, ["rev-parse", "HEAD"]);
+  const requirement = "req.rent.0123456789ab";
+  const scenario = "scn.rent.abcdef012345";
+  await writeProjectFile(root, "package.json", ['{ "type": "module" }', ""]);
+  await writeProjectFile(root, ".gitignore", ["artifacts/", ".stele/", ""]);
+  await writeProjectFile(root, "openspec/config.yaml", ["schema: spec-driven", ""]);
+  await writeProjectFile(root, "stele.config.json", [JSON.stringify({
+    schemaVersion: 1,
+    sources: {
+      legacy: { adapter: "git", repository: "../legacy", revision },
+      linear: { adapter: "recorded" },
+      notion: { adapter: "recorded" },
+    },
+  }, null, 2), ""]);
+  await writeProjectFile(root, "openspec/specs/rent/spec.md", [
+    "<!-" + "- stele: spec v2 -->", "# rent Specification", "", "## Purpose", "",
+    "Charge and split the rent of shared homes.", "", "## Requirements", "",
+  ]);
+  const change = "openspec/changes/split";
+  await writeProjectFile(root, `${change}/proposal.md`, [
+    "## Why", "", "Tenants share homes and split the rent.", "", "## What Changes", "", "- Split rent.", "",
+    "## Sources", "", "- Source: linear ENG-412", "<!-" + "- source: notion 3f2a9c -->", "",
+  ]);
+  await writeProjectFile(root, `${change}/tasks.md`, ["## 1. Work", "", "- [x] 1.1 Split rent", ""]);
+  await writeProjectFile(root, `${change}/specs/rent/spec.md`, [
+    "<!-" + "- stele: spec v2 -->", "## ADDED Requirements", "", "### Requirement: Split rent",
+    `<!-- id: ${requirement} -->`, "The system SHALL split rent equally between tenants.", "",
+    "#### Scenario: Split between two", `<!-- id: ${scenario} -->`,
+    "<!-" + "- source: legacy app/models/rent.rb#L10-L42 contradicts -->",
+    "- **WHEN** two tenants share a home", "- **THEN** each pays half", "",
+  ]);
+  await writeProjectFile(root, `${change}/linkage-plan.json`, [JSON.stringify({
+    schemaVersion: 2, changeId: "split",
+    scenarios: { [scenario]: { evidence: [{ id: `${scenario}.unit`, level: "unit", rationale: "Pure logic." }] } },
+  }, null, 2), ""]);
+  await writeProjectFile(root, "src/rent.mts", [
+    "// @" + `implements ${requirement}`, "export function split(rent: number): number { return rent / 2; }", "",
+  ]);
+  await writeProjectFile(root, "tests/rent.test.mts", [
+    'import assert from "node:assert/strict";', 'import test from "node:test";', 'import { split } from "../src/rent.mts";',
+    "// @" + `verifies ${scenario}.unit`, 'void test("splits rent", (): void => { assert.equal(split(1000), 500); });', "",
+  ]);
+  for (const [locator, source, page] of [
+    ["ENG-412", "linear", { title: "Split rent between tenants", url: "https://linear.app/acme/issue/ENG-412", text: "Split it." }],
+    ["3f2a9c", "notion", { title: "Rent split PRD", url: "https://www.notion.so/acme/3f2a9c", text: "Equal shares." }],
+  ] as const) {
+    const recorded: SpawnSyncReturns<string> = cliWithInput(["sources", "record", source, locator, "--root", root],
+      JSON.stringify(page));
+    assert.equal(recorded.status, 0, recorded.stdout + recorded.stderr);
+  }
+  const resolved: SpawnSyncReturns<string> = cli(["sources", "resolve", "--root", root]);
+  assert.equal(resolved.status, 0, resolved.stdout + resolved.stderr);
+  const approved: SpawnSyncReturns<string> = cli(["approve", "--root", root, "--change", "split", "--all", "--yes", "--by", "Tester"]);
+  assert.equal(approved.status, 0, approved.stdout + approved.stderr);
+  fixtureGitRun(root, ["init", "--quiet"]);
+  fixtureGitRun(root, ["add", "."]);
+  fixtureGitRun(root, ["commit", "--quiet", "--no-gpg-sign", "-m", "plan"]);
+  const tested: SpawnSyncReturns<string> = cli(["test", "--root", root, "--change", "split"]);
+  assert.equal(tested.status, 0, tested.stdout + tested.stderr);
+  const review: SpawnSyncReturns<string> = cli(["review", "--root", root, "--change", "split", "--json"]);
+  assert.equal(review.status, 0, review.stderr);
+  const reviewed: unknown = JSON.parse(review.stdout);
+  assert.ok(isRecord(reviewed) && typeof reviewed.digest === "string");
+  await writeProjectFile(root, "artifacts/review.json", [JSON.stringify({
+    schemaVersion: 1,
+    decisions: [{
+      phase: "implementation", scope: { kind: "change", id: "split" }, reviewer: "Tester", date: "2026-10-01T10:00:00Z",
+      decision: "approved", snapshotDigest: reviewed.digest,
+    }],
+  }, null, 2), ""]);
+  const archived: SpawnSyncReturns<string> = cli([
+    "archive", "--root", root, "--change", "split", "--confirmed-in-chat", "--expect-digest", reviewed.digest, "--by", "Tester",
+  ]);
+  assert.equal(archived.status, 0, archived.stdout + archived.stderr);
+
+  const project: SpawnSyncReturns<string> = cli(["project", "--json", "--root", root]);
+  assert.equal(project.status, 0, project.stderr);
+  assert.doesNotMatch(project.stdout, /"excerpt"/v);
+  const snapshot: unknown = JSON.parse(project.stdout);
+  assert.ok(isRecord(snapshot) && isArray(snapshot.capabilities));
+  const capability: unknown = snapshot.capabilities[0];
+  assert.ok(isRecord(capability) && isArray(capability.requirements));
+  const current: unknown = capability.requirements[0];
+  assert.ok(isRecord(current) && current.id === requirement && isArray(current.lineage) && isArray(current.scenarios));
+  const step: unknown = current.lineage[0];
+  assert.ok(isRecord(step));
+  assert.equal(step.changeId, "split");
+  assert.equal(step.kind, "added");
+  assert.match(String(step.archivedAs), /^\d{4}-\d{2}-\d{2}-split$/v);
+  assert.equal(step.date, String(step.archivedAs).slice(0, 10));
+  assert.deepEqual(sourceRefs(step.sources).map((item: SourceRefView): string => `${item.source} ${item.locator ?? ""} ${item.title ?? ""} ${item.url ?? ""}`), [
+    "linear ENG-412 Split rent between tenants https://linear.app/acme/issue/ENG-412",
+    "notion 3f2a9c Rent split PRD https://www.notion.so/acme/3f2a9c",
+  ]);
+  const currentScenario: unknown = current.scenarios[0];
+  assert.ok(isRecord(currentScenario));
+  const [legacyReference] = sourceRefs(currentScenario.sources);
+  assert.ok(legacyReference !== undefined);
+  assert.equal(legacyReference.relation, "contradicts");
+  assert.equal(legacyReference.title, "app/models/rent.rb:10-42");
+  assert.match(legacyReference.digest ?? "", /^sha256:[0-9a-f]{64}$/v);
+});

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "source": "legacy",
+      "locator": "app/models/rent.rb#L10-L42",
+      "adapter": {
+        "name": "recorded"
+      },
+      "title": "app/models/rent.rb:10-42",
+      "url": "https://git.example.com/legacy/blob/4f2a0c1d/app/models/rent.rb#L10-L42",
+      "digest": "sha256:a4d7f392b5a70ff036e6770321e8cfe159ecc4863d9153c5c8616b390970f03a",
+      "excerpt": {
+        "text": "    share = total / tenants\n    share.round(2)\n",
+        "truncated": false
+      },
+      "resolvedAt": "2026-09-30T09:00:00Z"
+    },
+    {
+      "source": "linear",
+      "locator": "ENG-412",
+      "adapter": {
+        "name": "recorded"
+      },
+      "title": "Split rent between tenants",
+      "url": "https://linear.app/acme/issue/ENG-412",
+      "digest": "sha256:1a23b5a2f0197f40e2702bc0487defed0bdd3c0457f6867b44f02a4429bc009e",
+      "excerpt": {
+        "text": "Tenants of a shared home want the rent split equally.",
+        "truncated": false
+      },
+      "resolvedAt": "2026-09-30T09:00:00Z"
+    },
+    {
+      "source": "notion",
+      "locator": "prd-rent-split",
+      "adapter": {
+        "name": "recorded"
+      },
+      "title": "Rent split PRD",
+      "url": "https://www.notion.so/acme/prd-rent-split",
+      "digest": "sha256:29ca200f2d0e7649855a5147fd31828da2b96f1163fcc2a856387a76deb00497",
+      "excerpt": {
+        "text": "Split the rent equally. Round each share to the cent.",
+        "truncated": false
+      },
+      "resolvedAt": "2026-09-30T09:00:00Z",
+      "drift": {
+        "status": "changed",
+        "observedAt": "2026-10-01T07:00:00Z",
+        "title": "Rent split PRD",
+        "url": "https://www.notion.so/acme/prd-rent-split",
+        "digest": "sha256:ec3a870a7ef5b8d93c760cc13e381d52d0dea6d7a472d32aaae6c2bb787ece17",
+        "excerpt": {
+          "text": "Split the rent by income. Round each share to the cent.",
+          "truncated": false
+        }
+      }
+    }
+  ]
+}

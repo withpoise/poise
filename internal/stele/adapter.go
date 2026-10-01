@@ -101,6 +101,9 @@ func readConfigFrom(repo repoFiles, root string) (Config, error) {
 	if _, err := parseAdvisoryConfig(config.Advisory); err != nil {
 		return config, err
 	}
+	if _, err := parseSourceRegistry(config.Sources, config.RequireSources); err != nil {
+		return config, err
+	}
 	return config, validateAnnotationPolicy(config.UnannotatedSpecs)
 }
 

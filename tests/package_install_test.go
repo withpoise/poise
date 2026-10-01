@@ -482,6 +482,7 @@ func presentationFile(path string) string {
 
 // @verifies scn.mcpreview.b7f336f20b8c.integration
 // @verifies scn.projectsnapshot.a54b6676bb57.integration
+// @verifies scn.specsources.9b78d4f67c10.integration
 func TestPublicSourceAndPackageContainNoProductPresentation(t *testing.T) {
 	repositoryRoot := testRepositoryRoot(t)
 	source := runCommand(repositoryRoot, testEnvironment(), "git", "ls-files", "--cached", "--others",
@@ -540,6 +541,25 @@ func TestPublicSourceAndPackageContainNoProductPresentation(t *testing.T) {
 	for _, name := range []string{"project.json", "project-outline.json", "project-capability.json", "fixture.json"} {
 		if !packedPaths["fixtures/project-snapshot/v1/"+name] {
 			t.Errorf("the packed package lacks the project snapshot fixture %s", name)
+		}
+	}
+	sourceCases, err := filepath.Glob(filepath.Join(repositoryRoot, "fixtures", "source-adapter", "v1", "cases", "*",
+		"*",
+		"case.json"))
+	if err != nil || len(sourceCases) == 0 {
+		t.Fatalf("no source adapter cases: %v", err)
+	}
+	sourceFiles := []string{
+		"fixtures/source-adapter/v1/request.schema.json",
+		"fixtures/source-adapter/v1/response.schema.json", "fixtures/source-adapter/v1/mcp-options.schema.json",
+	}
+	for _, path := range sourceCases {
+		relative, _ := filepath.Rel(repositoryRoot, path)
+		sourceFiles = append(sourceFiles, filepath.ToSlash(relative))
+	}
+	for _, path := range sourceFiles {
+		if !packedPaths[path] {
+			t.Errorf("the packed package lacks the source adapter fixture %s", path)
 		}
 	}
 

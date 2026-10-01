@@ -1,0 +1,5 @@
+{
+  "description": "A request of a protocol version the adapter does not speak is refused",
+  "request": { "protocolVersion": 99, "operation": "describe" },
+  "expect": { "exitCode": 2 }
+}

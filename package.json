@@ -44,6 +44,7 @@
     "fixtures/review-snapshot/v1/",
     "fixtures/project-snapshot/v1/",
     "fixtures/language-adapter/v1/",
+    "fixtures/source-adapter/v1/",
     "fixtures/test-runner/v1/",
     "fixtures/ui-adapter/v1/",
     "docs/.vitepress/",

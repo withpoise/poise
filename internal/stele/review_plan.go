@@ -36,6 +36,9 @@ type ReviewPlanRequirement struct {
 	ReliesOn   []IndexSpecLink    `json:"reliesOn,omitempty"`
 	ReliedOnBy []IndexSpecLinkEnd `json:"reliedOnBy,omitempty"`
 	Impact     []IndexSpecLinkEnd `json:"impact,omitempty"`
+	// Sources are the requirement's own source references, absent when
+	// empty.
+	Sources []ReviewSourceRef `json:"sources,omitempty"`
 }
 
 // ReviewPlanArtifact is one planning artifact. Markdown prose is carried as
@@ -60,6 +63,8 @@ type ReviewPlanScenario struct {
 	RequirementID string         `json:"requirementId"`
 	Path          string         `json:"path"`
 	EvidenceIDs   []string       `json:"evidenceIds"`
+	// Sources are the scenario's own source references, absent when empty.
+	Sources []ReviewSourceRef `json:"sources,omitempty"`
 }
 
 // ReviewPlanEntry is one proposed verification entry. It is a suggestion

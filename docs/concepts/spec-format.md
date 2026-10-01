@@ -85,7 +85,7 @@ In a version 2 specification, a heading's Verification-ID and a requirement's li
 
 ```text
 metadata = *WSP "<!--" *WSP key *WSP ":" value *WSP "-->" *WSP
-key      = "id" / "relies-on"
+key      = "id" / "relies-on" / "source"
 value    = <any characters except "--", surrounding WSP trimmed>
 ```
 
@@ -93,9 +93,10 @@ value    = <any characters except "--", surrounding WSP trimmed>
 |---|---|
 | `Verification-ID: req.cart.2b3c4d5e6f7a` | `<!-- id: req.cart.2b3c4d5e6f7a -->` |
 | `Relies on: req.cart.2b3c4d5e6f7a (Add items)` | `<!-- relies-on: req.cart.2b3c4d5e6f7a (Add items) -->` |
+| `Source: legacy app/models/cart.rb#L10-L42` | `<!-- source: legacy app/models/cart.rb#L10-L42 -->` |
 | `Targets: ios` | `Targets: ios` (unchanged) |
 
-Stele reads a comment exactly as the line it stands for: the same metadata block, placement rules, diagnostics, and source line, and it is never part of requirement or scenario text. Everything the documentation says about a `Verification-ID:` or `Relies on:` line applies to both forms. Any other HTML comment is ordinary text. An `id` comment needs exactly one value without spaces, as a `Verification-ID:` line does.
+Stele reads a comment exactly as the line it stands for: the same metadata block, placement rules, diagnostics, and source line, and it is never part of requirement or scenario text. A `source` line names where a requirement's or scenario's behavior came from; see [Specification sources](/guide/sources). Everything the documentation says about a `Verification-ID:` or `Relies on:` line applies to both forms. Any other HTML comment is ordinary text. An `id` comment needs exactly one value without spaces, as a `Verification-ID:` line does.
 
 A line in the form of the other version, such as a `Verification-ID:` line in a version 2 file, is `SPEC_METADATA_FORM`, an error. Stele still reads it, so one line of the wrong form never hides an ID. A file without an annotation is read in the form of its first metadata line.
 

@@ -49,6 +49,9 @@ type Scenario struct {
 	// targetsLine where.
 	targetsDeclared bool
 	targetsLine     int
+	// Sources lists the scenario's well-formed source lines in line order,
+	// nil without any.
+	Sources []SourceRef
 }
 
 // Requirement is a parsed OpenSpec requirement and its scenarios.
@@ -69,6 +72,9 @@ type Requirement struct {
 	// ReliesOn lists the requirement's well-formed `Relies on:` lines in line
 	// order, nil without any.
 	ReliesOn []SpecLink
+	// Sources lists the requirement's well-formed source lines in line order,
+	// nil without any.
+	Sources []SourceRef
 }
 
 // ParsedSpecs contains the canonical behaviors and diagnostics read from OpenSpec.
@@ -84,6 +90,10 @@ type ParsedSpecs struct {
 	Renamed []RemovedRequirement
 	// links is the scope's resolved specification link graph.
 	links specLinkGraph
+	// ChangeSources lists a change's change-level references, from the
+	// `## Sources` section of its proposal, nil for the current
+	// specifications.
+	ChangeSources []SourceRef
 }
 
 // RemovedRequirement is a requirement that a delta spec removes, by name.
@@ -452,4 +462,8 @@ type Config struct {
 	ArtifactStorage json.RawMessage `json:"artifactStorage,omitempty"`
 	// Advisory is the optional advisory command configuration.
 	Advisory json.RawMessage `json:"advisory,omitempty"`
+	// Sources is the source registry, and RequireSources the policy for
+	// behavior without a source reference.
+	Sources        json.RawMessage `json:"sources,omitempty"`
+	RequireSources string          `json:"requireSources,omitempty"`
 }

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stele.dev/schemas/source-adapter/v1/request.schema.json",
+  "title": "Stele source-adapter request, protocol version 1",
+  "description": "What Stele writes to a source adapter's standard input. See docs/reference/source-adapters.md.",
+  "oneOf": [{ "$ref": "#/$defs/describe" }, { "$ref": "#/$defs/resolve" }],
+  "$defs": {
+    "describe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocolVersion", "operation"],
+      "properties": {
+        "protocolVersion": { "const": 1 },
+        "operation": { "const": "describe" }
+      }
+    },
+    "resolve": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocolVersion", "operation", "source", "options", "locators"],
+      "properties": {
+        "protocolVersion": { "const": 1 },
+        "operation": { "const": "resolve" },
+        "source": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The configured source name." },
+        "options": {
+          "type": "object",
+          "description": "The source's options object, {} without one; for an mcp source, the MCP options of mcp-options.schema.json."
+        },
+        "locators": {
+          "description": "The locators to resolve, each once, in ascending byte order.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "pattern": "^\\S+$" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stele.dev/schemas/source-adapter/v1/mcp-options.schema.json",
+  "title": "Stele generic MCP source adapter contract, version 1",
+  "description": "The fields of an mcp source in stele.config.json besides adapter, excerpt, command, and timeout. Stele validates them and passes them to the adapter as the resolve request's options. See docs/reference/source-adapters.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["server", "tool", "arguments", "result"],
+  "properties": {
+    "server": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["command"],
+          "properties": {
+            "command": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+            "env": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" } }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["url"],
+          "properties": {
+            "url": { "type": "string", "pattern": "^https://\\S+$" },
+            "headers": {
+              "type": "object",
+              "additionalProperties": { "type": "string" },
+              "description": "${NAME} in a value stands for an environment variable; never write a secret here."
+            }
+          }
+        }
+      ]
+    },
+    "tool": { "type": "string", "minLength": 1 },
+    "arguments": { "type": "object", "description": "{locator} in a string value stands for the locator." },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "title"],
+      "properties": {
+        "text": { "type": "string", "pattern": "^(content|/.*)$", "description": "A JSON Pointer into the structured content, or content for the text content joined by line feeds." },
+        "title": { "type": "string", "minLength": 1, "description": "A JSON Pointer, or a template in which {locator} stands for the locator." },
+        "url": { "type": "string", "pattern": "^/" },
+        "version": { "type": "string", "pattern": "^/" }
+      }
+    }
+  }
+}

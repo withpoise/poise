@@ -93,6 +93,19 @@
           ]
         }
       ]
+    },
+    {
+      "project": "projects/rentals",
+      "commit": {
+        "author": "Stele Fixtures <fixtures@stele.invalid>",
+        "date": "2026-10-01T12:00:00Z",
+        "message": "Rentals fixture"
+      },
+      "snapshots": [
+        {
+          "file": "project-sources.json"
+        }
+      ]
     }
   ]
 }

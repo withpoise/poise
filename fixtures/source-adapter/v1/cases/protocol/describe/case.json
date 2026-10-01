@@ -1,0 +1,5 @@
+{
+  "description": "A describe request gets a valid description that supports protocol version 1",
+  "request": { "protocolVersion": 1, "operation": "describe" },
+  "expect": { "exitCode": 0 }
+}
