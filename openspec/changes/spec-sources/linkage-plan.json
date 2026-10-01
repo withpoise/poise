@@ -8,7 +8,15 @@
           "id": "scn.projectsnapshot.069e6635f50b.unit",
           "level": "unit",
           "rationale": "Lineage is a deterministic scan of temporary archive folders and current specifications.",
-          "placement": "internal/stele/project_lineage_test.go"
+          "placement": "internal/stele/project_lineage_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:0c183f420de99db2c22e3fcf2a4044d2ea478406abf5ad45fca6dcdeb77768c5",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -18,7 +26,15 @@
           "id": "scn.projectsnapshot.1a639227cfcf.unit",
           "level": "unit",
           "rationale": "Coverage and paging are projections of the composed snapshot; an in-process fixture proves contents and the shared digest.",
-          "placement": "internal/stele/project_lineage_test.go"
+          "placement": "internal/stele/project_lineage_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:e9a5f4fde0fbfa48541f834f7bcaea811a309b93a6bb29b6053307942800ee70",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -28,7 +44,15 @@
           "id": "scn.projectsnapshot.3299dedcca61.e2e",
           "level": "e2e",
           "rationale": "The risk is the whole path a user takes: resolve, archive through stele archive and the bundled OpenSpec, then stele project; only the built executable on a temporary project proves the sources survive.",
-          "placement": "tests/cli.test.mts, beside the stele project tests"
+          "placement": "tests/cli.test.mts, beside the stele project tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:cc18738bc918e028e8a3bea4da3a64ab4857a22f46120b642e2a8a7189757d9f",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -38,7 +62,15 @@
           "id": "scn.projectsnapshot.99447ecece53.unit",
           "level": "unit",
           "rationale": "Pending changes come from active change delta specs in a temporary project.",
-          "placement": "internal/stele/project_lineage_test.go"
+          "placement": "internal/stele/project_lineage_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:6d548dc4a70e9a38fcfbce54c02d16cfc27f64fb22c29ad1445233718c3320ab",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -48,7 +80,15 @@
           "id": "scn.projectsnapshot.f0ba740e560f.unit",
           "level": "unit",
           "rationale": "Following a rename by title through archive order is in-process over temporary archives.",
-          "placement": "internal/stele/project_lineage_test.go"
+          "placement": "internal/stele/project_lineage_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:d9e8cdd9fb554aee28ac86ee7bf8f397ecb4bfe1edffd198e4f2ae340e8e0ff0",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -58,7 +98,15 @@
           "id": "scn.reviewservice.820c891748e3.unit",
           "level": "unit",
           "rationale": "Snapshot composition, attention order, and the scenario lens are in-process over a temporary repository.",
-          "placement": "internal/stele/review_sources_test.go"
+          "placement": "internal/stele/review_sources_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:c289f3fc05625a6cfa3273ae7dd4f42ef101cbeebe895be6f3651db482b9a8d4",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -68,7 +116,15 @@
           "id": "scn.reviewservice.b0294f873ba8.unit",
           "level": "unit",
           "rationale": "Comparing the specs-scope review with the project snapshot composed from the same temporary project proves the shared lineage.",
-          "placement": "internal/stele/review_sources_test.go"
+          "placement": "internal/stele/review_sources_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:194cc50e1054b6f817b44d00944ed9395dda139fe1832b5b234b2cd337e5b4ee",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -78,7 +134,15 @@
           "id": "scn.specsources.01f177490a60.integration",
           "level": "integration",
           "rationale": "Moving a Git pin needs a real repository with two commits; the Notion side uses a stub adapter in the same test.",
-          "placement": "internal/stele/sources_drift_test.go, with the fixtureGit helpers"
+          "placement": "internal/stele/sources_drift_test.go, with the fixtureGit helpers",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:ec71302bb19ee42294264d067d3e91be55b091642bb7d9feb7707151d0878389",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -88,7 +152,15 @@
           "id": "scn.specsources.0cd756a757a6.unit",
           "level": "unit",
           "rationale": "Accepting drift is a lock rewrite with refusals, in process over a temporary lock.",
-          "placement": "internal/stele/sources_drift_test.go"
+          "placement": "internal/stele/sources_drift_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:249e0385d4bd97539fb1fcfb8c6359397c40b708c4a53679bde7ad16602594f0",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -98,7 +170,15 @@
           "id": "scn.specsources.161d85a82fff.unit",
           "level": "unit",
           "rationale": "The conformance command runs against stub adapter processes that replay or alter expected responses, as the language conformance tests do.",
-          "placement": "internal/stele/sources_conformance_test.go"
+          "placement": "internal/stele/sources_conformance_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:2fcad5cbf282007f4f0ccfd2d4ae45967177c5ce9fe0284e1231aea082d98fe0",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -108,13 +188,29 @@
           "id": "scn.specsources.1980f6ff755c.unit",
           "level": "unit",
           "rationale": "Reading the Sources section and applying it to the change's items is in-process over a temporary change.",
-          "placement": "internal/stele/sources_proposal_test.go"
+          "placement": "internal/stele/sources_proposal_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:1cc74ae70b116baa79cbb0a7548b297630ca4eda4c79ada5e1899d6b1d1d64f3",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         },
         {
           "id": "scn.specsources.1980f6ff755c.integration",
           "level": "integration",
           "rationale": "Distinct risk: the bundled OpenSpec's proposal validation rejecting the extra section or the comments; only the real OpenSpec proves strict validation passes.",
-          "placement": "internal/stele/sources_proposal_test.go, using the openSpec helper"
+          "placement": "internal/stele/sources_proposal_test.go, using the openSpec helper",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:ff4cb47b0210d6cb2f02cef4ea0168417a440950c68c764d5a560e46b65e748d",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -124,7 +220,15 @@
           "id": "scn.specsources.20f8a2796c54.integration",
           "level": "integration",
           "rationale": "The proposal template reaches agents through the bundled OpenSpec's instructions output, so the real OpenSpec is the one outside tool; skill text is asserted on the installed files.",
-          "placement": "internal/stele/workflowschema_test.go and init_test.go"
+          "placement": "internal/stele/workflowschema_test.go and init_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:1ad955ba3ac07203bd5cf6a8a863a67b2009db4158927e2278ec4bd296636b2c",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -134,7 +238,15 @@
           "id": "scn.specsources.2e0afaa6486e.unit",
           "level": "unit",
           "rationale": "A stub adapter process (the test binary re-entering as the adapter) proves the request, the batching and ordering, and Stele's digest and excerpt rules; real services are what the protocol abstracts.",
-          "placement": "internal/stele/sources_protocol_test.go, beside language_conformance_test.go's stub pattern"
+          "placement": "internal/stele/sources_protocol_test.go, beside language_conformance_test.go's stub pattern",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:dc978c78079dc3d699d03dab988f3d0f13cab52449e0af8dc7973009cb2df0c5",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -144,7 +256,15 @@
           "id": "scn.specsources.33106a624df4.unit",
           "level": "unit",
           "rationale": "Registry lookup and the diagnostic text are in-process over a temporary configuration.",
-          "placement": "internal/stele/sources_config_test.go"
+          "placement": "internal/stele/sources_config_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:fe7aa3e25c3ac31354020b31d2fd02837bc5b5f58772568a1e6f6ce1dc78e2e1",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -154,7 +274,15 @@
           "id": "scn.specsources.348220ff7a15.unit",
           "level": "unit",
           "rationale": "Resolution with a stub adapter over a temporary project proves adding, pruning, byte-identical kept entries, and the second run.",
-          "placement": "internal/stele/sources_lock_test.go"
+          "placement": "internal/stele/sources_lock_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:4720136092a0382bbbb5b41a5f024ba88eef0cbfeb20ac8e1276bcb6037431f7",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -164,7 +292,15 @@
           "id": "scn.specsources.35028411cd23.unit",
           "level": "unit",
           "rationale": "The documented configurations are parsed by the configuration loader and passed to a stub adapter in process.",
-          "placement": "internal/stele/sources_config_test.go, reading the guide's examples"
+          "placement": "internal/stele/sources_config_test.go, reading the guide's examples",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:cc2c1ae41517aa8f03067470f94ab66b15f4cbf50ab41f8c2852c33d78d15816",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -174,7 +310,15 @@
           "id": "scn.specsources.46af2bb863d4.unit",
           "level": "unit",
           "rationale": "A stub that exits with code 1 proves the refusal and message.",
-          "placement": "internal/stele/sources_conformance_test.go"
+          "placement": "internal/stele/sources_conformance_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:bdfb4b081d2207950f7417042cf68dd7e070cd17b0902ddf7eb73c165f139845",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -184,7 +328,15 @@
           "id": "scn.specsources.4d444c751d27.unit",
           "level": "unit",
           "rationale": "The record command reads standard input from a buffer and writes the lock of a temporary project; a second run proves idempotence.",
-          "placement": "internal/stele/sources_cli_test.go"
+          "placement": "internal/stele/sources_cli_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:261f0e452ada4eec1020a0463c3e1dcd2592b433ac6ca0db12d69bd4bdb75d46",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -194,7 +346,15 @@
           "id": "scn.specsources.54e161fd996e.unit",
           "level": "unit",
           "rationale": "Each malformed or misplaced form is a parser case with an exact code and line; a table covers them.",
-          "placement": "internal/stele/sources_refs_test.go, table-driven"
+          "placement": "internal/stele/sources_refs_test.go, table-driven",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:a756b30730b95bf41238b0b2efbebd415cdd02215560124bbd6e1b8116c78d82",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -204,7 +364,15 @@
           "id": "scn.specsources.5876f181f3c8.integration",
           "level": "integration",
           "rationale": "Missing paths and out-of-range lines are decided against real Git objects at a revision.",
-          "placement": "internal/stele/sources_git_test.go"
+          "placement": "internal/stele/sources_git_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:a60fff515e54c9fcdd685bc3d71ebdf107e18cde5222a6b49d70b4fc6e2932c7",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -214,7 +382,15 @@
           "id": "scn.specsources.68c011533a0d.unit",
           "level": "unit",
           "rationale": "Form conversion is a pure rewrite of file content, shared with the existing migrate logic.",
-          "placement": "internal/stele/ids_migrate_test.go, beside the link conversion cases"
+          "placement": "internal/stele/ids_migrate_test.go, beside the link conversion cases",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:346ba3452b0c7068847602ee222b527015967dda3d7f7b9942beded3abae0723",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -224,7 +400,15 @@
           "id": "scn.specsources.6e0aecf15353.unit",
           "level": "unit",
           "rationale": "A stub that returns a per-locator error and one that never answers, with a short timeout, prove partial writes, the kill, and the exit code.",
-          "placement": "internal/stele/sources_protocol_test.go"
+          "placement": "internal/stele/sources_protocol_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:64b4c6b0fdb08e2426e77ed25a3592058736181d82342ff86f10046874f6ad5a",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -234,7 +418,15 @@
           "id": "scn.specsources.789808b1fac0.unit",
           "level": "unit",
           "rationale": "A stub adapter returning recorded text proves the byte-identical lock and exit code.",
-          "placement": "internal/stele/sources_drift_test.go"
+          "placement": "internal/stele/sources_drift_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:329ab094754d516735fedd2a5a33e28e36123e38da3beca7e0dfc1876e5c3a88",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -244,7 +436,15 @@
           "id": "scn.specsources.8bbc0538ac0b.unit",
           "level": "unit",
           "rationale": "Each refusal is decided before any write; the test asserts the exit code and the unchanged lock bytes.",
-          "placement": "internal/stele/sources_cli_test.go"
+          "placement": "internal/stele/sources_cli_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:8077fc24b9ac0798f5e04ad0a72c79903528d5418d106e32787b293e44f85585",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -254,13 +454,29 @@
           "id": "scn.specsources.9b78d4f67c10.unit",
           "level": "unit",
           "rationale": "Loading the committed cases with the command's loader catches a malformed case without any outside tool.",
-          "placement": "internal/stele/sources_conformance_test.go"
+          "placement": "internal/stele/sources_conformance_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:fea57da2ad0026e2956a8e7fb2d233fd03014d2ec9e5856e1e6896f1cc3cc5b4",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         },
         {
           "id": "scn.specsources.9b78d4f67c10.integration",
           "level": "integration",
           "rationale": "Distinct packaging risk: only npm pack over the real files list proves the fixtures ship.",
-          "placement": "tests/package_install_test.go, beside the language-adapter fixture check"
+          "placement": "tests/package_install_test.go, beside the language-adapter fixture check",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:5e41a09ce4969d3038a8f54b4fbd0651f1e88409571b0eb277e8edba876b1e1c",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -270,7 +486,15 @@
           "id": "scn.specsources.a81b95630d06.unit",
           "level": "unit",
           "rationale": "The policy is a rule over parsed items and the configuration; three runs over a temporary change prove severities and the change-level escape.",
-          "placement": "internal/stele/sources_policy_test.go"
+          "placement": "internal/stele/sources_policy_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:16f79394307f96ef5e13b6a619b3195edabc4430ffdd3411b95387e0e720db67",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -280,7 +504,15 @@
           "id": "scn.specsources.b51333a6c9a4.e2e",
           "level": "e2e",
           "rationale": "Any shared path (parser, index, review, project, report) could change bytes; comparing the built executable's output with outputs recorded before the change is the only convincing proof.",
-          "placement": "tests/cli.test.mts, with outputs recorded from the pre-change build"
+          "placement": "tests/cli.test.mts, with outputs recorded from the pre-change build",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:6845d16893c9298a9e084237a9e8acc381a650919f0ddf63d6cc1cf06881697a",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -290,7 +522,15 @@
           "id": "scn.specsources.b52158c67080.unit",
           "level": "unit",
           "rationale": "Contract validation of the MCP options is pure configuration logic.",
-          "placement": "internal/stele/sources_config_test.go"
+          "placement": "internal/stele/sources_config_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:a54b7b66b2f6ef3dc8b1d8c26d6efdcd8545a145287905e3133a2a811c2110df",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -300,7 +540,15 @@
           "id": "scn.specsources.cbed124ad940.unit",
           "level": "unit",
           "rationale": "Verification of a temporary change with a stub adapter that records its invocations proves both findings and that no adapter starts.",
-          "placement": "internal/stele/sources_lock_test.go, beside verify_test.go"
+          "placement": "internal/stele/sources_lock_test.go, beside verify_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:dc46b9908d10f35c2c3d773baddf8f601bad58781fa919f8c0c23561226755da",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -310,7 +558,15 @@
           "id": "scn.specsources.cfdb810006bb.unit",
           "level": "unit",
           "rationale": "Strict decoding is pure validation over JSON responses; a table covers each broken rule.",
-          "placement": "internal/stele/sources_protocol_test.go"
+          "placement": "internal/stele/sources_protocol_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:2f55b1319daf6aa9972e1210ad6be1297eb2761c82d30672129cb22c5f3e5b3f",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -320,7 +576,15 @@
           "id": "scn.specsources.d790aea6bc2b.integration",
           "level": "integration",
           "rationale": "Reading blobs and line ranges at pinned commits needs real Git repositories, a sibling one and the project's own with an abandoned branch; a stub would not prove the revision pinning.",
-          "placement": "internal/stele/sources_git_test.go, with the fixtureGit helpers"
+          "placement": "internal/stele/sources_git_test.go, with the fixtureGit helpers",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:001f4a01d028c6a40db474559f524ff1e2f4fc4489aba0c27e6b669a5da5e7f0",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -330,13 +594,29 @@
           "id": "scn.specsources.e4e5b278cff1.unit",
           "level": "unit",
           "rationale": "Reading both forms, metadata-block order, text exclusion, and unchanged approval digests are pure parser and digest logic over spec strings.",
-          "placement": "internal/stele/sources_refs_test.go, beside speclinks_test.go"
+          "placement": "internal/stele/sources_refs_test.go, beside speclinks_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:469e434bad2d8c6aa36e47eef3c1cb59b17fbb0e2b6daf84d828a1ddb2b5f586",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         },
         {
           "id": "scn.specsources.e4e5b278cff1.integration",
           "level": "integration",
           "rationale": "Distinct risk the unit test cannot cover: the real bundled OpenSpec rejecting the lines in strict validation or dropping them while archiving.",
-          "placement": "internal/stele/sources_refs_test.go, using the openSpec helper that spec-links uses"
+          "placement": "internal/stele/sources_refs_test.go, using the openSpec helper that spec-links uses",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:fac4c1d2c80588766c6ef4b151b84f16dfa1f6e1848f0de0cfcc2a514ad8ec97",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -346,7 +626,15 @@
           "id": "scn.specsources.e8f249a7d09f.unit",
           "level": "unit",
           "rationale": "Section boundaries and the diagnostic's file and line are pure parsing.",
-          "placement": "internal/stele/sources_proposal_test.go"
+          "placement": "internal/stele/sources_proposal_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:45ae7bd3d32ac32795c169965d937f362421f795d5ad79715ee0f1cbe6f8a0c8",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -356,7 +644,15 @@
           "id": "scn.specsources.f2e6c089417a.unit",
           "level": "unit",
           "rationale": "Configuration validation runs before verification in process; each invalid value is a table case asserting the usage error and its exit code.",
-          "placement": "internal/stele/sources_config_test.go, beside inputs_config_test.go"
+          "placement": "internal/stele/sources_config_test.go, beside inputs_config_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:ef29423db7f31130c419031277486d96dfb1bc86d77c9688d889ff65a34e6aa5",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     },
@@ -366,7 +662,15 @@
           "id": "scn.specsources.fb8d77c34c67.integration",
           "level": "integration",
           "rationale": "The offline check reads the real local repository; moving it away and disabling network access proves the warning and the lock-only fallback.",
-          "placement": "internal/stele/sources_git_test.go"
+          "placement": "internal/stele/sources_git_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:0e392e9cba22873702ff05680807dd9e1421379779f8045fe035996fa8897baf",
+            "via": "agent-confirmed",
+            "revision": "c5b9fe0ddb280651926e428dae1c98dcc57c767c",
+            "decision": "sha256:82f12534f73fd9ca0da65025758622f3ecc0b742b2d37e6edbf74d526d3c3654"
+          }
         }
       ]
     }
