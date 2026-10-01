@@ -7,7 +7,7 @@
   },
   "selection": {},
   "revision": "e26be0e089610fd24e31906b38743e4a6eb286e2",
-  "digest": "sha256:bd0bb7e7c9420a9c3dd87c79242cb873eeea2d8ceb6e4ee934f551722fb98210",
+  "digest": "sha256:567a2b8e9ab415f87d7be50583e8f4ffba52330b3cb2e8fb786d4e2d8e570a1f",
   "repository": {
     "dirty": false
   },
@@ -489,6 +489,25 @@
       }
     ]
   },
+  "specChanges": [
+    {
+      "capability": "storefront",
+      "requirements": [
+        {
+          "id": "req.storefront.1a2b3c4d5e6f",
+          "title": "Checkout journey",
+          "kind": "added",
+          "after": "### Requirement: Checkout journey\n\nThe storefront SHALL take a shopper from the cart to a confirmed order.\n\n#### Scenario: Complete a purchase\n\n- **WHEN** a shopper pays for the cart\n- **THEN** the order is confirmed"
+        },
+        {
+          "id": "req.storefront.3c4d5e6f7a8b",
+          "title": "Storefront components",
+          "kind": "added",
+          "after": "### Requirement: Storefront components\n\nThe storefront SHALL build its screens from the design-system components.\n\n#### Scenario: Components render as designed\n\n- **WHEN** a component is shown in the light or dark theme\n- **THEN** it renders as its design shows"
+        }
+      ]
+    }
+  ],
   "attention": [
     {
       "class": "missing",

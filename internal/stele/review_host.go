@@ -278,6 +278,8 @@ func (host *reviewHostHandler) ServeHTTP(response http.ResponseWriter, request *
 		host.mediaStatus(response, request, strings.TrimPrefix(path, "api/media/"))
 	case strings.HasPrefix(path, "media/"):
 		host.media(response, request, strings.TrimPrefix(path, "media/"))
+	case archiveHostRoutes[path] != nil:
+		host.archiveRoute(response, request, path)
 	default:
 		http.NotFound(response, request)
 	}

@@ -97,6 +97,9 @@ type UiApproval struct {
 	InventoryDigest string `json:"inventoryDigest"`
 	Via             string `json:"via"`
 	Revision        string `json:"revision,omitempty"`
+	// Login is the remote identity of an approval made through a remote
+	// host request.
+	Login string `json:"login,omitempty"`
 }
 
 // UiDesignCoveragePolicy is a scope's design coverage policy: whether a
@@ -392,13 +395,22 @@ func uiVariantsProblem(scope UiScope) string {
 	return ""
 }
 
+// uiApprovalVias are the provenances a UI approval may record: the command
+// line, a confirmation given in chat, and the local or remote browser host.
+var uiApprovalVias = map[string]bool{"cli": true, "agent-confirmed": true, "local-review": true, "remote-review": true}
+
+// uiApprovalProblem names what is wrong with a recorded UI approval: its
+// approver, date, provenance, or digests.
+//
+// @implements req.uiverification.54c3d4cf9e98
 func uiApprovalProblem(approval *UiApproval) string {
 	if approval == nil {
 		return ""
 	}
-	if approval.Approver == "" || approval.Date == "" || !approvalVias[approval.Via] ||
+	if approval.Approver == "" || approval.Date == "" || !uiApprovalVias[approval.Via] ||
 		!uiDigestPattern.MatchString(approval.Digest) || !uiDigestPattern.MatchString(approval.InventoryDigest) {
-		return "field approval needs an approver, a date, via cli or agent-confirmed, a digest, and an inventoryDigest"
+		return "field approval needs an approver, a date, via cli, agent-confirmed, local-review, or " +
+			"remote-review, a digest, and an inventoryDigest"
 	}
 	return ""
 }

@@ -7,7 +7,7 @@
     "id": "todo-edit"
   },
   "selection": {},
-  "digest": "sha256:90301ba15764f1d9198063aa71709cac40a581d68286842999fcdeb31a149591",
+  "digest": "sha256:a6702153144a78e6e47e51a5833e76f2ab111352291471ff18a94fcdb0573e1f",
   "repository": {
     "dirty": true,
     "inputDigest": "sha256:5ae911f28104fc6a603fa716a1081557ed827c3ccc9c7dc6960008b43d1b968e"
@@ -169,6 +169,20 @@
       }
     ]
   },
+  "specChanges": [
+    {
+      "capability": "todo",
+      "requirements": [
+        {
+          "id": "req.todo.0123456789ab",
+          "title": "Add a todo",
+          "kind": "modified",
+          "before": "### Requirement: Add a todo\n\nThe application SHALL add a todo from entered text.\n\n#### Scenario: Save entered text\n\n- **WHEN** a user enters a todo\n- **THEN** the todo is saved",
+          "after": "### Requirement: Add a todo\n\nThe application SHALL add a todo from entered text without surrounding whitespace.\n\n#### Scenario: Save entered text\n\n- **WHEN** a user enters a todo\n- **THEN** the todo is saved"
+        }
+      ]
+    }
+  ],
   "attention": [
     {
       "class": "pending-decision",

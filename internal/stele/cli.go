@@ -35,6 +35,8 @@ Usage:
                 [--show | --all [--yes | --expect-digest DIGEST] [--skip ID]... |
                  --confirmed-in-chat [--expect-digest DIGEST] [--skip ID]...] [--by NAME] [--root PATH]
   stele approvals [--change ID | --specs] [--root PATH] [--json]
+  stele archive --change ID [--dry-run | --yes --expect-digest DIGEST |
+                --confirmed-in-chat --expect-digest DIGEST] [--by NAME] [--root PATH] [--json]
   stele review [--change ID | --specs] [--phase plan|implementation] [--path PATH]
                [--requirement ID | --scenario ID] [--root PATH] [--output-file PATH] [--json]
   stele open [--change ID | --specs] [--phase plan|implementation] [--path PATH]
@@ -86,6 +88,9 @@ stele approve --show prints the pending and stale plan entries with the review d
 --skip leaves entries out. Each approval is one decision in approval-log.json beside the plan; stele approvals
 lists them. With "approval": {"agents": false} in stele.config.json, only a human in an interactive terminal or
 the browser review approves.
+stele archive --dry-run prints whether core lets a change be archived, with every blocker and the review
+digest, and writes nothing. Without --dry-run it archives only at that digest: the bundled OpenSpec archive,
+then the stele annotate --specs repair, and an archived-by.json record; it never commits or deletes history.
 stele lsp runs the language server for editors over standard input and output.
 --report and --evidence are deprecated aliases of --report-file and --evidence-file until 0.2.0.
 
@@ -266,7 +271,7 @@ func Run(arguments []string, stdout, stderr io.Writer) int {
 		}
 		command, rest = "plan migrate", rest[1:]
 	case "init", "ids", "annotate", "verify", "test", "validate", "check", "approve", "approvals", "index",
-		"review", "open":
+		"review", "open", "archive":
 	default:
 		_, _ = fmt.Fprintf(stderr, "stele: unknown command: %s\n", command)
 		return 2
@@ -341,6 +346,8 @@ func routeCommand(command string, parsed options, stdout, stderr io.Writer) int 
 		return approveCommand(parsed, stdout, stderr)
 	case "approvals":
 		return approvalsCommand(parsed, stdout, stderr)
+	case "archive":
+		return archiveCommand(parsed, stdout, stderr)
 	case "plan migrate":
 		return migrateCommand(parsed, stdout, stderr)
 	case "test":
@@ -611,6 +618,13 @@ func registerCommandFlags(flags *flag.FlagSet, command string, parsed *options) 
 	case "approve":
 		registerApproveFlags(flags, parsed)
 	case "approvals":
+	case "archive":
+		flags.BoolVar(&parsed.dryRun, "dry-run", false, "print the eligibility without archiving")
+		flags.BoolVar(&parsed.yes, "yes", false, "archive without a prompt")
+		flags.BoolVar(&parsed.confirmedInChat, "confirmed-in-chat", false, "record a confirmation given in chat")
+		flags.StringVar(&parsed.approver, "by", "", "archiver name")
+		flags.StringVar(&parsed.expectDigest, "expect-digest", "", "the review digest that was shown")
+		return
 	case "plan migrate":
 	case "artifacts push", "artifacts url":
 		registerArtifactFlags(flags, parsed)

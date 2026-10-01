@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:39581c54f0df703a34f35b10460fd344365f6cc8e6e4387b196b25cf32620808",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-01",
+      "via": "agent-confirmed",
+      "revision": "d44a7bf58d0dda30b909cca0d51e927ad789cc28",
+      "scope": {
+        "kind": "change",
+        "id": "change-archive"
+      },
+      "reviewDigest": "sha256:96e77b52686a3e5266e24559980642b82e823f8859836060b2f58cf14263638c",
+      "entries": [
+        {
+          "id": "scn.changearchive.180362303f2d.unit",
+          "outcome": "approved",
+          "digest": "sha256:a132d50b7ec480794339b2aa1cbd52c7625c1f19aca6af37220d36c1c852fd6c",
+          "scenario": "scn.changearchive.180362303f2d",
+          "level": "unit",
+          "rationale": "The dry-run output and exit code are command routing over the service; the in-process CLI entry point used by the other command tests is enough."
+        },
+        {
+          "id": "scn.changearchive.30ebdd8a368d.unit",
+          "outcome": "approved",
+          "digest": "sha256:1678714aeef6156b8e64faacb736ab300bb815c7c14987159c4a929107e658c3",
+          "scenario": "scn.changearchive.30ebdd8a368d",
+          "level": "unit",
+          "rationale": "Mode selection is pure option logic with a stubbed terminal check, like selectApprovalMode's tests."
+        },
+        {
+          "id": "scn.changearchive.3646e5f8ca7c.unit",
+          "outcome": "approved",
+          "digest": "sha256:5ebf195111592a1b7b53424d492dd41b53bdb361e344af12aaaf04968af8c331",
+          "scenario": "scn.changearchive.3646e5f8ca7c",
+          "level": "unit",
+          "rationale": "Plan blockers derive from the composed snapshot and the approval policy; stubbing the worktree status keeps git out while covering unapproved, stale, and policy-refused approvals."
+        },
+        {
+          "id": "scn.changearchive.3696890315c3.unit",
+          "outcome": "approved",
+          "digest": "sha256:0aae31861f45405793768b737d60439fcf361132ca88069a58b1b1336badad46",
+          "scenario": "scn.changearchive.3696890315c3",
+          "level": "unit",
+          "rationale": "Review blockers depend only on the review record and the current digest; seeded decisions in artifacts/review.json cover missing, stale, and later changes-requested decisions."
+        },
+        {
+          "id": "scn.changearchive.3dde2c09af7e.unit",
+          "outcome": "approved",
+          "digest": "sha256:3b873e2285f349ed08de854ccba1790b3ef577f7315e3574cd2e66e645a5e5db",
+          "scenario": "scn.changearchive.3dde2c09af7e",
+          "level": "unit",
+          "rationale": "The digest comparison happens before any tool runs; a stub OpenSpec runner that fails when called proves nothing is written on a stale digest."
+        },
+        {
+          "id": "scn.changearchive.54a74d5bd31f.integration",
+          "outcome": "approved",
+          "digest": "sha256:9b08d9f341467f6448228828075f1005b6d27c8cd59a4736ba06b6164e36795c",
+          "scenario": "scn.changearchive.54a74d5bd31f",
+          "level": "integration",
+          "rationale": "Which paths are uncommitted is only known from real git; the risk is reporting unrelated files or missing change files, which needs a real repository."
+        },
+        {
+          "id": "scn.changearchive.6ff7a86217fb.unit",
+          "outcome": "approved",
+          "digest": "sha256:8f0eaa840cf96f293d276b46a55c039dd98fd4389d254d175e01e8a35040aba8",
+          "scenario": "scn.changearchive.6ff7a86217fb",
+          "level": "unit",
+          "rationale": "Evidence and check blockers derive from stored runs and check diagnostics; seeded run records in temporary files cover failed, not-run, and stale runs in process."
+        },
+        {
+          "id": "scn.changearchive.a3f7c7ce034c.integration",
+          "outcome": "approved",
+          "digest": "sha256:5170fc756b2b60349240478b879537f522e0869cb5a35349cc12d239d3246ffb",
+          "scenario": "scn.changearchive.a3f7c7ce034c",
+          "level": "integration",
+          "rationale": "The archive runs the real bundled OpenSpec CLI and the annotate repair; only running them on a committed fixture project proves the move keeps every file, repairs the specs, and leaves history intact."
+        },
+        {
+          "id": "scn.changearchive.b238359747b2.unit",
+          "outcome": "approved",
+          "digest": "sha256:1ceaa934389f64ce09d7834ab059e12ab6e7d4ecae05179693b8d850c87192f2",
+          "scenario": "scn.changearchive.b238359747b2",
+          "level": "unit",
+          "rationale": "Blocked refusal happens before any tool runs; the same failing stub runner proves OpenSpec is never invoked."
+        },
+        {
+          "id": "scn.changearchive.b55e43bfcf0e.unit",
+          "outcome": "approved",
+          "digest": "sha256:ac78677b83b0445c0b24867985c3ac2243596a0aae633f34591a6f25d4e07e60",
+          "scenario": "scn.changearchive.b55e43bfcf0e",
+          "level": "unit",
+          "rationale": "The human-only refusal is the shared approval-mode policy applied to archive options; an in-process run with a config file proves it."
+        },
+        {
+          "id": "scn.changearchive.f72656fc4676.integration",
+          "outcome": "approved",
+          "digest": "sha256:6834ca02738cd9468e017dfebe13f747a390c05d6840db4f09ee11f25003958f",
+          "scenario": "scn.changearchive.f72656fc4676",
+          "level": "integration",
+          "rationale": "Eligibility depends on real git state (committed files, revision) and the whole check pipeline; a committed fixture project in a temporary git repository is the lowest level that proves all conditions hold together and nothing is written."
+        },
+        {
+          "id": "scn.reviewhost.0a3f784b8ed7.unit",
+          "outcome": "approved",
+          "digest": "sha256:f6ff3f0bbddcce00328c7d32e3b3a53f673d7f9dc3429d39252dd3df5c3cbce2",
+          "scenario": "scn.reviewhost.0a3f784b8ed7",
+          "level": "unit",
+          "rationale": "The route serves the service's JSON; comparing the handler's bytes with the dry-run command output in process proves one source of truth."
+        },
+        {
+          "id": "scn.reviewhost.204b5c8bcf38.integration",
+          "outcome": "approved",
+          "digest": "sha256:a76b8d580c2878b13c313d47b4e67c35b5847ae62fa1d51c0d9282be3816fe4a",
+          "scenario": "scn.reviewhost.204b5c8bcf38",
+          "level": "integration",
+          "rationale": "A successful host archive runs the real bundled OpenSpec; only a real run through the guarded handler proves the route archives and the human-only policy does not block it."
+        },
+        {
+          "id": "scn.reviewhost.652417e256b6.unit",
+          "outcome": "approved",
+          "digest": "sha256:b154c257f50e66246fb0aa0ac9e13937816281f283b0305ab7c43a3feb4b19f3",
+          "scenario": "scn.reviewhost.652417e256b6",
+          "level": "unit",
+          "rationale": "The route calls the in-process UI approval service; the checkout-ui style temporary project proves the recorded provenance, the snapshot write, and untouched plan and review files."
+        },
+        {
+          "id": "scn.reviewhost.a04c3e504583.unit",
+          "outcome": "approved",
+          "digest": "sha256:53a3bb589a4ac4d2b0768626ae3509d5c0a0db5eac88c8f6931a0f8bc5a70a20",
+          "scenario": "scn.reviewhost.a04c3e504583",
+          "level": "unit",
+          "rationale": "Stale and unknown scope refusals are digest and selection checks in process."
+        },
+        {
+          "id": "scn.reviewhost.abc536c411ba.unit",
+          "outcome": "approved",
+          "digest": "sha256:3740e0b86b93c263d5bfe08244f34d4f31c6e99a7663c53dab48ec45da4bfec1",
+          "scenario": "scn.reviewhost.abc536c411ba",
+          "level": "unit",
+          "rationale": "Status codes and error bodies are handler logic over the service; httptest requests with a failing stub runner prove nothing is written."
+        },
+        {
+          "id": "scn.reviewservice.035f5d2186ed.unit",
+          "outcome": "approved",
+          "digest": "sha256:51378c7a8888c6839beb3fd9962b0ac92f77e700c5b1d86adedef25563c8d945",
+          "scenario": "scn.reviewservice.035f5d2186ed",
+          "level": "unit",
+          "rationale": "Pairing RENAMED FROM/TO with a MODIFIED block is parser logic that temporary spec files exercise completely."
+        },
+        {
+          "id": "scn.reviewservice.4620bf2829c0.unit",
+          "outcome": "approved",
+          "digest": "sha256:cf40beb4b76d5f18ce8208c32cf39658f3c7d70b67a54d225193bc7dd0e19436",
+          "scenario": "scn.reviewservice.4620bf2829c0",
+          "level": "unit",
+          "rationale": "Resolving a removed name to its current block is pure parsing; the risk is losing the scenarios from the baseline, which an in-process assertion on the text catches."
+        },
+        {
+          "id": "scn.reviewservice.91772b045396.unit",
+          "outcome": "approved",
+          "digest": "sha256:0f4a0c65f3822ca41481efe2b078426f1bb3a358ddb1b32a708ee421b5a94375",
+          "scenario": "scn.reviewservice.91772b045396",
+          "level": "unit",
+          "rationale": "The specs scope only has to omit the field; composing it in process proves that and the unchanged schema version."
+        },
+        {
+          "id": "scn.reviewservice.ef8d65aa6641.unit",
+          "outcome": "approved",
+          "digest": "sha256:44c740ece1308a76666dbd09461d0a61b7d851f604d22e25e5513b5da5e21d18",
+          "scenario": "scn.reviewservice.ef8d65aa6641",
+          "level": "unit",
+          "rationale": "Classifying delta requirements and slicing their Markdown is pure parsing over temporary spec files; comparing two compositions proves the digest covers the baseline."
+        },
+        {
+          "id": "scn.uiverification.1f0f00472cd6.unit",
+          "outcome": "approved",
+          "digest": "sha256:9e7b1d639916885f0b7a7a18a4294cd5949d2c09b766dc81567e95342fd64d36",
+          "scenario": "scn.uiverification.1f0f00472cd6",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; the existing in-process test still proves it."
+        },
+        {
+          "id": "scn.uiverification.9df9288386b7.unit",
+          "outcome": "approved",
+          "digest": "sha256:ad0ddd4b1812c48e648864e79e580b19f72cd5440f4a999d780ae95781b33c39",
+          "scenario": "scn.uiverification.9df9288386b7",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; the existing in-process test still proves it."
+        },
+        {
+          "id": "scn.uiverification.abb9fde76845.unit",
+          "outcome": "approved",
+          "digest": "sha256:e1ff2de5ef95fbcf09baaf07b92ad3f5b07d6e2408f75a77c92a3dd9950f162f",
+          "scenario": "scn.uiverification.abb9fde76845",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; the existing in-process test still proves it."
+        },
+        {
+          "id": "scn.uiverification.cccc8149ecec.unit",
+          "outcome": "approved",
+          "digest": "sha256:7d4f0d7765b9b883cef0011d78fe8d1e0fe914864879647c9332a8ee5150db01",
+          "scenario": "scn.uiverification.cccc8149ecec",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; the existing in-process test still proves it."
+        },
+        {
+          "id": "scn.uiverification.e6f8a50f31f4.unit",
+          "outcome": "approved",
+          "digest": "sha256:3e601113a6e592e325fc919f21703d40a844b50b7c43aba135a5f74d6a0abbf8",
+          "scenario": "scn.uiverification.e6f8a50f31f4",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; the existing in-process test still proves it."
+        }
+      ],
+      "scenarios": {
+        "scn.changearchive.180362303f2d": "Show a blocked change without archiving - **WHEN** `stele archive --change \u003cchange\u003e --dry-run` runs for a change with blockers - **THEN** it lists each blocker's code, target, and message and the digest, exits with code `1`, and changes no file",
+        "scn.changearchive.30ebdd8a368d": "Refuse to archive without a confirmation - **WHEN** `stele archive --change \u003cchange\u003e` runs without an interactive terminal and without `--yes` or `--confirmed-in-chat`, or with one of them but without `--expect-digest` - **THEN** it archives nothing, explains how to confirm, and exits with code `2`",
+        "scn.changearchive.3646e5f8ca7c": "Block on the verification plan - **WHEN** one plan entry of the change has no approval, another's approval is stale, and the project sets `\"approval\": { \"agents\": false }` while a third carries an approval with `via: agent-confirmed` - **THEN** the result is not eligible and lists `PLAN_UNAPPROVED` for the first and third entries and `PLAN_APPROVAL_STALE` for the second, each targeting its evidence ID",
+        "scn.changearchive.3696890315c3": "Block on the human review - **WHEN** the change has no implementation decision, or its newest whole-change approval was recorded against an older digest, or a `changes-requested` decision on one of its scenarios was recorded after the approval at the current digest - **THEN** the result lists `REVIEW_MISSING`, `REVIEW_STALE`, or `REVIEW_CHANGES_REQUESTED` respectively, the last targeting the scenario of that decision",
+        "scn.changearchive.3dde2c09af7e": "Refuse an archive at a stale digest - **WHEN** a delta specification of an otherwise eligible change is edited and committed after the digest was shown, and the archive runs with that digest - **THEN** it refuses with a stale conflict naming the current digest, and no file changes",
+        "scn.changearchive.54a74d5bd31f": "Block on uncommitted files - **WHEN** a delta specification of the change and an implementation file it changed have uncommitted edits, while an unrelated file elsewhere in the project is also modified - **THEN** the result lists `WORKTREE_DIRTY` for the two change paths only",
+        "scn.changearchive.6ff7a86217fb": "Block on failing or stale evidence - **WHEN** one evidence entry's last run failed, one has never run, one passed before its test source changed, and `stele check --change \u003cchange\u003e` reports an anchor error - **THEN** the result lists `EVIDENCE_FAILED`, `EVIDENCE_NOT_RUN`, and `EVIDENCE_STALE` for those entries and `CHECK_FAILED` for the anchor error",
+        "scn.changearchive.a3f7c7ce034c": "Archive an eligible change - **WHEN** an eligible change is archived at its current digest in a project that already has an archived change and recorded review decisions - **THEN** OpenSpec moves the change to `openspec/changes/archive/\u003cdate\u003e-\u003cchange\u003e/` with every file byte-identical, including `linkage-plan.json` and `approval-log.json`, the current specifications contain the change's requirements with their Verification-IDs and the Stele annotation, `stele validate --specs` passes, the earlier archived change and `artifacts/review.json` are byte-identical, and the result names the archive directory",
+        "scn.changearchive.b238359747b2": "Refuse to archive a blocked change - **WHEN** the archive runs at the current digest of a change with an unapproved plan entry - **THEN** it refuses with the `PLAN_UNAPPROVED` blocker, OpenSpec is not run, and no file changes",
+        "scn.changearchive.b55e43bfcf0e": "Refuse an agent archive in a human-only project - **WHEN** the project sets `\"approval\": { \"agents\": false }` and `stele archive --change \u003cchange\u003e --confirmed-in-chat --expect-digest \u003cdigest\u003e` runs for an eligible change - **THEN** it archives nothing, prints the human-only approval message, and exits with code `2`",
+        "scn.changearchive.f72656fc4676": "Report an eligible change - **WHEN** a change's plan is approved, `stele check --change \u003cchange\u003e` passes, every evidence entry passed on current inputs, the newest implementation decision for the whole change is `approved` at the current digest, and its files are committed, and `stele archive --change \u003cchange\u003e --dry-run --json` runs - **THEN** it prints `eligible: true`, the digest that `stele review --change \u003cchange\u003e --json` reports, and no blockers, exits with code `0`, and changes no file",
+        "scn.reviewhost.0a3f784b8ed7": "Serve archive eligibility - **WHEN** the browser requests `api/archive?change=checkout` from a host serving `checkout` - **THEN** the host answers `200` with the same bytes as `stele archive --change checkout --dry-run --json`",
+        "scn.reviewhost.204b5c8bcf38": "Archive through the host at the displayed digest - **WHEN** the browser posts `{ \"change\": \"checkout\", \"digest\": \u003ccurrent digest\u003e }` to `api/archive` for an eligible change in a project that sets `\"approval\": { \"agents\": false }` - **THEN** the change is archived as the archive service does and the host answers `200` with the archive directory",
+        "scn.reviewhost.652417e256b6": "Approve a UI mapping in the browser - **WHEN** the browser posts a pending UI scope of `checkout-ui` with the current plan-phase UI review digest and reviewer `Ada` - **THEN** the scope's approval records approver `Ada`, `via: local-review`, and the mapping and inventory digests, its inventory snapshot is written, `linkage-plan.json` and `artifacts/review.json` are byte-identical, and verification no longer reports `UI_MAPPING_UNAPPROVED` for it",
+        "scn.reviewhost.a04c3e504583": "Refuse a stale or unknown UI approval - **WHEN** the browser posts an older UI review digest, or a `uiId` that is not a pending or stale scope of the change - **THEN** the host answers `409` with code `stale`, or `400` with code `invalid`, and no file changes",
+        "scn.reviewhost.abc536c411ba": "Refuse a stale, blocked, or unserved archive request - **WHEN** the browser posts an older digest, or the current digest of a change with blockers, or requests a change the host does not serve - **THEN** the host answers `409` with code `stale` and the current digest, `422` with code `blocked` and the blockers, or `404` with code `unavailable`, and no file changes",
+        "scn.reviewservice.035f5d2186ed": "Show a renamed requirement - **WHEN** a change renames a requirement and modifies it under its new name - **THEN** `specChanges` lists one `renamed` entry with the new title, `renamedFrom` the old name, `before` from the current specification, and `after` from the delta",
+        "scn.reviewservice.4620bf2829c0": "Keep removed behaviour visible - **WHEN** a change removes a requirement that has two scenarios - **THEN** `specChanges` lists it as `removed` with the current Verification-ID and a `before` block holding the requirement and both scenarios, and no `after`",
+        "scn.reviewservice.91772b045396": "Leave the current specifications without specification changes - **WHEN** the review of the current specifications is composed - **THEN** it has no `specChanges` and `schemaVersion` is `1`",
+        "scn.reviewservice.ef8d65aa6641": "Show added and modified requirements with their baseline - **WHEN** a change adds one requirement and modifies another, and its plan and implementation reviews are composed - **THEN** both snapshots list the added requirement with `after` only and the modified one with `before` from the current specification and `after` from the delta, and editing the current text of the modified requirement changes the snapshot digest",
+        "scn.uiverification.1f0f00472cd6": "Refuse silent UI approval - **WHEN** `stele ui approve` runs without an interactive terminal and without `--confirmed-in-chat` or `--all --yes` - **THEN** it approves nothing, exits with code `2`, and explains how to confirm",
+        "scn.uiverification.9df9288386b7": "Report an unapproved mapping - **WHEN** a UI scope has no approval record - **THEN** proposal verification reports `UI_MAPPING_UNAPPROVED` naming the scope, its linked behavior, and its design locator",
+        "scn.uiverification.abb9fde76845": "Record a UI approval confirmed in the conversation - **WHEN** `stele ui approve --change checkout --confirmed-in-chat` runs after the human confirmed the shown mappings - **THEN** every pending or stale scope gets an approval record and canonical inventory snapshot with the approver, date, mapping digest, inventory digest, and `via: agent-confirmed`, the output names each approved scope, and `linkage-plan.json` is byte-identical",
+        "scn.uiverification.cccc8149ecec": "Never infer a UI approval - **WHEN** `stele approve --confirmed-in-chat`, `stele ui show`, `stele ui discover`, and `stele ui capture` run, and every capture of a pending scope matches its expected image - **THEN** the scope remains `UI_MAPPING_UNAPPROVED`",
+        "scn.uiverification.e6f8a50f31f4": "Make an approval stale when the design or mapping changes - **WHEN** an approved scope's design digest, selector, entrypoint, variant list, linked behavior, or inventory changes, while another approved scope's scenario only changes whitespace - **THEN** verification reports `UI_MAPPING_APPROVAL_STALE` for the first scope, and the second scope keeps its approval"
+      }
+    }
+  ]
+}

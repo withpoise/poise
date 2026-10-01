@@ -238,6 +238,9 @@ type ReviewSnapshotV1 struct {
 	Status         ReviewAggregate       `json:"status"`
 	Plan           *ReviewPlan           `json:"plan,omitempty"`
 	Implementation *ReviewImplementation `json:"implementation,omitempty"`
+	// SpecChanges is what a change does to the current specifications, in
+	// both phases; absent for the current specifications.
+	SpecChanges    []ReviewSpecChange    `json:"specChanges,omitempty"`
 	Attention      []ReviewAttentionItem `json:"attention"`
 	AttentionTotal int                   `json:"attentionTotal"`
 	HumanReview    HumanReviewState      `json:"humanReview"`
@@ -269,6 +272,7 @@ func ComposeReviewSnapshot(root string, request ReviewRequest) (ReviewSnapshotV1
 	if err != nil {
 		return ReviewSnapshotV1{}, err
 	}
+	full.SpecChanges = reviewSpecChanges(context)
 	revision, dirty := gitState(context.root)
 	if revision != "uncommitted" {
 		full.Revision = revision
@@ -572,6 +576,7 @@ type reviewDigestInput struct {
 	Status         ReviewAggregate       `json:"status"`
 	Plan           *ReviewPlan           `json:"plan"`
 	Implementation *ReviewImplementation `json:"implementation"`
+	SpecChanges    []ReviewSpecChange    `json:"specChanges,omitempty"`
 	Actions        []ReviewAction        `json:"actions"`
 }
 
@@ -584,7 +589,8 @@ func reviewSnapshotDigest(snapshot ReviewSnapshotV1) string {
 	content, _ := json.Marshal(reviewDigestInput{
 		SchemaVersion: snapshot.SchemaVersion, Phase: snapshot.Phase, Scope: snapshot.Scope,
 		Selection: snapshot.Selection, InputDigest: snapshot.Repository.InputDigest, Status: status,
-		Plan: snapshot.Plan, Implementation: snapshot.Implementation, Actions: snapshot.Actions,
+		Plan: snapshot.Plan, Implementation: snapshot.Implementation, SpecChanges: snapshot.SpecChanges,
+		Actions: snapshot.Actions,
 	})
 	return contentDigest(content)
 }

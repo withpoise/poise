@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 2,
+  "changeId": "revise",
+  "scenarios": {
+    "scn.list.9c0d1e2f3a4b": {
+      "evidence": [
+        {
+          "id": "scn.list.9c0d1e2f3a4b.unit",
+          "level": "unit",
+          "rationale": "Clearing is pure list logic.",
+          "placement": "tests/list.test.ts"
+        }
+      ]
+    },
+    "scn.list.2b3c4d5e6f7a": {
+      "evidence": [
+        {
+          "id": "scn.list.2b3c4d5e6f7a.unit",
+          "level": "unit",
+          "rationale": "Trimming is pure list logic.",
+          "placement": "tests/list.test.ts"
+        }
+      ]
+    },
+    "scn.list.7a8b9c0d1e2f": {
+      "evidence": [
+        {
+          "id": "scn.list.7a8b9c0d1e2f.unit",
+          "level": "unit",
+          "rationale": "Counting is pure list logic.",
+          "placement": "tests/list.test.ts"
+        }
+      ]
+    }
+  }
+}
