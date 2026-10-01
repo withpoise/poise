@@ -249,7 +249,7 @@ func TestIdsAreReproducible(t *testing.T) {
 	writeFixture(t, root, "openspec/changes/other/specs/tasks/spec.md", draftSpec)
 	writeFixture(t, root, "openspec/changes/other/specs/platform/Auth-Tokens/spec.md",
 		"### Requirement: Same\n#### Scenario: Same\n#### Scenario: Same\n")
-	writeFixture(t, root, "openspec/changes/other/specs/!!!.md", "### Requirement: Loose file\n")
+	writeFixture(t, root, "openspec/changes/other/specs/!!!/spec.md", "### Requirement: Unnamed capability\n")
 	result, err := AssignIdentities(root, "other", false)
 	if err != nil {
 		t.Fatal(err)
@@ -494,8 +494,8 @@ func TestIdentityHelpers(t *testing.T) {
 	if lineTerminator("x") != "" || lineTerminator("x\r\n") != "\r\n" || lineTerminator("x\n") != "\n" {
 		t.Fatal("lineTerminator returned an unexpected value")
 	}
-	if (openSpecBackend{}).Capability(changeScope("c"), "openspec/changes/c/specs/tasks.md") != "tasks" {
-		t.Fatal("Capability did not strip a loose file's extension")
+	if (openSpecBackend{}).Capability(changeScope("c"), "openspec/changes/c/specs/tasks.md") != "" {
+		t.Fatal("a loose file in specs/ named a capability")
 	}
 	base := baseIdentities{}
 	base.record("a", "req.x.aaaaaaaaaaaa", "req.")

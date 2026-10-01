@@ -3,12 +3,12 @@
   "project": {
     "name": "bookshop"
   },
-  "revision": "d5d685bc0ec868840d73888aadea4e1685e1b134",
+  "revision": "c8799fbca532bbda98d13594cbdb36404f444070",
   "repository": {
     "dirty": true,
     "inputDigest": "sha256:1da9d7d6b49f074ef1653820066b573c1e6f561686e82129ab8aba2a2dec076e"
   },
-  "digest": "sha256:9644991cd4179aaa61bd231f75486facc435ecd58229ada219dda635b40f746e",
+  "digest": "sha256:2bce7e0f9170c3fd385bae0805b92514f8186364cae9b9f2f8264480fc8cced6",
   "selection": {},
   "capabilities": [
     {
@@ -90,7 +90,7 @@
                   "execution": {
                     "status": "failed",
                     "freshness": "current",
-                    "runRevision": "d5d685bc0ec868840d73888aadea4e1685e1b134"
+                    "runRevision": "c8799fbca532bbda98d13594cbdb36404f444070"
                   },
                   "sourceComparison": {
                     "status": "unchanged"
@@ -104,7 +104,7 @@
                       "digest": "sha256:f62d8fbdb9e9f4986edb3d83dba697143294b27112b13bce4c26d577842795c4",
                       "run": {
                         "outcome": "failed",
-                        "revision": "d5d685bc0ec868840d73888aadea4e1685e1b134",
+                        "revision": "c8799fbca532bbda98d13594cbdb36404f444070",
                         "comparison": "unchanged"
                       }
                     }
@@ -127,8 +127,8 @@
                   "date": "2026-09-30T12:30:00Z",
                   "decision": "changes-requested",
                   "note": "Adding the same book twice should say so.",
-                  "snapshotDigest": "sha256:7811d3f3f56001cff86a7f305aba52afb3510b4e896d1def61b759d0f8465b3f",
-                  "revision": "d5d685bc0ec868840d73888aadea4e1685e1b134"
+                  "snapshotDigest": "sha256:74a58fdb7fc5ae0a8bfe5466cfb001a30bc47445f4eb0e2af0b7ac6d6dae8eac",
+                  "revision": "c8799fbca532bbda98d13594cbdb36404f444070"
                 }
               },
               "actions": []
@@ -281,7 +281,7 @@
                   "execution": {
                     "status": "passed",
                     "freshness": "current",
-                    "runRevision": "d5d685bc0ec868840d73888aadea4e1685e1b134"
+                    "runRevision": "c8799fbca532bbda98d13594cbdb36404f444070"
                   },
                   "sourceComparison": {
                     "status": "unchanged"
@@ -295,7 +295,7 @@
                       "digest": "sha256:3a2cc84e6f6f46c8e84cd12855f812555f123fff4c36da318b44290290a3af23",
                       "run": {
                         "outcome": "passed",
-                        "revision": "d5d685bc0ec868840d73888aadea4e1685e1b134",
+                        "revision": "c8799fbca532bbda98d13594cbdb36404f444070",
                         "comparison": "unchanged"
                       }
                     }
@@ -319,7 +319,7 @@
                   "execution": {
                     "status": "passed",
                     "freshness": "stale",
-                    "runRevision": "d5d685bc0ec868840d73888aadea4e1685e1b134",
+                    "runRevision": "c8799fbca532bbda98d13594cbdb36404f444070",
                     "staleReason": {
                       "codes": [
                         "inputs-changed"
@@ -338,7 +338,7 @@
                       "digest": "sha256:bfceb623264a14a108b21a39f8edfe2b448080573e3c3f1b800259f39abf3ca0",
                       "run": {
                         "outcome": "passed",
-                        "revision": "d5d685bc0ec868840d73888aadea4e1685e1b134",
+                        "revision": "c8799fbca532bbda98d13594cbdb36404f444070",
                         "comparison": "unchanged"
                       }
                     }
@@ -389,7 +389,7 @@
                   "execution": {
                     "status": "passed",
                     "freshness": "current",
-                    "runRevision": "d5d685bc0ec868840d73888aadea4e1685e1b134"
+                    "runRevision": "c8799fbca532bbda98d13594cbdb36404f444070"
                   },
                   "sourceComparison": {
                     "status": "unchanged"
@@ -403,7 +403,7 @@
                       "digest": "sha256:3a2cc84e6f6f46c8e84cd12855f812555f123fff4c36da318b44290290a3af23",
                       "run": {
                         "outcome": "passed",
-                        "revision": "d5d685bc0ec868840d73888aadea4e1685e1b134",
+                        "revision": "c8799fbca532bbda98d13594cbdb36404f444070",
                         "comparison": "unchanged"
                       }
                     }
@@ -419,6 +419,32 @@
           ]
         }
       ]
+    }
+  ],
+  "folders": [
+    {
+      "path": ".",
+      "planned": false,
+      "readme": {
+        "markdown": "# Bookshop capabilities\n\nEach folder is one capability. A folder with only this kind of README is planned: its specification is not written yet.\n",
+        "digest": "sha256:9c8f23077f31a1c39ea571265b40cd34087cdf6757354c8c3c47bbeb98108e95"
+      }
+    },
+    {
+      "path": "catalog",
+      "planned": false,
+      "readme": {
+        "markdown": "# Catalog\n\nBrowsing and finding books. See `spec.md` for the behavior.\n",
+        "digest": "sha256:1f2255b257577c36220c5bb2a17c9854a21a54f17730415fd62f5f8fa2023308"
+      }
+    },
+    {
+      "path": "loyalty",
+      "planned": true,
+      "readme": {
+        "markdown": "# Loyalty\n\nPlanned: points for every order, redeemable at checkout. No specification yet.\n",
+        "digest": "sha256:4d6c95479893b8e87ac5ce4f445c97992fe7ba7cf8f639e7fb9732993080de74"
+      }
     }
   ],
   "changes": [

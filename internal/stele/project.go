@@ -112,6 +112,7 @@ type ProjectSnapshotV1 struct {
 	Digest         string                 `json:"digest"`
 	Selection      ProjectSelection       `json:"selection"`
 	Capabilities   []ProjectCapability    `json:"capabilities"`
+	Folders        []ProjectFolder        `json:"folders,omitempty"`
 	Changes        []ProjectChange        `json:"changes"`
 	Attention      []ProjectAttentionItem `json:"attention"`
 	AttentionTotal int                    `json:"attentionTotal"`
@@ -220,6 +221,7 @@ func (composition *projectComposition) compose() (ProjectSnapshotV1, error) {
 		attention = append(attention, items...)
 		uiScopes = append(uiScopes, changeUI...)
 	}
+	snapshot.Folders = projectFolders(composition.files, composition.root)
 	snapshot.Attention, snapshot.AttentionTotal = orderProjectAttention(attention)
 	if len(uiScopes) > 0 {
 		snapshot.UI = &ProjectUi{Scopes: uiScopes}
@@ -475,7 +477,8 @@ func projectSnapshotDigest(snapshot ProjectSnapshotV1) string {
 
 // pageProjectSnapshot presents the selected page of a complete snapshot: the
 // outline leaves out every capability's requirements, and a capability
-// selection leaves out those of the others.
+// selection leaves out those of the others. Both leave out the README text
+// of folders.
 //
 // @implements req.projectsnapshot.8d8ca1f3b27f
 func pageProjectSnapshot(snapshot ProjectSnapshotV1, selection ProjectSelection) (ProjectSnapshotV1, error) {
@@ -500,6 +503,7 @@ func pageProjectSnapshot(snapshot ProjectSnapshotV1, selection ProjectSelection)
 		capabilities = append(capabilities, capability)
 	}
 	snapshot.Capabilities = capabilities
+	snapshot.Folders = withoutReadmeText(snapshot.Folders)
 	return snapshot, nil
 }
 
