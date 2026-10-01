@@ -310,17 +310,19 @@ func repositoryPath(root, file string) string {
 	return strings.TrimPrefix(filepath.ToSlash(file), filepath.ToSlash(root)+"/")
 }
 
-// declaredIdentities returns every Verification-ID declared anywhere under
-// openspec/: active changes, archived changes, and current specifications.
+// declaredIdentities returns every Verification-ID that a specification
+// declares anywhere under openspec/: active changes, archived changes, and
+// current specifications. Other Markdown, such as a README.md, declares none.
 // It also returns the retired identities: those that only archived changes
 // declare, which is behavior an archived change removed.
 //
 // @implements req.verificationscope.9c81618619df
+// @implements req.backend.61e87e5f7061
 func declaredIdentities(repo repoFiles, root string) (map[string]bool, map[string]bool, error) {
 	declared := make(map[string]bool)
 	live := make(map[string]bool)
 	files := repo.walk(filepath.Join(root, "openspec"), func(path string) bool {
-		return strings.EqualFold(filepath.Ext(path), ".md")
+		return isSpecPath(path)
 	})
 	for _, file := range files {
 		content, err := repo.readFile(file)

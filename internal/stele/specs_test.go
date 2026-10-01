@@ -98,11 +98,11 @@ func TestParseSpecsReturnsFileErrors(t *testing.T) {
 
 	t.Run("open", func(t *testing.T) {
 		root := fixtureRoot(t)
-		directory := filepath.Join(root, "openspec", "changes", "example", "specs")
+		directory := filepath.Join(root, "openspec", "changes", "example", "specs", "broken")
 		if err := os.MkdirAll(directory, 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.Symlink(filepath.Join(root, "missing.md"), filepath.Join(directory, "broken.md")); err != nil {
+		if err := os.Symlink(filepath.Join(root, "missing.md"), filepath.Join(directory, "spec.md")); err != nil {
 			t.Fatal(err)
 		}
 		if _, err := ParseSpecs(root, "example"); err == nil {
@@ -128,12 +128,12 @@ func TestParseSpecsReturnsFileErrors(t *testing.T) {
 
 func TestParseSpecsReportsStableDuplicateDiagnostic(t *testing.T) {
 	root := fixtureRoot(t)
-	writeFixture(t, root, "openspec/changes/example/specs/demo/one.md", `### Requirement: One
+	writeFixture(t, root, "openspec/changes/example/specs/one/spec.md", `### Requirement: One
 Verification-ID: req.demo.aaaaaaaaaaaa
 #### Scenario: First
 Verification-ID: scn.demo.bbbbbbbbbbbb
 `)
-	writeFixture(t, root, "openspec/changes/example/specs/demo/two.md", `### Requirement: Two
+	writeFixture(t, root, "openspec/changes/example/specs/two/spec.md", `### Requirement: Two
 Verification-ID: req.demo.aaaaaaaaaaaa
 #### Scenario: Second
 Verification-ID: scn.demo.cccccccccccc

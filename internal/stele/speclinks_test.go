@@ -251,8 +251,8 @@ func TestLinksResolveAcrossCapabilitiesAndTargets(t *testing.T) {
 		balance.target == nil || balance.target.ID != cashRecordID {
 		t.Fatalf("cycle = %#v, %#v", record.target, balance.target)
 	}
-	if capability := linkCapability(specsScope(), "openspec/specs/billing.md"); capability != "billing" {
-		t.Fatalf("flat capability = %q", capability)
+	if capability := linkCapability(specsScope(), "openspec/specs/billing/spec.md"); capability != "billing" {
+		t.Fatalf("capability = %q", capability)
 	}
 }
 

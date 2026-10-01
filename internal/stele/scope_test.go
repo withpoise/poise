@@ -116,7 +116,10 @@ func TestRunVerificationReportsUndeclaredAnchors(t *testing.T) {
 		t.Fatalf("expected exactly the undeclared anchor to dangle: %#v", report.Diagnostics)
 	}
 
-	broken := filepath.Join(root, "openspec", "specs", "broken.md")
+	broken := filepath.Join(root, "openspec", "specs", "broken", "spec.md")
+	if err := os.MkdirAll(filepath.Dir(broken), 0o755); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.Symlink(filepath.Join(root, "missing.md"), broken); err != nil {
 		t.Fatal(err)
 	}
