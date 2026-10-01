@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 2,
+  "changeId": "spec-file-discovery",
+  "scenarios": {
+    "scn.backend.91d3cf6d3052": {
+      "evidence": [
+        {
+          "id": "scn.backend.91d3cf6d3052.unit",
+          "level": "unit",
+          "rationale": "Discovery is a path rule over a directory walk; a temporary project shaped like PR #8 run through verify and the project composer in process proves the capability list without another process.",
+          "placement": "internal/stele/adapter_test.go, beside the backend tests"
+        }
+      ]
+    },
+    "scn.backend.6a9f86eea401": {
+      "evidence": [
+        {
+          "id": "scn.backend.6a9f86eea401.unit",
+          "level": "unit",
+          "rationale": "Change, archived, and plan-artifact listings all come from the backend; temporary change and archive directories prove them and the empty-scope rejection in process.",
+          "placement": "internal/stele/adapter_test.go and scope_test.go, beside the empty-scope tests"
+        }
+      ]
+    },
+    "scn.backend.41f33a0e2776": {
+      "evidence": [
+        {
+          "id": "scn.backend.41f33a0e2776.unit",
+          "level": "unit",
+          "rationale": "The risk is a write into a README; running the ids and annotate commands in process on a temporary project and comparing README bytes proves it without the installed binary.",
+          "placement": "internal/stele/ids_test.go, beside the insertion tests"
+        }
+      ]
+    },
+    "scn.backend.2924d9289e3e": {
+      "evidence": [
+        {
+          "id": "scn.backend.2924d9289e3e.unit",
+          "level": "unit",
+          "rationale": "Declared identities are read from files; a README with a Verification-ID line and an anchor in a temporary project prove the undeclared diagnostic in process.",
+          "placement": "internal/stele/scope_test.go, beside the declared-identity tests"
+        }
+      ]
+    },
+    "scn.projectsnapshot.b82cb6dcf197": {
+      "evidence": [
+        {
+          "id": "scn.projectsnapshot.b82cb6dcf197.unit",
+          "level": "unit",
+          "rationale": "Folders are composed from files in process; a PR #8-shaped temporary project proves planned flags, README text, and that capabilities, counts, attention, and stages are unchanged.",
+          "placement": "internal/stele/project_folders_test.go, beside project_test.go"
+        }
+      ]
+    },
+    "scn.projectsnapshot.69379e6fefb6": {
+      "evidence": [
+        {
+          "id": "scn.projectsnapshot.69379e6fefb6.unit",
+          "level": "unit",
+          "rationale": "Truncation at a UTF-8 boundary is a pure rule over bytes.",
+          "placement": "internal/stele/project_folders_test.go"
+        }
+      ]
+    },
+    "scn.projectsnapshot.f7062a5a724c": {
+      "evidence": [
+        {
+          "id": "scn.projectsnapshot.f7062a5a724c.unit",
+          "level": "unit",
+          "rationale": "Digest coverage and paging are projections of the composed snapshot; composing before and after a README edit and as an outline proves both in process.",
+          "placement": "internal/stele/project_folders_test.go"
+        }
+      ]
+    }
+  }
+}
