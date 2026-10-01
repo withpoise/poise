@@ -2,13 +2,18 @@
   "change": "split-rent",
   "sources": {
     "legacy": {
+      "title": "Legacy Rails app",
       "adapter": "recorded"
     },
     "linear": {
       "adapter": "recorded"
     },
     "notion": {
+      "title": "Rentals Notion",
       "adapter": "recorded"
+    },
+    "refactor": {
+      "title": "Abandoned refactor branch"
     }
   }
 }

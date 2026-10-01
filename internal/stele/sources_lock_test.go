@@ -24,8 +24,9 @@ func TestResolveFillsTheLockAndChangesNothingOnASecondRun(t *testing.T) {
 		t.Fatal(err)
 	}
 	kept := lockEntry(t, lock, "docs", "kept")
-	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil,
-		[]string{"<!-- source: docs new -->"}))
+	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(
+		[]string{"<!-- source: docs ADM-CHG-04 -->", "<!-- source: docs ADM-CHG-05 https://docs.example.com/x -->"},
+		[]string{"<!-- source: docs ADM-CHG-06 docs:new -->"}))
 	fixedSourceClock(t, "2026-10-05T09:00:00Z")
 	code, stdout, _ := runSources(t, "", "resolve", "--root", root, "--json")
 	result := sourceResultJSON(t, stdout)
@@ -59,7 +60,7 @@ func TestReferencesAreVerifiedAgainstTheLockAlone(t *testing.T) {
 	edited := strings.Replace(readTestFile(t, root, sourceLockFile), `"text": "original"`, `"text": "edited"`, 1)
 	writeFixture(t, root, sourceLockFile, edited)
 	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil,
-		[]string{"<!-- source: docs edited -->"}))
+		[]string{"<!-- source: docs edited docs:edited -->"}))
 	var stdout, stderr strings.Builder
 	code := Run([]string{"verify", "--root", root, "--change", "split", "--stage", "proposal", "--json"}, &stdout,
 		&stderr)
@@ -82,10 +83,70 @@ func TestReferencesAreVerifiedAgainstTheLockAlone(t *testing.T) {
 	}
 }
 
+// @verifies scn.specsources.7b2e2f4fa03e.unit
+func TestLinksAreNeverLocked(t *testing.T) {
+	root := fixtureRoot(t)
+	sourceConfigJSON(t, root, map[string]any{"notion": map[string]any{"adapter": "recorded"}}, "")
+	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil, []string{
+		"<!-- source: notion ADM-CHG-01 https://www.notion.so/acme/ADM-CHG-01-3f2a9c -->",
+		"<!-- source: notion ADM-CHG-02 -->",
+	}))
+	for _, command := range []string{"resolve", "refresh"} {
+		if code, stdout, stderr := runSources(t, "", command, "--root", root); code != 0 {
+			t.Fatalf("%s = %d, %q, %q", command, code, stdout, stderr)
+		}
+	}
+	if fileExists(filepath.Join(root, sourceLockFile)) {
+		t.Fatal("a link must not be locked")
+	}
+	if found := changeSourceFindings(t, root); len(found) != 0 {
+		t.Fatalf("findings = %#v", found)
+	}
+	snapshot, err := ComposeReviewSnapshot(root, ReviewRequest{
+		Phase: reviewPhasePlan, Scope: ReviewScope{Kind: "change", ID: "split"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	sources := snapshot.Plan.Requirements[0].Scenarios[0].Sources
+	if len(sources) != 2 || sources[0].URL != "https://www.notion.so/acme/ADM-CHG-01-3f2a9c" ||
+		sources[0].Resolved != nil || sources[0].Unresolved || sources[1].Resolved != nil || sources[1].Unresolved ||
+		snapshot.SourceEntries != nil {
+		t.Fatalf("sources = %#v", sources)
+	}
+}
+
+// @verifies scn.specsources.53408fc84281.unit
+func TestALocatorWithoutAnAdapterIsAWarning(t *testing.T) {
+	titled := fixtureRoot(t)
+	sourceConfigJSON(t, titled, map[string]any{"notion": map[string]any{"title": "Colochousing Notion"}}, "")
+	writeFixture(t, titled, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil,
+		[]string{"<!-- source: notion ADM-CHG-01 notion:3f2a9c -->"}))
+	unregistered := fixtureRoot(t)
+	writeFixture(t, unregistered, "stele.config.json", `{"schemaVersion":1,"adapter":"openspec"}`+"\n")
+	writeFixture(t, unregistered, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil,
+		[]string{"<!-- source: jira PROJ-12 jira:PROJ-12 -->"}))
+	for root, source := range map[string]string{titled: "notion", unregistered: "jira"} {
+		found := changeSourceFindings(t, root)
+		if len(found) != 1 || found[0].Code != "SOURCE_NO_ADAPTER" || found[0].Severity != "warning" ||
+			found[0].Source.Line != 10 || !strings.Contains(found[0].Message, source) {
+			t.Fatalf("%s findings = %#v", source, found)
+		}
+		if code, stdout, stderr := runSources(t, "", "resolve", "--root", root); code != 0 ||
+			fileExists(filepath.Join(root, sourceLockFile)) {
+			t.Fatalf("%s resolve = %d, %q, %q", source, code, stdout, stderr)
+		}
+	}
+	code, _, stderr := runSources(t, "{}", "record", "--root", titled, "notion", "3f2a9c")
+	if code != 2 || !strings.Contains(stderr, "has no adapter") {
+		t.Fatalf("record = %d, %q", code, stderr)
+	}
+}
+
 func TestAnInvalidLockIsReportedOnce(t *testing.T) {
 	root := recordedProject(t)
 	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil,
-		[]string{"<!-- source: notion other -->"}))
+		[]string{"<!-- source: notion other notion:other -->"}))
 	writeFixture(t, root, sourceLockFile, `{"schemaVersion": 1, "entries": [], "extra": 1}`)
 	found := changeSourceFindings(t, root)
 	if len(found) != 3 || found[0].Code != "SOURCE_LOCK_MALFORMED" || found[1].Code != "SOURCE_UNRESOLVED" ||
@@ -167,21 +228,23 @@ func entryJSON(t *testing.T, entry SourceLockEntry) string {
 	return string(content)
 }
 
-func TestResolveListsRecordedAndUndeclaredReferences(t *testing.T) {
+func TestResolveListsRecordedReferencesAndSkipsUndeclaredOnes(t *testing.T) {
 	root := recordedProject(t)
 	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(
-		[]string{"<!-- source: jira PROJ-1 -->", "<!-- source: none assumption -->"}, nil))
-	writeFixture(t, root, "openspec/specs/rent/spec.md", sourceSpecV2(nil, []string{"<!-- source: notion 3f2a9c -->"}))
-	writeFixture(t, root, "openspec/changes/archive/2026-09-01-old/proposal.md", sourceProposal("- Source: notion old"))
-	writeFixture(t, root, "openspec/changes/archive/not-a-change/proposal.md", sourceProposal("- Source: notion x"))
+		[]string{"<!-- source: jira PROJ-1 jira:PROJ-1 -->", "<!-- source: none -->"}, nil))
+	writeFixture(t, root, "openspec/specs/rent/spec.md",
+		sourceSpecV2(nil, []string{"<!-- source: notion 3f2a9c notion:3f2a9c -->"}))
+	writeFixture(t, root, "openspec/changes/archive/2026-09-01-old/proposal.md",
+		sourceProposal("- Source: notion old notion:old"))
+	writeFixture(t, root, "openspec/changes/archive/not-a-change/proposal.md",
+		sourceProposal("- Source: notion x notion:x"))
 	if err := os.MkdirAll(filepath.Join(root, "openspec/changes/archive/2026-09-02-empty"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	code, stdout, _ := runSources(t, "", "resolve", "--root", root)
 	if code != 1 || !strings.Contains(stdout, "needs stele sources record: notion 3f2a9c") ||
 		!strings.Contains(stdout, "needs stele sources record: notion old") ||
-		!strings.Contains(stdout, "not resolved: jira PROJ-1: the source is not declared") ||
-		strings.Contains(stdout, "notion x") {
+		strings.Contains(stdout, "jira") || strings.Contains(stdout, "notion x") {
 		t.Fatalf("resolve = %d, %q", code, stdout)
 	}
 	if fileExists(filepath.Join(root, sourceLockFile)) {

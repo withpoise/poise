@@ -31,7 +31,7 @@
 ## Sources
 
 <!-- Optional. What this change came from: the ticket, message, or document that asked for it,
-     one reference per line, such as `- Source: linear ENG-412`. The source name is declared
-     in stele.config.json. Add a relation after the locator when it is not derived-from:
-     contradicts, dropped, or assumption; `- Source: none assumption` marks a guess.
-     Cite only what you actually read, then run `stele sources resolve`. -->
+     one reference per line as `- Source: <source> <reference>`, such as `- Source: linear ENG-412`.
+     The reference is free text naming what you read. Add a third part only when you have one:
+     the link you opened, or `<source>:<locator>` for a source with an adapter in stele.config.json.
+     `- Source: none <reason>` marks an assumption. Cite only what you actually read. -->

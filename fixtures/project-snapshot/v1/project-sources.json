@@ -3,12 +3,12 @@
   "project": {
     "name": "rentals"
   },
-  "revision": "d183665077d9a5cca7225d3a001ab0a34e3c9e95",
+  "revision": "6aca2ea63dceb56096c707ffda5c1822ef224572",
   "repository": {
     "dirty": true,
-    "inputDigest": "sha256:6edd6f954e915dc804f60e4f60e3b3d51fc396fbfa8ddc8d46f9a5280cc4a134"
+    "inputDigest": "sha256:368d11fff550605d163313062f6feac895f5494eefac1955f2dcae6a9d6740b9"
   },
-  "digest": "sha256:06e6d5d704cc8dbb1b33166edfeb7b85f95a4db5861a305089fb2bc101d68b77",
+  "digest": "sha256:955d2b6bf91a4f5c2190641e1ab22bf4f94ed9d4a0d568967a89efdd00874048",
   "selection": {},
   "capabilities": [
     {
@@ -54,22 +54,25 @@
               "sources": [
                 {
                   "source": "linear",
-                  "locator": "ENG-412",
-                  "relation": "derived-from",
-                  "title": "Split rent between tenants",
-                  "digest": "sha256:1a23b5a2f0197f40e2702bc0487defed0bdd3c0457f6867b44f02a4429bc009e",
-                  "resolved": true
+                  "reference": "ENG-412",
+                  "resolve": "linear:ENG-412",
+                  "resolved": {
+                    "title": "Split rent between tenants",
+                    "digest": "sha256:1a23b5a2f0197f40e2702bc0487defed0bdd3c0457f6867b44f02a4429bc009e"
+                  }
                 },
                 {
                   "source": "notion",
-                  "locator": "prd-rent-split",
-                  "relation": "derived-from",
-                  "title": "Rent split PRD",
-                  "digest": "sha256:81c4f0b61cc661e26a408ea887a59886b6a3421d30c8c182b2944cd69a0ff06f",
-                  "resolved": true,
-                  "drift": {
-                    "status": "changed",
-                    "observedAt": "2026-10-01T07:00:00Z"
+                  "sourceTitle": "Rentals Notion",
+                  "reference": "Rent split PRD",
+                  "resolve": "notion:prd-rent-split",
+                  "resolved": {
+                    "title": "Rent split PRD",
+                    "digest": "sha256:81c4f0b61cc661e26a408ea887a59886b6a3421d30c8c182b2944cd69a0ff06f",
+                    "drift": {
+                      "status": "changed",
+                      "observedAt": "2026-10-01T07:00:00Z"
+                    }
                   }
                 }
               ]
@@ -82,11 +85,9 @@
               "sources": [
                 {
                   "source": "linear",
-                  "locator": "ENG-430",
-                  "relation": "derived-from",
-                  "title": "Round rent shares",
-                  "digest": "sha256:62e2ad7ef5bafc49c9909ff9a416e14785ee82124cb3e28b683fff3fcea2d504",
-                  "resolved": true
+                  "reference": "ENG-430",
+                  "resolve": "https://linear.app/acme/issue/ENG-430",
+                  "url": "https://linear.app/acme/issue/ENG-430"
                 }
               ]
             }
@@ -98,11 +99,7 @@
               "sources": [
                 {
                   "source": "linear",
-                  "locator": "ENG-501",
-                  "relation": "derived-from",
-                  "title": "Weekly rent",
-                  "digest": "sha256:411e2704c461730a03f363eaf41bd412c1adac955801c362aeba20aad96e3120",
-                  "resolved": true
+                  "reference": "ENG-501"
                 }
               ]
             }
@@ -136,11 +133,13 @@
               "sources": [
                 {
                   "source": "legacy",
-                  "locator": "app/models/rent.rb#L10-L42",
-                  "relation": "contradicts",
-                  "title": "app/models/rent.rb:10-42",
-                  "digest": "sha256:a4d7f392b5a70ff036e6770321e8cfe159ecc4863d9153c5c8616b390970f03a",
-                  "resolved": true
+                  "sourceTitle": "Legacy Rails app",
+                  "reference": "rent split",
+                  "resolve": "legacy:app/models/rent.rb#L10-L42",
+                  "resolved": {
+                    "title": "app/models/rent.rb:10-42",
+                    "digest": "sha256:a4d7f392b5a70ff036e6770321e8cfe159ecc4863d9153c5c8616b390970f03a"
+                  }
                 }
               ],
               "lineage": [
@@ -152,22 +151,25 @@
                   "sources": [
                     {
                       "source": "linear",
-                      "locator": "ENG-412",
-                      "relation": "derived-from",
-                      "title": "Split rent between tenants",
-                      "digest": "sha256:1a23b5a2f0197f40e2702bc0487defed0bdd3c0457f6867b44f02a4429bc009e",
-                      "resolved": true
+                      "reference": "ENG-412",
+                      "resolve": "linear:ENG-412",
+                      "resolved": {
+                        "title": "Split rent between tenants",
+                        "digest": "sha256:1a23b5a2f0197f40e2702bc0487defed0bdd3c0457f6867b44f02a4429bc009e"
+                      }
                     },
                     {
                       "source": "notion",
-                      "locator": "prd-rent-split",
-                      "relation": "derived-from",
-                      "title": "Rent split PRD",
-                      "digest": "sha256:81c4f0b61cc661e26a408ea887a59886b6a3421d30c8c182b2944cd69a0ff06f",
-                      "resolved": true,
-                      "drift": {
-                        "status": "changed",
-                        "observedAt": "2026-10-01T07:00:00Z"
+                      "sourceTitle": "Rentals Notion",
+                      "reference": "Rent split PRD",
+                      "resolve": "notion:prd-rent-split",
+                      "resolved": {
+                        "title": "Rent split PRD",
+                        "digest": "sha256:81c4f0b61cc661e26a408ea887a59886b6a3421d30c8c182b2944cd69a0ff06f",
+                        "drift": {
+                          "status": "changed",
+                          "observedAt": "2026-10-01T07:00:00Z"
+                        }
                       }
                     }
                   ]
@@ -199,6 +201,12 @@
                 "status": "not-reviewed"
               },
               "actions": [],
+              "sources": [
+                {
+                  "source": "none",
+                  "note": "inferred from the legacy admin UI"
+                }
+              ],
               "lineage": [
                 {
                   "changeId": "split-rent",
@@ -208,22 +216,25 @@
                   "sources": [
                     {
                       "source": "linear",
-                      "locator": "ENG-412",
-                      "relation": "derived-from",
-                      "title": "Split rent between tenants",
-                      "digest": "sha256:1a23b5a2f0197f40e2702bc0487defed0bdd3c0457f6867b44f02a4429bc009e",
-                      "resolved": true
+                      "reference": "ENG-412",
+                      "resolve": "linear:ENG-412",
+                      "resolved": {
+                        "title": "Split rent between tenants",
+                        "digest": "sha256:1a23b5a2f0197f40e2702bc0487defed0bdd3c0457f6867b44f02a4429bc009e"
+                      }
                     },
                     {
                       "source": "notion",
-                      "locator": "prd-rent-split",
-                      "relation": "derived-from",
-                      "title": "Rent split PRD",
-                      "digest": "sha256:81c4f0b61cc661e26a408ea887a59886b6a3421d30c8c182b2944cd69a0ff06f",
-                      "resolved": true,
-                      "drift": {
-                        "status": "changed",
-                        "observedAt": "2026-10-01T07:00:00Z"
+                      "sourceTitle": "Rentals Notion",
+                      "reference": "Rent split PRD",
+                      "resolve": "notion:prd-rent-split",
+                      "resolved": {
+                        "title": "Rent split PRD",
+                        "digest": "sha256:81c4f0b61cc661e26a408ea887a59886b6a3421d30c8c182b2944cd69a0ff06f",
+                        "drift": {
+                          "status": "changed",
+                          "observedAt": "2026-10-01T07:00:00Z"
+                        }
                       }
                     }
                   ]
@@ -236,11 +247,9 @@
                   "sources": [
                     {
                       "source": "linear",
-                      "locator": "ENG-430",
-                      "relation": "derived-from",
-                      "title": "Round rent shares",
-                      "digest": "sha256:62e2ad7ef5bafc49c9909ff9a416e14785ee82124cb3e28b683fff3fcea2d504",
-                      "resolved": true
+                      "reference": "ENG-430",
+                      "resolve": "https://linear.app/acme/issue/ENG-430",
+                      "url": "https://linear.app/acme/issue/ENG-430"
                     }
                   ]
                 }
@@ -299,7 +308,7 @@
       },
       "class": "staleness",
       "code": "source-drift",
-      "reason": "The source notion prd-rent-split of archived change split-rent has changed since it was recorded; check the behavior and accept or change it",
+      "reason": "The source notion notion:prd-rent-split of archived change split-rent has changed since it was recorded; check the behavior and accept or change it",
       "target": {
         "kind": "requirement",
         "id": "req.rent.3c4d5e6f7a8b",
@@ -359,13 +368,16 @@
   "sourceCoverage": [
     {
       "source": "legacy",
+      "title": "Legacy Rails app",
       "adapter": "recorded",
-      "locators": [
+      "references": [
         {
-          "locator": "app/models/rent.rb#L10-L42",
-          "title": "app/models/rent.rb:10-42",
-          "digest": "sha256:a4d7f392b5a70ff036e6770321e8cfe159ecc4863d9153c5c8616b390970f03a",
-          "resolved": true,
+          "reference": "rent split",
+          "resolve": "legacy:app/models/rent.rb#L10-L42",
+          "resolved": {
+            "title": "app/models/rent.rb:10-42",
+            "digest": "sha256:a4d7f392b5a70ff036e6770321e8cfe159ecc4863d9153c5c8616b390970f03a"
+          },
           "referencedBy": [
             {
               "kind": "scenario",
@@ -384,12 +396,14 @@
     {
       "source": "linear",
       "adapter": "recorded",
-      "locators": [
+      "references": [
         {
-          "locator": "ENG-412",
-          "title": "Split rent between tenants",
-          "digest": "sha256:1a23b5a2f0197f40e2702bc0487defed0bdd3c0457f6867b44f02a4429bc009e",
-          "resolved": true,
+          "reference": "ENG-412",
+          "resolve": "linear:ENG-412",
+          "resolved": {
+            "title": "Split rent between tenants",
+            "digest": "sha256:1a23b5a2f0197f40e2702bc0487defed0bdd3c0457f6867b44f02a4429bc009e"
+          },
           "referencedBy": [
             {
               "kind": "change",
@@ -400,10 +414,9 @@
           ]
         },
         {
-          "locator": "ENG-430",
-          "title": "Round rent shares",
-          "digest": "sha256:62e2ad7ef5bafc49c9909ff9a416e14785ee82124cb3e28b683fff3fcea2d504",
-          "resolved": true,
+          "reference": "ENG-430",
+          "resolve": "https://linear.app/acme/issue/ENG-430",
+          "url": "https://linear.app/acme/issue/ENG-430",
           "referencedBy": [
             {
               "kind": "change",
@@ -414,10 +427,7 @@
           ]
         },
         {
-          "locator": "ENG-501",
-          "title": "Weekly rent",
-          "digest": "sha256:411e2704c461730a03f363eaf41bd412c1adac955801c362aeba20aad96e3120",
-          "resolved": true,
+          "reference": "ENG-501",
           "referencedBy": [
             {
               "kind": "change",
@@ -430,20 +440,42 @@
     },
     {
       "source": "notion",
+      "title": "Rentals Notion",
       "adapter": "recorded",
-      "locators": [
+      "references": [
         {
-          "locator": "prd-rent-split",
-          "title": "Rent split PRD",
-          "digest": "sha256:81c4f0b61cc661e26a408ea887a59886b6a3421d30c8c182b2944cd69a0ff06f",
-          "resolved": true,
-          "drift": "changed",
+          "reference": "Rent split PRD",
+          "resolve": "notion:prd-rent-split",
+          "resolved": {
+            "title": "Rent split PRD",
+            "digest": "sha256:81c4f0b61cc661e26a408ea887a59886b6a3421d30c8c182b2944cd69a0ff06f",
+            "drift": {
+              "status": "changed",
+              "observedAt": "2026-10-01T07:00:00Z"
+            }
+          },
           "referencedBy": [
             {
               "kind": "change",
               "id": "split-rent",
               "scope": "2026-09-15-split-rent",
               "archived": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source": "refactor",
+      "title": "Abandoned refactor branch",
+      "references": [
+        {
+          "reference": "weekly_rent (lib/billing/period.ts)",
+          "referencedBy": [
+            {
+              "kind": "requirement",
+              "id": "req.rent.3c4d5e6f7a8b",
+              "scope": "weekly-rent"
             }
           ]
         }

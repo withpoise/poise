@@ -3,6 +3,7 @@ package stele
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -44,11 +45,12 @@ func scopeSourceUses(parsed ParsedSpecs) []scopeSourceUse {
 
 // checkSpecSources reads a change's change-level references and checks every
 // reference of the scope against the registry, the lock, and Git, without
-// starting any adapter. A scope without references reads no lock.
+// starting any adapter. A scope without a reference in use reads no lock.
 //
 // @implements req.specsources.96f55b00e24d
 // @implements req.specsources.c325666c5961
 // @implements req.specsources.e5c4e56cf55c
+// @implements req.specsources.66dec2ed2552
 func checkSpecSources(root string, scope verificationScope, parsed *ParsedSpecs) {
 	if !scope.currentSpecs {
 		references, diagnostics := readChangeSources(root, scope)
@@ -60,19 +62,18 @@ func checkSpecSources(root string, scope verificationScope, parsed *ParsedSpecs)
 		parsed.Diagnostics = append(parsed.Diagnostics, sourcePolicyDiagnostics(registry.require, *parsed)...)
 	}
 	uses := scopeSourceUses(*parsed)
-	if len(uses) == 0 {
-		return
-	}
-	lock, err := readSourceLock(scope.files(), root)
-	if err != nil && !errors.Is(err, errLockMissing) {
-		parsed.Diagnostics = append(parsed.Diagnostics, diagnostic("SOURCE_LOCK_MALFORMED", "error",
-			fmt.Sprintf("The source lock %s is not valid: %v. Fix it or remove it and run `stele sources resolve`.",
-				sourceLockFile, err), sourceLockFile, 1, ""))
-		lock = SourceLock{}
-	}
 	checker := sourceChecker{
-		root: root, registry: registry, lock: lock, git: map[string]gitCheck{},
-		unavailable: map[string]bool{},
+		root: root, registry: registry, git: map[string]gitCheck{}, unavailable: map[string]bool{},
+	}
+	if slices.ContainsFunc(uses, func(use scopeSourceUse) bool { return registry.inUse(use.reference) }) {
+		lock, err := readSourceLock(scope.files(), root)
+		if err != nil && !errors.Is(err, errLockMissing) {
+			parsed.Diagnostics = append(parsed.Diagnostics, diagnostic("SOURCE_LOCK_MALFORMED", "error",
+				fmt.Sprintf("The source lock %s is not valid: %v. Fix it or remove it and run `stele sources resolve`.",
+					sourceLockFile, err), sourceLockFile, 1, ""))
+			lock = SourceLock{}
+		}
+		checker.lock = lock
 	}
 	for _, use := range uses {
 		parsed.Diagnostics = append(parsed.Diagnostics, checker.check(use)...)
@@ -97,7 +98,9 @@ type sourceChecker struct {
 	unavailable map[string]bool
 }
 
-// check reports the findings of one reference.
+// check reports the findings of one reference: an undeclared source when
+// the project has a registry, a locator no adapter resolves, and for a
+// reference in use what the lock and Git say about it.
 func (checker sourceChecker) check(use scopeSourceUse) []Diagnostic {
 	reference := use.reference
 	if reference.none() {
@@ -107,16 +110,23 @@ func (checker sourceChecker) check(use scopeSourceUse) []Diagnostic {
 		return diagnostic(code, severity, message, reference.At.Path, reference.At.Line, use.identity)
 	}
 	source, configured := checker.registry.sources[reference.Source]
-	if !configured {
-		return []Diagnostic{at("SOURCE_UNKNOWN", "error", fmt.Sprintf(
-			"The source %s is not declared in stele.config.json; declared sources: %s.", reference.Source,
-			declaredSourceNames(checker.registry)))}
+	switch {
+	case !configured && len(checker.registry.sources) > 0:
+		return []Diagnostic{at("SOURCE_UNKNOWN", "warning", fmt.Sprintf(
+			"The source %s is not declared in stele.config.json, so the reference is attribution only; declared "+
+				"sources: %s.", reference.Source, declaredSourceNames(checker.registry)))}
+	case reference.Locator == "":
+		return nil
+	case source.Adapter == "":
+		return []Diagnostic{at("SOURCE_NO_ADAPTER", "warning", fmt.Sprintf(
+			"The source %s has no adapter, so the locator %s is not resolved; configure an adapter for the source, "+
+				"or remove the locator.", reference.Source, reference.Resolve))}
 	}
 	entry, locked := checker.lock.entry(reference.key())
 	if !locked {
 		return []Diagnostic{at("SOURCE_UNRESOLVED", "error", fmt.Sprintf(
 			"The reference %s %s has no entry in %s; run `stele sources resolve`, or `stele sources record` "+
-				"with what you read for a recorded source.", reference.Source, reference.Locator, sourceLockFile))}
+				"with what you read for a recorded source.", reference.Source, reference.Resolve, sourceLockFile))}
 	}
 	diagnostics := make([]Diagnostic, 0)
 	if excerptMismatch(entry) {
@@ -199,16 +209,13 @@ func sourcePolicyDiagnostics(require string, parsed ParsedSpecs) []Diagnostic {
 	if require != requireSourcesWarn && require != requireSourcesError {
 		return nil
 	}
-	changeCovered := false
-	for _, reference := range parsed.ChangeSources {
-		changeCovered = changeCovered || reference.appliesToItems()
-	}
+	changeCovered := len(parsed.ChangeSources) > 0
 	severity := choose(require == requireSourcesError, "error", "warning")
 	diagnostics := make([]Diagnostic, 0)
 	missing := func(kind, id, title string, at Source) {
 		diagnostics = append(diagnostics, diagnostic("SOURCE_MISSING", severity, fmt.Sprintf(
 			"The %s %q has no source reference of its own, of its requirement, or of its change; record where it "+
-				"came from, or none assumption.", kind, title), at.Path, at.Line, id))
+				"came from, or none with a reason.", kind, title), at.Path, at.Line, id))
 	}
 	for _, requirement := range parsed.Requirements {
 		requirementCovered := changeCovered || len(requirement.Sources) > 0

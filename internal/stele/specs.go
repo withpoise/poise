@@ -271,7 +271,7 @@ func (parser *specFileParser) parseBlockMetadata(meta metadataLine) bool {
 	case metadataLink:
 		return parser.parseReliesOnLine(meta.value)
 	case metadataSource:
-		return parser.parseSourceLine(meta.value)
+		return parser.parseSourceLine(meta)
 	}
 	return false
 }

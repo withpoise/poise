@@ -68,18 +68,30 @@ In a project that uses [sources](/guide/sources), each current requirement and s
 
 Lineage is derived only from the delta specifications of the archived changes, never from Git history. A requirement is followed by its Verification-ID, and through a rename without a requirement block by its title, so a renamed requirement keeps its history. A scenario lists only the changes that first declared it or changed its title or text, so a modification that carries an unchanged scenario along does not claim it. Archive folders are ordered by name, so two changes archived on the same day are ordered by change ID.
 
-Every reference has the same form:
+Every reference has the same form. Only `source` is always present:
 
 ```json
-{ "source": "legacy", "locator": "app/models/rent.rb#L10-L42", "relation": "contradicts",
-  "title": "app/models/rent.rb:10-42", "url": "https://github.com/acme/legacy-rails/blob/4f2a…/app/models/rent.rb#L10-L42",
-  "version": "4f2a0c1d…", "digest": "sha256:…", "resolved": true,
-  "drift": { "status": "changed", "observedAt": "2026-10-03T07:00:00Z" } }
+{ "source": "legacy", "sourceTitle": "Legacy Rails app", "reference": "rent split",
+  "resolve": "legacy:app/models/rent.rb#L10-L42",
+  "url": "https://github.com/acme/legacy-rails/blob/4f2a…/app/models/rent.rb#L10-L42",
+  "resolved": { "title": "app/models/rent.rb:10-42", "version": "4f2a0c1d…", "digest": "sha256:…",
+                "drift": { "status": "changed", "observedAt": "2026-10-03T07:00:00Z" } } }
 ```
 
-`resolved` is `false` when the lock has no entry for the reference, and absent for `none assumption`. `drift` is present only for an entry with drift. The project snapshot carries no excerpt text: the review snapshot of the same scope has the lock entries with their excerpts in `sourceEntries`.
+| Field | Meaning |
+|---|---|
+| `source` | The source name, or `none` for behavior no source supports. |
+| `sourceTitle` | The source's `title` from `stele.config.json`, when it has one. |
+| `reference` | The free text that names what was read, such as `ADM-CHG-01`. Absent for `none`. |
+| `note` | The reason of a `none` reference, such as `inferred from the legacy admin UI`, when it has one. |
+| `resolve` | The resolve part as written: a link, or `<source>:<locator>`. |
+| `url` | The link of a link resolve part, or the URL of the reference's lock entry. |
+| `resolved` | For a locator of a source with an adapter, what the lock recorded: `title`, `version`, `digest`, and `drift` when the entry has drift. |
+| `unresolved` | `true` for a locator of a source with an adapter that has no lock entry. |
 
-The complete snapshot also carries `sourceCoverage`, for a source browser: one entry per configured source in name order, with its `adapter`, a Git source's `revision`, and every referenced `locator` with its `title`, `url`, `digest`, `drift` status, `resolved`, and `referencedBy` (each requirement, scenario, or change with its `scope`, and `archived` for an archived change). An outline or capability page leaves `sourceCoverage` out; the digest covers it.
+An attribution-only reference is just `{ "source": "notion", "reference": "ADM-CHG-01" }`, and a link adds `resolve` and `url` and nothing else: neither is ever locked, so neither has `resolved` or `unresolved`. The project snapshot carries no excerpt text: the review snapshot of the same scope has the lock entries with their excerpts in `sourceEntries`.
+
+The complete snapshot also carries `sourceCoverage`, for a source browser: one entry per source that `stele.config.json` declares or a reference uses, in name order, with its `title`, `adapter`, and a Git source's `revision` when configured, and `references`: every distinct `reference` and `resolve` of that source in byte order, with `url`, `resolved` or `unresolved` as for a reference, and `referencedBy` (each requirement, scenario, or change with its `scope`, and `archived` for an archived change). An outline or capability page leaves `sourceCoverage` out; the digest covers it.
 
 Each lock entry with drift that a reference in use points to adds a `staleness` attention item with code `source-drift`: on the item that holds the reference, on the change for a proposal reference, or, for an archived change's proposal, on the first current requirement whose lineage names it. Drift is for people only. It never fails anything and never changes a verdict or a stage.
 

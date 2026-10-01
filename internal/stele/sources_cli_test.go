@@ -15,7 +15,7 @@ func recordedProject(t *testing.T) string {
 		"notion": map[string]any{"adapter": "recorded"},
 		"legacy": map[string]any{"adapter": "git", "repository": "../legacy", "revision": sourceTestRevision},
 	}, "")
-	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: notion 3f2a9c"))
+	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: notion 3f2a9c notion:3f2a9c"))
 	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil, nil))
 	return root
 }

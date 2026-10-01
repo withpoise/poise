@@ -2,6 +2,7 @@ package stele
 
 import (
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -37,9 +38,13 @@ func TestReviewShowsAChangeWithItsSources(t *testing.T) {
 	sourceConfigJSON(t, root, map[string]any{
 		"notion": map[string]any{"adapter": "recorded"}, "legacy": map[string]any{"adapter": "recorded"},
 	}, "")
-	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: notion prd"))
-	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil,
-		[]string{"<!-- source: legacy rent.rb#L1-L4 -->"}))
+	writeFixture(t, root, "openspec/changes/split/proposal.md",
+		sourceProposal("- Source: notion ADM-CHG-01 notion:prd"))
+	content := sourceSpecV2(nil, []string{"<!-- source: legacy rent split legacy:rent.rb#L1-L4 -->"}) +
+		"\n#### Scenario: Split between three\n<!-- id: scn.rent.555555555555 -->\n" +
+		"<!-- source: notion ADM-CHG-02 https://www.notion.so/acme/ADM-CHG-02 -->\n" +
+		"- **WHEN** three tenants share a home\n- **THEN** each pays a third\n"
+	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", content)
 	drifted(t, root, writeLock(t, root, map[string]string{"notion prd": "PRD"}), "prd")
 	snapshot, err := ComposeReviewSnapshot(root, ReviewRequest{
 		Phase: reviewPhasePlan,
@@ -48,14 +53,20 @@ func TestReviewShowsAChangeWithItsSources(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(snapshot.ChangeSources) != 1 || snapshot.ChangeSources[0].Drift == nil ||
-		snapshot.ChangeSources[0].Drift.Status != driftChanged || snapshot.ChangeSources[0].Title != "Title of prd" {
+	changeSource := snapshot.ChangeSources[0]
+	if len(snapshot.ChangeSources) != 1 || changeSource.Resolved == nil || changeSource.Resolved.Drift == nil ||
+		changeSource.Resolved.Drift.Status != driftChanged || changeSource.Resolved.Title != "Title of prd" ||
+		changeSource.Reference != "ADM-CHG-01" {
 		t.Fatalf("change sources = %#v", snapshot.ChangeSources)
 	}
 	scenario := snapshot.Plan.Requirements[0].Scenarios[0]
-	if len(scenario.Sources) != 1 || scenario.Sources[0].Locator != "rent.rb#L1-L4" ||
-		*scenario.Sources[0].Resolved || len(snapshot.Plan.Scenarios[0].Sources) != 1 {
+	if len(scenario.Sources) != 1 || scenario.Sources[0].Resolve != "legacy:rent.rb#L1-L4" ||
+		!scenario.Sources[0].Unresolved || len(snapshot.Plan.Scenarios[0].Sources) != 1 {
 		t.Fatalf("scenario sources = %#v", scenario.Sources)
+	}
+	link := snapshot.Plan.Requirements[0].Scenarios[1].Sources[0]
+	if link.URL != "https://www.notion.so/acme/ADM-CHG-02" || link.Resolved != nil || link.Unresolved {
+		t.Fatalf("link = %#v", link)
 	}
 	if len(snapshot.SourceEntries) != 1 || snapshot.SourceEntries[0].Excerpt.Text != "PRD" ||
 		snapshot.SourceEntries[0].Drift.Excerpt.Text != "PRD v2" {
@@ -64,7 +75,10 @@ func TestReviewShowsAChangeWithItsSources(t *testing.T) {
 	codes := attentionCodes(snapshot.Attention)
 	unresolved := slices.Index(codes, "missing:source-unresolved:scenario")
 	drift := slices.Index(codes, "staleness:source-drift:change")
-	if unresolved < 0 || drift < 0 || drift > unresolved {
+	sourceItems := slices.DeleteFunc(slices.Clone(codes), func(code string) bool {
+		return !strings.Contains(code, ":source-")
+	})
+	if unresolved < 0 || drift < 0 || drift > unresolved || len(sourceItems) != 2 {
 		t.Fatalf("attention = %v", codes)
 	}
 	focused, err := ComposeReviewSnapshot(root, ReviewRequest{
@@ -111,7 +125,7 @@ func TestReviewOfTheCurrentSpecificationsShowsLineage(t *testing.T) {
 	requirement, _ := projectItem(t, project, lineageRequirement)
 	reviewed := review.Implementation.Specifications[0].Requirements[0]
 	if lineageSummary(reviewed.Lineage) != lineageSummary(requirement.Lineage) ||
-		reviewed.Lineage[0].Sources[0].Digest != requirement.Lineage[0].Sources[0].Digest {
+		reviewed.Lineage[0].Sources[0].Resolved.Digest != requirement.Lineage[0].Sources[0].Resolved.Digest {
 		t.Fatalf("review lineage = %#v", reviewed.Lineage)
 	}
 	if len(review.SourceEntries) != 2 || review.SourceEntries[0].Locator != "ENG-1" ||

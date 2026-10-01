@@ -36,8 +36,8 @@ var (
 	environmentName    = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 )
 
-// sourceFields are the fields each adapter kind accepts besides adapter and
-// excerpt.
+// sourceFields are the fields each adapter kind accepts besides title,
+// adapter, and excerpt.
 var sourceFields = map[string][]string{
 	sourceAdapterGit:      {"repository", "revision", "browse"},
 	sourceAdapterCommand:  {"command", "timeout", "options"},
@@ -47,7 +47,11 @@ var sourceFields = map[string][]string{
 
 // sourceConfig is one source of the registry.
 type sourceConfig struct {
-	Name    string
+	Name string
+	// Title is the display name snapshots show beside the source name.
+	Title string
+	// Adapter is the adapter kind, empty for a source whose references are
+	// attribution only.
 	Adapter string
 	// Excerpt tells whether the lock stores excerpt text for the source.
 	Excerpt bool
@@ -81,6 +85,12 @@ func (registry *sourceRegistry) names() []string {
 	}
 	sort.Strings(names)
 	return names
+}
+
+// inUse reports whether a reference is in use for the lock: its resolve part
+// is a locator of a configured source with an adapter.
+func (registry *sourceRegistry) inUse(reference SourceRef) bool {
+	return reference.Locator != "" && registry.sources[reference.Source].Adapter != ""
 }
 
 // sourceConfigError names the source and field of an invalid configuration.
@@ -135,7 +145,12 @@ func parseSourceConfig(name string, raw json.RawMessage) (sourceConfig, error) {
 	if err := json.Unmarshal(raw, &fields); err != nil || fields == nil {
 		return source, sourceConfigError(name, "adapter", "the source must be an object")
 	}
-	if err := json.Unmarshal(fields["adapter"], &source.Adapter); err != nil || sourceFields[source.Adapter] == nil {
+	if value, found := fields["title"]; found && (json.Unmarshal(value, &source.Title) != nil ||
+		strings.TrimSpace(source.Title) == "" || strings.ContainsAny(source.Title, "\r\n")) {
+		return source, sourceConfigError(name, "title", "title must be a non-empty single-line display name")
+	}
+	if value, found := fields["adapter"]; found && (json.Unmarshal(value, &source.Adapter) != nil ||
+		sourceFields[source.Adapter] == nil) {
 		return source, sourceConfigError(name, "adapter", "adapter must be git, command, mcp, or recorded")
 	}
 	keys := make([]string, 0, len(fields))
@@ -144,7 +159,11 @@ func parseSourceConfig(name string, raw json.RawMessage) (sourceConfig, error) {
 	}
 	sort.Strings(keys)
 	for _, key := range keys {
-		if key != "adapter" && key != "excerpt" && !slices.Contains(sourceFields[source.Adapter], key) {
+		switch {
+		case key == "title" || (source.Adapter != "" && (key == "adapter" || key == "excerpt")):
+		case source.Adapter == "":
+			return source, sourceConfigError(name, key, "a source without an adapter has only a title")
+		case !slices.Contains(sourceFields[source.Adapter], key):
 			return source, sourceConfigError(name, key, "a "+source.Adapter+" source has no such field")
 		}
 	}

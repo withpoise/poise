@@ -24,7 +24,7 @@ func verifyChangeCode(t *testing.T, root string) (int, []Diagnostic) {
 func TestBehaviorWithoutASourceIsReportedByPolicy(t *testing.T) {
 	root := fixtureRoot(t)
 	content := sourceSpecV2(nil, nil) + "\n#### Scenario: Guess the rounding\n<!-- id: scn.rent.555555555555 -->\n" +
-		"<!-- source: none assumption -->\n- **THEN** cents go to the first tenant\n"
+		"<!-- source: none -->\n- **THEN** cents go to the first tenant\n"
 	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", content)
 	approvedPlan(t, root, "split")
 	baseline, _ := verifyChangeCode(t, root)
@@ -48,7 +48,7 @@ func TestBehaviorWithoutASourceIsReportedByPolicy(t *testing.T) {
 			t.Fatalf("%s: verify = %d, missing %v", item.policy, code, missing)
 		}
 	}
-	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: none assumption"))
+	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: notion ADM-CHG-01"))
 	if _, diagnostics := verifyChangeCode(t, root); hasDiagnostic(diagnostics, "SOURCE_MISSING") {
 		t.Fatal("a change-level reference must cover the change")
 	}

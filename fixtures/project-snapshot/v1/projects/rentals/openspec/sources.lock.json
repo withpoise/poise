@@ -30,34 +30,6 @@
       "resolvedAt": "2026-09-30T09:00:00Z"
     },
     {
-      "source": "linear",
-      "locator": "ENG-430",
-      "adapter": {
-        "name": "recorded"
-      },
-      "title": "Round rent shares",
-      "digest": "sha256:62e2ad7ef5bafc49c9909ff9a416e14785ee82124cb3e28b683fff3fcea2d504",
-      "excerpt": {
-        "text": "Shares must add up to the rent.",
-        "truncated": false
-      },
-      "resolvedAt": "2026-09-30T09:00:00Z"
-    },
-    {
-      "source": "linear",
-      "locator": "ENG-501",
-      "adapter": {
-        "name": "recorded"
-      },
-      "title": "Weekly rent",
-      "digest": "sha256:411e2704c461730a03f363eaf41bd412c1adac955801c362aeba20aad96e3120",
-      "excerpt": {
-        "text": "Some homes pay weekly.",
-        "truncated": false
-      },
-      "resolvedAt": "2026-09-30T09:00:00Z"
-    },
-    {
       "source": "notion",
       "locator": "prd-rent-split",
       "adapter": {

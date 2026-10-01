@@ -35,9 +35,10 @@ func gitSourceProject(t *testing.T) (root, legacy, legacyRevision, refactorRevis
 		},
 		"refactor": map[string]any{"adapter": "git", "repository": ".", "revision": refactorRevision},
 	}, "")
-	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: refactor lib/split.ts"))
+	writeFixture(t, root, "openspec/changes/split/proposal.md",
+		sourceProposal("- Source: refactor split helper refactor:lib/split.ts"))
 	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(
-		[]string{"<!-- source: legacy app/models/rent.rb#L10-L12 -->"}, nil))
+		[]string{"<!-- source: legacy rent split legacy:app/models/rent.rb#L10-L12 -->"}, nil))
 	return root, legacy, legacyRevision, refactorRevision
 }
 
@@ -102,8 +103,9 @@ func TestLocatorsThatDoNotResolveAreRefused(t *testing.T) {
 	root, _, legacyRevision, _ := gitSourceProject(t)
 	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(
 		[]string{
-			"<!-- source: legacy app/models/missing.rb -->", "<!-- source: legacy app/models/rent.rb#L90-L95 -->",
-			"<!-- source: legacy ../secrets.yml -->",
+			"<!-- source: legacy app/models/missing.rb legacy:app/models/missing.rb -->",
+			"<!-- source: legacy app/models/rent.rb#L90-L95 legacy:app/models/rent.rb#L90-L95 -->",
+			"<!-- source: legacy ../secrets.yml legacy:../secrets.yml -->",
 		}, nil))
 	code, stdout, _ := runSources(t, "", "resolve", "--root", root, "--json")
 	result := sourceResultJSON(t, stdout)
@@ -122,7 +124,7 @@ func TestLocatorsThatDoNotResolveAreRefused(t *testing.T) {
 		}
 	}
 	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(
-		[]string{"<!-- source: legacy app/models/rent.rb#L10-L12 -->"}, nil))
+		[]string{"<!-- source: legacy rent split legacy:app/models/rent.rb#L10-L12 -->"}, nil))
 	writeFixture(t, root, "openspec/changes/split/proposal.md", "## Why\n\nSplit.\n")
 	lock := SourceLock{SchemaVersion: 1, Entries: []SourceLockEntry{lockEntryOf(
 		sourceConfig{Name: "legacy"}, "app/models/rent.rb#L10-L12", gitSourceAdapter,
@@ -132,11 +134,11 @@ func TestLocatorsThatDoNotResolveAreRefused(t *testing.T) {
 		t.Fatal(err)
 	}
 	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(
-		[]string{"<!-- source: legacy app/models/rent.rb#L10-L12 -->"}, nil))
+		[]string{"<!-- source: legacy rent split legacy:app/models/rent.rb#L10-L12 -->"}, nil))
 	edited := strings.Replace(readTestFile(t, root, sourceLockFile), "rent.rb#L10-L12", "rent.rb#L90-L92", 2)
 	writeFixture(t, root, sourceLockFile, edited)
 	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(
-		[]string{"<!-- source: legacy app/models/rent.rb#L90-L92 -->"}, nil))
+		[]string{"<!-- source: legacy app/models/rent.rb#L90-L92 legacy:app/models/rent.rb#L90-L92 -->"}, nil))
 	found := changeSourceFindings(t, root)
 	if len(found) != 1 || found[0].Code != "SOURCE_LOCATOR_UNRESOLVED" || !strings.Contains(found[0].Message,
 		"fewer than 92") {
@@ -176,9 +178,10 @@ func TestGitSourcesGivenByURLAreFetchedIntoTheCache(t *testing.T) {
 	sourceConfigJSON(t, root, map[string]any{"rules": map[string]any{
 		"adapter": "git", "repository": "file://" + remote, "revision": revision,
 	}}, "")
-	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: rules docs/rules.md#L2",
-		"- Source: rules docs", "- Source: rules bin.dat", "- Source: rules docs/rules.md#L3x",
-		"- Source: rules %zz", "- Source: rules docs/rules.md#L2-L1"))
+	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal(
+		"- Source: rules docs/rules.md#L2 rules:docs/rules.md#L2", "- Source: rules docs rules:docs",
+		"- Source: rules bin.dat rules:bin.dat", "- Source: rules docs/rules.md#L3x rules:docs/rules.md#L3x",
+		"- Source: rules %zz rules:%zz", "- Source: rules docs/rules.md#L2-L1 rules:docs/rules.md#L2-L1"))
 	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil, nil))
 	code, stdout, _ := runSources(t, "", "resolve", "--root", root, "--json")
 	result := sourceResultJSON(t, stdout)
@@ -196,7 +199,8 @@ func TestGitSourcesGivenByURLAreFetchedIntoTheCache(t *testing.T) {
 	if err := os.RemoveAll(filepath.Join(root, ".stele")); err != nil {
 		t.Fatal(err)
 	}
-	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: rules docs/rules.md#L2"))
+	writeFixture(t, root, "openspec/changes/split/proposal.md",
+		sourceProposal("- Source: rules docs/rules.md#L2 rules:docs/rules.md#L2"))
 	if code, stdout, stderr := runSources(t, "", "resolve", "--root", root); code != 0 {
 		t.Fatalf("resolve = %d, %q, %q", code, stdout, stderr)
 	}
@@ -210,7 +214,8 @@ func TestGitSourceFetchFailuresAreReported(t *testing.T) {
 	sourceConfigJSON(t, root, map[string]any{"rules": map[string]any{
 		"adapter": "git", "repository": "file://" + filepath.Join(root, "missing"), "revision": sourceTestRevision,
 	}}, "")
-	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: rules docs/rules.md"))
+	writeFixture(t, root, "openspec/changes/split/proposal.md",
+		sourceProposal("- Source: rules docs/rules.md rules:docs/rules.md"))
 	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil, nil))
 	code, stdout, _ := runSources(t, "", "resolve", "--root", root, "--json")
 	if result := sourceResultJSON(t, stdout); code != 1 || len(result.Unresolved) != 1 ||
@@ -230,7 +235,7 @@ func TestGitSourceFetchFailuresAreReported(t *testing.T) {
 	sourceConfigJSON(t, blocked, map[string]any{"rules": map[string]any{
 		"adapter": "git", "repository": "file://" + remote, "revision": sourceTestRevision,
 	}}, "")
-	writeFixture(t, blocked, "openspec/changes/split/proposal.md", sourceProposal("- Source: rules a.md"))
+	writeFixture(t, blocked, "openspec/changes/split/proposal.md", sourceProposal("- Source: rules a.md rules:a.md"))
 	writeFixture(t, blocked, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil, nil))
 	writeFixture(t, blocked, ".stele", "not a directory\n")
 	code, stdout, _ = runSources(t, "", "resolve", "--root", blocked, "--json")

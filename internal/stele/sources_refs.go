@@ -2,24 +2,18 @@ package stele
 
 import (
 	"fmt"
+	"net/url"
 	"path/filepath"
 	"regexp"
 	"strings"
 )
 
-// Relations of a source reference to the behavior that holds it.
-const (
-	relationDerivedFrom = "derived-from"
-	relationContradicts = "contradicts"
-	relationDropped     = "dropped"
-	relationAssumption  = "assumption"
-)
+// deprecatedRelations are the relations of 0.1.0-rc.18 that Stele still
+// removes from the end of a reference, with a warning, until Stele 0.1.0.
+var deprecatedRelations = []string{"derived-from", "contradicts", "dropped", "assumption"}
 
 // sourceNone is the reference word for behavior no source supports.
 const sourceNone = "none"
-
-// sourceRelations are the relations a reference may name.
-var sourceRelations = []string{relationDerivedFrom, relationContradicts, relationDropped, relationAssumption}
 
 // sourceNamePattern is a source name: a lowercase letter followed by
 // lowercase letters, digits, or hyphens.
@@ -29,12 +23,21 @@ var sourceNamePattern = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
 var sourceLinePattern = regexp.MustCompile(`^Source:(.*)$`)
 
 // SourceRef is one source reference: a source line of a requirement or
-// scenario, or a change-level line of a proposal. Source is "none" and
-// Locator empty for `none assumption`.
+// scenario, or a change-level line of a proposal. Source is "none" for
+// behavior no source supports, with an optional Note as its reason.
 type SourceRef struct {
-	Source   string
-	Locator  string
-	Relation string
+	Source string
+	// Reference is the free text that names what was read.
+	Reference string
+	// Note is the reason of a none reference.
+	Note string
+	// Resolve is the resolve part as written: a link or `<source>:<locator>`.
+	Resolve string
+	// Link is the URL of a link resolve part.
+	Link string
+	// Locator is the text after `<source>:` of a locator resolve part, which
+	// the source's adapter resolves.
+	Locator string
 	// At is where the line is.
 	At Source
 }
@@ -49,74 +52,159 @@ func (reference SourceRef) none() bool {
 	return reference.Source == sourceNone
 }
 
-// parseSourceValue reads the value of a source line: a source name, a
-// locator, and an optional relation, or `none assumption`. It returns a
-// problem description for a malformed value.
+// sourceValue is a parsed source line value: the reference, or why it is
+// malformed, and the rewritten value when it uses a deprecated form.
+type sourceValue struct {
+	reference  SourceRef
+	problem    string
+	deprecated string
+}
+
+// parseSourceValue reads the value of a source line: `<source> <reference>
+// [<resolve>]`, or `none` with an optional reason. The last of at least three
+// tokens is the resolve part when it is a link or starts with the source's
+// own name and a colon.
 //
 // @implements req.specsources.5362cfff6707
-func parseSourceValue(value string) (SourceRef, string) {
+func parseSourceValue(value string) sourceValue {
 	tokens := strings.Fields(value)
 	switch {
 	case len(tokens) == 0:
-		return SourceRef{}, "it names no source"
+		return sourceValue{problem: "it names no source"}
+	case len(tokens) == 2 && tokens[0] == sourceNone && tokens[1] == "assumption":
+		return sourceValue{reference: SourceRef{Source: sourceNone}, deprecated: sourceNone}
 	case tokens[0] == sourceNone:
-		if len(tokens) != 2 || tokens[1] != relationAssumption {
-			return SourceRef{}, "none must be followed by exactly the relation assumption"
-		}
-		return SourceRef{Source: sourceNone, Relation: relationAssumption}, ""
+		return sourceValue{reference: SourceRef{Source: sourceNone, Note: strings.Join(tokens[1:], " ")}}
 	case !sourceNamePattern.MatchString(tokens[0]):
-		return SourceRef{}, fmt.Sprintf("%s is not a source name: a lowercase letter followed by lowercase "+
-			"letters, digits, or hyphens", tokens[0])
-	case len(tokens) == 1:
-		return SourceRef{}, "it has no locator after the source name " + tokens[0]
-	case len(tokens) > 3:
-		return SourceRef{}, "it has more than a source, a locator, and a relation"
+		return sourceValue{problem: fmt.Sprintf("%s is not a source name: a lowercase letter followed by lowercase "+
+			"letters, digits, or hyphens", tokens[0])}
 	}
-	reference := SourceRef{Source: tokens[0], Locator: tokens[1], Relation: relationDerivedFrom}
-	if len(tokens) == 3 {
-		if !contains(sourceRelations, tokens[2]) {
-			return SourceRef{}, fmt.Sprintf("%s is not a relation; use %s", tokens[2],
-				strings.Join(sourceRelations, ", "))
+	parsed := sourceValue{}
+	if len(tokens) >= 3 && contains(deprecatedRelations, tokens[len(tokens)-1]) {
+		tokens = tokens[:len(tokens)-1]
+		parsed.deprecated = strings.Join(tokens, " ")
+	}
+	if len(tokens) == 1 {
+		return sourceValue{problem: "it has no reference after the source name " + tokens[0]}
+	}
+	reference := SourceRef{Source: tokens[0]}
+	words := tokens[1:]
+	if len(tokens) >= 3 {
+		problem := ""
+		if reference, problem = withResolvePart(reference, tokens[len(tokens)-1]); problem != "" {
+			return sourceValue{problem: problem}
 		}
-		reference.Relation = tokens[2]
+		if reference.Resolve != "" {
+			words = tokens[1 : len(tokens)-1]
+		}
 	}
+	reference.Reference = strings.Join(words, " ")
+	parsed.reference = reference
+	return parsed
+}
+
+// withResolvePart records the last token of a reference as its resolve part
+// when it is a link or the reference's own source name and a colon, and
+// reports why a token that starts like one is not valid.
+func withResolvePart(reference SourceRef, last string) (SourceRef, string) {
+	if link, problem, isLink := sourceLink(last); isLink {
+		reference.Resolve, reference.Link = last, link
+		return reference, problem
+	}
+	locator, isLocator := strings.CutPrefix(last, reference.Source+":")
+	switch {
+	case !isLocator:
+		return reference, ""
+	case locator == "":
+		return reference, "the locator after " + last + " is empty"
+	}
+	reference.Resolve, reference.Locator = last, locator
 	return reference, ""
 }
 
+// sourceLink reads a token that starts like a link: isLink tells whether it
+// does, and problem why it is not an absolute URL with a host.
+func sourceLink(token string) (link, problem string, isLink bool) {
+	if !strings.HasPrefix(token, "http://") && !strings.HasPrefix(token, "https://") {
+		return "", "", false
+	}
+	parsed, err := url.Parse(token)
+	if err != nil || parsed.Host == "" {
+		return "", "the link " + token + " is not an absolute URL with a host", true
+	}
+	return token, "", true
+}
+
+// sourceLineDiagnostics reports a parsed value's problem as malformed, or
+// its deprecated form with the line rewritten in the form it was written.
+func sourceLineDiagnostics(parsed sourceValue, form, path string, line int) []Diagnostic {
+	if parsed.problem != "" {
+		return []Diagnostic{diagnostic("SOURCE_REF_MALFORMED", "error",
+			"The source line is malformed: "+parsed.problem+".", path, line, "")}
+	}
+	if parsed.deprecated == "" {
+		return nil
+	}
+	rewritten, _ := metadataText(metadataLine{key: metadataSource, value: parsed.deprecated}, form)
+	return []Diagnostic{diagnostic("SOURCE_REF_DEPRECATED", "warning",
+		"The source line uses a relation, which Stele 0.1.0 no longer accepts; write `"+rewritten+
+			"` and state a deliberate difference from the source in the text.", path, line, "")}
+}
+
 // parseSourceLine records a source line in a heading's metadata block and
-// returns true. A line elsewhere is reported as misplaced and stays text.
+// returns true. A line elsewhere is reported as misplaced, with the line to
+// write below the heading, and stays text.
 //
 // @implements req.specsources.5362cfff6707
-func (parser *specFileParser) parseSourceLine(value string) bool {
+func (parser *specFileParser) parseSourceLine(meta metadataLine) bool {
 	if !parser.metadata || parser.target == noIdentityTarget {
-		parser.diagnostics = append(parser.diagnostics, diagnostic("SOURCE_REF_MISPLACED", "error",
-			"A source line must be in the metadata block directly below a requirement or scenario heading.",
-			parser.path, parser.line, ""))
+		parser.diagnostics = append(parser.diagnostics, misplacedSourceLine(meta, parser.path, parser.line))
 		return false
 	}
-	reference, problem := parseSourceValue(value)
+	parsed := parseSourceValue(meta.value)
 	references := &parser.currentRequirement.Sources
 	if parser.target == scenarioIdentityTarget {
 		references = &parser.currentScenario.Sources
 	}
-	if problem == "" && repeatsSource(*references, reference) {
-		problem = "it repeats the source and locator of another source line of this heading"
+	if parsed.problem == "" && repeatsSource(*references, parsed.reference) {
+		parsed.problem = "it repeats the source and reference of another source line of this heading"
 	}
-	if problem != "" {
-		parser.diagnostics = append(parser.diagnostics, diagnostic("SOURCE_REF_MALFORMED", "error",
-			"The source line is malformed: "+problem+".", parser.path, parser.line, ""))
+	parser.diagnostics = append(parser.diagnostics, sourceLineDiagnostics(parsed, meta.form, parser.path,
+		parser.line)...)
+	if parsed.problem != "" {
 		return true
 	}
-	reference.At = Source{Path: parser.path, Line: parser.line}
-	*references = append(*references, reference)
+	parsed.reference.At = Source{Path: parser.path, Line: parser.line}
+	*references = append(*references, parsed.reference)
 	return true
 }
 
+// misplacedSourceLine warns about a source line outside a heading's metadata
+// block, showing it as a reference to move below the heading: unchanged when
+// it starts with a source name or none, and otherwise prefixed with
+// `<source>`.
+//
+// @implements req.specsources.5362cfff6707
+func misplacedSourceLine(meta metadataLine, path string, line int) Diagnostic {
+	value := strings.TrimSpace(meta.value)
+	first, _, _ := strings.Cut(value, " ")
+	if first != sourceNone && !sourceNamePattern.MatchString(first) {
+		value = "<source> " + value
+	}
+	// A misplaced comment has no `--` in its value, or it would not be metadata,
+	// so the rewritten line can always be written in the form of the line.
+	rewritten, _ := metadataText(metadataLine{key: metadataSource, value: value}, meta.form)
+	return diagnostic("SOURCE_REF_MISPLACED", "warning", "A source line is outside the metadata block of a "+
+		"requirement or scenario heading, so it stays text; to record it as a reference, write `"+rewritten+
+		"` directly below the heading.", path, line, "")
+}
+
 // repeatsSource reports whether references already name a reference's
-// source and locator.
+// source and reference, or a none reference's reason.
 func repeatsSource(references []SourceRef, reference SourceRef) bool {
 	for _, existing := range references {
-		if existing.key() == reference.key() {
+		if existing.Source == reference.Source && existing.Reference == reference.Reference &&
+			existing.Note == reference.Note {
 			return true
 		}
 	}
@@ -149,17 +237,16 @@ func proposalSources(content, path string) ([]SourceRef, []Diagnostic) {
 		if !isMetadata || meta.key != metadataSource {
 			continue
 		}
-		reference, problem := parseSourceValue(meta.value)
-		if problem == "" && repeatsSource(references, reference) {
-			problem = "it repeats the source and locator of another source line of this proposal"
+		parsed := parseSourceValue(meta.value)
+		if parsed.problem == "" && repeatsSource(references, parsed.reference) {
+			parsed.problem = "it repeats the source and reference of another source line of this proposal"
 		}
-		if problem != "" {
-			diagnostics = append(diagnostics, diagnostic("SOURCE_REF_MALFORMED", "error",
-				"The source line is malformed: "+problem+".", path, index+1, ""))
+		diagnostics = append(diagnostics, sourceLineDiagnostics(parsed, meta.form, path, index+1)...)
+		if parsed.problem != "" {
 			continue
 		}
-		reference.At = Source{Path: path, Line: index + 1}
-		references = append(references, reference)
+		parsed.reference.At = Source{Path: path, Line: index + 1}
+		references = append(references, parsed.reference)
 	}
 	return references, diagnostics
 }
@@ -178,11 +265,4 @@ func readChangeSources(root string, scope verificationScope) ([]SourceRef, []Dia
 		return []SourceRef{}, nil
 	}
 	return proposalSources(string(content), repositoryPath(root, path))
-}
-
-// appliesToItems reports whether a change-level reference applies to the
-// change's requirements and scenarios: every relation except dropped, which
-// records material the change does not carry over.
-func (reference SourceRef) appliesToItems() bool {
-	return reference.Relation != relationDropped
 }

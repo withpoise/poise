@@ -18,7 +18,7 @@ func commandSourceProject(t *testing.T, command []string, locators ...string) st
 	}}, "")
 	lines := make([]string, 0, len(locators))
 	for _, locator := range locators {
-		lines = append(lines, "- Source: docs "+locator)
+		lines = append(lines, "- Source: docs "+locator+" docs:"+locator)
 	}
 	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal(lines...))
 	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil, nil))
@@ -111,8 +111,8 @@ func TestErrorsOfSingleLocatorsAreReported(t *testing.T) {
 		"docs": map[string]any{"adapter": "command", "command": command},
 		"slow": map[string]any{"adapter": "command", "command": []string{"slow"}, "timeout": "1s"},
 	}, "")
-	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: docs alpha",
-		"- Source: docs gone", "- Source: slow page"))
+	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: docs alpha docs:alpha",
+		"- Source: docs gone docs:gone", "- Source: slow page slow:page"))
 	original := runSourceAdapter
 	t.Cleanup(func() { runSourceAdapter = original })
 	runSourceAdapter = func(directory string, command []string, input []byte, timeout time.Duration) (languageExchange,

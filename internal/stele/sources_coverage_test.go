@@ -84,7 +84,7 @@ func TestResolveReportsACacheThatCannotBeFetched(t *testing.T) {
 	sourceConfigJSON(t, root, map[string]any{"docs": map[string]any{
 		"adapter": "git", "repository": "file://" + remote, "revision": sourceTestRevision,
 	}}, "")
-	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: docs a.md"))
+	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: docs a.md docs:a.md"))
 	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil, nil))
 	lock := SourceLock{SchemaVersion: 1, Entries: []SourceLockEntry{lockEntryOf(sourceConfig{Name: "docs"}, "a.md",
 		gitSourceAdapter, resolvedContent{Title: "a.md", Version: sourceTestRevision, Text: "a\n"})}}
@@ -111,6 +111,10 @@ func TestRefreshReportsOtherAdapterErrors(t *testing.T) {
 	if result := sourceResultJSON(t, stdout); code != 1 || len(result.Unresolved) != 1 ||
 		!strings.Contains(result.Unresolved[0].Problem, "forbidden") {
 		t.Fatalf("refresh = %d, %#v", code, result)
+	}
+	if code, stdout, _ := runSources(t, "", "refresh", "--root", root); code != 1 ||
+		!strings.Contains(stdout, "not resolved: docs alpha: forbidden") {
+		t.Fatalf("refresh = %d, %q", code, stdout)
 	}
 }
 
@@ -143,7 +147,7 @@ func TestLineageSkipsWhatItCannotRead(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = os.Chmod(active, 0o644) })
-	history := loadProvenance(root, verificationScope{currentSpecs: true}, sourceView{})
+	history := loadProvenance(root, verificationScope{currentSpecs: true}, loadSourceView(verificationScope{}, root))
 	if got := lineageSummary(history.lineage[lineageRequirement]); got != "rent-split added" {
 		t.Fatalf("lineage = %q", got)
 	}
@@ -155,7 +159,8 @@ func TestLineageSkipsWhatItCannotRead(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = os.Chmod(current, 0o644) })
-	if history := loadProvenance(root, verificationScope{currentSpecs: true}, sourceView{}); len(history.pending) != 0 {
+	view := loadSourceView(verificationScope{}, root)
+	if history := loadProvenance(root, verificationScope{currentSpecs: true}, view); len(history.pending) != 0 {
 		t.Fatalf("pending without current specifications = %#v", history.pending)
 	}
 }
@@ -171,7 +176,7 @@ func TestLineageFollowsARenameWithItsModification(t *testing.T) {
 		lineageRequirementBlock("Charge monthly rent", "The system SHALL charge rent every month.", s1))
 	currentRent(t, root, lineageRequirementBlock("Charge monthly rent", "The system SHALL charge rent every month.",
 		s1))
-	history := loadProvenance(root, verificationScope{currentSpecs: true}, sourceView{})
+	history := loadProvenance(root, verificationScope{currentSpecs: true}, loadSourceView(verificationScope{}, root))
 	if got := lineageSummary(history.lineage[lineageRequirement]); got != "a added, b modified from Charge rent" {
 		t.Fatalf("lineage = %q", got)
 	}
@@ -180,7 +185,7 @@ func TestLineageFollowsARenameWithItsModification(t *testing.T) {
 func TestProjectAttentionKeepsTheDriftOfAnActiveChange(t *testing.T) {
 	root := fixtureRoot(t)
 	sourceConfigJSON(t, root, map[string]any{"notion": map[string]any{"adapter": "recorded"}}, "")
-	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: notion prd"))
+	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: notion prd notion:prd"))
 	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil, nil))
 	drifted(t, root, writeLock(t, root, map[string]string{"notion prd": "PRD"}), "prd")
 	snapshot := mustProject(t, root, ProjectRequest{})

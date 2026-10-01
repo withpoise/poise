@@ -93,7 +93,7 @@ value    = <any characters except "--", surrounding WSP trimmed>
 |---|---|
 | `Verification-ID: req.cart.2b3c4d5e6f7a` | `<!-- id: req.cart.2b3c4d5e6f7a -->` |
 | `Relies on: req.cart.2b3c4d5e6f7a (Add items)` | `<!-- relies-on: req.cart.2b3c4d5e6f7a (Add items) -->` |
-| `Source: legacy app/models/cart.rb#L10-L42` | `<!-- source: legacy app/models/cart.rb#L10-L42 -->` |
+| `Source: legacy cart rules legacy:app/models/cart.rb#L10-L42` | `<!-- source: legacy cart rules legacy:app/models/cart.rb#L10-L42 -->` |
 | `Targets: ios` | `Targets: ios` (unchanged) |
 
 Stele reads a comment exactly as the line it stands for: the same metadata block, placement rules, diagnostics, and source line, and it is never part of requirement or scenario text. A `source` line names where a requirement's or scenario's behavior came from; see [Specification sources](/guide/sources). Everything the documentation says about a `Verification-ID:` or `Relies on:` line applies to both forms. Any other HTML comment is ordinary text. An `id` comment needs exactly one value without spaces, as a `Verification-ID:` line does.
