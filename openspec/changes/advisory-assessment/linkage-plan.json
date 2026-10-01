@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 2,
+  "changeId": "advisory-assessment",
+  "scenarios": {
+    "scn.advisoryreview.cf838173accd": {
+      "evidence": [
+        {
+          "id": "scn.advisoryreview.cf838173accd.unit",
+          "level": "unit",
+          "rationale": "Validation is pure logic over a decoded document and a composed snapshot; an in-process call with a temporary change project proves acceptance.",
+          "placement": "internal/stele/advisory_test.go"
+        }
+      ]
+    },
+    "scn.advisoryreview.72711f37dc9a": {
+      "evidence": [
+        {
+          "id": "scn.advisoryreview.72711f37dc9a.unit",
+          "level": "unit",
+          "rationale": "Each rejection rule (unknown ID, path outside changedFiles, link and raw HTML, schema version, unknown field, length) is a branch of the validator; a table-driven in-process test reaches every one and checks no file is written.",
+          "placement": "internal/stele/advisory_test.go"
+        }
+      ]
+    },
+    "scn.advisoryreview.cae59cb56ace": {
+      "evidence": [
+        {
+          "id": "scn.advisoryreview.cae59cb56ace.unit",
+          "level": "unit",
+          "rationale": "Replacement is a temp-file-and-rename in one directory; a temporary project shows the other phase's file is byte-identical. No outside tool is involved.",
+          "placement": "internal/stele/advisory_test.go"
+        }
+      ]
+    },
+    "scn.advisoryreview.ec11b585655f": {
+      "evidence": [
+        {
+          "id": "scn.advisoryreview.ec11b585655f.unit",
+          "level": "unit",
+          "rationale": "The risk is the digest and changedFiles picking up the advisory file; composing the snapshot in process in a temporary git fixture (fixtureGit) before and after writing it, uncommitted, proves both exclusions.",
+          "placement": "internal/stele/advisory_test.go, using fixtureGit like review_git_test.go"
+        }
+      ]
+    },
+    "scn.advisoryreview.858f23e41ef9": {
+      "evidence": [
+        {
+          "id": "scn.advisoryreview.858f23e41ef9.unit",
+          "level": "unit",
+          "rationale": "Staleness is a digest comparison in the projection; editing an implementation file in a temporary project and recomposing is enough.",
+          "placement": "internal/stele/advisory_test.go"
+        }
+      ]
+    },
+    "scn.advisoryreview.a99a35bcf145": {
+      "evidence": [
+        {
+          "id": "scn.advisoryreview.a99a35bcf145.unit",
+          "level": "unit",
+          "rationale": "The invalid state is the projection's error path for unreadable or non-matching files; composing in process shows the problems and an otherwise unchanged snapshot.",
+          "placement": "internal/stele/advisory_test.go"
+        }
+      ]
+    },
+    "scn.advisoryreview.1fe66a0e51c0": {
+      "evidence": [
+        {
+          "id": "scn.advisoryreview.1fe66a0e51c0.unit",
+          "level": "unit",
+          "rationale": "Isolation is proven by comparing in-process check results, snapshot status, attention, actions, and archive eligibility with and without an uncommitted advisory in a temporary git fixture; the archive eligibility path already runs in process with stubbed OpenSpec.",
+          "placement": "internal/stele/advisory_test.go, beside archive_test.go helpers"
+        }
+      ]
+    },
+    "scn.advisoryreview.9a7e88c61df3": {
+      "evidence": [
+        {
+          "id": "scn.advisoryreview.9a7e88c61df3.unit",
+          "level": "unit",
+          "rationale": "Generation's risks are the input it sends and the fields core stamps; a small shell script as the configured command records its stdin and prints a document, called through the in-process service and CLI entry point. A real model would add nothing Stele controls.",
+          "placement": "internal/stele/advisory_generate_test.go"
+        }
+      ]
+    },
+    "scn.advisoryreview.88cb8719a7d7": {
+      "evidence": [
+        {
+          "id": "scn.advisoryreview.88cb8719a7d7.unit",
+          "level": "unit",
+          "rationale": "Failure, timeout (with a sleeping child and a short timeoutSeconds), and invalid output are branches of the runner; stand-in scripts reach each in process and show the earlier advisory is unchanged and the child is gone.",
+          "placement": "internal/stele/advisory_generate_test.go"
+        }
+      ]
+    },
+    "scn.advisoryreview.05f91efabd4d": {
+      "evidence": [
+        {
+          "id": "scn.advisoryreview.05f91efabd4d.unit",
+          "level": "unit",
+          "rationale": "Bounding is arithmetic over diff text; injecting large diffs through the diff function in process proves the 64 KiB and 1 MiB cuts and the truncated marks.",
+          "placement": "internal/stele/advisory_generate_test.go"
+        }
+      ]
+    },
+    "scn.advisoryreview.81c583302cd1": {
+      "evidence": [
+        {
+          "id": "scn.advisoryreview.81c583302cd1.unit",
+          "level": "unit",
+          "rationale": "Recording is validation plus storage with core-stamped fields; the in-process CLI entry point used by the other command tests is enough.",
+          "placement": "internal/stele/advisory_cli_test.go, beside archive_cli_test.go"
+        }
+      ]
+    },
+    "scn.advisoryreview.a77ed97c0111": {
+      "evidence": [
+        {
+          "id": "scn.advisoryreview.a77ed97c0111.unit",
+          "level": "unit",
+          "rationale": "The stale and invalid refusals are branches before any write; the in-process CLI entry point shows the exit code and an unchanged directory.",
+          "placement": "internal/stele/advisory_cli_test.go"
+        }
+      ]
+    },
+    "scn.advisoryreview.804c31bb65d1": {
+      "evidence": [
+        {
+          "id": "scn.advisoryreview.804c31bb65d1.unit",
+          "level": "unit",
+          "rationale": "The MCP tool is a schema and a guard over the record service; the existing in-process MCP server test harness calls it over framed JSON-RPC, like the other mutation tools.",
+          "placement": "internal/stele/mcp_tools_test.go"
+        }
+      ]
+    },
+    "scn.advisoryreview.8696137208a6": {
+      "evidence": [
+        {
+          "id": "scn.advisoryreview.8696137208a6.unit",
+          "level": "unit",
+          "rationale": "The routes are handlers on the workspace host; httptest against the handler with a stand-in advisor, as review_host_archive_test.go does, proves the bodies and requestedBy for local and remote actors.",
+          "placement": "internal/stele/review_host_advisory_test.go"
+        }
+      ]
+    },
+    "scn.advisoryreview.31a82360948e": {
+      "evidence": [
+        {
+          "id": "scn.advisoryreview.31a82360948e.unit",
+          "level": "unit",
+          "rationale": "Each refusal is a handler branch; httptest with a held advisory lock (busy), no command (unavailable), an earlier digest (stale), and a failing script (failed) proves codes and that nothing is written.",
+          "placement": "internal/stele/review_host_advisory_test.go"
+        }
+      ]
+    },
+    "scn.advisoryreview.fff914192620": {
+      "evidence": [
+        {
+          "id": "scn.advisoryreview.fff914192620.unit",
+          "level": "unit",
+          "rationale": "Cancellation follows the request context into the process group; cancelling an httptest request while a sleeping stand-in runs proves the child stops and nothing is written.",
+          "placement": "internal/stele/review_host_advisory_test.go"
+        }
+      ]
+    },
+    "scn.advisoryreview.1ca678115fae": {
+      "evidence": [
+        {
+          "id": "scn.advisoryreview.1ca678115fae.e2e",
+          "level": "e2e",
+          "rationale": "The example is only useful as configured by a user: an argv in stele.config.json, a real Node child, and the installed executable. Running the packed stele with a stand-in claude on PATH proves that whole path without a model or network.",
+          "placement": "tests/cli.test.mts, beside the other installed-CLI tests"
+        }
+      ]
+    }
+  }
+}
