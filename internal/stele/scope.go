@@ -321,9 +321,7 @@ func repositoryPath(root, file string) string {
 func declaredIdentities(repo repoFiles, root string) (map[string]bool, map[string]bool, error) {
 	declared := make(map[string]bool)
 	live := make(map[string]bool)
-	files := repo.walk(filepath.Join(root, "openspec"), func(path string) bool {
-		return isSpecPath(path)
-	})
+	files := repo.walk(filepath.Join(root, "openspec"), isSpecPath)
 	for _, file := range files {
 		content, err := repo.readFile(file)
 		if err != nil {
