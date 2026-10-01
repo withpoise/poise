@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0-rc.17 — Release candidate
+
 - The embedded review renderer is `@stele/review-ui` `0.1.0-rc.5`: the browser workspace's specification browser shows planned capability folders in a project that has no specifications yet.
 
 ## 0.1.0-rc.16 — Release candidate
