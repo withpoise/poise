@@ -27,8 +27,7 @@ type commandResult struct {
 }
 
 // @verifies scn.init.cbf5781012fa.e2e
-// @verifies scn.distribution.2fd74e858b60.e2e
-// @verifies scn.distribution.b51579c78185.e2e
+// @verifies scn.distribution.2fd74e858b60.e2e @verifies scn.distribution.b51579c78185.e2e
 // @verifies scn.validate.10388560c2dc.e2e
 // @verifies scn.terminalreport.cd40642c50e6.e2e
 // @verifies scn.validate.ddff25a243df.e2e
