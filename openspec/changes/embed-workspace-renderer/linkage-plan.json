@@ -8,27 +8,15 @@
           "id": "scn.reviewuiembedding.026de439a264.e2e",
           "level": "e2e",
           "rationale": "Only the packed and installed release executable proves the workspace bytes were extracted, embedded under the reviewui build tag, and served offline without npm; an in-process test would use files the build never shipped.",
-          "placement": "tests/review_ui_package_test.go, beside TestInstalledEmbeddedReviewWorksWithoutNPMOrNetwork, gated on STELE_EMBED_REVIEW_UI=1"
-        }
-      ]
-    },
-    "scn.reviewuiembedding.cff3974e3e08": {
-      "evidence": [
-        {
-          "id": "scn.reviewuiembedding.cff3974e3e08.unit",
-          "level": "unit",
-          "rationale": "Pin validation and archive inventory checks are pure functions over a pin and a tar archive; altered pins and an archive with a removed workspace file exercise every refusal without GitHub.",
-          "placement": "tests/review-ui-release.test.mts, beside the existing pin and archive rejection tests"
-        }
-      ]
-    },
-    "scn.reviewuiembedding.11272fd6979e": {
-      "evidence": [
-        {
-          "id": "scn.reviewuiembedding.11272fd6979e.unit",
-          "level": "unit",
-          "rationale": "Renderer selection is in-process: replacing the embedded files with a stub workspace entry and passing a temporary --renderer directory shows which bytes the host serves.",
-          "placement": "internal/stele/review_open_test.go, beside the existing stele open renderer tests"
+          "placement": "tests/review_ui_package_test.go, beside TestInstalledEmbeddedReviewWorksWithoutNPMOrNetwork, gated on STELE_EMBED_REVIEW_UI=1",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:14bd0f321d75e39455226abfc74f872d4637ba3134aba79ce27a68166fb4b5fe",
+            "via": "agent-confirmed",
+            "revision": "822023eaa930998345dcf44aaea2a6e3e7f4c244",
+            "decision": "sha256:3776d2344f2bf4736f5009c7a6b1b1bd301abf9d42a150533005a1f6beeb8c6d"
+          }
         }
       ]
     },
@@ -38,7 +26,51 @@
           "id": "scn.reviewuiembedding.044c138db60c.unit",
           "level": "unit",
           "rationale": "The refusal happens before listening; with no embedded files and stubbed listener and browser launcher, the test proves the message, exit code, and that nothing opened.",
-          "placement": "internal/stele/review_open_test.go, beside the existing stele open refusal tests"
+          "placement": "internal/stele/review_open_test.go, beside the existing stele open refusal tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:9ae784aac7bcfd94e402b2630400f8f401e8f9c5be0261e0ad9d1ff4e33ba8d7",
+            "via": "agent-confirmed",
+            "revision": "822023eaa930998345dcf44aaea2a6e3e7f4c244",
+            "decision": "sha256:3776d2344f2bf4736f5009c7a6b1b1bd301abf9d42a150533005a1f6beeb8c6d"
+          }
+        }
+      ]
+    },
+    "scn.reviewuiembedding.11272fd6979e": {
+      "evidence": [
+        {
+          "id": "scn.reviewuiembedding.11272fd6979e.unit",
+          "level": "unit",
+          "rationale": "Renderer selection is in-process: replacing the embedded files with a stub workspace entry and passing a temporary --renderer directory shows which bytes the host serves.",
+          "placement": "internal/stele/review_open_test.go, beside the existing stele open renderer tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:11b85aabe652ee6b663107a1583682d8f314bfdc8b9dd69f97aa87e2b8392065",
+            "via": "agent-confirmed",
+            "revision": "822023eaa930998345dcf44aaea2a6e3e7f4c244",
+            "decision": "sha256:3776d2344f2bf4736f5009c7a6b1b1bd301abf9d42a150533005a1f6beeb8c6d"
+          }
+        }
+      ]
+    },
+    "scn.reviewuiembedding.cff3974e3e08": {
+      "evidence": [
+        {
+          "id": "scn.reviewuiembedding.cff3974e3e08.unit",
+          "level": "unit",
+          "rationale": "Pin validation and archive inventory checks are pure functions over a pin and a tar archive; altered pins and an archive with a removed workspace file exercise every refusal without GitHub.",
+          "placement": "tests/review-ui-release.test.mts, beside the existing pin and archive rejection tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:e26b3ef7b285591a5e2026524fc77ad1a876113b322715c1aa005be70b2b50e4",
+            "via": "agent-confirmed",
+            "revision": "822023eaa930998345dcf44aaea2a6e3e7f4c244",
+            "decision": "sha256:3776d2344f2bf4736f5009c7a6b1b1bd301abf9d42a150533005a1f6beeb8c6d"
+          }
         }
       ]
     }

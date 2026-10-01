@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:3776d2344f2bf4736f5009c7a6b1b1bd301abf9d42a150533005a1f6beeb8c6d",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-01",
+      "via": "agent-confirmed",
+      "revision": "822023eaa930998345dcf44aaea2a6e3e7f4c244",
+      "scope": {
+        "kind": "change",
+        "id": "embed-workspace-renderer"
+      },
+      "reviewDigest": "sha256:3f816b4963ff6a19903717500ccf6ebddcef30b95f935f82d8c8c12ff05f718a",
+      "entries": [
+        {
+          "id": "scn.reviewuiembedding.026de439a264.e2e",
+          "outcome": "approved",
+          "digest": "sha256:14bd0f321d75e39455226abfc74f872d4637ba3134aba79ce27a68166fb4b5fe",
+          "scenario": "scn.reviewuiembedding.026de439a264",
+          "level": "e2e",
+          "rationale": "Only the packed and installed release executable proves the workspace bytes were extracted, embedded under the reviewui build tag, and served offline without npm; an in-process test would use files the build never shipped."
+        },
+        {
+          "id": "scn.reviewuiembedding.044c138db60c.unit",
+          "outcome": "approved",
+          "digest": "sha256:9ae784aac7bcfd94e402b2630400f8f401e8f9c5be0261e0ad9d1ff4e33ba8d7",
+          "scenario": "scn.reviewuiembedding.044c138db60c",
+          "level": "unit",
+          "rationale": "The refusal happens before listening; with no embedded files and stubbed listener and browser launcher, the test proves the message, exit code, and that nothing opened."
+        },
+        {
+          "id": "scn.reviewuiembedding.11272fd6979e.unit",
+          "outcome": "approved",
+          "digest": "sha256:11b85aabe652ee6b663107a1583682d8f314bfdc8b9dd69f97aa87e2b8392065",
+          "scenario": "scn.reviewuiembedding.11272fd6979e",
+          "level": "unit",
+          "rationale": "Renderer selection is in-process: replacing the embedded files with a stub workspace entry and passing a temporary --renderer directory shows which bytes the host serves."
+        },
+        {
+          "id": "scn.reviewuiembedding.cff3974e3e08.unit",
+          "outcome": "approved",
+          "digest": "sha256:e26b3ef7b285591a5e2026524fc77ad1a876113b322715c1aa005be70b2b50e4",
+          "scenario": "scn.reviewuiembedding.cff3974e3e08",
+          "level": "unit",
+          "rationale": "Pin validation and archive inventory checks are pure functions over a pin and a tar archive; altered pins and an archive with a removed workspace file exercise every refusal without GitHub."
+        }
+      ],
+      "scenarios": {
+        "scn.reviewuiembedding.026de439a264": "Open the embedded workspace from an installed release - **WHEN** Stele installed from a release package with the embedded renderer, with no npm and no network access, runs `stele open --workspace --no-browser` in a project - **THEN** it prints the workspace URL, and the page, `workspace/index.js`, and `workspace/stylex.css` load from the host with bytes matching the pinned workspace digests",
+        "scn.reviewuiembedding.044c138db60c": "Refuse the workspace in a build without a renderer - **WHEN** a build without an embedded renderer runs `stele open --workspace` without `--renderer` - **THEN** the command names `--renderer`, opens no port, starts no browser, and exits with code `2`",
+        "scn.reviewuiembedding.11272fd6979e": "Prefer a local renderer over the embedded one - **WHEN** a build with the embedded renderer runs `stele open --workspace --renderer DIR` with a local renderer build whose workspace files differ from the embedded ones - **THEN** the host serves the workspace files from DIR",
+        "scn.reviewuiembedding.cff3974e3e08": "Refuse a renderer pin without a workspace entry - **WHEN** the renderer pin lists only the `compact`, `full`, and `mcp` entries, its workspace entry lacks `index.js`, `stylex.css`, or `manifest.json` or names a file outside `assets/`, or the release archive lacks a pinned workspace file - **THEN** the release check fails and names the problem, and no executable is built"
+      }
+    }
+  ]
+}
