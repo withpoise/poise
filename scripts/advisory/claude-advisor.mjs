@@ -5,7 +5,7 @@
 // runs `stele advise` or asks for an overview in the browser.
 //
 //   "advisory": {
-//     "command": ["node", "node_modules/stele-spec/scripts/advisory/claude-advisor.mjs"],
+//     "command": ["node", "node_modules/@jensvansteen/stele-spec/scripts/advisory/claude-advisor.mjs"],
 //     "timeoutSeconds": 600
 //   }
 //

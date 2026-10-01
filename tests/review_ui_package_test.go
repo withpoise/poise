@@ -83,9 +83,7 @@ func TestInstalledEmbeddedReviewWorksWithoutNPMOrNetwork(t *testing.T) {
 	consumer := filepath.Join(working, "consumer")
 	mustCreateDirectory(t, consumer)
 	mustWriteFile(t, filepath.Join(consumer, "package.json"), "{\"name\":\"consumer\",\"private\":true}\n")
-	install := runCommand(consumer, npmEnvironment, "npm", "install", "--offline", "--no-audit", "--no-fund",
-		filepath.Join(working, inventory[0].Filename))
-	requireCommandSuccess(t, "install release package offline", install)
+	installWithHostPlatform(t, consumer, npmEnvironment, working, filepath.Join(working, inventory[0].Filename))
 	stele := packageExecutable(consumer, "stele")
 	requireCommandSuccess(t, "initialize installed Stele", runCommand(consumer, npmEnvironment, stele, "init"))
 	writeInstalledReviewProject(t, consumer)
@@ -298,8 +296,7 @@ func TestInstalledMCPAppsJourney(t *testing.T) {
 	consumer := filepath.Join(working, "consumer")
 	mustCreateDirectory(t, consumer)
 	mustWriteFile(t, filepath.Join(consumer, "package.json"), "{\"name\":\"consumer\",\"private\":true}\n")
-	requireCommandSuccess(t, "install embedded Stele for browser journey", runCommand(consumer, environment,
-		"npm", "install", "--offline", "--no-audit", "--no-fund", filepath.Join(working, inventory[0].Filename)))
+	installWithHostPlatform(t, consumer, environment, working, filepath.Join(working, inventory[0].Filename))
 	stele := packageExecutable(consumer, "stele")
 	requireCommandSuccess(t, "initialize browser journey project", runCommand(consumer, environment, stele, "init"))
 	writeInstalledReviewProject(t, consumer)
@@ -404,8 +401,7 @@ func TestInstalledOpenJourney(t *testing.T) {
 	consumer := filepath.Join(working, "consumer")
 	mustCreateDirectory(t, consumer)
 	mustWriteFile(t, filepath.Join(consumer, "package.json"), "{\"name\":\"consumer\",\"private\":true}\n")
-	requireCommandSuccess(t, "install embedded Stele for the stele open journey", runCommand(consumer, environment,
-		"npm", "install", "--offline", "--no-audit", "--no-fund", filepath.Join(working, inventory[0].Filename)))
+	installWithHostPlatform(t, consumer, environment, working, filepath.Join(working, inventory[0].Filename))
 	stele := packageExecutable(consumer, "stele")
 	requireCommandSuccess(t, "initialize stele open journey project", runCommand(consumer, environment, stele, "init"))
 	writeInstalledReviewProject(t, consumer)

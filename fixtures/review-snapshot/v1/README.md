@@ -3,7 +3,7 @@
 These snapshots are composed by Stele's real review composer from the committed
 `projects/checkout`, `projects/checkout-ui`, `projects/share`, and
 `projects/revise` fixture projects, as `fixture.json` scripts them. They are the shared contract between open Stele and
-every review renderer, and they ship in the public `stele-spec` package.
+every review renderer, and they ship in the `@jensvansteen/stele-spec` package.
 
 - `plan-change.json`, `plan-scenario.json`: plan-phase reviews of the change and
   of one focused scenario.

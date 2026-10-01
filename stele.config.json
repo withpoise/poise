@@ -17,6 +17,7 @@
         "LICENSE",
         "README.md",
         "adapterfixtures/**",
+        "bin/**",
         "cmd/**",
         "docs/**",
         "fixtures/**",

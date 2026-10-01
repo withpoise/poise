@@ -22,14 +22,23 @@ OpenSpec itself is not limited to TypeScript. Its Markdown workflow can describe
 
 ## Set up a project
 
-Run the setup from the root of the project you want to verify:
+Stele is published privately to GitHub Packages, the npm registry of the `jensvansteen` GitHub account. Commit an `.npmrc` at the root of the project you want to verify:
+
+```ini
+@jensvansteen:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+```
+
+The token comes from the environment, never from the file: locally, export `NODE_AUTH_TOKEN` as a classic personal access token with the `read:packages` scope from an account that can read the packages; in GitHub Actions, the workflow's `GITHUB_TOKEN` with `packages: read`, for repositories granted access to the packages (see [Continuous integration](/guide/continuous-integration#github-actions)).
+
+Then run the setup from the root of the project:
 
 ```bash
-npm install --save-dev stele-spec@next
+npm install --save-dev @jensvansteen/stele-spec@next
 npx stele init
 ```
 
-1. `npm install --save-dev stele-spec@next` installs the release candidate and its compatible OpenSpec CLI for local development and CI. Pin the exact candidate version for reproducible builds.
+1. `npm install --save-dev @jensvansteen/stele-spec@next` installs the newest release candidate and its compatible OpenSpec CLI for local development and CI. Until 0.1.0 is final, `latest` also points at the newest candidate. Pin the exact version, such as `@jensvansteen/stele-spec@0.1.0-rc.16`, for reproducible builds. npm installs only the platform package with the binary for your machine, such as `@jensvansteen/stele-darwin-arm64`; Stele runs on macOS and Linux, on arm64 and x64. If the install reports that a platform package is not installed, check the `.npmrc`, the token, and that optional dependencies are not omitted.
 2. `npx stele init` prepares the project:
    - When the project has no `openspec/` directory, it runs the bundled `openspec init` for the tool-neutral `.agents/skills` directory and links `.claude/skills` to it. Pass `--tools claude,cursor` to choose OpenSpec's tools instead. An existing `.claude/skills` is never replaced.
    - It forks OpenSpec's `spec-driven` schema into a project schema named `stele`, which adds a `verification` planning step before `tasks`, and selects it for new changes.

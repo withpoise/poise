@@ -1,10 +1,11 @@
 # Package architecture
 
-Stele is one npm package with a compiled core and a narrow npm installation boundary.
+Stele is one npm package with a compiled core and a narrow npm installation boundary, plus one platform package per supported platform that carries the compiled binary.
 
 ```text
-stele-spec npm package
-├── dist/stele             npm-exposed Go executable
+@jensvansteen/stele-spec npm package
+├── bin/stele              npm-exposed Go executable, from the platform package
+├── scripts/               binary selection at install, advisory example
 ├── internal/stele/        parser, adapter host, runner, report model, CLI
 ├── cmd/stele/             Go executable entry point
 ├── fixtures/review-snapshot/v1/  canonical ReviewSnapshotV1 fixtures
@@ -13,6 +14,9 @@ stele-spec npm package
 ├── fixtures/ui-adapter/v1/       UI adapter contract: schemas, requests, adapter output, outcomes
 ├── OpenSpec dependency    pinned adapter runtime
 └── embedded templates     stele-plan and stele-verify skills
+
+@jensvansteen/stele-<os>-<cpu>   one per platform, restricted by os and cpu
+└── bin/stele              the Go executable for that platform
 ```
 
 ## Deterministic Go core

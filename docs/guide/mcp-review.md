@@ -178,7 +178,7 @@ Without `--origin`, identity headers are ignored and decisions record `via: loca
 
 ## Canonical fixtures
 
-`fixtures/review-snapshot/v1/` holds plan and implementation snapshots for change-wide and focused scopes, composed by the real composer from committed fixture projects. `plan-design-coverage.json` and `implementation-design-coverage.json` review the `checkout-ui` project, whose UI plan has a flow and a component set with present, missing, and not-applicable cells, a moved and a removed checkpoint, and stored captures. `plan-spec-changes.json` and `implementation-spec-changes.json` review the `revise` project, whose delta adds, modifies, removes, and renames requirements, for `specChanges`. The fixtures ship in `stele-spec` so `stele-ui` can pin the contract by Stele version.
+`fixtures/review-snapshot/v1/` holds plan and implementation snapshots for change-wide and focused scopes, composed by the real composer from committed fixture projects. `plan-design-coverage.json` and `implementation-design-coverage.json` review the `checkout-ui` project, whose UI plan has a flow and a component set with present, missing, and not-applicable cells, a moved and a removed checkpoint, and stored captures. `plan-spec-changes.json` and `implementation-spec-changes.json` review the `revise` project, whose delta adds, modifies, removes, and renames requirements, for `specChanges`. The fixtures ship in `@jensvansteen/stele-spec` so `stele-ui` can pin the contract by Stele version.
 
 Regenerate them with:
 

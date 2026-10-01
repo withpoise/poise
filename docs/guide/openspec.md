@@ -6,7 +6,7 @@ The `stele-propose`, `stele-apply`, and `stele-archive` skills are the default e
 
 ## What `stele init` adds to OpenSpec
 
-`stele init` uses the OpenSpec CLI bundled with `stele-spec`, so the OpenSpec version always matches the one Stele was tested with.
+`stele init` uses the OpenSpec CLI bundled with `@jensvansteen/stele-spec`, so the OpenSpec version always matches the one Stele was tested with.
 
 | Addition | Where | Effect |
 |---|---|---|
@@ -52,7 +52,7 @@ Changes that stay on `spec-driven` still verify with Stele; they just do not get
 
 ## After upgrading OpenSpec
 
-The `stele` schema is a copy of `spec-driven` from the OpenSpec version that created it, and `openspec update` leaves it alone. After upgrading `stele-spec`, refresh it:
+The `stele` schema is a copy of `spec-driven` from the OpenSpec version that created it, and `openspec update` leaves it alone. After upgrading `@jensvansteen/stele-spec`, refresh it:
 
 ```bash
 npx stele init --refresh-schema

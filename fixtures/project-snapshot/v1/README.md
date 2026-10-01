@@ -3,7 +3,7 @@
 These snapshots are composed by Stele's real project composer from the
 committed `projects/bookshop` fixture project, as `fixture.json` scripts it.
 They are the shared contract between open Stele and every project browser,
-and they ship in the public `stele-spec` package.
+and they ship in the `@jensvansteen/stele-spec` package.
 
 - `project.json`: the complete snapshot. Two current capabilities, `catalog`
   with an ordered implementation flow, passing unit evidence, and stale
