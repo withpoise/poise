@@ -38,7 +38,7 @@ A reference is `source: <name> <locator> [relation]`, written in the file's meta
 - *Alternative: a separate provenance file per capability, keyed by requirement ID.* This keeps specifications clean, but splits the claim from its origin, which an agent writing a requirement then has to keep in sync by hand. Version 2 comments already make the reference invisible in rendered Markdown.
 - *Alternative: YAML front matter.* OpenSpec does not parse it, and it cannot be placed per heading.
 
-The tokens are positional because locators never contain whitespace. That keeps the grammar as small as `relies-on`. The relation is a closed set so renderers and policies can rely on it. `none assumption` is a reference in its own right: an explicit "this was guessed" is more useful to a reviewer than a silent gap, and the coverage policy counts it as provenance. `dropped` lives on a requirement or scenario that states the omission, such as "Stele does not offer CSV export". Dropped behavior that no requirement mentions is recorded in the proposal's prose (open question 3).
+The tokens are positional because locators never contain whitespace. That keeps the grammar as small as `relies-on`. The relation is a closed set so renderers and policies can rely on it. `none assumption` is a reference in its own right: an explicit "this was guessed" is more useful to a reviewer than a silent gap, and the coverage policy counts it as provenance. `dropped` on a requirement or scenario states the omission, such as "Stele does not offer CSV export". Dropped source material that no requirement mentions is a `dropped` reference in the proposal's `## Sources` section: it is recorded for the change and applies to none of its items.
 
 ### D2. Two levels: the change, and the behavior where it is more specific
 
@@ -142,7 +142,7 @@ Most tools Jens names already have MCP servers. The `mcp` kind describes, as dat
 }
 ```
 
-Core validates this shape when it reads the configuration, passes it as the request's `options`, and ships its JSON Schema. The generic `stele-source-mcp` adapter (a later `stele-adapters` package) is then a small program: connect, call the tool, map the result. A connector whose result cannot be mapped declaratively uses a `command` adapter instead. *Alternative: Stele itself as an MCP client.* This would add a protocol client, OAuth flows, and network access to a deliberately dependency-light verifier.
+Core validates this shape when it reads the configuration, passes it as the request's `options`, and ships its JSON Schema. The generic adapter, package `@jensvansteen/stele-source-mcp` with the command `stele-source-mcp` (a later `stele-adapters` package), is then a small program: connect, call the tool, map the result. A connector whose result cannot be mapped declaratively uses a `command` adapter instead. *Alternative: Stele itself as an MCP client.* This would add a protocol client, OAuth flows, and network access to a deliberately dependency-light verifier.
 
 ### D9. Lineage comes from archived delta specs only
 
@@ -165,7 +165,8 @@ Both snapshots use one reference shape:
 
 - `ProjectSnapshotV1` puts this on every current requirement and scenario (`sources`, plus `lineage[].sources` and `pending[].sources`), and puts `sourceCoverage` on the complete snapshot for a later source browser. It carries no excerpt text, which keeps the existing bound that the project snapshot holds no excerpts.
 - `ReviewSnapshotV1` adds `changeSources`, item `sources`, lineage for the current-specifications scope, and one `sourceEntries` table with excerpts, recorded and observed, de-duplicated by source and locator. A renderer shows the title and relation inline from the project snapshot and fetches excerpts from the review snapshot of the same scope, which the workspace host already serves.
-- *Alternative: excerpts in the project snapshot.* The browser could then show text without a second request, but it breaks the existing bound. If Jens wants it, it needs a MODIFIED requirement after `project-snapshot` is archived (open question 1).
+- *Alternative: excerpts in the project snapshot.* The browser could then show text without a second request, but it breaks the existing bound. Jens chose a small project snapshot; the browser fetches excerpts on demand.
+- Drift on a reference in use also becomes project attention (`staleness`, `source-drift`), so it is visible without opening a review; it never fails anything.
 - Every field is optional and absent without references, so the snapshot schema stays at version 1 and existing fixtures stay byte-identical.
 
 Digest rules: references and lock data are reviewed content and are covered by both snapshot digests. They never enter scenario or approval digests, because metadata lines are excluded from text.
@@ -176,7 +177,7 @@ Digest rules: references and lock data are reviewed content and are covered by b
 
 ## Risks / Trade-offs
 
-- **Committed excerpts can leak private text.** Notion, Slack, and Jira excerpts in a repository may expose content to people who cannot see the original. Mitigation: `excerpt: false` per source, a 4 KiB bound, and a sources guide section on privacy. Open question 2 asks whether external sources should default to no excerpt.
+- **Committed excerpts can leak private text.** Notion, Slack, and Jira excerpts in a repository may expose content to people who cannot see the original. Mitigation: `excerpt: false` per source, a 4 KiB bound, and a sources guide section on privacy. Excerpts are on by default for every kind, as Jens decided.
 - **Line-range locators are fragile across revisions.** Moving a Git pin can shift lines, which shows up as drift on many ranges. This is the honest outcome, and the excerpt pair shows what moved. Symbol locators are a follow-up.
 - **The repository-unavailable warning can become noise in CI.** It is reported once per source, and `stele sources resolve` in CI populates the cache for URL sources. Making it an error would force every CI job to fetch the legacy repository.
 - **Drift makes human reviews stale.** This is deliberate for active changes. For current specifications, a scheduled refresh can mark current-spec review decisions stale. Documented, and the reviewer sees exactly which source moved.
@@ -193,10 +194,12 @@ Nothing migrates. Projects without sources are unchanged. A project adopts sourc
 
 Only where they explain the design. The adapter protocol is proved with a stub adapter process, the test binary re-entering as the adapter, as for the language protocol. A stub is the point of the protocol: real services are what this change avoids depending on. Git resolution and offline checks need real repositories, so those scenarios use the Git fixture helpers. OpenSpec's handling of the new lines is proved with the bundled OpenSpec. The unchanged-output and archive-to-project scenarios run the built executable, because their risk is the whole command path.
 
-## Open Questions
+## Resolved Questions
 
-1. Should `ProjectSnapshotV1` carry excerpts inline, which needs a later MODIFIED of its bound requirement, or should the browser keep reading them from the review snapshot?
-2. Should `excerpt` default to `false` for `command`, `mcp`, and `recorded` sources, keeping private text out of the repository unless a source opts in?
-3. Should a change be able to record source material it deliberately dropped without a requirement, for example as `dropped` references in the proposal's `## Sources` section? The grammar allows it today, but no requirement or scenario carries it.
-4. Should project attention (the project snapshot's attention list) include `source-drift` for current specifications? This change adds it to review attention only, because the project attention requirement is not yet archived.
-5. Name of the generic adapter package and command (`stele-source-mcp` is a placeholder) in `stele-adapters`.
+Answered by Jens on 2026-10-01:
+
+1. The project snapshot carries no excerpts and stays small. The browser fetches excerpts on demand, from the review snapshot today and from a later workspace route.
+2. Excerpts are stored for every source kind by default. A source opts out with `"excerpt": false`, for example for a private Slack channel. The sources guide states plainly that the lock is committed with its excerpts.
+3. A proposal may record `dropped` source material that no requirement mentions. A change-level `dropped` reference is recorded for the change and applies to none of its requirements or scenarios.
+4. Source drift appears in project attention as a `staleness` item with reason `source-drift`. It is a warning for people, never a failure, and never changes a verdict or lifecycle stage.
+5. The generic adapter is published as `@jensvansteen/stele-source-mcp`.
