@@ -4,19 +4,25 @@
 ### Requirement: Publish releases only to GitHub Packages
 Verification-ID: req.distribution.4b886787b396
 
-A release SHALL publish its packages only to GitHub Packages, `https://npm.pkg.github.com`, under the `@jensvansteen` scope, and never to another registry. The release workflow SHALL run on `ubuntu-latest`, build and pack once from the tagged commit, publish the four platform packages before the main package with the workflow's `GITHUB_TOKEN` and `packages: write`, use the dist-tag `next` for a prerelease version and `latest` for a stable version, and request no OIDC `id-token`. A package whose exact version is already published with identical contents SHALL be skipped, and one published with different contents SHALL fail the release. Every packed manifest SHALL name GitHub Packages as its `publishConfig.registry` and SHALL NOT be `private`, while the repository's own `package.json` SHALL stay `private`.
+A release SHALL publish its packages only to GitHub Packages, `https://npm.pkg.github.com`, under the `@jensvansteen` scope, and never to another registry. The release workflow SHALL run on `ubuntu-latest`, build and pack once from the tagged commit, publish the four platform packages before the main package with the workflow's `GITHUB_TOKEN` and `packages: write`, use the dist-tag `next` for a prerelease version and `latest` for a stable version, and request no OIDC `id-token`. A package whose exact version is already published with identical contents SHALL be skipped, and one published with different contents SHALL fail the release. After publishing, the release SHALL query the visibility of each of the five packages with the workflow token and SHALL fail, naming the package, when any package is not `private` or its visibility cannot be read. Every packed manifest SHALL name GitHub Packages as its `publishConfig.registry`, SHALL keep a `repository` field linking to the private `jensvansteen/stele` repository, and SHALL NOT be `private`, while the repository's own `package.json` SHALL stay `private`.
 
 #### Scenario: The release workflow publishes only to GitHub Packages
 Verification-ID: scn.distribution.553b0099d9cc
 
 - **WHEN** the release workflow guard reads `.github/workflows/release.yml`
-- **THEN** it passes, and it rejects a copy that requests `id-token: write`, publishes without `--registry https://npm.pkg.github.com` or to any other registry, publishes the main package before a platform package, maps a prerelease to `latest`, lacks `packages: write`, or runs on a macOS runner
+- **THEN** it passes, and it rejects a copy that requests `id-token: write`, publishes without `--registry https://npm.pkg.github.com` or to any other registry, publishes the main package before a platform package, maps a prerelease to `latest`, lacks `packages: write`, lacks the visibility check after the last publish or lets it fail without failing the job, or runs on a macOS runner
 
 #### Scenario: Packed manifests target GitHub Packages
 Verification-ID: scn.distribution.0a23b5e3486f
 
 - **WHEN** a maintainer packs the main package and the four platform packages
-- **THEN** each packed `package.json` has its `@jensvansteen/` name, the repository's version, `publishConfig.registry` `https://npm.pkg.github.com`, and no `private`, and the repository's `package.json` is byte for byte what it was before packing
+- **THEN** each packed `package.json` has its `@jensvansteen/` name, the repository's version, `publishConfig.registry` `https://npm.pkg.github.com`, a `repository` linking to `jensvansteen/stele`, and no `private`, and the repository's `package.json` is byte for byte what it was before packing
+
+#### Scenario: A package that is not private fails the release
+Verification-ID: scn.distribution.11e6e28bb52e
+
+- **WHEN** the release's visibility check reads the five published packages and one of them reports a visibility other than `private`, or its visibility cannot be read
+- **THEN** the check exits non-zero with an error naming that package and its visibility or the failure, and it passes only when all five report `private`
 
 ### Requirement: Ship each native binary in its own platform package
 Verification-ID: req.distribution.ddd50eb340cf

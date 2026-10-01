@@ -19,7 +19,7 @@
 
 ### 2. Platform packages generated from the build's binaries
 
-`scripts/platform-packages.mts <destination>` stages `@jensvansteen/stele-<os>-<cpu>` (npm `cpu` names, `x64` for Go's `amd64`) from `dist/stele-<os>-<goarch>`: `package.json` (name, version, `os`, `cpu`, `files: ["bin/stele"]`, license, repository `jensvansteen/stele` so GitHub links the package to the repository, `publishConfig.registry`, `preferUnplugged`), `LICENSE`, a short `README.md`, and `bin/stele` mode 0755, then runs `npm pack` for each. No `bin` field, so the platform package never links a second `stele`. It refuses a missing binary or a version it cannot read from `package.json`. The release runs it right after the main `npm pack`, from the same `dist/`, so the five tarballs come from one build and carry the embedded renderer exactly as today.
+`scripts/platform-packages.mts <destination>` stages `@jensvansteen/stele-<os>-<cpu>` (npm `cpu` names, `x64` for Go's `amd64`) from `dist/stele-<os>-<goarch>`: `package.json` (name, version, `os`, `cpu`, `files: ["bin/stele"]`, license, `repository` linking to the private `jensvansteen/stele` so GitHub links the package to the repository and its access, `publishConfig.registry`, `preferUnplugged`), `LICENSE`, a short `README.md`, and `bin/stele` mode 0755, then runs `npm pack` for each. No `bin` field, so the platform package never links a second `stele`. It refuses a missing binary or a version it cannot read from `package.json`. The release runs it right after the main `npm pack`, from the same `dist/`, so the five tarballs come from one build and carry the embedded renderer exactly as today.
 
 - *Alternative: platform directories committed in the repository (esbuild's layout).* Their versions must be bumped in lockstep by hand; generation keeps `package.json` the single version source.
 
@@ -40,7 +40,7 @@ The error names `@jensvansteen/stele-<os>-<cpu>`, the running platform, and the 
 
 ### 6. Release workflow
 
-One `ubuntu-latest` job, `permissions: contents: write, packages: write`, no `id-token`. After the existing gate: `npm pack --pack-destination release` (builds once, with the renderer), `node scripts/platform-packages.mts release`, then a publish step with `NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}` and the scoped `.npmrc` lines written to `$RUNNER_TEMP` (`NPM_CONFIG_USERCONFIG`), publishing the four platform tarballs and then the main tarball with `npm publish <tarball> --registry https://npm.pkg.github.com --tag <next|latest>`. Before each publish it asks `npm view <name>@<version> dist.integrity`: equal to the local tarball's integrity skips, different fails, absent publishes; so a run that failed after publishing some packages can be rerun. Then the GitHub Release is created with the four binaries and five tarballs, as today plus the platform tarballs. The existing `latest` hand step for candidates disappears: until 0.1.0 is final, `next` is the documented install tag.
+One `ubuntu-latest` job, `permissions: contents: write, packages: write`, no `id-token`. After the existing gate: `npm pack --pack-destination release` (builds once, with the renderer), `node scripts/platform-packages.mts release`, then a publish step with `NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}` and the scoped `.npmrc` lines written to `$RUNNER_TEMP` (`NPM_CONFIG_USERCONFIG`), publishing the four platform tarballs and then the main tarball with `npm publish <tarball> --registry https://npm.pkg.github.com --tag <next|latest>`. Before each publish it asks `npm view <name>@<version> dist.integrity`: equal to the local tarball's integrity skips, different fails, absent publishes; so a run that failed after publishing some packages can be rerun. Then the visibility check (decision 9) runs, and only then is the GitHub Release created with the four binaries and five tarballs, as today plus the platform tarballs. The existing `latest` hand step for candidates disappears: until 0.1.0 is final, `next` is the documented install tag.
 
 - *Alternative: separate build and publish jobs with artifacts.* More moving parts for the same result.
 
@@ -52,6 +52,13 @@ The packed-package tests pack the main and platform packages, then serve the pla
 
 A new `TestReleaseWorkflowPublishesOnlyToGitHubPackages` in `tests/workflow_test.go` reads `release.yml` line by line like the existing guards and mutation-tests itself. The guide guard additionally requires `packages: read` and `NODE_AUTH_TOKEN` in the guide's workflow.
 
+### 9. Fail the release when a package is not private
+
+`scripts/package-visibility.mts` runs after the last publish with `GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}` (`packages: write` includes read). For each of the five names it runs `gh api /users/jensvansteen/packages/npm/<url-encoded package name without the scope>` and reads `.visibility`; any value other than `private`, or a failed request, fails the step with one line per package naming it and its visibility or the error. It checks all five before failing, so one run shows every problem. It runs before the GitHub Release is created, so a public package leaves no release behind; the packages themselves stay published and need a maintainer to fix their visibility, which the error says. Every manifest keeps `repository` linking to the private `jensvansteen/stele`, which is what makes a newly created package private and linked by default. The script takes the owner and names from the packed manifests, so no list is duplicated.
+
+- *Alternative: check before publishing.* A package's visibility exists only after its first publish, and a later change of visibility would go unnoticed.
+- *Alternative: a shell loop in the workflow.* Not unit-testable and not type-checked; the script is tested with a stub `gh`.
+
 ## Risks / Trade-offs
 
 - [Consumers need a token for every install, including CI] → Documented; `GITHUB_TOKEN` with `packages: read` works for repositories granted access to all five packages.
@@ -59,6 +66,7 @@ A new `TestReleaseWorkflowPublishesOnlyToGitHubPackages` in `tests/workflow_test
 - [The launcher rewrites a file inside `node_modules` on first run] → Only when scripts were skipped; atomic rename; read-only installs get a clear error.
 - [`postinstall` doubles disk use briefly] → One binary copied once; the platform package's copy stays for `npm rebuild`.
 - [Vendored tarball installs break] → An offline install now needs the main and the platform tarball in one `npm install`; documented, and both are release assets.
+- [A package was published publicly before the check fails] → The check cannot prevent the publish, only the release and the silence; the repository link makes private the default, and the error tells the maintainer to change it.
 - [Five publishes can partially fail] → Integrity-checked skip makes reruns safe; platform packages first, so a published main package never points at missing binaries.
 
 ## Verification
@@ -66,6 +74,8 @@ A new `TestReleaseWorkflowPublishesOnlyToGitHubPackages` in `tests/workflow_test
 Proposed, awaiting approval. The evidence entries, levels, and rationale are in `linkage-plan.json`.
 
 ## Open Questions
+
+- GitHub's packages REST API names an npm package without its scope (`stele-spec`, not `@jensvansteen/stele-spec`), as far as its documentation shows; the local `gh` token lacks `read:packages`, so this was not confirmed. The script takes the unscoped, URL-encoded name and its test pins that; the first release confirms it. If `GITHUB_TOKEN` cannot read user-owned package metadata even with `packages: write`, the step needs a dedicated read-only token secret: confirm which.
 
 - Should `stele-published` move to `@jensvansteen/stele-spec` from GitHub Packages now (every `npm ci` in this repository and its CI would need a token), or stay on the public rc.6 until a later bump? This plan leaves it.
 - Should `latest` also point at the newest candidate until 0.1.0 is final (a publish-time `--tag latest` for prereleases), or is `@next` the only documented install tag, as planned?

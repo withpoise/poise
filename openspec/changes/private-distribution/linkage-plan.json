@@ -7,7 +7,7 @@
         {
           "id": "scn.distribution.553b0099d9cc.unit",
           "level": "unit",
-          "rationale": "The risk is a workflow edit that reopens a public publication path or reorders publishing; reading release.yml and mutating it in process proves the guard catches each such edit, and a real release run cannot be exercised without publishing.",
+          "rationale": "The risk is a workflow edit that reopens a public publication path, reorders publishing, or drops the visibility check; reading release.yml and mutating it in process proves the guard catches each such edit, and a real release run cannot be exercised without publishing.",
           "placement": "tests/workflow_test.go, beside the ci.yml and guide guards"
         }
       ]
@@ -19,6 +19,16 @@
           "level": "e2e",
           "rationale": "Only a real npm pack runs prepack and postpack and shows the manifests npm actually puts in the tarballs, including that the repository's package.json is restored.",
           "placement": "tests/package_install_test.go, beside the existing packed-package test"
+        }
+      ]
+    },
+    "scn.distribution.11e6e28bb52e": {
+      "evidence": [
+        {
+          "id": "scn.distribution.11e6e28bb52e.unit",
+          "level": "unit",
+          "rationale": "The decision is a pure function of five API answers; running the check script against a stub `gh` on PATH that answers private, public, internal, and a failed request proves it names the offending package and fails, without querying GitHub. The guard proves the workflow runs it.",
+          "placement": "tests/package-visibility.test.mts, a Node test beside the other script tests"
         }
       ]
     },

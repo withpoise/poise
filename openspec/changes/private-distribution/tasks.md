@@ -2,7 +2,7 @@
 
 - [ ] 1.1 Rename to `@jensvansteen/stele-spec` in `package.json` and `package-lock.json`, set `bin` to `bin/stele` and `files` to `bin/` instead of `dist/`, keep `private` and the refusing `prepublishOnly`
 - [ ] 1.2 Extend `scripts/pack-manifest.mts strip` to remove `private` and `devDependencies` and add `publishConfig.registry` and the four exact-version `optionalDependencies`; keep only `postinstall`; restore unchanged
-- [ ] 1.3 Add `scripts/platform-packages.mts <destination>` staging and packing the four platform packages from `dist/stele-<os>-<goarch>` with `os`, `cpu`, version, license, readme, repository, and `publishConfig`; refuse a missing binary
+- [ ] 1.3 Add `scripts/platform-packages.mts <destination>` staging and packing the four platform packages from `dist/stele-<os>-<goarch>` with `os`, `cpu`, version, license, readme, `repository` linking to `jensvansteen/stele`, and `publishConfig`; refuse a missing binary
 
 ## 2. Install
 
@@ -13,7 +13,8 @@
 ## 3. Release
 
 - [ ] 3.1 Update `.github/workflows/release.yml`: `packages: write`, no `id-token`, pack main and platform packages once, publish platform packages then main to `https://npm.pkg.github.com` with `GITHUB_TOKEN` and `next`/`latest`, integrity-checked skip on rerun, attach binaries and five tarballs to the GitHub Release
-- [ ] 3.2 Add the `release.yml` guard with mutation cases to `tests/workflow_test.go`; require `packages: read` and `NODE_AUTH_TOKEN` in the guide workflow guard
+- [ ] 3.2 Add `scripts/package-visibility.mts` (names and owner from the packed manifests, `gh api /users/jensvansteen/packages/npm/<name>` `.visibility`, fail naming every non-private or unreadable package) and run it in `release.yml` after the last publish and before the GitHub Release; verify with `tests/package-visibility.test.mts` and a stub `gh`
+- [ ] 3.3 Add the `release.yml` guard with mutation cases, including a missing or skippable visibility step, to `tests/workflow_test.go`; require `packages: read` and `NODE_AUTH_TOKEN` in the guide workflow guard
 
 ## 4. Tests
 
