@@ -169,13 +169,18 @@ func checkOpenOptions(flags *flag.FlagSet, parsed *options) error {
 // resolved once.
 //
 // @implements req.workspacehost.53b2c305f484
+// @implements req.reviewuiembedding.f0696ddccc66
 func openRenderer(parsed options) (fs.FS, string, error) {
 	entry := choose(parsed.workspace, workspaceRendererEntry, "full")
 	if parsed.rendererDir == "" {
+		if openRendererFiles == nil && parsed.workspace {
+			return nil, "", errNoWorkspaceBuildRenderer
+		}
 		if openRendererFiles == nil {
 			return nil, "", errNoReviewRenderer
 		}
-		renderer, _ := fs.Sub(openRendererFiles, "reviewui/dist/"+entry) // A constant valid path never fails.
+		embedded := choose(parsed.workspace, workspaceReviewRendererDir, fullReviewRendererDir)
+		renderer, _ := fs.Sub(openRendererFiles, embedded) // A constant valid path never fails.
 		if _, err := fs.Stat(renderer, "index.js"); parsed.workspace && err != nil {
 			return nil, "", errNoWorkspaceRenderer
 		}
@@ -190,6 +195,10 @@ func openRenderer(parsed options) (fs.FS, string, error) {
 	}
 	return os.DirFS(directory), directory, nil
 }
+
+var errNoWorkspaceBuildRenderer = errors.New("this build has no review renderer, so it cannot open the workspace; " +
+	"pass --renderer DIR with the dist directory of a @stele/review-ui build that has a workspace entry, " +
+	"or install a Stele release, which embeds one")
 
 var errNoWorkspaceRenderer = errors.New("the embedded review renderer has no workspace entry; " +
 	"pass --renderer DIR with the dist directory of a @stele/review-ui build that has one")

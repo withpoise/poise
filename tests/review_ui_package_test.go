@@ -3,6 +3,7 @@
 package tests
 
 import (
+	"bufio"
 	"context"
 	"crypto/sha256"
 	"encoding/json"
@@ -11,6 +12,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -461,5 +463,89 @@ func TestInstalledOpenJourney(t *testing.T) {
 		if strings.Contains(verify.stdout, code) {
 			t.Fatalf("proposal verification after a browser approval reports %s:\n%s", code, verify.stdout)
 		}
+	}
+}
+
+// @verifies scn.reviewuiembedding.026de439a264.e2e
+func TestInstalledEmbeddedWorkspaceWorksWithoutNPMOrNetwork(t *testing.T) {
+	if os.Getenv("STELE_EMBED_REVIEW_UI") != "1" {
+		t.Skip("release-only embedded renderer test")
+	}
+	repositoryRoot := testRepositoryRoot(t)
+	working := t.TempDir()
+	npmEnvironment := setEnvironmentVariable(testEnvironment(), "NPM_CONFIG_CACHE", filepath.Join(working, "npm-cache"))
+	pack := runCommand(repositoryRoot, npmEnvironment, "npm", "pack", "--ignore-scripts", "--json",
+		"--pack-destination", working)
+	requireCommandSuccess(t, "pack release-built Stele for the workspace", pack)
+	var inventory []struct {
+		Filename string `json:"filename"`
+	}
+	if err := json.Unmarshal([]byte(pack.stdout), &inventory); err != nil || len(inventory) != 1 {
+		t.Fatalf("decode package inventory: %v\n%s", err, pack.stdout)
+	}
+	consumer := filepath.Join(working, "consumer")
+	mustCreateDirectory(t, consumer)
+	mustWriteFile(t, filepath.Join(consumer, "package.json"), "{\"name\":\"consumer\",\"private\":true}\n")
+	requireCommandSuccess(t, "install release package offline", runCommand(consumer, npmEnvironment, "npm",
+		"install", "--offline", "--no-audit", "--no-fund", filepath.Join(working, inventory[0].Filename)))
+	stele := packageExecutable(consumer, "stele")
+	requireCommandSuccess(t, "initialize installed Stele", runCommand(consumer, npmEnvironment, stele, "init"))
+	writeInstalledReviewProject(t, consumer)
+
+	// No npm, no package manager, and no reachable network for the host.
+	offline := setEnvironmentVariable(npmEnvironment, "PATH", realNodeDirectory(t))
+	offline = setEnvironmentVariable(offline, "HTTP_PROXY", "http://127.0.0.1:1")
+	offline = setEnvironmentVariable(offline, "HTTPS_PROXY", "http://127.0.0.1:1")
+	offline = setEnvironmentVariable(offline, "NO_PROXY", "127.0.0.1,localhost")
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+	command := exec.CommandContext(ctx, stele, "open", "--workspace", "--no-browser")
+	command.Dir, command.Env = consumer, offline
+	var stderr strings.Builder
+	command.Stderr = &stderr
+	stdout, err := command.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := command.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		_ = command.Process.Signal(os.Interrupt)
+		_ = command.Wait()
+	}()
+	line, err := bufio.NewReader(stdout).ReadString('\n')
+	page := strings.TrimSpace(line)
+	if err != nil || !strings.HasPrefix(page, "http://127.0.0.1:") || !strings.HasSuffix(page, "/") {
+		t.Fatalf("workspace URL = %q, %v; stderr %s", line, err, stderr.String())
+	}
+	var pin struct {
+		Manifest struct {
+			Entries map[string]struct {
+				Files []rendererFileDigest `json:"files"`
+			} `json:"entries"`
+		} `json:"manifest"`
+	}
+	readJSONFile(t, filepath.Join(repositoryRoot, "internal/stele/review-ui.pin.json"), &pin)
+	client := &http.Client{Timeout: 5 * time.Second}
+	get := func(path string) []byte {
+		t.Helper()
+		response, err := client.Get(page + path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, readErr := io.ReadAll(response.Body)
+		_ = response.Body.Close()
+		if readErr != nil || response.StatusCode != http.StatusOK {
+			t.Fatalf("GET %q = %d %s, %v", path, response.StatusCode, body, readErr)
+		}
+		return body
+	}
+	if body := get(""); !strings.Contains(string(body), "./workspace/stylex.css") {
+		t.Fatalf("workspace page = %s", body)
+	}
+	for _, name := range []string{"index.js", "stylex.css"} {
+		assertEmbeddedDigest(t, pin.Manifest.Entries["workspace"].Files, "dist/workspace/"+name,
+			get("workspace/"+name))
 	}
 }

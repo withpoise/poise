@@ -31,6 +31,10 @@ const localReviewVia = "local-review"
 // the pinned renderer.
 const fullReviewRendererDir = "reviewui/dist/full"
 
+// workspaceReviewRendererDir is where a release build embeds the browser
+// workspace entry of the pinned renderer.
+const workspaceReviewRendererDir = "reviewui/dist/" + workspaceRendererEntry
+
 // reviewHostAssets are the renderer files a host serves, by request path,
 // with their file name in the renderer directory and their content type.
 var reviewHostAssets = map[string][2]string{
