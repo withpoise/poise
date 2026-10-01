@@ -70,11 +70,11 @@ func TestGroupScenarioTestsUsesTypedTargetsAndSortsIDs(t *testing.T) {
 func TestDiscoverScenarioTestsReturnsDependencyErrors(t *testing.T) {
 	t.Run("spec", func(t *testing.T) {
 		root := fixtureRoot(t)
-		directory := filepath.Join(root, "openspec", "changes", "example", "specs")
+		directory := filepath.Join(root, "openspec", "changes", "example", "specs", "broken")
 		if err := os.MkdirAll(directory, 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.Symlink(filepath.Join(root, "missing.md"), filepath.Join(directory, "broken.md")); err != nil {
+		if err := os.Symlink(filepath.Join(root, "missing.md"), filepath.Join(directory, "spec.md")); err != nil {
 			t.Fatal(err)
 		}
 		if _, err := DiscoverScenarioTests(root, "example"); err == nil {

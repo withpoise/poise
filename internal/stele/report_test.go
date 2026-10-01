@@ -117,7 +117,7 @@ func TestReportOverviewPerCapability(t *testing.T) {
 		"export              1  0 passed, 1 failed  1/1 approved  ✗",
 	)
 	if capabilityOf("openspec/changes/x/specs/platform/auth/spec.md") != "platform/auth" ||
-		capabilityOf("openspec/specs/verify/spec.md") != "verify" || capabilityOf("openspec/specs/todo.md") != "todo" ||
+		capabilityOf("openspec/specs/verify/spec.md") != "verify" || capabilityOf("openspec/specs/todo.md") != "" ||
 		capabilityOf("a/specs/b/specs/c/spec.md") != "c" ||
 		capabilityOf("notes.md") != "" {
 		t.Fatal("capabilities are not read from specification paths")

@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
-	"path"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -158,7 +157,7 @@ func (openSpecBackend) specsRoot(root string, scope verificationScope) string {
 }
 
 func (backend openSpecBackend) SpecFiles(root string, scope verificationScope) []string {
-	return backend.repo().walk(backend.specsRoot(root, scope), isMarkdown)
+	return specFilesBelow(backend.repo(), backend.specsRoot(root, scope))
 }
 
 func (backend openSpecBackend) ParseSpecs(root string, scope verificationScope) (ParsedSpecs, error) {
@@ -174,14 +173,10 @@ func (backend openSpecBackend) IdentityFiles(root string) []string {
 }
 
 // Capability returns "todo" for specs/todo/spec.md and "platform/auth" for
-// specs/platform/auth/spec.md.
-func (openSpecBackend) Capability(scope verificationScope, relative string) string {
-	withinSpecs := strings.TrimPrefix(relative, "openspec/changes/"+scope.changeID+"/specs/")
-	directory := path.Dir(withinSpecs)
-	if directory == "." {
-		return strings.TrimSuffix(withinSpecs, path.Ext(withinSpecs))
-	}
-	return directory
+// specs/platform/auth/spec.md: the directory of the specification below
+// specs/.
+func (openSpecBackend) Capability(_ verificationScope, relative string) string {
+	return capabilityOf(relative)
 }
 
 func (openSpecBackend) CurrentSpecFile(root, capability string) string {
@@ -230,7 +225,7 @@ func (backend openSpecBackend) PlanArtifacts(root string, scope verificationScop
 }
 
 func (backend openSpecBackend) ArchivedSpecFiles(_, planPath string) []string {
-	return backend.repo().walk(filepath.Join(filepath.Dir(planPath), "specs"), isMarkdown)
+	return specFilesBelow(backend.repo(), filepath.Join(filepath.Dir(planPath), "specs"))
 }
 
 func (openSpecBackend) Validate(root string, scope verificationScope) (bool, error) {
@@ -247,6 +242,26 @@ func (openSpecBackend) VersionDrift(root string, lookPath bool) []string {
 
 func isMarkdown(file string) bool {
 	return strings.EqualFold(filepath.Ext(file), ".md")
+}
+
+// specFileName is the one file name OpenSpec reads as a capability's
+// specification.
+const specFileName = "spec.md"
+
+// specFilesBelow lists the specifications below a specs/ directory: every
+// file named exactly spec.md in a capability directory. README.md, other
+// Markdown, and files directly in the specs/ directory name no capability
+// and are never specifications.
+//
+// @implements req.backend.61e87e5f7061
+func specFilesBelow(repo repoFiles, specs string) []string {
+	return repo.walk(specs, isSpecPath)
+}
+
+// isSpecPath reports whether a path is a specification: a file named
+// spec.md at least one directory below a specs/ directory.
+func isSpecPath(file string) bool {
+	return filepath.Base(file) == specFileName && capabilityOf(filepath.ToSlash(file)) != ""
 }
 
 var (
