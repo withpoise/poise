@@ -397,10 +397,12 @@ func uiVariantsProblem(scope UiScope) string {
 
 // uiApprovalVias are the provenances a UI approval may record: the command
 // line, a confirmation given in chat, and the local or remote browser host.
-//
-// @implements req.uiverification.54c3d4cf9e98
 var uiApprovalVias = map[string]bool{"cli": true, "agent-confirmed": true, "local-review": true, "remote-review": true}
 
+// uiApprovalProblem names what is wrong with a recorded UI approval: its
+// approver, date, provenance, or digests.
+//
+// @implements req.uiverification.54c3d4cf9e98
 func uiApprovalProblem(approval *UiApproval) string {
 	if approval == nil {
 		return ""
