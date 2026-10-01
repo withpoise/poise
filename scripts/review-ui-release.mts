@@ -35,10 +35,29 @@ export function validatePin(pin: Pin): Pin {
     pin.manifest.schemaVersion !== 1 || pin.manifest.package !== "@stele/review-ui" ||
     !/^[a-f0-9]{40}$/u.test(pin.manifest.buildRevision) ||
     JSON.stringify(pin.manifest.supportedReviewSnapshotVersions) !== "[1]" ||
-    JSON.stringify(Object.keys(pin.manifest.entries)) !== '["compact","full","mcp"]') {
+    JSON.stringify(Object.keys(pin.manifest.entries)) !== '["compact","full","mcp","workspace"]') {
     fail("invalid committed renderer pin");
   }
+  const workspace = workspaceFiles(pin).map((file) => file.path);
+  for (const required of workspaceEntryFiles) {
+    if (!workspace.includes(required)) {fail(`renderer pin workspace entry lacks ${required}`);}
+  }
+  for (const file of workspace) {
+    if (!workspaceEntryFiles.includes(file) && !workspaceAssetPath.test(file)) {
+      fail(`renderer pin workspace entry names ${file}, which is neither an entry file nor an asset`);
+    }
+  }
   return pin;
+}
+
+// The files a release embeds as the browser workspace entry.
+const workspaceEntryFiles: readonly string[] = ["dist/workspace/index.js", "dist/workspace/stylex.css",
+  "dist/workspace/manifest.json"];
+const workspaceAssetPath = /^dist\/workspace\/assets\/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:js|css|woff2|svg|png)$/u;
+
+// @implements req.reviewuiembedding.f0696ddccc66
+export function workspaceFiles(pin: Pin): FileDigest[] {
+  return pin.manifest.entries.workspace?.files ?? [];
 }
 
 export async function readPin(): Promise<Pin> {
@@ -46,6 +65,7 @@ export async function readPin(): Promise<Pin> {
 }
 
 // @implements req.mcpreview.1b27d18e09f9
+// @implements req.reviewuiembedding.f0696ddccc66
 export async function verifyArchive(archive: string, pin: Pin): Promise<void> {
   if (sha256(await readFile(archive)) !== pin.assetSha256) {fail("asset SHA-256 mismatch");}
   const listing = command("tar", ["-tzf", archive], path.dirname(archive)).split("\n");
@@ -66,7 +86,7 @@ export async function verifyArchive(archive: string, pin: Pin): Promise<void> {
   for (const entry of Object.values(pin.manifest.entries)) {
     if (entry.files.length === 0) {fail("empty renderer entry");}
     for (const file of entry.files) {
-      if (!/^dist\/(?:compact|full|mcp|types)\/[A-Za-z0-9_./-]+$/u.test(file.path) ||
+      if (!/^dist\/(?:compact|full|mcp|workspace|types)\/[A-Za-z0-9_./-]+$/u.test(file.path) ||
         file.path.split("/").includes("..") || !digest(file.sha256)) {fail("invalid pinned file");}
       const previous = fileHashes.get(file.path);
       if (previous !== undefined && previous !== file.sha256) {fail("conflicting pinned file digest");}
@@ -74,7 +94,7 @@ export async function verifyArchive(archive: string, pin: Pin): Promise<void> {
     }
   }
   for (const required of ["dist/compact/index.js", "dist/compact/stylex.css", "dist/full/index.js",
-    "dist/full/stylex.css", "dist/mcp/index.html"]) {
+    "dist/full/stylex.css", "dist/mcp/index.html", ...workspaceEntryFiles]) {
     if (!fileHashes.has(required)) {fail(`missing renderer entry ${required}`);}
   }
   const expected = ["package/README.md", "package/package.json", "package/review-ui.manifest.json",

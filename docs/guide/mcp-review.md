@@ -120,10 +120,16 @@ Two more actions go through core services with the displayed digest, on a review
 `stele open --workspace` serves the whole project, not one review, to the `workspace` entry of `@stele/review-ui`: the change list, the plan and implementation review of any change or of the current specifications, and the project snapshot. The host keeps every guard of a review host (loopback peer, exact `Host` and `Origin`, the session token, same-origin JSON `POST`, the content security policy, no CORS) and acts only through the same services.
 
 ```bash
+npx stele open --workspace --port 7420 --no-browser
+```
+
+An installed Stele release embeds the workspace entry of its pinned renderer and serves it offline, so no other option is needed. To develop the renderer, pass `--renderer DIR` with the `dist` directory of a local `@stele/review-ui` build; it replaces the embedded renderer:
+
+```bash
 npx stele open --workspace --port 7420 --renderer ../stele-ui/packages/review-ui/dist --no-browser
 ```
 
-Until a pinned renderer release contains the workspace entry, pass `--renderer` with a local build; the embedded renderer without a workspace entry is refused with exit code `2`. The renderer directory's `workspace/` holds `index.js`, `stylex.css`, and an optional `manifest.json` whose `assets` lists further files, each `assets/<name>` with a `.js`, `.css`, `.woff2`, `.svg`, or `.png` extension. The host serves exactly these files; anything else, or a file that leaves the directory through a symbolic link, is refused before listening or answered `404`.
+A build without an embedded renderer, such as a contributor build from source, refuses `--workspace` without `--renderer` with exit code `2`, before listening. The renderer directory's `workspace/` holds `index.js`, `stylex.css`, and an optional `manifest.json` whose `assets` lists further files, each `assets/<name>` with a `.js`, `.css`, `.woff2`, `.svg`, or `.png` extension. The host serves exactly these files; anything else, or a file that leaves the directory through a symbolic link, is refused before listening or answered `404`.
 
 The page loads `workspace/stylex.css` and a host-written module that calls `mount(element, { baseUrl })` from `workspace/index.js`. The renderer requests everything relative to `baseUrl`:
 
