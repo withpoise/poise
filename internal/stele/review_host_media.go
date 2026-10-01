@@ -63,14 +63,26 @@ type reviewMediaMatch struct {
 	refs      []reviewMediaRef
 	served    reviewMediaRef
 	local     []byte
+	root      string
 	baselines []string
 	storage   *ArtifactStorageConfig
 }
 
-// ReviewMedia finds the references a scope makes to a digest and the local
-// file of the first one that qualifies. Without a qualifying local file the
-// match carries the references and the storage configuration, so the host
-// can fetch the object.
+// readLocal reads the local file of the first reference that qualifies, and
+// serves that reference. It leaves local nil when none qualifies.
+func (match *reviewMediaMatch) readLocal() {
+	for _, ref := range match.refs {
+		if content, ok := readReviewMediaRef(match.root, ref, match.baselines); ok {
+			match.served, match.local = ref, content
+			return
+		}
+	}
+}
+
+// ReviewMedia finds the references a scope makes to a digest, served
+// through the first one, with what the host needs to read their local
+// files and to fetch the object from storage. It reads no media file; the
+// match's readLocal does.
 //
 // @implements req.reviewhost.1c321682351e
 func (backend *diskMCPReviewBackend) ReviewMedia(
@@ -83,7 +95,7 @@ func (backend *diskMCPReviewBackend) ReviewMedia(
 	}
 	// The snapshot was just composed from the same configuration.
 	verification, _ := reviewVerificationScope(backend.root, backend.files, scope)
-	match := reviewMediaMatch{storage: verification.storage}
+	match := reviewMediaMatch{root: backend.root, storage: verification.storage}
 	refs := reviewAttachmentRefs(snapshot)
 	// A scope whose UI verification cannot be loaded presents no UI media.
 	if report, model, err := loadUIContext(backend.root, verification); err == nil && model != nil {
@@ -96,20 +108,14 @@ func (backend *diskMCPReviewBackend) ReviewMedia(
 		}
 	}
 	for _, ref := range refs {
-		if ref.media.Digest != digest {
-			continue
-		}
-		match.refs = append(match.refs, ref)
-		if content, ok := readReviewMediaRef(backend.root, ref, match.baselines); ok && match.local == nil {
-			match.served, match.local = ref, content
+		if ref.media.Digest == digest {
+			match.refs = append(match.refs, ref)
 		}
 	}
 	if len(match.refs) == 0 {
 		return reviewMediaMatch{}, errReviewMediaNotFound
 	}
-	if match.local == nil {
-		match.served = match.refs[0]
-	}
+	match.served = match.refs[0]
 	return match, nil
 }
 

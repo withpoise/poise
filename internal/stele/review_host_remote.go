@@ -31,25 +31,38 @@ type reviewConfig struct {
 	Remote *struct {
 		People map[string]string `json:"people"`
 	} `json:"remote"`
+	Media string `json:"media"`
 }
 
 var errInvalidOrigin = errors.New("--origin must be an https origin with a host name and an optional port, " +
 	"such as https://machine.tailnet.ts.net:7443, with no path, query, fragment, or credentials")
 
-// parseReviewPeople reads review.remote.people of stele.config.json: each
-// tailnet login mapped to a valid reviewer name.
+// parseReviewConfig reads the review object of stele.config.json:
+// review.remote.people, each tailnet login mapped to a valid reviewer name,
+// and review.media, the media source of `stele open`.
 //
 // @implements req.workspacehost.5be97a2ac66f
-func parseReviewPeople(raw json.RawMessage) (map[string]string, error) {
+// @implements req.reviewhost.f008b6398556
+func parseReviewConfig(raw json.RawMessage) (map[string]string, string, error) {
 	if len(raw) == 0 {
-		return nil, nil
+		return nil, "", nil
 	}
 	decoder := json.NewDecoder(bytes.NewReader(raw))
 	decoder.DisallowUnknownFields()
 	var config reviewConfig
 	if err := decoder.Decode(&config); err != nil {
-		return nil, fmt.Errorf("invalid review in stele.config.json: %w", err)
+		return nil, "", fmt.Errorf("invalid review in stele.config.json: %w", err)
 	}
+	if config.Media != "" && !validMediaSource(config.Media) {
+		return nil, "", fmt.Errorf("invalid review.media in stele.config.json: %q must be %q or %q", config.Media,
+			reviewMediaLocal, reviewMediaStorage)
+	}
+	people, err := parseReviewPeople(config)
+	return people, config.Media, err
+}
+
+// parseReviewPeople checks review.remote.people.
+func parseReviewPeople(config reviewConfig) (map[string]string, error) {
 	if config.Remote == nil {
 		return nil, nil
 	}

@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 2,
+  "changeId": "media-from-storage",
+  "scenarios": {
+    "scn.reviewhost.27855da03bab": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.27855da03bab.unit",
+          "level": "unit",
+          "rationale": "Reuse is visible as a single GET per object in the fake S3 log across repeated requests and ranges, and removal as the missing session directory after the handler closes.",
+          "placement": "internal/stele/review_host_storage_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:35e9b733decc2b0744f829ecf6179676774d0b360ab47c5a251f131e700812fd",
+            "via": "agent-confirmed",
+            "revision": "33e4acafde85b2e9bdde7933b46b2bc111e565fb",
+            "decision": "sha256:aa47222d4de347ef2124541e936d2e6d067a2ce2a792943afa1fabd941a384a0"
+          }
+        }
+      ]
+    },
+    "scn.reviewhost.4ebb6167dc5c": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.4ebb6167dc5c.unit",
+          "level": "unit",
+          "rationale": "Rejecting unknown values is option and configuration validation; in-process `Run` calls with a temporary `stele.config.json` show the exit code and the named option or setting.",
+          "placement": "internal/stele/review_host_remote_test.go, beside the `review.remote` configuration tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:e8c1e4967ad02eebf2a8bb739f099f1fe01f1a52fca697e0e61586e461130018",
+            "via": "agent-confirmed",
+            "revision": "33e4acafde85b2e9bdde7933b46b2bc111e565fb",
+            "decision": "sha256:aa47222d4de347ef2124541e936d2e6d067a2ce2a792943afa1fabd941a384a0"
+          }
+        }
+      ]
+    },
+    "scn.reviewhost.518398762fa3": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.518398762fa3.unit",
+          "level": "unit",
+          "rationale": "The risk is a silent local fallback on a storage failure; fake S3 answers of 403 AccessDenied and altered bytes beside matching local files prove the host serves nothing, reports storage-failed, and keeps no session file.",
+          "placement": "internal/stele/review_host_storage_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:190ff3dcc3a7a4b8d2c8b95a8e8f4e0a567be6afab70fd70d3f28293b9230986",
+            "via": "agent-confirmed",
+            "revision": "33e4acafde85b2e9bdde7933b46b2bc111e565fb",
+            "decision": "sha256:aa47222d4de347ef2124541e936d2e6d067a2ce2a792943afa1fabd941a384a0"
+          }
+        }
+      ]
+    },
+    "scn.reviewhost.8f63e9443b2b": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.8f63e9443b2b.unit",
+          "level": "unit",
+          "rationale": "Bytes match in both places, so only the fake S3 request log and the status route can prove the source; the scoped and workspace host handlers against the in-process fake show one GET per object, the media types and range, and the status fields.",
+          "placement": "internal/stele/review_host_storage_test.go, beside the stored media tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:fe22123b38ad502c9b61ecd9e26fcca5aa07d3ce7d46591023004446091eacaf",
+            "via": "agent-confirmed",
+            "revision": "33e4acafde85b2e9bdde7933b46b2bc111e565fb",
+            "decision": "sha256:aa47222d4de347ef2124541e936d2e6d067a2ce2a792943afa1fabd941a384a0"
+          }
+        }
+      ]
+    },
+    "scn.reviewhost.b782936f6d2c": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.b782936f6d2c.unit",
+          "level": "unit",
+          "rationale": "A fake S3 that answers 404 with a matching local file, and with no local file, decides the local fallback, the not-found answer, and the status fields in process.",
+          "placement": "internal/stele/review_host_storage_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:0a2f60f93f774d9ee58f3e95caf02284ea005187a18200003ab84f9def0195b2",
+            "via": "agent-confirmed",
+            "revision": "33e4acafde85b2e9bdde7933b46b2bc111e565fb",
+            "decision": "sha256:aa47222d4de347ef2124541e936d2e6d067a2ce2a792943afa1fabd941a384a0"
+          }
+        }
+      ]
+    },
+    "scn.reviewhost.e1be748fc2ba": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.e1be748fc2ba.unit",
+          "level": "unit",
+          "rationale": "Precedence of `--media` over `review.media` is decided by option parsing; running `Run([\"open\", …])` in process with a stub renderer, a test configuration, and the in-process fake S3 shows through its request log which source each host used, with no real browser or bucket needed.",
+          "placement": "internal/stele/review_host_test.go, beside the existing `stele open` command tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:413f0625fecf86aa999eb515a69c114533ce437f7d62c282316e9526a5ee7615",
+            "via": "agent-confirmed",
+            "revision": "33e4acafde85b2e9bdde7933b46b2bc111e565fb",
+            "decision": "sha256:aa47222d4de347ef2124541e936d2e6d067a2ce2a792943afa1fabd941a384a0"
+          }
+        }
+      ]
+    },
+    "scn.reviewhost.ff5450f9ccea": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.ff5450f9ccea.unit",
+          "level": "unit",
+          "rationale": "The refusal happens before listening, so `Run([\"open\", …])` in process with a stubbed environment lookup proves the exit code, the message, that no URL is printed, and through the empty fake S3 log that no request is sent, for scoped and workspace hosts.",
+          "placement": "internal/stele/review_host_test.go, with the workspace case beside review_host_workspace_test.go's open tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-01",
+            "digest": "sha256:9538fa13d666dca3715010e688b18267658935557b9f5d043c5efd043a24dd3c",
+            "via": "agent-confirmed",
+            "revision": "33e4acafde85b2e9bdde7933b46b2bc111e565fb",
+            "decision": "sha256:aa47222d4de347ef2124541e936d2e6d067a2ce2a792943afa1fabd941a384a0"
+          }
+        }
+      ]
+    }
+  }
+}

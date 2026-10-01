@@ -12,6 +12,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"syscall"
 	"time"
 )
@@ -50,7 +51,12 @@ var errNoReviewRenderer = errors.New("this build has no review renderer, so it c
 // @implements req.reviewhost.789807549cb3
 // @implements req.reviewhost.a6a545131bdd
 // @implements req.workspacehost.f0f1862cd007
+// @implements req.reviewhost.f008b6398556
 func openCommand(parsed options, stdout, stderr io.Writer) int {
+	mediaStorage, err := openMediaSource(parsed)
+	if err != nil {
+		return writeCommandError(stderr, err)
+	}
 	renderer, rendererDir, err := openRenderer(parsed)
 	if err != nil {
 		return writeCommandError(stderr, err)
@@ -69,6 +75,7 @@ func openCommand(parsed options, stdout, stderr io.Writer) int {
 	config := reviewHostConfig{
 		backend: backend, renderer: renderer, rendererDir: rendererDir, idleTimeout: parsed.idleTimeout,
 		workspace: parsed.workspace, root: backend.root, port: parsed.port, remote: remote,
+		mediaStorage: mediaStorage,
 	}
 	serving := "the project workspace"
 	if remote != nil {
@@ -124,10 +131,12 @@ func scopeLabel(scope ReviewScope) string {
 var errWorkspaceSelection = errors.New("--workspace serves the whole project; it cannot be combined with " +
 	"--change, --specs, --phase, --path, --requirement, or --scenario")
 
-// checkOpenOptions refuses a workspace host with a review selection and a
-// port outside 1 to 65535, and marks a workspace host as selecting no scope.
+// checkOpenOptions refuses a workspace host with a review selection, a
+// port outside 1 to 65535, and an unknown media source, and marks a
+// workspace host as selecting no scope.
 //
 // @implements req.workspacehost.f0f1862cd007
+// @implements req.reviewhost.f008b6398556
 func checkOpenOptions(flags *flag.FlagSet, parsed *options) error {
 	var err error
 	flags.Visit(func(set *flag.Flag) {
@@ -143,6 +152,11 @@ func checkOpenOptions(flags *flag.FlagSet, parsed *options) error {
 		case "origin":
 			if !parsed.workspace {
 				err = errors.New("--origin needs --workspace")
+			}
+		case "media":
+			parsed.mediaSetting = "--media"
+			if !validMediaSource(parsed.media) {
+				err = fmt.Errorf("--media must be %q or %q", reviewMediaLocal, reviewMediaStorage)
 			}
 		}
 	})
@@ -179,6 +193,34 @@ func openRenderer(parsed options) (fs.FS, string, error) {
 
 var errNoWorkspaceRenderer = errors.New("the embedded review renderer has no workspace entry; " +
 	"pass --renderer DIR with the dist directory of a @stele/review-ui build that has one")
+
+// openMediaSource reports whether the host serves media from artifact
+// storage first, and refuses that choice, without a request, when the
+// project configures no artifact storage or the environment lacks
+// credentials. There is no silent fallback to local files.
+//
+// @implements req.reviewhost.f008b6398556
+func openMediaSource(parsed options) (bool, error) {
+	if parsed.media != reviewMediaStorage {
+		return false, nil
+	}
+	chosen := parsed.mediaSetting + " storage"
+	if parsed.mediaSetting == "review.media" {
+		chosen = `review.media "storage" in stele.config.json`
+	}
+	failure := reviewMediaUnavailable(parsed.artifactStorage)
+	switch {
+	case failure == nil:
+		return true, nil
+	case failure.reason == reviewMediaNotConfigured:
+		return false, fmt.Errorf("%s needs artifactStorage in stele.config.json to fetch media from; configure "+
+			"the bucket, or pass --media local to serve the workspace files", chosen)
+	default:
+		return false, fmt.Errorf("%s needs %s in the environment of stele open, for example loaded from a "+
+			"private environment file; or pass --media local to serve the workspace files", chosen,
+			strings.Join(missingArtifactCredentials(), " and "))
+	}
+}
 
 // openRemote is the remote access --origin asks for, with the people of the
 // project's configuration, or nil without --origin.
