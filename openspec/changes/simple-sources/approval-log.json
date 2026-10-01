@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:dbfdbe606a99edd459c19288f072b50da1576f0655990cfc1789eaa295c0edd0",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-01",
+      "via": "agent-confirmed",
+      "revision": "5cc5651de404dc6df0e94bf5c4e11c1d6b0cc4fa",
+      "scope": {
+        "kind": "change",
+        "id": "simple-sources"
+      },
+      "reviewDigest": "sha256:b13b0d0b21ac250c29cd54d23563faac91bf01c5c37e85a2695ff17fcde9c7ad",
+      "entries": [
+        {
+          "id": "scn.projectsnapshot.1a639227cfcf.unit",
+          "outcome": "approved",
+          "digest": "sha256:028341576c240569f35bb974245528b58aeab7fbfa9b429eaa0d129eec392b38",
+          "scenario": "scn.projectsnapshot.1a639227cfcf",
+          "level": "unit",
+          "rationale": "Coverage by reference, attention, and outline omission are composed in process from one temporary project with a lock."
+        },
+        {
+          "id": "scn.projectsnapshot.3299dedcca61.e2e",
+          "outcome": "approved",
+          "digest": "sha256:cb0a958510b0863dfddd4ccec84372a8ae038c041c80877d8bc0bb9a32d044a0",
+          "scenario": "scn.projectsnapshot.3299dedcca61",
+          "level": "e2e",
+          "rationale": "The risk is the whole path a user takes: resolve, archive through stele archive and the bundled OpenSpec, then stele project; only the built executable on a temporary project proves the new reference shape survives archiving."
+        },
+        {
+          "id": "scn.reviewservice.820c891748e3.unit",
+          "outcome": "approved",
+          "digest": "sha256:9c337a1ccb5621ab0954db6fa3cb93f13025d0f897c74efcdfa40fbb67bb2b4c",
+          "scenario": "scn.reviewservice.820c891748e3",
+          "level": "unit",
+          "rationale": "The review composer is in-process; one temporary change with a drifted locator, a missing one, and a link proves the shape, the entries, and the attention items."
+        },
+        {
+          "id": "scn.reviewservice.b0294f873ba8.unit",
+          "outcome": "approved",
+          "digest": "sha256:a3d1863318fd47a0a80c54531385dcf0f58128ac5f195b5e7450d12fd1a33dc4",
+          "scenario": "scn.reviewservice.b0294f873ba8",
+          "level": "unit",
+          "rationale": "Comparing the specs-scope review with the project snapshot composed from the same temporary project proves the shared lineage in the new reference shape."
+        },
+        {
+          "id": "scn.specsources.1980f6ff755c.unit",
+          "outcome": "approved",
+          "digest": "sha256:f7a2175bfffda059abd23b7d7eb7ed7f15003dfe4fdb6e45417639c56f4796a9",
+          "scenario": "scn.specsources.1980f6ff755c",
+          "level": "unit",
+          "rationale": "Reading the Sources section with the new grammar and applying every reference to the change's items is in-process over a temporary change and lock."
+        },
+        {
+          "id": "scn.specsources.1980f6ff755c.integration",
+          "outcome": "approved",
+          "digest": "sha256:16e6318c4cc0dfaaa272a462b4b0cbba1959d045e6549ea41e1911aa80f8f072",
+          "scenario": "scn.specsources.1980f6ff755c",
+          "level": "integration",
+          "rationale": "Distinct risk: the bundled OpenSpec's proposal validation rejecting a comment with a link in it; only the real OpenSpec proves strict validation passes."
+        },
+        {
+          "id": "scn.specsources.20f8a2796c54.integration",
+          "outcome": "approved",
+          "digest": "sha256:c84766bc8a35b5231506ea8d84fb801c57dcc5ba00ba59920316a6305aee7aa4",
+          "scenario": "scn.specsources.20f8a2796c54",
+          "level": "integration",
+          "rationale": "The proposal template reaches agents through the bundled OpenSpec's instructions output, so the real OpenSpec is the one outside tool; the rewritten skill text is asserted on the installed files."
+        },
+        {
+          "id": "scn.specsources.319acd1ab6a6.unit",
+          "outcome": "approved",
+          "digest": "sha256:0986f6234930abf64005ee59be88f706df2a36c57f9648d98b8fa35e6297797f",
+          "scenario": "scn.specsources.319acd1ab6a6",
+          "level": "unit",
+          "rationale": "Recognizing the resolve part is a pure function of the value; a table of the documented edge cases is the most direct proof that the rule is unambiguous."
+        },
+        {
+          "id": "scn.specsources.33106a624df4.unit",
+          "outcome": "approved",
+          "digest": "sha256:90124574356297a95984e3330be77148a526c4fb1c0a6593202a0766cfd6ee56",
+          "scenario": "scn.specsources.33106a624df4",
+          "level": "unit",
+          "rationale": "The unknown-source warning and the passing result come from verification over a temporary project with a parsed configuration; no outside tool is involved."
+        },
+        {
+          "id": "scn.specsources.348220ff7a15.unit",
+          "outcome": "approved",
+          "digest": "sha256:52eeaaf364e8775550440ff721142f2bd61b918be2efa339bc2fad33214e2e30",
+          "scenario": "scn.specsources.348220ff7a15",
+          "level": "unit",
+          "rationale": "Which references are in use, and the add, prune, and keep decisions, are lock logic over a temporary project with a recorded source."
+        },
+        {
+          "id": "scn.specsources.53408fc84281.unit",
+          "outcome": "approved",
+          "digest": "sha256:1e055d7adf4600743db92216d6870b116e79aac3cf97d1e8095720726d918ab7",
+          "scenario": "scn.specsources.53408fc84281",
+          "level": "unit",
+          "rationale": "The warning and the absence of lock findings are decided by verification over two temporary projects; resolve writing nothing is lock logic in the same process."
+        },
+        {
+          "id": "scn.specsources.54e161fd996e.unit",
+          "outcome": "approved",
+          "digest": "sha256:7a0b930c87ad09caa5524faf84dd116b34d6512e0a43ea319806982971fc0b3e",
+          "scenario": "scn.specsources.54e161fd996e",
+          "level": "unit",
+          "rationale": "Each malformed value is decided by the tokenizer alone; a table of values over one spec string covers every rule without I/O."
+        },
+        {
+          "id": "scn.specsources.5876f181f3c8.integration",
+          "outcome": "approved",
+          "digest": "sha256:a60fff515e54c9fcdd685bc3d71ebdf107e18cde5222a6b49d70b4fc6e2932c7",
+          "scenario": "scn.specsources.5876f181f3c8",
+          "level": "integration",
+          "rationale": "Missing paths and out-of-range lines are decided against real Git objects at a revision."
+        },
+        {
+          "id": "scn.specsources.6583cb157502.unit",
+          "outcome": "approved",
+          "digest": "sha256:f55f9a5f4556835e83a986c6517c7669864bcc41f0f35ae4ec5ea98d98316edc",
+          "scenario": "scn.specsources.6583cb157502",
+          "level": "unit",
+          "rationale": "Removing a trailing relation before recognizing the resolve part, and the warning text, are tokenizer logic over spec strings."
+        },
+        {
+          "id": "scn.specsources.68c011533a0d.unit",
+          "outcome": "approved",
+          "digest": "sha256:9c0b0a001f1f3cdeb3c2e2765b86014cd57cde1c5de3eeb89592e38787492780",
+          "scenario": "scn.specsources.68c011533a0d",
+          "level": "unit",
+          "rationale": "Conversion is a byte-level rewrite of one file in memory; a free-text value with spaces is the new risk, and the existing migrate tests run in process."
+        },
+        {
+          "id": "scn.specsources.7b2e2f4fa03e.unit",
+          "outcome": "approved",
+          "digest": "sha256:e47606067b5c4730536ba6582ed93eef2a6b1fafc5f3df0396df671316487222",
+          "scenario": "scn.specsources.7b2e2f4fa03e",
+          "level": "unit",
+          "rationale": "Resolve, refresh, verification, and the review snapshot run in process over a temporary project with a recorded source; no adapter or network is involved, which is the point."
+        },
+        {
+          "id": "scn.specsources.7c17d02a1baf.unit",
+          "outcome": "approved",
+          "digest": "sha256:8016c81b5539ab53cc796fbe002295b3a0f1dbbdb198869284862c8917655e29",
+          "scenario": "scn.specsources.7c17d02a1baf",
+          "level": "unit",
+          "rationale": "The severity, the rewritten hint, the text the line stays in, and the passing verification result are all decided in process over a temporary change."
+        },
+        {
+          "id": "scn.specsources.97e54e62d47e.unit",
+          "outcome": "approved",
+          "digest": "sha256:6f447d3fe13cbb622f143db9485d00144ef1d8aa99dfcd6ea98466e88267edb7",
+          "scenario": "scn.specsources.97e54e62d47e",
+          "level": "unit",
+          "rationale": "Verification and the project snapshot are composed in process from the same temporary project, before and after the configuration change, which proves attribution needs no registry or lock."
+        },
+        {
+          "id": "scn.specsources.a81b95630d06.unit",
+          "outcome": "approved",
+          "digest": "sha256:15e9cc955d78f25d448ffe8ba20c13ea42a58961ae6d431da0db11fdc640c6e6",
+          "scenario": "scn.specsources.a81b95630d06",
+          "level": "unit",
+          "rationale": "The policy is a pure check over parsed items and change references under each configured severity."
+        },
+        {
+          "id": "scn.specsources.ca5acc1672b0.unit",
+          "outcome": "approved",
+          "digest": "sha256:ffc9885cba0a658072b8ecc79acbb89f415b39029f95e557e70c6ea590eb37fb",
+          "scenario": "scn.specsources.ca5acc1672b0",
+          "level": "unit",
+          "rationale": "Reading the reason, never recognizing a resolve part after none, and the snapshot's note are parser and composer logic over one temporary project; no outside tool is involved."
+        },
+        {
+          "id": "scn.specsources.cbed124ad940.unit",
+          "outcome": "approved",
+          "digest": "sha256:da0028b2f0ee71791aac02b87d885db882e5caf6ebefd2f6fc056acbcfb91887",
+          "scenario": "scn.specsources.cbed124ad940",
+          "level": "unit",
+          "rationale": "A counting stub adapter in process proves verification never starts it while reporting the missing entry and the mismatch."
+        },
+        {
+          "id": "scn.specsources.d790aea6bc2b.integration",
+          "outcome": "approved",
+          "digest": "sha256:8ff27fd8f1040cec3b24d5efcf93da59d2251f09122884eb899967e4d3597313",
+          "scenario": "scn.specsources.d790aea6bc2b",
+          "level": "integration",
+          "rationale": "Reading blobs and line ranges at pinned commits needs real Git repositories, a sibling one and the project's own with an abandoned branch; the new risk is that the locator after the source prefix reaches Git unchanged."
+        },
+        {
+          "id": "scn.specsources.e4e5b278cff1.unit",
+          "outcome": "approved",
+          "digest": "sha256:df47b0748aa4f298fc3a98ad1585a2efe73e0f34c8fdab6906eab55344ebc004",
+          "scenario": "scn.specsources.e4e5b278cff1",
+          "level": "unit",
+          "rationale": "Splitting the three-part grammar in both forms, metadata-block order, text exclusion, and unchanged approval digests are pure parser and digest logic over spec strings."
+        },
+        {
+          "id": "scn.specsources.e4e5b278cff1.integration",
+          "outcome": "approved",
+          "digest": "sha256:a45e6ce0a62347fa5a768f71b982dd4dec429a100f712f18fdb432a1be1b2dbb",
+          "scenario": "scn.specsources.e4e5b278cff1",
+          "level": "integration",
+          "rationale": "Distinct risk the unit test cannot cover: the real bundled OpenSpec rejecting free-text references with quotes and parentheses in strict validation, or dropping them while archiving."
+        },
+        {
+          "id": "scn.specsources.e8f249a7d09f.unit",
+          "outcome": "approved",
+          "digest": "sha256:8494c27f4517b8ff3c1508f68e1eb446d2d04d7420fb85eb106ebaa7eb32d66d",
+          "scenario": "scn.specsources.e8f249a7d09f",
+          "level": "unit",
+          "rationale": "A missing reference and the section boundary are decided by the proposal reader over a string."
+        },
+        {
+          "id": "scn.specsources.f2e6c089417a.unit",
+          "outcome": "approved",
+          "digest": "sha256:11b13a46089682ca0bbb2d4e55b4c841b3c6dad29cd0bcb029a93d91c7f6b3a1",
+          "scenario": "scn.specsources.f2e6c089417a",
+          "level": "unit",
+          "rationale": "Configuration validation and the exit code 2 path run in process through the CLI entry point with temporary configurations."
+        },
+        {
+          "id": "scn.specsources.fb8d77c34c67.integration",
+          "outcome": "approved",
+          "digest": "sha256:0e392e9cba22873702ff05680807dd9e1421379779f8045fe035996fa8897baf",
+          "scenario": "scn.specsources.fb8d77c34c67",
+          "level": "integration",
+          "rationale": "The offline check reads the real local repository; moving it away and disabling network access proves the warning and the lock-only fallback."
+        }
+      ],
+      "scenarios": {
+        "scn.projectsnapshot.1a639227cfcf": "Cover the references of each source - **WHEN** two current requirements reference `legacy rent split legacy:app/models/rent.rb#L10-L42` and `legacy rounding legacy:app/models/rent.rb#L44-L51`, an archived change's proposal references `notion ADM-CHG-01 notion:3f2a9c` whose entry has `changed` drift, an active change's scenario references `notion ADM-CHG-02 notion:9d8e7f` without a lock entry, and a current scenario references `notion ADM-CHG-03` without a resolve part - **THEN** `sourceCoverage` lists `legacy` with its revision and both references with the requirement that holds each, and `notion` with the drifted reference held by the archived change, the unresolved one held by the active change's scenario, and `ADM-CHG-03` held by the current scenario without `resolved` or `unresolved`, the project attention lists one `source-drift` item of class `staleness` for the drifted reference, pointing to the current requirements whose lineage names the archived change, while no stage or verdict changes, and an outline composed from the same state has no `sourceCoverage`, the same attention, and the same digest",
+        "scn.projectsnapshot.3299dedcca61": "Show an archived change's sources on the current specification - **WHEN** an active change, whose proposal's `## Sources` section references `linear ENG-412 linear:ENG-412` and `notion ADM-CHG-01`, where `notion` is configured with only the title `Colochousing Notion`, and whose added scenario references `legacy rent split legacy:app/models/rent.rb#L10-L42`, is resolved, archived with `stele archive`, and `stele project --json` runs - **THEN** the current requirement's lineage names the archived change, its folder, date, and both proposal references, the Linear one with its URL and `resolved` title and digest from the lock and the Notion one with its `sourceTitle` and neither `resolved` nor `unresolved`, and the scenario's `sources` lists the legacy reference with the reference `rent split`, its resolve part, and its `resolved` title and digest, without any excerpt text",
+        "scn.reviewservice.820c891748e3": "Review a change with its sources - **WHEN** a plan-phase review is composed for a change whose proposal references `notion ADM-CHG-01 notion:3f2a9c` whose entry has `changed` drift, one of whose scenarios references `legacy rent split legacy:app/models/rent.rb#L10-L42` without a lock entry, and another of whose scenarios references `notion ADM-CHG-02 https://www.notion.so/acme/ADM-CHG-02` - **THEN** the snapshot's `changeSources` holds the Notion reference with its `resolved` drift, the first scenario's `sources` holds the legacy reference with `unresolved: true`, the second's holds the link as its `url`, `sourceEntries` holds only the Notion entry with its recorded and observed excerpts, the attention list holds a `source-unresolved` item for the first scenario among the missing items and a `source-drift` item for the change among the staleness items and no item for the link, and a review focused on the first scenario keeps `changeSources`, the Notion entry, and both items",
+        "scn.reviewservice.b0294f873ba8": "Review the current specifications with their lineage - **WHEN** an implementation-phase review of the current specifications is composed for a capability whose requirement was added by an archived change whose proposal references `linear ENG-412 linear:ENG-412` - **THEN** the requirement's `lineage` equals the one the project snapshot gives it, and `sourceEntries` holds the Linear issue's entry with its excerpt",
+        "scn.specsources.1980f6ff755c": "Apply a change's sources to its behavior - **WHEN** a proposal's `## Sources` section holds a prose line, `- Source: linear ENG-412`, `\u003c!-- source: notion ADM-CHG-01 https://www.notion.so/acme/ADM-CHG-01 --\u003e`, and `- Source: notion pricing page notion:3f2a9c`, the change's delta spec adds one requirement and modifies another, and the lock has an entry for the locator `3f2a9c` of `notion`, a `recorded` source - **THEN** the change has the three change-level references in line order, each applies to every requirement and scenario of the change, the prose line is no reference, OpenSpec strict validation passes, and verification reports no source finding",
+        "scn.specsources.20f8a2796c54": "Install the citation guidance - **WHEN** `stele init` installs the skills and the `stele` schema, and OpenSpec prints the instructions for a change's proposal - **THEN** the installed `stele-propose` and `stele-plan` skills contain each instruction, and the proposal template in the instructions contains the optional `## Sources` section",
+        "scn.specsources.319acd1ab6a6": "Recognize the resolve part - **WHEN** a scenario holds the references `notion ADM-CHG-01 https://www.notion.so/acme/ADM-CHG-01-3f2a9c`, `notion ADM-CHG-02 notion:3f2a9c`, `notion https://www.notion.so/acme/ADM-CHG-03`, `notion meeting note:pricing`, `linear ENG-412 notion:3f2a9c`, `notion glossary \"Charge type\"`, and `refactor charge_type (schema/billing/charge-config.ts)` - **THEN** the first has the reference `ADM-CHG-01` and the link as its resolve part, the second the reference `ADM-CHG-02` and the locator `3f2a9c`, and the others no resolve part and the references `https://www.notion.so/acme/ADM-CHG-03`, `meeting note:pricing`, `ENG-412 notion:3f2a9c`, `glossary \"Charge type\"`, and `charge_type (schema/billing/charge-config.ts)`, and verification reports no malformed reference",
+        "scn.specsources.33106a624df4": "Warn about a reference to an undeclared source - **WHEN** the configuration declares the sources `legacy` and `notion`, and a scenario holds the reference `jira PROJ-12` - **THEN** verification reports `SOURCE_UNKNOWN` as a warning for that line, naming `jira` and the declared sources `legacy` and `notion`, and passes",
+        "scn.specsources.348220ff7a15": "Fill the lock and change nothing on a second run - **WHEN** `stele sources resolve` runs in a project whose lock has an entry still in use, an entry no reference uses any more, and no entry for the new reference `notion ADM-CHG-04 notion:7a6b5c` of an active change's delta spec, whose specifications also hold references without a resolve part and with links, and then runs again - **THEN** the first run adds the entry for `7a6b5c`, removes the unused one, keeps the other byte for byte, adds nothing for the references without a locator, reports both changes, and exits with code `0`, and the second run writes nothing and exits with code `0`",
+        "scn.specsources.53408fc84281": "Warn about a locator that no adapter resolves - **WHEN** the configuration declares `notion` with only a title and a scenario references `notion ADM-CHG-01 notion:3f2a9c`, and a project without `sources` has a scenario that references `jira PROJ-12 jira:PROJ-12` - **THEN** each verification reports one `SOURCE_NO_ADAPTER` warning naming the source and the line, no `SOURCE_UNRESOLVED` and no `SOURCE_UNKNOWN`, and passes, and `stele sources resolve` writes no lock entry",
+        "scn.specsources.54e161fd996e": "Reject malformed references - **WHEN** one scenario holds the references `notion`, `ADM-CHG-01, ADM-CHG-02`, `notion ADM-CHG-01 https://`, `legacy rent split legacy:`, and `notion ADM-CHG-01` twice - **THEN** verification reports `SOURCE_REF_MALFORMED` for the first four lines and the second repeated line, each with its file and line, and fails",
+        "scn.specsources.5876f181f3c8": "Refuse a locator that does not resolve - **WHEN** `stele sources resolve` runs for references to a path that does not exist at the pinned revision, to `#L90-L95` of a 40-line file, and to `../secrets.yml`, and a lock entry was edited by hand to name lines that do not exist at its version - **THEN** resolve reports the first three with their reasons, writes no entry for them, and exits with code `1`, and verification reports `SOURCE_LOCATOR_UNRESOLVED` for the edited entry and fails",
+        "scn.specsources.6583cb157502": "Accept the deprecated relations with a warning - **WHEN** a scenario holds the references `legacy app/models/rent.rb#L10-L42 contradicts`, `notion ADM-CHG-01 https://www.notion.so/acme/ADM-CHG-01 dropped`, `none assumption`, and `notion contradicts` - **THEN** the first has the reference `app/models/rent.rb#L10-L42` and no resolve part, the second the reference `ADM-CHG-01` and the link, the third is `none` without a reason, each of the three with a `SOURCE_REF_DEPRECATED` warning showing its line rewritten, the fourth has the reference `contradicts` and no warning, and verification passes",
+        "scn.specsources.68c011533a0d": "Convert references between the two forms - **WHEN** `stele ids --migrate` converts a version 1 delta spec whose requirement holds the visible source line with the value `legacy rent split legacy:app/models/rent.rb#L10-L42` - **THEN** the line becomes `\u003c!-- source: legacy rent split legacy:app/models/rent.rb#L10-L42 --\u003e` on the same line with its line ending, every other byte is unchanged, and verification reads the same reference",
+        "scn.specsources.7b2e2f4fa03e": "Link a reference without locking it - **WHEN** `notion` is a `recorded` source, a scenario holds the references `notion ADM-CHG-01 https://www.notion.so/acme/ADM-CHG-01-3f2a9c` and `notion ADM-CHG-02`, the project has no lock, and `stele sources resolve`, `stele sources refresh`, and verification run - **THEN** no lock file is written, verification reports no source finding, and the review snapshot gives the first reference the link as its `url` and neither reference `resolved` or `unresolved`",
+        "scn.specsources.7c17d02a1baf": "Warn about source lines in prose - **WHEN** a requirement's body text is followed by the lines `Source: ADM-CHG-01, ADM-CHG-02, glossary \"Charge type\"` and `Source: notion ADM-CHG-03`, and verification runs - **THEN** it reports `SOURCE_REF_MISPLACED` as a warning for each line with its file and line, the first message shows the line rewritten as `Source: \u003csource\u003e ADM-CHG-01, ADM-CHG-02, glossary \"Charge type\"` and the second as `Source: notion ADM-CHG-03`, both lines stay part of the requirement's text, and verification passes",
+        "scn.specsources.97e54e62d47e": "Attribute behavior without registering sources - **WHEN** a project without `sources` has specifications that reference `notion ADM-CHG-01` and `refactor charge_type (schema/billing/charge-config.ts)` and no lock, and then the configuration declares only `notion` as `{\"title\": \"Colochousing Notion\"}` - **THEN** the first verification reports no source finding and reads no lock, the project snapshot gives both references without `sourceTitle`, and after the configuration change the snapshot gives the `notion` reference the `sourceTitle` `Colochousing Notion` and verification reports one `SOURCE_UNKNOWN` warning, for `refactor`, and passes",
+        "scn.specsources.a81b95630d06": "Report behavior without a source - **WHEN** a change adds a requirement with two scenarios, the requirement and one scenario have no reference, the other scenario has `none`, and its proposal has no `## Sources` section, and verification runs under `warn` and then under `error` - **THEN** both runs report `SOURCE_MISSING` for the requirement and the scenario without a reference, the first as warnings with exit code `0` and the second as errors with exit code `1`, and a third run under `error` after the reference `notion ADM-CHG-01`, without a resolve part, is added to the proposal's `## Sources` section reports no `SOURCE_MISSING`",
+        "scn.specsources.ca5acc1672b0": "Give an assumption a reason - **WHEN** a requirement holds the reference `none inferred from the legacy admin UI`, one of its scenarios `none see https://example.com/admin none:x`, and another `none`, and the project snapshot is composed - **THEN** the first is `none` with the reason `inferred from the legacy admin UI`, the second `none` with the reason `see https://example.com/admin none:x` and no resolve part, the third `none` without a reason, verification reports no source finding and reads no lock, and the snapshot gives the first two their reasons as `note` and the third no `note`",
+        "scn.specsources.cbed124ad940": "Verify references against the lock alone - **WHEN** a change's proposal has the reference `linear ENG-412 linear:ENG-412` without a lock entry, one of its scenarios has a reference with a locator whose entry's excerpt was edited by hand, and its `command` source's adapter records every time it is started - **THEN** verification reports `SOURCE_UNRESOLVED` at the proposal's line naming both commands and `SOURCE_LOCK_MISMATCH` for the edited entry, fails, and the adapter was never started",
+        "scn.specsources.d790aea6bc2b": "Resolve a legacy codebase and an abandoned branch - **WHEN** the source `legacy` is a sibling repository pinned at commit `A` with a `browse` template, the source `refactor` is the project's own repository pinned at the last commit `B` of an abandoned branch, and `stele sources resolve` runs for the references `legacy rent split legacy:app/models/rent.rb#L10-L12` and `refactor split helper refactor:lib/split.ts` - **THEN** the lock records, under the locators `app/models/rent.rb#L10-L12` and `lib/split.ts`, the exact bytes of lines 10 to 12 with their line endings and the whole of `lib/split.ts` as excerpts, their `sha256:` digests, the titles `app/models/rent.rb:10-12` and `lib/split.ts`, the versions `A` and `B`, and the expanded URL for the first only, and later commits to either repository change neither the lock nor the verification result",
+        "scn.specsources.e4e5b278cff1": "Read references in both specification formats - **WHEN** the same change is verified once in format version 1 and once in version 2, where a requirement's metadata block holds its ID, a link, a `Targets:` line, and the references `notion ADM-CHG-01`, `refactor charge_type (schema/billing/charge-config.ts)`, and `legacy rent split legacy:app/models/rent.rb#L10-L42`, and one of its scenarios holds the reference `none`, and the version 2 files write each metadata line as its comment - **THEN** both runs read the same references in line order, the second with the reference `charge_type (schema/billing/charge-config.ts)` and no resolve part and the third with the reference `rent split` and the locator `app/models/rent.rb#L10-L42`, report the same findings and requirement and scenario texts, compute the same approval digests as for the change without the references, OpenSpec strict validation passes, and archiving the change with the bundled OpenSpec keeps every reference directly below its heading",
+        "scn.specsources.e8f249a7d09f": "Report a malformed change-level reference - **WHEN** a proposal's `## Sources` section holds `- Source: linear` and its `## Why` section holds a line `Source: customer interviews` - **THEN** verification reports `SOURCE_REF_MALFORMED` for the first line with `proposal.md` and its line number, reports nothing for the line in `## Why`, and fails",
+        "scn.specsources.f2e6c089417a": "Reject an invalid source configuration - **WHEN** `stele verify` runs, in turn, with a source named `none`, a `git` source whose `revision` is `main`, a `command` source with an empty `command`, a `recorded` source with a field `token`, a source whose `title` is empty, and a source without `adapter` that has `excerpt` - **THEN** each run prints no report, names the source and the field, and exits with code `2`",
+        "scn.specsources.fb8d77c34c67": "Check the lock offline - **WHEN** a lock entry's excerpt and digest are edited by hand, and verification runs once with the source's repository present and once with it moved away and without network access - **THEN** the first run reports `SOURCE_LOCK_MISMATCH` naming the reference and fails, and the second run reports one `SOURCE_REPOSITORY_UNAVAILABLE` warning for the source and still reports the mismatch from the lock alone"
+      }
+    }
+  ]
+}
