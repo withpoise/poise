@@ -482,8 +482,7 @@ func TestInstalledEmbeddedWorkspaceWorksWithoutNPMOrNetwork(t *testing.T) {
 	consumer := filepath.Join(working, "consumer")
 	mustCreateDirectory(t, consumer)
 	mustWriteFile(t, filepath.Join(consumer, "package.json"), "{\"name\":\"consumer\",\"private\":true}\n")
-	requireCommandSuccess(t, "install release package offline", runCommand(consumer, npmEnvironment, "npm",
-		"install", "--offline", "--no-audit", "--no-fund", filepath.Join(working, inventory[0].Filename)))
+	installWithHostPlatform(t, consumer, npmEnvironment, working, filepath.Join(working, inventory[0].Filename))
 	stele := packageExecutable(consumer, "stele")
 	requireCommandSuccess(t, "initialize installed Stele", runCommand(consumer, npmEnvironment, stele, "init"))
 	writeInstalledReviewProject(t, consumer)
