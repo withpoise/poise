@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 2,
+  "changeId": "private-distribution",
+  "scenarios": {
+    "scn.distribution.553b0099d9cc": {
+      "evidence": [
+        {
+          "id": "scn.distribution.553b0099d9cc.unit",
+          "level": "unit",
+          "rationale": "The risk is a workflow edit that reopens a public publication path or reorders publishing; reading release.yml and mutating it in process proves the guard catches each such edit, and a real release run cannot be exercised without publishing.",
+          "placement": "tests/workflow_test.go, beside the ci.yml and guide guards"
+        }
+      ]
+    },
+    "scn.distribution.0a23b5e3486f": {
+      "evidence": [
+        {
+          "id": "scn.distribution.0a23b5e3486f.e2e",
+          "level": "e2e",
+          "rationale": "Only a real npm pack runs prepack and postpack and shows the manifests npm actually puts in the tarballs, including that the repository's package.json is restored.",
+          "placement": "tests/package_install_test.go, beside the existing packed-package test"
+        }
+      ]
+    },
+    "scn.distribution.ad07b7ac4a2d": {
+      "evidence": [
+        {
+          "id": "scn.distribution.ad07b7ac4a2d.e2e",
+          "level": "e2e",
+          "rationale": "The tarball inventories and the host binary's reported version are only real after npm packs the five packages from one build; a staged directory alone would not prove what npm includes.",
+          "placement": "tests/package_install_test.go"
+        }
+      ]
+    },
+    "scn.distribution.2fd74e858b60": {
+      "evidence": [
+        {
+          "id": "scn.distribution.2fd74e858b60.e2e",
+          "level": "e2e",
+          "rationale": "Platform selection depends on npm's os/cpu filtering, the scoped .npmrc with a token, postinstall, and the binary finding the bundled OpenSpec CLI from its installed location; only a real install against an in-process stand-in registry and running the installed stele covers them together without the network.",
+          "placement": "tests/package_install_test.go, extending the separate-consumer test"
+        }
+      ]
+    },
+    "scn.distribution.2803d86a5385": {
+      "evidence": [
+        {
+          "id": "scn.distribution.2803d86a5385.e2e",
+          "level": "e2e",
+          "rationale": "The launcher path exists only when npm skipped lifecycle scripts; a real --ignore-scripts install and two runs of the installed command show it replaces itself and then runs natively.",
+          "placement": "tests/package_install_test.go"
+        }
+      ]
+    },
+    "scn.distribution.3a42062cce89": {
+      "evidence": [
+        {
+          "id": "scn.distribution.3a42062cce89.e2e",
+          "level": "e2e",
+          "rationale": "The failure a consumer sees comes from npm skipping an unavailable optional dependency and then postinstall or the launcher; installing against a stand-in registry without this platform's package, and with --omit=optional, shows the named error and that no binary is placed.",
+          "placement": "tests/package_install_test.go"
+        }
+      ]
+    }
+  }
+}
