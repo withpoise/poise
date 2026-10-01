@@ -1,0 +1,374 @@
+{
+  "schemaVersion": 2,
+  "changeId": "spec-sources",
+  "scenarios": {
+    "scn.projectsnapshot.069e6635f50b": {
+      "evidence": [
+        {
+          "id": "scn.projectsnapshot.069e6635f50b.unit",
+          "level": "unit",
+          "rationale": "Lineage is a deterministic scan of temporary archive folders and current specifications.",
+          "placement": "internal/stele/project_lineage_test.go"
+        }
+      ]
+    },
+    "scn.projectsnapshot.1a639227cfcf": {
+      "evidence": [
+        {
+          "id": "scn.projectsnapshot.1a639227cfcf.unit",
+          "level": "unit",
+          "rationale": "Coverage and paging are projections of the composed snapshot; an in-process fixture proves contents and the shared digest.",
+          "placement": "internal/stele/project_lineage_test.go"
+        }
+      ]
+    },
+    "scn.projectsnapshot.3299dedcca61": {
+      "evidence": [
+        {
+          "id": "scn.projectsnapshot.3299dedcca61.e2e",
+          "level": "e2e",
+          "rationale": "The risk is the whole path a user takes: resolve, archive through stele archive and the bundled OpenSpec, then stele project; only the built executable on a temporary project proves the sources survive.",
+          "placement": "tests/cli.test.mts, beside the stele project tests"
+        }
+      ]
+    },
+    "scn.projectsnapshot.99447ecece53": {
+      "evidence": [
+        {
+          "id": "scn.projectsnapshot.99447ecece53.unit",
+          "level": "unit",
+          "rationale": "Pending changes come from active change delta specs in a temporary project.",
+          "placement": "internal/stele/project_lineage_test.go"
+        }
+      ]
+    },
+    "scn.projectsnapshot.f0ba740e560f": {
+      "evidence": [
+        {
+          "id": "scn.projectsnapshot.f0ba740e560f.unit",
+          "level": "unit",
+          "rationale": "Following a rename by title through archive order is in-process over temporary archives.",
+          "placement": "internal/stele/project_lineage_test.go"
+        }
+      ]
+    },
+    "scn.reviewservice.820c891748e3": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.820c891748e3.unit",
+          "level": "unit",
+          "rationale": "Snapshot composition, attention order, and the scenario lens are in-process over a temporary repository.",
+          "placement": "internal/stele/review_sources_test.go"
+        }
+      ]
+    },
+    "scn.reviewservice.b0294f873ba8": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.b0294f873ba8.unit",
+          "level": "unit",
+          "rationale": "Comparing the specs-scope review with the project snapshot composed from the same temporary project proves the shared lineage.",
+          "placement": "internal/stele/review_sources_test.go"
+        }
+      ]
+    },
+    "scn.specsources.01f177490a60": {
+      "evidence": [
+        {
+          "id": "scn.specsources.01f177490a60.integration",
+          "level": "integration",
+          "rationale": "Moving a Git pin needs a real repository with two commits; the Notion side uses a stub adapter in the same test.",
+          "placement": "internal/stele/sources_drift_test.go, with the fixtureGit helpers"
+        }
+      ]
+    },
+    "scn.specsources.0cd756a757a6": {
+      "evidence": [
+        {
+          "id": "scn.specsources.0cd756a757a6.unit",
+          "level": "unit",
+          "rationale": "Accepting drift is a lock rewrite with refusals, in process over a temporary lock.",
+          "placement": "internal/stele/sources_drift_test.go"
+        }
+      ]
+    },
+    "scn.specsources.161d85a82fff": {
+      "evidence": [
+        {
+          "id": "scn.specsources.161d85a82fff.unit",
+          "level": "unit",
+          "rationale": "The conformance command runs against stub adapter processes that replay or alter expected responses, as the language conformance tests do.",
+          "placement": "internal/stele/sources_conformance_test.go"
+        }
+      ]
+    },
+    "scn.specsources.1980f6ff755c": {
+      "evidence": [
+        {
+          "id": "scn.specsources.1980f6ff755c.unit",
+          "level": "unit",
+          "rationale": "Reading the Sources section and applying it to the change's items is in-process over a temporary change.",
+          "placement": "internal/stele/sources_proposal_test.go"
+        },
+        {
+          "id": "scn.specsources.1980f6ff755c.integration",
+          "level": "integration",
+          "rationale": "Distinct risk: the bundled OpenSpec's proposal validation rejecting the extra section or the comments; only the real OpenSpec proves strict validation passes.",
+          "placement": "internal/stele/sources_proposal_test.go, using the openSpec helper"
+        }
+      ]
+    },
+    "scn.specsources.20f8a2796c54": {
+      "evidence": [
+        {
+          "id": "scn.specsources.20f8a2796c54.integration",
+          "level": "integration",
+          "rationale": "The proposal template reaches agents through the bundled OpenSpec's instructions output, so the real OpenSpec is the one outside tool; skill text is asserted on the installed files.",
+          "placement": "internal/stele/workflowschema_test.go and init_test.go"
+        }
+      ]
+    },
+    "scn.specsources.2e0afaa6486e": {
+      "evidence": [
+        {
+          "id": "scn.specsources.2e0afaa6486e.unit",
+          "level": "unit",
+          "rationale": "A stub adapter process (the test binary re-entering as the adapter) proves the request, the batching and ordering, and Stele's digest and excerpt rules; real services are what the protocol abstracts.",
+          "placement": "internal/stele/sources_protocol_test.go, beside language_conformance_test.go's stub pattern"
+        }
+      ]
+    },
+    "scn.specsources.33106a624df4": {
+      "evidence": [
+        {
+          "id": "scn.specsources.33106a624df4.unit",
+          "level": "unit",
+          "rationale": "Registry lookup and the diagnostic text are in-process over a temporary configuration.",
+          "placement": "internal/stele/sources_config_test.go"
+        }
+      ]
+    },
+    "scn.specsources.348220ff7a15": {
+      "evidence": [
+        {
+          "id": "scn.specsources.348220ff7a15.unit",
+          "level": "unit",
+          "rationale": "Resolution with a stub adapter over a temporary project proves adding, pruning, byte-identical kept entries, and the second run.",
+          "placement": "internal/stele/sources_lock_test.go"
+        }
+      ]
+    },
+    "scn.specsources.35028411cd23": {
+      "evidence": [
+        {
+          "id": "scn.specsources.35028411cd23.unit",
+          "level": "unit",
+          "rationale": "The documented configurations are parsed by the configuration loader and passed to a stub adapter in process.",
+          "placement": "internal/stele/sources_config_test.go, reading the guide's examples"
+        }
+      ]
+    },
+    "scn.specsources.46af2bb863d4": {
+      "evidence": [
+        {
+          "id": "scn.specsources.46af2bb863d4.unit",
+          "level": "unit",
+          "rationale": "A stub that exits with code 1 proves the refusal and message.",
+          "placement": "internal/stele/sources_conformance_test.go"
+        }
+      ]
+    },
+    "scn.specsources.4d444c751d27": {
+      "evidence": [
+        {
+          "id": "scn.specsources.4d444c751d27.unit",
+          "level": "unit",
+          "rationale": "The record command reads standard input from a buffer and writes the lock of a temporary project; a second run proves idempotence.",
+          "placement": "internal/stele/sources_cli_test.go"
+        }
+      ]
+    },
+    "scn.specsources.54e161fd996e": {
+      "evidence": [
+        {
+          "id": "scn.specsources.54e161fd996e.unit",
+          "level": "unit",
+          "rationale": "Each malformed or misplaced form is a parser case with an exact code and line; a table covers them.",
+          "placement": "internal/stele/sources_refs_test.go, table-driven"
+        }
+      ]
+    },
+    "scn.specsources.5876f181f3c8": {
+      "evidence": [
+        {
+          "id": "scn.specsources.5876f181f3c8.integration",
+          "level": "integration",
+          "rationale": "Missing paths and out-of-range lines are decided against real Git objects at a revision.",
+          "placement": "internal/stele/sources_git_test.go"
+        }
+      ]
+    },
+    "scn.specsources.68c011533a0d": {
+      "evidence": [
+        {
+          "id": "scn.specsources.68c011533a0d.unit",
+          "level": "unit",
+          "rationale": "Form conversion is a pure rewrite of file content, shared with the existing migrate logic.",
+          "placement": "internal/stele/ids_migrate_test.go, beside the link conversion cases"
+        }
+      ]
+    },
+    "scn.specsources.6e0aecf15353": {
+      "evidence": [
+        {
+          "id": "scn.specsources.6e0aecf15353.unit",
+          "level": "unit",
+          "rationale": "A stub that returns a per-locator error and one that never answers, with a short timeout, prove partial writes, the kill, and the exit code.",
+          "placement": "internal/stele/sources_protocol_test.go"
+        }
+      ]
+    },
+    "scn.specsources.789808b1fac0": {
+      "evidence": [
+        {
+          "id": "scn.specsources.789808b1fac0.unit",
+          "level": "unit",
+          "rationale": "A stub adapter returning recorded text proves the byte-identical lock and exit code.",
+          "placement": "internal/stele/sources_drift_test.go"
+        }
+      ]
+    },
+    "scn.specsources.8bbc0538ac0b": {
+      "evidence": [
+        {
+          "id": "scn.specsources.8bbc0538ac0b.unit",
+          "level": "unit",
+          "rationale": "Each refusal is decided before any write; the test asserts the exit code and the unchanged lock bytes.",
+          "placement": "internal/stele/sources_cli_test.go"
+        }
+      ]
+    },
+    "scn.specsources.9b78d4f67c10": {
+      "evidence": [
+        {
+          "id": "scn.specsources.9b78d4f67c10.unit",
+          "level": "unit",
+          "rationale": "Loading the committed cases with the command's loader catches a malformed case without any outside tool.",
+          "placement": "internal/stele/sources_conformance_test.go"
+        },
+        {
+          "id": "scn.specsources.9b78d4f67c10.integration",
+          "level": "integration",
+          "rationale": "Distinct packaging risk: only npm pack over the real files list proves the fixtures ship.",
+          "placement": "tests/package_install_test.go, beside the language-adapter fixture check"
+        }
+      ]
+    },
+    "scn.specsources.a81b95630d06": {
+      "evidence": [
+        {
+          "id": "scn.specsources.a81b95630d06.unit",
+          "level": "unit",
+          "rationale": "The policy is a rule over parsed items and the configuration; three runs over a temporary change prove severities and the change-level escape.",
+          "placement": "internal/stele/sources_policy_test.go"
+        }
+      ]
+    },
+    "scn.specsources.b51333a6c9a4": {
+      "evidence": [
+        {
+          "id": "scn.specsources.b51333a6c9a4.e2e",
+          "level": "e2e",
+          "rationale": "Any shared path (parser, index, review, project, report) could change bytes; comparing the built executable's output with outputs recorded before the change is the only convincing proof.",
+          "placement": "tests/cli.test.mts, with outputs recorded from the pre-change build"
+        }
+      ]
+    },
+    "scn.specsources.b52158c67080": {
+      "evidence": [
+        {
+          "id": "scn.specsources.b52158c67080.unit",
+          "level": "unit",
+          "rationale": "Contract validation of the MCP options is pure configuration logic.",
+          "placement": "internal/stele/sources_config_test.go"
+        }
+      ]
+    },
+    "scn.specsources.cbed124ad940": {
+      "evidence": [
+        {
+          "id": "scn.specsources.cbed124ad940.unit",
+          "level": "unit",
+          "rationale": "Verification of a temporary change with a stub adapter that records its invocations proves both findings and that no adapter starts.",
+          "placement": "internal/stele/sources_lock_test.go, beside verify_test.go"
+        }
+      ]
+    },
+    "scn.specsources.cfdb810006bb": {
+      "evidence": [
+        {
+          "id": "scn.specsources.cfdb810006bb.unit",
+          "level": "unit",
+          "rationale": "Strict decoding is pure validation over JSON responses; a table covers each broken rule.",
+          "placement": "internal/stele/sources_protocol_test.go"
+        }
+      ]
+    },
+    "scn.specsources.d790aea6bc2b": {
+      "evidence": [
+        {
+          "id": "scn.specsources.d790aea6bc2b.integration",
+          "level": "integration",
+          "rationale": "Reading blobs and line ranges at pinned commits needs real Git repositories, a sibling one and the project's own with an abandoned branch; a stub would not prove the revision pinning.",
+          "placement": "internal/stele/sources_git_test.go, with the fixtureGit helpers"
+        }
+      ]
+    },
+    "scn.specsources.e4e5b278cff1": {
+      "evidence": [
+        {
+          "id": "scn.specsources.e4e5b278cff1.unit",
+          "level": "unit",
+          "rationale": "Reading both forms, metadata-block order, text exclusion, and unchanged approval digests are pure parser and digest logic over spec strings.",
+          "placement": "internal/stele/sources_refs_test.go, beside speclinks_test.go"
+        },
+        {
+          "id": "scn.specsources.e4e5b278cff1.integration",
+          "level": "integration",
+          "rationale": "Distinct risk the unit test cannot cover: the real bundled OpenSpec rejecting the lines in strict validation or dropping them while archiving.",
+          "placement": "internal/stele/sources_refs_test.go, using the openSpec helper that spec-links uses"
+        }
+      ]
+    },
+    "scn.specsources.e8f249a7d09f": {
+      "evidence": [
+        {
+          "id": "scn.specsources.e8f249a7d09f.unit",
+          "level": "unit",
+          "rationale": "Section boundaries and the diagnostic's file and line are pure parsing.",
+          "placement": "internal/stele/sources_proposal_test.go"
+        }
+      ]
+    },
+    "scn.specsources.f2e6c089417a": {
+      "evidence": [
+        {
+          "id": "scn.specsources.f2e6c089417a.unit",
+          "level": "unit",
+          "rationale": "Configuration validation runs before verification in process; each invalid value is a table case asserting the usage error and its exit code.",
+          "placement": "internal/stele/sources_config_test.go, beside inputs_config_test.go"
+        }
+      ]
+    },
+    "scn.specsources.fb8d77c34c67": {
+      "evidence": [
+        {
+          "id": "scn.specsources.fb8d77c34c67.integration",
+          "level": "integration",
+          "rationale": "The offline check reads the real local repository; moving it away and disabling network access proves the warning and the lock-only fallback.",
+          "placement": "internal/stele/sources_git_test.go"
+        }
+      ]
+    }
+  }
+}
