@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-rc.21 — Release candidate
 
+- The embedded review renderer is `@stele/review-ui` `0.1.0-rc.8`: dependencies between active changes (Depends on / Blocks, links across changes, archive blockers), Markdown tables, a Visual changes stage in the implementation review, and the change review's spec tree with all requirements stacked in one scroll.
 - **Restricted Markdown version 2 adds pipe tables.** Version 2 is version 1 with GitHub-flavoured pipe tables: header, delimiter row with `:` alignment, body rows, `\|` escapes, and cells of version 1 inline constructs only; lines that do not form a table stay a paragraph. A snapshot declares version 2 only when one of its Markdown fields holds a table: `plan.markdownVersion` is `1` or `2`, and implementation-phase review snapshots and `ProjectSnapshotV1` gain a top-level `markdownVersion` present only as `2`. Snapshots without a table are unchanged. Advisories stay at version 1. Renderers up to `@stele/review-ui` rc.7 show version 2 Markdown as literal text; a release pins a renderer that renders it. See [Restricted Markdown version 2](https://jensvansteen.github.io/stele/guide/mcp-review#restricted-markdown-version-2).
 
 - **Links work between active changes.** A change's link resolves against its own requirements, then the current requirements it keeps, and then the requirements of other active changes: exactly one declaring change resolves it, several report the new `SPEC_LINK_AMBIGUOUS` error. The relying change depends on the other one; an optional `## Depends on` proposal section adds dependencies a link cannot express (`CHANGE_DEPENDENCY_UNKNOWN` for an unknown name), and changes that depend on each other warn with `CHANGE_DEPENDENCY_CYCLE`. Dependencies are derived on every run, never stored. See [Links between active changes](https://jensvansteen.github.io/stele/guide/spec-links#links-between-active-changes).
