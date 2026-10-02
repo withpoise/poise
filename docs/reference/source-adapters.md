@@ -1,6 +1,6 @@
 # Source adapters
 
-A source adapter resolves the locators of one configured [source](/guide/sources), such as Notion pages or Linear issues, for `stele sources resolve` and `stele sources refresh`. A locator is the text after `<source>:` in a reference's resolve part: `notion ADM-CHG-01 notion:3f2a9c` asks the `notion` source's adapter for `3f2a9c`. References without a resolve part, and links, never reach an adapter. Stele itself resolves Git sources; every other kind of source goes through an adapter that speaks the source adapter protocol, or is recorded with `stele sources record`. Verification never runs an adapter: it reads the committed lock.
+A source adapter resolves the locators of one configured [source](/guide/sources), such as Notion pages or Linear issues, for `stele sources resolve` and `stele sources refresh`. A locator is the text after `<source>:` in a reference's resolve part: `notion BIL-001 notion:3f2a9c` asks the `notion` source's adapter for `3f2a9c`. References without a resolve part, and links, never reach an adapter. Stele itself resolves Git sources; every other kind of source goes through an adapter that speaks the source adapter protocol, or is recorded with `stele sources record`. Verification never runs an adapter: it reads the committed lock.
 
 The schemas and canonical conformance cases ship in the package under `fixtures/source-adapter/v1/`.
 

@@ -28,13 +28,13 @@ Source findings SHALL be specification findings, so `--target` never hides them.
 #### Scenario: Read references in both specification formats
 Verification-ID: scn.specsources.e4e5b278cff1
 
-- **WHEN** the same change is verified once in format version 1 and once in version 2, where a requirement's metadata block holds its ID, a link, a `Targets:` line, and the references `notion ADM-CHG-01`, `refactor charge_type (schema/billing/charge-config.ts)`, and `legacy rent split legacy:app/models/rent.rb#L10-L42`, and one of its scenarios holds the reference `none`, and the version 2 files write each metadata line as its comment
-- **THEN** both runs read the same references in line order, the second with the reference `charge_type (schema/billing/charge-config.ts)` and no resolve part and the third with the reference `rent split` and the locator `app/models/rent.rb#L10-L42`, report the same findings and requirement and scenario texts, compute the same approval digests as for the change without the references, OpenSpec strict validation passes, and archiving the change with the bundled OpenSpec keeps every reference directly below its heading
+- **WHEN** the same change is verified once in format version 1 and once in version 2, where a requirement's metadata block holds its ID, a link, a `Targets:` line, and the references `notion BIL-001`, `refactor fee_type (schema/billing/fee-config.ts)`, and `legacy rent split legacy:app/models/rent.rb#L10-L42`, and one of its scenarios holds the reference `none`, and the version 2 files write each metadata line as its comment
+- **THEN** both runs read the same references in line order, the second with the reference `fee_type (schema/billing/fee-config.ts)` and no resolve part and the third with the reference `rent split` and the locator `app/models/rent.rb#L10-L42`, report the same findings and requirement and scenario texts, compute the same approval digests as for the change without the references, OpenSpec strict validation passes, and archiving the change with the bundled OpenSpec keeps every reference directly below its heading
 
 #### Scenario: Reject malformed references
 Verification-ID: scn.specsources.54e161fd996e
 
-- **WHEN** one scenario holds the references `notion`, `ADM-CHG-01, ADM-CHG-02`, `notion ADM-CHG-01 https://`, `legacy rent split legacy:`, and `notion ADM-CHG-01` twice
+- **WHEN** one scenario holds the references `notion`, `BIL-001, BIL-002`, `notion BIL-001 https://`, `legacy rent split legacy:`, and `notion BIL-001` twice
 - **THEN** verification reports `SOURCE_REF_MALFORMED` for the first four lines and the second repeated line, each with its file and line, and fails
 
 #### Scenario: Convert references between the two forms
@@ -45,8 +45,8 @@ Verification-ID: scn.specsources.68c011533a0d
 
 #### Scenario: Recognize the resolve part
 Verification-ID: scn.specsources.319acd1ab6a6
-- **WHEN** a scenario holds the references `notion ADM-CHG-01 https://www.notion.so/acme/ADM-CHG-01-3f2a9c`, `notion ADM-CHG-02 notion:3f2a9c`, `notion https://www.notion.so/acme/ADM-CHG-03`, `notion meeting note:pricing`, `linear ENG-412 notion:3f2a9c`, `notion glossary "Charge type"`, and `refactor charge_type (schema/billing/charge-config.ts)`
-- **THEN** the first has the reference `ADM-CHG-01` and the link as its resolve part, the second the reference `ADM-CHG-02` and the locator `3f2a9c`, and the others no resolve part and the references `https://www.notion.so/acme/ADM-CHG-03`, `meeting note:pricing`, `ENG-412 notion:3f2a9c`, `glossary "Charge type"`, and `charge_type (schema/billing/charge-config.ts)`, and verification reports no malformed reference
+- **WHEN** a scenario holds the references `notion BIL-001 https://www.notion.so/acme/BIL-001-3f2a9c`, `notion BIL-002 notion:3f2a9c`, `notion https://www.notion.so/acme/BIL-003`, `notion meeting note:pricing`, `linear ENG-412 notion:3f2a9c`, `notion glossary "Fee type"`, and `refactor fee_type (schema/billing/fee-config.ts)`
+- **THEN** the first has the reference `BIL-001` and the link as its resolve part, the second the reference `BIL-002` and the locator `3f2a9c`, and the others no resolve part and the references `https://www.notion.so/acme/BIL-003`, `meeting note:pricing`, `ENG-412 notion:3f2a9c`, `glossary "Fee type"`, and `fee_type (schema/billing/fee-config.ts)`, and verification reports no malformed reference
 
 #### Scenario: Give an assumption a reason
 Verification-ID: scn.specsources.ca5acc1672b0
@@ -55,13 +55,13 @@ Verification-ID: scn.specsources.ca5acc1672b0
 
 #### Scenario: Warn about source lines in prose
 Verification-ID: scn.specsources.7c17d02a1baf
-- **WHEN** a requirement's body text is followed by the lines `Source: ADM-CHG-01, ADM-CHG-02, glossary "Charge type"` and `Source: notion ADM-CHG-03`, and verification runs
-- **THEN** it reports `SOURCE_REF_MISPLACED` as a warning for each line with its file and line, the first message shows the line rewritten as `Source: <source> ADM-CHG-01, ADM-CHG-02, glossary "Charge type"` and the second as `Source: notion ADM-CHG-03`, both lines stay part of the requirement's text, and verification passes
+- **WHEN** a requirement's body text is followed by the lines `Source: BIL-001, BIL-002, glossary "Fee type"` and `Source: notion BIL-003`, and verification runs
+- **THEN** it reports `SOURCE_REF_MISPLACED` as a warning for each line with its file and line, the first message shows the line rewritten as `Source: <source> BIL-001, BIL-002, glossary "Fee type"` and the second as `Source: notion BIL-003`, both lines stay part of the requirement's text, and verification passes
 
 #### Scenario: Accept the deprecated relations with a warning
 Verification-ID: scn.specsources.6583cb157502
-- **WHEN** a scenario holds the references `legacy app/models/rent.rb#L10-L42 contradicts`, `notion ADM-CHG-01 https://www.notion.so/acme/ADM-CHG-01 dropped`, `none assumption`, and `notion contradicts`
-- **THEN** the first has the reference `app/models/rent.rb#L10-L42` and no resolve part, the second the reference `ADM-CHG-01` and the link, the third is `none` without a reason, each of the three with a `SOURCE_REF_DEPRECATED` warning showing its line rewritten, the fourth has the reference `contradicts` and no warning, and verification passes
+- **WHEN** a scenario holds the references `legacy app/models/rent.rb#L10-L42 contradicts`, `notion BIL-001 https://www.notion.so/acme/BIL-001 dropped`, `none assumption`, and `notion contradicts`
+- **THEN** the first has the reference `app/models/rent.rb#L10-L42` and no resolve part, the second the reference `BIL-001` and the link, the third is `none` without a reason, each of the three with a `SOURCE_REF_DEPRECATED` warning showing its line rewritten, the fourth has the reference `contradicts` and no warning, and verification passes
 
 ### Requirement: Reference the sources of a change in its proposal
 Verification-ID: req.specsources.1afc3ec53695
@@ -71,7 +71,7 @@ A change's `proposal.md` MAY have a `## Sources` section: the lines after a leve
 #### Scenario: Apply a change's sources to its behavior
 Verification-ID: scn.specsources.1980f6ff755c
 
-- **WHEN** a proposal's `## Sources` section holds a prose line, `- Source: linear ENG-412`, `<!-- source: notion ADM-CHG-01 https://www.notion.so/acme/ADM-CHG-01 -->`, and `- Source: notion pricing page notion:3f2a9c`, the change's delta spec adds one requirement and modifies another, and the lock has an entry for the locator `3f2a9c` of `notion`, a `recorded` source
+- **WHEN** a proposal's `## Sources` section holds a prose line, `- Source: linear ENG-412`, `<!-- source: notion BIL-001 https://www.notion.so/acme/BIL-001 -->`, and `- Source: notion pricing page notion:3f2a9c`, the change's delta spec adds one requirement and modifies another, and the lock has an entry for the locator `3f2a9c` of `notion`, a `recorded` source
 - **THEN** the change has the three change-level references in line order, each applies to every requirement and scenario of the change, the prose line is no reference, OpenSpec strict validation passes, and verification reports no source finding
 
 #### Scenario: Report a malformed change-level reference
@@ -105,8 +105,8 @@ Verification-ID: scn.specsources.f2e6c089417a
 
 #### Scenario: Attribute behavior without registering sources
 Verification-ID: scn.specsources.97e54e62d47e
-- **WHEN** a project without `sources` has specifications that reference `notion ADM-CHG-01` and `refactor charge_type (schema/billing/charge-config.ts)` and no lock, and then the configuration declares only `notion` as `{"title": "Colochousing Notion"}`
-- **THEN** the first verification reports no source finding and reads no lock, the project snapshot gives both references without `sourceTitle`, and after the configuration change the snapshot gives the `notion` reference the `sourceTitle` `Colochousing Notion` and verification reports one `SOURCE_UNKNOWN` warning, for `refactor`, and passes
+- **WHEN** a project without `sources` has specifications that reference `notion BIL-001` and `refactor fee_type (schema/billing/fee-config.ts)` and no lock, and then the configuration declares only `notion` as `{"title": "Product Notion"}`
+- **THEN** the first verification reports no source finding and reads no lock, the project snapshot gives both references without `sourceTitle`, and after the configuration change the snapshot gives the `notion` reference the `sourceTitle` `Product Notion` and verification reports one `SOURCE_UNKNOWN` warning, for `refactor`, and passes
 
 ### Requirement: Resolve Git sources at a pinned revision
 Verification-ID: req.specsources.c325666c5961
@@ -145,7 +145,7 @@ Verification SHALL read only the lock and Git and SHALL NOT start an adapter. It
 #### Scenario: Fill the lock and change nothing on a second run
 Verification-ID: scn.specsources.348220ff7a15
 
-- **WHEN** `stele sources resolve` runs in a project whose lock has an entry still in use, an entry no reference uses any more, and no entry for the new reference `notion ADM-CHG-04 notion:7a6b5c` of an active change's delta spec, whose specifications also hold references without a resolve part and with links, and then runs again
+- **WHEN** `stele sources resolve` runs in a project whose lock has an entry still in use, an entry no reference uses any more, and no entry for the new reference `notion BIL-004 notion:7a6b5c` of an active change's delta spec, whose specifications also hold references without a resolve part and with links, and then runs again
 - **THEN** the first run adds the entry for `7a6b5c`, removes the unused one, keeps the other byte for byte, adds nothing for the references without a locator, reports both changes, and exits with code `0`, and the second run writes nothing and exits with code `0`
 
 #### Scenario: Verify references against the lock alone
@@ -163,7 +163,7 @@ The `requireSources` field of `stele.config.json` SHALL be `off`, `warn`, or `er
 Verification-ID: scn.specsources.a81b95630d06
 
 - **WHEN** a change adds a requirement with two scenarios, the requirement and one scenario have no reference, the other scenario has `none`, and its proposal has no `## Sources` section, and verification runs under `warn` and then under `error`
-- **THEN** both runs report `SOURCE_MISSING` for the requirement and the scenario without a reference, the first as warnings with exit code `0` and the second as errors with exit code `1`, and a third run under `error` after the reference `notion ADM-CHG-01`, without a resolve part, is added to the proposal's `## Sources` section reports no `SOURCE_MISSING`
+- **THEN** both runs report `SOURCE_MISSING` for the requirement and the scenario without a reference, the first as warnings with exit code `0` and the second as errors with exit code `1`, and a third run under `error` after the reference `notion BIL-001`, without a resolve part, is added to the proposal's `## Sources` section reports no `SOURCE_MISSING`
 
 ### Requirement: Guide agents to cite what they read
 Verification-ID: req.specsources.5feb257a1c4c
@@ -185,10 +185,10 @@ A reference SHALL be resolved only through its resolve part. A reference without
 
 #### Scenario: Link a reference without locking it
 Verification-ID: scn.specsources.7b2e2f4fa03e
-- **WHEN** `notion` is a `recorded` source, a scenario holds the references `notion ADM-CHG-01 https://www.notion.so/acme/ADM-CHG-01-3f2a9c` and `notion ADM-CHG-02`, the project has no lock, and `stele sources resolve`, `stele sources refresh`, and verification run
+- **WHEN** `notion` is a `recorded` source, a scenario holds the references `notion BIL-001 https://www.notion.so/acme/BIL-001-3f2a9c` and `notion BIL-002`, the project has no lock, and `stele sources resolve`, `stele sources refresh`, and verification run
 - **THEN** no lock file is written, verification reports no source finding, and the review snapshot gives the first reference the link as its `url` and neither reference `resolved` or `unresolved`
 
 #### Scenario: Warn about a locator that no adapter resolves
 Verification-ID: scn.specsources.53408fc84281
-- **WHEN** the configuration declares `notion` with only a title and a scenario references `notion ADM-CHG-01 notion:3f2a9c`, and a project without `sources` has a scenario that references `jira PROJ-12 jira:PROJ-12`
+- **WHEN** the configuration declares `notion` with only a title and a scenario references `notion BIL-001 notion:3f2a9c`, and a project without `sources` has a scenario that references `jira PROJ-12 jira:PROJ-12`
 - **THEN** each verification reports one `SOURCE_NO_ADAPTER` warning naming the source and the line, no `SOURCE_UNRESOLVED` and no `SOURCE_UNKNOWN`, and passes, and `stele sources resolve` writes no lock entry

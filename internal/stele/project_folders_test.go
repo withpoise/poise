@@ -115,17 +115,17 @@ func projectFolder(t *testing.T, snapshot ProjectSnapshotV1, path string) Projec
 // @verifies scn.projectsnapshot.b1480c31f02e.unit
 func TestFolderPurposeIsOnEveryPage(t *testing.T) {
 	root := bookFixture(t)
-	writeFixture(t, root, "openspec/specs/domain/charges/charge-types/README.md",
-		"# domain/charges/charge-types\n\n> Placeholder. Not specified yet.\n\n<!-- generated\n  by the plan -->\n"+
-			"Admin-managed catalogue: code, name, recurring or one-off,   \n  default billing moment and VAT.\n\n"+
-			"## Sources\n\n- `ADM-CHG-01` — Create/edit/deactivate charge types without code.\n")
+	writeFixture(t, root, "openspec/specs/domain/fees/fee-types/README.md",
+		"# domain/fees/fee-types\n\n> Placeholder. Not specified yet.\n\n<!-- generated\n  by the plan -->\n"+
+			"Admin-managed catalogue: code, name, recurring or one-off,   \n  default billing day and tax rate.\n\n"+
+			"## Sources\n\n- `BIL-001` — Create/edit/retire fee types without code.\n")
 	writeFixture(t, root, "openspec/specs/alpha/README.md", "# Alpha\r\n\r\nThe alpha folder's own summary.\r\n")
 	complete := mustProject(t, root, ProjectRequest{})
 	outline := mustProject(t, root, ProjectRequest{Outline: true})
 	page := mustProject(t, root, ProjectRequest{Capabilities: []string{"alpha"}})
-	want := "Admin-managed catalogue: code, name, recurring or one-off,\ndefault billing moment and VAT."
+	want := "Admin-managed catalogue: code, name, recurring or one-off,\ndefault billing day and tax rate."
 	for _, snapshot := range []ProjectSnapshotV1{complete, outline, page} {
-		planned := projectFolder(t, snapshot, "domain/charges/charge-types")
+		planned := projectFolder(t, snapshot, "domain/fees/fee-types")
 		alpha := projectFolder(t, snapshot, "alpha")
 		if planned.Purpose != want || planned.PurposeTruncated || alpha.Purpose != "The alpha folder's own summary." {
 			t.Fatalf("purposes = %q, %q", planned.Purpose, alpha.Purpose)

@@ -130,13 +130,13 @@ The Rents screen SHALL list each charge of the tenant with its due date and whet
 
 **Chosen:** Stele never compares the targets of the two ends of a link. A `community`-only requirement may rely on an untargeted domain rule or an `api` requirement.
 
-- Targets say where behavior is built and proven; links say which rules a behavior builds on. The Coloc case needs exactly this: three app targets relying on one domain specification.
+- Targets say where behavior is built and proven; links say which rules a behavior builds on. A multi-app product needs exactly this: three app targets relying on one domain specification.
 
 *Alternative: require the relied-on requirement to apply to every target of the relying one.* Rejected: a domain rule proven once in the back end is precisely what the apps rely on.
 
 ### 10. Organize specifications by nested capability paths (documented, not enforced)
 
-**Chosen:** the new guide recommends one `openspec/specs` tree whose first path segment groups capabilities: `domain/billing-and-charges`, `domain/cash-accounts`, `community/rents`, `admin/rents`, `marketplace/listings`. Domain specifications are usually untargeted; feature specifications declare the app targets they apply to. Stele checks nothing about the layout.
+**Chosen:** the new guide recommends one `openspec/specs` tree whose first path segment groups capabilities: `domain/billing`, `domain/cash-accounts`, `community/rents`, `admin/rents`, `admin/reports`. Domain specifications are usually untargeted; feature specifications declare the app targets they apply to. Stele checks nothing about the layout.
 
 ## Future work: links across repositories
 

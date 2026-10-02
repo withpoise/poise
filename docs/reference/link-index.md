@@ -223,11 +223,11 @@ A requirement with [capability links](/guide/spec-links#rely-on-a-whole-capabili
 
 ```json
 "reliesOnCapabilities": [
-  { "path": "domain/charges/property-charges", "status": "linked", "scope": "specs",
-    "purpose": "A charge type configured on a property or on one of its spaces." },
-  { "path": "domain/charges/accounting-labels", "status": "linked", "scope": "specs", "planned": true,
-    "purpose": "Categories, cost carriers, cost units and ledgers on charges." },
-  { "path": "domain/charges/unknown", "status": "unknown" }
+  { "path": "domain/fees/recurring-fees", "status": "linked", "scope": "specs",
+    "purpose": "A fee type configured on an account or on one of its sub-accounts." },
+  { "path": "domain/fees/ledger-codes", "status": "linked", "scope": "specs", "planned": true,
+    "purpose": "Categories and ledger codes on fees." },
+  { "path": "domain/fees/unknown", "status": "unknown" }
 ]
 ```
 

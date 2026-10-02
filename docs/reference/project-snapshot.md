@@ -62,14 +62,14 @@ A scenario is a review scenario (`id`, `title`, `text`, `steps`, `source`, `link
 A requirement with [capability links](/guide/spec-links#rely-on-a-whole-capability) carries `reliesOnCapabilities`, as the [link index](/reference/link-index#capability-links) gives it. The reverse is on the target: each capability, and each planned folder, that a capability link resolves to carries `reliedOnBy`, the relying requirements of the current specifications and of every active change, each with its `id`, `scope` (`specs` or the change ID), `capability`, `title`, and `source`. They are ordered with the current specifications first, then changes by ID, then by path and line. Every page carries `reliedOnBy`, so an outline shows what relies on each capability.
 
 ```json
-{ "id": "domain/charges/property-charges", "…": "…",
+{ "id": "domain/fees/recurring-fees", "…": "…",
   "reliedOnBy": [
-    { "id": "req.appsadminpropertieschargesandbudgets.74cb5aad1ce2", "scope": "specs",
-      "capability": "apps/admin/properties/charges-and-budgets", "title": "Show what the property charges",
-      "source": { "path": "openspec/specs/apps/admin/properties/charges-and-budgets/spec.md", "line": 11 } },
-    { "id": "req.appsadminsettingschargetypes.4c1d2e3f4a5b", "scope": "admin-charges",
-      "capability": "apps/admin/settings/charge-types", "title": "List the catalogue",
-      "source": { "path": "openspec/changes/admin-charges/specs/apps/admin/settings/charge-types/spec.md", "line": 4 } }
+    { "id": "req.appsadminaccountsfeesandbudgets.8d3b6f0e2a71", "scope": "specs",
+      "capability": "apps/admin/accounts/fees-and-budgets", "title": "Show the fees of an account",
+      "source": { "path": "openspec/specs/apps/admin/accounts/fees-and-budgets/spec.md", "line": 11 } },
+    { "id": "req.appsadminsettingsfeetypes.4c1d2e3f4a5b", "scope": "admin-fees",
+      "capability": "apps/admin/settings/fee-types", "title": "List the catalogue",
+      "source": { "path": "openspec/changes/admin-fees/specs/apps/admin/settings/fee-types/spec.md", "line": 4 } }
   ] }
 ```
 
@@ -99,14 +99,14 @@ Every reference has the same form. Only `source` is always present:
 |---|---|
 | `source` | The source name, or `none` for behavior no source supports. |
 | `sourceTitle` | The source's `title` from `stele.config.json`, when it has one. |
-| `reference` | The free text that names what was read, such as `ADM-CHG-01`. Absent for `none`. |
-| `note` | The note written after ` — ` or ` -- `, such as `Create/edit/deactivate charge types without code.`, or the reason of a `none` reference, such as `inferred from the legacy admin UI`, when it has one. Plain text; never resolved. |
+| `reference` | The free text that names what was read, such as `BIL-001`. Absent for `none`. |
+| `note` | The note written after ` — ` or ` -- `, such as `Create/edit/retire fee types without code.`, or the reason of a `none` reference, such as `inferred from the legacy admin UI`, when it has one. Plain text; never resolved. |
 | `resolve` | The resolve part as written: a link, or `<source>:<locator>`. |
 | `url` | The link of a link resolve part, or the URL of the reference's lock entry. |
 | `resolved` | For a locator of a source with an adapter, what the lock recorded: `title`, `version`, `digest`, and `drift` when the entry has drift. |
 | `unresolved` | `true` for a locator of a source with an adapter that has no lock entry. |
 
-An attribution-only reference is just `{ "source": "notion", "reference": "ADM-CHG-01" }`, and a link adds `resolve` and `url` and nothing else: neither is ever locked, so neither has `resolved` or `unresolved`. The project snapshot carries no excerpt text: the review snapshot of the same scope has the lock entries with their excerpts in `sourceEntries`.
+An attribution-only reference is just `{ "source": "notion", "reference": "BIL-001" }`, and a link adds `resolve` and `url` and nothing else: neither is ever locked, so neither has `resolved` or `unresolved`. The project snapshot carries no excerpt text: the review snapshot of the same scope has the lock entries with their excerpts in `sourceEntries`.
 
 The complete snapshot also carries `sourceCoverage`, for a source browser: one entry per source that `stele.config.json` declares or a reference uses, in name order, with its `title`, `adapter`, and a Git source's `revision` when configured, and `references`: every distinct `reference` and `resolve` of that source in byte order, with `url`, `resolved` or `unresolved` as for a reference, and `referencedBy` (each requirement, scenario, or change with its `scope`, and `archived` for an archived change). An outline or capability page leaves `sourceCoverage` out; the digest covers it.
 
@@ -205,17 +205,17 @@ When the current specifications or a change have a UI verification plan, `ui.sco
 The purpose is the first run of non-blank lines that is a paragraph. Stele skips fenced code blocks and HTML comments whole, and ATX headings, blockquotes, list items, table rows, HTML blocks, indented code, thematic breaks, and setext headings. Each line is trimmed and the lines are joined with line feeds, so hard wraps stay soft breaks. A README such as
 
 ```markdown
-# domain/charges/charge-types
+# domain/fees/fee-types
 
 > Placeholder. Not specified yet: an OpenSpec change adds `spec.md` here.
 
-Admin-managed catalogue: code, name, recurring/one-off, default billing moment,
-default allocation rule, VAT; deactivation keeps history.
+Admin-managed catalogue: code, name, recurring/one-off, default billing day,
+default split rule, tax rate; retiring keeps history.
 
 ## Sources
 ```
 
-has the purpose `Admin-managed catalogue: code, name, recurring/one-off, default billing moment,\ndefault allocation rule, VAT; deactivation keeps history.` A capability's own `purpose` stays its specification's `## Purpose` section; prefer it for a folder that is also a capability.
+has the purpose `Admin-managed catalogue: code, name, recurring/one-off, default billing day,\ndefault split rule, tax rate; retiring keeps history.` A capability's own `purpose` stays its specification's `## Purpose` section; prefer it for a folder that is also a capability.
 
 ## Size and paging
 

@@ -59,42 +59,42 @@ func TestIndexAndReviewListCapabilityLinks(t *testing.T) {
 	}
 }
 
-// chargesFixture is a project whose admin screen relies on a specified and
+// feesFixture is a project whose admin screen relies on a specified and
 // a planned capability, and an active change that relies on the specified
 // one.
-func chargesFixture(t *testing.T) string {
+func feesFixture(t *testing.T) string {
 	t.Helper()
 	root := fixtureRoot(t)
-	writeFixture(t, root, "openspec/specs/domain/charges/property-charges/spec.md",
-		currentLinkSpec("domain/charges/property-charges", linkRequirement("Configure a charge",
-			"req.domainchargespropertycharges.111111111111", "configure a charge")))
-	writeFixture(t, root, accountingReadme, "# domain/charges/accounting-labels\n\n"+accountingPurpose+"\n")
-	writeFixture(t, root, "openspec/specs/apps/admin/properties/charges-and-budgets/spec.md",
-		currentLinkSpec("apps/admin/properties/charges-and-budgets", linkRequirement("Show what the property charges",
-			"req.appsadminpropertieschargesandbudgets.222222222222", "show what the property charges",
-			"Relies on: domain/charges/property-charges", "Relies on: domain/charges/accounting-labels")))
-	writeFixture(t, root, "openspec/changes/admin-charges/specs/apps/admin/settings/charge-types/spec.md",
-		deltaLinkSpec("ADDED", linkRequirement("List the catalogue", "req.appsadminsettingschargetypes.333333333333",
-			"list the catalogue", "Relies on: domain/charges/property-charges", "Relies on: domain/charges/discounts",
-			"Relies on: domain/charges/unknown")))
-	writeFixture(t, root, "openspec/changes/admin-charges/specs/domain/charges/discounts/spec.md",
-		deltaLinkSpec("ADDED", linkRequirement("Give a discount", "req.domainchargesdiscounts.444444444444",
+	writeFixture(t, root, "openspec/specs/domain/fees/recurring-fees/spec.md",
+		currentLinkSpec("domain/fees/recurring-fees", linkRequirement("Configure a fee",
+			"req.domainfeesrecurringfees.111111111111", "configure a fee")))
+	writeFixture(t, root, accountingReadme, "# domain/fees/ledger-codes\n\n"+accountingPurpose+"\n")
+	writeFixture(t, root, "openspec/specs/apps/admin/accounts/fees-and-budgets/spec.md",
+		currentLinkSpec("apps/admin/accounts/fees-and-budgets", linkRequirement("Show the fees of an account",
+			"req.appsadminaccountsfeesandbudgets.222222222222", "show the fees of an account",
+			"Relies on: domain/fees/recurring-fees", "Relies on: domain/fees/ledger-codes")))
+	writeFixture(t, root, "openspec/changes/admin-fees/specs/apps/admin/settings/fee-types/spec.md",
+		deltaLinkSpec("ADDED", linkRequirement("List the catalogue", "req.appsadminsettingsfeetypes.333333333333",
+			"list the catalogue", "Relies on: domain/fees/recurring-fees", "Relies on: domain/fees/discounts",
+			"Relies on: domain/fees/unknown")))
+	writeFixture(t, root, "openspec/changes/admin-fees/specs/domain/fees/discounts/spec.md",
+		deltaLinkSpec("ADDED", linkRequirement("Give a discount", "req.domainfeesdiscounts.444444444444",
 			"give a discount")))
 	return root
 }
 
 // @verifies scn.projectsnapshot.401a4f9c8ca1.unit
 func TestProjectSnapshotLinksCapabilitiesBothWays(t *testing.T) {
-	root := chargesFixture(t)
+	root := feesFixture(t)
 	complete := mustProject(t, root, ProjectRequest{})
-	screen, _ := projectItem(t, complete, "req.appsadminpropertieschargesandbudgets.222222222222")
+	screen, _ := projectItem(t, complete, "req.appsadminaccountsfeesandbudgets.222222222222")
 	want := []IndexCapabilityLink{
 		{
-			Path: "domain/charges/property-charges", Status: "linked", Scope: "specs",
-			Purpose: "Describe the domain/charges/property-charges behavior that the rest of the platform builds on.",
+			Path: "domain/fees/recurring-fees", Status: "linked", Scope: "specs",
+			Purpose: "Describe the domain/fees/recurring-fees behavior that the rest of the platform builds on.",
 		},
 		{
-			Path: "domain/charges/accounting-labels", Status: "linked", Scope: "specs", Planned: true,
+			Path: "domain/fees/ledger-codes", Status: "linked", Scope: "specs", Planned: true,
 			Purpose: accountingPurpose,
 		},
 	}
@@ -109,20 +109,20 @@ func TestProjectSnapshotLinksCapabilitiesBothWays(t *testing.T) {
 		}
 		return strings.Join(parts, "\n")
 	}
-	wantCapability := "specs req.appsadminpropertieschargesandbudgets.222222222222 " +
-		"apps/admin/properties/charges-and-budgets Show what the property charges\n" +
-		"admin-charges req.appsadminsettingschargetypes.333333333333 apps/admin/settings/charge-types " +
+	wantCapability := "specs req.appsadminaccountsfeesandbudgets.222222222222 " +
+		"apps/admin/accounts/fees-and-budgets Show the fees of an account\n" +
+		"admin-fees req.appsadminsettingsfeetypes.333333333333 apps/admin/settings/fee-types " +
 		"List the catalogue"
-	wantFolder := "specs req.appsadminpropertieschargesandbudgets.222222222222 " +
-		"apps/admin/properties/charges-and-budgets Show what the property charges"
+	wantFolder := "specs req.appsadminaccountsfeesandbudgets.222222222222 " +
+		"apps/admin/accounts/fees-and-budgets Show the fees of an account"
 	outline := mustProject(t, root, ProjectRequest{Outline: true})
 	for _, snapshot := range []ProjectSnapshotV1{complete, outline} {
-		capability := projectCapability(t, snapshot, "domain/charges/property-charges")
-		folder := projectFolder(t, snapshot, "domain/charges/accounting-labels")
+		capability := projectCapability(t, snapshot, "domain/fees/recurring-fees")
+		folder := projectFolder(t, snapshot, "domain/fees/ledger-codes")
 		if ends(capability.ReliedOnBy) != wantCapability || ends(folder.ReliedOnBy) != wantFolder {
 			t.Fatalf("reliedOnBy:\n%s\n--\n%s", ends(capability.ReliedOnBy), ends(folder.ReliedOnBy))
 		}
-		if projectCapability(t, snapshot, "apps/admin/properties/charges-and-budgets").ReliedOnBy != nil {
+		if projectCapability(t, snapshot, "apps/admin/accounts/fees-and-budgets").ReliedOnBy != nil {
 			t.Fatal("a capability nothing relies on must have no reliedOnBy")
 		}
 	}

@@ -39,10 +39,10 @@ func TestReviewShowsAChangeWithItsSources(t *testing.T) {
 		"notion": map[string]any{"adapter": "recorded"}, "legacy": map[string]any{"adapter": "recorded"},
 	}, "")
 	writeFixture(t, root, "openspec/changes/split/proposal.md",
-		sourceProposal("- Source: notion ADM-CHG-01 notion:prd"))
+		sourceProposal("- Source: notion BIL-001 notion:prd"))
 	content := sourceSpecV2(nil, []string{"<!-- source: legacy rent split legacy:rent.rb#L1-L4 -->"}) +
 		"\n#### Scenario: Split between three\n<!-- id: scn.rent.555555555555 -->\n" +
-		"<!-- source: notion ADM-CHG-02 https://www.notion.so/acme/ADM-CHG-02 -->\n" +
+		"<!-- source: notion BIL-002 https://www.notion.so/acme/BIL-002 -->\n" +
 		"- **WHEN** three tenants share a home\n- **THEN** each pays a third\n"
 	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", content)
 	drifted(t, root, writeLock(t, root, map[string]string{"notion prd": "PRD"}), "prd")
@@ -56,7 +56,7 @@ func TestReviewShowsAChangeWithItsSources(t *testing.T) {
 	changeSource := snapshot.ChangeSources[0]
 	if len(snapshot.ChangeSources) != 1 || changeSource.Resolved == nil || changeSource.Resolved.Drift == nil ||
 		changeSource.Resolved.Drift.Status != driftChanged || changeSource.Resolved.Title != "Title of prd" ||
-		changeSource.Reference != "ADM-CHG-01" {
+		changeSource.Reference != "BIL-001" {
 		t.Fatalf("change sources = %#v", snapshot.ChangeSources)
 	}
 	scenario := snapshot.Plan.Requirements[0].Scenarios[0]
@@ -65,7 +65,7 @@ func TestReviewShowsAChangeWithItsSources(t *testing.T) {
 		t.Fatalf("scenario sources = %#v", scenario.Sources)
 	}
 	link := snapshot.Plan.Requirements[0].Scenarios[1].Sources[0]
-	if link.URL != "https://www.notion.so/acme/ADM-CHG-02" || link.Resolved != nil || link.Unresolved {
+	if link.URL != "https://www.notion.so/acme/BIL-002" || link.Resolved != nil || link.Unresolved {
 		t.Fatalf("link = %#v", link)
 	}
 	if len(snapshot.SourceEntries) != 1 || snapshot.SourceEntries[0].Excerpt.Text != "PRD" ||

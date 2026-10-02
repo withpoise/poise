@@ -1,6 +1,6 @@
 ## Why
 
-Every stored test outcome is bound to one digest of the whole repository, so any edit anywhere, such as a comment, a guide, or a renamed specification, makes every outcome stale (#55). In the Coloc Housing pilot (1,988 tests, 96 recorded journeys, about 4 hours per full run) this forced two full reruns, once for a JSDoc fix and once for a spec rename. The digest also misses real inputs: `.mts`, `.cts`, and `.cjs` files are not in it, so editing Stele's own tests leaves their evidence "fresh" (#78). The language adapters (protocol version 1, frozen) already report every file's dependencies and the files they read, so Stele can now bind each outcome to the files it can actually reach, and say which file made it stale.
+Every stored test outcome is bound to one digest of the whole repository, so any edit anywhere, such as a comment, a guide, or a renamed specification, makes every outcome stale (#55). In one pilot project (1,988 tests, 96 recorded journeys, about 4 hours per full run) this forced two full reruns, once for a JSDoc fix and once for a spec rename. The digest also misses real inputs: `.mts`, `.cts`, and `.cjs` files are not in it, so editing Stele's own tests leaves their evidence "fresh" (#78). The language adapters (protocol version 1, frozen) already report every file's dependencies and the files they read, so Stele can now bind each outcome to the files it can actually reach, and say which file made it stale.
 
 ## What Changes
 

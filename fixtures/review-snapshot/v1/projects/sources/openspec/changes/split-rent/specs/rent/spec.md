@@ -4,7 +4,7 @@
 ### Requirement: Split rent between tenants
 <!-- id: req.rent.3c4d5e6f7a8b -->
 <!-- source: legacy charge rule legacy:app/models/rent.rb#L1-L8 -->
-<!-- source: refactor charge_type (schema/billing/charge-config.ts) -->
+<!-- source: refactor fee_type (schema/billing/fee-config.ts) -->
 The system SHALL split each month's rent equally between the tenants of a home.
 
 #### Scenario: Split between two tenants

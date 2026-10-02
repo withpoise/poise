@@ -14,7 +14,7 @@ func TestChangeSourcesApplyToTheChangesBehavior(t *testing.T) {
 		"<!-- id: scn.rent.222222222222 -->\n- **THEN** rent is charged\n")
 	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal(
 		"The ticket and the product document that asked for it:", "- Source: linear ENG-412",
-		"<!-- source: notion ADM-CHG-01 https://www.notion.so/acme/ADM-CHG-01 -->",
+		"<!-- source: notion BIL-001 https://www.notion.so/acme/BIL-001 -->",
 		"- Source: notion pricing page notion:3f2a9c"))
 	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil, nil)+
 		"\n## MODIFIED Requirements\n\n### Requirement: Charge rent\n<!-- id: req.rent.111111111111 -->\n"+
@@ -29,7 +29,7 @@ func TestChangeSourcesApplyToTheChangesBehavior(t *testing.T) {
 	}
 	if len(parsed.ChangeSources) != 3 || parsed.ChangeSources[0].Source != "linear" ||
 		parsed.ChangeSources[0].At != (Source{Path: "openspec/changes/split/proposal.md", Line: 12}) ||
-		parsed.ChangeSources[1].Link != "https://www.notion.so/acme/ADM-CHG-01" ||
+		parsed.ChangeSources[1].Link != "https://www.notion.so/acme/BIL-001" ||
 		parsed.ChangeSources[2].Locator != "3f2a9c" || parsed.ChangeSources[2].Reference != "pricing page" {
 		t.Fatalf("change sources = %#v", parsed.ChangeSources)
 	}
@@ -44,7 +44,7 @@ func TestOpenSpecValidatesAProposalWithSources(t *testing.T) {
 	directory := "openspec/changes/split/"
 	writeFixture(t, root, directory+"proposal.md", sourceProposal(
 		"The ticket and the product document that asked for it:", "- Source: linear ENG-412",
-		"<!-- source: notion ADM-CHG-01 https://www.notion.so/acme/ADM-CHG-01 -->",
+		"<!-- source: notion BIL-001 https://www.notion.so/acme/BIL-001 -->",
 		"- Source: notion pricing page notion:3f2a9c"))
 	writeFixture(t, root, directory+"tasks.md", "## 1. Work\n\n- [ ] 1.1 Split rent\n")
 	writeFixture(t, root, directory+"specs/rent/spec.md", "## Purpose\n\nSplit the rent of shared homes fairly "+

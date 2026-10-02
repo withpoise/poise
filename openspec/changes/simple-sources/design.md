@@ -32,18 +32,18 @@ A value is `<source> <reference> [<resolve>]`. The last token is the resolve par
 
 | Value | Reference | Resolve part |
 |---|---|---|
-| `notion ADM-CHG-01` | `ADM-CHG-01` | none |
-| `notion ADM-CHG-01 https://www.notion.so/acme/ADM-CHG-01-3f2a9c` | `ADM-CHG-01` | link |
-| `notion ADM-CHG-01 notion:3f2a9c` | `ADM-CHG-01` | locator `3f2a9c` |
+| `notion BIL-001` | `BIL-001` | none |
+| `notion BIL-001 https://www.notion.so/acme/BIL-001-3f2a9c` | `BIL-001` | link |
+| `notion BIL-001 notion:3f2a9c` | `BIL-001` | locator `3f2a9c` |
 | `legacy rent split legacy:app/models/rent.rb#L10-L42` | `rent split` | locator `app/models/rent.rb#L10-L42` |
-| `refactor charge_type (schema/billing/charge-config.ts)` | `charge_type (schema/billing/charge-config.ts)` | none |
-| `notion glossary "Charge type"` | `glossary "Charge type"` | none |
-| `notion https://www.notion.so/acme/ADM-CHG-03` | the URL (two tokens) | none |
+| `refactor fee_type (schema/billing/fee-config.ts)` | `fee_type (schema/billing/fee-config.ts)` | none |
+| `notion glossary "Fee type"` | `glossary "Fee type"` | none |
+| `notion https://www.notion.so/acme/BIL-003` | the URL (two tokens) | none |
 | `notion meeting note:pricing` | `meeting note:pricing` | none (`note` is not the source) |
 | `linear ENG-412 notion:3f2a9c` | `ENG-412 notion:3f2a9c` | none (another source's prefix) |
 | `none inferred from the legacy admin UI` | reason `inferred from the legacy admin UI` | never (`none` is never resolved) |
 | `none see https://example.com/admin` | reason `see https://example.com/admin` | never |
-| `notion ADM-CHG-01 https://` | | malformed: a link without a host |
+| `notion BIL-001 https://` | | malformed: a link without a host |
 | `legacy rent split legacy:` | | malformed: an empty locator |
 
 - *Alternative: any `<scheme>:` or `<scheme>@` token, as the brief suggested.* Free text often ends in `word:word`, such as `note:pricing`, so references would silently gain a resolve part. Restricting the scheme to the schemes of configured adapters fixes that but makes the split depend on the configuration: adding an adapter would change the reference text of existing lines.
@@ -68,20 +68,20 @@ Attribution needs no registry. A registry with `{ "title": "…" }` gives a disp
 
 The relation was the hardest part to write correctly and rarely carried information a reviewer did not get from the requirement text. A deliberate difference from a source belongs in the requirement, where it is approved. `Source: none` keeps the one relation that mattered, an explicit assumption, and may carry a free-text reason (`Source: none inferred from the legacy admin UI`) that snapshots show as the assumption's `note`. Every token after `none` belongs to the reason, so `none` never has a resolve part.
 
-Until Stele 0.1.0, a trailing relation word and `none assumption` are read with a `SOURCE_REF_DEPRECATED` warning that shows the rewritten line. The relation word is removed before the resolve part is recognized, so `notion ADM-CHG-01 https://… dropped` still has its link. A two-token value is never shortened, so `notion contradicts` is the reference `contradicts`.
+Until Stele 0.1.0, a trailing relation word and `none assumption` are read with a `SOURCE_REF_DEPRECATED` warning that shows the rewritten line. The relation word is removed before the resolve part is recognized, so `notion BIL-001 https://… dropped` still has its link. A two-token value is never shortened, so `notion contradicts` is the reference `contradicts`.
 
-- *Alternative: reject relation words immediately.* rc.18 is a candidate that shipped hours earlier, but an error would repeat what PR #8 hit.
+- *Alternative: reject relation words immediately.* rc.18 is a candidate that shipped hours earlier, but an error would repeat what the first real project hit.
 - *Alternative: keep the words as reference text.* Silent: `contradicts` would read as part of the cited name.
 
 A change-level `dropped` reference no longer applies to nothing. During the window it is an ordinary change-level reference with a warning, and the dropped material is described in the proposal's prose.
 
 ### D5. A misplaced line warns and shows its rewrite
 
-`SOURCE_REF_MISPLACED` becomes a warning. The line stays in the requirement's text, as it does today, so approval digests do not change when a project upgrades. The message shows the line as it should be written below the heading, prefixing `<source>` when the value does not start with a source name: `Source: <source> ADM-CHG-01, ADM-CHG-02, glossary "Charge type"`.
+`SOURCE_REF_MISPLACED` becomes a warning. The line stays in the requirement's text, as it does today, so approval digests do not change when a project upgrades. The message shows the line as it should be written below the heading, prefixing `<source>` when the value does not start with a source name: `Source: <source> BIL-001, BIL-002, glossary "Fee type"`.
 
 - *Alternative: read a misplaced line as a reference.* That would remove it from the text and change approval digests on upgrade, and the value often has no source name.
 
-`Refactor:` lines are not source lines and stay text; the sources guide shows them rewritten as `Source: refactor charge_type (schema/billing/charge-config.ts)`.
+`Refactor:` lines are not source lines and stay text; the sources guide shows them rewritten as `Source: refactor fee_type (schema/billing/fee-config.ts)`.
 
 ### D6. The snapshot reference is reshaped without aliases
 
@@ -92,7 +92,7 @@ A change-level `dropped` reference no longer applies to nothing. During the wind
                 "drift": { "status": "changed", "observedAt": "2026-10-03T07:00:00Z" } } }
 ```
 
-An attribution-only reference is `{ "source": "notion", "reference": "ADM-CHG-01" }`, `none` with a reason is `{ "source": "none", "note": "inferred from the legacy admin UI" }`, a link adds `resolve` and `url`, and a locator without a lock entry has `"unresolved": true`. `sourceCoverage` lists references with their resolve parts and holders, per source name used or configured. `sourceEntries` in the review snapshot is the lock's own shape and does not change.
+An attribution-only reference is `{ "source": "notion", "reference": "BIL-001" }`, `none` with a reason is `{ "source": "none", "note": "inferred from the legacy admin UI" }`, a link adds `resolve` and `url`, and a locator without a lock entry has `"unresolved": true`. `sourceCoverage` lists references with their resolve parts and holders, per source name used or configured. `sourceEntries` in the review snapshot is the lock's own shape and does not change.
 
 - *Alternative: keep `locator`, `relation`, and the flat fields as deprecated aliases.* No released renderer reads them: the pinned renderer predates rc.18. Aliases would put two shapes in every digest for a reader that does not exist.
 

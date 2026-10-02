@@ -2140,7 +2140,7 @@ void test("shows an archived change's sources on the current specification", asy
     sources: {
       legacy: { adapter: "git", repository: "../legacy", revision },
       linear: { adapter: "recorded" },
-      notion: { title: "Colochousing Notion" },
+      notion: { title: "Product Notion" },
     },
   }, null, 2), ""]);
   await writeProjectFile(root, "openspec/specs/rent/spec.md", [
@@ -2150,7 +2150,7 @@ void test("shows an archived change's sources on the current specification", asy
   const change = "openspec/changes/split";
   await writeProjectFile(root, `${change}/proposal.md`, [
     "## Why", "", "Tenants share homes and split the rent.", "", "## What Changes", "", "- Split rent.", "",
-    "## Sources", "", "- Source: linear ENG-412 linear:ENG-412", "<!-" + "- source: notion ADM-CHG-01 -->", "",
+    "## Sources", "", "- Source: linear ENG-412 linear:ENG-412", "<!-" + "- source: notion BIL-001 -->", "",
   ]);
   await writeProjectFile(root, `${change}/tasks.md`, ["## 1. Work", "", "- [x] 1.1 Split rent", ""]);
   await writeProjectFile(root, `${change}/specs/rent/spec.md`, [
@@ -2219,7 +2219,7 @@ void test("shows an archived change's sources on the current specification", asy
     item.source, item.sourceTitle, item.reference, item.resolve, item.url, item.title, String(item.unresolved),
   ].map((part: string | undefined): string => part ?? "").join("|")), [
     "linear||ENG-412|linear:ENG-412|https://linear.app/acme/issue/ENG-412|Split rent between tenants|false",
-    "notion|Colochousing Notion|ADM-CHG-01||||false",
+    "notion|Product Notion|BIL-001||||false",
   ]);
   assert.match(stepSources[0]?.digest ?? "", /^sha256:[0-9a-f]{64}$/v);
   const currentScenario: unknown = current.scenarios[0];
