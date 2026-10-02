@@ -20,7 +20,9 @@ concurrency:
 
 jobs:
   # Pull requests build the documentation in CI's verify job, so this runs
-  # only after a merge, on the maintainer's Mac.
+  # only after a merge, on the maintainer's Mac. Both jobs publish only while
+  # the repository is public. upload-pages-artifact packs with GNU tar (gtar)
+  # on macOS, so the Mac needs it (brew install gnu-tar) before that happens.
   build:
     runs-on: [self-hosted, stele-mac]
     steps:
@@ -43,7 +45,9 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
+    # deploy-pages only calls the Pages API with the job's OIDC token, which a
+    # self-hosted runner can do as well.
+    runs-on: [self-hosted, stele-mac]
     needs: build
     steps:
       - name: Deploy to GitHub Pages
