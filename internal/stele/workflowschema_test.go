@@ -629,6 +629,7 @@ func TestInitCommandReportsSetupFailures(t *testing.T) {
 }
 
 // @verifies scn.specsources.20f8a2796c54.integration
+// @verifies scn.specsources.ec7e3c236b7e.integration
 func TestInitInstallsTheCitationGuidance(t *testing.T) {
 	root := openSpecOnlyProject(t)
 	steleInit(t, root)
@@ -639,7 +640,8 @@ func TestInitInstallsTheCitationGuidance(t *testing.T) {
 	openSpecJSON(t, root, &instructions, "instructions", "proposal", "--change", "demo")
 	if !strings.Contains(instructions.Template, "\n## Sources\n") ||
 		!strings.Contains(instructions.Template, "`- Source: none <reason>` marks an assumption") ||
-		!strings.Contains(instructions.Template, "`<source>:<locator>` for a source with an adapter") {
+		!strings.Contains(instructions.Template, "`<source>:<locator>` for a source with an adapter") ||
+		!strings.Contains(instructions.Template, "A note after ` — ` says in a few words what the source states") {
 		t.Fatalf("proposal template = %q", instructions.Template)
 	}
 	propose := readTestFile(t, root, ".agents/skills/stele-propose/SKILL.md")
@@ -655,12 +657,14 @@ func TestInitInstallsTheCitationGuidance(t *testing.T) {
 		"run `stele sources resolve`",
 		"`stele sources record <source> <locator>`",
 		"ask the human before running `stele sources accept <source> <locator>`",
+		"End a reference with a note when it helps a reviewer: ` — `",
 	} {
 		if !strings.Contains(plan, want) {
 			t.Errorf("the stele-plan skill lacks %q", want)
 		}
 	}
-	if !strings.Contains(propose, "Sources section of the `stele-plan` skill") {
+	if !strings.Contains(propose, "Sources section of the `stele-plan` skill") ||
+		!strings.Contains(propose, "optional note after ` — `") {
 		t.Fatalf("the stele-propose skill does not point to the Sources guidance:\n%s", propose)
 	}
 	template := readTestFile(t, root, "openspec/schemas/stele/templates/proposal.md")

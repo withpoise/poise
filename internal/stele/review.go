@@ -180,6 +180,9 @@ type ReviewRequirement struct {
 	ReliesOn   []IndexSpecLink    `json:"reliesOn,omitempty"`
 	ReliedOnBy []IndexSpecLinkEnd `json:"reliedOnBy,omitempty"`
 	Impact     []IndexSpecLinkEnd `json:"impact,omitempty"`
+	// ReliesOnCapabilities is the requirement's capability links, as the
+	// link index gives them; absent when empty.
+	ReliesOnCapabilities []IndexCapabilityLink `json:"reliesOnCapabilities,omitempty"`
 	// Sources, Lineage, and Pending are the requirement's provenance; each
 	// is absent when empty.
 	Sources []ReviewSourceRef     `json:"sources,omitempty"`

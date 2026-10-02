@@ -25,18 +25,39 @@ The Rents screen SHALL list each charge of the tenant with its due date and whet
 - Links may cross capabilities and targets. A `community` requirement may rely on an untargeted domain rule; Stele never compares the targets of the two ends.
 - Two requirements may rely on each other. A requirement may not rely on itself.
 
+## Rely on a whole capability
+
+A screen often builds on a domain capability as a whole, or on one that is planned but not specified yet. Name its path under `openspec/specs/` instead of a requirement ID, one per line, in the same metadata block:
+
+```markdown
+### Requirement: Show what the property charges
+<!-- id: req.appsadminpropertieschargesandbudgets.74cb5aad1ce2 -->
+<!-- relies-on: domain/charges/property-charges -->
+<!-- relies-on: domain/charges/accounting-labels -->
+<!-- relies-on: req.domainchargeschargetypes.d6de4b0a7f23 (Keep one catalogue of charge types per organisation) -->
+```
+
+- A value whose first word contains a `.` is an ID; any other value is a capability path. A path is one or more segments of lowercase letters, digits, hyphens, and underscores separated by `/`, relative to `openspec/specs/`, with nothing after it: a capability link has no title.
+- It resolves to a capability with a specification, a capability the change itself adds, or a planned folder, a directory with only a `README.md`. A link to a planned folder lets a feature name the capability it will rely on before that capability is specified.
+- A capability link is navigation and an existence check. Removing or modifying requirements of the capability never reports `SPEC_LINK_REMOVED` or `SPEC_LINK_UPSTREAM_CHANGED` for it; link the requirement ID when you want that guarantee. Adding or removing a capability link still counts as modifying the requirement that holds it.
+
+## Lines written as prose
+
+Specifications written before Stele often state dependencies in prose, such as `Depends-On: domain/charges/property-charges, domain/charges/accounting-labels` after the requirement's text. Such a line in a requirement or one of its scenarios stays text, and verification warns with `SPEC_LINK_PROSE`, showing the links to write instead, one per comma-separated item, in the form of the file: `Relies on: domain/charges/property-charges` and `Relies on: domain/charges/accounting-labels` in version 1, `<!-- relies-on: … -->` comments in version 2. Move them below the heading and delete the prose line.
+
 ## What Stele checks
 
 Links are checked in the specifications stage of `stele verify`, `stele validate`, and `stele check`, for every scope, and `--target` never hides them.
 
 | Situation | Code | Severity |
 |---|---|---|
-| A line that does not name one requirement ID, has an unclosed title, names its own requirement, or repeats an ID | `SPEC_LINK_MALFORMED` | Error |
+| A line that names neither one requirement ID nor one capability path, has an unclosed title, names its own requirement or capability, or repeats an ID or path | `SPEC_LINK_MALFORMED` | Error |
 | A line outside a requirement heading's metadata block | `SPEC_LINK_MISPLACED` | Error |
-| A link to an ID the scope does not declare | `SPEC_LINK_UNKNOWN` | Error |
+| A link to an ID the scope does not declare, or to a path that is neither a capability nor a planned folder | `SPEC_LINK_UNKNOWN` | Error |
 | A change removes a requirement that current requirements rely on | `SPEC_LINK_REMOVED` | Error |
 | A link title that no longer matches the relied-on requirement | `SPEC_LINK_TITLE_STALE` | Warning |
 | A change modifies a requirement that current requirements rely on | `SPEC_LINK_UPSTREAM_CHANGED` | Warning |
+| A `Depends-On:` or `Depends on:` line in a requirement or scenario | `SPEC_LINK_PROSE` | Warning |
 
 ### What a link resolves against
 
@@ -84,7 +105,7 @@ Domain specifications describe rules the whole platform shares and are usually u
 
 ## Navigate links
 
-`stele index` gives each requirement a `reliesOn` list, with each link's status and the relied-on requirement's scope, capability path, title, and location, and a `reliedOnBy` list of the requirements whose links resolve to it. Review snapshots carry the same lists, and a modified requirement's `impact`. See the [link index reference](/reference/link-index#specification-links).
+`stele index` gives each requirement a `reliesOn` list, with each link's status and the relied-on requirement's scope, capability path, title, and location, and a `reliedOnBy` list of the requirements whose links resolve to it. Review snapshots carry the same lists, and a modified requirement's `impact`. Capability links are listed separately, as `reliesOnCapabilities`, and the [project snapshot](/reference/project-snapshot#capability-links) lists the requirements that rely on each capability and planned folder as its `reliedOnBy`. See the [link index reference](/reference/link-index#specification-links).
 
 ## Future work: links across repositories
 

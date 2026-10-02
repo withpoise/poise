@@ -1871,6 +1871,7 @@ async function linkFreeFixture(context: TestContext): Promise<string> {
 }
 
 // @verifies scn.speclinks.646dd7a196ab.e2e
+// @verifies scn.linkindex.032df4365423.e2e
 void test("produces the output of the build before spec links without links", async (context: TestContext): Promise<void> => {
   const root: string = await linkFreeFixture(context);
   const version: string = cli(["--version"]).stdout.trim();
@@ -1889,7 +1890,7 @@ void test("produces the output of the build before spec links without links", as
     assert.equal(actual, await fs.readFile(recorded, "utf8"), name);
   }
   assert.doesNotMatch(Object.values(outputs).map((result: SpawnSyncReturns<string>): string => result.stdout).join("\n"),
-    /reliesOn|reliedOnBy|impact|SPEC_LINK/v);
+    /reliesOn|reliedOnBy|reliesOnCapabilities|impact|SPEC_LINK|"note"|purpose/v);
 });
 
 // @verifies scn.speclinks.2a97be971cd2.e2e

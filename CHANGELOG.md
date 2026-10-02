@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **A source reference may end with a note.** `Source: notion ADM-CHG-01 — Create/edit/deactivate charge types without code.` Everything after the first ` — ` (or ` -- `, which `stele ids --migrate` writes as `—` in a version 2 comment) is a plain-text note of what the source states; the resolve part stays the last word before it, and a separator inside backticks is reference text. `none — reason` equals `none reason`. Snapshots show the note as the reference's `note`; it never enters an approval digest, the lock, or `sourceCoverage`. The `stele-propose` and `stele-plan` skills and the proposal template show the form.
+- **Every folder in the project snapshot has a `purpose`:** the first paragraph of its README, as restricted Markdown, at most 1 KiB (`purposeTruncated` when cut). Unlike the README text, outline and capability pages carry it, so a browser can show a subtitle for planned folders.
+- **A requirement may rely on a whole capability.** `Relies on: domain/charges/property-charges` (`<!-- relies-on: … -->` in version 2) names a capability path under `openspec/specs/`: a specified capability, one the change adds, or a planned folder with only a README. An unknown path is `SPEC_LINK_UNKNOWN`. Capability links never report `SPEC_LINK_REMOVED` or `SPEC_LINK_UPSTREAM_CHANGED`. The link index and review snapshots list them as `reliesOnCapabilities`, with the target's purpose; the project snapshot gives each capability and planned folder the requirements that rely on it as `reliedOnBy`, including those of active changes.
+- A `Depends-On:` or `Depends on:` line in a requirement stays text and gets the new `SPEC_LINK_PROSE` warning, which shows one `Relies on:` line per item to write instead.
+- Projects without notes, README paragraphs, capability links, or `Depends-On:` lines produce the same output as before. The canonical project snapshot fixtures gain a folder `purpose`, a capability link from `cart` to `catalog` and the planned `loyalty` folder, and a note on a `rentals` reference.
+
 ## 0.1.0-rc.19 — Release candidate
 
 - The embedded review renderer is `@stele/review-ui` `0.1.0-rc.6`: the browser workspace shows each requirement's, proposal's, and specification's sources inline.

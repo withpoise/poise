@@ -1,0 +1,390 @@
+{
+  "schemaVersion": 2,
+  "changeId": "spec-readability",
+  "scenarios": {
+    "scn.linkindex.032df4365423": {
+      "evidence": [
+        {
+          "id": "scn.linkindex.032df4365423.e2e",
+          "level": "e2e",
+          "rationale": "Any shared path (source parser, link parser, index, review) could change bytes; comparing the built CLI's output with recordings from the previous build, version normalized, is the only proof of byte identity.",
+          "placement": "tests/cli.test.mts, reusing the recordings under tests/fixtures/spec-links-compatible/",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:81ea7e862dbb528d52310de5984c2d076cdf2c4ea9a0d4dfeba0ad2fa3d6a17e",
+            "via": "agent-confirmed",
+            "revision": "841adc7ef04de05fea3cf117043cde42e08cc30b",
+            "decision": "sha256:6c0f9f39200ed04ca321d765ecd137c974084fe918846db8c5608e9e75b23607"
+          }
+        }
+      ]
+    },
+    "scn.linkindex.3ebb467f1072": {
+      "evidence": [
+        {
+          "id": "scn.linkindex.3ebb467f1072.unit",
+          "level": "unit",
+          "rationale": "The index and the plan-phase review are in-process components over temporary files; the lists are asserted on their JSON.",
+          "placement": "internal/stele/index_test.go and review_plan_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:aa43c86849809d35faa6d498edb7c461f48940c0ff58cf63cc4e2ec4ab06079f",
+            "via": "agent-confirmed",
+            "revision": "841adc7ef04de05fea3cf117043cde42e08cc30b",
+            "decision": "sha256:6c0f9f39200ed04ca321d765ecd137c974084fe918846db8c5608e9e75b23607"
+          }
+        }
+      ]
+    },
+    "scn.projectsnapshot.1754d32b8bdd": {
+      "evidence": [
+        {
+          "id": "scn.projectsnapshot.1754d32b8bdd.unit",
+          "level": "unit",
+          "rationale": "The UTF-8 cut and the flag are pure byte logic, like the existing README bound.",
+          "placement": "internal/stele/project_folders_test.go, beside the README bound test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:1d7ec7ddb753aef5526e261c6bc13ff5ee9a7ed35af2f54082c6fcaddef13f39",
+            "via": "agent-confirmed",
+            "revision": "841adc7ef04de05fea3cf117043cde42e08cc30b",
+            "decision": "sha256:6c0f9f39200ed04ca321d765ecd137c974084fe918846db8c5608e9e75b23607"
+          }
+        }
+      ]
+    },
+    "scn.projectsnapshot.401a4f9c8ca1": {
+      "evidence": [
+        {
+          "id": "scn.projectsnapshot.401a4f9c8ca1.unit",
+          "level": "unit",
+          "rationale": "Forward and reverse capability links across current specifications and an active change, paging, and the digest are in-process composition over a temporary project.",
+          "placement": "internal/stele/project_links_test.go, a new file beside project_folders_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:19b105ba28124ea2ae11b3b0191b5deca03c1c841fb3c105c6b45bd628173d80",
+            "via": "agent-confirmed",
+            "revision": "841adc7ef04de05fea3cf117043cde42e08cc30b",
+            "decision": "sha256:6c0f9f39200ed04ca321d765ecd137c974084fe918846db8c5608e9e75b23607"
+          }
+        }
+      ]
+    },
+    "scn.projectsnapshot.996527ecb230": {
+      "evidence": [
+        {
+          "id": "scn.projectsnapshot.996527ecb230.unit",
+          "level": "unit",
+          "rationale": "Each skipped block kind is a table case for the pure README reader; the unchanged entries are compared with folders composed without purposes.",
+          "placement": "internal/stele/project_folders_test.go, table-driven",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:08e2cb3aad7de225f615c03a225de7ae9c83cde9a8bbec01ea0d170d96b7392c",
+            "via": "agent-confirmed",
+            "revision": "841adc7ef04de05fea3cf117043cde42e08cc30b",
+            "decision": "sha256:6c0f9f39200ed04ca321d765ecd137c974084fe918846db8c5608e9e75b23607"
+          }
+        }
+      ]
+    },
+    "scn.projectsnapshot.b1480c31f02e": {
+      "evidence": [
+        {
+          "id": "scn.projectsnapshot.b1480c31f02e.unit",
+          "level": "unit",
+          "rationale": "Paragraph selection, paging, and the shared digest are in-process composition over temporary READMEs and specifications.",
+          "placement": "internal/stele/project_folders_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:bf53564220ea53c8972c752b702903075cda2ea6ee3c8560c4d26c9ce5c602e1",
+            "via": "agent-confirmed",
+            "revision": "841adc7ef04de05fea3cf117043cde42e08cc30b",
+            "decision": "sha256:6c0f9f39200ed04ca321d765ecd137c974084fe918846db8c5608e9e75b23607"
+          }
+        }
+      ]
+    },
+    "scn.speclinks.4d4118940ea4": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.4d4118940ea4.unit",
+          "level": "unit",
+          "rationale": "Each malformed or misplaced form is a pure parser case with an exact code and line; it guards that an ID that is not a requirement ID is still malformed rather than read as a path.",
+          "placement": "internal/stele/speclinks_test.go, table-driven",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:c432d9d6ec6d1cf83a088b1d48b9e34a4052c2b992fcc438591354c3fbedd9bf",
+            "via": "agent-confirmed",
+            "revision": "841adc7ef04de05fea3cf117043cde42e08cc30b",
+            "decision": "sha256:6c0f9f39200ed04ca321d765ecd137c974084fe918846db8c5608e9e75b23607"
+          }
+        }
+      ]
+    },
+    "scn.speclinks.6608099936e9": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.6608099936e9.unit",
+          "level": "unit",
+          "rationale": "Unknown and malformed paths, and naming the other active change, are deterministic over temporary files with exact codes and lines.",
+          "placement": "internal/stele/speclinks_test.go, table-driven",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:1a87879da2501f0dafcb462e7fb09ffa0e5dcec4e5669ed272b10799baf438a8",
+            "via": "agent-confirmed",
+            "revision": "841adc7ef04de05fea3cf117043cde42e08cc30b",
+            "decision": "sha256:6c0f9f39200ed04ca321d765ecd137c974084fe918846db8c5608e9e75b23607"
+          }
+        }
+      ]
+    },
+    "scn.speclinks.924b635ea18d": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.924b635ea18d.unit",
+          "level": "unit",
+          "rationale": "The removal guard and impact report are in-process over a temporary change and current specifications, as their existing tests are.",
+          "placement": "internal/stele/speclinks_test.go, beside the removal and impact tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:280fb85d14a692d0ea8fffe8b1910bb29f7de2d2b5a058d524cf3deb40d1b3d2",
+            "via": "agent-confirmed",
+            "revision": "841adc7ef04de05fea3cf117043cde42e08cc30b",
+            "decision": "sha256:6c0f9f39200ed04ca321d765ecd137c974084fe918846db8c5608e9e75b23607"
+          }
+        }
+      ]
+    },
+    "scn.speclinks.a0f60436ad64": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.a0f60436ad64.unit",
+          "level": "unit",
+          "rationale": "Path parsing in both forms and resolution against current, added, and planned capabilities are in-process over a temporary project.",
+          "placement": "internal/stele/speclinks_test.go, temporary project with nested capabilities and a README-only folder",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:c442689621c7c855208f0fd423439f7ce3d69751cee9aab99f278ce1f32b2ed3",
+            "via": "agent-confirmed",
+            "revision": "841adc7ef04de05fea3cf117043cde42e08cc30b",
+            "decision": "sha256:6c0f9f39200ed04ca321d765ecd137c974084fe918846db8c5608e9e75b23607"
+          }
+        },
+        {
+          "id": "scn.speclinks.a0f60436ad64.integration",
+          "level": "integration",
+          "rationale": "Distinct risk the unit test cannot cover: the real bundled OpenSpec rejecting a Relies on: line or comment that names a path in strict validation.",
+          "placement": "internal/stele/speclinks_test.go, using the openSpec helper of workflowschema_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:03f8e108de23d3f7c50e8a1e55a2231a15e54497d8a2ac493167babc4abb62d6",
+            "via": "agent-confirmed",
+            "revision": "841adc7ef04de05fea3cf117043cde42e08cc30b",
+            "decision": "sha256:6c0f9f39200ed04ca321d765ecd137c974084fe918846db8c5608e9e75b23607"
+          }
+        }
+      ]
+    },
+    "scn.speclinks.bba332c6460c": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.bba332c6460c.unit",
+          "level": "unit",
+          "rationale": "Parsing, metadata order, and text exclusion are pure over a spec string; it guards that ID links still parse after the value grammar gains paths.",
+          "placement": "internal/stele/speclinks_test.go, beside the parser tests in specs_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:3ac1858d8eefdc1a2e6563ad9dae5865bb867f2e24ab8dd8b7fba710ec07833f",
+            "via": "agent-confirmed",
+            "revision": "841adc7ef04de05fea3cf117043cde42e08cc30b",
+            "decision": "sha256:6c0f9f39200ed04ca321d765ecd137c974084fe918846db8c5608e9e75b23607"
+          }
+        },
+        {
+          "id": "scn.speclinks.bba332c6460c.integration",
+          "level": "integration",
+          "rationale": "Distinct risk the unit test cannot cover: the real bundled OpenSpec rejecting the line in strict validation or dropping it on archive.",
+          "placement": "internal/stele/speclinks_test.go, using the openSpec helper of workflowschema_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:e43ec58492fd3a01de1dfae2ae2cab0b4a0c549cc242a89ffca113ac1a15d43b",
+            "via": "agent-confirmed",
+            "revision": "841adc7ef04de05fea3cf117043cde42e08cc30b",
+            "decision": "sha256:6c0f9f39200ed04ca321d765ecd137c974084fe918846db8c5608e9e75b23607"
+          }
+        }
+      ]
+    },
+    "scn.speclinks.e2ae679729c0": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.e2ae679729c0.unit",
+          "level": "unit",
+          "rationale": "Recognizing the line, the rewrite in each form, and unchanged approval digests are pure parsing over spec strings.",
+          "placement": "internal/stele/speclinks_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:ba95fcd6289407493b102ba38b5de6eb6587383d6e71ec19a33150469f27190e",
+            "via": "agent-confirmed",
+            "revision": "841adc7ef04de05fea3cf117043cde42e08cc30b",
+            "decision": "sha256:6c0f9f39200ed04ca321d765ecd137c974084fe918846db8c5608e9e75b23607"
+          }
+        }
+      ]
+    },
+    "scn.specsources.81c0f752724b": {
+      "evidence": [
+        {
+          "id": "scn.specsources.81c0f752724b.unit",
+          "level": "unit",
+          "rationale": "The none rule is pure parsing, and the snapshot's note and the absence of lock reads are observable from in-process composition over a temporary project.",
+          "placement": "internal/stele/sources_refs_test.go, beside the test for giving an assumption a reason",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:ba28ebbd3a999bd804fc1c9d0222af0f81ad16b88e4f1a4ec7106e292b3d9261",
+            "via": "agent-confirmed",
+            "revision": "841adc7ef04de05fea3cf117043cde42e08cc30b",
+            "decision": "sha256:6c0f9f39200ed04ca321d765ecd137c974084fe918846db8c5608e9e75b23607"
+          }
+        }
+      ]
+    },
+    "scn.specsources.8b0c1c93ce65": {
+      "evidence": [
+        {
+          "id": "scn.specsources.8b0c1c93ce65.unit",
+          "level": "unit",
+          "rationale": "Each malformed form and the repeat comparison are parser cases with an exact code and line.",
+          "placement": "internal/stele/sources_refs_test.go, table-driven beside the malformed-reference cases",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:ad06b57144382b31eb7b6b43d87799fa94ed6ec138a044ccb5b02690f498270c",
+            "via": "agent-confirmed",
+            "revision": "841adc7ef04de05fea3cf117043cde42e08cc30b",
+            "decision": "sha256:6c0f9f39200ed04ca321d765ecd137c974084fe918846db8c5608e9e75b23607"
+          }
+        }
+      ]
+    },
+    "scn.specsources.a2a22fbee1d3": {
+      "evidence": [
+        {
+          "id": "scn.specsources.a2a22fbee1d3.unit",
+          "level": "unit",
+          "rationale": "Which dashes separate and the code-span count are pure tokenizer logic; a table of values pins each case.",
+          "placement": "internal/stele/sources_refs_test.go, table-driven",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:c651825476f4b7e631b12debe7c0295c895d3d6f565467a709e22ac638868bbf",
+            "via": "agent-confirmed",
+            "revision": "841adc7ef04de05fea3cf117043cde42e08cc30b",
+            "decision": "sha256:6c0f9f39200ed04ca321d765ecd137c974084fe918846db8c5608e9e75b23607"
+          }
+        }
+      ]
+    },
+    "scn.specsources.d4fb484b0556": {
+      "evidence": [
+        {
+          "id": "scn.specsources.d4fb484b0556.unit",
+          "level": "unit",
+          "rationale": "Form conversion is a pure rewrite of file content; byte equality of the other lines and the reread reference are asserted on strings.",
+          "placement": "internal/stele/ids_migrate_test.go, beside the source-line conversion test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:784217a5c8f8937712a4ffc5e23b293425d80abe73edc8252b3ab3b5df41b098",
+            "via": "agent-confirmed",
+            "revision": "841adc7ef04de05fea3cf117043cde42e08cc30b",
+            "decision": "sha256:6c0f9f39200ed04ca321d765ecd137c974084fe918846db8c5608e9e75b23607"
+          }
+        }
+      ]
+    },
+    "scn.specsources.e1a99bf7daa8": {
+      "evidence": [
+        {
+          "id": "scn.specsources.e1a99bf7daa8.unit",
+          "level": "unit",
+          "rationale": "Reading the proposal's notes in both forms and the review's changeSources are in-process over a temporary change.",
+          "placement": "internal/stele/sources_proposal_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:821bd499dce5546c2a28724f88eeb77e1dc8eee112d3a95f4598f2ccd8c5b00a",
+            "via": "agent-confirmed",
+            "revision": "841adc7ef04de05fea3cf117043cde42e08cc30b",
+            "decision": "sha256:6c0f9f39200ed04ca321d765ecd137c974084fe918846db8c5608e9e75b23607"
+          }
+        },
+        {
+          "id": "scn.specsources.e1a99bf7daa8.integration",
+          "level": "integration",
+          "rationale": "Distinct risk the unit test cannot cover: the real bundled OpenSpec rejecting a proposal whose Sources lines hold an em dash or a source comment with a note in strict validation.",
+          "placement": "internal/stele/sources_proposal_test.go, using the openSpec helper of workflowschema_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:b769243a689f405fe4022024807a378fa75b329dcb761ef939e4f4c9352c9d2e",
+            "via": "agent-confirmed",
+            "revision": "841adc7ef04de05fea3cf117043cde42e08cc30b",
+            "decision": "sha256:6c0f9f39200ed04ca321d765ecd137c974084fe918846db8c5608e9e75b23607"
+          }
+        }
+      ]
+    },
+    "scn.specsources.ec7e3c236b7e": {
+      "evidence": [
+        {
+          "id": "scn.specsources.ec7e3c236b7e.integration",
+          "level": "integration",
+          "rationale": "The proposal template only reaches agents through the real OpenSpec printing the stele schema's instructions; the installed skills are checked in the same run.",
+          "placement": "internal/stele/workflowschema_test.go and init_test.go, beside the citation guidance test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:dfc1eec0386e2401fece0b8b3d94a6010723c87e917543e6aa4dc3f715d92395",
+            "via": "agent-confirmed",
+            "revision": "841adc7ef04de05fea3cf117043cde42e08cc30b",
+            "decision": "sha256:6c0f9f39200ed04ca321d765ecd137c974084fe918846db8c5608e9e75b23607"
+          }
+        }
+      ]
+    },
+    "scn.specsources.f95f601f1115": {
+      "evidence": [
+        {
+          "id": "scn.specsources.f95f601f1115.unit",
+          "level": "unit",
+          "rationale": "Splitting the note, the resolve part before it, both metadata forms, unchanged text and approval digests, and the snapshot's note are in-process parsing and composition over a temporary project; no outside tool decides any of it.",
+          "placement": "internal/stele/sources_refs_test.go, beside the test for reading references in both specification formats",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:2dc34f385bf0c03095164c490241f368d1d5ecb93edf70b91fea29ca2e0de2d0",
+            "via": "agent-confirmed",
+            "revision": "841adc7ef04de05fea3cf117043cde42e08cc30b",
+            "decision": "sha256:6c0f9f39200ed04ca321d765ecd137c974084fe918846db8c5608e9e75b23607"
+          }
+        }
+      ]
+    }
+  }
+}

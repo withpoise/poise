@@ -3,6 +3,7 @@ package stele
 import (
 	"path"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"unicode/utf8"
@@ -13,9 +14,16 @@ import (
 // specification yet. A folder is never a capability: it takes no part in
 // verification, counts, attention, or lifecycle stages.
 type ProjectFolder struct {
-	Path    string        `json:"path"`
-	Planned bool          `json:"planned"`
-	Readme  ProjectReadme `json:"readme"`
+	Path    string `json:"path"`
+	Planned bool   `json:"planned"`
+	// Purpose is the first paragraph of the README, bounded to
+	// projectPurposeLimit bytes; every page carries it.
+	Purpose          string        `json:"purpose,omitempty"`
+	PurposeTruncated bool          `json:"purposeTruncated,omitempty"`
+	Readme           ProjectReadme `json:"readme"`
+	// ReliedOnBy lists the requirements whose capability links resolve to
+	// this planned folder.
+	ReliedOnBy []IndexSpecLinkEnd `json:"reliedOnBy,omitempty"`
 }
 
 // ProjectReadme is a folder's README.md as restricted Markdown version 1,
@@ -28,8 +36,9 @@ type ProjectReadme struct {
 }
 
 const (
-	projectReadmeFile  = "README.md"
-	projectReadmeLimit = 16 * 1024
+	projectReadmeFile   = "README.md"
+	projectReadmeLimit  = 16 * 1024
+	projectPurposeLimit = 1024
 )
 
 // projectFolders lists every directory under openspec/specs, and the specs
@@ -58,10 +67,12 @@ func projectFolders(files repoFiles, root string) []ProjectFolder {
 		if err != nil {
 			continue // An unreadable README is left out, as an absent one.
 		}
+		purpose, truncated := boundedText(readmePurpose(string(content)), projectPurposeLimit)
 		folders = append(folders, ProjectFolder{
 			Path:    directory,
 			Planned: directory != "." && !specified[directory],
-			Readme:  projectReadme(content),
+			Purpose: purpose, PurposeTruncated: truncated,
+			Readme: projectReadme(content),
 		})
 	}
 	slices.SortFunc(folders, func(a, b ProjectFolder) int {
@@ -74,15 +85,117 @@ func projectFolders(files repoFiles, root string) []ProjectFolder {
 // UTF-8 character boundary, and digests the complete file.
 func projectReadme(content []byte) ProjectReadme {
 	readme := ProjectReadme{Digest: contentDigest(content)}
-	if len(content) > projectReadmeLimit {
-		cut := projectReadmeLimit
-		for cut > 0 && !utf8.RuneStart(content[cut]) {
-			cut--
-		}
-		content, readme.Truncated = content[:cut], true
-	}
-	readme.Markdown = string(content)
+	readme.Markdown, readme.Truncated = boundedText(string(content), projectReadmeLimit)
 	return readme
+}
+
+// boundedText cuts text to at most limit bytes at a UTF-8 character
+// boundary and reports whether it was cut.
+func boundedText(text string, limit int) (string, bool) {
+	if len(text) <= limit {
+		return text, false
+	}
+	cut := limit
+	for cut > 0 && !utf8.RuneStart(text[cut]) {
+		cut--
+	}
+	return text[:cut], true
+}
+
+var (
+	// readmeFence opens a fenced code block: three or more backticks or
+	// tildes after up to three spaces.
+	readmeFence = regexp.MustCompile("^ {0,3}(`{3,}|~{3,})")
+	// readmeHeading is an ATX heading line.
+	readmeHeading = regexp.MustCompile(`^ {0,3}#{1,6}([ \t]|$)`)
+	// readmeNotParagraph opens a block that is not a paragraph: a
+	// blockquote, a table row, HTML, a list item, or indented code.
+	readmeNotParagraph = regexp.MustCompile(`^( {0,3}([>|<]|[-*+]([ \t]|$)|[0-9]{1,9}[.)]([ \t]|$))| {4}|\t)`)
+	// readmeThematicBreak is three or more of one of -, *, or _.
+	readmeThematicBreak = regexp.MustCompile(`^ {0,3}(([-][ \t]*){3,}|([*][ \t]*){3,}|([_][ \t]*){3,})$`)
+	// readmeSetextUnderline underlines a setext heading.
+	readmeSetextUnderline = regexp.MustCompile(`^ {0,3}(=+|-+)[ \t]*$`)
+)
+
+// readmePurpose is the first paragraph of a README: the first run of
+// non-blank lines outside fenced code and HTML comments that is not a
+// heading, blockquote, list, table, HTML block, indented code, or thematic
+// break, with each line trimmed and the lines joined by line feeds.
+//
+// @implements req.projectsnapshot.4fdeaaec4a24
+func readmePurpose(content string) string {
+	lines := strings.Split(strings.ReplaceAll(content, "\r\n", "\n"), "\n")
+	for index := 0; index < len(lines); {
+		line := lines[index]
+		switch {
+		case strings.TrimSpace(line) == "" || readmeHeading.MatchString(line):
+			index++
+		case readmeFence.MatchString(line):
+			index = readmeFenceEnd(lines, index)
+		case strings.HasPrefix(strings.TrimLeft(line, " "), "<!--") && len(line)-len(strings.TrimLeft(line, " ")) <= 3:
+			index = readmeCommentEnd(lines, index)
+		default:
+			end := readmeRunEnd(lines, index)
+			if paragraph := readmeParagraph(lines[index:end]); paragraph != "" {
+				return paragraph
+			}
+			index = end
+		}
+	}
+	return ""
+}
+
+// readmeFenceEnd returns the line after the fence that closes the fenced
+// code block opened at start, or the end of the file.
+func readmeFenceEnd(lines []string, start int) int {
+	fence := readmeFence.FindStringSubmatch(lines[start])[1]
+	for index := start + 1; index < len(lines); index++ {
+		if closing := readmeFence.FindStringSubmatch(lines[index]); closing != nil &&
+			closing[1][0] == fence[0] && len(closing[1]) >= len(fence) {
+			return index + 1
+		}
+	}
+	return len(lines)
+}
+
+// readmeCommentEnd returns the line after the one that closes the HTML
+// comment opened at start, or the end of the file.
+func readmeCommentEnd(lines []string, start int) int {
+	for index := start; index < len(lines); index++ {
+		if strings.Contains(lines[index], "-->") {
+			return index + 1
+		}
+	}
+	return len(lines)
+}
+
+// readmeRunEnd returns the end of the run of non-blank lines at start,
+// before a blank line or a line that opens a heading, a fence, or a comment.
+func readmeRunEnd(lines []string, start int) int {
+	for index := start + 1; index < len(lines); index++ {
+		line := lines[index]
+		if strings.TrimSpace(line) == "" || readmeHeading.MatchString(line) || readmeFence.MatchString(line) ||
+			strings.HasPrefix(strings.TrimLeft(line, " "), "<!--") && len(line)-len(strings.TrimLeft(line, " ")) <= 3 {
+			return index
+		}
+	}
+	return len(lines)
+}
+
+// readmeParagraph returns a run as a paragraph, or "" when it is another
+// kind of block.
+func readmeParagraph(run []string) string {
+	if readmeNotParagraph.MatchString(run[0]) || readmeThematicBreak.MatchString(run[0]) {
+		return ""
+	}
+	trimmed := make([]string, 0, len(run))
+	for _, line := range run {
+		if readmeSetextUnderline.MatchString(line) {
+			return ""
+		}
+		trimmed = append(trimmed, strings.TrimSpace(line))
+	}
+	return strings.Join(trimmed, "\n")
 }
 
 // withoutReadmeText returns the folders without their README text, for

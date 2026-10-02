@@ -137,6 +137,9 @@ type IndexRequirement struct {
 	// empty.
 	ReliesOn   []IndexSpecLink    `json:"reliesOn,omitempty"`
 	ReliedOnBy []IndexSpecLinkEnd `json:"reliedOnBy,omitempty"`
+	// ReliesOnCapabilities lists the requirement's capability links in line
+	// order; absent when empty.
+	ReliesOnCapabilities []IndexCapabilityLink `json:"reliesOnCapabilities,omitempty"`
 	// impact lists, for a requirement a change modifies, the current
 	// requirements that directly rely on it and that the change keeps.
 	impact []IndexSpecLinkEnd
@@ -289,6 +292,7 @@ func BuildIndex(input IndexInput) Index {
 			entry.DeclaredTargets, entry.ApplicableTargets = indexItemTargets(requirement.Targeted,
 				requirement.targetsDeclared, requirement.DeclaredTargets, requirement.Targets)
 			entry.ReliesOn = indexReliesOn(requirement)
+			entry.ReliesOnCapabilities = indexReliesOnCapabilities(requirement)
 			entry.ReliedOnBy = reliedOnBy[specLinkKey(scope.Scope.ID, requirement.ID)]
 			entry.impact = indexLinkEnds(scope.Parsed.links.impact[requirement.ID])
 			entry.sources = requirement.Sources

@@ -51,10 +51,27 @@ Each current specification under `openspec/specs` is one capability, in path ord
 | `counts` | Requirements, scenarios, and scenarios per aggregate execution: `passed`, `failed`, `stale`, `notRun`. |
 | `humanReview` | The current human decision on the specification file, without history. |
 | `requirements` | The chapter. Left out, not empty, for a capability presented as outline. |
+| `reliedOnBy` | The requirements whose [capability links](#capability-links) resolve to this capability, on every page; left out when none. |
 
 A requirement is a review requirement (`id`, `title`, `text`, `source`, `linkage`, `implementations`, `implementationFlow`, `humanReview`) with its `declaredTargets` and `applicableTargets` when the project uses [targets](/guide/targets). Each implementation carries its `path`, `line`, `selector`, and a short `summary`. The `implementationFlow` is the ordered flow described in the [link index](/reference/link-index#implementation-flows).
 
 A scenario is a review scenario (`id`, `title`, `text`, `steps`, `source`, `linkage`, `execution`, `evidence`, `humanReview`) with its targets. Its `execution` is the aggregate status of its evidence: `passed`, `failed`, `stale`, or `not-run`. Each evidence entry carries its `level`, `target` for a targeted specification, `rationale`, `approval` with its `approvalRecord` once approved, `placement`, `tests` with their locations and last run, including its attachments, `execution` (`status`, `freshness`, `runRevision`, and, when stale, `staleReason`: [why its inputs changed](/reference/cli#why-evidence-is-stale)), and `sourceComparison`, exactly as in the review snapshot. Plan approval, linkage, execution, source comparison, and human review are separate states; none implies another.
+
+### Capability links
+
+A requirement with [capability links](/guide/spec-links#rely-on-a-whole-capability) carries `reliesOnCapabilities`, as the [link index](/reference/link-index#capability-links) gives it. The reverse is on the target: each capability, and each planned folder, that a capability link resolves to carries `reliedOnBy`, the relying requirements of the current specifications and of every active change, each with its `id`, `scope` (`specs` or the change ID), `capability`, `title`, and `source`. They are ordered with the current specifications first, then changes by ID, then by path and line. Every page carries `reliedOnBy`, so an outline shows what relies on each capability.
+
+```json
+{ "id": "domain/charges/property-charges", "…": "…",
+  "reliedOnBy": [
+    { "id": "req.appsadminpropertieschargesandbudgets.74cb5aad1ce2", "scope": "specs",
+      "capability": "apps/admin/properties/charges-and-budgets", "title": "Show what the property charges",
+      "source": { "path": "openspec/specs/apps/admin/properties/charges-and-budgets/spec.md", "line": 11 } },
+    { "id": "req.appsadminsettingschargetypes.4c1d2e3f4a5b", "scope": "admin-charges",
+      "capability": "apps/admin/settings/charge-types", "title": "List the catalogue",
+      "source": { "path": "openspec/changes/admin-charges/specs/apps/admin/settings/charge-types/spec.md", "line": 4 } }
+  ] }
+```
 
 ## Sources and lineage
 
@@ -83,7 +100,7 @@ Every reference has the same form. Only `source` is always present:
 | `source` | The source name, or `none` for behavior no source supports. |
 | `sourceTitle` | The source's `title` from `stele.config.json`, when it has one. |
 | `reference` | The free text that names what was read, such as `ADM-CHG-01`. Absent for `none`. |
-| `note` | The reason of a `none` reference, such as `inferred from the legacy admin UI`, when it has one. |
+| `note` | The note written after ` — ` or ` -- `, such as `Create/edit/deactivate charge types without code.`, or the reason of a `none` reference, such as `inferred from the legacy admin UI`, when it has one. Plain text; never resolved. |
 | `resolve` | The resolve part as written: a link, or `<source>:<locator>`. |
 | `url` | The link of a link resolve part, or the URL of the reference's lock entry. |
 | `resolved` | For a locator of a source with an adapter, what the lock recorded: `title`, `version`, `digest`, and `drift` when the entry has drift. |
@@ -170,6 +187,7 @@ When the current specifications or a change have a UI verification plan, `ui.sco
 
 ```json
 { "path": "loyalty", "planned": true,
+  "purpose": "Planned: points for every order, redeemable at checkout. No specification yet.",
   "readme": { "markdown": "# Loyalty\n\nPlanned: …", "digest": "sha256:4d6c9547…" } }
 ```
 
@@ -180,12 +198,30 @@ When the current specifications or a change have a UI verification plan, `ui.sco
 | `readme.markdown` | The README as [restricted Markdown version 1](/guide/mcp-review#restricted-markdown-version-1), at most 16 KiB, cut at a UTF-8 character boundary. Left out in an outline or capability page. |
 | `readme.digest` | The `sha256:` digest of the complete README file. |
 | `readme.truncated` | `true` when the text was cut; left out otherwise. |
+| `purpose` | The README's first paragraph, as restricted Markdown, on every page. Left out when the README has none. |
+| `purposeTruncated` | `true` when the purpose was cut to 1 KiB at a UTF-8 character boundary; left out otherwise. |
+| `reliedOnBy` | For a planned folder, the requirements whose [capability links](#capability-links) resolve to it; left out when none. |
+
+The purpose is the first run of non-blank lines that is a paragraph. Stele skips fenced code blocks and HTML comments whole, and ATX headings, blockquotes, list items, table rows, HTML blocks, indented code, thematic breaks, and setext headings. Each line is trimmed and the lines are joined with line feeds, so hard wraps stay soft breaks. A README such as
+
+```markdown
+# domain/charges/charge-types
+
+> Placeholder. Not specified yet: an OpenSpec change adds `spec.md` here.
+
+Admin-managed catalogue: code, name, recurring/one-off, default billing moment,
+default allocation rule, VAT; deactivation keeps history.
+
+## Sources
+```
+
+has the purpose `Admin-managed catalogue: code, name, recurring/one-off, default billing moment,\ndefault allocation rule, VAT; deactivation keeps history.` A capability's own `purpose` stays its specification's `## Purpose` section; prefer it for a folder that is also a capability.
 
 ## Size and paging
 
 Apart from the bounded README text of [folders](#folders), the snapshot never carries source excerpts, file contents, planning artifact text, human decision history, or review actions; those are in the per-scope review snapshot. Its size grows with the number of requirements, scenarios, evidence entries, and anchors, and the attention list is capped.
 
-A large project can be read in pages. `--outline` lists every capability with its purpose, changes, and counts but no requirements. `--capability ID`, which may be repeated, presents the selected capabilities in full and the others as in the outline. Every page contains the complete project identity, changes, attention, and UI section, and every folder without its README text; fetch the complete snapshot for README text. An unknown capability, or `--outline` with `--capability`, exits with code `2`. `--change`, `--specs`, and `--all` are rejected: the snapshot always covers the whole project.
+A large project can be read in pages. `--outline` lists every capability with its purpose, changes, and counts but no requirements. `--capability ID`, which may be repeated, presents the selected capabilities in full and the others as in the outline. Every page contains the complete project identity, changes, attention, and UI section, and every folder with its purpose but without its README text; fetch the complete snapshot for README text. An unknown capability, or `--outline` with `--capability`, exits with code `2`. `--change`, `--specs`, and `--all` are rejected: the snapshot always covers the whole project.
 
 ## Digest
 

@@ -217,6 +217,20 @@ A link of a change resolves against the change's requirements and the current re
 
 Review snapshots carry the same `reliesOn` and `reliedOnBy` lists on each requirement, and a requirement that a change modifies carries `impact`: the current requirements that rely on it and that the change keeps.
 
+### Capability links
+
+A requirement with [capability links](/guide/spec-links#rely-on-a-whole-capability) has a `reliesOnCapabilities` list in line order, separate from `reliesOn`. Each entry has the named `path` and a `status`, `linked` or `unknown`. A linked entry also has its `scope`, `specs` for a current capability or a planned folder and otherwise the change that adds the capability; `planned: true` for a planned folder; and the target's `purpose` when it has one: the `## Purpose` section of its specification, or the [purpose of the folder](/reference/project-snapshot#folders). Review snapshots carry the same list on each requirement. The field is absent without capability links.
+
+```json
+"reliesOnCapabilities": [
+  { "path": "domain/charges/property-charges", "status": "linked", "scope": "specs",
+    "purpose": "A charge type configured on a property or on one of its spaces." },
+  { "path": "domain/charges/accounting-labels", "status": "linked", "scope": "specs", "planned": true,
+    "purpose": "Categories, cost carriers, cost units and ledgers on charges." },
+  { "path": "domain/charges/unknown", "status": "unknown" }
+]
+```
+
 ## Anchors
 
 Anchors are sorted by scope, path, and line. An anchor appears once per scope whose specifications declare its ID, and otherwise once without a `scope`, after the others.

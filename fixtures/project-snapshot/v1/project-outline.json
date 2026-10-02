@@ -3,12 +3,12 @@
   "project": {
     "name": "bookshop"
   },
-  "revision": "c8799fbca532bbda98d13594cbdb36404f444070",
+  "revision": "06bb65854380347936b39e9c244b697a1480bfce",
   "repository": {
     "dirty": true,
     "inputDigest": "sha256:1da9d7d6b49f074ef1653820066b573c1e6f561686e82129ab8aba2a2dec076e"
   },
-  "digest": "sha256:2bce7e0f9170c3fd385bae0805b92514f8186364cae9b9f2f8264480fc8cced6",
+  "digest": "sha256:8d257d4f8cf6270e35799f09c7a56d4a786296c44fa8d7ed37ef0a92686d377b",
   "selection": {
     "outline": true
   },
@@ -51,13 +51,26 @@
       },
       "humanReview": {
         "status": "not-reviewed"
-      }
+      },
+      "reliedOnBy": [
+        {
+          "id": "req.cart.4d5e6f7a8b9c",
+          "scope": "specs",
+          "capability": "cart",
+          "title": "Add a book to the cart",
+          "source": {
+            "path": "openspec/specs/cart/spec.md",
+            "line": 10
+          }
+        }
+      ]
     }
   ],
   "folders": [
     {
       "path": ".",
       "planned": false,
+      "purpose": "Each folder is one capability. A folder with only this kind of README is planned: its specification is not written yet.",
       "readme": {
         "digest": "sha256:9c8f23077f31a1c39ea571265b40cd34087cdf6757354c8c3c47bbeb98108e95"
       }
@@ -65,6 +78,7 @@
     {
       "path": "catalog",
       "planned": false,
+      "purpose": "Browsing and finding books. See `spec.md` for the behavior.",
       "readme": {
         "digest": "sha256:1f2255b257577c36220c5bb2a17c9854a21a54f17730415fd62f5f8fa2023308"
       }
@@ -72,9 +86,22 @@
     {
       "path": "loyalty",
       "planned": true,
+      "purpose": "Planned: points for every order, redeemable at checkout. No specification yet.",
       "readme": {
         "digest": "sha256:4d6c95479893b8e87ac5ce4f445c97992fe7ba7cf8f639e7fb9732993080de74"
-      }
+      },
+      "reliedOnBy": [
+        {
+          "id": "req.cart.4d5e6f7a8b9c",
+          "scope": "specs",
+          "capability": "cart",
+          "title": "Add a book to the cart",
+          "source": {
+            "path": "openspec/specs/cart/spec.md",
+            "line": 10
+          }
+        }
+      ]
     }
   ],
   "changes": [
