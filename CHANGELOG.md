@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Swift tests run in `stele test`.** Two runner kinds join `runners`: `swift` runs the selected tests of each SwiftPM package in one `swift test --filter … --xunit-output …` process, and `xcodebuild` runs those of each entry, scheme, and destination in one `xcodebuild test -only-testing:…` process and reads the result bundle with `xcrun xcresulttool`. A Swift test's selector is its test target and title path joined with `/`, such as `CartTests/TotalsTests/sumsPrices()` or `CartTests/CartTests/testAddsItem`. New fields: `target` (both), and `scheme`, `destination` (default `platform=macOS`), and `project` or `workspace` (`xcodebuild`). See [Test names in Swift files](https://jensvansteen.github.io/stele/reference/cli#test-names-in-swift-files).
+- `Sources` and `Tests` are conventional folders for anchors and inputs, and so is the folder of an `.xcodeproj` or `.xcworkspace` in the root or one level below. Every scan skips `.build`, `.swiftpm`, `DerivedData`, and the contents of Xcode bundles.
+- Swift imports of Apple SDK and toolchain modules (`Foundation`, `SwiftUI`, `AppKit`, `XCTest`, `Testing`, …), of modules starting with `_`, and of products that `Package.swift` or an Xcode project names are external, so they no longer widen an execution to the whole repository; the manifest and `Package.resolved` become inputs.
+
 ## 0.1.0-rc.22 — Release candidate
 
 - The embedded review renderer is `@stele/review-ui` `0.1.0-rc.9`: a compact requirement block (one meta chip line, a "uses n rules" chip that opens the linked rules, proof state as chips on each scenario instead of separate attention cards), scenario steps in a GIVEN/WHEN/THEN keyword column, and SHALL/MUST and SHOULD/MAY marked in statements and steps.

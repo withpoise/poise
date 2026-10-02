@@ -541,22 +541,17 @@ func (inputs *inputContext) configurationFiles(test string, members map[string]b
 ) []string {
 	result := []string{"stele.config.json"}
 	directories := map[string]bool{}
-	scripts, goFiles := false, false
+	scripts, goFiles, swiftFiles := false, false, false
 	for member := range members {
 		scripts = scripts || slices.Contains(scriptExtensions, path.Ext(member))
 		goFiles = goFiles || path.Ext(member) == ".go"
+		swiftFiles = swiftFiles || isSwiftFile(member)
 		for directory := parentDirectory(member); !directories[directory]; directory = parentDirectory(directory) {
 			directories[directory] = true
 		}
 	}
 	for directory := range directories {
-		names, _ := inputs.listing(directory)
-		for _, name := range names {
-			if slices.Contains(packageConfigurationFiles, name) ||
-				(goFiles && slices.Contains(goConfigurationFiles, name)) || (scripts && typeScriptConfiguration(name)) {
-				result = append(result, path.Join(directory, name))
-			}
-		}
+		result = append(result, inputs.directoryConfiguration(directory, scripts, goFiles, swiftFiles)...)
 	}
 	if goFiles {
 		result = append(result, "vendor/modules.txt")
@@ -572,6 +567,23 @@ func (inputs *inputContext) configurationFiles(test string, members map[string]b
 		}
 	}
 	return existing
+}
+
+// directoryConfiguration lists the configuration files of one directory
+// that a run reads, given which kinds of files its members are.
+func (inputs *inputContext) directoryConfiguration(directory string, scripts, goFiles, swiftFiles bool) []string {
+	names, folders := inputs.listing(directory)
+	result := make([]string, 0)
+	if swiftFiles {
+		result = append(result, swiftConfigurationFiles(directory, names, folders)...)
+	}
+	for _, name := range names {
+		if slices.Contains(packageConfigurationFiles, name) ||
+			(goFiles && slices.Contains(goConfigurationFiles, name)) || (scripts && typeScriptConfiguration(name)) {
+			result = append(result, path.Join(directory, name))
+		}
+	}
+	return result
 }
 
 func typeScriptConfiguration(name string) bool {

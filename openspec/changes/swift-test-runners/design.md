@@ -38,9 +38,10 @@ Both SwiftPM and Xcode select a test by target, suite, and test. The selector st
 
 ### D3. Results from report files, read after the process
 
-`swift test --xunit-output <file>` writes an xUnit report for XCTest and, beside it, one for Swift Testing; Stele reads both with `encoding/xml`. `xcodebuild` writes a result bundle; Stele runs `xcrun xcresulttool get test-results tests --path <bundle>` and reads its JSON test tree with `encoding/json`, mapping each test case node to `<target>/<suite>/<test>`. Both use the existing report reader, which decides results only after the process ends, so console output stays for the human report only. Reports and bundles go to a fresh temporary folder that Stele removes, so a run never writes into the repository.
+`swift test --xunit-output <file>` writes, beside the given path, an xUnit report for Swift Testing (`<file>-swift-testing.xml`), which Stele reads with `encoding/xml`. XCTest writes its own xUnit report only with `--parallel`, and with it reports a test that throws `XCTSkip` as passed, so Stele reads XCTest results from XCTest's result lines instead (`Test Case '-[CartTests.CartTests testAddsItem]' passed (…)`, and the module-less form XCTest prints on Linux), which XCTest's observation API has printed in this form for every toolchain. This was found while implementing, on Swift 6.3.2, and changed the requirement's wording after its first approval. `xcodebuild` writes a result bundle; Stele runs `xcrun xcresulttool get test-results tests --path <bundle>` and reads its JSON test tree with `encoding/json`, mapping each test case node to `<target>/<suite>/<test>`. Both use the existing report reader, which decides results only after the process ends, so console output stays for the human report only. Reports and bundles go to a fresh temporary folder that Stele removes, so a run never writes into the repository.
 
-- *Alternative: parse console output.* Its format is not a contract and differs between XCTest and Swift Testing.
+- *Alternative: parse console output for both frameworks.* Swift Testing's console format is not stable; its xUnit report is.
+- *Alternative: `--parallel` for XCTest's xUnit report.* Loses skips, and runs tests in separate processes.
 - *Alternative: Swift Testing's experimental event stream (`--experimental-event-stream-output`).* It is per-event JSON and richer, but experimental; the xUnit output covers pass, fail, and skip for both frameworks.
 
 ### D4. Batches per package, and per entry, scheme, and destination

@@ -374,10 +374,10 @@ func languageBinding(file anchorFile, result LanguageFileResult, binding *Langua
 // @implements req.linkindex.860a4d91b9fe Leave templated and unknown titles unresolved
 func testSelectorFor(file anchorFile, test LanguageTest) (string, bool) {
 	titles := test.TitlePath[len(test.TitlePath)-1:]
-	if file.titlePaths {
+	if file.titlePaths || file.swift {
 		titles = test.TitlePath
 	}
-	if test.Kind == "step" || (test.Kind == "suite" && !file.titlePaths) {
+	if test.Kind == "step" || (test.Kind == "suite" && (!file.titlePaths || file.swift)) {
 		return "", false
 	}
 	parts := make([]string, 0, len(titles))
@@ -386,6 +386,9 @@ func testSelectorFor(file anchorFile, test LanguageTest) (string, bool) {
 			return "", false
 		}
 		parts = append(parts, *title.Title)
+	}
+	if file.swift {
+		return swiftSelector(file.swiftTarget, parts)
 	}
 	return strings.Join(parts, " "), true
 }

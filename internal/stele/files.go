@@ -24,6 +24,8 @@ var digestScanRoots = []string{
 	"tools",
 	"tests",
 	"scripts",
+	"Sources",
+	"Tests",
 }
 
 var digestRootFiles = []string{
@@ -184,12 +186,17 @@ func fileExists(path string) bool {
 	return err == nil && info.Mode().IsRegular()
 }
 
+// ignoredScanDirectory reports whether a folder is skipped by every scan:
+// version control, build output, dependencies, Swift build folders, and the
+// contents of Xcode project and workspace bundles.
+//
+// @implements req.languageadapters.5bd27b3b579b Skip Swift build folders
 func ignoredScanDirectory(name string) bool {
 	switch name {
-	case ".git", "dist", "node_modules":
+	case ".git", "dist", "node_modules", ".build", ".swiftpm", "DerivedData":
 		return true
 	default:
-		return false
+		return strings.HasSuffix(name, ".xcodeproj") || strings.HasSuffix(name, ".xcworkspace")
 	}
 }
 
@@ -210,7 +217,7 @@ func digestSource(set languageSet) func(string) bool {
 func inputFiles(repo repoFiles, root string, set languageSet) []string {
 	accept := digestSource(set)
 	files := make([]string, 0)
-	for _, directory := range digestScanRoots {
+	for _, directory := range presentFolders(repo, root, digestScanRoots) {
 		files = append(files, repo.walk(filepath.Join(root, directory), accept)...)
 	}
 	// Target folders outside the conventional roots are inputs too; a target
@@ -219,6 +226,10 @@ func inputFiles(repo repoFiles, root string, set languageSet) []string {
 		if directory != "." {
 			files = append(files, repo.walk(filepath.Join(root, directory), accept)...)
 		}
+	}
+	// So are the Swift files of Xcode project folders.
+	for _, directory := range xcodeProjectFolders(repo, root) {
+		files = append(files, repo.walk(filepath.Join(root, directory), isSwiftFile)...)
 	}
 	// So are the folders of test runners, without their test output.
 	for _, directory := range configuredTestRunners(repo, root).scanRoots() {
