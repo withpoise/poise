@@ -101,11 +101,11 @@
           "placement": "tests/workflow_test.go, beside the ci.yml and guide guards",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-10-01",
-            "digest": "sha256:a79856b18f03bb552032243c77d723ba74f76f081eaf178935e2369611aac885",
+            "date": "2026-10-02",
+            "digest": "sha256:8ec9d62b6ca7bfc09794efe0856145def64c8efc73494d31100b72b7f08dad64",
             "via": "agent-confirmed",
-            "revision": "a4a675ac08946f9ab48096d63cf1468f440d451a",
-            "decision": "sha256:bae4520dde81ebfa5a3b3dc56417ecf6fe321b34945712a1e03a1993cf43d931"
+            "revision": "1fd2cff99d22a318a4e98e00530bc99dfcd4d059",
+            "decision": "sha256:0f29a5a4cd48d178f2a3bcdb70cd07784cc000fb0de55f779baab6fd6646fb6e"
           }
         }
       ]

@@ -11,11 +11,11 @@ permissions:
   contents: read
 
 # Every job runs on the maintainer's Mac (the self-hosted runners labelled
-# stele-mac), which costs no Actions minutes. Linux stays covered by the
-# release workflow, which runs the complete verify on GitHub's Linux runner
-# before it publishes. Draft pull requests skip lint and verify, a new push
-# cancels the run it supersedes, and a forked pull request never runs on the
-# Mac. The two Stele gates run as their own jobs, side by side.
+# stele-mac), which costs no Actions minutes, as do the release and
+# documentation workflows, so no workflow runs Stele on Linux. Draft pull
+# requests skip lint and verify, a new push cancels the run it supersedes,
+# and a forked pull request never runs on the Mac. The two Stele gates run
+# as their own jobs, side by side.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
