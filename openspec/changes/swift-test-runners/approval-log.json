@@ -133,6 +133,31 @@
         "scn.testrunners.c04cd592ff3d": "Name Swift Testing and XCTest tests - **WHEN** a `swift` entry matches `Tests/**/*.swift` in a package, whose `Tests/CartTests/TotalsTests.swift` holds the Swift Testing tests `sumsPrices()` in the suite `TotalsTests`, `appliesCoupon()` in its nested suite `Discounts`, and the top-level `emptyCart()`, and whose `Tests/CartTests/CartTests.swift` holds the XCTest method `testAddsItem` of the class `CartTests`, and an `xcodebuild` entry with `target` `AppUITests` matches `App/AppUITests/**/*.swift` - **THEN** the selectors are `CartTests/TotalsTests/sumsPrices()`, `CartTests/TotalsTests/Discounts/appliesCoupon()`, `CartTests/emptyCart()`, and `CartTests/CartTests/testAddsItem`, and the tests below `App/AppUITests` are named with the target `AppUITests`",
         "scn.testrunners.d921fd51f4e7": "Run a real Swift package - **WHEN** `stele test` runs the anchored tests of an invented SwiftPM package with an XCTest class and a Swift Testing suite, one of whose tests fails, on a Mac whose toolchain provides `swift` - **THEN** each anchored test records the result `swift test` reports for it, the failing test fails the scenario it verifies, and a second run produces the same evidence apart from timestamps; without `swift` on the path, the test is skipped"
       }
+    },
+    {
+      "id": "sha256:099c7ab762a9e930940f96d67e7a52a3dc95f5eb40063f7462a649a1ea2c01d1",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-03",
+      "via": "agent-confirmed",
+      "revision": "47333f029d481c758bab31e3bcc436095d4abfdc",
+      "scope": {
+        "kind": "change",
+        "id": "swift-test-runners"
+      },
+      "reviewDigest": "sha256:8e3480d1454e014d55c2f200f0b9cfda1fb2776ef8088bfbb86a76fa5408e193",
+      "entries": [
+        {
+          "id": "scn.testrunners.1d3d712b3e04.unit",
+          "outcome": "approved",
+          "digest": "sha256:7f65c510b4accf49f55bdacf413b910924162be89d2fdc7fbe3e146f262a88dd",
+          "scenario": "scn.testrunners.1d3d712b3e04",
+          "level": "unit",
+          "rationale": "Batching, the exact filter, and reading xUnit reports are deterministic; a stub swift program that writes fixed reports isolates them from the toolchain."
+        }
+      ],
+      "scenarios": {
+        "scn.testrunners.1d3d712b3e04": "Run selected Swift package tests in one batch - **WHEN** `stele test` selects two Swift Testing tests and one XCTest method of the same package, and a stubbed `swift` prints XCTest result lines and writes a Swift Testing report in which the first test passed, the second failed, the third was skipped, and an unselected test passed - **THEN** one process runs from the package folder with a filter that matches exactly the three identifiers and a report path, the evidence records `passed`, `failed`, and a skipped result for the three tests, and nothing for the unselected test"
+      }
     }
   ]
 }

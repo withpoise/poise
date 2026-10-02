@@ -119,11 +119,11 @@
           "placement": "internal/stele/swiftrunner_test.go, with a stub program like the existing Vitest and Playwright runner tests",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-10-02",
-            "digest": "sha256:72b6b9c99e1463d034293831c987fa0f4487af8d9549026df7a43f014e270eae",
+            "date": "2026-10-03",
+            "digest": "sha256:7f65c510b4accf49f55bdacf413b910924162be89d2fdc7fbe3e146f262a88dd",
             "via": "agent-confirmed",
-            "revision": "2c663f46afe821d1e2bc27d3ece6d21aaad7a036",
-            "decision": "sha256:02fc10fa686ddce5bb912a12bbff5092cdf87481714bf6989af5ed1c1275a929"
+            "revision": "47333f029d481c758bab31e3bcc436095d4abfdc",
+            "decision": "sha256:099c7ab762a9e930940f96d67e7a52a3dc95f5eb40063f7462a649a1ea2c01d1"
           }
         }
       ]
