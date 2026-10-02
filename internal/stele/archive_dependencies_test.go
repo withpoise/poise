@@ -77,7 +77,8 @@ func TestArchiveTheUpstreamChangeFirst(t *testing.T) {
 		t.Fatalf("blockers before = %v", codes)
 	}
 	if code, stdout, stderr := runCommand(t, "archive", "--root", root, "--change", "example", "--yes",
-		"--expect-digest", before.Digest); code == 0 || !strings.Contains(stdout+stderr, "UPSTREAM_UNARCHIVED") {
+		"--expect-digest", before.Digest, "--by", "Fixture Archiver"); code == 0 ||
+		!strings.Contains(stdout+stderr, "UPSTREAM_UNARCHIVED") {
 		t.Fatalf("archive of a dependent change = %d, %s, %s", code, stdout, stderr)
 	}
 	if output, err := runBundledOpenSpec(root, "archive", "rules", "--yes"); err != nil {
