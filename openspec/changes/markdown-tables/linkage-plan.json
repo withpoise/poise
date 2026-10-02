@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 2,
+  "changeId": "markdown-tables",
+  "scenarios": {
+    "scn.reviewservice.3e95ea8226fb": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.3e95ea8226fb.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; plan composition is in process over temporary files.",
+          "placement": "internal/stele/review_plan_test.go, the existing test"
+        }
+      ]
+    },
+    "scn.reviewservice.c645058146f8": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.c645058146f8.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; structured plan data is in-process composition.",
+          "placement": "internal/stele/review_plan_test.go, the existing test"
+        }
+      ]
+    },
+    "scn.reviewservice.d2bce4e8106a": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.d2bce4e8106a.unit",
+          "level": "unit",
+          "rationale": "The declared version and the byte-exact artifact text are fields of an in-process composition; rendering is the renderer's contract, not core's.",
+          "placement": "internal/stele/review_plan_test.go, the existing test extended with a table"
+        }
+      ]
+    },
+    "scn.reviewservice.e3029424031e": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.e3029424031e.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; decisions and the plan are in-process over temporary files.",
+          "placement": "internal/stele/review_record_test.go, the existing test"
+        }
+      ]
+    },
+    "scn.reviewservice.0e8f5604eff9": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.0e8f5604eff9.unit",
+          "level": "unit",
+          "rationale": "Advisory validation is pure over a document; composing the plan review in the same test shows the two versions side by side.",
+          "placement": "internal/stele/advisory_test.go"
+        }
+      ]
+    },
+    "scn.projectsnapshot.c3f8b150b323": {
+      "evidence": [
+        {
+          "id": "scn.projectsnapshot.c3f8b150b323.unit",
+          "level": "unit",
+          "rationale": "Project composition, the version decided from the complete snapshot, paging, and the digest are in process over two temporary projects.",
+          "placement": "internal/stele/project_folders_test.go"
+        }
+      ]
+    },
+    "scn.reviewservice.459d607a28fa": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.459d607a28fa.unit",
+          "level": "unit",
+          "rationale": "Table detection and the declared version in both phases are pure logic and in-process composition over two temporary changes; byte-exact text is a field comparison.",
+          "placement": "internal/stele/review_plan_test.go, with table detection cases in a new markdown_version_test.go"
+        }
+      ]
+    }
+  }
+}
