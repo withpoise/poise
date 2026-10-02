@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-rc.23 — Release candidate
 
 - **Swift tests run in `stele test`.** Two runner kinds join `runners`: `swift` runs the selected tests of each SwiftPM package in one `swift test --filter … --xunit-output …` process, and `xcodebuild` runs those of each entry, scheme, and destination in one `xcodebuild test -only-testing:…` process and reads the result bundle with `xcrun xcresulttool`. A Swift test's selector is its test target and title path joined with `/`, such as `CartTests/TotalsTests/sumsPrices()` or `CartTests/CartTests/testAddsItem`. New fields: `target` (both), and `scheme`, `destination` (default `platform=macOS`), and `project` or `workspace` (`xcodebuild`). See [Test names in Swift files](https://jensvansteen.github.io/stele/reference/cli#test-names-in-swift-files).
 - `Sources` and `Tests` are conventional folders for anchors and inputs, and so is the folder of an `.xcodeproj` or `.xcworkspace` in the root or one level below. Every scan skips `.build`, `.swiftpm`, `DerivedData`, and the contents of Xcode bundles.
