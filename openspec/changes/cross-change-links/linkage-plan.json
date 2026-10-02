@@ -2,103 +2,21 @@
   "schemaVersion": 2,
   "changeId": "cross-change-links",
   "scenarios": {
-    "scn.speclinks.09272a05a3d6": {
+    "scn.changearchive.4cbecc488c24": {
       "evidence": [
         {
-          "id": "scn.speclinks.09272a05a3d6.unit",
+          "id": "scn.changearchive.4cbecc488c24.unit",
           "level": "unit",
-          "rationale": "Guards that the first two layers still resolve as before once a third is added; resolution is in-process over temporary files.",
-          "placement": "internal/stele/speclinks_test.go, the existing test"
-        }
-      ]
-    },
-    "scn.speclinks.99b0f34c27a6": {
-      "evidence": [
-        {
-          "id": "scn.speclinks.99b0f34c27a6.unit",
-          "level": "unit",
-          "rationale": "Unknown IDs in a change and in the current specifications, and naming the declaring change, are deterministic over temporary files.",
-          "placement": "internal/stele/speclinks_test.go, the existing dangling-link test rewritten"
-        }
-      ]
-    },
-    "scn.speclinks.4d59d0b0d9e8": {
-      "evidence": [
-        {
-          "id": "scn.speclinks.4d59d0b0d9e8.unit",
-          "level": "unit",
-          "rationale": "Title comparison and warning severity are pure logic; unchanged, replanned because the requirement is modified.",
-          "placement": "internal/stele/speclinks_test.go, the existing test"
-        }
-      ]
-    },
-    "scn.speclinks.acd1e2f56d6d": {
-      "evidence": [
-        {
-          "id": "scn.speclinks.acd1e2f56d6d.unit",
-          "level": "unit",
-          "rationale": "The third layer, the cross-change stale title, and re-resolution after the upstream change's files move to the current specifications and the archive folder are in-process over temporary files; the real archive is covered by the archive scenarios.",
-          "placement": "internal/stele/speclinks_changes_test.go, a new file with a charges/admin-charges fixture"
-        }
-      ]
-    },
-    "scn.speclinks.eab918f717d5": {
-      "evidence": [
-        {
-          "id": "scn.speclinks.eab918f717d5.unit",
-          "level": "unit",
-          "rationale": "Layer precedence and the ambiguity error are pure resolution logic over temporary changes.",
-          "placement": "internal/stele/speclinks_changes_test.go"
-        }
-      ]
-    },
-    "scn.speclinks.415b1de3106c": {
-      "evidence": [
-        {
-          "id": "scn.speclinks.415b1de3106c.unit",
-          "level": "unit",
-          "rationale": "Reading the Depends on section and combining it with link edges is parsing and graph logic over temporary files.",
-          "placement": "internal/stele/speclinks_changes_test.go"
-        }
-      ]
-    },
-    "scn.speclinks.a09cb5794ec0": {
-      "evidence": [
-        {
-          "id": "scn.speclinks.a09cb5794ec0.unit",
-          "level": "unit",
-          "rationale": "Cycle detection over the derived graph is pure logic; two temporary changes that rely on each other prove it from both sides.",
-          "placement": "internal/stele/speclinks_changes_test.go"
-        }
-      ]
-    },
-    "scn.speclinks.107add572ddc": {
-      "evidence": [
-        {
-          "id": "scn.speclinks.107add572ddc.unit",
-          "level": "unit",
-          "rationale": "The warnings and their grouping in the human report are in-process, like the existing upstream-change test.",
-          "placement": "internal/stele/speclinks_changes_test.go, beside the report grouping assertions of speclinks_test.go"
-        }
-      ]
-    },
-    "scn.linkindex.b1ce96f42277": {
-      "evidence": [
-        {
-          "id": "scn.linkindex.b1ce96f42277.unit",
-          "level": "unit",
-          "rationale": "The index and the plan-phase reviews are in-process components over temporary files; both directions are asserted on their JSON.",
-          "placement": "internal/stele/index_test.go and review_plan_test.go"
-        }
-      ]
-    },
-    "scn.projectsnapshot.55679897ec14": {
-      "evidence": [
-        {
-          "id": "scn.projectsnapshot.55679897ec14.unit",
-          "level": "unit",
-          "rationale": "Project composition, paging, and the digest are in-process over a temporary project, as for the other project snapshot tests.",
-          "placement": "internal/stele/project_links_test.go"
+          "rationale": "Both blockers for a cycle are derived in process from the graph; no tool runs.",
+          "placement": "internal/stele/archive_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:67f5e992a63c306b6b918e400c60305430e7fa9658e79b8affcaba021dc6325d",
+            "via": "agent-confirmed",
+            "revision": "d0a75d3f276d3855a18b3c30b62ffcdba244cbba",
+            "decision": "sha256:2922b1645fcd9f5351ae2bb6a576e86618df6ef3745fb49bd4921257a9b5280f"
+          }
         }
       ]
     },
@@ -108,23 +26,209 @@
           "id": "scn.changearchive.bb79edb8bb93.unit",
           "level": "unit",
           "rationale": "The blocker is derived from the dependency graph inside the eligibility service; stubbing the other blocker sources isolates it, as the existing blocker tests do.",
-          "placement": "internal/stele/archive_test.go"
+          "placement": "internal/stele/archive_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:fdf24dc9f864803901f4965ed4d3bce03389d8ada36ff787d13aee4f50cea9df",
+            "via": "agent-confirmed",
+            "revision": "d0a75d3f276d3855a18b3c30b62ffcdba244cbba",
+            "decision": "sha256:2922b1645fcd9f5351ae2bb6a576e86618df6ef3745fb49bd4921257a9b5280f"
+          }
         },
         {
           "id": "scn.changearchive.bb79edb8bb93.integration",
           "level": "integration",
           "rationale": "Distinct risk the unit test cannot cover: the real archive refusing, and the dependent becoming eligible after the bundled OpenSpec archives the upstream change in a committed repository.",
-          "placement": "internal/stele/archive_test.go, with a temporary git repository and the bundled OpenSpec, like the existing archive integration test"
+          "placement": "internal/stele/archive_test.go, with a temporary git repository and the bundled OpenSpec, like the existing archive integration test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:d0c8ec7639b394f6f5981f22e9fffc12142d39dcbe56b226cd24bb1fbd851e99",
+            "via": "agent-confirmed",
+            "revision": "d0a75d3f276d3855a18b3c30b62ffcdba244cbba",
+            "decision": "sha256:2922b1645fcd9f5351ae2bb6a576e86618df6ef3745fb49bd4921257a9b5280f"
+          }
         }
       ]
     },
-    "scn.changearchive.4cbecc488c24": {
+    "scn.linkindex.b1ce96f42277": {
       "evidence": [
         {
-          "id": "scn.changearchive.4cbecc488c24.unit",
+          "id": "scn.linkindex.b1ce96f42277.unit",
           "level": "unit",
-          "rationale": "Both blockers for a cycle are derived in process from the graph; no tool runs.",
-          "placement": "internal/stele/archive_test.go"
+          "rationale": "The index and the plan-phase reviews are in-process components over temporary files; both directions are asserted on their JSON.",
+          "placement": "internal/stele/index_test.go and review_plan_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:c47f34b62f9218322b9e2d09cca5b8ac86281024070875f3c8e938c35e9e1ba2",
+            "via": "agent-confirmed",
+            "revision": "d0a75d3f276d3855a18b3c30b62ffcdba244cbba",
+            "decision": "sha256:2922b1645fcd9f5351ae2bb6a576e86618df6ef3745fb49bd4921257a9b5280f"
+          }
+        }
+      ]
+    },
+    "scn.projectsnapshot.55679897ec14": {
+      "evidence": [
+        {
+          "id": "scn.projectsnapshot.55679897ec14.unit",
+          "level": "unit",
+          "rationale": "Project composition, paging, and the digest are in-process over a temporary project, as for the other project snapshot tests.",
+          "placement": "internal/stele/project_links_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:f2760166b87db000279771e216ab397f8cabd30c67cc30c7666951e03536ccda",
+            "via": "agent-confirmed",
+            "revision": "d0a75d3f276d3855a18b3c30b62ffcdba244cbba",
+            "decision": "sha256:2922b1645fcd9f5351ae2bb6a576e86618df6ef3745fb49bd4921257a9b5280f"
+          }
+        }
+      ]
+    },
+    "scn.speclinks.09272a05a3d6": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.09272a05a3d6.unit",
+          "level": "unit",
+          "rationale": "Guards that the first two layers still resolve as before once a third is added; resolution is in-process over temporary files.",
+          "placement": "internal/stele/speclinks_test.go, the existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:5af16eb3c3909cd809e34bd298c88c52fed595486c8956bd9e5c05c87f584e9b",
+            "via": "agent-confirmed",
+            "revision": "d0a75d3f276d3855a18b3c30b62ffcdba244cbba",
+            "decision": "sha256:2922b1645fcd9f5351ae2bb6a576e86618df6ef3745fb49bd4921257a9b5280f"
+          }
+        }
+      ]
+    },
+    "scn.speclinks.107add572ddc": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.107add572ddc.unit",
+          "level": "unit",
+          "rationale": "The warnings and their grouping in the human report are in-process, like the existing upstream-change test.",
+          "placement": "internal/stele/speclinks_changes_test.go, beside the report grouping assertions of speclinks_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:ec21d093c072630f65a76695c81b99e282bbc1b44289cd3c24124386c169c674",
+            "via": "agent-confirmed",
+            "revision": "d0a75d3f276d3855a18b3c30b62ffcdba244cbba",
+            "decision": "sha256:2922b1645fcd9f5351ae2bb6a576e86618df6ef3745fb49bd4921257a9b5280f"
+          }
+        }
+      ]
+    },
+    "scn.speclinks.415b1de3106c": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.415b1de3106c.unit",
+          "level": "unit",
+          "rationale": "Reading the Depends on section and combining it with link edges is parsing and graph logic over temporary files.",
+          "placement": "internal/stele/speclinks_changes_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:7d4dcc1d6237584d0e17389aa4184721cf6c6240d8a73578bbdc5bb85c19dd84",
+            "via": "agent-confirmed",
+            "revision": "d0a75d3f276d3855a18b3c30b62ffcdba244cbba",
+            "decision": "sha256:2922b1645fcd9f5351ae2bb6a576e86618df6ef3745fb49bd4921257a9b5280f"
+          }
+        }
+      ]
+    },
+    "scn.speclinks.4d59d0b0d9e8": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.4d59d0b0d9e8.unit",
+          "level": "unit",
+          "rationale": "Title comparison and warning severity are pure logic; unchanged, replanned because the requirement is modified.",
+          "placement": "internal/stele/speclinks_test.go, the existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:0d32e13be05e1acb7c3b834e92e22cd0f37fbf5627fd0f5283db73a3a14326c6",
+            "via": "agent-confirmed",
+            "revision": "d0a75d3f276d3855a18b3c30b62ffcdba244cbba",
+            "decision": "sha256:2922b1645fcd9f5351ae2bb6a576e86618df6ef3745fb49bd4921257a9b5280f"
+          }
+        }
+      ]
+    },
+    "scn.speclinks.99b0f34c27a6": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.99b0f34c27a6.unit",
+          "level": "unit",
+          "rationale": "Unknown IDs in a change and in the current specifications, and naming the declaring change, are deterministic over temporary files.",
+          "placement": "internal/stele/speclinks_test.go, the existing dangling-link test rewritten",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:3bfe4afaca233294a4d632d86b5bdc88fd52b29145a6f871502ac75dba133c7e",
+            "via": "agent-confirmed",
+            "revision": "d0a75d3f276d3855a18b3c30b62ffcdba244cbba",
+            "decision": "sha256:2922b1645fcd9f5351ae2bb6a576e86618df6ef3745fb49bd4921257a9b5280f"
+          }
+        }
+      ]
+    },
+    "scn.speclinks.a09cb5794ec0": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.a09cb5794ec0.unit",
+          "level": "unit",
+          "rationale": "Cycle detection over the derived graph is pure logic; two temporary changes that rely on each other prove it from both sides.",
+          "placement": "internal/stele/speclinks_changes_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:cbc29b8c35f4b4e3d6cb66df5315081035275f89a340471950caa5cb86488704",
+            "via": "agent-confirmed",
+            "revision": "d0a75d3f276d3855a18b3c30b62ffcdba244cbba",
+            "decision": "sha256:2922b1645fcd9f5351ae2bb6a576e86618df6ef3745fb49bd4921257a9b5280f"
+          }
+        }
+      ]
+    },
+    "scn.speclinks.acd1e2f56d6d": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.acd1e2f56d6d.unit",
+          "level": "unit",
+          "rationale": "The third layer, the cross-change stale title, and re-resolution after the upstream change's files move to the current specifications and the archive folder are in-process over temporary files; the real archive is covered by the archive scenarios.",
+          "placement": "internal/stele/speclinks_changes_test.go, a new file with a charges/admin-charges fixture",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:d7eb7d5ba6039823495f1aa87faaab6ac8c9e57b6b2a19524d79c937708dc12e",
+            "via": "agent-confirmed",
+            "revision": "d0a75d3f276d3855a18b3c30b62ffcdba244cbba",
+            "decision": "sha256:2922b1645fcd9f5351ae2bb6a576e86618df6ef3745fb49bd4921257a9b5280f"
+          }
+        }
+      ]
+    },
+    "scn.speclinks.eab918f717d5": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.eab918f717d5.unit",
+          "level": "unit",
+          "rationale": "Layer precedence and the ambiguity error are pure resolution logic over temporary changes.",
+          "placement": "internal/stele/speclinks_changes_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:a4b9e5e4da7ba1989a7467447bd98c4a906f79d1f4a128f9456ee9aacf051229",
+            "via": "agent-confirmed",
+            "revision": "d0a75d3f276d3855a18b3c30b62ffcdba244cbba",
+            "decision": "sha256:2922b1645fcd9f5351ae2bb6a576e86618df6ef3745fb49bd4921257a9b5280f"
+          }
         }
       ]
     }
