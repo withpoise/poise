@@ -14,7 +14,10 @@ and they ship in the `@jensvansteen/stele-spec` package.
   `order-history` (implementing), `search` (verified, modifying `catalog`),
   and `returns` (reviewed). Its `folders` list the specs root README, the
   README beside `catalog`, and the planned `loyalty` folder, which has a README
-  and no specification yet.
+  and no specification yet, each with the `purpose` taken from its README. The
+  `cart` requirement "Add a book to the cart" relies on the capability
+  `catalog` and the planned folder `loyalty`, so it carries
+  `reliesOnCapabilities` and both targets carry `reliedOnBy`.
 - `project-outline.json`: the outline page of the same state.
 - `project-capability.json`: the `catalog` page of the same state.
 - `project-sources.json`: the complete snapshot of `rentals`, a project that
@@ -22,7 +25,7 @@ and they ship in the `@jensvansteen/stele-spec` package.
   added it and the later one that modified it, each with its proposal
   `sources`, resolved through a locator or shown as a link; its scenarios list
   only the changes that shaped them, one with a locator reference of its own
-  and one with a `none` reference and its note; the active change
+  and its `note`, and one with a `none` reference and its note; the active change
   `weekly-rent` is `pending`, with an attribution-only proposal reference and a
   source that has only a title; `sourceCoverage` lists every reference per
   source; and a drifted proposal source adds a `source-drift` attention item.

@@ -101,19 +101,26 @@ var diagnosticGuides = map[string]diagnosticGuide{
 	},
 	"SPEC_LINK_MALFORMED": {
 		stageSpecifications,
-		"A Relies on: line names no requirement ID, has an unclosed title, names its own requirement, " +
-			"or repeats an ID.",
+		"A Relies on: line names neither a requirement ID nor a capability path, has an unclosed title, " +
+			"names its own requirement or capability, or repeats an ID or path.",
 		"malformed link{s}",
-		"write `<!-- relies-on: <requirement-id> (<title>) -->` (`Relies on:` in version 1), " +
-			"one distinct requirement per line",
+		"write `<!-- relies-on: <requirement-id> (<title>) -->` or `<!-- relies-on: <capability-path> -->` " +
+			"(`Relies on:` in version 1), one distinct requirement or capability per line",
+	},
+	"SPEC_LINK_PROSE": {
+		stageSpecifications, "A Depends-On: line in a requirement is text, not a link.",
+		"prose dependenc{ies}", "write one `Relies on:` line per item in the requirement's metadata block",
 	},
 	"SPEC_LINK_MISPLACED": {
 		stageSpecifications, "A Relies on: line is not in a requirement heading's metadata block.",
 		"misplaced link{s}", "move it directly below the requirement heading, next to its Verification-ID",
 	},
 	"SPEC_LINK_UNKNOWN": {
-		stageSpecifications, "A Relies on: line names a requirement the scope does not declare.",
-		"dangling link{s}", "fix the ID, retarget the link, or archive the change that declares the requirement first",
+		stageSpecifications,
+		"A Relies on: line names a requirement or capability the scope does not declare.",
+		"dangling link{s}",
+		"fix the ID or path, retarget the link, plan the capability with a README.md, or archive the change " +
+			"that declares it first",
 	},
 	"SPEC_LINK_REMOVED": {
 		stageSpecifications, "The change removes a requirement that current requirements rely on.",

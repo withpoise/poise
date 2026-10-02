@@ -3,12 +3,12 @@
   "project": {
     "name": "bookshop"
   },
-  "revision": "c8799fbca532bbda98d13594cbdb36404f444070",
+  "revision": "06bb65854380347936b39e9c244b697a1480bfce",
   "repository": {
     "dirty": true,
     "inputDigest": "sha256:1da9d7d6b49f074ef1653820066b573c1e6f561686e82129ab8aba2a2dec076e"
   },
-  "digest": "sha256:2bce7e0f9170c3fd385bae0805b92514f8186364cae9b9f2f8264480fc8cced6",
+  "digest": "sha256:8d257d4f8cf6270e35799f09c7a56d4a786296c44fa8d7ed37ef0a92686d377b",
   "selection": {},
   "capabilities": [
     {
@@ -51,6 +51,21 @@
           "humanReview": {
             "status": "not-reviewed"
           },
+          "reliesOnCapabilities": [
+            {
+              "path": "catalog",
+              "status": "linked",
+              "scope": "specs",
+              "purpose": "Let shoppers find the books the shop sells."
+            },
+            {
+              "path": "loyalty",
+              "status": "linked",
+              "scope": "specs",
+              "planned": true,
+              "purpose": "Planned: points for every order, redeemable at checkout. No specification yet."
+            }
+          ],
           "scenarios": [
             {
               "id": "scn.cart.5e6f7a8b9c0d",
@@ -68,7 +83,7 @@
               ],
               "source": {
                 "path": "openspec/specs/cart/spec.md",
-                "line": 15
+                "line": 17
               },
               "linkage": "linked",
               "execution": "failed",
@@ -90,7 +105,7 @@
                   "execution": {
                     "status": "failed",
                     "freshness": "current",
-                    "runRevision": "c8799fbca532bbda98d13594cbdb36404f444070"
+                    "runRevision": "06bb65854380347936b39e9c244b697a1480bfce"
                   },
                   "sourceComparison": {
                     "status": "unchanged"
@@ -104,7 +119,7 @@
                       "digest": "sha256:f62d8fbdb9e9f4986edb3d83dba697143294b27112b13bce4c26d577842795c4",
                       "run": {
                         "outcome": "failed",
-                        "revision": "c8799fbca532bbda98d13594cbdb36404f444070",
+                        "revision": "06bb65854380347936b39e9c244b697a1480bfce",
                         "comparison": "unchanged"
                       }
                     }
@@ -127,8 +142,8 @@
                   "date": "2026-09-30T12:30:00Z",
                   "decision": "changes-requested",
                   "note": "Adding the same book twice should say so.",
-                  "snapshotDigest": "sha256:74a58fdb7fc5ae0a8bfe5466cfb001a30bc47445f4eb0e2af0b7ac6d6dae8eac",
-                  "revision": "c8799fbca532bbda98d13594cbdb36404f444070"
+                  "snapshotDigest": "sha256:8f2dcc174dd2a337a6bb214de03dfd685ecac9d63527bc7f05c4494efa4f355f",
+                  "revision": "06bb65854380347936b39e9c244b697a1480bfce"
                 }
               },
               "actions": []
@@ -149,7 +164,7 @@
               ],
               "source": {
                 "path": "openspec/specs/cart/spec.md",
-                "line": 21
+                "line": 23
               },
               "linkage": "missing",
               "execution": "not-run",
@@ -281,7 +296,7 @@
                   "execution": {
                     "status": "passed",
                     "freshness": "current",
-                    "runRevision": "c8799fbca532bbda98d13594cbdb36404f444070"
+                    "runRevision": "06bb65854380347936b39e9c244b697a1480bfce"
                   },
                   "sourceComparison": {
                     "status": "unchanged"
@@ -295,7 +310,7 @@
                       "digest": "sha256:3a2cc84e6f6f46c8e84cd12855f812555f123fff4c36da318b44290290a3af23",
                       "run": {
                         "outcome": "passed",
-                        "revision": "c8799fbca532bbda98d13594cbdb36404f444070",
+                        "revision": "06bb65854380347936b39e9c244b697a1480bfce",
                         "comparison": "unchanged"
                       }
                     }
@@ -319,7 +334,7 @@
                   "execution": {
                     "status": "passed",
                     "freshness": "stale",
-                    "runRevision": "c8799fbca532bbda98d13594cbdb36404f444070",
+                    "runRevision": "06bb65854380347936b39e9c244b697a1480bfce",
                     "staleReason": {
                       "codes": [
                         "inputs-changed"
@@ -338,7 +353,7 @@
                       "digest": "sha256:bfceb623264a14a108b21a39f8edfe2b448080573e3c3f1b800259f39abf3ca0",
                       "run": {
                         "outcome": "passed",
-                        "revision": "c8799fbca532bbda98d13594cbdb36404f444070",
+                        "revision": "06bb65854380347936b39e9c244b697a1480bfce",
                         "comparison": "unchanged"
                       }
                     }
@@ -389,7 +404,7 @@
                   "execution": {
                     "status": "passed",
                     "freshness": "current",
-                    "runRevision": "c8799fbca532bbda98d13594cbdb36404f444070"
+                    "runRevision": "06bb65854380347936b39e9c244b697a1480bfce"
                   },
                   "sourceComparison": {
                     "status": "unchanged"
@@ -403,7 +418,7 @@
                       "digest": "sha256:3a2cc84e6f6f46c8e84cd12855f812555f123fff4c36da318b44290290a3af23",
                       "run": {
                         "outcome": "passed",
-                        "revision": "c8799fbca532bbda98d13594cbdb36404f444070",
+                        "revision": "06bb65854380347936b39e9c244b697a1480bfce",
                         "comparison": "unchanged"
                       }
                     }
@@ -418,6 +433,18 @@
             }
           ]
         }
+      ],
+      "reliedOnBy": [
+        {
+          "id": "req.cart.4d5e6f7a8b9c",
+          "scope": "specs",
+          "capability": "cart",
+          "title": "Add a book to the cart",
+          "source": {
+            "path": "openspec/specs/cart/spec.md",
+            "line": 10
+          }
+        }
       ]
     }
   ],
@@ -425,6 +452,7 @@
     {
       "path": ".",
       "planned": false,
+      "purpose": "Each folder is one capability. A folder with only this kind of README is planned: its specification is not written yet.",
       "readme": {
         "markdown": "# Bookshop capabilities\n\nEach folder is one capability. A folder with only this kind of README is planned: its specification is not written yet.\n",
         "digest": "sha256:9c8f23077f31a1c39ea571265b40cd34087cdf6757354c8c3c47bbeb98108e95"
@@ -433,6 +461,7 @@
     {
       "path": "catalog",
       "planned": false,
+      "purpose": "Browsing and finding books. See `spec.md` for the behavior.",
       "readme": {
         "markdown": "# Catalog\n\nBrowsing and finding books. See `spec.md` for the behavior.\n",
         "digest": "sha256:1f2255b257577c36220c5bb2a17c9854a21a54f17730415fd62f5f8fa2023308"
@@ -441,10 +470,23 @@
     {
       "path": "loyalty",
       "planned": true,
+      "purpose": "Planned: points for every order, redeemable at checkout. No specification yet.",
       "readme": {
         "markdown": "# Loyalty\n\nPlanned: points for every order, redeemable at checkout. No specification yet.\n",
         "digest": "sha256:4d6c95479893b8e87ac5ce4f445c97992fe7ba7cf8f639e7fb9732993080de74"
-      }
+      },
+      "reliedOnBy": [
+        {
+          "id": "req.cart.4d5e6f7a8b9c",
+          "scope": "specs",
+          "capability": "cart",
+          "title": "Add a book to the cart",
+          "source": {
+            "path": "openspec/specs/cart/spec.md",
+            "line": 10
+          }
+        }
+      ]
     }
   ],
   "changes": [

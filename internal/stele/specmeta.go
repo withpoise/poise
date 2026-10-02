@@ -66,6 +66,9 @@ func metadataText(line metadataLine, form string) (string, bool) {
 	if form == metadataVisible {
 		return visibleMetadataKey[line.key] + " " + value, true
 	}
+	if line.key == metadataSource {
+		value = commentNoteSeparator(value)
+	}
 	if strings.Contains(value, "--") {
 		return "", false
 	}

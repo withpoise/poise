@@ -119,6 +119,7 @@ func composeReviewRequirement(
 		ImplementationFlow: requirement.ImplementationFlow,
 		Scenarios:          []ReviewScenario{},
 		ReliesOn:           requirement.ReliesOn, ReliedOnBy: requirement.ReliedOnBy, Impact: requirement.impact,
+		ReliesOnCapabilities: requirement.ReliesOnCapabilities,
 	}
 	for _, location := range requirement.Implementations {
 		source := reviewSourceAt(runs, location)

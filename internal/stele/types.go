@@ -72,6 +72,9 @@ type Requirement struct {
 	// ReliesOn lists the requirement's well-formed `Relies on:` lines in line
 	// order, nil without any.
 	ReliesOn []SpecLink
+	// ReliesOnCapabilities lists the requirement's well-formed `Relies on:`
+	// lines that name a capability path, in line order, nil without any.
+	ReliesOnCapabilities []CapabilityLink
 	// Sources lists the requirement's well-formed source lines in line order,
 	// nil without any.
 	Sources []SourceRef

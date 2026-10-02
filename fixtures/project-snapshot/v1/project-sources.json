@@ -3,12 +3,12 @@
   "project": {
     "name": "rentals"
   },
-  "revision": "6aca2ea63dceb56096c707ffda5c1822ef224572",
+  "revision": "6e9c1e73004c5f50f3b3c22be37598ef25bb704b",
   "repository": {
     "dirty": true,
     "inputDigest": "sha256:368d11fff550605d163313062f6feac895f5494eefac1955f2dcae6a9d6740b9"
   },
-  "digest": "sha256:955d2b6bf91a4f5c2190641e1ab22bf4f94ed9d4a0d568967a89efdd00874048",
+  "digest": "sha256:8709d2a3f6213a60f5d37c80510d7e0eddd6ae7976f123c1691e4ba0cbf0d3a5",
   "selection": {},
   "capabilities": [
     {
@@ -135,6 +135,7 @@
                   "source": "legacy",
                   "sourceTitle": "Legacy Rails app",
                   "reference": "rent split",
+                  "note": "Rent is split by room weight.",
                   "resolve": "legacy:app/models/rent.rb#L10-L42",
                   "resolved": {
                     "title": "app/models/rent.rb:10-42",

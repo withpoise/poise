@@ -36,6 +36,8 @@ type ReviewPlanRequirement struct {
 	ReliesOn   []IndexSpecLink    `json:"reliesOn,omitempty"`
 	ReliedOnBy []IndexSpecLinkEnd `json:"reliedOnBy,omitempty"`
 	Impact     []IndexSpecLinkEnd `json:"impact,omitempty"`
+	// ReliesOnCapabilities is as for an implementation review.
+	ReliesOnCapabilities []IndexCapabilityLink `json:"reliesOnCapabilities,omitempty"`
 	// Sources are the requirement's own source references, absent when
 	// empty.
 	Sources []ReviewSourceRef `json:"sources,omitempty"`
@@ -152,6 +154,7 @@ func composePlanReview(context reviewContext) (ReviewSnapshotV1, error) {
 			ID: requirement.ID, Title: requirement.Title, Text: requirement.Text, Source: requirement.Source,
 			Links: links[requirement.ID], Scenarios: byRequirement[requirement.ID],
 			ReliesOn: requirement.ReliesOn, ReliedOnBy: requirement.ReliedOnBy, Impact: requirement.impact,
+			ReliesOnCapabilities: requirement.ReliesOnCapabilities,
 		})
 	}
 	if plan.DesignCoverage, err = reviewDesignCoverage(context, reviewPhasePlan); err != nil {

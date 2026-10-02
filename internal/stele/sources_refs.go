@@ -5,7 +5,9 @@ import (
 	"net/url"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
+	"unicode"
 )
 
 // deprecatedRelations are the relations of 0.1.0-rc.18 that Stele still
@@ -60,12 +62,68 @@ type sourceValue struct {
 	deprecated string
 }
 
+// noteSeparators are the tokens that start a reference's note: an em dash,
+// or two hyphens as its ASCII spelling.
+var noteSeparators = []string{"\u2014", "--"}
+
+// noteSeparator returns the index of the first token of a value that
+// separates its note, or -1. A separator inside a code span, after an odd
+// number of backticks, is reference text.
+//
+// @implements req.specsources.924d632a1024
+func noteSeparator(tokens []string) int {
+	backticks := 0
+	for index, token := range tokens {
+		if backticks%2 == 0 && contains(noteSeparators, token) {
+			return index
+		}
+		backticks += strings.Count(token, "`")
+	}
+	return -1
+}
+
+// valueNoteSeparator returns the index of the token that separates a value's
+// note, or -1: the token directly after none, or the first separator outside
+// a code span after a source name.
+func valueNoteSeparator(tokens []string) int {
+	if len(tokens) > 1 && tokens[0] == sourceNone {
+		return choose2(contains(noteSeparators, tokens[1]), 1, -1)
+	}
+	return noteSeparator(tokens)
+}
+
+// commentNoteSeparator writes a `--` note separator of a source value as an
+// em dash, which a version 2 comment can hold, and keeps every other byte.
+//
+// @implements req.specsources.924d632a1024
+func commentNoteSeparator(value string) string {
+	at := valueNoteSeparator(strings.Fields(value))
+	if at < 0 {
+		return value
+	}
+	index, start := -1, -1
+	for offset, character := range value + " " {
+		switch {
+		case !unicode.IsSpace(character) && start < 0:
+			start = offset
+		case unicode.IsSpace(character) && start >= 0:
+			if index++; index == at && value[start:offset] == "--" {
+				return value[:start] + "\u2014" + value[offset:]
+			}
+			start = -1
+		}
+	}
+	return value
+}
+
 // parseSourceValue reads the value of a source line: `<source> <reference>
-// [<resolve>]`, or `none` with an optional reason. The last of at least three
-// tokens is the resolve part when it is a link or starts with the source's
-// own name and a colon.
+// [<resolve>] [— <note>]`, or `none` with an optional reason after an
+// optional separator. The last of at least three tokens before the note is
+// the resolve part when it is a link or starts with the source's own name and
+// a colon.
 //
 // @implements req.specsources.5362cfff6707
+// @implements req.specsources.924d632a1024
 func parseSourceValue(value string) sourceValue {
 	tokens := strings.Fields(value)
 	switch {
@@ -74,20 +132,27 @@ func parseSourceValue(value string) sourceValue {
 	case len(tokens) == 2 && tokens[0] == sourceNone && tokens[1] == "assumption":
 		return sourceValue{reference: SourceRef{Source: sourceNone}, deprecated: sourceNone}
 	case tokens[0] == sourceNone:
-		return sourceValue{reference: SourceRef{Source: sourceNone, Note: strings.Join(tokens[1:], " ")}}
+		return noneValue(tokens[1:])
 	case !sourceNamePattern.MatchString(tokens[0]):
 		return sourceValue{problem: fmt.Sprintf("%s is not a source name: a lowercase letter followed by lowercase "+
 			"letters, digits, or hyphens", tokens[0])}
 	}
+	note, separator := []string(nil), ""
+	if at := noteSeparator(tokens); at >= 0 {
+		if at == len(tokens)-1 {
+			return sourceValue{problem: "the note after " + tokens[at] + " is empty"}
+		}
+		tokens, separator, note = tokens[:at], tokens[at], tokens[at+1:]
+	}
 	parsed := sourceValue{}
 	if len(tokens) >= 3 && contains(deprecatedRelations, tokens[len(tokens)-1]) {
 		tokens = tokens[:len(tokens)-1]
-		parsed.deprecated = strings.Join(tokens, " ")
+		parsed.deprecated = strings.Join(append(slices.Clone(tokens), withSeparator(separator, note)...), " ")
 	}
 	if len(tokens) == 1 {
 		return sourceValue{problem: "it has no reference after the source name " + tokens[0]}
 	}
-	reference := SourceRef{Source: tokens[0]}
+	reference := SourceRef{Source: tokens[0], Note: strings.Join(note, " ")}
 	words := tokens[1:]
 	if len(tokens) >= 3 {
 		problem := ""
@@ -101,6 +166,28 @@ func parseSourceValue(value string) sourceValue {
 	reference.Reference = strings.Join(words, " ")
 	parsed.reference = reference
 	return parsed
+}
+
+// noneValue reads the reason of a none reference: every token after none,
+// without a separator directly after it.
+//
+// @implements req.specsources.924d632a1024
+func noneValue(reason []string) sourceValue {
+	if len(reason) > 0 && contains(noteSeparators, reason[0]) {
+		if len(reason) == 1 {
+			return sourceValue{problem: "the note after " + reason[0] + " is empty"}
+		}
+		reason = reason[1:]
+	}
+	return sourceValue{reference: SourceRef{Source: sourceNone, Note: strings.Join(reason, " ")}}
+}
+
+// withSeparator returns a note's tokens after its separator, or none.
+func withSeparator(separator string, note []string) []string {
+	if separator == "" {
+		return nil
+	}
+	return append([]string{separator}, note...)
 }
 
 // withResolvePart records the last token of a reference as its resolve part
@@ -200,11 +287,11 @@ func misplacedSourceLine(meta metadataLine, path string, line int) Diagnostic {
 }
 
 // repeatsSource reports whether references already name a reference's
-// source and reference, or a none reference's reason.
+// source and reference, whatever its note, or a none reference's reason.
 func repeatsSource(references []SourceRef, reference SourceRef) bool {
 	for _, existing := range references {
 		if existing.Source == reference.Source && existing.Reference == reference.Reference &&
-			existing.Note == reference.Note {
+			(!reference.none() || existing.Note == reference.Note) {
 			return true
 		}
 	}

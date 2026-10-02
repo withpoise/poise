@@ -66,6 +66,9 @@ type ProjectCapability struct {
 	Counts       ProjectCapabilityCounts `json:"counts"`
 	HumanReview  HumanReviewState        `json:"humanReview"`
 	Requirements *[]ProjectRequirement   `json:"requirements,omitempty"`
+	// ReliedOnBy lists the requirements whose capability links resolve to
+	// this capability, on every page; absent when empty.
+	ReliedOnBy []IndexSpecLinkEnd `json:"reliedOnBy,omitempty"`
 }
 
 // ProjectUiScope summarizes one UI verification scope of a project scope.
@@ -137,6 +140,9 @@ type projectComposition struct {
 	base   verificationScope
 	record ReviewRecord
 	shared *sharedVerifyInput
+	// relying collects the requirements of every composed scope whose
+	// capability links resolve to a current capability or planned folder.
+	relying map[string][]IndexSpecLinkEnd
 }
 
 // loadProjectVerifyInput loads what every scope's verification shares.
@@ -225,6 +231,7 @@ func (composition *projectComposition) compose() (ProjectSnapshotV1, error) {
 		uiScopes = append(uiScopes, changeUI...)
 	}
 	snapshot.Folders = projectFolders(composition.files, composition.root)
+	attachCapabilityLinks(&snapshot, composition.relying)
 	snapshot.SourceCoverage = projectSourceCoverage(composition.root, composition.base)
 	snapshot.Attention, snapshot.AttentionTotal = orderProjectAttention(attention)
 	if len(uiScopes) > 0 {
@@ -259,6 +266,10 @@ func (composition *projectComposition) scopeReview(scope ReviewScope) (ReviewSna
 	if err != nil {
 		return ReviewSnapshotV1{}, reviewContext{}, err
 	}
+	if composition.relying == nil {
+		composition.relying = make(map[string][]IndexSpecLinkEnd)
+	}
+	projectCapabilityLinks(context.index, composition.relying)
 	full.SpecChanges = reviewSpecChanges(context)
 	attachReviewSources(&full, context)
 	return finalizeReview(full, ReviewSelection{}, composition.record, nil), context, nil

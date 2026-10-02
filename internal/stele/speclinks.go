@@ -54,6 +54,10 @@ func (parser *specFileParser) parseReliesOnLine(value string) bool {
 				"links belong to requirements, not scenarios.", parser.path, parser.line, ""))
 		return false
 	}
+	if isCapabilityValue(value) {
+		parser.parseCapabilityLine(value)
+		return true
+	}
 	link, problem := parseSpecLink(value)
 	if problem != "" {
 		parser.diagnostics = append(parser.diagnostics, diagnostic("SPEC_LINK_MALFORMED", "error",
@@ -173,6 +177,7 @@ func resolveSpecLinks(root string, scope verificationScope, parsed *ParsedSpecs)
 			resolver.resolveOwn(requirement, &requirement.ReliesOn[linkIndex])
 		}
 	}
+	resolver.resolveCapabilityLinks()
 	if !scope.currentSpecs {
 		resolver.resolveUntouched()
 		resolver.reportImpact()
@@ -380,6 +385,9 @@ func requirementContent(requirement Requirement) string {
 	parts := []string{strings.Join(strings.Fields(requirement.Text), " ")}
 	for _, link := range requirement.ReliesOn {
 		parts = append(parts, "link "+link.ID)
+	}
+	for _, link := range requirement.ReliesOnCapabilities {
+		parts = append(parts, "capability "+link.Path)
 	}
 	for _, scenario := range requirement.Scenarios {
 		parts = append(parts, "scenario "+strings.Join(strings.Fields(scenario.Text), " "))

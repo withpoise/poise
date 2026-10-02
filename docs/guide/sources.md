@@ -52,6 +52,31 @@ An optional last word resolves the reference. It is recognized only when the val
 
 A link without a host, such as `https://`, and an empty locator, such as `legacy:`, are malformed.
 
+## Add a note
+
+A reference may end with a note: a few words saying what the source states, after an em dash standing alone between spaces. A reviewer reads the claim without opening the source:
+
+```markdown
+<!-- source: notion ADM-CHG-01 — Create/edit/deactivate charge types without code. -->
+<!-- source: notion ADM-CHG-02 https://www.notion.so/acme/ADM-CHG-02 — VAT treatment and advance-with-settlement flag. -->
+```
+
+Stele splits the value at its first separator. The part before it is read as above, so a resolve part is the last word before the note; everything after it is the note, which is never resolved, locked, or checked, even when it contains a link. `--` works as an ASCII separator in a version 1 file and in a proposal; a version 2 comment cannot hold `--`, so `stele ids --migrate` writes it as `—`.
+
+| Source line | Reference | Resolve part | Note |
+|---|---|---|---|
+| `notion ADM-CHG-01 — Create/edit/deactivate charge types without code.` | `ADM-CHG-01` | none | `Create/edit/deactivate charge types without code.` |
+| `legacy rent split legacy:app/models/rent.rb#L10-L42 -- Rent is split by weight.` | `rent split` | the locator | `Rent is split by weight.` |
+| `notion ADM-CHG-02 — VAT — confirm with the accountant` | `ADM-CHG-02` | none | `VAT — confirm with the accountant`: only the first separator counts |
+| ``refactor `x — y` — the helper's rule`` | ``` `x — y` ``` | none | `the helper's rule`: a separator inside backticks is text |
+| `notion ADM-CHG-03 – an en dash` | `ADM-CHG-03 – an en dash` | none | none: only `—` and `--` separate |
+| `notion ADM-CHG-04 - a hyphen` | `ADM-CHG-04 - a hyphen` | none | none |
+| `none — inferred from the legacy admin UI` | none | never | the reason `inferred from the legacy admin UI` |
+
+A separator with nothing after it, or with no reference before it, is malformed. Backticks have no other meaning: they stay in the reference as written. A note is not part of a reference's identity: two lines with the same source and reference repeat each other whatever their notes, and `sourceCoverage` lists references without notes. Snapshots show the note as the reference's `note`, the field that also carries the reason of `none`.
+
+A capability README that lists its sources as `` - `ADM-CHG-01` — Create/edit/deactivate charge types without code.`` keeps its note when it becomes a specification: `Source: notion ADM-CHG-01 — Create/edit/deactivate charge types without code.`
+
 ## Reference the sources of a change
 
 Most changes come from one ticket, thread, or document. Name it once, in the proposal's `## Sources` section. A change-level reference applies to every requirement and scenario the change adds, modifies, or renames.

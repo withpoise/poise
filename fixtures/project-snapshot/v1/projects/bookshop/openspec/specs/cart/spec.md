@@ -9,6 +9,8 @@ Let shoppers collect the books they want to buy.
 
 ### Requirement: Add a book to the cart
 Verification-ID: req.cart.4d5e6f7a8b9c
+Relies on: catalog
+Relies on: loyalty
 
 The cart SHALL add a known book and SHALL refuse a book the catalog does not list.
 

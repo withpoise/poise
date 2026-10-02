@@ -256,6 +256,7 @@ func (parser *specFileParser) parseLine(line string) {
 		parser.assignIdentity(meta.value)
 		return
 	}
+	parser.checkProseDependency(line)
 	if parser.scenarioText != nil {
 		*parser.scenarioText += "\n" + line
 	}
