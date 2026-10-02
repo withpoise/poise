@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:02fc10fa686ddce5bb912a12bbff5092cdf87481714bf6989af5ed1c1275a929",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-02",
+      "via": "agent-confirmed",
+      "revision": "2c663f46afe821d1e2bc27d3ece6d21aaad7a036",
+      "scope": {
+        "kind": "change",
+        "id": "swift-test-runners"
+      },
+      "reviewDigest": "sha256:9e0e992f269f256568c9425a6e7da8855bb9cc060a9b4c674a346f08c664860c",
+      "entries": [
+        {
+          "id": "scn.execution.0e3a21c69771.unit",
+          "outcome": "approved",
+          "digest": "sha256:4fb3f23ad92aa59b41d9870695670471d67fd03f21a11b6ff2e22d23eec06c20",
+          "scenario": "scn.execution.0e3a21c69771",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; the external rule is pure over stub answers."
+        },
+        {
+          "id": "scn.execution.3d5efd37741c.unit",
+          "outcome": "approved",
+          "digest": "sha256:04ab66ce3d29af3c48e46258b191bf6fa280b7d2f33a332824e286823e1e0e19",
+          "scenario": "scn.execution.3d5efd37741c",
+          "level": "unit",
+          "rationale": "The Apple module list, the underscore rule, and reading products from Package.swift and project.pbxproj are lexical over temporary files with stub adapter answers."
+        },
+        {
+          "id": "scn.execution.56e12e212987.unit",
+          "outcome": "approved",
+          "digest": "sha256:00d6ac1bd6e03daa3726f39b41601b06570a386ccbd8026f94edfe144973e5c9",
+          "scenario": "scn.execution.56e12e212987",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; the level decision is pure."
+        },
+        {
+          "id": "scn.execution.902c9f75194c.unit",
+          "outcome": "approved",
+          "digest": "sha256:868310bb675da271addff9808fcba5b8c4509bf635f4fa761cf63e8e9767b038",
+          "scenario": "scn.execution.902c9f75194c",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; manifest reading and the built-in list are pure."
+        },
+        {
+          "id": "scn.execution.9236faff432d.unit",
+          "outcome": "approved",
+          "digest": "sha256:68423c70b911d9b2471b16985971e0dc708b7c4eae85c5eff6be951d0def5eca",
+          "scenario": "scn.execution.9236faff432d",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; reading replace directives is pure."
+        },
+        {
+          "id": "scn.languageadapters.bb823d89d9ac.unit",
+          "outcome": "approved",
+          "digest": "sha256:ecd038131eb712e4279620f5810493a5ffd6ae72a372c18e2fb5ad9fdff7f529",
+          "scenario": "scn.languageadapters.bb823d89d9ac",
+          "level": "unit",
+          "rationale": "Discovery and the input digest walk temporary folders through a stub adapter; no toolchain is needed."
+        },
+        {
+          "id": "scn.testrunners.1d3d712b3e04.unit",
+          "outcome": "approved",
+          "digest": "sha256:72b6b9c99e1463d034293831c987fa0f4487af8d9549026df7a43f014e270eae",
+          "scenario": "scn.testrunners.1d3d712b3e04",
+          "level": "unit",
+          "rationale": "Batching, the exact filter, and reading xUnit reports are deterministic; a stub swift program that writes fixed reports isolates them from the toolchain."
+        },
+        {
+          "id": "scn.testrunners.23c08d8a2d22.unit",
+          "outcome": "approved",
+          "digest": "sha256:4c43c001f29c3b962e055f00546abccfcbc06e90135c5ae7dca9b5de0f06aead",
+          "scenario": "scn.testrunners.23c08d8a2d22",
+          "level": "unit",
+          "rationale": "Command building and mapping the result tree to selectors are deterministic; stub xcodebuild and xcresulttool programs with a recorded result tree isolate them."
+        },
+        {
+          "id": "scn.testrunners.2a47d574834c.integration",
+          "outcome": "approved",
+          "digest": "sha256:875a777bb09504bdd01e2bf9ca8565b8dd47e14be72e2d4ede7e5e1e904f1024",
+          "scenario": "scn.testrunners.2a47d574834c",
+          "level": "integration",
+          "rationale": "Distinct risk the stubs cannot cover: the real -only-testing identifiers for XCTest and Swift Testing and xcresulttool's result tree; only a real Xcode build proves them."
+        },
+        {
+          "id": "scn.testrunners.55900629ded0.unit",
+          "outcome": "approved",
+          "digest": "sha256:5ffdd8e9d76eb2669d7421c5ecfa0e80eec847bd36a2f0ed8236a22e97f206d6",
+          "scenario": "scn.testrunners.55900629ded0",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; decoding and the exit code are in-process logic."
+        },
+        {
+          "id": "scn.testrunners.b9068c34e4c9.unit",
+          "outcome": "approved",
+          "digest": "sha256:715ae29a57858ae5e1613f7516de890d027d24a0c8fc34b33ee9f8dc7dd9a16f",
+          "scenario": "scn.testrunners.b9068c34e4c9",
+          "level": "unit",
+          "rationale": "Each invalid Swift field combination is a decoding case with an exact message; no toolchain is involved."
+        },
+        {
+          "id": "scn.testrunners.c04cd592ff3d.unit",
+          "outcome": "approved",
+          "digest": "sha256:a2a97ffcb76cf2150107712cc1b64b1037f06e2a25b64ed7db99c79898b0cb6d",
+          "scenario": "scn.testrunners.c04cd592ff3d",
+          "level": "unit",
+          "rationale": "Selector composition from the adapter's title paths and the target rule is pure over stub adapter answers."
+        },
+        {
+          "id": "scn.testrunners.d921fd51f4e7.integration",
+          "outcome": "approved",
+          "digest": "sha256:863b3a5d94ed42b08c7099364c851ffa3ff7f4a5ecd3d6156eac8c591de63b51",
+          "scenario": "scn.testrunners.d921fd51f4e7",
+          "level": "integration",
+          "rationale": "Distinct risk the stub cannot cover: the real swift test filter syntax and the report files Swift 6 writes for XCTest and Swift Testing; only the real toolchain proves the identifiers and report names match."
+        }
+      ],
+      "scenarios": {
+        "scn.execution.0e3a21c69771": "Widen for an import that does not resolve - **WHEN** a unit test imports `@/lib/format`, the adapter resolves it to nothing, and no `package.json` declares a package named `@/lib` - **THEN** `stele test` records the execution with scope `repository` and a reason `unresolved-dependency` naming the test file, the line, and `@/lib/format`, and a later change to any file of the repository input set makes it `stale`",
+        "scn.execution.3d5efd37741c": "Treat Apple modules and package products as external - **WHEN** a Swift unit test of a package imports `Foundation`, `Testing`, `_Concurrency`, and `Algorithms`, which the package's `Package.swift` names as `.product(name: \"Algorithms\", package: \"swift-algorithms\")`, a test of an Xcode app imports `SwiftUI` and `Charts` and a product its `project.pbxproj` names, and another Swift test imports `Telemetry`, which nothing names - **THEN** the package's and the app's executions keep scope `scoped`, the first input set contains `Package.swift` and `Package.resolved` and the second the app's `project.pbxproj`, and the third execution has scope `repository` with an `unresolved-dependency` reason naming `Telemetry`",
+        "scn.execution.56e12e212987": "Widen end-to-end evidence without declared inputs - **WHEN** a Playwright test anchored with `e2e` evidence runs, and no `inputs` entry matches its file - **THEN** its execution is recorded with scope `repository` and a reason `undeclared-e2e`, and a change to any file of the repository input set makes it `stale`",
+        "scn.execution.902c9f75194c": "Treat declared packages and built-in modules as external - **WHEN** a unit test imports `zod`, which the root `package.json` lists in `dependencies`, `node:fs`, and a Go test imports `strings` and a module the root `go.mod` requires - **THEN** both executions keep scope `scoped`, and their input sets contain `package.json` and `package-lock.json`, and `go.mod` and `go.sum` respectively",
+        "scn.execution.9236faff432d": "Widen an import of a locally replaced Go module - **WHEN** a Go test imports `example.com/shared`, and the root `go.mod` requires it and replaces it with `../shared` - **THEN** the execution is recorded with scope `repository` and a reason `unresolved-dependency` naming the import path",
+        "scn.languageadapters.bb823d89d9ac": "Find a package's and an app's Swift anchors - **WHEN** a project with the Swift adapter enabled holds `Sources/Cart/Cart.swift` and `Tests/CartTests/CartTests.swift` with anchors, an Xcode app `App/App.xcodeproj` with `App/App/ContentView.swift` and `App/AppTests/AppTests.swift` with anchors, and copies of those files below `.build`, `App/DerivedData`, and `.swiftpm` - **THEN** the scanner records the anchors of the four source files once each and none from the copies, the input digest covers the four files and none of the copies, and editing a file below `.build` changes neither",
+        "scn.testrunners.1d3d712b3e04": "Run selected Swift package tests in one batch - **WHEN** `stele test` selects two Swift Testing tests and one XCTest method of the same package, a stubbed `swift` writes reports in which the first test passed, the second failed, the third was skipped, and an unselected test passed - **THEN** one process runs from the package folder with a filter that matches exactly the three identifiers and a report path, the evidence records `passed`, `failed`, and a skipped result for the three tests, and nothing for the unselected test",
+        "scn.testrunners.23c08d8a2d22": "Run selected Xcode tests in one batch - **WHEN** `stele test` selects two XCTest methods of a scheme's unit test target and a stubbed `xcodebuild` and `xcresulttool` report the first as passed and the second as failed, together with an unselected test - **THEN** one `xcodebuild test` process runs with the scheme, the destination `platform=macOS`, both `-only-testing` arguments, and a result bundle path, and the evidence records `passed` and `failed` for the two tests and nothing for the unselected test",
+        "scn.testrunners.2a47d574834c": "Run a real Xcode project - **WHEN** `stele test` runs the anchored XCTest and Swift Testing tests of an invented macOS Xcode project on a Mac with Xcode - **THEN** each anchored test records the result the result bundle reports for it, and the run leaves no result bundle in the repository; without `xcodebuild`, the test is skipped",
+        "scn.testrunners.55900629ded0": "Reject an invalid runner entry - **WHEN** `stele.config.json` declares a runner entry with an unknown field, or a runner entry whose `runner` is `mocha` - **THEN** every command exits with code `2` before verifying and names the entry and the problem",
+        "scn.testrunners.b9068c34e4c9": "Reject invalid Swift runner entries - **WHEN** `stele.config.json` declares, in turn, an `xcodebuild` entry without `scheme`, one with both `project` and `workspace`, one whose `project` is `../Other.xcodeproj`, a `swift` entry with a `scheme`, a `vitest` entry with a `target`, and an `xcodebuild` entry whose `destination` is empty - **THEN** every command exits with code `2` before verifying, naming the entry and the problem each time",
+        "scn.testrunners.c04cd592ff3d": "Name Swift Testing and XCTest tests - **WHEN** a `swift` entry matches `Tests/**/*.swift` in a package, whose `Tests/CartTests/TotalsTests.swift` holds the Swift Testing tests `sumsPrices()` in the suite `TotalsTests`, `appliesCoupon()` in its nested suite `Discounts`, and the top-level `emptyCart()`, and whose `Tests/CartTests/CartTests.swift` holds the XCTest method `testAddsItem` of the class `CartTests`, and an `xcodebuild` entry with `target` `AppUITests` matches `App/AppUITests/**/*.swift` - **THEN** the selectors are `CartTests/TotalsTests/sumsPrices()`, `CartTests/TotalsTests/Discounts/appliesCoupon()`, `CartTests/emptyCart()`, and `CartTests/CartTests/testAddsItem`, and the tests below `App/AppUITests` are named with the target `AppUITests`",
+        "scn.testrunners.d921fd51f4e7": "Run a real Swift package - **WHEN** `stele test` runs the anchored tests of an invented SwiftPM package with an XCTest class and a Swift Testing suite, one of whose tests fails, on a Mac whose toolchain provides `swift` - **THEN** each anchored test records the result `swift test` reports for it, the failing test fails the scenario it verifies, and a second run produces the same evidence apart from timestamps; without `swift` on the path, the test is skipped"
+      }
+    },
+    {
+      "id": "sha256:099c7ab762a9e930940f96d67e7a52a3dc95f5eb40063f7462a649a1ea2c01d1",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-03",
+      "via": "agent-confirmed",
+      "revision": "47333f029d481c758bab31e3bcc436095d4abfdc",
+      "scope": {
+        "kind": "change",
+        "id": "swift-test-runners"
+      },
+      "reviewDigest": "sha256:8e3480d1454e014d55c2f200f0b9cfda1fb2776ef8088bfbb86a76fa5408e193",
+      "entries": [
+        {
+          "id": "scn.testrunners.1d3d712b3e04.unit",
+          "outcome": "approved",
+          "digest": "sha256:7f65c510b4accf49f55bdacf413b910924162be89d2fdc7fbe3e146f262a88dd",
+          "scenario": "scn.testrunners.1d3d712b3e04",
+          "level": "unit",
+          "rationale": "Batching, the exact filter, and reading xUnit reports are deterministic; a stub swift program that writes fixed reports isolates them from the toolchain."
+        }
+      ],
+      "scenarios": {
+        "scn.testrunners.1d3d712b3e04": "Run selected Swift package tests in one batch - **WHEN** `stele test` selects two Swift Testing tests and one XCTest method of the same package, and a stubbed `swift` prints XCTest result lines and writes a Swift Testing report in which the first test passed, the second failed, the third was skipped, and an unselected test passed - **THEN** one process runs from the package folder with a filter that matches exactly the three identifiers and a report path, the evidence records `passed`, `failed`, and a skipped result for the three tests, and nothing for the unselected test"
+      }
+    }
+  ]
+}

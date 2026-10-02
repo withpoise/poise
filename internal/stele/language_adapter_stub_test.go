@@ -214,6 +214,7 @@ var genericStubExtensions = map[string][]string{
 	"go":         {".go"},
 	"javascript": {".js"},
 	"python":     {".py"},
+	"swift":      {".swift"},
 	"typescript": {".ts", ".tsx"},
 }
 
@@ -241,6 +242,10 @@ func genericStubFile(mode, root string, file LanguageRequestFile, languages []La
 		result.Role = "test"
 	}
 	lines := strings.Split(text, "\n")
+	if result.Language == "swift" {
+		swiftStubFile(root, &result, lines)
+		return withStubAnnotations(result, lines)
+	}
 	for index, line := range lines {
 		number := index + 1
 		if match := stubDeclarationPattern.FindStringSubmatch(line); match != nil && result.Role == "code" {
@@ -256,6 +261,12 @@ func genericStubFile(mode, root string, file LanguageRequestFile, languages []La
 		}
 	}
 	result.Dependencies = stubDependencies(root, file.Path, lines)
+	return withStubAnnotations(result, lines)
+}
+
+// withStubAnnotations reports every commented annotation, bound to the
+// declaration or test on the next line.
+func withStubAnnotations(result LanguageFileResult, lines []string) LanguageFileResult {
 	for index, line := range lines {
 		match := stubAnnotationPattern.FindStringSubmatchIndex(line)
 		if match == nil {

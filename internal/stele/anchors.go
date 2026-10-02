@@ -19,7 +19,13 @@ const anchorIdentitySource = `((?:req|scn)\.[a-z0-9]+\.[a-f0-9]{12})` +
 // editor's spans; scanning uses parseBehavioralAnchors.
 var anchorPattern = regexp.MustCompile(`@(implements|verifies)\s+` + anchorIdentitySource)
 
-var anchorScanRoots = []string{"bin", "cmd", "internal", "pkg", "src", "public", "tools", "scripts", "tests"}
+var anchorScanRoots = []string{
+	"bin", "cmd", "internal", "pkg", "src", "public", "tools", "scripts", "tests", "Sources", "Tests",
+}
+
+// testOnlyRoots are the conventional folders whose code files carry no
+// anchors unless a runner's folder names them.
+var testOnlyRoots = []string{"tests", "Tests"}
 
 // anchorFile is one discovered source file: whether a code file there may
 // carry anchors, which is not the case below tests/ unless a runner's folder
@@ -29,6 +35,10 @@ type anchorFile struct {
 	path        string
 	codeAllowed bool
 	titlePaths  bool
+	// swift is set for a file of a swift or xcodebuild entry, whose tests are
+	// named by swiftTarget and their title path.
+	swift       bool
+	swiftTarget string
 }
 
 // ScanAnchors finds explicit Stele annotations through the project's
@@ -56,15 +66,19 @@ func discoverAnchorFiles(repo repoFiles, root string, set languageSet) []anchorF
 	add := func(path string, codeAllowed bool) {
 		found[path] = found[path] || codeAllowed
 	}
-	for _, directory := range anchorScanRoots {
+	for _, directory := range presentFolders(repo, root, anchorScanRoots) {
 		for _, file := range repo.walk(filepath.Join(root, directory), set.handles) {
-			add(file, directory != "tests")
+			add(file, !slices.Contains(testOnlyRoots, directory))
 		}
+	}
+	for _, file := range xcodeAnchorFiles(repo, root, set) {
+		add(file, true)
 	}
 	for _, directory := range configuredTargetRoots(repo, root) {
 		for _, file := range repo.walk(filepath.Join(root, directory), set.handles) {
 			relative, _ := relativePath(root, file)
-			add(file, !strings.HasPrefix(filepath.ToSlash(relative), "tests/"))
+			slashed := filepath.ToSlash(relative)
+			add(file, !strings.HasPrefix(slashed, "tests/") && !strings.HasPrefix(slashed, "Tests/"))
 		}
 	}
 	runners := configuredTestRunners(repo, root)
@@ -81,11 +95,21 @@ func discoverAnchorFiles(repo repoFiles, root string, set languageSet) []anchorF
 			}
 		}
 	}
+	return anchorFilesOf(repo, root, runners, found)
+}
+
+// anchorFilesOf describes the discovered files, sorted by path: whether a
+// code anchor may bind in each, and how its runner names its tests.
+func anchorFilesOf(repo repoFiles, root string, runners *testRunners, found map[string]bool) []anchorFile {
 	files := make([]anchorFile, 0, len(found))
 	for _, path := range slices.Sorted(maps.Keys(found)) {
 		relative, _ := relativePath(root, path)
 		titlePaths := !strings.EqualFold(filepath.Ext(path), ".go") && runners.titlePaths(filepath.ToSlash(relative))
-		files = append(files, anchorFile{path: path, codeAllowed: found[path], titlePaths: titlePaths})
+		file := anchorFile{path: path, codeAllowed: found[path], titlePaths: titlePaths}
+		if entry := runners.entryFor(filepath.ToSlash(relative)); swiftEntry(entry) {
+			file.swift, file.swiftTarget = true, swiftTestTarget(repo, root, entry, filepath.ToSlash(relative))
+		}
+		files = append(files, file)
 	}
 	return files
 }

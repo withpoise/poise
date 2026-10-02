@@ -1,6 +1,6 @@
 # CLI reference
 
-The npm package exposes the compiled Go executable directly as the `stele` command. Node remains part of the consumer toolchain because npm installs the package, OpenSpec runs on Node, and Stele executes exact named `.ts` and `.mts` tests through Node, or through Vitest, Jest, or Playwright, including `.tsx` tests, when `stele.config.json` configures [test runners](#test-runners). Stele reads anchors through [language adapters](/reference/language-adapters): every executable embeds the TypeScript and JavaScript adapter, which runs on Node.js 24 or newer, and a Go adapter, and `stele.config.json` can add or replace adapters with [`languages`](/reference/language-adapters#configuring-adapters). Go consumers also need the Go toolchain to run exact Go tests through `go test`; reading Go anchors needs no toolchain.
+The npm package exposes the compiled Go executable directly as the `stele` command. Node remains part of the consumer toolchain because npm installs the package, OpenSpec runs on Node, and Stele executes exact named `.ts` and `.mts` tests through Node, or through Vitest, Jest, or Playwright, including `.tsx` tests, when `stele.config.json` configures [test runners](#test-runners), which also run Swift tests with `swift test` or `xcodebuild test`. Stele reads anchors through [language adapters](/reference/language-adapters): every executable embeds the TypeScript and JavaScript adapter, which runs on Node.js 24 or newer, and a Go adapter, and `stele.config.json` can add or replace adapters with [`languages`](/reference/language-adapters#configuring-adapters). Go consumers also need the Go toolchain to run exact Go tests through `go test`; reading Go anchors needs no toolchain.
 
 ## Global commands
 
@@ -238,20 +238,24 @@ Tests of one batch share their process, as they do under `go test ./pkg` and `no
 
 | Field | Meaning |
 |---|---|
-| `runner` | `node`, `vitest`, `jest`, or `playwright`; required |
+| `runner` | `node`, `vitest`, `jest`, `playwright`, `swift`, or `xcodebuild`; required |
 | `match` | Required, non-empty list of repository-relative globs: `*` matches within a path segment, `**` any number of segments, `{a,b}` either alternative |
-| `command` | The program and leading arguments, run without a shell. Defaults: `["node", "--test"]`, `["npx", "vitest", "run"]`, `["npx", "jest"]`, `["npx", "playwright", "test"]` |
-| `cwd` | `root`, `package`, or a folder relative to the root. Defaults: `root` for Node, `package` for Vitest, Jest, and Playwright |
+| `command` | The program and leading arguments, run without a shell. Defaults: `["node", "--test"]`, `["npx", "vitest", "run"]`, `["npx", "jest"]`, `["npx", "playwright", "test"]`, `["swift", "test"]`, `["xcodebuild", "test"]` |
+| `cwd` | `root`, `package`, or a folder relative to the root. Defaults: `root` for Node, `package` for Vitest, Jest, Playwright, and Swift, and for `xcodebuild` the folder of its `project` or `workspace`, or the root without one |
 | `markers` | With `cwd` `package` only: the file names that mark a package folder |
 | `env` | Environment variables for the runner's processes, as a map of names to strings. A name is a letter or underscore followed by letters, digits, or underscores, and cannot start with `STELE_` |
+| `target` | `swift` and `xcodebuild` only: the test target of every file the entry matches, instead of the target the [layout gives](#test-names-in-swift-files) |
+| `scheme` | `xcodebuild` only, required: the scheme whose test action runs the tests |
+| `destination` | `xcodebuild` only: the destination specifier, by default `platform=macOS` |
+| `project`, `workspace` | `xcodebuild` only, at most one: the repository-relative `.xcodeproj` or `.xcworkspace` to build |
 
 - **Precedence:** the first entry, in array order, with a glob that matches the test file's repository path runs the file.
 - **Working directory:** `package` is the nearest folder, from the test file's folder up to the root, that contains a marker, or the root when none does. The default markers are `package.json` for Node; `vitest.config.*`, `vite.config.*`, and `package.json` for Vitest; `jest.config.*` and `package.json` for Jest; and `playwright.config.*` for Playwright, so a journey folder with its own `package.json` still runs from its Playwright configuration's folder.
-- **Extensions:** Node runs `.ts` and `.mts`; Vitest, Jest, and Playwright also run `.tsx`. Another extension fails with `unsupported-test-extension`.
-- **Strict decoding:** an unknown field, an invalid `env` name or a value that is not a string, an unsupported runner, an empty `match`, an invalid glob, an empty `command`, an absolute or escaping `cwd`, or `markers` without `cwd` `package` makes every command exit with code `2`, naming the entry, such as `invalid runners in stele.config.json: runners[1]: unsupported runner "mocha"`.
+- **Extensions:** Node runs `.ts` and `.mts`; Vitest, Jest, and Playwright also run `.tsx`; `swift` and `xcodebuild` run `.swift`. Another extension fails with `unsupported-test-extension`.
+- **Strict decoding:** an unknown field, an invalid `env` name or a value that is not a string, an unsupported runner, an empty `match`, an invalid glob, an empty `command`, an absolute or escaping `cwd`, `project`, or `workspace`, `markers` without `cwd` `package`, a Swift field on a runner that does not use it, an empty `target`, `scheme`, or `destination`, an `xcodebuild` entry without `scheme` or with both `project` and `workspace` makes every command exit with code `2`, naming the entry, such as `invalid runners in stele.config.json: runners[1]: unsupported runner "mocha"`.
 - **Folders:** the literal folder of every glob, such as `apps` for `apps/**/*.test.tsx`, is scanned for anchors and fingerprinted as an input, like the folders of [targets](/guide/targets). Folders named `test-results`, `playwright-report`, `blob-report`, and `coverage` below it are skipped, so test output never makes evidence stale.
 
-Each runner starts one process per test file, and Stele appends its own arguments to `command`:
+The TypeScript runners start one process per test file, `swift` one per package, and `xcodebuild` one per entry, scheme, and destination, and Stele appends its own arguments to `command`:
 
 | Runner | Arguments Stele appends |
 |---|---|
@@ -259,6 +263,8 @@ Each runner starts one process per test file, and Stele appends its own argument
 | `vitest` | `<file> -t '<pattern>' --reporter=json --outputFile=<temporary report>` |
 | `jest` | `--runTestsByPath <file> --testNamePattern '<pattern>' --json --outputFile <temporary report> --ci --watchAll=false` |
 | `playwright` | `'<file pattern>' --grep '<pattern>' --reporter=json`, with `PLAYWRIGHT_JSON_OUTPUT_FILE=<temporary report>` in the environment |
+| `swift` | `--filter '<pattern>' --xunit-output <temporary report>` |
+| `xcodebuild` | `-project <project>` or `-workspace <workspace>` when set, `-scheme <scheme> -destination <destination>`, one `-only-testing:<selector>` per test, `-resultBundlePath <temporary bundle>` |
 
 The file is relative to the working directory, except for Playwright, whose file argument is a regular expression that matches exactly the file's absolute path. Stele writes each report to a temporary folder that it removes after the batch. A `command` may be a wrapper, such as a script that ensures the application stack is running before it starts `playwright test`: it must pass the appended arguments and the environment on unchanged. Every process of a configured runner also receives the entry's `env`, `STELE_TEST_FILE`, the repository-relative test file, and `STELE_TEST_NAMES`, a JSON array of the batch's exact selectors, so a wrapper can find the file and tests without parsing the runner's arguments. A relative program path resolves from the batch's working directory, so with the example above, where Playwright runs from `e2e/apps/<app>`, a wrapper in `e2e/tooling` is `["node", "--import", "tsx", "../../tooling/stele-playwright.mts"]`. Include `run` in a Vitest command, as `vitest` alone may start watch mode.
 
@@ -284,6 +290,28 @@ describe("Checkout", () => {
 
 See [IDs and anchors](/concepts/ids-and-anchors#vitest-jest-and-playwright-tests) for the declarations an anchor can bind to.
 
+#### Test names in Swift files
+
+A test that a `swift` or `xcodebuild` entry runs is selected by its test target followed by every title of its title path, joined with `/`, as both tools identify tests:
+
+```swift
+// Tests/CartTests/TotalsTests.swift          selector
+@Suite struct TotalsTests {
+    @Test func sumsPrices() {}             // CartTests/TotalsTests/sumsPrices()
+}
+@Test func emptyCart() {}                  // CartTests/emptyCart()
+
+// Tests/CartTests/CartTests.swift
+final class CartTests: XCTestCase {
+    func testAddsItem() {}                 // CartTests/CartTests/testAddsItem
+}
+```
+
+- **Target:** the entry's `target`, or for `swift` the folder below `Tests/` in the file's path from its package folder, and for `xcodebuild` the first folder of its path from the project's folder, where Xcode keeps a target's files. A test file whose path gives no target has no selector.
+- **`swift`:** the filter matches exactly the selected tests' SwiftPM identifiers, the target and the first title joined with `.` (`CartTests.TotalsTests/sumsPrices()`), and the cases of a parameterized test below them. Stele reads XCTest results from XCTest's result lines (`Test Case '-[CartTests.CartTests testAddsItem]' passed`) and Swift Testing results from the xUnit report `--xunit-output` writes beside the given path for Swift Testing. A batch completes when that report can be read; a build failure leaves it unwritten.
+- **`xcodebuild`:** Stele reads the result bundle with `xcrun xcresulttool get test-results tests` and names each test case by its identifier after the scheme. `Passed` and `Expected Failure` pass, `Failed` fails, and any other result is a skip. A batch completes when the bundle can be read.
+- XCTest skips (`XCTSkip`) and Swift Testing skips fail with `test-skipped`, as other skips do. Reports and bundles go to a temporary folder that Stele removes, so a run never writes into the repository.
+
 #### Attachments
 
 Executions of Playwright tests record the attachment files their reports list, such as videos, traces, and screenshots, as `attachments`: `{ "name", "contentType", "path" }` with the path relative to the repository root, in report order without duplicates. Attachments with an inline body or outside the repository are left out, and evidence never contains attachment content. Executions without attachments omit the field.
@@ -296,7 +324,7 @@ An execution's input set is computed when its test runs, from its **seed files**
 
 - the seed files and every file they reach through the dependencies the [language adapters](/reference/language-adapters#dependencies) resolve, of every kind (`static`, `dynamic`, and `type`), following import cycles once;
 - for a Go file, every file of its package's folder, with the subfolders that are not packages themselves, such as `testdata` and embedded assets; a resolved folder that is not a Go package brings its whole tree, without `.git`, `dist`, and `node_modules`;
-- the configuration that affects the run: `stele.config.json`; every `package.json`, `package-lock.json`, `npm-shrinkwrap.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `yarn.lock`, `bun.lock`, and `bun.lockb` from each member's folder up to the root; the `tsconfig*.json` and `jsconfig*.json` files there when the set has a TypeScript or JavaScript file, and `go.mod`, `go.sum`, `go.work`, `go.work.sum`, and `vendor/modules.txt` when it has a Go file; the configuration files of the test's runner in the root and the runner's working directory (`vitest.config.*`, `vitest.workspace.*`, and `vite.config.*` for Vitest, `jest.config.*`, `babel.config.*`, and `.babelrc` for Jest, `playwright.config.*` for Playwright), and the `.env` and `.env.*` files there; files that a configured runner's `command` names; and the files the adapters report reading;
+- the configuration that affects the run: `stele.config.json`; every `package.json`, `package-lock.json`, `npm-shrinkwrap.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `yarn.lock`, `bun.lock`, and `bun.lockb` from each member's folder up to the root; the `tsconfig*.json` and `jsconfig*.json` files there when the set has a TypeScript or JavaScript file, and `go.mod`, `go.sum`, `go.work`, `go.work.sum`, and `vendor/modules.txt` when it has a Go file; `Package.swift`, `Package.resolved`, and each `*.xcodeproj/project.pbxproj` with its `project.xcworkspace/xcshareddata/swiftpm/Package.resolved` when it has a Swift file; the configuration files of the test's runner in the root and the runner's working directory (`vitest.config.*`, `vitest.workspace.*`, and `vite.config.*` for Vitest, `jest.config.*`, `babel.config.*`, and `.babelrc` for Jest, `playwright.config.*` for Playwright), and the `.env` and `.env.*` files there; files that a configured runner's `command` names; and the files the adapters report reading;
 - the files that a matching [`inputs`](#declared-inputs) entry declares;
 - the name, version, and artifact digest of every adapter that analyzed a member.
 
@@ -306,11 +334,11 @@ When the import graph cannot bound what a test reaches, the execution uses the *
 
 | Code | When |
 |---|---|
-| `unresolved-dependency` | A member has a dependency that resolves to no repository path and is not external. External means a Node.js built-in module (`node:fs`, `fs/promises`), a package that a `package.json` of the file's folder or above declares in `dependencies`, `devDependencies`, `peerDependencies`, or `optionalDependencies`, the Go standard library, or a module the root `go.mod` requires that no local `replace` and no `go.work` redirects. A dependency of another language is never external. The reason names the file, line, and specifier, such as a bundler alias `@/lib/format` that no `tsconfig.json` `paths` entry resolves |
+| `unresolved-dependency` | A member has a dependency that resolves to no repository path and is not external. External means a Node.js built-in module (`node:fs`, `fs/promises`), a package that a `package.json` of the file's folder or above declares in `dependencies`, `devDependencies`, `peerDependencies`, or `optionalDependencies`, the Go standard library, a module the root `go.mod` requires that no local `replace` and no `go.work` redirects, or a [Swift module from outside the repository](/reference/language-adapters#external-swift-modules). A dependency of another language is never external. The reason names the file, line, and specifier, such as a bundler alias `@/lib/format` that no `tsconfig.json` `paths` entry resolves |
 | `unanalyzed-file` | A member could not be analyzed |
 | `undeclared-e2e` | The evidence is `e2e`, or has no level, and no `inputs` entry matches the test file: such a test reaches the product through its entry point, not its imports |
 
-The repository input set holds the files below `bin`, `cmd`, `internal`, `pkg`, `src`, `public`, `tools`, `tests`, and `scripts`, the target folders, and the test runners' folders, without test output, whose extension an enabled language adapter handles (so `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, `.cjs`, and `.go` with the built-in adapters) or that are `.json`, `.yaml`, `.yml`, or `.md` files; the Go files and `server.mjs`, `package.json`, `package-lock.json`, `go.mod`, `go.sum`, `docs/.stele/config.toml`, and `stele.config.json` in the root; and every adapter that handles one of them. It never contains `openspec/`: a specification or plan edit changes no test result, and [plan approvals](#stele-approve) go stale on their own digest. The report's `repository.inputDigest` is its digest.
+The repository input set holds the files below `bin`, `cmd`, `internal`, `pkg`, `src`, `public`, `tools`, `tests`, `scripts`, `Sources`, and `Tests`, the Swift files of [Xcode project folders](/reference/language-adapters#swift-folders), the target folders, and the test runners' folders, without test output and without `.build`, `.swiftpm`, `DerivedData`, `node_modules`, `dist`, and the contents of `.xcodeproj` and `.xcworkspace` bundles, whose extension an enabled language adapter handles (so `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, `.cjs`, and `.go` with the built-in adapters) or that are `.json`, `.yaml`, `.yml`, or `.md` files; the Go files and `server.mjs`, `package.json`, `package-lock.json`, `go.mod`, `go.sum`, `docs/.stele/config.toml`, and `stele.config.json` in the root; and every adapter that handles one of them. It never contains `openspec/`: a specification or plan edit changes no test result, and [plan approvals](#stele-approve) go stale on their own digest. The report's `repository.inputDigest` is its digest.
 
 What Stele cannot see: protocol version 1 does not report a dependency whose specifier is not a literal (`import(name)`), files a test reads at runtime, processes it starts, or services it calls. Declare them.
 
@@ -1067,7 +1095,7 @@ The command line reports test execution in the report's `verdicts` and its test 
 
 A credential-like field, such as `secretAccessKey`, is rejected with a message that credentials come from the environment, and no message repeats a value. With `artifactStorage`, `stele test` records each evidence attachment's `digest` and `bytes` and, unless `upload` is `manual`, uploads what it recorded; without it every output stays as it was.
 
-`runners` configures [test runners](#test-runners) for Vitest, Jest, Playwright, and custom Node commands and is decoded strictly: an unknown field or invalid value makes every command exit with code `2`.
+`runners` configures [test runners](#test-runners) for Vitest, Jest, Playwright, SwiftPM, Xcode, and custom Node commands and is decoded strictly: an unknown field or invalid value makes every command exit with code `2`.
 
 `unannotatedSpecs` sets the severity of `SPEC_ANNOTATION_MISSING` and `SPEC_ANNOTATION_MISPLACED`: `warn` or `error`. Without it, Stele 0.1.x warns; **from 0.2.0 the default is `error`**. Any other value makes every command exit with code `2`. See [Specification format](/concepts/spec-format#the-unannotatedspecs-policy).
 

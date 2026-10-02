@@ -14,7 +14,8 @@ import (
 // reportRunner reports whether a runner writes its results to a JSON report
 // file instead of streaming them.
 func reportRunner(runner string) bool {
-	return runner == vitestRunner || runner == jestRunner || runner == playwrightRunner
+	return runner == vitestRunner || runner == jestRunner || runner == playwrightRunner || runner == swiftRunner ||
+		runner == xcodebuildRunner
 }
 
 // commandWith starts a batch's configured command with extra arguments.

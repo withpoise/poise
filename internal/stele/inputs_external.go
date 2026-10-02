@@ -3,6 +3,7 @@ package stele
 import (
 	"encoding/json"
 	"path"
+	"regexp"
 	"slices"
 	"strings"
 )
@@ -38,8 +39,9 @@ type goModule struct {
 // external reports whether a dependency that resolves to no repository path
 // is outside the repository by a rule Stele can check: a Node.js built-in, a
 // package a package.json of the file's directory or above declares, the Go
-// standard library, or a Go module the root go.mod requires and nothing
-// redirects to a local directory. Any other language has no such rule.
+// standard library, a Go module the root go.mod requires and nothing
+// redirects to a local directory, or a Swift module from Apple's SDK or a
+// declared product. Any other language has no such rule.
 //
 // @implements req.execution.d85821ab7d86 Recognize external dependencies
 func (inputs *inputContext) external(file, language, specifier string) bool {
@@ -58,6 +60,8 @@ func (inputs *inputContext) external(file, language, specifier string) bool {
 			return true
 		}
 		return inputs.requiredModule(specifier)
+	case "swift":
+		return inputs.externalSwiftModule(file, specifier)
 	default:
 		return false
 	}
@@ -187,4 +191,110 @@ func (module *goModule) directive(name string, fields []string) {
 			}
 		}
 	}
+}
+
+// appleModules are the Apple SDK and Swift toolchain modules a Swift import
+// may name without the project declaring them, for macOS, iOS, iPadOS,
+// tvOS, watchOS, and visionOS, and the Linux toolchain's C library modules.
+var appleModules = []string{
+	"AVFoundation", "AVKit", "Accelerate", "Accessibility", "Accounts", "AppIntents", "AppKit",
+	"AppTrackingTransparency", "AppleArchive", "AuthenticationServices", "AutomaticAssessmentConfiguration",
+	"BackgroundAssets", "BackgroundTasks", "BusinessChat", "CallKit", "Carbon", "CarPlay", "Charts", "ClassKit",
+	"CloudKit", "Cocoa", "Collaboration", "Combine", "Compression", "Contacts", "ContactsUI", "CoreAudio",
+	"CoreAudioKit", "CoreBluetooth", "CoreData", "CoreFoundation", "CoreGraphics", "CoreHaptics", "CoreImage",
+	"CoreLocation", "CoreLocationUI", "CoreML", "CoreMIDI", "CoreMedia", "CoreMotion", "CoreNFC", "CoreServices",
+	"CoreSpotlight", "CoreTelephony", "CoreText", "CoreTransferable", "CoreVideo", "CoreWLAN", "CryptoKit",
+	"CryptoTokenKit", "DataDetection", "DeveloperToolsSupport", "DeviceActivity", "DeviceCheck", "Darwin",
+	"Dispatch", "Distributed", "EventKit", "EventKitUI", "ExtensionFoundation", "ExtensionKit",
+	"ExternalAccessory", "FamilyControls", "FileProvider", "FileProviderUI", "Foundation", "FoundationEssentials",
+	"FoundationNetworking", "FoundationXML", "GameController", "GameKit", "GameplayKit", "Glibc", "GroupActivities",
+	"HealthKit", "HomeKit", "IOKit", "IOSurface", "ImageCaptureCore", "ImageIO", "Intents", "IntentsUI",
+	"JavaScriptCore", "LinkPresentation", "LocalAuthentication", "MLCompute", "MapKit", "MediaPlayer",
+	"MessageUI", "Messages", "Metal", "MetalKit", "MetalPerformanceShaders", "MetricKit", "ModelIO",
+	"MultipeerConnectivity", "Musl", "MusicKit", "NaturalLanguage", "Network", "NetworkExtension",
+	"NotificationCenter", "ObjectiveC", "Observation", "OSLog", "PDFKit", "PassKit", "PencilKit", "Photos",
+	"PhotosUI", "PushKit", "QuartzCore", "QuickLook", "QuickLookThumbnailing", "QuickLookUI", "RealityKit",
+	"RegexBuilder", "ReplayKit", "SafariServices", "SceneKit", "ScreenCaptureKit", "Security",
+	"SensitiveContentAnalysis",
+	"ServiceManagement", "SharedWithYou", "Social", "SoundAnalysis", "Speech", "SpriteKit", "StoreKit", "Swift",
+	"SwiftData", "SwiftUI", "Synchronization", "SystemConfiguration", "TabularData", "Testing", "TipKit", "UIKit",
+	"UniformTypeIdentifiers", "UserNotifications", "UserNotificationsUI", "VideoToolbox", "Vision", "VisionKit",
+	"WatchConnectivity", "WatchKit", "WeatherKit", "WebKit", "WidgetKit", "XCTest", "os",
+}
+
+// packageProductPattern finds a product dependency in a Package.swift, and
+// xcodeProductPattern one in an Xcode project's project.pbxproj.
+var (
+	packageProductPattern = regexp.MustCompile(`\.product\(\s*name:\s*"([^"]+)"`)
+	xcodeProductPattern   = regexp.MustCompile(`productName = "?([A-Za-z_][A-Za-z0-9_]*)"?;`)
+)
+
+// externalSwiftModule reports whether a Swift import names a module from
+// outside the repository: an Apple SDK or toolchain module, a module whose
+// name starts with an underscore, or a product that the nearest Package.swift
+// or the project.pbxproj of an Xcode project whose folder holds the file
+// names.
+//
+// @implements req.execution.d85821ab7d86 Recognize external Swift imports
+func (inputs *inputContext) externalSwiftModule(file, specifier string) bool {
+	module, _, _ := strings.Cut(specifier, ".")
+	if strings.HasPrefix(module, "_") || slices.Contains(appleModules, module) {
+		return true
+	}
+	for directory := parentDirectory(file); ; directory = parentDirectory(directory) {
+		if inputs.digest(path.Join(directory, "Package.swift")) != absentFile {
+			if slices.Contains(inputs.products(path.Join(directory, "Package.swift"), packageProductPattern), module) {
+				return true
+			}
+			break
+		}
+		if directory == "." {
+			break
+		}
+	}
+	for directory := parentDirectory(file); ; directory = parentDirectory(directory) {
+		_, folders := inputs.listing(directory)
+		for _, folder := range folders {
+			pbxproj := path.Join(directory, folder, "project.pbxproj")
+			if strings.HasSuffix(folder, ".xcodeproj") &&
+				slices.Contains(inputs.products(pbxproj, xcodeProductPattern), module) {
+				return true
+			}
+		}
+		if directory == "." {
+			return false
+		}
+	}
+}
+
+// products reads the product names a manifest or project file declares.
+func (inputs *inputContext) products(file string, pattern *regexp.Regexp) []string {
+	content, err := inputs.repo.readFile(inputs.absolute(file))
+	if err != nil {
+		return nil
+	}
+	names := make([]string, 0)
+	for _, match := range pattern.FindAllStringSubmatch(string(content), -1) {
+		names = append(names, match[1])
+	}
+	return names
+}
+
+// swiftConfigurationFiles lists the Swift manifests and project files of a
+// directory that a Swift execution reads: Package.swift and Package.resolved,
+// and each Xcode project's project.pbxproj and its package resolution.
+func swiftConfigurationFiles(directory string, names, folders []string) []string {
+	files := make([]string, 0)
+	for _, name := range names {
+		if name == "Package.swift" || name == "Package.resolved" {
+			files = append(files, path.Join(directory, name))
+		}
+	}
+	for _, folder := range folders {
+		if strings.HasSuffix(folder, ".xcodeproj") {
+			files = append(files, path.Join(directory, folder, "project.pbxproj"),
+				path.Join(directory, folder, "project.xcworkspace", "xcshareddata", "swiftpm", "Package.resolved"))
+		}
+	}
+	return files
 }

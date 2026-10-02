@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 2,
+  "changeId": "swift-test-runners",
+  "scenarios": {
+    "scn.execution.0e3a21c69771": {
+      "evidence": [
+        {
+          "id": "scn.execution.0e3a21c69771.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; the external rule is pure over stub answers.",
+          "placement": "internal/stele/inputs_test.go, the existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:4fb3f23ad92aa59b41d9870695670471d67fd03f21a11b6ff2e22d23eec06c20",
+            "via": "agent-confirmed",
+            "revision": "2c663f46afe821d1e2bc27d3ece6d21aaad7a036",
+            "decision": "sha256:02fc10fa686ddce5bb912a12bbff5092cdf87481714bf6989af5ed1c1275a929"
+          }
+        }
+      ]
+    },
+    "scn.execution.3d5efd37741c": {
+      "evidence": [
+        {
+          "id": "scn.execution.3d5efd37741c.unit",
+          "level": "unit",
+          "rationale": "The Apple module list, the underscore rule, and reading products from Package.swift and project.pbxproj are lexical over temporary files with stub adapter answers.",
+          "placement": "internal/stele/inputs_test.go, beside the npm and Go external cases",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:04ab66ce3d29af3c48e46258b191bf6fa280b7d2f33a332824e286823e1e0e19",
+            "via": "agent-confirmed",
+            "revision": "2c663f46afe821d1e2bc27d3ece6d21aaad7a036",
+            "decision": "sha256:02fc10fa686ddce5bb912a12bbff5092cdf87481714bf6989af5ed1c1275a929"
+          }
+        }
+      ]
+    },
+    "scn.execution.56e12e212987": {
+      "evidence": [
+        {
+          "id": "scn.execution.56e12e212987.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; the level decision is pure.",
+          "placement": "internal/stele/inputs_test.go, the existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:00d6ac1bd6e03daa3726f39b41601b06570a386ccbd8026f94edfe144973e5c9",
+            "via": "agent-confirmed",
+            "revision": "2c663f46afe821d1e2bc27d3ece6d21aaad7a036",
+            "decision": "sha256:02fc10fa686ddce5bb912a12bbff5092cdf87481714bf6989af5ed1c1275a929"
+          }
+        }
+      ]
+    },
+    "scn.execution.902c9f75194c": {
+      "evidence": [
+        {
+          "id": "scn.execution.902c9f75194c.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; manifest reading and the built-in list are pure.",
+          "placement": "internal/stele/inputs_test.go, the existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:868310bb675da271addff9808fcba5b8c4509bf635f4fa761cf63e8e9767b038",
+            "via": "agent-confirmed",
+            "revision": "2c663f46afe821d1e2bc27d3ece6d21aaad7a036",
+            "decision": "sha256:02fc10fa686ddce5bb912a12bbff5092cdf87481714bf6989af5ed1c1275a929"
+          }
+        }
+      ]
+    },
+    "scn.execution.9236faff432d": {
+      "evidence": [
+        {
+          "id": "scn.execution.9236faff432d.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; reading replace directives is pure.",
+          "placement": "internal/stele/inputs_test.go, the existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:68423c70b911d9b2471b16985971e0dc708b7c4eae85c5eff6be951d0def5eca",
+            "via": "agent-confirmed",
+            "revision": "2c663f46afe821d1e2bc27d3ece6d21aaad7a036",
+            "decision": "sha256:02fc10fa686ddce5bb912a12bbff5092cdf87481714bf6989af5ed1c1275a929"
+          }
+        }
+      ]
+    },
+    "scn.languageadapters.bb823d89d9ac": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.bb823d89d9ac.unit",
+          "level": "unit",
+          "rationale": "Discovery and the input digest walk temporary folders through a stub adapter; no toolchain is needed.",
+          "placement": "internal/stele/anchors_test.go and files_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:ecd038131eb712e4279620f5810493a5ffd6ae72a372c18e2fb5ad9fdff7f529",
+            "via": "agent-confirmed",
+            "revision": "2c663f46afe821d1e2bc27d3ece6d21aaad7a036",
+            "decision": "sha256:02fc10fa686ddce5bb912a12bbff5092cdf87481714bf6989af5ed1c1275a929"
+          }
+        }
+      ]
+    },
+    "scn.testrunners.1d3d712b3e04": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.1d3d712b3e04.unit",
+          "level": "unit",
+          "rationale": "Batching, the exact filter, and reading xUnit reports are deterministic; a stub swift program that writes fixed reports isolates them from the toolchain.",
+          "placement": "internal/stele/swiftrunner_test.go, with a stub program like the existing Vitest and Playwright runner tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:7f65c510b4accf49f55bdacf413b910924162be89d2fdc7fbe3e146f262a88dd",
+            "via": "agent-confirmed",
+            "revision": "47333f029d481c758bab31e3bcc436095d4abfdc",
+            "decision": "sha256:099c7ab762a9e930940f96d67e7a52a3dc95f5eb40063f7462a649a1ea2c01d1"
+          }
+        }
+      ]
+    },
+    "scn.testrunners.23c08d8a2d22": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.23c08d8a2d22.unit",
+          "level": "unit",
+          "rationale": "Command building and mapping the result tree to selectors are deterministic; stub xcodebuild and xcresulttool programs with a recorded result tree isolate them.",
+          "placement": "internal/stele/swiftrunner_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:4c43c001f29c3b962e055f00546abccfcbc06e90135c5ae7dca9b5de0f06aead",
+            "via": "agent-confirmed",
+            "revision": "2c663f46afe821d1e2bc27d3ece6d21aaad7a036",
+            "decision": "sha256:02fc10fa686ddce5bb912a12bbff5092cdf87481714bf6989af5ed1c1275a929"
+          }
+        }
+      ]
+    },
+    "scn.testrunners.2a47d574834c": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.2a47d574834c.integration",
+          "level": "integration",
+          "rationale": "Distinct risk the stubs cannot cover: the real -only-testing identifiers for XCTest and Swift Testing and xcresulttool's result tree; only a real Xcode build proves them.",
+          "placement": "internal/stele/swiftrunner_test.go, running an invented macOS project under internal/stele/testdata/swift/app; skipped without xcodebuild",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:875a777bb09504bdd01e2bf9ca8565b8dd47e14be72e2d4ede7e5e1e904f1024",
+            "via": "agent-confirmed",
+            "revision": "2c663f46afe821d1e2bc27d3ece6d21aaad7a036",
+            "decision": "sha256:02fc10fa686ddce5bb912a12bbff5092cdf87481714bf6989af5ed1c1275a929"
+          }
+        }
+      ]
+    },
+    "scn.testrunners.55900629ded0": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.55900629ded0.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; decoding and the exit code are in-process logic.",
+          "placement": "internal/stele/testrunners_test.go, the existing table",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:5ffdd8e9d76eb2669d7421c5ecfa0e80eec847bd36a2f0ed8236a22e97f206d6",
+            "via": "agent-confirmed",
+            "revision": "2c663f46afe821d1e2bc27d3ece6d21aaad7a036",
+            "decision": "sha256:02fc10fa686ddce5bb912a12bbff5092cdf87481714bf6989af5ed1c1275a929"
+          }
+        }
+      ]
+    },
+    "scn.testrunners.b9068c34e4c9": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.b9068c34e4c9.unit",
+          "level": "unit",
+          "rationale": "Each invalid Swift field combination is a decoding case with an exact message; no toolchain is involved.",
+          "placement": "internal/stele/testrunners_test.go, table-driven beside the existing cases",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:715ae29a57858ae5e1613f7516de890d027d24a0c8fc34b33ee9f8dc7dd9a16f",
+            "via": "agent-confirmed",
+            "revision": "2c663f46afe821d1e2bc27d3ece6d21aaad7a036",
+            "decision": "sha256:02fc10fa686ddce5bb912a12bbff5092cdf87481714bf6989af5ed1c1275a929"
+          }
+        }
+      ]
+    },
+    "scn.testrunners.c04cd592ff3d": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.c04cd592ff3d.unit",
+          "level": "unit",
+          "rationale": "Selector composition from the adapter's title paths and the target rule is pure over stub adapter answers.",
+          "placement": "internal/stele/swiftrunner_test.go, a new file",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:a2a97ffcb76cf2150107712cc1b64b1037f06e2a25b64ed7db99c79898b0cb6d",
+            "via": "agent-confirmed",
+            "revision": "2c663f46afe821d1e2bc27d3ece6d21aaad7a036",
+            "decision": "sha256:02fc10fa686ddce5bb912a12bbff5092cdf87481714bf6989af5ed1c1275a929"
+          }
+        }
+      ]
+    },
+    "scn.testrunners.d921fd51f4e7": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.d921fd51f4e7.integration",
+          "level": "integration",
+          "rationale": "Distinct risk the stub cannot cover: the real swift test filter syntax and the report files Swift 6 writes for XCTest and Swift Testing; only the real toolchain proves the identifiers and report names match.",
+          "placement": "internal/stele/swiftrunner_test.go, running an invented package under internal/stele/testdata/swift/package; skipped without swift",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:863b3a5d94ed42b08c7099364c851ffa3ff7f4a5ecd3d6156eac8c591de63b51",
+            "via": "agent-confirmed",
+            "revision": "2c663f46afe821d1e2bc27d3ece6d21aaad7a036",
+            "decision": "sha256:02fc10fa686ddce5bb912a12bbff5092cdf87481714bf6989af5ed1c1275a929"
+          }
+        }
+      ]
+    }
+  }
+}

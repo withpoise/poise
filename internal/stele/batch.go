@@ -55,9 +55,14 @@ type testBatch struct {
 	// root and file are the repository root and the test file's absolute path.
 	root string
 	file string
-	// report is the JSON report file of a Vitest or Playwright batch, chosen
-	// when the batch starts.
+	// report is the JSON report file of a Vitest or Playwright batch, the
+	// xUnit report of a swift batch, or the result bundle of an xcodebuild
+	// batch, chosen when the batch starts.
 	report string
+	// xcode configures an xcodebuild batch, and key, when set, groups tests
+	// into batches instead of the path and build tags.
+	xcode *xcodeOptions
+	key   string
 }
 
 // label names the batch in progress and in the human report.
@@ -98,6 +103,10 @@ func (batch testBatch) command() *exec.Cmd {
 		return jestBatchCommand(batch)
 	case playwrightRunner:
 		return playwrightBatchCommand(batch)
+	case swiftRunner:
+		return swiftBatchCommand(batch)
+	case xcodebuildRunner:
+		return xcodeBatchCommand(batch)
 	default:
 		return nodeBatchCommand(batch)
 	}
@@ -135,6 +144,9 @@ func planTestBatches(root string, groups []testGroup) batchPlan {
 			continue
 		}
 		key := batch.path + "\x00" + strings.Join(batch.tags, ",")
+		if batch.key != "" {
+			key = batch.key
+		}
 		index, found := indexes[key]
 		if !found {
 			index = len(plan.batches)
@@ -229,6 +241,10 @@ func newBatchReader(batch testBatch) batchReader {
 	switch {
 	case batch.runner == "go":
 		return &goBatchReader{names: names, reported: map[string]bool{}}
+	case batch.runner == swiftRunner:
+		return &swiftBatchReader{batch: batch, reported: map[string]bool{}}
+	case batch.runner == xcodebuildRunner:
+		return &xcodeBatchReader{batch: batch}
 	case reportRunner(batch.runner):
 		return &reportBatchReader{batch: batch}
 	default:
@@ -398,7 +414,7 @@ func runCancellableBatch(
 		return batchOutcome{results: map[string]exactResult{}, status: err.Error()}
 	}
 	defer func() { _ = os.RemoveAll(directory) }()
-	batch.report = filepath.Join(directory, "report.json")
+	batch.report = filepath.Join(directory, reportFileName(batch.runner))
 	return runBatchProcess(cancel, batch, onResult)
 }
 

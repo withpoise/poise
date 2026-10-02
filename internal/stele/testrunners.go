@@ -18,12 +18,17 @@ const (
 	vitestRunner     = "vitest"
 	playwrightRunner = "playwright"
 	jestRunner       = "jest"
+	swiftRunner      = "swift"
+	xcodebuildRunner = "xcodebuild"
 )
 
 // Working directory modes of a runners entry.
 const (
 	runnerCwdRoot    = "root"
 	runnerCwdPackage = "package"
+	// runnerCwdProject is the xcodebuild default: the folder of the entry's
+	// project or workspace, or the root without one. It is not configurable.
+	runnerCwdProject = "project"
 )
 
 // TestRunnerConfig is one entry of the runners array of stele.config.json:
@@ -36,6 +41,14 @@ type TestRunnerConfig struct {
 	Markers []string `json:"markers,omitempty"`
 	// Env adds environment variables to the runner's processes.
 	Env map[string]string `json:"env,omitempty"`
+	// Target is the test target of every file a swift or xcodebuild entry
+	// matches; Scheme, Destination, Project, and Workspace configure an
+	// xcodebuild entry.
+	Target      *string `json:"target,omitempty"`
+	Scheme      *string `json:"scheme,omitempty"`
+	Destination *string `json:"destination,omitempty"`
+	Project     *string `json:"project,omitempty"`
+	Workspace   *string `json:"workspace,omitempty"`
 }
 
 // environmentNamePattern is the form of an environment variable name.
@@ -45,6 +58,8 @@ var environmentNamePattern = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 type testRunnerEntry struct {
 	config   TestRunnerConfig
 	patterns []*regexp.Regexp
+	// index is the entry's position in the runners array.
+	index int
 }
 
 // testRunners is the validated, ordered runner registry of a project. A nil
@@ -85,6 +100,17 @@ var runnerDefaults = map[string]struct {
 		markers:    configFileNames("playwright"),
 		extensions: []string{".mts", ".ts", ".tsx"},
 	},
+	swiftRunner: {
+		command:    []string{"swift", "test"},
+		cwd:        runnerCwdPackage,
+		markers:    []string{"Package.swift"},
+		extensions: []string{".swift"},
+	},
+	xcodebuildRunner: {
+		command:    []string{"xcodebuild", "test"},
+		cwd:        runnerCwdProject,
+		extensions: []string{".swift"},
+	},
 }
 
 // configFileNames lists the configuration file names of a tool.
@@ -123,7 +149,7 @@ func parseTestRunners(raw json.RawMessage) (*testRunners, error) {
 		if problem != "" {
 			return nil, runnersConfigError(fmt.Sprintf("runners[%d]: %s", index, problem))
 		}
-		runners.entries = append(runners.entries, testRunnerEntry{config: config, patterns: patterns})
+		runners.entries = append(runners.entries, testRunnerEntry{config: config, patterns: patterns, index: index})
 	}
 	return runners, nil
 }
@@ -146,7 +172,11 @@ func decodeTestRunner(raw json.RawMessage) (TestRunnerConfig, string) {
 // testRunnerProblem explains why a decoded entry is invalid, or returns "".
 func testRunnerProblem(config TestRunnerConfig) string {
 	if _, supported := runnerDefaults[config.Runner]; !supported {
-		return fmt.Sprintf("unsupported runner %q; supported runners: jest, node, playwright, vitest", config.Runner)
+		return fmt.Sprintf("unsupported runner %q; supported runners: jest, node, playwright, swift, vitest, "+
+			"xcodebuild", config.Runner)
+	}
+	if problem := swiftRunnerProblem(config); problem != "" {
+		return problem
 	}
 	switch {
 	case len(config.Match) == 0:
@@ -236,7 +266,7 @@ func (runners *testRunners) entryFor(file string) *testRunnerEntry {
 // by their title path: files of a Vitest, Jest, or Playwright entry.
 func (runners *testRunners) titlePaths(file string) bool {
 	entry := runners.entryFor(file)
-	return entry != nil && entry.config.Runner != nodeRunner
+	return entry != nil && entry.config.Runner != nodeRunner && !swiftEntry(entry)
 }
 
 // scanRoots returns the folders below which the entries' globs lie: the
@@ -317,6 +347,9 @@ func planConfiguredTest(root string, entry *testRunnerEntry, file string) (testB
 	command := defaults.command
 	if entry.config.Command != nil {
 		command = entry.config.Command
+	}
+	if swiftEntry(entry) {
+		return planSwiftTest(root, entry, file, command), exactResult{}, true
 	}
 	markers := defaults.markers
 	if entry.config.Markers != nil {

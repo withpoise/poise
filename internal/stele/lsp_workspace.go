@@ -99,7 +99,7 @@ func scanLSPFiles(root string, sources func(string) bool) map[string]*lspFileEnt
 			entries[relative] = &lspFileEntry{size: info.Size(), modTime: info.ModTime()}
 		}
 	}
-	for _, directory := range lspTrackedRoots() {
+	for _, directory := range presentFolders(diskFiles{}, root, lspTrackedRoots()) {
 		for _, path := range walkFiles(filepath.Join(root, directory), func(string) bool { return true }) {
 			add(path)
 		}
