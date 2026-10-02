@@ -195,7 +195,7 @@ These fields appear only on requirements with [`Relies on:` links](/guide/spec-l
 - `reliesOn` lists the requirement's links in line order. Each has the named `id`, the `title` written on the line or `null`, and a `status`: `linked`, or `unknown` when no requirement of the scope's view declares the ID. A linked entry also has the relied-on requirement's `scope`, `capability` path, `requirementTitle`, and `source`.
 - `reliedOnBy` lists the requirements whose links resolve to this one, each with its `id`, `scope`, `capability`, `title`, and `source`, ordered by the index's scope order, then path, then line.
 
-A link of a change resolves against the change's requirements and the current requirements it keeps, so a current requirement that relies on a requirement the change modifies appears in the `reliedOnBy` of the change's version too.
+A link of a change resolves against the change's requirements, then the current requirements it keeps, and then the requirements of other active changes, so a current requirement that relies on a requirement the change modifies appears in the `reliedOnBy` of the change's version too. A link that only one other active change resolves is `linked` with that change's ID as its `scope`. The index of a change also lists, after the entries of the indexed scopes, every requirement of another active change whose link names one of its requirements, with that change's ID as `scope`. See [Links between active changes](/guide/spec-links#links-between-active-changes).
 
 ```json
 {
@@ -215,7 +215,7 @@ A link of a change resolves against the change's requirements and the current re
 }
 ```
 
-Review snapshots carry the same `reliesOn` and `reliedOnBy` lists on each requirement, and a requirement that a change modifies carries `impact`: the current requirements that rely on it and that the change keeps.
+Review snapshots carry the same `reliesOn` and `reliedOnBy` lists on each requirement, and a requirement that a change modifies carries `impact`: the current requirements that rely on it and that the change keeps, and the requirements of other active changes that rely on it. Entries of other active changes are left out of the review digest. The review of a change also carries `dependsOn` and `dependedOnBy`, the changes it depends on and that depend on it, as the [project snapshot](/reference/project-snapshot#changes) describes them; they are not part of the digest.
 
 ### Capability links
 

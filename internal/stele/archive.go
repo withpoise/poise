@@ -27,6 +27,8 @@ const (
 	blockerReviewStale           = "REVIEW_STALE"
 	blockerReviewChangesRequired = "REVIEW_CHANGES_REQUESTED"
 	blockerWorktreeDirty         = "WORKTREE_DIRTY"
+	blockerUpstreamUnarchived    = "UPSTREAM_UNARCHIVED"
+	blockerDependencyCycle       = "DEPENDENCY_CYCLE"
 )
 
 // archivedByFile is the record an archive writes into the archived change.
@@ -167,7 +169,8 @@ func ComputeArchiveEligibility(root, change string) (ArchiveEligibility, error) 
 	// The snapshot has just read the record, so it reads again.
 	record, _ := newLocalReviewRecordStore(diskFiles{}, absolute).Read()
 	blockers := slices.Concat(planBlockers(snapshot), evidenceBlockers(snapshot), checks,
-		reviewBlockers(record, scope, snapshot.Digest), worktreeBlockers(absolute, change, snapshot))
+		reviewBlockers(record, scope, snapshot.Digest), worktreeBlockers(absolute, change, snapshot),
+		dependencyBlockers(loadChangeGraph(absolute, verification), change))
 	return ArchiveEligibility{
 		SchemaVersion: 1, Change: change, Eligible: len(blockers) == 0, Digest: snapshot.Digest, Blockers: blockers,
 		root: absolute, scope: verification,

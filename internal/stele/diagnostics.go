@@ -127,6 +127,24 @@ var diagnosticGuides = map[string]diagnosticGuide{
 		"removed relied-on requirement{s}",
 		"in the same change, modify each relying requirement to drop or retarget the link, or remove it",
 	},
+	"SPEC_LINK_AMBIGUOUS": {
+		stageSpecifications, "A Relies on: line names a requirement that several other active changes declare.",
+		"ambiguous link{s}", "link a requirement only one change declares, or archive one of the changes first",
+	},
+	"SPEC_LINK_REMOVED_ELSEWHERE": {
+		stageSpecifications,
+		"The change removes a current requirement that another active change relies on.",
+		"removed requirement{s} relied on elsewhere",
+		"tell the relying change; it must drop or retarget its link before this change is archived",
+	},
+	"CHANGE_DEPENDENCY_UNKNOWN": {
+		stageSpecifications, "A Depends on entry names the change itself or no active or archived change.",
+		"unknown dependenc{ies}", "fix the change name, or remove the entry",
+	},
+	"CHANGE_DEPENDENCY_CYCLE": {
+		stageSpecifications, "Active changes depend on each other, so none of them can be archived.",
+		"dependency cycle{s}", "move the requirements into one change, or drop a link",
+	},
 	"SPEC_LINK_TITLE_STALE": {
 		stageSpecifications, "A Relies on: line carries a title the relied-on requirement no longer has.",
 		"stale link title{s}", "copy the relied-on requirement's current title, or drop the title",

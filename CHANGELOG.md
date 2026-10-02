@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Links work between active changes.** A change's link resolves against its own requirements, then the current requirements it keeps, and then the requirements of other active changes: exactly one declaring change resolves it, several report the new `SPEC_LINK_AMBIGUOUS` error. The relying change depends on the other one; an optional `## Depends on` proposal section adds dependencies a link cannot express (`CHANGE_DEPENDENCY_UNKNOWN` for an unknown name), and changes that depend on each other warn with `CHANGE_DEPENDENCY_CYCLE`. Dependencies are derived on every run, never stored. See [Links between active changes](https://jensvansteen.github.io/stele/guide/spec-links#links-between-active-changes).
+- `stele index` lists a link to another active change with that change as its `scope`, and the upstream change's index lists its dependents in `reliedOnBy`. Review snapshots and every change of `ProjectSnapshotV1` carry `dependsOn` and `dependedOnBy`, each `{ changeId, stage, links, declared }`, beside `blockedBy`. Dependents never change the upstream change's review digest.
+- Archive eligibility gains the blockers `UPSTREAM_UNARCHIVED`, while a change it depends on is active, and `DEPENDENCY_CYCLE`. Planning, implementation, and verification stay independent of the upstream change.
+- A change that modifies a current requirement another active change relies on reports `SPEC_LINK_UPSTREAM_CHANGED` for it, and one that removes it the new `SPEC_LINK_REMOVED_ELSEWHERE` warning.
+- **Folders name the changes that fill them in.** Each `folders` entry of `ProjectSnapshotV1` carries `changes`, `{ changeId, stage }` for every active change whose delta specs declare its capability, on every page.
+- **Reviews can be selected by folder.** `stele review --path domain/charges`, the MCP review tools, and the workspace host's `api/snapshot?change=ID&path=` and `specs=1&path=` accept a capability folder and select every specification at or below it, on segment boundaries.
+
 ## 0.1.0-rc.20 — Release candidate
 
 - The embedded review renderer is `@stele/review-ui` `0.1.0-rc.7`: readable attention items and the whole proposal by default; soft line breaks in restricted Markdown; previous/next buttons for screens and components in the visual review; reference notes, folder purposes as tree subtitles, and Relies on / Used by blocks; capability breadcrumbs, in-flight change status in the tree, and folder pages.

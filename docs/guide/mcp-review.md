@@ -139,7 +139,7 @@ The page loads `workspace/stylex.css` and a host-written module that calls `moun
 |---|---|
 | `api/session` | `{ schemaVersion: 1, mode: "workspace", remote, viewer?, routes }`: whether the request came through [Tailscale Serve](#remote-review-through-tailscale-serve), its viewer's `reviewer` and `login`, and every route the host grants, so a renderer shows an honest unavailable state for a missing one. |
 | `api/changes` | `{ revision, dirty, changes: [{ id, stage, tasks: { done, total }, archived: false }], archived: [{ id, archivedAs, date, capabilities }] }`: the active changes of the project snapshot by identity and the folders under `openspec/changes/archive/`, newest first. |
-| `api/snapshot?change=ID&phase=` | The `ReviewSnapshotV1` of a change, or of the current specifications with `specs=1`, with optional `path`, `requirement`, or `scenario`. |
+| `api/snapshot?change=ID&phase=` | The `ReviewSnapshotV1` of a change, or of the current specifications with `specs=1`, with optional `path`, `requirement`, or `scenario`. `path` is a specification file, or a capability folder such as `domain/charges`, which selects every specification of the scope at or below it on a segment boundary. |
 | `api/ui?change=ID&phase=` | The change's `UiReviewV1`. |
 | `media/<sha256 hex>?change=ID` | A medium the named change (or, with `specs=1`, the current specifications) references, from the workspace or [artifact storage](#media-from-artifact-storage), as for a review host: captures, previews, thumbnails, baselines, design images, and attachments. |
 | `api/media/<sha256 hex>?change=ID` | Where the host serves that medium from, or why it cannot, as for a review host. |
@@ -196,6 +196,9 @@ npx stele review --change my-change --json
 npx stele review --change my-change --phase plan --json
 npx stele review --change my-change --scenario scn.example.0123456789ab --json
 npx stele review --specs --path openspec/specs/example/spec.md --output-file review.json
+npx stele review --change my-change --path domain/charges --json
 ```
+
+A `--path` that names a capability folder relative to `openspec/specs/`, such as `domain/charges`, selects every specification of the scope whose capability is that folder or lies below it, but not `domain/charges-archive`. The snapshot names the folder as its `selection.path`. The MCP review tools accept the same paths.
 
 See [`stele review`](/reference/cli#stele-review) for every option.

@@ -200,3 +200,50 @@ func TestLongPurposeIsBounded(t *testing.T) {
 		t.Fatalf("purpose = %d bytes, truncated %v", len(folder.Purpose), folder.PurposeTruncated)
 	}
 }
+
+// @verifies scn.projectsnapshot.eb9008c47518.unit
+func TestFoldersNameTheChangesThatFillThemIn(t *testing.T) {
+	root := bookFixture(t)
+	for _, folder := range []string{"domain/charges", "domain/charges/fee-kinds", "domain/charges/discounts"} {
+		writeFixture(t, root, "openspec/specs/"+folder+"/README.md", "# "+folder+"\n\nPlanned.\n")
+	}
+	writeFixture(t, root, "openspec/specs/README.md", "# Specifications\n")
+	writeFixture(t, root, "openspec/specs/alpha/README.md", "# Alpha\n")
+	addition := func(capability, id string) string {
+		return deltaLinkSpec("ADDED", linkRequirement("Plan "+capability, id, "plan "+capability))
+	}
+	writeFixture(t, root, "openspec/changes/charges/specs/domain/charges/fee-kinds/spec.md",
+		addition("domain/charges/fee-kinds", "req.domainchargesfeekinds.111111111111"))
+	writeFixture(t, root, "openspec/changes/pricing/specs/domain/charges/fee-kinds/spec.md",
+		addition("domain/charges/fee-kinds", "req.domainchargesfeekinds.222222222222"))
+	writeFixture(t, root, "openspec/changes/pricing/specs/alpha/spec.md",
+		addition("alpha", "req.alpha.333333333333"))
+	plain := mustProject(t, bookFixture(t), ProjectRequest{})
+	complete := mustProject(t, root, ProjectRequest{})
+	outline := mustProject(t, root, ProjectRequest{Outline: true})
+	for _, snapshot := range []ProjectSnapshotV1{complete, outline} {
+		stage := func(id string) string { return projectStage(t, snapshot, id) }
+		got := map[string]string{}
+		for _, folder := range snapshot.Folders {
+			got[folder.Path] = mustJSON(t, folder.Changes) + " " + map[bool]string{true: "planned"}[folder.Planned]
+		}
+		want := map[string]string{
+			".": "null ",
+			"alpha": `[{"changeId":"grow","stage":"` + stage("grow") + `"},` +
+				`{"changeId":"pricing","stage":"` + stage("pricing") + `"}] `,
+			"domain/charges":           "null planned",
+			"domain/charges/discounts": "null planned",
+			"domain/charges/fee-kinds": `[{"changeId":"charges","stage":"` + stage("charges") + `"},` +
+				`{"changeId":"pricing","stage":"` + stage("pricing") + `"}] planned`,
+		}
+		for path, value := range want {
+			if got[path] != value {
+				t.Fatalf("%s = %s, want %s", path, got[path], value)
+			}
+		}
+	}
+	if outline.Digest != complete.Digest || len(complete.Capabilities) != len(plain.Capabilities) ||
+		complete.AttentionTotal == 0 && plain.AttentionTotal != 0 {
+		t.Fatal("folder changes must not change the book or the digest across pages")
+	}
+}

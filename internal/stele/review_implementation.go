@@ -501,7 +501,7 @@ func filterReviewSpecifications(
 ) []ReviewSpecification {
 	filtered := make([]ReviewSpecification, 0, len(specifications))
 	for _, specification := range specifications {
-		if selection.Path != "" && specification.Path != selection.Path {
+		if !reviewPathCovers(selection.Path, specification.Path) {
 			continue
 		}
 		specification.Requirements = filterReviewRequirements(specification.Requirements, selection)

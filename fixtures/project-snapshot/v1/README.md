@@ -18,6 +18,10 @@ and they ship in the `@jensvansteen/stele-spec` package.
   `cart` requirement "Add a book to the cart" relies on the capability
   `catalog` and the planned folder `loyalty`, so it carries
   `reliesOnCapabilities` and both targets carry `reliedOnBy`.
+  The `catalog` folder lists `search`, the change that modifies it, in its
+  `changes`. The `order-history` requirement relies on the `gift-cards`
+  requirement, so `order-history` carries `dependsOn` and `gift-cards`
+  carries `dependedOnBy`, each with the other's stage and the link.
 - `project-outline.json`: the outline page of the same state.
 - `project-capability.json`: the `catalog` page of the same state.
 - `project-sources.json`: the complete snapshot of `rentals`, a project that

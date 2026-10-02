@@ -66,6 +66,10 @@ type ProjectChange struct {
 	AttentionTotal int                 `json:"attentionTotal"`
 	Capabilities   []string            `json:"capabilities"`
 	Error          *ProjectChangeError `json:"error,omitempty"`
+	// DependsOn and DependedOnBy are the active changes this change depends
+	// on and that depend on it; absent when empty.
+	DependsOn    []ChangeDependency `json:"dependsOn,omitempty"`
+	DependedOnBy []ChangeDependency `json:"dependedOnBy,omitempty"`
 }
 
 // change composes one active change. A change Stele cannot compose stays

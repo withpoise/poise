@@ -36,6 +36,9 @@ type Index struct {
 	// changeSources are each change scope's change-level references, by
 	// scope ID, for reviews.
 	changeSources map[string][]SourceRef
+	// changes is the dependency graph of the active changes when a change
+	// scope is indexed, for reviews.
+	changes *changeGraph
 }
 
 // IndexUiScope is one UI verification scope with its implementation surfaces
@@ -272,6 +275,9 @@ func BuildIndex(input IndexInput) Index {
 		})
 		index.Scopes = append(index.Scopes, indexed)
 		index.changeSources[scope.Scope.ID] = scope.Parsed.ChangeSources
+		if scope.Parsed.changes != nil {
+			index.changes = scope.Parsed.changes
+		}
 		versions := indexSpecFiles(&index, scope)
 		for _, requirement := range scope.Parsed.Requirements {
 			if !input.Selection.appliesTo(requirement.Targeted, requirement.Targets) {
@@ -293,7 +299,8 @@ func BuildIndex(input IndexInput) Index {
 				requirement.targetsDeclared, requirement.DeclaredTargets, requirement.Targets)
 			entry.ReliesOn = indexReliesOn(requirement)
 			entry.ReliesOnCapabilities = indexReliesOnCapabilities(requirement)
-			entry.ReliedOnBy = reliedOnBy[specLinkKey(scope.Scope.ID, requirement.ID)]
+			entry.ReliedOnBy = withDependents(reliedOnBy[specLinkKey(scope.Scope.ID, requirement.ID)],
+				scope.Parsed.changes, scope.Scope.ID, requirement.ID)
 			entry.impact = indexLinkEnds(scope.Parsed.links.impact[requirement.ID])
 			entry.sources = requirement.Sources
 			for _, scenario := range requirement.Scenarios {

@@ -170,6 +170,9 @@ func resolveSpecLinks(root string, scope verificationScope, parsed *ParsedSpecs)
 	}
 	if !scope.currentSpecs {
 		resolver.loadCurrent()
+		resolver.changes = loadChangeGraph(root, scope)
+		parsed.changes = resolver.changes
+		parsed.Diagnostics = append(parsed.Diagnostics, resolver.changes.dependencyDiagnostics(scope.changeID)...)
 	}
 	for index := range parsed.Requirements {
 		requirement := &parsed.Requirements[index]
@@ -181,6 +184,7 @@ func resolveSpecLinks(root string, scope verificationScope, parsed *ParsedSpecs)
 	if !scope.currentSpecs {
 		resolver.resolveUntouched()
 		resolver.reportImpact()
+		resolver.reportRemovedElsewhere()
 	}
 	parsed.links = resolver.graph
 }
@@ -203,6 +207,8 @@ type linkResolver struct {
 	// change, loaded on first use.
 	elsewhere map[string]string
 	graph     specLinkGraph
+	// changes is the dependency graph of the active changes, for a change.
+	changes *changeGraph
 }
 
 // loadCurrent adds the current requirements the change neither declares nor
@@ -238,6 +244,12 @@ func (resolver *linkResolver) loadCurrent() {
 // resolveOwn resolves one link of a requirement the scope declares.
 func (resolver *linkResolver) resolveOwn(requirement *Requirement, link *SpecLink) {
 	target, found := resolver.view[link.ID]
+	if !found && resolver.changes != nil {
+		target, found = resolver.resolveElsewhere(link)
+		if !found && resolver.ambiguous(link) {
+			return
+		}
+	}
 	if !found {
 		resolver.parsed.Diagnostics = append(resolver.parsed.Diagnostics, diagnostic("SPEC_LINK_UNKNOWN", "error",
 			resolver.unknownMessage(*requirement, link.ID), link.Source.Path, link.Source.Line, ""))
@@ -365,6 +377,7 @@ func (resolver *linkResolver) reportImpact() {
 			item.detail = fmt.Sprintf("relied on by %s %q (%s)", relying.ID, relying.Title, end.Capability)
 			resolver.parsed.Diagnostics = append(resolver.parsed.Diagnostics, item)
 		}
+		resolver.reportImpactElsewhere(requirement)
 	}
 }
 

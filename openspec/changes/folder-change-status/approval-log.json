@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:f29219ee7106fb3900b00a54dd5f70b663f01c4b1e066742db1abe3b40fc37d1",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-02",
+      "via": "agent-confirmed",
+      "revision": "d0a75d3f276d3855a18b3c30b62ffcdba244cbba",
+      "scope": {
+        "kind": "change",
+        "id": "folder-change-status"
+      },
+      "reviewDigest": "sha256:449b41329676aac064a86d6d25fe625048035c95dce9c6ab5c0a60fa7929e92a",
+      "entries": [
+        {
+          "id": "scn.projectsnapshot.eb9008c47518.unit",
+          "outcome": "approved",
+          "digest": "sha256:211350d032c4f5bd1eecd53b0a4c936d9c5bc889e82bb5f9dee94631a6d180eb",
+          "scenario": "scn.projectsnapshot.eb9008c47518",
+          "level": "unit",
+          "rationale": "Matching change capabilities to folders, stages, paging, and the digest are in-process composition over a temporary project."
+        },
+        {
+          "id": "scn.reviewservice.67c561e94e26.unit",
+          "outcome": "approved",
+          "digest": "sha256:ba5ef9c31b8305f5aa047d8cebb7b302714c6c71258453a4bc44cecbade8c1a6",
+          "scenario": "scn.reviewservice.67c561e94e26",
+          "level": "unit",
+          "rationale": "Folder matching on segment boundaries and the filtered snapshot are in-process review composition over temporary files."
+        },
+        {
+          "id": "scn.reviewservice.67c561e94e26.unit.2",
+          "outcome": "approved",
+          "digest": "sha256:27ba672eddc054540d53ec17de7216d16cebf43a211b02b6d708845fd5323523",
+          "scenario": "scn.reviewservice.67c561e94e26",
+          "level": "unit",
+          "rationale": "Distinct risk the composition test cannot cover: the workspace host's query parsing must pass a folder, with and without a trailing slash, through unchanged for both change and specs; the host is exercised in process with httptest and compared with the CLI output."
+        },
+        {
+          "id": "scn.reviewservice.a9588959296c.unit",
+          "outcome": "approved",
+          "digest": "sha256:ce3d46bf0be3795d493c7d4021adf989ecfbb71b7be865b3fe8fe772adf04df7",
+          "scenario": "scn.reviewservice.a9588959296c",
+          "level": "unit",
+          "rationale": "Rejecting an empty folder selection and a requirement outside it happens in selection validation before composition; the in-process CLI entry point shows the exit code and empty output."
+        }
+      ],
+      "scenarios": {
+        "scn.projectsnapshot.eb9008c47518": "Show the changes that fill in planned and specified folders - **WHEN** a project snapshot and its outline are composed for a project with the planned folders `domain/charges/charge-types` and `domain/charges/discounts` and the specified folder `catalog`, where the active change `charges` adds `domain/charges/charge-types`, the active change `pricing` adds the same capability and modifies `catalog`, and no change touches `domain/charges/discounts` or the folder `domain/charges` - **THEN** `domain/charges/charge-types` lists `charges` and then `pricing`, each with its stage in the snapshot, `catalog` lists `pricing`, `domain/charges/discounts`, `domain/charges`, and `.` carry no `changes`, every folder keeps its `planned` value, and the outline carries the same lists and digest",
+        "scn.reviewservice.67c561e94e26": "Read a folder of a change and of the current specifications - **WHEN** a change specifies `domain/charges/charge-types`, `domain/charges/discounts`, and `domain/charges-archive`, the current specifications hold `domain/charges/charge-types` and `catalog`, and `stele review --change \u003cchange\u003e --path domain/charges --json`, the host's `api/snapshot?change=\u003cchange\u003e\u0026path=domain/charges/`, and its `api/snapshot?specs=1\u0026path=domain/charges` run - **THEN** the change snapshots present the specifications of `domain/charges/charge-types` and `domain/charges/discounts` and not `domain/charges-archive`, the CLI and the host return the same snapshot with `selection.path` `domain/charges`, and the current-specifications snapshot presents only `domain/charges/charge-types`",
+        "scn.reviewservice.a9588959296c": "Reject a folder that selects nothing - **WHEN** `stele review --change \u003cchange\u003e --path domain/billing` runs for a change that specifies nothing below `domain/billing`, and `--path domain/charges --requirement \u003cid\u003e` runs for a requirement of `catalog` - **THEN** both exit with an error naming the selection and print no snapshot"
+      }
+    }
+  ]
+}

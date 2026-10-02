@@ -54,16 +54,54 @@ Links are checked in the specifications stage of `stele verify`, `stele validate
 | A line that names neither one requirement ID nor one capability path, has an unclosed title, names its own requirement or capability, or repeats an ID or path | `SPEC_LINK_MALFORMED` | Error |
 | A line outside a requirement heading's metadata block | `SPEC_LINK_MISPLACED` | Error |
 | A link to an ID the scope does not declare, or to a path that is neither a capability nor a planned folder | `SPEC_LINK_UNKNOWN` | Error |
+| A link of a change to an ID that several other active changes declare, and neither the change nor the current specifications | `SPEC_LINK_AMBIGUOUS` | Error |
 | A change removes a requirement that current requirements rely on | `SPEC_LINK_REMOVED` | Error |
 | A link title that no longer matches the relied-on requirement | `SPEC_LINK_TITLE_STALE` | Warning |
-| A change modifies a requirement that current requirements rely on | `SPEC_LINK_UPSTREAM_CHANGED` | Warning |
+| A change modifies a requirement that current requirements, or requirements of another active change, rely on | `SPEC_LINK_UPSTREAM_CHANGED` | Warning |
+| A change removes a current requirement that another active change relies on | `SPEC_LINK_REMOVED_ELSEWHERE` | Warning |
+| A `## Depends on` entry names the change itself, or no active or archived change | `CHANGE_DEPENDENCY_UNKNOWN` | Warning |
+| Active changes depend on each other | `CHANGE_DEPENDENCY_CYCLE` | Warning |
 | A `Depends-On:` or `Depends on:` line in a requirement or scenario | `SPEC_LINK_PROSE` | Warning |
 
 ### What a link resolves against
 
-For the current specifications, a link resolves against every requirement under `openspec/specs`. For a change, it resolves against the specifications as they will be once the change is archived: the change's own requirements, and every current requirement the change does not remove. A link to a requirement the change modifies resolves to the change's version.
+For the current specifications, a link resolves against every requirement under `openspec/specs`; when only an active change declares the ID, `SPEC_LINK_UNKNOWN` names that change. For a change, a link resolves in three layers, each used only when the ones before it do not declare the ID:
 
-Other active changes are not part of that view. When only another active change declares the ID, `SPEC_LINK_UNKNOWN` names that change: archive it first, or plan the rule and the feature that relies on it in one change. A change may span several capabilities.
+1. the change's own requirements, so a link to a requirement the change modifies resolves to the change's version;
+2. every current requirement the change does not remove;
+3. the requirements that other active changes declare. Exactly one such change resolves the link to its requirement, with that change as the link's scope; several make it `SPEC_LINK_AMBIGUOUS`.
+
+Because IDs survive archiving, a link to another change's requirement resolves to the current specifications once that change is archived, without an edit.
+
+## Links between active changes
+
+A feature change can rely on rules that another active change is still planning, like "blocked by" between issues. A domain change `charges` adds `domain/charges/fee-kinds`; the app change `admin-charges` relies on it before `charges` is archived:
+
+```markdown
+### Requirement: Show the fees of a property
+<!-- id: req.appsadminfees.2b3c4d5e6f7a -->
+<!-- relies-on: req.domainchargesfeekinds.1a2b3c4d5e6f (Keep one list of fee kinds) -->
+```
+
+The link makes `admin-charges` depend on `charges`. Stele derives the dependency from the links on every run and never stores it:
+
+- `stele index --change admin-charges` lists the link as `linked` with scope `charges`; `stele index --change charges` lists the `admin-charges` requirement in `reliedOnBy`. The language server's hover names the upstream change.
+- Review snapshots of both changes, and every change of the project snapshot, carry `dependsOn` and `dependedOnBy`: the other change, its lifecycle stage, and the links between them. See the [project snapshot reference](/reference/project-snapshot#changes).
+- Only archive is ordered: `stele archive --change admin-charges` is refused with `UPSTREAM_UNARCHIVED` while `charges` is active. Archive `charges` first; the links of `admin-charges` then resolve to the current specifications. Planning, implementation, and verification of both changes stay independent, and the evidence of `admin-charges` may use the real rule or a stub, as for any link.
+- A change that modifies a current requirement another active change relies on reports `SPEC_LINK_UPSTREAM_CHANGED`, and one that removes it `SPEC_LINK_REMOVED_ELSEWHERE`, both naming the relying change. When `charges` drops a requirement from its delta, the link in `admin-charges` becomes `SPEC_LINK_UNKNOWN`. None of these makes an approval, evidence, or human review stale, and a change that starts or stops relying on `charges` never changes the review digest of `charges`.
+- Changes that depend on each other report `CHANGE_DEPENDENCY_CYCLE`, and none of them can be archived (`DEPENDENCY_CYCLE`): move the requirements into one change, or drop a link.
+
+### Declare a dependency in the proposal
+
+Some dependencies have no link to carry them, such as relying on the new behavior of a current requirement that `charges` modifies: that link resolves to the current version. Name the change in an optional `## Depends on` section of the proposal, one change per list item:
+
+```markdown
+## Depends on
+
+- charges
+```
+
+A declared dependency joins the derived ones in `dependsOn`, with `declared: true`, and in the archive order. An entry that names an archived change (`openspec/changes/archive/<date>-charges`) is satisfied. One that names the change itself, or no active or archived change, is reported as `CHANGE_DEPENDENCY_UNKNOWN`. Other lines of the section are prose.
 
 ### Removing a relied-on requirement
 

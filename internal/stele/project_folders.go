@@ -16,6 +16,9 @@ import (
 type ProjectFolder struct {
 	Path    string `json:"path"`
 	Planned bool   `json:"planned"`
+	// Changes lists the active changes whose delta specs declare this
+	// folder's capability, with their stages; every page carries it.
+	Changes []ProjectFolderChange `json:"changes,omitempty"`
 	// Purpose is the first paragraph of the README, bounded to
 	// projectPurposeLimit bytes; every page carries it.
 	Purpose          string        `json:"purpose,omitempty"`
@@ -196,6 +199,27 @@ func readmeParagraph(run []string) string {
 		trimmed = append(trimmed, strings.TrimSpace(line))
 	}
 	return strings.Join(trimmed, "\n")
+}
+
+// ProjectFolderChange is an active change that fills in a folder.
+type ProjectFolderChange struct {
+	ChangeID string `json:"changeId"`
+	Stage    string `json:"stage"`
+}
+
+// attachFolderChanges gives each folder but the specs root the active
+// changes whose delta specs declare its capability, in change ID order.
+//
+// @implements req.projectsnapshot.b89e416c4958
+func attachFolderChanges(snapshot *ProjectSnapshotV1) {
+	for index := range snapshot.Folders {
+		folder := &snapshot.Folders[index]
+		for _, change := range snapshot.Changes {
+			if folder.Path != "." && slices.Contains(change.Capabilities, folder.Path) {
+				folder.Changes = append(folder.Changes, ProjectFolderChange{ChangeID: change.ID, Stage: change.Stage})
+			}
+		}
+	}
 }
 
 // withoutReadmeText returns the folders without their README text, for

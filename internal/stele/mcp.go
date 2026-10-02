@@ -268,6 +268,9 @@ func (backend *diskMCPReviewBackend) validateSelection(selection ReviewSelection
 	if clean == ".." || strings.HasPrefix(clean, ".."+string(filepath.Separator)) {
 		return fmt.Errorf("review path %q is outside the configured project", selection.Path)
 	}
+	if isReviewFolder(filepath.ToSlash(clean)) {
+		return nil // A capability folder names no file; the review checks it against the scope.
+	}
 	resolved, err := filepath.EvalSymlinks(filepath.Join(backend.root, clean))
 	if err != nil {
 		return fmt.Errorf("resolve review path %q: %w", selection.Path, err)
