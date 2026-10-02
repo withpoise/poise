@@ -11,11 +11,11 @@
           "placement": "internal/stele/project_lineage_test.go",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-10-01",
-            "digest": "sha256:028341576c240569f35bb974245528b58aeab7fbfa9b429eaa0d129eec392b38",
+            "date": "2026-10-02",
+            "digest": "sha256:afcc0efbf2b4b946a360960b2955292856d76739f8e22fe1850c85620f209c71",
             "via": "agent-confirmed",
-            "revision": "5cc5651de404dc6df0e94bf5c4e11c1d6b0cc4fa",
-            "decision": "sha256:dbfdbe606a99edd459c19288f072b50da1576f0655990cfc1789eaa295c0edd0"
+            "revision": "0f341222c9a5141e69caeee8feeaa8d2989cfff4",
+            "decision": "sha256:ee9e8db0de97de42e623c3f810db975bddd22eacb76d0f2476ad765a6976c8b6"
           }
         }
       ]
@@ -29,11 +29,11 @@
           "placement": "tests/cli.test.mts, beside the stele project tests",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-10-01",
-            "digest": "sha256:cb0a958510b0863dfddd4ccec84372a8ae038c041c80877d8bc0bb9a32d044a0",
+            "date": "2026-10-02",
+            "digest": "sha256:091cd40a705b663a19d5ece2d197b17b1dc719f610b697c0364420d2e0542b13",
             "via": "agent-confirmed",
-            "revision": "5cc5651de404dc6df0e94bf5c4e11c1d6b0cc4fa",
-            "decision": "sha256:dbfdbe606a99edd459c19288f072b50da1576f0655990cfc1789eaa295c0edd0"
+            "revision": "0f341222c9a5141e69caeee8feeaa8d2989cfff4",
+            "decision": "sha256:ee9e8db0de97de42e623c3f810db975bddd22eacb76d0f2476ad765a6976c8b6"
           }
         }
       ]
@@ -47,11 +47,11 @@
           "placement": "internal/stele/review_sources_test.go",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-10-01",
-            "digest": "sha256:9c337a1ccb5621ab0954db6fa3cb93f13025d0f897c74efcdfa40fbb67bb2b4c",
+            "date": "2026-10-02",
+            "digest": "sha256:a8418e99cf264c9a6f03f4a2d474bfefb42fc68b1d9b42e32162d9a7209f638e",
             "via": "agent-confirmed",
-            "revision": "5cc5651de404dc6df0e94bf5c4e11c1d6b0cc4fa",
-            "decision": "sha256:dbfdbe606a99edd459c19288f072b50da1576f0655990cfc1789eaa295c0edd0"
+            "revision": "0f341222c9a5141e69caeee8feeaa8d2989cfff4",
+            "decision": "sha256:ee9e8db0de97de42e623c3f810db975bddd22eacb76d0f2476ad765a6976c8b6"
           }
         }
       ]
@@ -83,11 +83,11 @@
           "placement": "internal/stele/sources_proposal_test.go",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-10-01",
-            "digest": "sha256:f7a2175bfffda059abd23b7d7eb7ed7f15003dfe4fdb6e45417639c56f4796a9",
+            "date": "2026-10-02",
+            "digest": "sha256:215cbc813b1c9c1277be39744b4b22e658421e7c1b702475408be383bec90878",
             "via": "agent-confirmed",
-            "revision": "5cc5651de404dc6df0e94bf5c4e11c1d6b0cc4fa",
-            "decision": "sha256:dbfdbe606a99edd459c19288f072b50da1576f0655990cfc1789eaa295c0edd0"
+            "revision": "0f341222c9a5141e69caeee8feeaa8d2989cfff4",
+            "decision": "sha256:ee9e8db0de97de42e623c3f810db975bddd22eacb76d0f2476ad765a6976c8b6"
           }
         },
         {
@@ -97,11 +97,11 @@
           "placement": "internal/stele/sources_proposal_test.go, using the openSpec helper",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-10-01",
-            "digest": "sha256:16e6318c4cc0dfaaa272a462b4b0cbba1959d045e6549ea41e1911aa80f8f072",
+            "date": "2026-10-02",
+            "digest": "sha256:1c6b58339f2fbb8b7bdcbc24ae27c8d736e7dfc3be35256d53035c1587b630d4",
             "via": "agent-confirmed",
-            "revision": "5cc5651de404dc6df0e94bf5c4e11c1d6b0cc4fa",
-            "decision": "sha256:dbfdbe606a99edd459c19288f072b50da1576f0655990cfc1789eaa295c0edd0"
+            "revision": "0f341222c9a5141e69caeee8feeaa8d2989cfff4",
+            "decision": "sha256:ee9e8db0de97de42e623c3f810db975bddd22eacb76d0f2476ad765a6976c8b6"
           }
         }
       ]
@@ -133,11 +133,11 @@
           "placement": "internal/stele/sources_refs_test.go, table-driven",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-10-01",
-            "digest": "sha256:0986f6234930abf64005ee59be88f706df2a36c57f9648d98b8fa35e6297797f",
+            "date": "2026-10-02",
+            "digest": "sha256:ef836044e5a0c84a0bd1860238847345edac15665d64ed1868377ee5f510bad5",
             "via": "agent-confirmed",
-            "revision": "5cc5651de404dc6df0e94bf5c4e11c1d6b0cc4fa",
-            "decision": "sha256:dbfdbe606a99edd459c19288f072b50da1576f0655990cfc1789eaa295c0edd0"
+            "revision": "0f341222c9a5141e69caeee8feeaa8d2989cfff4",
+            "decision": "sha256:ee9e8db0de97de42e623c3f810db975bddd22eacb76d0f2476ad765a6976c8b6"
           }
         }
       ]
@@ -169,11 +169,11 @@
           "placement": "internal/stele/sources_lock_test.go",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-10-01",
-            "digest": "sha256:52eeaaf364e8775550440ff721142f2bd61b918be2efa339bc2fad33214e2e30",
+            "date": "2026-10-02",
+            "digest": "sha256:319b3fbf483ed0e1bd3eff9d23fe498b6e3edea65cb9f72a222ccd4daf2e6eb4",
             "via": "agent-confirmed",
-            "revision": "5cc5651de404dc6df0e94bf5c4e11c1d6b0cc4fa",
-            "decision": "sha256:dbfdbe606a99edd459c19288f072b50da1576f0655990cfc1789eaa295c0edd0"
+            "revision": "0f341222c9a5141e69caeee8feeaa8d2989cfff4",
+            "decision": "sha256:ee9e8db0de97de42e623c3f810db975bddd22eacb76d0f2476ad765a6976c8b6"
           }
         }
       ]
@@ -187,11 +187,11 @@
           "placement": "internal/stele/sources_verify_test.go, a new file beside sources_lock_test.go",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-10-01",
-            "digest": "sha256:1e055d7adf4600743db92216d6870b116e79aac3cf97d1e8095720726d918ab7",
+            "date": "2026-10-02",
+            "digest": "sha256:0afdbe5782c3b98e70f4a251cc62fbea079c7b1ea67f6543ac3041a9ee6a30cf",
             "via": "agent-confirmed",
-            "revision": "5cc5651de404dc6df0e94bf5c4e11c1d6b0cc4fa",
-            "decision": "sha256:dbfdbe606a99edd459c19288f072b50da1576f0655990cfc1789eaa295c0edd0"
+            "revision": "0f341222c9a5141e69caeee8feeaa8d2989cfff4",
+            "decision": "sha256:ee9e8db0de97de42e623c3f810db975bddd22eacb76d0f2476ad765a6976c8b6"
           }
         }
       ]
@@ -205,11 +205,11 @@
           "placement": "internal/stele/sources_refs_test.go, table-driven",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-10-01",
-            "digest": "sha256:7a0b930c87ad09caa5524faf84dd116b34d6512e0a43ea319806982971fc0b3e",
+            "date": "2026-10-02",
+            "digest": "sha256:faedeb0f1d40b0e94f67438d00155994df2ec677bbfb6863eed95c6f3e0aa9bc",
             "via": "agent-confirmed",
-            "revision": "5cc5651de404dc6df0e94bf5c4e11c1d6b0cc4fa",
-            "decision": "sha256:dbfdbe606a99edd459c19288f072b50da1576f0655990cfc1789eaa295c0edd0"
+            "revision": "0f341222c9a5141e69caeee8feeaa8d2989cfff4",
+            "decision": "sha256:ee9e8db0de97de42e623c3f810db975bddd22eacb76d0f2476ad765a6976c8b6"
           }
         }
       ]
@@ -241,11 +241,11 @@
           "placement": "internal/stele/sources_refs_test.go, table-driven",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-10-01",
-            "digest": "sha256:f55f9a5f4556835e83a986c6517c7669864bcc41f0f35ae4ec5ea98d98316edc",
+            "date": "2026-10-02",
+            "digest": "sha256:d42d92b3cea8217423748f69af561466dce60517378b959acc12cc49bd60c622",
             "via": "agent-confirmed",
-            "revision": "5cc5651de404dc6df0e94bf5c4e11c1d6b0cc4fa",
-            "decision": "sha256:dbfdbe606a99edd459c19288f072b50da1576f0655990cfc1789eaa295c0edd0"
+            "revision": "0f341222c9a5141e69caeee8feeaa8d2989cfff4",
+            "decision": "sha256:ee9e8db0de97de42e623c3f810db975bddd22eacb76d0f2476ad765a6976c8b6"
           }
         }
       ]
@@ -277,11 +277,11 @@
           "placement": "internal/stele/sources_lock_test.go, composing the review as review_sources_test.go does",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-10-01",
-            "digest": "sha256:e47606067b5c4730536ba6582ed93eef2a6b1fafc5f3df0396df671316487222",
+            "date": "2026-10-02",
+            "digest": "sha256:68c466b378ebaeeebed9fb637aa916ec2907a210f3aa4aea8ff474da036bb949",
             "via": "agent-confirmed",
-            "revision": "5cc5651de404dc6df0e94bf5c4e11c1d6b0cc4fa",
-            "decision": "sha256:dbfdbe606a99edd459c19288f072b50da1576f0655990cfc1789eaa295c0edd0"
+            "revision": "0f341222c9a5141e69caeee8feeaa8d2989cfff4",
+            "decision": "sha256:ee9e8db0de97de42e623c3f810db975bddd22eacb76d0f2476ad765a6976c8b6"
           }
         }
       ]
@@ -295,11 +295,11 @@
           "placement": "internal/stele/sources_refs_test.go, beside the misplaced-line case",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-10-01",
-            "digest": "sha256:8016c81b5539ab53cc796fbe002295b3a0f1dbbdb198869284862c8917655e29",
+            "date": "2026-10-02",
+            "digest": "sha256:5a152d589a6f9dd9d2c8bc4a696279c7e7dc605c8df97abdbe3c0c5512c4b3da",
             "via": "agent-confirmed",
-            "revision": "5cc5651de404dc6df0e94bf5c4e11c1d6b0cc4fa",
-            "decision": "sha256:dbfdbe606a99edd459c19288f072b50da1576f0655990cfc1789eaa295c0edd0"
+            "revision": "0f341222c9a5141e69caeee8feeaa8d2989cfff4",
+            "decision": "sha256:ee9e8db0de97de42e623c3f810db975bddd22eacb76d0f2476ad765a6976c8b6"
           }
         }
       ]
@@ -313,11 +313,11 @@
           "placement": "internal/stele/sources_config_test.go, composing the project snapshot as project_lineage_test.go does",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-10-01",
-            "digest": "sha256:6f447d3fe13cbb622f143db9485d00144ef1d8aa99dfcd6ea98466e88267edb7",
+            "date": "2026-10-02",
+            "digest": "sha256:c54f480f366343c5b107786e9e3896ce82af505c97bafb34c69d34c6761626bb",
             "via": "agent-confirmed",
-            "revision": "5cc5651de404dc6df0e94bf5c4e11c1d6b0cc4fa",
-            "decision": "sha256:dbfdbe606a99edd459c19288f072b50da1576f0655990cfc1789eaa295c0edd0"
+            "revision": "0f341222c9a5141e69caeee8feeaa8d2989cfff4",
+            "decision": "sha256:ee9e8db0de97de42e623c3f810db975bddd22eacb76d0f2476ad765a6976c8b6"
           }
         }
       ]
@@ -331,11 +331,11 @@
           "placement": "internal/stele/sources_policy_test.go",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-10-01",
-            "digest": "sha256:15e9cc955d78f25d448ffe8ba20c13ea42a58961ae6d431da0db11fdc640c6e6",
+            "date": "2026-10-02",
+            "digest": "sha256:969028e148a85ddf363f34a90e02d5e46d18916c1f3cd5757e24e2e82e01e634",
             "via": "agent-confirmed",
-            "revision": "5cc5651de404dc6df0e94bf5c4e11c1d6b0cc4fa",
-            "decision": "sha256:dbfdbe606a99edd459c19288f072b50da1576f0655990cfc1789eaa295c0edd0"
+            "revision": "0f341222c9a5141e69caeee8feeaa8d2989cfff4",
+            "decision": "sha256:ee9e8db0de97de42e623c3f810db975bddd22eacb76d0f2476ad765a6976c8b6"
           }
         }
       ]
@@ -403,11 +403,11 @@
           "placement": "internal/stele/sources_refs_test.go, beside the existing format cases",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-10-01",
-            "digest": "sha256:df47b0748aa4f298fc3a98ad1585a2efe73e0f34c8fdab6906eab55344ebc004",
+            "date": "2026-10-02",
+            "digest": "sha256:bcd861e6bf2d5f1505e1cc81c31e5464d9961f2edb2634530ad93b5e599679b5",
             "via": "agent-confirmed",
-            "revision": "5cc5651de404dc6df0e94bf5c4e11c1d6b0cc4fa",
-            "decision": "sha256:dbfdbe606a99edd459c19288f072b50da1576f0655990cfc1789eaa295c0edd0"
+            "revision": "0f341222c9a5141e69caeee8feeaa8d2989cfff4",
+            "decision": "sha256:ee9e8db0de97de42e623c3f810db975bddd22eacb76d0f2476ad765a6976c8b6"
           }
         },
         {
@@ -417,11 +417,11 @@
           "placement": "internal/stele/sources_refs_test.go, using the openSpec helper",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-10-01",
-            "digest": "sha256:a45e6ce0a62347fa5a768f71b982dd4dec429a100f712f18fdb432a1be1b2dbb",
+            "date": "2026-10-02",
+            "digest": "sha256:bc4679bfeffa4da2bd173f87ebe86e1e473aa1efb1f379441a3999a78ef1899e",
             "via": "agent-confirmed",
-            "revision": "5cc5651de404dc6df0e94bf5c4e11c1d6b0cc4fa",
-            "decision": "sha256:dbfdbe606a99edd459c19288f072b50da1576f0655990cfc1789eaa295c0edd0"
+            "revision": "0f341222c9a5141e69caeee8feeaa8d2989cfff4",
+            "decision": "sha256:ee9e8db0de97de42e623c3f810db975bddd22eacb76d0f2476ad765a6976c8b6"
           }
         }
       ]

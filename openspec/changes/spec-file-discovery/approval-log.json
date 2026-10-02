@@ -79,6 +79,40 @@
         "scn.projectsnapshot.b82cb6dcf197": "Show planned and specified capability folders - **WHEN** a project snapshot is composed for a project whose `openspec/specs/` holds a root `README.md`, nested folders with only a `README.md`, and one folder with a `README.md` and a `spec.md` - **THEN** `folders` lists the root as `.` and not planned, each README-only folder as planned, and the specified folder as not planned, each with its README text and digest, while `capabilities`, counts, attention, and stages contain only the specified capability",
         "scn.projectsnapshot.f7062a5a724c": "Cover folders in the digest and keep pages small - **WHEN** a README under `openspec/specs/` is edited, and an outline is composed from the same state as the complete snapshot - **THEN** the complete snapshot's digest changes, and the outline lists every folder with its path, `planned`, digest, and `truncated` flag but no README text, and carries the same digest as the complete snapshot"
       }
+    },
+    {
+      "id": "sha256:d3ef242bcf55e6707bfde5e471004bd6174c8f81fb287d0b937d622719172eed",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-02",
+      "via": "agent-confirmed",
+      "revision": "0f341222c9a5141e69caeee8feeaa8d2989cfff4",
+      "scope": {
+        "kind": "change",
+        "id": "spec-file-discovery"
+      },
+      "reviewDigest": "sha256:02666616163603a840310ac0a207f0b90bb359dd3ec30ecb52c9831f7f76e489",
+      "entries": [
+        {
+          "id": "scn.backend.91d3cf6d3052.unit",
+          "outcome": "approved",
+          "digest": "sha256:02b4c87901718482d5e7d22d4514574490fbdf52915f2b76a3c4888994d9e0d3",
+          "scenario": "scn.backend.91d3cf6d3052",
+          "level": "unit",
+          "rationale": "Discovery is a path rule over a directory walk; a temporary project shaped like the first real project run through verify and the project composer in process proves the capability list without another process."
+        },
+        {
+          "id": "scn.projectsnapshot.b82cb6dcf197.unit",
+          "outcome": "approved",
+          "digest": "sha256:79feb0316fe9b8d939becd31c1d32bc6d8a47d1eaf3608bcccb03830554be334",
+          "scenario": "scn.projectsnapshot.b82cb6dcf197",
+          "level": "unit",
+          "rationale": "Folders are composed from files in process; a temporary project shaped like the first real project proves planned flags, README text, and that capabilities, counts, attention, and stages are unchanged."
+        }
+      ],
+      "scenarios": {
+        "scn.backend.91d3cf6d3052": "Read only spec.md files as current specifications - **WHEN** `openspec/specs/` holds a root `README.md`, a flat `legacy.md`, nested capability folders that contain only a `README.md`, and one folder that contains both a `README.md` and a `spec.md` - **THEN** verification and the project snapshot read that one `spec.md` as the only current specification, report exactly one capability named by its folder path, and report no `README` or `legacy` capability and no duplicate capability or identity",
+        "scn.projectsnapshot.b82cb6dcf197": "Show planned and specified capability folders - **WHEN** a project snapshot is composed for a project whose `openspec/specs/` holds a root `README.md`, nested folders with only a `README.md`, and one folder with a `README.md` and a `spec.md` - **THEN** `folders` lists the root as `.` and not planned, each README-only folder as planned, and the specified folder as not planned, each with its README text and digest, while `capabilities`, counts, attention, and stages contain only the specified capability"
+      }
     }
   ]
 }

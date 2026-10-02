@@ -65,11 +65,11 @@
           "placement": "internal/stele/adapter_test.go, beside the backend tests",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-10-01",
-            "digest": "sha256:f89103973c8da24e63dfd1afb3443ff117699251e8c62f6eedce08c6363077b1",
+            "date": "2026-10-02",
+            "digest": "sha256:02b4c87901718482d5e7d22d4514574490fbdf52915f2b76a3c4888994d9e0d3",
             "via": "agent-confirmed",
-            "revision": "3fd586585a01f74f0f678afd13c04ee6375ec314",
-            "decision": "sha256:631ce0747bf977c77875777cd1133e113b9e5f2824150b72b3894f633b4736ca"
+            "revision": "0f341222c9a5141e69caeee8feeaa8d2989cfff4",
+            "decision": "sha256:d3ef242bcf55e6707bfde5e471004bd6174c8f81fb287d0b937d622719172eed"
           }
         }
       ]
@@ -101,11 +101,11 @@
           "placement": "internal/stele/project_folders_test.go, beside project_test.go",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-10-01",
-            "digest": "sha256:d3ceff256d0f84383cf6c106a3ec9a0de06c15a83a55638b579abae40c57b4dd",
+            "date": "2026-10-02",
+            "digest": "sha256:79feb0316fe9b8d939becd31c1d32bc6d8a47d1eaf3608bcccb03830554be334",
             "via": "agent-confirmed",
-            "revision": "3fd586585a01f74f0f678afd13c04ee6375ec314",
-            "decision": "sha256:631ce0747bf977c77875777cd1133e113b9e5f2824150b72b3894f633b4736ca"
+            "revision": "0f341222c9a5141e69caeee8feeaa8d2989cfff4",
+            "decision": "sha256:d3ef242bcf55e6707bfde5e471004bd6174c8f81fb287d0b937d622719172eed"
           }
         }
       ]
