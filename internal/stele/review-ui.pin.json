@@ -1,13 +1,13 @@
 {
   "repository": "jensvansteen/stele-ui",
-  "tag": "review-ui-v0.1.0-rc.8",
-  "asset": "stele-review-ui-0.1.0-rc.8.tgz",
-  "assetSha256": "9fabecdba5a99f60aac15a96b371725d1a96bfb2e3d44d6d2f1c8bf7096255e4",
+  "tag": "review-ui-v0.1.0-rc.9",
+  "asset": "stele-review-ui-0.1.0-rc.9.tgz",
+  "assetSha256": "8713541d6b44324447f541c7f0a8950f596628a22a8381bcbd504774e9358cd8",
   "manifest": {
     "schemaVersion": 1,
     "package": "@stele/review-ui",
-    "version": "0.1.0-rc.8",
-    "buildRevision": "af55c00fce138478adba21dc60ad561c0f553ab8",
+    "version": "0.1.0-rc.9",
+    "buildRevision": "4ffbd55db81323f54beeefa6aaca71b3efdd8c7f",
     "supportedReviewSnapshotVersions": [
       1
     ],
@@ -16,7 +16,7 @@
         "files": [
           {
             "path": "dist/compact/index.js",
-            "sha256": "9201a9a2661ceae5dbeed0d34d87689448e3dec722e25654ba04a535dbfcc552"
+            "sha256": "0dc607618c23a84fcd23796a357e5b20a76d783992e0fde6f1879586ee12266d"
           },
           {
             "path": "dist/compact/stylex.css",
@@ -55,6 +55,10 @@
             "sha256": "4b497829b9e284e6e24c55904fbdd8dc37cbf9e53eb97c277ef326a0a3185f95"
           },
           {
+            "path": "dist/types/presentation/steps.d.ts",
+            "sha256": "936be8b9a1d38e71f999b3aaa4d0603298eac731833e7f5f0561ced1b85f39ca"
+          },
+          {
             "path": "dist/types/presentation/vocabulary.d.ts",
             "sha256": "103baf3a9b9f50541625a980dfc5a4cb85254ac0f7b98fbc860bf8620857c9b7"
           },
@@ -144,7 +148,7 @@
           },
           {
             "path": "dist/types/web/views/RestrictedMarkdown.d.ts",
-            "sha256": "58a159b4417582cadb8a81b5c5677ca749dfd6959da087abae938aa627ab8e44"
+            "sha256": "38c401e2d9e9922320ea23bedab0f62249cdbad2b1effd7cb0dda231ab4a507b"
           },
           {
             "path": "dist/types/web/views/Review.d.ts",
@@ -160,7 +164,7 @@
         "files": [
           {
             "path": "dist/full/index.js",
-            "sha256": "91f5215bcd5a1d9c3935ade4d5e8326d0caefe41e7fe3ded46a2bddc52eda387"
+            "sha256": "69ece71ffb0a9b24ef06d28e545bb478403f1f00bb926249e15e403ca16a8347"
           },
           {
             "path": "dist/full/stylex.css",
@@ -199,6 +203,10 @@
             "sha256": "4b497829b9e284e6e24c55904fbdd8dc37cbf9e53eb97c277ef326a0a3185f95"
           },
           {
+            "path": "dist/types/presentation/steps.d.ts",
+            "sha256": "936be8b9a1d38e71f999b3aaa4d0603298eac731833e7f5f0561ced1b85f39ca"
+          },
+          {
             "path": "dist/types/presentation/vocabulary.d.ts",
             "sha256": "103baf3a9b9f50541625a980dfc5a4cb85254ac0f7b98fbc860bf8620857c9b7"
           },
@@ -288,7 +296,7 @@
           },
           {
             "path": "dist/types/web/views/RestrictedMarkdown.d.ts",
-            "sha256": "58a159b4417582cadb8a81b5c5677ca749dfd6959da087abae938aa627ab8e44"
+            "sha256": "38c401e2d9e9922320ea23bedab0f62249cdbad2b1effd7cb0dda231ab4a507b"
           },
           {
             "path": "dist/types/web/views/Review.d.ts",
@@ -304,7 +312,7 @@
         "files": [
           {
             "path": "dist/mcp/index.html",
-            "sha256": "f5cbc52e74f8ea16fa6dda1500f1a1e2c4e10f6e72498fd83d6eef9917f54e2a"
+            "sha256": "e295be655942a13d0db18a7665eec47e16a4b9cfbdda48772db1870732d59171"
           }
         ]
       },
@@ -312,11 +320,11 @@
         "files": [
           {
             "path": "dist/workspace/index.js",
-            "sha256": "99ebe42fb80334afc89315833145e186909f1fa31de604ee2986b2a40f7f5083"
+            "sha256": "92d95de74ad1515928f60df284c1454542cdf3ed5c4b43043a7740c8f49053a1"
           },
           {
             "path": "dist/workspace/stylex.css",
-            "sha256": "31d301e4d911763635f7101bb2f59e1d2a99ac30caba1282fc8ef68e2f3294ce"
+            "sha256": "12a84f369d41086417de54cb89ed7d3062ffcadab6eb9bec6b5e1c613a3c1e69"
           },
           {
             "path": "dist/workspace/manifest.json",

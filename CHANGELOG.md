@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-rc.22 — Release candidate
+
+- The embedded review renderer is `@stele/review-ui` `0.1.0-rc.9`: a compact requirement block (one meta chip line, a "uses n rules" chip that opens the linked rules, proof state as chips on each scenario instead of separate attention cards), scenario steps in a GIVEN/WHEN/THEN keyword column, and SHALL/MUST and SHOULD/MAY marked in statements and steps.
+
 ## 0.1.0-rc.21 — Release candidate
 
 - The embedded review renderer is `@stele/review-ui` `0.1.0-rc.8`: dependencies between active changes (Depends on / Blocks, links across changes, archive blockers), Markdown tables, a Visual changes stage in the implementation review, and the change review's spec tree with all requirements stacked in one scroll.
