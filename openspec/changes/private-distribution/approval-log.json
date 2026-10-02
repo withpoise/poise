@@ -79,6 +79,31 @@
         "scn.distribution.553b0099d9cc": "The release workflow publishes only to GitHub Packages - **WHEN** the release workflow guard reads `.github/workflows/release.yml` - **THEN** it passes, and it rejects a copy that requests `id-token: write`, publishes without `--registry https://npm.pkg.github.com` or to any other registry, publishes the main package before a platform package, maps a prerelease to `latest`, lacks `packages: write`, lacks the visibility check after the last publish or lets it fail without failing the job, or runs on a macOS runner",
         "scn.distribution.ad07b7ac4a2d": "Pack the platform packages - **WHEN** a maintainer packs the main package and the four platform packages - **THEN** the main tarball contains no native binary and lists the four packages as optional dependencies at its version, each platform tarball contains exactly one binary with its `os` and `cpu`, and the binary for this machine reports the package version"
       }
+    },
+    {
+      "id": "sha256:0f29a5a4cd48d178f2a3bcdb70cd07784cc000fb0de55f779baab6fd6646fb6e",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-02",
+      "via": "agent-confirmed",
+      "revision": "1fd2cff99d22a318a4e98e00530bc99dfcd4d059",
+      "scope": {
+        "kind": "change",
+        "id": "private-distribution"
+      },
+      "reviewDigest": "sha256:a3b329703b70967dbec314db87416ed6cccd2afc83572545a83ee03c98dd9814",
+      "entries": [
+        {
+          "id": "scn.distribution.553b0099d9cc.unit",
+          "outcome": "approved",
+          "digest": "sha256:8ec9d62b6ca7bfc09794efe0856145def64c8efc73494d31100b72b7f08dad64",
+          "scenario": "scn.distribution.553b0099d9cc",
+          "level": "unit",
+          "rationale": "The risk is a workflow edit that reopens a public publication path, reorders publishing, or drops the visibility check; reading release.yml and mutating it in process proves the guard catches each such edit, and a real release run cannot be exercised without publishing."
+        }
+      ],
+      "scenarios": {
+        "scn.distribution.553b0099d9cc": "The release workflow publishes only to GitHub Packages - **WHEN** the release workflow guard reads `.github/workflows/release.yml` - **THEN** it passes, and it rejects a copy that requests `id-token: write`, publishes without `--registry https://npm.pkg.github.com` or to any other registry, publishes the main package before a platform package, maps a prerelease to `latest`, lacks `packages: write`, lacks the visibility check after the last publish or lets it fail without failing the job, or runs on any runner but the maintainer's self-hosted Mac"
+      }
     }
   ]
 }
