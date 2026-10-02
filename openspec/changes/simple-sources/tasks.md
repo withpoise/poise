@@ -25,7 +25,7 @@
 ## 5. Skills, schema, and documentation
 
 - [x] 5.1 Update the `stele-propose` and `stele-plan` skill templates and the `stele` schema's proposal template: cite `<source> <reference>`, add a resolve part only with a link or a locator, `none` with an optional reason for assumptions, differences in the requirement's text
-- [x] 5.2 Rewrite the sources guide as "attribution first, resolution optional", with the tokenization table, the Colochousing rewrite of prose `Source:` and `Refactor:` lines, and the rc.18 migration; update the configuration, CLI, diagnostics, project snapshot, and MCP review references
+- [x] 5.2 Rewrite the sources guide as "attribution first, resolution optional", with the tokenization table, the rewrite of a real project's prose `Source:` and `Refactor:` lines, and the rc.18 migration; update the configuration, CLI, diagnostics, project snapshot, and MCP review references
 - [x] 5.3 Add the change to `CHANGELOG.md` under "Unreleased", marking the relation removal and the snapshot reshaping as breaking for the candidate series
 
 ## 6. Verification

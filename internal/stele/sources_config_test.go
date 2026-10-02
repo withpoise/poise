@@ -45,7 +45,7 @@ func TestAttributeBehaviorWithoutRegisteringSources(t *testing.T) {
 	root := fixtureRoot(t)
 	writeFixture(t, root, "stele.config.json", `{"schemaVersion":1,"adapter":"openspec"}`+"\n")
 	currentRent(t, root, "### Requirement: Charge rent\n<!-- id: req.rent.111111111111 -->\n"+
-		"<!-- source: notion ADM-CHG-01 -->\n<!-- source: refactor charge_type (schema/billing/charge-config.ts) -->\n"+
+		"<!-- source: notion BIL-001 -->\n<!-- source: refactor fee_type (schema/billing/fee-config.ts) -->\n"+
 		"The system SHALL charge rent.\n\n"+lineageScenario(lineageS1, "Charge", "rent is charged"))
 	result := verifySourceScope(t, root, verificationScope{currentSpecs: true})
 	if found := codes(result.Diagnostics, "SOURCE_"); len(found) != 0 || !result.Passed {
@@ -53,17 +53,17 @@ func TestAttributeBehaviorWithoutRegisteringSources(t *testing.T) {
 	}
 	requirement, _ := projectItem(t, mustProject(t, root, ProjectRequest{}), "req.rent.111111111111")
 	if len(requirement.Sources) != 2 || requirement.Sources[0].SourceTitle != "" ||
-		requirement.Sources[1].Reference != "charge_type (schema/billing/charge-config.ts)" {
+		requirement.Sources[1].Reference != "fee_type (schema/billing/fee-config.ts)" {
 		t.Fatalf("sources = %#v", requirement.Sources)
 	}
-	sourceConfigJSON(t, root, map[string]any{"notion": map[string]any{"title": "Colochousing Notion"}}, "")
+	sourceConfigJSON(t, root, map[string]any{"notion": map[string]any{"title": "Product Notion"}}, "")
 	result = verifySourceScope(t, root, verificationScope{currentSpecs: true})
 	if found := codes(result.Diagnostics, "SOURCE_"); !reflect.DeepEqual(found, []string{"SOURCE_UNKNOWN"}) ||
 		!result.Passed || !strings.Contains(result.Diagnostics[0].Message, "refactor") {
 		t.Fatalf("findings = %v, %#v", found, result.Diagnostics)
 	}
 	requirement, _ = projectItem(t, mustProject(t, root, ProjectRequest{}), "req.rent.111111111111")
-	if requirement.Sources[0].SourceTitle != "Colochousing Notion" || requirement.Sources[1].SourceTitle != "" {
+	if requirement.Sources[0].SourceTitle != "Product Notion" || requirement.Sources[1].SourceTitle != "" {
 		t.Fatalf("sources = %#v", requirement.Sources)
 	}
 	if _, err := os.Stat(filepath.Join(root, sourceLockFile)); err == nil {

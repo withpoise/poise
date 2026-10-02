@@ -28,8 +28,8 @@ func referencedChange(t *testing.T, root, change string, version1 bool, withRefe
 	requirementMeta := []string{"<!-- relies-on: req.rent.111111111111 (Charge rent) -->", "Targets: web"}
 	scenarioMeta := []string{}
 	if withReferences {
-		requirementMeta = append(requirementMeta, "<!-- source: notion ADM-CHG-01 -->",
-			"<!-- source: refactor charge_type (schema/billing/charge-config.ts) -->",
+		requirementMeta = append(requirementMeta, "<!-- source: notion BIL-001 -->",
+			"<!-- source: refactor fee_type (schema/billing/fee-config.ts) -->",
 			"<!-- source: legacy rent split legacy:app/models/rent.rb#L10-L42 -->")
 		scenarioMeta = append(scenarioMeta, "<!-- source: none -->")
 	}
@@ -58,9 +58,9 @@ func TestReadReferencesInBothSpecificationFormats(t *testing.T) {
 	requirement := hidden.Requirements[0]
 	path := "openspec/changes/hidden/specs/rent/spec.md"
 	want := []SourceRef{
-		{Source: "notion", Reference: "ADM-CHG-01", At: Source{Path: path, Line: 8}},
+		{Source: "notion", Reference: "BIL-001", At: Source{Path: path, Line: 8}},
 		{
-			Source: "refactor", Reference: "charge_type (schema/billing/charge-config.ts)",
+			Source: "refactor", Reference: "fee_type (schema/billing/fee-config.ts)",
 			At: Source{Path: path, Line: 9},
 		},
 		{
@@ -112,8 +112,8 @@ func TestOpenSpecKeepsReferencesThroughValidationAndArchive(t *testing.T) {
 	writeFixture(t, root, directory+"specs/rent/spec.md", sourceSpecV2(
 		[]string{"<!-- source: legacy rent split legacy:app/models/rent.rb#L10-L42 -->"},
 		[]string{
-			"<!-- source: refactor charge_type (schema/billing/charge-config.ts) -->",
-			`<!-- source: notion glossary "Charge type" -->`, "<!-- source: none -->",
+			"<!-- source: refactor fee_type (schema/billing/fee-config.ts) -->",
+			`<!-- source: notion glossary "Fee type" -->`, "<!-- source: none -->",
 		}))
 	openSpec(t, root, "validate", "split", "--strict")
 	openSpec(t, root, "archive", "split", "--yes")
@@ -122,8 +122,8 @@ func TestOpenSpecKeepsReferencesThroughValidationAndArchive(t *testing.T) {
 		"### Requirement: Split rent\n<!-- id: req.rent.333333333333 -->\n" +
 			"<!-- source: legacy rent split legacy:app/models/rent.rb#L10-L42 -->\n",
 		"<!-- id: scn.rent.444444444444 -->\n" +
-			"<!-- source: refactor charge_type (schema/billing/charge-config.ts) -->\n" +
-			"<!-- source: notion glossary \"Charge type\" -->\n<!-- source: none -->\n",
+			"<!-- source: refactor fee_type (schema/billing/fee-config.ts) -->\n" +
+			"<!-- source: notion glossary \"Fee type\" -->\n<!-- source: none -->\n",
 	} {
 		if !strings.Contains(archived, kept) {
 			t.Fatalf("the archived specification lost a reference:\n%s", archived)
@@ -153,9 +153,9 @@ func sourceFindings(diagnostics []Diagnostic) map[int]string {
 func TestMalformedReferencesAreReported(t *testing.T) {
 	root := fixtureRoot(t)
 	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil, []string{
-		"<!-- source: notion -->", "<!-- source: ADM-CHG-01, ADM-CHG-02 -->",
-		"<!-- source: notion ADM-CHG-01 https:// -->", "<!-- source: legacy rent split legacy: -->",
-		"<!-- source: notion ADM-CHG-01 -->", "<!-- source: notion ADM-CHG-01 -->",
+		"<!-- source: notion -->", "<!-- source: BIL-001, BIL-002 -->",
+		"<!-- source: notion BIL-001 https:// -->", "<!-- source: legacy rent split legacy: -->",
+		"<!-- source: notion BIL-001 -->", "<!-- source: notion BIL-001 -->",
 	}))
 	result := verifySourceScope(t, root, changeScope("split"))
 	malformed := "SOURCE_REF_MALFORMED error"
@@ -167,7 +167,7 @@ func TestMalformedReferencesAreReported(t *testing.T) {
 		t.Fatal("verification must fail on malformed references")
 	}
 	scenario := result.parsed.Requirements[0].Scenarios[0]
-	if len(scenario.Sources) != 1 || scenario.Sources[0].Reference != "ADM-CHG-01" {
+	if len(scenario.Sources) != 1 || scenario.Sources[0].Reference != "BIL-001" {
 		t.Fatalf("well-formed references = %#v", scenario.Sources)
 	}
 }
@@ -175,21 +175,21 @@ func TestMalformedReferencesAreReported(t *testing.T) {
 // @verifies scn.specsources.319acd1ab6a6.unit
 func TestRecognizeTheResolvePart(t *testing.T) {
 	for value, want := range map[string]SourceRef{
-		"notion ADM-CHG-01 https://www.notion.so/acme/ADM-CHG-01-3f2a9c": {
-			Source: "notion", Reference: "ADM-CHG-01", Resolve: "https://www.notion.so/acme/ADM-CHG-01-3f2a9c",
-			Link: "https://www.notion.so/acme/ADM-CHG-01-3f2a9c",
+		"notion BIL-001 https://www.notion.so/acme/BIL-001-3f2a9c": {
+			Source: "notion", Reference: "BIL-001", Resolve: "https://www.notion.so/acme/BIL-001-3f2a9c",
+			Link: "https://www.notion.so/acme/BIL-001-3f2a9c",
 		},
-		"notion ADM-CHG-02 notion:3f2a9c": {
-			Source: "notion", Reference: "ADM-CHG-02", Resolve: "notion:3f2a9c", Locator: "3f2a9c",
+		"notion BIL-002 notion:3f2a9c": {
+			Source: "notion", Reference: "BIL-002", Resolve: "notion:3f2a9c", Locator: "3f2a9c",
 		},
-		"notion https://www.notion.so/acme/ADM-CHG-03": {
-			Source: "notion", Reference: "https://www.notion.so/acme/ADM-CHG-03",
+		"notion https://www.notion.so/acme/BIL-003": {
+			Source: "notion", Reference: "https://www.notion.so/acme/BIL-003",
 		},
-		"notion meeting note:pricing":   {Source: "notion", Reference: "meeting note:pricing"},
-		"linear ENG-412 notion:3f2a9c":  {Source: "linear", Reference: "ENG-412 notion:3f2a9c"},
-		`notion glossary "Charge type"`: {Source: "notion", Reference: `glossary "Charge type"`},
-		"refactor charge_type (schema/billing/charge-config.ts)": {
-			Source: "refactor", Reference: "charge_type (schema/billing/charge-config.ts)",
+		"notion meeting note:pricing":  {Source: "notion", Reference: "meeting note:pricing"},
+		"linear ENG-412 notion:3f2a9c": {Source: "linear", Reference: "ENG-412 notion:3f2a9c"},
+		`notion glossary "Fee type"`:   {Source: "notion", Reference: `glossary "Fee type"`},
+		"refactor fee_type (schema/billing/fee-config.ts)": {
+			Source: "refactor", Reference: "fee_type (schema/billing/fee-config.ts)",
 		},
 		"notion  two\tspaces   apart": {Source: "notion", Reference: "two spaces apart"},
 	} {
@@ -199,12 +199,12 @@ func TestRecognizeTheResolvePart(t *testing.T) {
 		}
 	}
 	for value, problem := range map[string]string{
-		"":                           "it names no source",
-		"Notion ADM-CHG-01":          "is not a source name",
-		"notion":                     "has no reference",
-		"notion ADM-CHG-01 https://": "is not an absolute URL with a host",
-		"notion ADM-CHG-01 http://[": "is not an absolute URL with a host",
-		"legacy rent split legacy:":  "the locator after legacy: is empty",
+		"":                          "it names no source",
+		"Notion BIL-001":            "is not a source name",
+		"notion":                    "has no reference",
+		"notion BIL-001 https://":   "is not an absolute URL with a host",
+		"notion BIL-001 http://[":   "is not an absolute URL with a host",
+		"legacy rent split legacy:": "the locator after legacy: is empty",
 	} {
 		if parsed := parseSourceValue(value); !strings.Contains(parsed.problem, problem) || problem == "" {
 			t.Errorf("parseSourceValue(%q) problem = %q, want %q", value, parsed.problem, problem)
@@ -216,8 +216,8 @@ func TestRecognizeTheResolvePart(t *testing.T) {
 func TestSourceLinesInProseAreWarnings(t *testing.T) {
 	root := fixtureRoot(t)
 	content := strings.Replace(visibleSpec(sourceSpecV2(nil, nil)), "The system SHALL split rent between tenants.",
-		"The system SHALL split rent between tenants.\nSource: ADM-CHG-01, ADM-CHG-02, glossary \"Charge type\"\n"+
-			"Source: notion ADM-CHG-03", 1)
+		"The system SHALL split rent between tenants.\nSource: BIL-001, BIL-002, glossary \"Fee type\"\n"+
+			"Source: notion BIL-003", 1)
 	content = strings.Replace(content, "- **THEN** each pays half", "- **THEN** each pays half\n"+
 		"<!-- source: none inferred -->", 1)
 	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", content)
@@ -232,8 +232,8 @@ func TestSourceLinesInProseAreWarnings(t *testing.T) {
 		messages[item.Source.Line] = item.Message
 	}
 	for line, rewritten := range map[int]string{
-		7:  "`Source: <source> ADM-CHG-01, ADM-CHG-02, glossary \"Charge type\"`",
-		8:  "`Source: notion ADM-CHG-03`",
+		7:  "`Source: <source> BIL-001, BIL-002, glossary \"Fee type\"`",
+		8:  "`Source: notion BIL-003`",
 		14: "`<!-- source: none inferred -->`",
 	} {
 		if !strings.Contains(messages[line], rewritten) {
@@ -241,7 +241,7 @@ func TestSourceLinesInProseAreWarnings(t *testing.T) {
 		}
 	}
 	requirement := result.parsed.Requirements[0]
-	if !strings.Contains(requirement.Text, "Source: notion ADM-CHG-03") || len(requirement.Sources) != 0 {
+	if !strings.Contains(requirement.Text, "Source: notion BIL-003") || len(requirement.Sources) != 0 {
 		t.Fatalf("misplaced lines must stay text: %q, %#v", requirement.Text, requirement.Sources)
 	}
 }
@@ -251,7 +251,7 @@ func TestDeprecatedRelationsAreWarnings(t *testing.T) {
 	root := fixtureRoot(t)
 	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", visibleSpec(sourceSpecV2(nil, []string{
 		"<!-- source: legacy app/models/rent.rb#L10-L42 contradicts -->",
-		"<!-- source: notion ADM-CHG-01 https://www.notion.so/acme/ADM-CHG-01 dropped -->",
+		"<!-- source: notion BIL-001 https://www.notion.so/acme/BIL-001 dropped -->",
 		"<!-- source: none assumption -->", "<!-- source: notion contradicts -->",
 	})))
 	result := verifySourceScope(t, root, changeScope("split"))
@@ -263,8 +263,8 @@ func TestDeprecatedRelationsAreWarnings(t *testing.T) {
 	want := []SourceRef{
 		{Source: "legacy", Reference: "app/models/rent.rb#L10-L42"},
 		{
-			Source: "notion", Reference: "ADM-CHG-01", Resolve: "https://www.notion.so/acme/ADM-CHG-01",
-			Link: "https://www.notion.so/acme/ADM-CHG-01",
+			Source: "notion", Reference: "BIL-001", Resolve: "https://www.notion.so/acme/BIL-001",
+			Link: "https://www.notion.so/acme/BIL-001",
 		},
 		{Source: "none"},
 		{Source: "notion", Reference: "contradicts"},
@@ -279,7 +279,7 @@ func TestDeprecatedRelationsAreWarnings(t *testing.T) {
 	messages := strings.Join(diagnosticMessages(result.Diagnostics), "\n")
 	for _, rewritten := range []string{
 		"`Source: legacy app/models/rent.rb#L10-L42`",
-		"`Source: notion ADM-CHG-01 https://www.notion.so/acme/ADM-CHG-01`",
+		"`Source: notion BIL-001 https://www.notion.so/acme/BIL-001`",
 		"`Source: none`",
 	} {
 		if !strings.Contains(messages, rewritten) {

@@ -30,11 +30,11 @@ The Rents screen SHALL list each charge of the tenant with its due date and whet
 A screen often builds on a domain capability as a whole, or on one that is planned but not specified yet. Name its path under `openspec/specs/` instead of a requirement ID, one per line, in the same metadata block:
 
 ```markdown
-### Requirement: Show what the property charges
-<!-- id: req.appsadminpropertieschargesandbudgets.74cb5aad1ce2 -->
-<!-- relies-on: domain/charges/property-charges -->
-<!-- relies-on: domain/charges/accounting-labels -->
-<!-- relies-on: req.domainchargeschargetypes.d6de4b0a7f23 (Keep one catalogue of charge types per organisation) -->
+### Requirement: Show the fees of an account
+<!-- id: req.appsadminaccountsfeesandbudgets.8d3b6f0e2a71 -->
+<!-- relies-on: domain/fees/recurring-fees -->
+<!-- relies-on: domain/fees/ledger-codes -->
+<!-- relies-on: req.domainfeesfeetypes.5c2e8a1f9b04 (Keep one catalogue of fee types per organisation) -->
 ```
 
 - A value whose first word contains a `.` is an ID; any other value is a capability path. A path is one or more segments of lowercase letters, digits, hyphens, and underscores separated by `/`, relative to `openspec/specs/`, with nothing after it: a capability link has no title.
@@ -43,7 +43,7 @@ A screen often builds on a domain capability as a whole, or on one that is plann
 
 ## Lines written as prose
 
-Specifications written before Stele often state dependencies in prose, such as `Depends-On: domain/charges/property-charges, domain/charges/accounting-labels` after the requirement's text. Such a line in a requirement or one of its scenarios stays text, and verification warns with `SPEC_LINK_PROSE`, showing the links to write instead, one per comma-separated item, in the form of the file: `Relies on: domain/charges/property-charges` and `Relies on: domain/charges/accounting-labels` in version 1, `<!-- relies-on: … -->` comments in version 2. Move them below the heading and delete the prose line.
+Specifications written before Stele often state dependencies in prose, such as `Depends-On: domain/fees/recurring-fees, domain/fees/ledger-codes` after the requirement's text. Such a line in a requirement or one of its scenarios stays text, and verification warns with `SPEC_LINK_PROSE`, showing the links to write instead, one per comma-separated item, in the form of the file: `Relies on: domain/fees/recurring-fees` and `Relies on: domain/fees/ledger-codes` in version 1, `<!-- relies-on: … -->` comments in version 2. Move them below the heading and delete the prose line.
 
 ## What Stele checks
 
@@ -94,11 +94,11 @@ Stele does not enforce a layout, but links read best in one `openspec/specs` tre
 
 ```text
 openspec/specs/
-  domain/billing-and-charges/spec.md   untargeted rules of the platform
+  domain/billing/spec.md               untargeted rules of the platform
   domain/cash-accounts/spec.md
   community/rents/spec.md              <!-- stele: spec v2; targets: community -->
   admin/rents/spec.md                  <!-- stele: spec v2; targets: admin -->
-  marketplace/listings/spec.md
+  admin/reports/spec.md
 ```
 
 Domain specifications describe rules the whole platform shares and are usually untargeted. Feature specifications declare the app [targets](/guide/targets) that build them and rely on the domain rules.

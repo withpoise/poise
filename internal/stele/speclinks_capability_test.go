@@ -6,9 +6,9 @@ import (
 )
 
 const (
-	screenID          = "req.appsadmincharges.111111111111"
-	accountingReadme  = "openspec/specs/domain/charges/accounting-labels/README.md"
-	accountingPurpose = "Categories, cost carriers, cost units and ledgers on charges."
+	screenID          = "req.appsadminfees.111111111111"
+	accountingReadme  = "openspec/specs/domain/fees/ledger-codes/README.md"
+	accountingPurpose = "Categories and ledger codes on fees."
 	billingPurpose    = "Describe the domain/billing behavior that the rest of the platform builds on."
 	discountsPurpose  = "One-off and recurring discounts on a tenant's bill."
 )
@@ -17,12 +17,12 @@ const (
 // admin screen requirement whose metadata block holds meta.
 func capabilityLinkedChange(t *testing.T, root string, version2 bool, meta ...string) {
 	t.Helper()
-	writeFixture(t, root, accountingReadme, "# domain/charges/accounting-labels\n\n> Placeholder.\n\n"+
+	writeFixture(t, root, accountingReadme, "# domain/fees/ledger-codes\n\n> Placeholder.\n\n"+
 		accountingPurpose+"\n")
 	writeFixture(t, root, "openspec/changes/screens/specs/domain/discounts/spec.md", "<!-- stele: spec v1 -->\n"+
 		"## Purpose\n\n"+discountsPurpose+"\n\n"+deltaLinkSpec("ADDED", linkRequirement("Give a discount",
 		"req.domaindiscounts.222222222222", "give a discount"))[len("<!-- stele: spec v1 -->\n"):])
-	content := deltaLinkSpec("ADDED", linkRequirement("Show the charges", screenID, "show the charges", meta...))
+	content := deltaLinkSpec("ADDED", linkRequirement("Show the fees", screenID, "show the fees", meta...))
 	if version2 {
 		lines := strings.Split(strings.Replace(content, "spec v1", "spec v2", 1), "\n")
 		for index, line := range lines {
@@ -32,7 +32,7 @@ func capabilityLinkedChange(t *testing.T, root string, version2 bool, meta ...st
 		}
 		content = strings.Join(lines, "\n")
 	}
-	writeFixture(t, root, "openspec/changes/screens/specs/apps/admin/charges/spec.md", content)
+	writeFixture(t, root, "openspec/changes/screens/specs/apps/admin/fees/spec.md", content)
 }
 
 // @verifies scn.speclinks.a0f60436ad64.unit
@@ -40,7 +40,7 @@ func TestRelyOnSpecifiedNewAndPlannedCapabilities(t *testing.T) {
 	for _, version2 := range []bool{false, true} {
 		root := linkedFixture(t)
 		capabilityLinkedChange(t, root, version2, "Relies on: domain/billing", "Relies on: domain/discounts",
-			"Relies on: domain/charges/accounting-labels", "Relies on: "+billingID)
+			"Relies on: domain/fees/ledger-codes", "Relies on: "+billingID)
 		parsed := parseLinked(t, root, changeScope("screens"))
 		if found := linkDiagnostics(parsed.Diagnostics); len(found) != 0 {
 			t.Fatalf("version 2 = %v: link diagnostics = %#v", version2, found)
@@ -49,7 +49,7 @@ func TestRelyOnSpecifiedNewAndPlannedCapabilities(t *testing.T) {
 		want := []capabilityTarget{
 			{Path: "domain/billing", Scope: "specs", Purpose: billingPurpose},
 			{Path: "domain/discounts", Scope: "screens", Purpose: discountsPurpose},
-			{Path: "domain/charges/accounting-labels", Scope: "specs", Planned: true, Purpose: accountingPurpose},
+			{Path: "domain/fees/ledger-codes", Scope: "specs", Planned: true, Purpose: accountingPurpose},
 		}
 		links := requirement.ReliesOnCapabilities
 		if len(links) != len(want) {
@@ -73,20 +73,20 @@ func TestOpenSpecValidatesCapabilityLinks(t *testing.T) {
 	root := openSpecOnlyProject(t)
 	writeFixture(t, root, billingSpecPath, currentLinkSpec("domain/billing", billingRequirement))
 	directory := "openspec/changes/screens/"
-	writeFixture(t, root, directory+"proposal.md", "## Why\n\nAdmins need to see the charges of a property.\n\n"+
-		"## What Changes\n\n- Show the charges.\n")
-	writeFixture(t, root, directory+"tasks.md", "## 1. Work\n\n- [ ] 1.1 Show charges\n")
-	writeFixture(t, root, directory+"specs/apps/admin/charges/spec.md",
-		"## Purpose\n\nShow finance admins what a property charges every month.\n\n"+
-			deltaLinkSpec("ADDED", linkRequirement("Show the charges", screenID, "show the charges",
+	writeFixture(t, root, directory+"proposal.md", "## Why\n\nAdmins need to see the fees of an account.\n\n"+
+		"## What Changes\n\n- Show the fees.\n")
+	writeFixture(t, root, directory+"tasks.md", "## 1. Work\n\n- [ ] 1.1 Show fees\n")
+	writeFixture(t, root, directory+"specs/apps/admin/fees/spec.md",
+		"## Purpose\n\nShow finance admins what an account pays every month.\n\n"+
+			deltaLinkSpec("ADDED", linkRequirement("Show the fees", screenID, "show the fees",
 				"Relies on: domain/billing"))[len("<!-- stele: spec v1 -->\n"):])
 	writeFixture(t, root, directory+"specs/apps/admin/budgets/spec.md",
-		"<!-- stele: spec v2 -->\n## Purpose\n\nShow finance admins the budgets of a property.\n\n"+
+		"<!-- stele: spec v2 -->\n## Purpose\n\nShow finance admins the budgets of an account.\n\n"+
 			"## ADDED Requirements\n\n### Requirement: Show the budgets\n"+
 			"<!-- id: req.appsadminbudgets.333333333333 -->\n"+
 			"<!-- relies-on: domain/billing -->\nThe platform SHALL show the budgets.\n\n"+
 			"#### Scenario: Show the budgets\n<!-- id: scn.appsadminbudgets.333333333334 -->\n"+
-			"- **WHEN** an admin opens a property\n- **THEN** the budgets are shown\n")
+			"- **WHEN** an admin opens an account\n- **THEN** the budgets are shown\n")
 	openSpec(t, root, "validate", "screens", "--strict")
 	parsed := parseLinked(t, root, changeScope("screens"))
 	if found := linkDiagnostics(parsed.Diagnostics); len(found) != 0 {
@@ -97,16 +97,16 @@ func TestOpenSpecValidatesCapabilityLinks(t *testing.T) {
 // @verifies scn.speclinks.6608099936e9.unit
 func TestUnknownAndMalformedCapabilityLinksAreReported(t *testing.T) {
 	root := linkedFixture(t)
-	writeFixture(t, root, "openspec/changes/indexation/specs/domain/charges/indexation/spec.md",
-		deltaLinkSpec("ADDED", linkRequirement("Index charges", "req.domainchargesindexation.444444444444",
-			"index charges")))
-	const own = "apps/admin/settings/charge-types"
+	writeFixture(t, root, "openspec/changes/indexation/specs/domain/fees/price-updates/spec.md",
+		deltaLinkSpec("ADDED", linkRequirement("Update prices", "req.domainfeespriceupdates.444444444444",
+			"update prices")))
+	const own = "apps/admin/settings/fee-types"
 	writeFixture(t, root, "openspec/changes/screens/specs/"+own+"/spec.md", deltaLinkSpec("ADDED",
 		linkRequirement("List the catalogue", screenID, "list the catalogue",
-			"Relies on: domain/charges/unknown", "Relies on: domain/charges/indexation",
-			"Relies on: openspec/specs/domain/charges/property-charges", "Relies on: domain/charges/",
-			"Relies on: ../billing", "Relies on: Domain/Charges", "Relies on: "+own,
-			"Relies on: domain/charges/property-charges (Property charges)", "Relies on: domain/billing",
+			"Relies on: domain/fees/unknown", "Relies on: domain/fees/price-updates",
+			"Relies on: openspec/specs/domain/fees/recurring-fees", "Relies on: domain/fees/",
+			"Relies on: ../billing", "Relies on: Domain/Fees", "Relies on: "+own,
+			"Relies on: domain/fees/recurring-fees (Recurring fees)", "Relies on: domain/billing",
 			"Relies on: domain/billing")))
 	parsed := parseLinked(t, root, changeScope("screens"))
 	got := map[int]Diagnostic{}
@@ -128,7 +128,7 @@ func TestUnknownAndMalformedCapabilityLinksAreReported(t *testing.T) {
 	}
 	if !strings.Contains(got[7].Message, "only the active change indexation declares") ||
 		strings.Contains(got[6].Message, "active change") ||
-		!strings.Contains(got[8].Message, "relative to openspec/specs/: domain/charges/property-charges") ||
+		!strings.Contains(got[8].Message, "relative to openspec/specs/: domain/fees/recurring-fees") ||
 		!strings.Contains(got[12].Message, "its own capability "+own) {
 		t.Fatalf("messages = %q / %q / %q / %q", got[6].Message, got[7].Message, got[8].Message, got[12].Message)
 	}
@@ -174,20 +174,20 @@ func TestCapabilityLinksStayOutOfRemovalAndImpact(t *testing.T) {
 // @verifies scn.speclinks.e2ae679729c0.unit
 func TestDependsOnLinesSuggestLinks(t *testing.T) {
 	root := fixtureRoot(t)
-	version1 := strings.Replace(currentLinkSpec("apps/admin/charges",
-		linkRequirement("Show the charges", screenID, "show the charges")),
-		"The platform SHALL show the charges.",
-		"The platform SHALL show the charges.\n\nDepends-On: domain/charges/property-charges, "+
-			"domain/charges/accounting-labels", 1)
-	version1 = strings.Replace(version1, "- **THEN** show the charges",
-		"- **THEN** show the charges\n\ndepends on: req.domainchargeschargetypes.d6de4b0a7f23", 1)
+	version1 := strings.Replace(currentLinkSpec("apps/admin/fees",
+		linkRequirement("Show the fees", screenID, "show the fees")),
+		"The platform SHALL show the fees.",
+		"The platform SHALL show the fees.\n\nDepends-On: domain/fees/recurring-fees, "+
+			"domain/fees/ledger-codes", 1)
+	version1 = strings.Replace(version1, "- **THEN** show the fees",
+		"- **THEN** show the fees\n\ndepends on: req.domainfeesfeetypes.5c2e8a1f9b04", 1)
 	version1 = strings.Replace(version1, "builds on.\n", "builds on.\nDepends-On: domain/billing\n", 1)
-	writeFixture(t, root, "openspec/specs/apps/admin/charges/spec.md", version1)
-	writeFixture(t, root, "openspec/specs/apps/admin/spaces/spec.md", "<!-- stele: spec v2 -->\n## Requirements\n\n"+
-		"### Requirement: Show the spaces\n<!-- id: req.appsadminspaces.555555555555 -->\n"+
-		"The platform SHALL show the spaces.\nDepends-On: domain/charges/allocation-rules\n\n"+
-		"#### Scenario: Show the spaces\n<!-- id: scn.appsadminspaces.555555555556 -->\n"+
-		"- **WHEN** an admin opens a property\n- **THEN** the spaces are shown\n")
+	writeFixture(t, root, "openspec/specs/apps/admin/fees/spec.md", version1)
+	writeFixture(t, root, "openspec/specs/apps/admin/members/spec.md", "<!-- stele: spec v2 -->\n## Requirements\n\n"+
+		"### Requirement: Show the members\n<!-- id: req.appsadminmembers.555555555555 -->\n"+
+		"The platform SHALL show the members.\nDepends-On: domain/fees/split-rules\n\n"+
+		"#### Scenario: Show the members\n<!-- id: scn.appsadminmembers.555555555556 -->\n"+
+		"- **WHEN** an admin opens an account\n- **THEN** the members are shown\n")
 	parsed := parseLinked(t, root, specsScope())
 	prose := diagnosticsWithCode(parsed.Diagnostics, "SPEC_LINK_PROSE")
 	if len(prose) != 3 {
@@ -197,10 +197,10 @@ func TestDependsOnLinesSuggestLinks(t *testing.T) {
 		path    string
 		message string
 	}{
-		{"openspec/specs/apps/admin/charges/spec.md", "write `Relies on: domain/charges/property-charges` and " +
-			"`Relies on: domain/charges/accounting-labels` in the metadata block"},
-		{"openspec/specs/apps/admin/charges/spec.md", "`Relies on: req.domainchargeschargetypes.d6de4b0a7f23`"},
-		{"openspec/specs/apps/admin/spaces/spec.md", "`<!-- relies-on: domain/charges/allocation-rules -->`"},
+		{"openspec/specs/apps/admin/fees/spec.md", "write `Relies on: domain/fees/recurring-fees` and " +
+			"`Relies on: domain/fees/ledger-codes` in the metadata block"},
+		{"openspec/specs/apps/admin/fees/spec.md", "`Relies on: req.domainfeesfeetypes.5c2e8a1f9b04`"},
+		{"openspec/specs/apps/admin/members/spec.md", "`<!-- relies-on: domain/fees/split-rules -->`"},
 	} {
 		if prose[index].Severity != "warning" || prose[index].Source.Path != want.path ||
 			!strings.Contains(prose[index].Message, want.message) {
@@ -208,7 +208,7 @@ func TestDependsOnLinesSuggestLinks(t *testing.T) {
 		}
 	}
 	requirement := requirementByID(t, parsed, screenID)
-	if !strings.Contains(requirement.Text, "Depends-On: domain/charges/property-charges") ||
+	if !strings.Contains(requirement.Text, "Depends-On: domain/fees/recurring-fees") ||
 		!strings.Contains(requirement.Scenarios[0].Body, "depends on: req.") ||
 		len(requirement.ReliesOnCapabilities) != 0 {
 		t.Fatalf("the lines must stay text: %#v", requirement)

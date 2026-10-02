@@ -1,6 +1,6 @@
 ## Why
 
-Approving a verification plan does not scale. On 30 September 2026 the maintainer approved plans of 12 to 48 evidence entries, and re-approved reworded ones, entirely in a terminal: one prompt per entry, no overview, and no way to see what a reworded entry used to say. `--all --yes` is the only bulk path, and it approves whatever is pending when it runs, including entries nobody looked at. Backfilling an existing application is worse: the Coloc pilot ended with 1,249 unapproved entries over 33 changes (jensvansteen/stele#56). And "only humans approve" is a convention each agent prompt has to repeat; a project cannot make Stele enforce it.
+Approving a verification plan does not scale. On 30 September 2026 the maintainer approved plans of 12 to 48 evidence entries, and re-approved reworded ones, entirely in a terminal: one prompt per entry, no overview, and no way to see what a reworded entry used to say. `--all --yes` is the only bulk path, and it approves whatever is pending when it runs, including entries nobody looked at. Backfilling an existing application is worse: one pilot project ended with 1,249 unapproved entries over 33 changes (jensvansteen/stele#56). And "only humans approve" is a convention each agent prompt has to repeat; a project cannot make Stele enforce it.
 
 ## What Changes
 

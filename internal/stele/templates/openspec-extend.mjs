@@ -50,7 +50,7 @@ const SOURCES_SECTION = `${SOURCES_HEADING}
      The reference is free text naming what you read. Add a third part only when you have one:
      the link you opened, or \`<source>:<locator>\` for a source with an adapter in stele.config.json.
      A note after \` — \` says in a few words what the source states:
-     \`- Source: notion ADM-CHG-01 — Create charge types without code.\`
+     \`- Source: notion BIL-001 — Create fee types without code.\`
      \`- Source: none <reason>\` marks an assumption. Cite only what you actually read. -->
 `;
 const PLAN_TEMPLATE = `${JSON.stringify(

@@ -6,11 +6,11 @@
     "id": "split-rent"
   },
   "selection": {},
-  "revision": "1907fbbd5830c450f033de464d9fe10615108cf1",
-  "digest": "sha256:5ae68749ca62fee3b2429cd96b3c477af0c8c0b851ef44930f52076727c592de",
+  "revision": "d6e19306e04c5c7b0fec0ddcf293f4b82319f789",
+  "digest": "sha256:2c4a7137537b514d1b54df41add06cd8ef2a3a88f915f492d99aafeefd936956",
   "repository": {
     "dirty": false,
-    "inputDigest": "sha256:58287ba3acf3cb3fc8071812d943af5a603bc58786de11cd2d4fc7ac38eddf6f"
+    "inputDigest": "sha256:501b637024d8949324921701c0c08ba71754a260acc29598dc99c6eaee2188e6"
   },
   "status": {
     "planApproval": "unapproved",
@@ -165,7 +165,7 @@
               {
                 "source": "refactor",
                 "sourceTitle": "Abandoned refactor branch",
-                "reference": "charge_type (schema/billing/charge-config.ts)"
+                "reference": "fee_type (schema/billing/fee-config.ts)"
               }
             ]
           }

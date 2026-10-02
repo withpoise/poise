@@ -12,11 +12,11 @@ func notedSpec(version1, withReferences bool) string {
 	meta := []string{}
 	if withReferences {
 		meta = []string{
-			"<!-- source: notion ADM-CHG-01 — Create/edit/deactivate charge types without code. -->",
-			"<!-- source: notion ADM-CHG-02 https://www.notion.so/acme/ADM-CHG-02 — VAT treatment — " +
+			"<!-- source: notion BIL-001 — Create/edit/retire fee types without code. -->",
+			"<!-- source: notion BIL-002 https://www.notion.so/acme/BIL-002 — Tax treatment — " +
 				"confirm with the accountant -->",
 			"<!-- source: legacy rent split legacy:app/models/rent.rb#L10-L42 — Rent is split by weight. -->",
-			"<!-- source: refactor `charge_type` (`schema/billing/charge-config.ts`) -->",
+			"<!-- source: refactor `fee_type` (`schema/billing/fee-config.ts`) -->",
 		}
 	}
 	content := strings.Replace(sourceSpecV2(meta, nil), "## ADDED Requirements", "## Requirements", 1)
@@ -32,16 +32,16 @@ func TestReadNotesInBothSpecificationFormats(t *testing.T) {
 	writeFixture(t, plainRoot, "openspec/specs/rent/spec.md", notedSpec(false, false))
 	plain := verifySourceScope(t, plainRoot, verificationScope{currentSpecs: true})
 	want := []SourceRef{
-		{Source: "notion", Reference: "ADM-CHG-01", Note: "Create/edit/deactivate charge types without code."},
+		{Source: "notion", Reference: "BIL-001", Note: "Create/edit/retire fee types without code."},
 		{
-			Source: "notion", Reference: "ADM-CHG-02", Resolve: "https://www.notion.so/acme/ADM-CHG-02",
-			Link: "https://www.notion.so/acme/ADM-CHG-02", Note: "VAT treatment — confirm with the accountant",
+			Source: "notion", Reference: "BIL-002", Resolve: "https://www.notion.so/acme/BIL-002",
+			Link: "https://www.notion.so/acme/BIL-002", Note: "Tax treatment — confirm with the accountant",
 		},
 		{
 			Source: "legacy", Reference: "rent split", Resolve: "legacy:app/models/rent.rb#L10-L42",
 			Locator: "app/models/rent.rb#L10-L42", Note: "Rent is split by weight.",
 		},
-		{Source: "refactor", Reference: "`charge_type` (`schema/billing/charge-config.ts`)"},
+		{Source: "refactor", Reference: "`fee_type` (`schema/billing/fee-config.ts`)"},
 	}
 	var findings []string
 	for _, version1 := range []bool{false, true} {
@@ -86,10 +86,10 @@ func TestReadNotesInBothSpecificationFormats(t *testing.T) {
 // @verifies scn.specsources.a2a22fbee1d3.unit
 func TestOtherDashesAndCodeSpansStayInTheReference(t *testing.T) {
 	for value, want := range map[string]SourceRef{
-		"notion ADM-CHG-03 – an en dash": {Source: "notion", Reference: "ADM-CHG-03 – an en dash"},
-		"notion ADM-CHG-04 —joined":      {Source: "notion", Reference: "ADM-CHG-04 —joined"},
-		"notion ADM-CHG-05 - a hyphen":   {Source: "notion", Reference: "ADM-CHG-05 - a hyphen"},
-		"refactor `a -- b` helper":       {Source: "refactor", Reference: "`a -- b` helper"},
+		"notion BIL-003 – an en dash": {Source: "notion", Reference: "BIL-003 – an en dash"},
+		"notion BIL-004 —joined":      {Source: "notion", Reference: "BIL-004 —joined"},
+		"notion BIL-005 - a hyphen":   {Source: "notion", Reference: "BIL-005 - a hyphen"},
+		"refactor `a -- b` helper":    {Source: "refactor", Reference: "`a -- b` helper"},
 		"refactor `x — y` — the helper's rule": {
 			Source: "refactor", Reference: "`x — y`", Note: "the helper's rule",
 		},
@@ -101,8 +101,8 @@ func TestOtherDashesAndCodeSpansStayInTheReference(t *testing.T) {
 	}
 	root := fixtureRoot(t)
 	content := visibleSpec(sourceSpecV2(nil, []string{
-		"<!-- source: notion ADM-CHG-03 – an en dash -->", "<!-- source: notion ADM-CHG-04 —joined -->",
-		"<!-- source: notion ADM-CHG-05 - a hyphen -->", "<!-- source: refactor CODE helper -->",
+		"<!-- source: notion BIL-003 – an en dash -->", "<!-- source: notion BIL-004 —joined -->",
+		"<!-- source: notion BIL-005 - a hyphen -->", "<!-- source: refactor CODE helper -->",
 		"<!-- source: refactor `x — y` — the helper's rule -->",
 	}))
 	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md",
@@ -155,9 +155,9 @@ func TestAnAssumptionTakesItsReasonAfterASeparator(t *testing.T) {
 func TestEmptyNotesAndRepeatedReferencesAreMalformed(t *testing.T) {
 	root := fixtureRoot(t)
 	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil, []string{
-		"<!-- source: notion ADM-CHG-01 — -->", "<!-- source: notion — Create charge types -->",
-		"<!-- source: none — -->", "<!-- source: notion ADM-CHG-02 — first note -->",
-		"<!-- source: notion ADM-CHG-02 — second note -->",
+		"<!-- source: notion BIL-001 — -->", "<!-- source: notion — Create fee types -->",
+		"<!-- source: none — -->", "<!-- source: notion BIL-002 — first note -->",
+		"<!-- source: notion BIL-002 — second note -->",
 	}))
 	result := verifySourceScope(t, root, changeScope("split"))
 	malformed := "SOURCE_REF_MALFORMED error"
@@ -166,9 +166,9 @@ func TestEmptyNotesAndRepeatedReferencesAreMalformed(t *testing.T) {
 		t.Fatalf("findings = %v, passed = %v", got, result.Passed)
 	}
 	for value, problem := range map[string]string{
-		"notion ADM-CHG-01 --":         "the note after -- is empty",
-		"none --":                      "the note after -- is empty",
-		"notion — Create charge types": "has no reference after the source name notion",
+		"notion BIL-001 --":         "the note after -- is empty",
+		"none --":                   "the note after -- is empty",
+		"notion — Create fee types": "has no reference after the source name notion",
 	} {
 		if parsed := parseSourceValue(value); !strings.Contains(parsed.problem, problem) {
 			t.Errorf("parseSourceValue(%q) problem = %q, want %q", value, parsed.problem, problem)
@@ -184,8 +184,8 @@ func TestEmptyNotesAndRepeatedReferencesAreMalformed(t *testing.T) {
 // notedProposal is a proposal whose Sources section holds two references
 // with notes, in both forms.
 func notedProposal() string {
-	return sourceProposal("- Source: linear ENG-412 — Asked for charge types per organisation.",
-		"<!-- source: notion ADM-CHG-01 https://www.notion.so/acme/ADM-CHG-01 — Create charge types without code. -->")
+	return sourceProposal("- Source: linear ENG-412 — Asked for fee types per organisation.",
+		"<!-- source: notion BIL-001 https://www.notion.so/acme/BIL-001 — Create fee types without code. -->")
 }
 
 // @verifies scn.specsources.e1a99bf7daa8.unit
@@ -200,10 +200,10 @@ func TestAChangesSourcesCarryTheirNotes(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []ReviewSourceRef{
-		{Source: "linear", Reference: "ENG-412", Note: "Asked for charge types per organisation."},
+		{Source: "linear", Reference: "ENG-412", Note: "Asked for fee types per organisation."},
 		{
-			Source: "notion", Reference: "ADM-CHG-01", Note: "Create charge types without code.",
-			Resolve: "https://www.notion.so/acme/ADM-CHG-01", URL: "https://www.notion.so/acme/ADM-CHG-01",
+			Source: "notion", Reference: "BIL-001", Note: "Create fee types without code.",
+			Resolve: "https://www.notion.so/acme/BIL-001", URL: "https://www.notion.so/acme/BIL-001",
 		},
 	}
 	if !reflect.DeepEqual(snapshot.ChangeSources, want) {

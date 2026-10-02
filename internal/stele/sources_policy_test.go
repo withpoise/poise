@@ -48,7 +48,7 @@ func TestBehaviorWithoutASourceIsReportedByPolicy(t *testing.T) {
 			t.Fatalf("%s: verify = %d, missing %v", item.policy, code, missing)
 		}
 	}
-	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: notion ADM-CHG-01"))
+	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: notion BIL-001"))
 	if _, diagnostics := verifyChangeCode(t, root); hasDiagnostic(diagnostics, "SOURCE_MISSING") {
 		t.Fatal("a change-level reference must cover the change")
 	}

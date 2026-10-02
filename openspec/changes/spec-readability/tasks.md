@@ -28,7 +28,7 @@
 
 ## 6. Documentation
 
-- [x] 6.1 Document notes in the sources guide (separator table, code spans, `none`, the Colochousing README rewrite), capability links and `Depends-On:` in the spec-links guide, `purpose`, `reliedOnBy`, and `reliesOnCapabilities` in the project snapshot and link index references, `SPEC_LINK_PROSE` in the diagnostics reference, and the change in `CHANGELOG.md` under "Unreleased"; verify with `npm run docs:build`
+- [x] 6.1 Document notes in the sources guide (separator table, code spans, `none`, a real project's README rewrite), capability links and `Depends-On:` in the spec-links guide, `purpose`, `reliedOnBy`, and `reliesOnCapabilities` in the project snapshot and link index references, `SPEC_LINK_PROSE` in the diagnostics reference, and the change in `CHANGELOG.md` under "Unreleased"; verify with `npm run docs:build`
 
 ## 7. Verification
 

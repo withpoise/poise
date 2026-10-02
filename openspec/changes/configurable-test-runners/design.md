@@ -2,7 +2,7 @@
 
 Test execution plans every selected test into a batch (`internal/stele/batch.go`): one `go test -json` process per Go package and tag set, or one `node --test --test-reporter=tap` process per `.ts` or `.mts` file. A streaming reader decides each test's result and whether the batch completed, and an incomplete batch fails its unreported tests with `test-process-failed`. The TypeScript scanner binds a `@verifies` anchor to the next `test(...)` or `it(...)` call and uses that call's title as the selector.
 
-A pnpm monorepo such as the Colochousing platform tests most packages with Vitest (`vitest run`, one `vitest.config.ts` per package, `*.test.ts` and `*.test.tsx`), a few with `node --test`, and browser journeys with Playwright under `e2e/`, one `playwright.config.ts` per application, launched through tooling that prepares a running stack.
+A typical pnpm monorepo tests most packages with Vitest (`vitest run`, one `vitest.config.ts` per package, `*.test.ts` and `*.test.tsx`), a few with `node --test`, and browser journeys with Playwright under `e2e/`, one `playwright.config.ts` per application, launched through tooling that prepares a running stack.
 
 ## Goals / Non-Goals
 

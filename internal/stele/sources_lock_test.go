@@ -25,8 +25,8 @@ func TestResolveFillsTheLockAndChangesNothingOnASecondRun(t *testing.T) {
 	}
 	kept := lockEntry(t, lock, "docs", "kept")
 	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(
-		[]string{"<!-- source: docs ADM-CHG-04 -->", "<!-- source: docs ADM-CHG-05 https://docs.example.com/x -->"},
-		[]string{"<!-- source: docs ADM-CHG-06 docs:new -->"}))
+		[]string{"<!-- source: docs BIL-004 -->", "<!-- source: docs BIL-005 https://docs.example.com/x -->"},
+		[]string{"<!-- source: docs BIL-006 docs:new -->"}))
 	fixedSourceClock(t, "2026-10-05T09:00:00Z")
 	code, stdout, _ := runSources(t, "", "resolve", "--root", root, "--json")
 	result := sourceResultJSON(t, stdout)
@@ -88,8 +88,8 @@ func TestLinksAreNeverLocked(t *testing.T) {
 	root := fixtureRoot(t)
 	sourceConfigJSON(t, root, map[string]any{"notion": map[string]any{"adapter": "recorded"}}, "")
 	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil, []string{
-		"<!-- source: notion ADM-CHG-01 https://www.notion.so/acme/ADM-CHG-01-3f2a9c -->",
-		"<!-- source: notion ADM-CHG-02 -->",
+		"<!-- source: notion BIL-001 https://www.notion.so/acme/BIL-001-3f2a9c -->",
+		"<!-- source: notion BIL-002 -->",
 	}))
 	for _, command := range []string{"resolve", "refresh"} {
 		if code, stdout, stderr := runSources(t, "", command, "--root", root); code != 0 {
@@ -109,7 +109,7 @@ func TestLinksAreNeverLocked(t *testing.T) {
 		t.Fatal(err)
 	}
 	sources := snapshot.Plan.Requirements[0].Scenarios[0].Sources
-	if len(sources) != 2 || sources[0].URL != "https://www.notion.so/acme/ADM-CHG-01-3f2a9c" ||
+	if len(sources) != 2 || sources[0].URL != "https://www.notion.so/acme/BIL-001-3f2a9c" ||
 		sources[0].Resolved != nil || sources[0].Unresolved || sources[1].Resolved != nil || sources[1].Unresolved ||
 		snapshot.SourceEntries != nil {
 		t.Fatalf("sources = %#v", sources)
@@ -119,9 +119,9 @@ func TestLinksAreNeverLocked(t *testing.T) {
 // @verifies scn.specsources.53408fc84281.unit
 func TestALocatorWithoutAnAdapterIsAWarning(t *testing.T) {
 	titled := fixtureRoot(t)
-	sourceConfigJSON(t, titled, map[string]any{"notion": map[string]any{"title": "Colochousing Notion"}}, "")
+	sourceConfigJSON(t, titled, map[string]any{"notion": map[string]any{"title": "Product Notion"}}, "")
 	writeFixture(t, titled, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil,
-		[]string{"<!-- source: notion ADM-CHG-01 notion:3f2a9c -->"}))
+		[]string{"<!-- source: notion BIL-001 notion:3f2a9c -->"}))
 	unregistered := fixtureRoot(t)
 	writeFixture(t, unregistered, "stele.config.json", `{"schemaVersion":1,"adapter":"openspec"}`+"\n")
 	writeFixture(t, unregistered, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil,

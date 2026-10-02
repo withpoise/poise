@@ -11,7 +11,7 @@ A reference in use without a lock entry SHALL produce an attention item of class
 #### Scenario: Review a change with its sources
 Verification-ID: scn.reviewservice.820c891748e3
 
-- **WHEN** a plan-phase review is composed for a change whose proposal references `notion ADM-CHG-01 notion:3f2a9c` whose entry has `changed` drift, one of whose scenarios references `legacy rent split legacy:app/models/rent.rb#L10-L42` without a lock entry, and another of whose scenarios references `notion ADM-CHG-02 https://www.notion.so/acme/ADM-CHG-02`
+- **WHEN** a plan-phase review is composed for a change whose proposal references `notion BIL-001 notion:3f2a9c` whose entry has `changed` drift, one of whose scenarios references `legacy rent split legacy:app/models/rent.rb#L10-L42` without a lock entry, and another of whose scenarios references `notion BIL-002 https://www.notion.so/acme/BIL-002`
 - **THEN** the snapshot's `changeSources` holds the Notion reference with its `resolved` drift, the first scenario's `sources` holds the legacy reference with `unresolved: true`, the second's holds the link as its `url`, `sourceEntries` holds only the Notion entry with its recorded and observed excerpts, the attention list holds a `source-unresolved` item for the first scenario among the missing items and a `source-drift` item for the change among the staleness items and no item for the link, and a review focused on the first scenario keeps `changeSources`, the Notion entry, and both items
 
 #### Scenario: Review the current specifications with their lineage

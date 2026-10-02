@@ -194,22 +194,22 @@ func TestCoverageListsTheReferencesOfEachSource(t *testing.T) {
 	root := fixtureRoot(t)
 	sourceConfigJSON(t, root, map[string]any{
 		"legacy": map[string]any{"adapter": "git", "repository": "../legacy", "revision": sourceTestRevision},
-		"notion": map[string]any{"title": "Colochousing Notion", "adapter": "recorded"},
+		"notion": map[string]any{"title": "Product Notion", "adapter": "recorded"},
 	}, "")
 	currentRent(t, root, "### Requirement: Charge rent\n<!-- id: req.rent.111111111111 -->\n"+
 		"<!-- source: legacy rent split legacy:app/models/rent.rb#L10-L42 -->\nThe system SHALL charge rent.\n\n"+
-		"#### Scenario: Charge\n<!-- id: "+lineageS1+" -->\n<!-- source: notion ADM-CHG-03 -->\n"+
+		"#### Scenario: Charge\n<!-- id: "+lineageS1+" -->\n<!-- source: notion BIL-003 -->\n"+
 		"- **WHEN** rent is due\n- **THEN** rent is charged\n\n"+
 		"### Requirement: Refund deposits\n<!-- id: req.rent.222222222222 -->\n"+
 		"<!-- source: legacy rounding legacy:app/models/rent.rb#L44-L51 -->\nThe system SHALL refund.\n\n"+
 		lineageScenario("scn.rent.bbbbbbbbbbb1", "Refund", "the deposit is refunded"))
 	directory := "openspec/changes/archive/2026-09-01-rent/"
-	writeFixture(t, root, directory+"proposal.md", sourceProposal("- Source: notion ADM-CHG-01 notion:3f2a9c"))
+	writeFixture(t, root, directory+"proposal.md", sourceProposal("- Source: notion BIL-001 notion:3f2a9c"))
 	writeFixture(t, root, directory+"specs/rent/spec.md", "<!-- stele: spec v2 -->\n## ADDED Requirements\n\n"+
 		lineageRequirementBlock("Charge rent", "The system SHALL charge rent.",
 			lineageScenario(lineageS1, "Charge", "rent is charged")))
 	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil,
-		[]string{"<!-- source: notion ADM-CHG-02 notion:9d8e7f -->"}))
+		[]string{"<!-- source: notion BIL-002 notion:9d8e7f -->"}))
 	lock := writeLock(t, root, map[string]string{
 		"notion 3f2a9c": "PRD", "legacy app/models/rent.rb#L10-L42": "a", "legacy app/models/rent.rb#L44-L51": "b",
 	})
@@ -232,13 +232,13 @@ func TestCoverageListsTheReferencesOfEachSource(t *testing.T) {
 			`"Title of app/models/rent.rb#L10-L42"`,
 		`"referencedBy":[{"kind":"requirement","id":"req.rent.111111111111","scope":"specs"}]`,
 		`{"reference":"rounding","resolve":"legacy:app/models/rent.rb#L44-L51"`,
-		`{"source":"notion","title":"Colochousing Notion","adapter":"recorded","references":[{"reference":` +
-			`"ADM-CHG-01","resolve":"notion:3f2a9c","resolved":{"title":"Title of 3f2a9c"`,
+		`{"source":"notion","title":"Product Notion","adapter":"recorded","references":[{"reference":` +
+			`"BIL-001","resolve":"notion:3f2a9c","resolved":{"title":"Title of 3f2a9c"`,
 		`"drift":{"status":"changed","observedAt":"2026-10-03T07:00:00Z"}},"referencedBy":[{"kind":"change",` +
 			`"id":"rent","scope":"2026-09-01-rent","archived":true}]}`,
-		`{"reference":"ADM-CHG-02","resolve":"notion:9d8e7f","unresolved":true,"referencedBy":[{"kind":"scenario",` +
+		`{"reference":"BIL-002","resolve":"notion:9d8e7f","unresolved":true,"referencedBy":[{"kind":"scenario",` +
 			`"id":"scn.rent.444444444444","scope":"split"}]}`,
-		`{"reference":"ADM-CHG-03","referencedBy":[{"kind":"scenario","id":"` + lineageS1 + `","scope":"specs"}]}`,
+		`{"reference":"BIL-003","referencedBy":[{"kind":"scenario","id":"` + lineageS1 + `","scope":"specs"}]}`,
 	} {
 		if !strings.Contains(string(encoded), want) {
 			t.Fatalf("coverage %s lacks %s", encoded, want)
