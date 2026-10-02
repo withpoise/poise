@@ -108,18 +108,22 @@ type ProjectAttentionItem struct {
 //
 // @implements req.projectsnapshot.3c595956a7a6
 type ProjectSnapshotV1 struct {
-	SchemaVersion  int                    `json:"schemaVersion"`
-	Project        ProjectIdentity        `json:"project"`
-	Revision       string                 `json:"revision,omitempty"`
-	Repository     ReviewRepository       `json:"repository"`
-	Digest         string                 `json:"digest"`
-	Selection      ProjectSelection       `json:"selection"`
-	Capabilities   []ProjectCapability    `json:"capabilities"`
-	Folders        []ProjectFolder        `json:"folders,omitempty"`
-	Changes        []ProjectChange        `json:"changes"`
-	Attention      []ProjectAttentionItem `json:"attention"`
-	AttentionTotal int                    `json:"attentionTotal"`
-	UI             *ProjectUi             `json:"ui,omitempty"`
+	SchemaVersion int `json:"schemaVersion"`
+	// MarkdownVersion is the restricted Markdown version of the snapshot's
+	// Markdown fields, present only as 2; every page carries the complete
+	// snapshot's version.
+	MarkdownVersion int                    `json:"markdownVersion,omitempty"`
+	Project         ProjectIdentity        `json:"project"`
+	Revision        string                 `json:"revision,omitempty"`
+	Repository      ReviewRepository       `json:"repository"`
+	Digest          string                 `json:"digest"`
+	Selection       ProjectSelection       `json:"selection"`
+	Capabilities    []ProjectCapability    `json:"capabilities"`
+	Folders         []ProjectFolder        `json:"folders,omitempty"`
+	Changes         []ProjectChange        `json:"changes"`
+	Attention       []ProjectAttentionItem `json:"attention"`
+	AttentionTotal  int                    `json:"attentionTotal"`
+	UI              *ProjectUi             `json:"ui,omitempty"`
 	// SourceCoverage lists, per configured source, the locators the project
 	// references; only in the complete snapshot of a project with references.
 	SourceCoverage []ProjectSourceCoverage `json:"sourceCoverage,omitempty"`
@@ -239,6 +243,7 @@ func (composition *projectComposition) compose() (ProjectSnapshotV1, error) {
 	if len(uiScopes) > 0 {
 		snapshot.UI = &ProjectUi{Scopes: uiScopes}
 	}
+	snapshot.MarkdownVersion = declaredMarkdownVersion(projectMarkdown(snapshot)...)
 	snapshot.Digest = projectSnapshotDigest(snapshot)
 	return snapshot, nil
 }

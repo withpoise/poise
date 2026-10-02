@@ -107,7 +107,7 @@ type ReviewApprovedContent struct {
 func composePlanReview(context reviewContext) (ReviewSnapshotV1, error) {
 	var err error
 	plan := &ReviewPlan{
-		MarkdownVersion: 1, Artifacts: []ReviewPlanArtifact{}, Requirements: []ReviewPlanRequirement{},
+		Artifacts: []ReviewPlanArtifact{}, Requirements: []ReviewPlanRequirement{},
 		Scenarios: []ReviewPlanScenario{}, Entries: []ReviewPlanEntry{},
 	}
 	for _, artifact := range context.scope.spec().PlanArtifacts(context.root, context.scope) {
@@ -160,6 +160,7 @@ func composePlanReview(context reviewContext) (ReviewSnapshotV1, error) {
 	if plan.DesignCoverage, err = reviewDesignCoverage(context, reviewPhasePlan); err != nil {
 		return ReviewSnapshotV1{}, err
 	}
+	plan.MarkdownVersion = markdownVersionOf(planMarkdown(plan)...)
 	return ReviewSnapshotV1{
 		SchemaVersion: reviewSnapshotSchemaVersion, Phase: reviewPhasePlan,
 		Scope: context.request.Scope, Plan: plan,

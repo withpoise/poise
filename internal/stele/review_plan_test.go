@@ -223,10 +223,11 @@ func TestPlanReviewDeclaresRestrictedMarkdownAndPreservesSource(t *testing.T) {
 	root := planReviewFixture(t)
 	markdown := "# Heading\n\nParagraph with *emphasis*, **strong**, `code`, and [a link](https://invalid).\n\n" +
 		"> quote\n\n- list\n\n1. ordered\n\n```go\nvalue := 1\n```\n\n" +
-		"![image](https://invalid/image.png)\n\n<table><tr><td>raw</td></tr></table>\n"
+		"![image](https://invalid/image.png)\n\n<table><tr><td>raw</td></tr></table>\n\n" +
+		"| Option | Cost |\n| :--- | ---: |\n| `a \\| b` | **low** |\n"
 	writeFixture(t, root, "openspec/changes/example/design.md", markdown)
 	snapshot := planReview(t, root, ReviewSelection{})
-	if snapshot.Plan.MarkdownVersion != 1 {
+	if snapshot.Plan.MarkdownVersion != 2 {
 		t.Fatalf("markdown version = %d", snapshot.Plan.MarkdownVersion)
 	}
 	for _, artifact := range snapshot.Plan.Artifacts {

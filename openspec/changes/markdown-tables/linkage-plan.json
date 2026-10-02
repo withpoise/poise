@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 2,
+  "changeId": "markdown-tables",
+  "scenarios": {
+    "scn.projectsnapshot.c3f8b150b323": {
+      "evidence": [
+        {
+          "id": "scn.projectsnapshot.c3f8b150b323.unit",
+          "level": "unit",
+          "rationale": "Project composition, the version decided from the complete snapshot, paging, and the digest are in process over two temporary projects.",
+          "placement": "internal/stele/project_folders_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:7619feb3d1afb6f33b6b973d99c4017feb57cf0b8d6b4d4fa79458767fe38e1c",
+            "via": "agent-confirmed",
+            "revision": "58ae8eb24108a84d8924ec6a275fe54cdf15d547",
+            "decision": "sha256:8c4dad3604fc704767be62e9b327dc92b16bb03ac96b86c93fa29dde23f2769e"
+          }
+        }
+      ]
+    },
+    "scn.reviewservice.0e8f5604eff9": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.0e8f5604eff9.unit",
+          "level": "unit",
+          "rationale": "Advisory validation is pure over a document; composing the plan review in the same test shows the two versions side by side.",
+          "placement": "internal/stele/advisory_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:374232b399b92dd039bc9b98b83d95d5c672a5b371767066a6d33476c9c625b6",
+            "via": "agent-confirmed",
+            "revision": "58ae8eb24108a84d8924ec6a275fe54cdf15d547",
+            "decision": "sha256:8c4dad3604fc704767be62e9b327dc92b16bb03ac96b86c93fa29dde23f2769e"
+          }
+        }
+      ]
+    },
+    "scn.reviewservice.3e95ea8226fb": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.3e95ea8226fb.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; plan composition is in process over temporary files.",
+          "placement": "internal/stele/review_plan_test.go, the existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:a74a5bea960534ecacf7d5fcb5e4c5c9777292f4deaab9ddf470b0a5a81680b5",
+            "via": "agent-confirmed",
+            "revision": "58ae8eb24108a84d8924ec6a275fe54cdf15d547",
+            "decision": "sha256:8c4dad3604fc704767be62e9b327dc92b16bb03ac96b86c93fa29dde23f2769e"
+          }
+        }
+      ]
+    },
+    "scn.reviewservice.459d607a28fa": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.459d607a28fa.unit",
+          "level": "unit",
+          "rationale": "Table detection and the declared version in both phases are pure logic and in-process composition over two temporary changes; byte-exact text is a field comparison.",
+          "placement": "internal/stele/review_plan_test.go, with table detection cases in a new markdown_version_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:4064eddcc2d07eb47d4d3b33d82a0cf90542c7311d90b3a2f0dfbd3b9d75d715",
+            "via": "agent-confirmed",
+            "revision": "58ae8eb24108a84d8924ec6a275fe54cdf15d547",
+            "decision": "sha256:8c4dad3604fc704767be62e9b327dc92b16bb03ac96b86c93fa29dde23f2769e"
+          }
+        }
+      ]
+    },
+    "scn.reviewservice.c645058146f8": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.c645058146f8.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; structured plan data is in-process composition.",
+          "placement": "internal/stele/review_plan_test.go, the existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:3db580734bb067866b6861864f0bb3d30bb4c2aef27a666d80f3f22a246b71b8",
+            "via": "agent-confirmed",
+            "revision": "58ae8eb24108a84d8924ec6a275fe54cdf15d547",
+            "decision": "sha256:8c4dad3604fc704767be62e9b327dc92b16bb03ac96b86c93fa29dde23f2769e"
+          }
+        }
+      ]
+    },
+    "scn.reviewservice.d2bce4e8106a": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.d2bce4e8106a.unit",
+          "level": "unit",
+          "rationale": "The declared version and the byte-exact artifact text are fields of an in-process composition; rendering is the renderer's contract, not core's.",
+          "placement": "internal/stele/review_plan_test.go, the existing test extended with a table",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:bb6a7340f9d86487e3175978948f47032626224032f898da7500506b8c124b5c",
+            "via": "agent-confirmed",
+            "revision": "58ae8eb24108a84d8924ec6a275fe54cdf15d547",
+            "decision": "sha256:8c4dad3604fc704767be62e9b327dc92b16bb03ac96b86c93fa29dde23f2769e"
+          }
+        }
+      ]
+    },
+    "scn.reviewservice.e3029424031e": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.e3029424031e.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; decisions and the plan are in-process over temporary files.",
+          "placement": "internal/stele/review_record_test.go, the existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-02",
+            "digest": "sha256:072305f8b270b5095037d7d344fa25ba6bbc695bb42c2e38cf7b0fcf88528b1a",
+            "via": "agent-confirmed",
+            "revision": "58ae8eb24108a84d8924ec6a275fe54cdf15d547",
+            "decision": "sha256:8c4dad3604fc704767be62e9b327dc92b16bb03ac96b86c93fa29dde23f2769e"
+          }
+        }
+      ]
+    }
+  }
+}

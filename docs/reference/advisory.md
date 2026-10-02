@@ -42,7 +42,7 @@ An advisory is a model-authored overview of what deserves a reviewer's attention
 | `generatedAt` | RFC 3339 UTC time the advisor finished or the advisory was recorded. Set by Stele. |
 | `generator.name`, `generator.model`, `generator.version` | What wrote the advisory; `version` is optional. One line each, at most 100 characters. |
 | `generator.requestedBy` | How the advisory was requested: `{ "via": "cli" }`, `{ "via": "mcp" }`, `{ "via": "local-review" }`, or `{ "via": "remote-review", "reviewer", "login" }`. Set by Stele. |
-| `overview.summary` | [Restricted Markdown version 1](/guide/mcp-review#restricted-markdown-version-1), 1 to 4,000 characters. |
+| `overview.summary` | [Restricted Markdown version 1](/guide/mcp-review#restricted-markdown-version-1), 1 to 4,000 characters. Advisories stay at version 1 when snapshots declare version 2: a table is refused. |
 | `overview.focus` | At most 8 single lines of plain text, each at most 300 characters. |
 | `overview.impact` | Optional change-level label: `high`, `moderate`, or `low`. |
 | `requirements[].id` | A requirement of that snapshot, each at most once. Requirements may be left unassessed. At most 500 entries. |

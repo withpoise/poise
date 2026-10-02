@@ -46,7 +46,35 @@ In a project that uses [sources](/guide/sources), a change's snapshot carries `c
 
 ## Restricted Markdown version 1
 
-Plan snapshots declare `markdownVersion: 1`. Version 1 permits headings, paragraphs, ordered and unordered lists, code spans, fenced code blocks, emphasis, strong emphasis, and block quotes. Links, images, raw HTML, tables, and footnotes are outside the vocabulary and must render as literal text. Stele preserves the source exactly; downstream renderers own presentation and safe literal fallback.
+Version 1 permits headings, paragraphs, ordered and unordered lists, code spans, fenced code blocks, emphasis, strong emphasis, and block quotes. Links, images, raw HTML, tables, and footnotes are outside the vocabulary and must render as literal text. Stele preserves the source exactly; downstream renderers own presentation and safe literal fallback.
+
+## Restricted Markdown version 2
+
+Version 2 is version 1 with GitHub-flavoured pipe tables:
+
+```markdown
+We compared two options:
+| Option | Cost |
+| :--- | ---: |
+| `split \| merge` | **low** |
+| keep |
+```
+
+- A table is a header row, directly followed by a delimiter row, then body rows up to the first blank line or the start of another block (a heading, fence, quote, list item, or thematic break). Paragraph lines directly above the header row stay a paragraph. Tables may be inside list items and block quotes.
+- Rows split into cells at unescaped `|`; the outer pipes are optional and cells are trimmed. Each delimiter cell is `-` characters with an optional `:` on either side for left (`:-`), right (`-:`), or center (`:-:`) alignment, and the delimiter row has as many cells as the header; otherwise the lines are no table and stay a paragraph. Short body rows are padded with empty cells and long ones cut to the header's width.
+- A cell holds only version 1 inline constructs, code spans, emphasis, and strong emphasis, and `\|` for a literal pipe, also inside a code span. A cell holds no block content. Links, images, raw HTML, and footnotes stay outside the vocabulary, in cells too.
+
+### Which version a snapshot declares
+
+A snapshot declares version 2 only when one of its Markdown fields holds a table, and version 1 otherwise, so renderers that know only version 1 keep rendering every snapshot without a table. Stele detects a table lexically, outside fenced code and after removing quote and list markers: a line with an unescaped `|` directly followed by a delimiter row of as many cells. It never parses or rewrites the table.
+
+| Snapshot | Field | Markdown it covers |
+|---|---|---|
+| Plan-phase review | `plan.markdownVersion`, always present: `1` or `2` | Proposal, design, tasks, and delta spec texts, and requirement and scenario texts |
+| Implementation-phase review | top-level `markdownVersion`, present only as `2` | Requirement and scenario texts |
+| [Project snapshot](/reference/project-snapshot) | top-level `markdownVersion`, present only as `2`, the same on every page | Capability purposes, requirement and scenario texts, folder README texts and purposes |
+
+An absent field means version 1. [Advisories](/reference/advisory) stay at version 1: a table in an advisory summary is refused.
 
 ## Review state and stale actions
 

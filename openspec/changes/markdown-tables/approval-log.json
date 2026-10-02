@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:8c4dad3604fc704767be62e9b327dc92b16bb03ac96b86c93fa29dde23f2769e",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-02",
+      "via": "agent-confirmed",
+      "revision": "58ae8eb24108a84d8924ec6a275fe54cdf15d547",
+      "scope": {
+        "kind": "change",
+        "id": "markdown-tables"
+      },
+      "reviewDigest": "sha256:948983b92412cc44e5956d1f531e2bb7ea66ac20a51394a6965561206a3929d4",
+      "entries": [
+        {
+          "id": "scn.projectsnapshot.c3f8b150b323.unit",
+          "outcome": "approved",
+          "digest": "sha256:7619feb3d1afb6f33b6b973d99c4017feb57cf0b8d6b4d4fa79458767fe38e1c",
+          "scenario": "scn.projectsnapshot.c3f8b150b323",
+          "level": "unit",
+          "rationale": "Project composition, the version decided from the complete snapshot, paging, and the digest are in process over two temporary projects."
+        },
+        {
+          "id": "scn.reviewservice.0e8f5604eff9.unit",
+          "outcome": "approved",
+          "digest": "sha256:374232b399b92dd039bc9b98b83d95d5c672a5b371767066a6d33476c9c625b6",
+          "scenario": "scn.reviewservice.0e8f5604eff9",
+          "level": "unit",
+          "rationale": "Advisory validation is pure over a document; composing the plan review in the same test shows the two versions side by side."
+        },
+        {
+          "id": "scn.reviewservice.3e95ea8226fb.unit",
+          "outcome": "approved",
+          "digest": "sha256:a74a5bea960534ecacf7d5fcb5e4c5c9777292f4deaab9ddf470b0a5a81680b5",
+          "scenario": "scn.reviewservice.3e95ea8226fb",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; plan composition is in process over temporary files."
+        },
+        {
+          "id": "scn.reviewservice.459d607a28fa.unit",
+          "outcome": "approved",
+          "digest": "sha256:4064eddcc2d07eb47d4d3b33d82a0cf90542c7311d90b3a2f0dfbd3b9d75d715",
+          "scenario": "scn.reviewservice.459d607a28fa",
+          "level": "unit",
+          "rationale": "Table detection and the declared version in both phases are pure logic and in-process composition over two temporary changes; byte-exact text is a field comparison."
+        },
+        {
+          "id": "scn.reviewservice.c645058146f8.unit",
+          "outcome": "approved",
+          "digest": "sha256:3db580734bb067866b6861864f0bb3d30bb4c2aef27a666d80f3f22a246b71b8",
+          "scenario": "scn.reviewservice.c645058146f8",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; structured plan data is in-process composition."
+        },
+        {
+          "id": "scn.reviewservice.d2bce4e8106a.unit",
+          "outcome": "approved",
+          "digest": "sha256:bb6a7340f9d86487e3175978948f47032626224032f898da7500506b8c124b5c",
+          "scenario": "scn.reviewservice.d2bce4e8106a",
+          "level": "unit",
+          "rationale": "The declared version and the byte-exact artifact text are fields of an in-process composition; rendering is the renderer's contract, not core's."
+        },
+        {
+          "id": "scn.reviewservice.e3029424031e.unit",
+          "outcome": "approved",
+          "digest": "sha256:072305f8b270b5095037d7d344fa25ba6bbc695bb42c2e38cf7b0fcf88528b1a",
+          "scenario": "scn.reviewservice.e3029424031e",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; decisions and the plan are in-process over temporary files."
+        }
+      ],
+      "scenarios": {
+        "scn.projectsnapshot.c3f8b150b323": "Declare version 2 on every page - **WHEN** the complete snapshot and the outline are composed for a project whose planned folder README holds a pipe table only below its first paragraph, and for a project without any table - **THEN** both pages of the first project declare `markdownVersion` `2` and share one digest, the complete snapshot carries the README text with its table byte for byte, the outline carries the README's purpose but no README text, and neither page of the second project carries `markdownVersion`",
+        "scn.reviewservice.0e8f5604eff9": "Keep advisories at version 1 - **WHEN** an advisory whose `overview.summary` holds a pipe table is validated for a change whose plan review declares version 2 - **THEN** validation reports `ADVISORY_MARKDOWN` naming a table and restricted Markdown version 1, and the advisory is refused",
+        "scn.reviewservice.3e95ea8226fb": "Review a change plan as one bundle - **WHEN** a plan-phase review is requested for a change with a proposal, two delta specifications, a design, tasks, and a verification plan with approved and pending entries - **THEN** one snapshot contains each artifact's readable content in canonical order, every proposed entry with its level, rationale, placement, and approval state, and one digest that changes when any of those artifacts changes",
+        "scn.reviewservice.459d607a28fa": "Declare version 2 only where a table is - **WHEN** plan-phase and implementation-phase reviews are composed for a change whose design holds a table with an aligned delimiter row, a cell with an escaped pipe inside a code span, and a body row with a missing cell, directly below a paragraph line, and for a second change whose documents hold only a header row without a delimiter row, a table inside a fenced code block, and a delimiter row whose cell count differs from its header - **THEN** the first change's plan review declares `markdownVersion` `2` and carries the design's text byte for byte, its implementation review declares the top-level `markdownVersion` `2` only when a requirement or scenario text holds a table, and both reviews of the second change declare version 1: `plan.markdownVersion` `1` and no top-level field",
+        "scn.reviewservice.c645058146f8": "Carry plan requirements as structured data - **WHEN** a plan-phase review is requested for a change whose delta specification declares two requirements with three scenarios between them - **THEN** the snapshot carries both requirements with their IDs, titles, text, source locations, links, and nested scenarios with their steps, and a client can present one requirement without parsing the specification artifact text",
+        "scn.reviewservice.d2bce4e8106a": "Render only the restricted Markdown subset - **WHEN** a plan artifact contains a heading, a list, a fenced code block, a pipe table, a link, and an inline image - **THEN** the snapshot identifies restricted Markdown version 2, whose contract renders the heading, list, code block, and table, and presents the link and image as literal source text without resolving either resource, and the artifact text is the saved file byte for byte",
+        "scn.reviewservice.e3029424031e": "Keep suggestions distinct from plan approval - **WHEN** a reviewer records a plan-phase `approved` decision while verification entries are still pending - **THEN** the pending entries remain unapproved suggestions, the linkage plan gains no approval record, and the change's implementation review remains not reviewed"
+      }
+    }
+  ]
+}

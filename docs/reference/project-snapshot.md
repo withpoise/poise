@@ -37,6 +37,7 @@ The snapshot is composed from saved repository state only. Composing it never ru
 | `digest` | See [Digest](#digest). |
 | `selection` | The page: `{}` for the complete snapshot, `{"outline": true}`, or `{"capabilities": [...]}`. |
 | `ui` | Present only when a scope has a UI verification plan. See [UI scopes](#ui-scopes). |
+| `markdownVersion` | `2` when a capability purpose, requirement or scenario text, or folder README text or purpose of the complete snapshot holds a table, on every page; left out otherwise, meaning [restricted Markdown](/guide/mcp-review#which-version-a-snapshot-declares) version 1. |
 
 ## Capabilities
 
@@ -205,7 +206,7 @@ When the current specifications or a change have a UI verification plan, `ui.sco
 |---|---|
 | `path` | The directory relative to `openspec/specs`, or `.` for `openspec/specs` itself. |
 | `planned` | `true` when the directory has no `spec.md`: a capability folder whose specification is not written yet. Always `false` for `.`. A folder with a `spec.md` of its own is `false` even when it also groups other capabilities. |
-| `readme.markdown` | The README as [restricted Markdown version 1](/guide/mcp-review#restricted-markdown-version-1), at most 16 KiB, cut at a UTF-8 character boundary. Left out in an outline or capability page. |
+| `readme.markdown` | The README as [restricted Markdown](/guide/mcp-review#which-version-a-snapshot-declares) in the snapshot's `markdownVersion`, at most 16 KiB, cut at a UTF-8 character boundary. Left out in an outline or capability page. |
 | `readme.digest` | The `sha256:` digest of the complete README file. |
 | `readme.truncated` | `true` when the text was cut; left out otherwise. |
 | `purpose` | The README's first paragraph, as restricted Markdown, on every page. Left out when the README has none. |

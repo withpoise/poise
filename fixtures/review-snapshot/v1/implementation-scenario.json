@@ -8,11 +8,11 @@
   "selection": {
     "scenarioId": "scn.checkout.2b3c4d5e6f7a"
   },
-  "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
-  "digest": "sha256:0e8a67efd6dd576783bf4243259d1d761b2c8a31e819737a87f024ed5eb56d2f",
+  "revision": "9a9e381dfd2c7f7b995102eea9f987b3fb1c30d0",
+  "digest": "sha256:6a769949b049f6e5b463706f62aa52bd2d5287ccc258bd7f341d09b1461f1170",
   "repository": {
     "dirty": true,
-    "inputDigest": "sha256:592cfc54e0b0f1f517bca1cfd07b5d6ab7046cc8eeb1adeb5737b88e2b7b9533"
+    "inputDigest": "sha256:2c26bcc013e0776b20771087d2fbd573353f625a1bb9b1e6046925a92abee400"
   },
   "status": {
     "planApproval": "approved",
@@ -191,8 +191,8 @@
                       "date": "2026-09-22",
                       "digest": "sha256:15d4561a838f062c7caf38d0d7e5f409e66fda0698801def6febae39172bc308",
                       "via": "mcp-ui",
-                      "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
-                      "decision": "sha256:2434425757639352ba6157aac78b678079ddc69542a6d7507cdef45ef3019e67"
+                      "revision": "9a9e381dfd2c7f7b995102eea9f987b3fb1c30d0",
+                      "decision": "sha256:1095f21c780d69490161d62a4abcb8606c05b342b67c4efd64580e04e680300d"
                     },
                     "suggestion": false,
                     "placement": "tests/checkout.test.ts",
@@ -200,7 +200,7 @@
                     "execution": {
                       "status": "passed",
                       "freshness": "stale",
-                      "runRevision": "bc688db1dc1a25860168e9358fac5855c413fab3",
+                      "runRevision": "9a9e381dfd2c7f7b995102eea9f987b3fb1c30d0",
                       "staleReason": {
                         "codes": [
                           "inputs-changed"
@@ -228,7 +228,7 @@
                         "digest": "sha256:748d36a912783419e0d08041bc96a91a7eed8fd2b115627d34e17c277d70516b",
                         "run": {
                           "outcome": "passed",
-                          "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
+                          "revision": "9a9e381dfd2c7f7b995102eea9f987b3fb1c30d0",
                           "comparison": "changed"
                         },
                         "excerpt": {
@@ -271,8 +271,8 @@
                       "date": "2026-09-22",
                       "digest": "sha256:36439cf0b86ae4a933deaf41e6e42cfc96984ea8145999b3e1537369203202a1",
                       "via": "mcp-ui",
-                      "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
-                      "decision": "sha256:2434425757639352ba6157aac78b678079ddc69542a6d7507cdef45ef3019e67"
+                      "revision": "9a9e381dfd2c7f7b995102eea9f987b3fb1c30d0",
+                      "decision": "sha256:1095f21c780d69490161d62a4abcb8606c05b342b67c4efd64580e04e680300d"
                     },
                     "suggestion": false,
                     "placement": "tests/e2e/checkout.test.ts",
@@ -280,7 +280,7 @@
                     "execution": {
                       "status": "failed",
                       "freshness": "current",
-                      "runRevision": "bc688db1dc1a25860168e9358fac5855c413fab3"
+                      "runRevision": "9a9e381dfd2c7f7b995102eea9f987b3fb1c30d0"
                     },
                     "sourceComparison": {
                       "status": "unchanged"
@@ -294,7 +294,7 @@
                         "digest": "sha256:c7fdaffaeeece3de45936c3eeefc551e5d8efff35c6ea5661871c7a2ac4acc76",
                         "run": {
                           "outcome": "failed",
-                          "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
+                          "revision": "9a9e381dfd2c7f7b995102eea9f987b3fb1c30d0",
                           "comparison": "unchanged"
                         },
                         "excerpt": {
