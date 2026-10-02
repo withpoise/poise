@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 2,
+  "changeId": "swift-test-runners",
+  "scenarios": {
+    "scn.testrunners.55900629ded0": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.55900629ded0.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; decoding and the exit code are in-process logic.",
+          "placement": "internal/stele/testrunners_test.go, the existing table"
+        }
+      ]
+    },
+    "scn.testrunners.b9068c34e4c9": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.b9068c34e4c9.unit",
+          "level": "unit",
+          "rationale": "Each invalid Swift field combination is a decoding case with an exact message; no toolchain is involved.",
+          "placement": "internal/stele/testrunners_test.go, table-driven beside the existing cases"
+        }
+      ]
+    },
+    "scn.testrunners.c04cd592ff3d": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.c04cd592ff3d.unit",
+          "level": "unit",
+          "rationale": "Selector composition from the adapter's title paths and the target rule is pure over stub adapter answers.",
+          "placement": "internal/stele/swiftrunner_test.go, a new file"
+        }
+      ]
+    },
+    "scn.testrunners.1d3d712b3e04": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.1d3d712b3e04.unit",
+          "level": "unit",
+          "rationale": "Batching, the exact filter, and reading xUnit reports are deterministic; a stub swift program that writes fixed reports isolates them from the toolchain.",
+          "placement": "internal/stele/swiftrunner_test.go, with a stub program like the existing Vitest and Playwright runner tests"
+        }
+      ]
+    },
+    "scn.testrunners.d921fd51f4e7": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.d921fd51f4e7.integration",
+          "level": "integration",
+          "rationale": "Distinct risk the stub cannot cover: the real swift test filter syntax and the report files Swift 6 writes for XCTest and Swift Testing; only the real toolchain proves the identifiers and report names match.",
+          "placement": "internal/stele/swiftrunner_test.go, running an invented package under internal/stele/testdata/swift/package; skipped without swift"
+        }
+      ]
+    },
+    "scn.testrunners.23c08d8a2d22": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.23c08d8a2d22.unit",
+          "level": "unit",
+          "rationale": "Command building and mapping the result tree to selectors are deterministic; stub xcodebuild and xcresulttool programs with a recorded result tree isolate them.",
+          "placement": "internal/stele/swiftrunner_test.go"
+        }
+      ]
+    },
+    "scn.testrunners.2a47d574834c": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.2a47d574834c.integration",
+          "level": "integration",
+          "rationale": "Distinct risk the stubs cannot cover: the real -only-testing identifiers for XCTest and Swift Testing and xcresulttool's result tree; only a real Xcode build proves them.",
+          "placement": "internal/stele/swiftrunner_test.go, running an invented macOS project under internal/stele/testdata/swift/app; skipped without xcodebuild"
+        }
+      ]
+    },
+    "scn.languageadapters.bb823d89d9ac": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.bb823d89d9ac.unit",
+          "level": "unit",
+          "rationale": "Discovery and the input digest walk temporary folders through a stub adapter; no toolchain is needed.",
+          "placement": "internal/stele/anchors_test.go and files_test.go"
+        }
+      ]
+    },
+    "scn.execution.0e3a21c69771": {
+      "evidence": [
+        {
+          "id": "scn.execution.0e3a21c69771.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; the external rule is pure over stub answers.",
+          "placement": "internal/stele/inputs_test.go, the existing test"
+        }
+      ]
+    },
+    "scn.execution.902c9f75194c": {
+      "evidence": [
+        {
+          "id": "scn.execution.902c9f75194c.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; manifest reading and the built-in list are pure.",
+          "placement": "internal/stele/inputs_test.go, the existing test"
+        }
+      ]
+    },
+    "scn.execution.9236faff432d": {
+      "evidence": [
+        {
+          "id": "scn.execution.9236faff432d.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; reading replace directives is pure.",
+          "placement": "internal/stele/inputs_test.go, the existing test"
+        }
+      ]
+    },
+    "scn.execution.56e12e212987": {
+      "evidence": [
+        {
+          "id": "scn.execution.56e12e212987.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; the level decision is pure.",
+          "placement": "internal/stele/inputs_test.go, the existing test"
+        }
+      ]
+    },
+    "scn.execution.3d5efd37741c": {
+      "evidence": [
+        {
+          "id": "scn.execution.3d5efd37741c.unit",
+          "level": "unit",
+          "rationale": "The Apple module list, the underscore rule, and reading products from Package.swift and project.pbxproj are lexical over temporary files with stub adapter answers.",
+          "placement": "internal/stele/inputs_test.go, beside the npm and Go external cases"
+        }
+      ]
+    }
+  }
+}
