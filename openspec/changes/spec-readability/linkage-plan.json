@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 2,
+  "changeId": "spec-readability",
+  "scenarios": {
+    "scn.specsources.f95f601f1115": {
+      "evidence": [
+        {
+          "id": "scn.specsources.f95f601f1115.unit",
+          "level": "unit",
+          "rationale": "Splitting the note, the resolve part before it, both metadata forms, unchanged text and approval digests, and the snapshot's note are in-process parsing and composition over a temporary project; no outside tool decides any of it.",
+          "placement": "internal/stele/sources_refs_test.go, beside the test for reading references in both specification formats"
+        }
+      ]
+    },
+    "scn.specsources.a2a22fbee1d3": {
+      "evidence": [
+        {
+          "id": "scn.specsources.a2a22fbee1d3.unit",
+          "level": "unit",
+          "rationale": "Which dashes separate and the code-span count are pure tokenizer logic; a table of values pins each case.",
+          "placement": "internal/stele/sources_refs_test.go, table-driven"
+        }
+      ]
+    },
+    "scn.specsources.81c0f752724b": {
+      "evidence": [
+        {
+          "id": "scn.specsources.81c0f752724b.unit",
+          "level": "unit",
+          "rationale": "The none rule is pure parsing, and the snapshot's note and the absence of lock reads are observable from in-process composition over a temporary project.",
+          "placement": "internal/stele/sources_refs_test.go, beside the test for giving an assumption a reason"
+        }
+      ]
+    },
+    "scn.specsources.8b0c1c93ce65": {
+      "evidence": [
+        {
+          "id": "scn.specsources.8b0c1c93ce65.unit",
+          "level": "unit",
+          "rationale": "Each malformed form and the repeat comparison are parser cases with an exact code and line.",
+          "placement": "internal/stele/sources_refs_test.go, table-driven beside the malformed-reference cases"
+        }
+      ]
+    },
+    "scn.specsources.e1a99bf7daa8": {
+      "evidence": [
+        {
+          "id": "scn.specsources.e1a99bf7daa8.unit",
+          "level": "unit",
+          "rationale": "Reading the proposal's notes in both forms and the review's changeSources are in-process over a temporary change.",
+          "placement": "internal/stele/sources_proposal_test.go"
+        },
+        {
+          "id": "scn.specsources.e1a99bf7daa8.integration",
+          "level": "integration",
+          "rationale": "Distinct risk the unit test cannot cover: the real bundled OpenSpec rejecting a proposal whose Sources lines hold an em dash or a source comment with a note in strict validation.",
+          "placement": "internal/stele/sources_proposal_test.go, using the openSpec helper of workflowschema_test.go"
+        }
+      ]
+    },
+    "scn.specsources.d4fb484b0556": {
+      "evidence": [
+        {
+          "id": "scn.specsources.d4fb484b0556.unit",
+          "level": "unit",
+          "rationale": "Form conversion is a pure rewrite of file content; byte equality of the other lines and the reread reference are asserted on strings.",
+          "placement": "internal/stele/ids_migrate_test.go, beside the source-line conversion test"
+        }
+      ]
+    },
+    "scn.specsources.ec7e3c236b7e": {
+      "evidence": [
+        {
+          "id": "scn.specsources.ec7e3c236b7e.integration",
+          "level": "integration",
+          "rationale": "The proposal template only reaches agents through the real OpenSpec printing the stele schema's instructions; the installed skills are checked in the same run.",
+          "placement": "internal/stele/workflowschema_test.go and init_test.go, beside the citation guidance test"
+        }
+      ]
+    },
+    "scn.projectsnapshot.b1480c31f02e": {
+      "evidence": [
+        {
+          "id": "scn.projectsnapshot.b1480c31f02e.unit",
+          "level": "unit",
+          "rationale": "Paragraph selection, paging, and the shared digest are in-process composition over temporary READMEs and specifications.",
+          "placement": "internal/stele/project_folders_test.go"
+        }
+      ]
+    },
+    "scn.projectsnapshot.996527ecb230": {
+      "evidence": [
+        {
+          "id": "scn.projectsnapshot.996527ecb230.unit",
+          "level": "unit",
+          "rationale": "Each skipped block kind is a table case for the pure README reader; the unchanged entries are compared with folders composed without purposes.",
+          "placement": "internal/stele/project_folders_test.go, table-driven"
+        }
+      ]
+    },
+    "scn.projectsnapshot.1754d32b8bdd": {
+      "evidence": [
+        {
+          "id": "scn.projectsnapshot.1754d32b8bdd.unit",
+          "level": "unit",
+          "rationale": "The UTF-8 cut and the flag are pure byte logic, like the existing README bound.",
+          "placement": "internal/stele/project_folders_test.go, beside the README bound test"
+        }
+      ]
+    },
+    "scn.projectsnapshot.401a4f9c8ca1": {
+      "evidence": [
+        {
+          "id": "scn.projectsnapshot.401a4f9c8ca1.unit",
+          "level": "unit",
+          "rationale": "Forward and reverse capability links across current specifications and an active change, paging, and the digest are in-process composition over a temporary project.",
+          "placement": "internal/stele/project_links_test.go, a new file beside project_folders_test.go"
+        }
+      ]
+    },
+    "scn.speclinks.bba332c6460c": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.bba332c6460c.unit",
+          "level": "unit",
+          "rationale": "Parsing, metadata order, and text exclusion are pure over a spec string; it guards that ID links still parse after the value grammar gains paths.",
+          "placement": "internal/stele/speclinks_test.go, beside the parser tests in specs_test.go"
+        },
+        {
+          "id": "scn.speclinks.bba332c6460c.integration",
+          "level": "integration",
+          "rationale": "Distinct risk the unit test cannot cover: the real bundled OpenSpec rejecting the line in strict validation or dropping it on archive.",
+          "placement": "internal/stele/speclinks_test.go, using the openSpec helper of workflowschema_test.go"
+        }
+      ]
+    },
+    "scn.speclinks.4d4118940ea4": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.4d4118940ea4.unit",
+          "level": "unit",
+          "rationale": "Each malformed or misplaced form is a pure parser case with an exact code and line; it guards that an ID that is not a requirement ID is still malformed rather than read as a path.",
+          "placement": "internal/stele/speclinks_test.go, table-driven"
+        }
+      ]
+    },
+    "scn.speclinks.a0f60436ad64": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.a0f60436ad64.unit",
+          "level": "unit",
+          "rationale": "Path parsing in both forms and resolution against current, added, and planned capabilities are in-process over a temporary project.",
+          "placement": "internal/stele/speclinks_test.go, temporary project with nested capabilities and a README-only folder"
+        },
+        {
+          "id": "scn.speclinks.a0f60436ad64.integration",
+          "level": "integration",
+          "rationale": "Distinct risk the unit test cannot cover: the real bundled OpenSpec rejecting a Relies on: line or comment that names a path in strict validation.",
+          "placement": "internal/stele/speclinks_test.go, using the openSpec helper of workflowschema_test.go"
+        }
+      ]
+    },
+    "scn.speclinks.6608099936e9": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.6608099936e9.unit",
+          "level": "unit",
+          "rationale": "Unknown and malformed paths, and naming the other active change, are deterministic over temporary files with exact codes and lines.",
+          "placement": "internal/stele/speclinks_test.go, table-driven"
+        }
+      ]
+    },
+    "scn.speclinks.924b635ea18d": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.924b635ea18d.unit",
+          "level": "unit",
+          "rationale": "The removal guard and impact report are in-process over a temporary change and current specifications, as their existing tests are.",
+          "placement": "internal/stele/speclinks_test.go, beside the removal and impact tests"
+        }
+      ]
+    },
+    "scn.speclinks.e2ae679729c0": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.e2ae679729c0.unit",
+          "level": "unit",
+          "rationale": "Recognizing the line, the rewrite in each form, and unchanged approval digests are pure parsing over spec strings.",
+          "placement": "internal/stele/speclinks_test.go"
+        }
+      ]
+    },
+    "scn.linkindex.3ebb467f1072": {
+      "evidence": [
+        {
+          "id": "scn.linkindex.3ebb467f1072.unit",
+          "level": "unit",
+          "rationale": "The index and the plan-phase review are in-process components over temporary files; the lists are asserted on their JSON.",
+          "placement": "internal/stele/index_test.go and review_plan_test.go"
+        }
+      ]
+    },
+    "scn.linkindex.032df4365423": {
+      "evidence": [
+        {
+          "id": "scn.linkindex.032df4365423.e2e",
+          "level": "e2e",
+          "rationale": "Any shared path (source parser, link parser, index, review) could change bytes; comparing the built CLI's output with recordings from the previous build, version normalized, is the only proof of byte identity.",
+          "placement": "tests/cli.test.mts, reusing the recordings under tests/fixtures/spec-links-compatible/"
+        }
+      ]
+    }
+  }
+}
