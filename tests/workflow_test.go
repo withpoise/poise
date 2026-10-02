@@ -58,8 +58,9 @@ func TestContinuousIntegrationRunsBothGates(t *testing.T) {
 		"without the check step": strings.Replace(workflow, changeGateRun, "run: true", 1),
 		"without the self job":   strings.Replace(workflow, selfGateJob, "  other:", 1),
 		"without the check job":  strings.Replace(workflow, changeGateJob, "  other:", 1),
-		"on macOS":               replaceInJob(workflow, changeGateJob, linuxRunner, "runs-on: macos-14"),
-		"in a matrix":            replaceInJob(workflow, selfGateJob, linuxRunner, "runs-on: ${{ matrix.os }}"),
+		"on GitHub's macOS":      replaceInJob(workflow, changeGateJob, macRunner, "runs-on: macos-14"),
+		"on GitHub's Linux":      replaceInJob(workflow, selfGateJob, macRunner, linuxRunner),
+		"in a matrix":            replaceInJob(workflow, selfGateJob, macRunner, "runs-on: ${{ matrix.os }}"),
 		"with a weaker job condition": replaceInJob(workflow, changeGateJob, trustedPRGuard,
 			"if: github.event_name == 'push'"),
 		"without the fork guard": replaceInJob(workflow, selfGateJob, trustedPRGuard, ""),
@@ -144,7 +145,8 @@ func replaceInJob(workflow, job, old, replacement string) string {
 }
 
 // ciGateProblems lists what is missing from the two gates of ci.yml: each
-// runs in its own Linux job for trusted pull requests and pushes to main.
+// runs in its own job on the maintainer's Mac for trusted pull requests and
+// pushes to main.
 // Forked PRs cannot receive the private renderer token, and the gate steps
 // cannot be skipped or allowed to fail without failing their jobs.
 func ciGateProblems(workflow string) []string {
@@ -166,8 +168,8 @@ func ciGateProblems(workflow string) []string {
 			problems = append(problems, "no "+strings.TrimSpace(gate.job)+" job")
 			continue
 		}
-		if !containsLine(job, linuxRunner) || strings.Contains(job, "matrix") {
-			problems = append(problems, gate.name+" does not run on Linux only")
+		if !containsLine(job, macRunner) || strings.Contains(job, "matrix") {
+			problems = append(problems, gate.name+" does not run on the Mac only")
 		}
 		found := false
 		for _, step := range jobSteps(job) {

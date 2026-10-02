@@ -10,12 +10,12 @@ on:
 permissions:
   contents: read
 
-# Lint and verify run on the maintainer's Mac (the self-hosted runner
-# labelled stele-mac), which costs no Actions minutes; verify also runs on
-# GitHub's Linux runner after a merge to main, to keep Linux covered. Draft
-# pull requests skip them, a new push cancels the run it supersedes, and a
-# forked pull request never runs on the Mac. The two Stele gates stay on
-# GitHub's Linux runner, one runner each (ci-gates, decision 4).
+# Every job runs on the maintainer's Mac (the self-hosted runners labelled
+# stele-mac), which costs no Actions minutes. Linux stays covered by the
+# release workflow, which runs the complete verify on GitHub's Linux runner
+# before it publishes. Draft pull requests skip lint and verify, a new push
+# cancels the run it supersedes, and a forked pull request never runs on the
+# Mac. The two Stele gates run as their own jobs, side by side.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -64,25 +64,20 @@ jobs:
         run: npm run type-coverage
 
   verify:
-    name: verify (${{ matrix.runner }})
+    name: verify (mac)
     if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft)
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: ${{ fromJSON(github.event_name == 'push' && '["mac", "linux"]' || '["mac"]') }}
-    runs-on: ${{ matrix.runner == 'mac' && fromJSON('["self-hosted", "stele-mac"]') || 'ubuntu-latest' }}
+    runs-on: [self-hosted, stele-mac]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
           # The Mac already holds these; restoring a cache would write into its home.
-          cache: ${{ matrix.runner == 'linux' }}
+          cache: false
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: ${{ matrix.runner == 'linux' && 'npm' || '' }}
-          package-manager-cache: ${{ matrix.runner == 'linux' }}
+          package-manager-cache: false
       - run: npm ci
       # Every build embeds the pinned stele-languages release, which the
       # token must be able to read.
@@ -97,24 +92,24 @@ jobs:
           STELE_RELEASE_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}
         run: npm pack --dry-run
 
-  # The two Stele gates run as their own Linux jobs, in parallel with the
-  # tests: each takes about a minute, and neither needs the other's result.
+  # The two Stele gates run as their own jobs on the Mac, in parallel with
+  # the tests: neither needs the other's result.
   self-verify:
     name: Verify archived behavior with the published Stele
     # A fork must never receive the private renderer read token. Forked PRs
     # need maintainer review before this release-only evidence can run.
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, stele-mac]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-          cache: true
+          cache: false
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: npm
+          package-manager-cache: false
       - run: npm ci
       - name: Prepare verified private renderer archive
         env:
@@ -133,7 +128,7 @@ jobs:
   check-changes:
     name: Check active changes with the Stele built from this commit
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, stele-mac]
     steps:
       # The pull request summaries compare with the base branch, which
       # needs the history back to the merge base.
@@ -143,11 +138,11 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-          cache: true
+          cache: false
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: npm
+          package-manager-cache: false
       - run: npm ci
       - name: Prepare pinned private renderer browser harness
         env:
@@ -159,7 +154,7 @@ jobs:
           git -C "$RUNNER_TEMP/stele-ui-source" checkout --detach "$revision"
           cd "$RUNNER_TEMP/stele-ui-source/packages/review-ui"
           npm ci
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
           cd "$GITHUB_WORKSPACE"
           archive=$(node scripts/review-ui-release.mts download "$RUNNER_TEMP/stele-ui-asset")
           echo "STELE_VERIFIED_REVIEW_UI_ARCHIVE=$archive" >> "$GITHUB_ENV"
