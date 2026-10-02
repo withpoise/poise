@@ -134,6 +134,16 @@ Every active change, in ID order.
 }
 ```
 
+`dependsOn` lists the active changes a change depends on, and `dependedOnBy` those that depend on it, each in ID order and absent when empty. A change depends on another when one of its links resolves to a requirement only that change declares, or when its proposal's `## Depends on` section names it ([Links between active changes](/guide/spec-links#links-between-active-changes)). Each entry carries the other change's `changeId` and `stage` in the same snapshot, its `links`, each from a relying `requirement` to the requirement it `reliesOn`, and `declared: true` for a dependency the proposal names. They are separate from `blockedBy`, which names stage conditions, and never change a stage: only archive waits for the changes a change depends on.
+
+```json
+{ "id": "order-history", "stage": "implementing", "…": "…",
+  "dependsOn": [
+    { "changeId": "gift-cards", "stage": "approved",
+      "links": [{ "requirement": "req.orderhistory.1e2f3a4b5c6d", "reliesOn": "req.giftcards.9c0d1e2f3a4b" }] }
+  ] }
+```
+
 ### Lifecycle stages
 
 The stage is derived from saved state only, never recorded. It is the highest stage whose conditions, and those of every lower stage, hold:
@@ -201,6 +211,7 @@ When the current specifications or a change have a UI verification plan, `ui.sco
 | `purpose` | The README's first paragraph, as restricted Markdown, on every page. Left out when the README has none. |
 | `purposeTruncated` | `true` when the purpose was cut to 1 KiB at a UTF-8 character boundary; left out otherwise. |
 | `reliedOnBy` | For a planned folder, the requirements whose [capability links](#capability-links) resolve to it; left out when none. |
+| `changes` | The active changes whose delta specs declare this folder's capability, each `{ "changeId", "stage" }`, in change ID order, on every page; left out when none and for `.`. A planned folder that a change specifies reads "in change", and a specified capability that a change modifies "changing". Parent folders list no changes of their children. |
 
 The purpose is the first run of non-blank lines that is a paragraph. Stele skips fenced code blocks and HTML comments whole, and ATX headings, blockquotes, list items, table rows, HTML blocks, indented code, thematic breaks, and setext headings. Each line is trimmed and the lines are joined with line feeds, so hard wraps stay soft breaks. A README such as
 

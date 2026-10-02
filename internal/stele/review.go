@@ -254,6 +254,11 @@ type ReviewSnapshotV1 struct {
 	// SpecChanges is what a change does to the current specifications, in
 	// both phases; absent for the current specifications.
 	SpecChanges []ReviewSpecChange `json:"specChanges,omitempty"`
+	// DependsOn and DependedOnBy are the active changes a change depends on
+	// and that depend on it, with their stages; absent when empty, and not
+	// part of the digest.
+	DependsOn    []ChangeDependency `json:"dependsOn,omitempty"`
+	DependedOnBy []ChangeDependency `json:"dependedOnBy,omitempty"`
 	// ChangeSources are a change's change-level references, and
 	// SourceEntries the lock entries of every reference the snapshot shows;
 	// both are absent when empty.
@@ -302,6 +307,9 @@ func ComposeReviewSnapshot(root string, request ReviewRequest) (ReviewSnapshotV1
 	full.Repository.Dirty = dirty
 	record, err := newLocalReviewRecordStore(context.files, context.root).Read()
 	if err != nil {
+		return ReviewSnapshotV1{}, err
+	}
+	if err := attachChangeDependencies(&full, context, record); err != nil {
 		return ReviewSnapshotV1{}, err
 	}
 	return finalizeReview(full, context.request.Selection, record, func(whole ReviewSnapshotV1) *ReviewAdvisory {
@@ -451,17 +459,39 @@ func validatedReviewPath(root string, specFiles []IndexSpecFile, selected string
 		return "", fmt.Errorf("review path %q is outside the project", selected)
 	}
 	for _, file := range specFiles {
-		if file.Path == path {
+		if reviewPathCovers(path, file.Path) {
 			return path, nil
 		}
 	}
 	return "", fmt.Errorf("review path %q is outside the selected scope", selected)
 }
 
+// isReviewFolder reports whether a selected review path names a capability
+// folder relative to openspec/specs rather than a specification file.
+func isReviewFolder(path string) bool {
+	return path != "" && path != "." && !strings.HasPrefix(path, "openspec/") && !strings.HasSuffix(path, ".md")
+}
+
+// reviewPathCovers reports whether a selected path covers a specification
+// file: the file itself, or, for a capability folder, every specification
+// whose capability path is the folder or lies below it.
+//
+// @implements req.reviewservice.7c44baa8edac
+func reviewPathCovers(selected, file string) bool {
+	if selected == "" || selected == file {
+		return true
+	}
+	if !isReviewFolder(selected) {
+		return false
+	}
+	capability := capabilityOf(file)
+	return capability == selected || strings.HasPrefix(capability, selected+"/")
+}
+
 func countReviewRequirements(requirements []IndexRequirement, id, path string) int {
 	count := 0
 	for _, requirement := range requirements {
-		if requirement.ID == id && (path == "" || requirement.Source.Path == path) {
+		if requirement.ID == id && reviewPathCovers(path, requirement.Source.Path) {
 			count++
 		}
 	}
@@ -471,7 +501,7 @@ func countReviewRequirements(requirements []IndexRequirement, id, path string) i
 func countReviewScenarios(scenarios []IndexScenario, id, path string) int {
 	count := 0
 	for _, scenario := range scenarios {
-		if scenario.ID == id && (path == "" || scenario.Source.Path == path) {
+		if scenario.ID == id && reviewPathCovers(path, scenario.Source.Path) {
 			count++
 		}
 	}
@@ -621,10 +651,11 @@ func reviewSnapshotDigest(snapshot ReviewSnapshotV1) string {
 	status := snapshot.Status
 	status.HumanReview = ""
 	// Marshaling strings, integers, booleans, and slices of them cannot fail.
+	plan, implementation := withoutOtherChanges(snapshot)
 	content, _ := json.Marshal(reviewDigestInput{
 		SchemaVersion: snapshot.SchemaVersion, Phase: snapshot.Phase, Scope: snapshot.Scope,
 		Selection: snapshot.Selection, InputDigest: snapshot.Repository.InputDigest, Status: status,
-		Plan: snapshot.Plan, Implementation: snapshot.Implementation, SpecChanges: snapshot.SpecChanges,
+		Plan: plan, Implementation: implementation, SpecChanges: snapshot.SpecChanges,
 		ChangeSources: snapshot.ChangeSources, SourceEntries: snapshot.SourceEntries, Actions: snapshot.Actions,
 	})
 	return contentDigest(content)

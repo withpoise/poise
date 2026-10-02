@@ -298,7 +298,7 @@ func focusDesignCoverage(coverage []UiDesignCoverage, selected map[string]bool) 
 // selectionIncludes reports whether an item of a specification file,
 // requirement, and scenario lies within a focused selection.
 func selectionIncludes(selection ReviewSelection, path, requirementID, scenarioID string) bool {
-	return (selection.Path == "" || selection.Path == path) &&
+	return reviewPathCovers(selection.Path, path) &&
 		(selection.RequirementID == "" || selection.RequirementID == requirementID) &&
 		(selection.ScenarioID == "" || selection.ScenarioID == scenarioID)
 }

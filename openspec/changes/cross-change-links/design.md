@@ -67,6 +67,12 @@ An ID declared by the change itself or kept from the current specifications alwa
 
 `SPEC_LINK_UPSTREAM_CHANGED` gains entries for relying requirements of other active changes, with the change ID in the message and the grouped detail line (`relied on by <id> "<title>" (<capability>, change <id>)`). A removal gets the new `SPEC_LINK_REMOVED_ELSEWHERE` warning rather than the `SPEC_LINK_REMOVED` error, because the dependent change is not the upstream change's to fix; the dependent will fail with `SPEC_LINK_UNKNOWN` when it is verified after the archive.
 
+### D10. Dependents never change the upstream change's review digest
+
+The upstream change's review lists its dependents in `reliedOnBy` and `impact`, but the review digest leaves out entries whose scope is another active change. A change that starts or stops relying on `charges` therefore never makes the human review recorded against `charges` stale; `dependsOn` and `dependedOnBy`, which carry volatile stages, are outside the digest too. The dependent's own links stay covered as before. Archiving the upstream change edits `openspec/`, which the reviewed digest of every change covers, so the dependent's human review is recorded again after it, as after any archive; no dependency-specific step is needed.
+
+- *Alternative: digest links only as written.* It would keep the dependent's digest across the upstream archive only if the archive did not already change the reviewed inputs, and it would change the digest of every existing review with links.
+
 ## Risks / Trade-offs
 
 - [Every verification of a change with an unresolved link parses all active changes] → One parse per run, lazily, and only when the first two layers fail; `declaringChange` already did the same parse for the error message.

@@ -278,7 +278,7 @@ func focusReviewAttention(
 		case selection.RequirementID != "":
 			keep = target.RequirementID == selection.RequirementID
 		default:
-			keep = target.Path == selection.Path
+			keep = target.Path != "" && reviewPathCovers(selection.Path, target.Path)
 		}
 		if keep {
 			focused = append(focused, item)

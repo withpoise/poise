@@ -263,12 +263,11 @@ func TestDanglingLinksAreReported(t *testing.T) {
 		linkRequirement("Hold a deposit", "req.domaindeposits.999999999999", "hold a deposit")))
 	writeFixture(t, root, "openspec/changes/rents/specs/community/rents/spec.md", deltaLinkSpec("ADDED",
 		linkRequirement("Show paid rents", "req.communityrents.ffffffffffff", "show paid rents",
-			"Relies on: req.nothing.123456789abc", "Relies on: req.domaindeposits.999999999999")))
+			"Relies on: req.nothing.123456789abc")))
 	parsed := parseLinked(t, root, changeScope("rents"))
 	unknown := diagnosticsWithCode(parsed.Diagnostics, "SPEC_LINK_UNKNOWN")
-	if len(unknown) != 2 || unknown[0].Source.Line != 6 || unknown[1].Source.Line != 7 ||
-		!strings.Contains(unknown[0].Message, "req.nothing.123456789abc, which no requirement") ||
-		!strings.Contains(unknown[1].Message, "only the active change other declares; archive other first") {
+	if len(unknown) != 1 || unknown[0].Source.Line != 6 ||
+		!strings.Contains(unknown[0].Message, "req.nothing.123456789abc, which no requirement") {
 		t.Fatalf("SPEC_LINK_UNKNOWN = %#v", unknown)
 	}
 	if _, _, verdict := diagnosticSummary(parsed.Diagnostics); verdict != "fail" {

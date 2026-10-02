@@ -14,6 +14,7 @@ import (
 var notDiagnostics = map[string]bool{
 	"CHECK_FAILED": true, "EVIDENCE_FAILED": true, "EVIDENCE_NOT_RUN": true, "EVIDENCE_STALE": true,
 	"REVIEW_CHANGES_REQUESTED": true, "REVIEW_MISSING": true, "REVIEW_STALE": true, "WORKTREE_DIRTY": true,
+	"UPSTREAM_UNARCHIVED": true, "DEPENDENCY_CYCLE": true,
 	"GITHUB_ACTIONS": true, "GITHUB_STEP_SUMMARY": true, "GITHUB_WORKSPACE": true, "NODE_TEST_CONTEXT": true,
 	"NO_COLOR":         true,
 	"STELE_CHILD_TEST": true, "STELE_FAKE_EXIT": true, "STELE_FAKE_OPENSPEC_VERSION": true,

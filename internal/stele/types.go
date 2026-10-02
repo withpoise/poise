@@ -93,6 +93,9 @@ type ParsedSpecs struct {
 	Renamed []RemovedRequirement
 	// links is the scope's resolved specification link graph.
 	links specLinkGraph
+	// changes is the dependency graph of the active changes, read for a
+	// change's scope.
+	changes *changeGraph
 	// ChangeSources lists a change's change-level references, from the
 	// `## Sources` section of its proposal, nil for the current
 	// specifications.

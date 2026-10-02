@@ -135,3 +135,50 @@ func TestProjectSnapshotLinksCapabilitiesBothWays(t *testing.T) {
 		t.Fatalf("a project without capability links gained fields: %s", encoded)
 	}
 }
+
+// @verifies scn.projectsnapshot.55679897ec14.unit
+func TestProjectSnapshotShowsWhichChangeWaitsForWhich(t *testing.T) {
+	const priceID = "req.domainchargesfeekinds.111111111112"
+	withLinks := func(links bool) string {
+		meta := []string{}
+		if links {
+			meta = []string{"Relies on: " + feeKindsID, "Relies on: " + priceID}
+		}
+		root := crossChangeFixture(t, meta...)
+		writeFixture(t, root, feeKindsDelta, deltaLinkSpec("ADDED", feeKindsRequirement,
+			linkRequirement("Price each fee kind", priceID, "price each fee kind")))
+		return root
+	}
+	linked := withLinks(true)
+	complete := mustProject(t, linked, ProjectRequest{})
+	outline := mustProject(t, linked, ProjectRequest{Outline: true})
+	plain := mustProject(t, withLinks(false), ProjectRequest{})
+	changes := func(snapshot ProjectSnapshotV1) map[string]ProjectChange {
+		found := map[string]ProjectChange{}
+		for _, change := range snapshot.Changes {
+			found[change.ID] = change
+		}
+		return found
+	}
+	links := []ChangeDependencyLink{{feeScreenID, feeKindsID}, {feeScreenID, priceID}}
+	for _, snapshot := range []ProjectSnapshotV1{complete, outline} {
+		byID := changes(snapshot)
+		want := []ChangeDependency{{ChangeID: "charges", Stage: byID["charges"].Stage, Links: links}}
+		if mustJSON(t, byID["admin-charges"].DependsOn) != mustJSON(t, want) ||
+			byID["admin-charges"].DependedOnBy != nil || byID["charges"].DependsOn != nil {
+			t.Fatalf("admin-charges = %s", mustJSON(t, byID["admin-charges"]))
+		}
+		want[0].ChangeID, want[0].Stage = "admin-charges", byID["admin-charges"].Stage
+		if mustJSON(t, byID["charges"].DependedOnBy) != mustJSON(t, want) {
+			t.Fatalf("charges = %s", mustJSON(t, byID["charges"]))
+		}
+		for id, change := range changes(plain) {
+			if byID[id].Stage != change.Stage || mustJSON(t, byID[id].BlockedBy) != mustJSON(t, change.BlockedBy) {
+				t.Fatalf("%s: a dependency changed the stage: %#v", id, byID[id])
+			}
+		}
+	}
+	if outline.Digest != complete.Digest || plain.Changes[0].DependsOn != nil {
+		t.Fatal("the outline must carry the complete digest, and a project without links no dependencies")
+	}
+}

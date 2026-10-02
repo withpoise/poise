@@ -431,7 +431,7 @@ Choose exactly one owning scope with `--change ID` or `--specs`. Without either 
 | Option | Meaning |
 |---|---|
 | `--phase PHASE` | `plan` or `implementation` (default). |
-| `--path SPEC` | Include one specification file in the selected scope. Absolute paths must remain inside the project. |
+| `--path SPEC` | Include one specification file in the selected scope, or, with a capability folder relative to `openspec/specs/` such as `domain/charges`, every specification of the scope whose capability is that folder or lies below it. Absolute paths must remain inside the project, and a folder that selects nothing is rejected. |
 | `--requirement ID` | Include one unambiguous requirement and its scenarios. |
 | `--scenario ID` | Include one unambiguous scenario and its owning requirement. |
 
@@ -756,6 +756,8 @@ Archives a finished change, only when core says it may be archived. `--dry-run` 
 | `REVIEW_STALE` | The newest whole-change approval was recorded against another digest. |
 | `REVIEW_CHANGES_REQUESTED` | A `changes-requested` decision on the change, at any selection, came after that approval. |
 | `WORKTREE_DIRTY` | A path of the change's directory, of the current specification of a capability it touches, or among its changed files is not committed. |
+| `UPSTREAM_UNARCHIVED` | The change depends on another active change, through a link or its proposal's `## Depends on` section; the target names that change. Archive it first. See [Links between active changes](/guide/spec-links#links-between-active-changes). |
+| `DEPENDENCY_CYCLE` | The change is part of a dependency cycle; the message names its members. |
 
 Without `--dry-run`, the command archives at the digest the human saw, with the confirmation rules of [`stele approve`](#stele-approve): in a terminal it shows the eligibility and asks; `--yes` or, for an agent after the human confirmed in the conversation, `--confirmed-in-chat` need `--expect-digest` with the digest the dry run printed. With `"approval": { "agents": false }` only a human in a terminal, or in the [browser review](/guide/mcp-review#review-in-the-browser), archives. Holding the project lock, Stele computes the eligibility again: another digest refuses with the current one, and blockers refuse with the list; both exit `1` and write nothing. Otherwise it runs the bundled OpenSpec `archive ID --yes`, then the `stele annotate --specs --targets-from <archive-dir>` repair, checks that every earlier archived file and every file of the change arrived unchanged, and writes `archived-by.json` into the archive directory with the digest, date, revision, reviewer, and `via` (`cli`, `agent-confirmed`, `local-review`, or `remote-review`, with the login of a remote request). It never commits, and never deletes the plan, the approval log, or recorded review decisions. `--json` prints the result: `archiveDir`, the updated `specs`, the `digest`, the `actor`, and the `date`.
 
@@ -994,10 +996,14 @@ Every code belongs to one stage, and the report prints its meaning and fix:
 | `SPEC_TARGETS_MISMATCH`, `SPEC_TARGETS_CHANGE_UNCOVERED` | Specifications | A delta spec declares targets differently from its current specification, or changes them without listing every affected requirement; see [Targets](/guide/targets) |
 | `SPEC_LINK_MALFORMED`, `SPEC_LINK_MISPLACED` | Specifications | A link (`<!-- relies-on: … -->`, or `Relies on:` in version 1) does not name one distinct other requirement ID with an optional title in parentheses or one distinct other capability path, or lies outside a requirement heading's metadata block; see [Specification links](/guide/spec-links) |
 | `SPEC_LINK_UNKNOWN` | Specifications | A `Relies on:` line names a requirement the scope does not declare, or a path that is neither a capability nor a planned folder; the message names the active change that alone declares it |
+| `SPEC_LINK_AMBIGUOUS` | Specifications | A link of a change names an ID that several other active changes declare, and neither the change nor the current specifications do |
+| `SPEC_LINK_REMOVED_ELSEWHERE` | Specifications | A change removes a current requirement that another active change relies on (warning) |
+| `CHANGE_DEPENDENCY_UNKNOWN` | Specifications | A `## Depends on` entry of the proposal names the change itself or no active or archived change (warning) |
+| `CHANGE_DEPENDENCY_CYCLE` | Specifications | Active changes depend on each other; the message lists them (warning) |
 | `SPEC_LINK_PROSE` | Specifications | A `Depends-On:` or `Depends on:` line in a requirement stays text; the message shows the `Relies on:` lines to write (warning) |
 | `SPEC_LINK_REMOVED` | Specifications | A change removes a requirement that current requirements rely on without changing them |
 | `SPEC_LINK_TITLE_STALE` | Specifications | A link's title differs from the relied-on requirement's title (warning) |
-| `SPEC_LINK_UPSTREAM_CHANGED` | Specifications | A change modifies a requirement that current requirements it keeps rely on; the report groups them under the modified requirement (warning) |
+| `SPEC_LINK_UPSTREAM_CHANGED` | Specifications | A change modifies a requirement that current requirements it keeps, or requirements of other active changes, rely on; the report groups them under the modified requirement (warning) |
 | `SOURCE_REF_MALFORMED` | Specifications | A source line (`<!-- source: … -->`, or `Source:` in version 1) has no reference, does not start with a source name or `none`, has a link without a host or an empty locator, has a note separator with nothing after it, or repeats a reference; see [Specification sources](/guide/sources) |
 | `SOURCE_REF_MISPLACED` | Specifications | A source line lies outside a heading's metadata block, so it stays text; the message shows it rewritten to move below the heading (warning) |
 | `SOURCE_REF_DEPRECATED` | Specifications | A source line ends with a 0.1.0-rc.18 relation (`derived-from`, `contradicts`, `dropped`, `assumption`) or reads `none assumption`; it is read without it until Stele 0.1.0, and the message shows the rewritten line (warning) |

@@ -230,8 +230,10 @@ func (composition *projectComposition) compose() (ProjectSnapshotV1, error) {
 		attention = append(attention, items...)
 		uiScopes = append(uiScopes, changeUI...)
 	}
+	attachProjectDependencies(&snapshot, loadChangeGraph(composition.root, composition.base))
 	snapshot.Folders = projectFolders(composition.files, composition.root)
 	attachCapabilityLinks(&snapshot, composition.relying)
+	attachFolderChanges(&snapshot)
 	snapshot.SourceCoverage = projectSourceCoverage(composition.root, composition.base)
 	snapshot.Attention, snapshot.AttentionTotal = orderProjectAttention(attention)
 	if len(uiScopes) > 0 {

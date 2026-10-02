@@ -51,7 +51,15 @@ func archiveFixture(t *testing.T) (string, string) {
 // configuredArchiveFixture is archiveFixture with a stele.config.json.
 func configuredArchiveFixture(t *testing.T, config string) (string, string) {
 	t.Helper()
+	return preparedArchiveFixture(t, config, func(string) {})
+}
+
+// preparedArchiveFixture is configuredArchiveFixture with more files that
+// prepare writes before the fixture is committed and approved.
+func preparedArchiveFixture(t *testing.T, config string, prepare func(root string)) (string, string) {
+	t.Helper()
 	root := reviewFixture(t)
+	prepare(root)
 	if config != "" {
 		writeFixture(t, root, "stele.config.json", config)
 	}

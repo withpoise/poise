@@ -90,6 +90,7 @@ Skip this section unless a requirement of the change has a link, which names a r
 - A requirement proves its own behavior, and the relied-on rule stays proven in its own capability. Plan evidence for the relying behavior only, for example that the screen shows the charges the billing rule produces, with the billing computation real or stubbed. Never plan a second proof of the relied-on rule.
 - A change that modifies a relied-on requirement reports each relying requirement it keeps as `SPEC_LINK_UPSTREAM_CHANGED`. Tell the human which requirements rely on it; change them in the same change only if their behavior changes too.
 - A change that removes a relied-on requirement fails with `SPEC_LINK_REMOVED` until it modifies or removes each relying requirement.
+- A link may name a requirement that another active change plans. The relying change then depends on that change and can be archived only after it (`UPSTREAM_UNARCHIVED`); plan and implement it independently. Name a dependency that no link carries, such as the new behavior of a current requirement the other change modifies, in the proposal's `## Depends on` section, one change per list item. Never merge changes or restate a rule only to avoid a link.
 
 ## Sources
 

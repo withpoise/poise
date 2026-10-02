@@ -3,12 +3,12 @@
   "project": {
     "name": "bookshop"
   },
-  "revision": "06bb65854380347936b39e9c244b697a1480bfce",
+  "revision": "153baadadd8070c02f9e39cf95e751d40826442d",
   "repository": {
     "dirty": true,
     "inputDigest": "sha256:1da9d7d6b49f074ef1653820066b573c1e6f561686e82129ab8aba2a2dec076e"
   },
-  "digest": "sha256:8d257d4f8cf6270e35799f09c7a56d4a786296c44fa8d7ed37ef0a92686d377b",
+  "digest": "sha256:094eabfc88b56694f2cf7ef76b3668d1dabb8a04b6b8f6f105b8b04a212f2448",
   "selection": {
     "outline": true
   },
@@ -78,6 +78,12 @@
     {
       "path": "catalog",
       "planned": false,
+      "changes": [
+        {
+          "changeId": "search",
+          "stage": "verified"
+        }
+      ],
       "purpose": "Browsing and finding books. See `spec.md` for the behavior.",
       "readme": {
         "digest": "sha256:1f2255b257577c36220c5bb2a17c9854a21a54f17730415fd62f5f8fa2023308"
@@ -141,6 +147,18 @@
       "attentionTotal": 3,
       "capabilities": [
         "gift-cards"
+      ],
+      "dependedOnBy": [
+        {
+          "changeId": "order-history",
+          "stage": "implementing",
+          "links": [
+            {
+              "requirement": "req.orderhistory.1e2f3a4b5c6d",
+              "reliesOn": "req.giftcards.9c0d1e2f3a4b"
+            }
+          ]
+        }
       ]
     },
     {
@@ -177,6 +195,18 @@
       "attentionTotal": 2,
       "capabilities": [
         "order-history"
+      ],
+      "dependsOn": [
+        {
+          "changeId": "gift-cards",
+          "stage": "approved",
+          "links": [
+            {
+              "requirement": "req.orderhistory.1e2f3a4b5c6d",
+              "reliesOn": "req.giftcards.9c0d1e2f3a4b"
+            }
+          ]
+        }
       ]
     },
     {

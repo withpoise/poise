@@ -3,6 +3,7 @@
 
 ### Requirement: Show past orders
 Verification-ID: req.orderhistory.1e2f3a4b5c6d
+Relies on: req.giftcards.9c0d1e2f3a4b
 
 The account SHALL list a shopper's past orders, newest first.
 
