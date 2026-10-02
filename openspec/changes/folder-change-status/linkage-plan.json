@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 2,
+  "changeId": "folder-change-status",
+  "scenarios": {
+    "scn.projectsnapshot.eb9008c47518": {
+      "evidence": [
+        {
+          "id": "scn.projectsnapshot.eb9008c47518.unit",
+          "level": "unit",
+          "rationale": "Matching change capabilities to folders, stages, paging, and the digest are in-process composition over a temporary project.",
+          "placement": "internal/stele/project_folders_test.go"
+        }
+      ]
+    },
+    "scn.reviewservice.67c561e94e26": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.67c561e94e26.unit",
+          "level": "unit",
+          "rationale": "Folder matching on segment boundaries and the filtered snapshot are in-process review composition over temporary files.",
+          "placement": "internal/stele/review_test.go"
+        },
+        {
+          "id": "scn.reviewservice.67c561e94e26.unit.2",
+          "level": "unit",
+          "rationale": "Distinct risk the composition test cannot cover: the workspace host's query parsing must pass a folder, with and without a trailing slash, through unchanged for both change and specs; the host is exercised in process with httptest and compared with the CLI output.",
+          "placement": "internal/stele/review_host_workspace_test.go, with startTestHost"
+        }
+      ]
+    },
+    "scn.reviewservice.a9588959296c": {
+      "evidence": [
+        {
+          "id": "scn.reviewservice.a9588959296c.unit",
+          "level": "unit",
+          "rationale": "Rejecting an empty folder selection and a requirement outside it happens in selection validation before composition; the in-process CLI entry point shows the exit code and empty output.",
+          "placement": "internal/stele/review_test.go, through Run like the existing review CLI tests"
+        }
+      ]
+    }
+  }
+}
