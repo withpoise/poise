@@ -1,13 +1,13 @@
 {
   "repository": "jensvansteen/stele-ui",
-  "tag": "review-ui-v0.1.0-rc.7",
-  "asset": "stele-review-ui-0.1.0-rc.7.tgz",
-  "assetSha256": "df177cd8a47a4d1d0b5b0ec56cb582605dc66a9f2b0ff1a67714176208f36126",
+  "tag": "review-ui-v0.1.0-rc.8",
+  "asset": "stele-review-ui-0.1.0-rc.8.tgz",
+  "assetSha256": "9fabecdba5a99f60aac15a96b371725d1a96bfb2e3d44d6d2f1c8bf7096255e4",
   "manifest": {
     "schemaVersion": 1,
     "package": "@stele/review-ui",
-    "version": "0.1.0-rc.7",
-    "buildRevision": "0ad95f2f1e879423faa01e19b69a1a0b856b0cb0",
+    "version": "0.1.0-rc.8",
+    "buildRevision": "af55c00fce138478adba21dc60ad561c0f553ab8",
     "supportedReviewSnapshotVersions": [
       1
     ],
@@ -16,15 +16,15 @@
         "files": [
           {
             "path": "dist/compact/index.js",
-            "sha256": "04e800d0163c64b5ff9affd773f96c1f44c913a2c2347d0c4a4d650360b7a29d"
+            "sha256": "9201a9a2661ceae5dbeed0d34d87689448e3dec722e25654ba04a535dbfcc552"
           },
           {
             "path": "dist/compact/stylex.css",
-            "sha256": "2e5bb360123f5599ff79bcbf417d72a7df16e54038d79b13123a9d84658a0689"
+            "sha256": "e7550aebc81423f1ff977f725125d94a4c328b1a9d971454424ca6e3ffdceec3"
           },
           {
             "path": "dist/types/contract/snapshot.d.ts",
-            "sha256": "e7aaf53add9ec074e77de2b9718bbcd947148acd7aca809b7d7ae712d86cd856"
+            "sha256": "ca98ede52542a954493fbda6417cb76b6b254421c32528fd9baa9e55be0295b3"
           },
           {
             "path": "dist/types/entries/compact.d.ts",
@@ -144,7 +144,7 @@
           },
           {
             "path": "dist/types/web/views/RestrictedMarkdown.d.ts",
-            "sha256": "e8776a6b9e07a624b260a5cf85e806d76d16dae3d5ea7052e89ae4a387ec9084"
+            "sha256": "58a159b4417582cadb8a81b5c5677ca749dfd6959da087abae938aa627ab8e44"
           },
           {
             "path": "dist/types/web/views/Review.d.ts",
@@ -160,15 +160,15 @@
         "files": [
           {
             "path": "dist/full/index.js",
-            "sha256": "0f45da84573688ee1ce33927985d78a93f70dcec7b81bc0975f07e5cb5bd9989"
+            "sha256": "91f5215bcd5a1d9c3935ade4d5e8326d0caefe41e7fe3ded46a2bddc52eda387"
           },
           {
             "path": "dist/full/stylex.css",
-            "sha256": "2e5bb360123f5599ff79bcbf417d72a7df16e54038d79b13123a9d84658a0689"
+            "sha256": "e7550aebc81423f1ff977f725125d94a4c328b1a9d971454424ca6e3ffdceec3"
           },
           {
             "path": "dist/types/contract/snapshot.d.ts",
-            "sha256": "e7aaf53add9ec074e77de2b9718bbcd947148acd7aca809b7d7ae712d86cd856"
+            "sha256": "ca98ede52542a954493fbda6417cb76b6b254421c32528fd9baa9e55be0295b3"
           },
           {
             "path": "dist/types/entries/compact.d.ts",
@@ -288,7 +288,7 @@
           },
           {
             "path": "dist/types/web/views/RestrictedMarkdown.d.ts",
-            "sha256": "e8776a6b9e07a624b260a5cf85e806d76d16dae3d5ea7052e89ae4a387ec9084"
+            "sha256": "58a159b4417582cadb8a81b5c5677ca749dfd6959da087abae938aa627ab8e44"
           },
           {
             "path": "dist/types/web/views/Review.d.ts",
@@ -304,7 +304,7 @@
         "files": [
           {
             "path": "dist/mcp/index.html",
-            "sha256": "c2fcae4b39205d8948227e45c0c2806e1dd291c53ca5d40250aca133683955a0"
+            "sha256": "f5cbc52e74f8ea16fa6dda1500f1a1e2c4e10f6e72498fd83d6eef9917f54e2a"
           }
         ]
       },
@@ -312,11 +312,11 @@
         "files": [
           {
             "path": "dist/workspace/index.js",
-            "sha256": "22ba5efb81d550b30a5c7b41bc503164a0f77145401257a12f94cf45cc9d2f5f"
+            "sha256": "99ebe42fb80334afc89315833145e186909f1fa31de604ee2986b2a40f7f5083"
           },
           {
             "path": "dist/workspace/stylex.css",
-            "sha256": "2bdfc310c17eb526402d40a6136050e0f43389c8d547f83b1898dadceaf82356"
+            "sha256": "31d301e4d911763635f7101bb2f59e1d2a99ac30caba1282fc8ef68e2f3294ce"
           },
           {
             "path": "dist/workspace/manifest.json",
