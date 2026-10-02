@@ -84,7 +84,8 @@ func composeImplementationReview(context reviewContext) (ReviewSnapshotV1, error
 	}
 	return ReviewSnapshotV1{
 		SchemaVersion: reviewSnapshotSchemaVersion, Phase: reviewPhaseImplementation,
-		Scope: context.request.Scope, Repository: ReviewRepository{InputDigest: inputDigest},
+		MarkdownVersion: declaredMarkdownVersion(implementationMarkdown(specifications)...),
+		Scope:           context.request.Scope, Repository: ReviewRepository{InputDigest: inputDigest},
 		Implementation: &ReviewImplementation{
 			Specifications: specifications, ChangedFiles: reviewChangedFiles(context.root, context.request.Scope),
 			DesignCoverage: coverage,

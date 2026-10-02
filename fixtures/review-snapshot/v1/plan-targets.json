@@ -7,7 +7,7 @@
   },
   "selection": {},
   "revision": "d5e7d25e0e8fe29117e11e0a4b453dfb752d3077",
-  "digest": "sha256:e2ed264580e2fe39164815e18693197d0ff4ecbf20622ea003dfca2c9cf38296",
+  "digest": "sha256:2d88b408e33806838f1812dd35f8320ef0dc9747ea91d045f0efcfcb7ff6e70d",
   "repository": {
     "dirty": true
   },
@@ -18,7 +18,7 @@
     "humanReview": "not-reviewed"
   },
   "plan": {
-    "markdownVersion": 1,
+    "markdownVersion": 2,
     "artifacts": [
       {
         "kind": "proposal",

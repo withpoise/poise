@@ -241,16 +241,20 @@ type ReviewRepository struct {
 //
 // @implements req.reviewservice.1f30a3764a54
 type ReviewSnapshotV1 struct {
-	SchemaVersion  int                   `json:"schemaVersion"`
-	Phase          string                `json:"phase"`
-	Scope          ReviewScope           `json:"scope"`
-	Selection      ReviewSelection       `json:"selection"`
-	Revision       string                `json:"revision,omitempty"`
-	Digest         string                `json:"digest"`
-	Repository     ReviewRepository      `json:"repository"`
-	Status         ReviewAggregate       `json:"status"`
-	Plan           *ReviewPlan           `json:"plan,omitempty"`
-	Implementation *ReviewImplementation `json:"implementation,omitempty"`
+	SchemaVersion int    `json:"schemaVersion"`
+	Phase         string `json:"phase"`
+	// MarkdownVersion is the restricted Markdown version of an
+	// implementation-phase snapshot, present only as 2; a plan-phase
+	// snapshot declares it in plan.markdownVersion.
+	MarkdownVersion int                   `json:"markdownVersion,omitempty"`
+	Scope           ReviewScope           `json:"scope"`
+	Selection       ReviewSelection       `json:"selection"`
+	Revision        string                `json:"revision,omitempty"`
+	Digest          string                `json:"digest"`
+	Repository      ReviewRepository      `json:"repository"`
+	Status          ReviewAggregate       `json:"status"`
+	Plan            *ReviewPlan           `json:"plan,omitempty"`
+	Implementation  *ReviewImplementation `json:"implementation,omitempty"`
 	// SpecChanges is what a change does to the current specifications, in
 	// both phases; absent for the current specifications.
 	SpecChanges []ReviewSpecChange `json:"specChanges,omitempty"`

@@ -29,8 +29,8 @@ type ProjectFolder struct {
 	ReliedOnBy []IndexSpecLinkEnd `json:"reliedOnBy,omitempty"`
 }
 
-// ProjectReadme is a folder's README.md as restricted Markdown version 1,
-// bounded to projectReadmeLimit bytes. The digest covers the complete file.
+// ProjectReadme is a folder's README.md as restricted Markdown, in the
+// version the snapshot declares, bounded to projectReadmeLimit bytes. The digest covers the complete file.
 // Outline and capability pages leave out the Markdown.
 type ProjectReadme struct {
 	Markdown  string `json:"markdown,omitempty"`

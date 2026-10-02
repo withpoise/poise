@@ -8,8 +8,8 @@
   "selection": {
     "scenarioId": "scn.checkout.2b3c4d5e6f7a"
   },
-  "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
-  "digest": "sha256:5187ace8e569f1a087054d1918766188ea3f20ab03236546fa8d4bcd2879c34c",
+  "revision": "9a9e381dfd2c7f7b995102eea9f987b3fb1c30d0",
+  "digest": "sha256:67eea286064d9c1c9b877167cf50daf6a33971eb2136e18f4595d9d5d6cfc5f3",
   "repository": {
     "dirty": true
   },
@@ -20,7 +20,7 @@
     "humanReview": "not-reviewed"
   },
   "plan": {
-    "markdownVersion": 1,
+    "markdownVersion": 2,
     "artifacts": [
       {
         "kind": "proposal",
@@ -51,8 +51,8 @@
         "path": "openspec/changes/checkout/design.md",
         "presence": "present",
         "format": "markdown",
-        "digest": "sha256:505d2c82710320000b130f486a24c46841ff209bca9d458f5fa98a24dbfa3939",
-        "text": "## Decisions\n\n### Reserve stock through row locks\n\nEach basket item locks its stock row before the order is recorded, so two shoppers cannot reserve the last item twice.\nThis implements `req.checkout.1a2b3c4d5e6f` without inferring a link from the heading.\n\n### Authorize before recording\n\nThe card is authorized first; a declined card records nothing.\nThis implements `req.payment.5e6f7a8b9c0d`.\n\nThe renderer treats [external links](https://example.invalid), ![images](https://example.invalid/image.png),\nand \u003cspan\u003eraw HTML\u003c/span\u003e as literal text under restricted Markdown version 1.\n"
+        "digest": "sha256:3d4177f1e670eaab325f5865bcecbdb46738b8abb00a0044a8e619b9c96fd6b0",
+        "text": "## Decisions\n\n### Reserve stock through row locks\n\nEach basket item locks its stock row before the order is recorded, so two shoppers cannot reserve the last item twice.\nThis implements `req.checkout.1a2b3c4d5e6f` without inferring a link from the heading.\n\n### Payment outcomes\n\nEach outcome decides what is recorded and what happens to the reserved stock:\n| Outcome | Order | Stock |\n| :--- | :---: | ---: |\n| Authorized | recorded | kept |\n| `declined \\| expired` | not recorded | released |\n| Timed out |\n\nLines with a pipe | but no delimiter row stay a paragraph.\n\n### Authorize before recording\n\nThe card is authorized first; a declined card records nothing.\nThis implements `req.payment.5e6f7a8b9c0d`.\n\nThe renderer treats [external links](https://example.invalid), ![images](https://example.invalid/image.png),\nand \u003cspan\u003eraw HTML\u003c/span\u003e as literal text under restricted Markdown version 2, and renders the table above.\n"
       },
       {
         "kind": "tasks",
@@ -67,7 +67,7 @@
         "path": "openspec/changes/checkout/linkage-plan.json",
         "presence": "present",
         "format": "json",
-        "digest": "sha256:77223ff784a3f5ca69de1f7bb1faea891fca8b4e5af9ce9b00d7bebbaa1dcc2b"
+        "digest": "sha256:6b17cb795e2ca3eb9254605b3fc99e98f9db1ca8b55775547765473efa61a4c9"
       }
     ],
     "requirements": [
@@ -163,8 +163,8 @@
           "date": "2026-09-22",
           "digest": "sha256:15d4561a838f062c7caf38d0d7e5f409e66fda0698801def6febae39172bc308",
           "via": "mcp-ui",
-          "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
-          "decision": "sha256:2434425757639352ba6157aac78b678079ddc69542a6d7507cdef45ef3019e67"
+          "revision": "9a9e381dfd2c7f7b995102eea9f987b3fb1c30d0",
+          "decision": "sha256:1095f21c780d69490161d62a4abcb8606c05b342b67c4efd64580e04e680300d"
         }
       },
       {
@@ -182,8 +182,8 @@
           "date": "2026-09-22",
           "digest": "sha256:36439cf0b86ae4a933deaf41e6e42cfc96984ea8145999b3e1537369203202a1",
           "via": "mcp-ui",
-          "revision": "bc688db1dc1a25860168e9358fac5855c413fab3",
-          "decision": "sha256:2434425757639352ba6157aac78b678079ddc69542a6d7507cdef45ef3019e67"
+          "revision": "9a9e381dfd2c7f7b995102eea9f987b3fb1c30d0",
+          "decision": "sha256:1095f21c780d69490161d62a4abcb8606c05b342b67c4efd64580e04e680300d"
         }
       }
     ]

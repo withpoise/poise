@@ -65,4 +65,8 @@ No file changes for projects. Renderers treat `markdownVersion` `2` as version 1
 
 ## Open Questions
 
-1. Should the renderer manifest declare `supportedMarkdownVersions`, so the build refuses to embed a renderer older than the vocabulary core declares?
+None.
+
+## Follow-ups
+
+- Declaring `supportedMarkdownVersions` in the renderer manifest, so a release build refuses to embed a renderer older than the vocabulary core declares, is left for later; until then the release checklist pins a renderer that renders version 2 (D4).
