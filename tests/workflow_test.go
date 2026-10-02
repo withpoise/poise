@@ -314,6 +314,22 @@ func jobSteps(job string) []string {
 	return steps
 }
 
+// runsOnlyOn reports whether the content has a runs-on line and every one of
+// them is wanted.
+func runsOnlyOn(content, wanted string) bool {
+	found := false
+	for line := range strings.SplitSeq(content, "\n") {
+		trimmed := strings.TrimSpace(line)
+		if strings.HasPrefix(trimmed, "runs-on:") {
+			if trimmed != wanted {
+				return false
+			}
+			found = true
+		}
+	}
+	return found
+}
+
 // containsLine reports whether a line, without its indentation and after an
 // optional list marker, is exactly the wanted text and is not a comment.
 func containsLine(content, wanted string) bool {
@@ -375,7 +391,10 @@ func TestReleaseWorkflowPublishesOnlyToGitHubPackages(t *testing.T) {
 		"publishing to npmjs": withWorkflow(publishRun,
 			publishRun+"\n          npm publish release/x.tgz --registry https://registry.npmjs.org"),
 		"staging on npm":                withWorkflow(publishRun, publishRun+"\n          npm stage publish"),
-		"on macOS":                      withWorkflow("runs-on: ubuntu-latest", "runs-on: macos-15"),
+		"on GitHub's macOS":             withWorkflow(macRunner, "runs-on: macos-15"),
+		"on GitHub's Linux":             withWorkflow(macRunner, linuxRunner),
+		"in a matrix":                   withWorkflow(macRunner, "runs-on: ${{ matrix.os }}"),
+		"on any self-hosted runner":     withWorkflow(macRunner, "runs-on: self-hosted"),
 		"without the platform packages": withWorkflow(platformPack, "true"),
 		"without the publish step":      withWorkflow(publishRun, "true"),
 		"without the workflow token":    withWorkflow(publishToken, "NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}"),
@@ -411,8 +430,9 @@ func TestReleaseWorkflowPublishesOnlyToGitHubPackages(t *testing.T) {
 }
 
 // releaseProblems lists how the release could publish anywhere but GitHub
-// Packages, out of order, under the wrong tag, or without checking that every
-// package is private before the GitHub Release exists.
+// Packages, out of order, under the wrong tag, from a runner other than the
+// maintainer's Mac, or without checking that every package is private before
+// the GitHub Release exists.
 func releaseProblems(files releaseFiles) []string {
 	problems := make([]string, 0)
 	workflow := files.workflow
@@ -424,8 +444,8 @@ func releaseProblems(files releaseFiles) []string {
 	if !containsLine(block(workflow, "permissions:"), "packages: write") {
 		problems = append(problems, "the workflow lacks packages: write")
 	}
-	if !containsLine(workflow, "runs-on: ubuntu-latest") {
-		problems = append(problems, "the workflow does not run on ubuntu-latest")
+	if !runsOnlyOn(workflow, macRunner) {
+		problems = append(problems, "the workflow does not run only on the Mac runner")
 	}
 	position := map[string]int{}
 	for index, step := range jobSteps(block(workflow, "jobs:")) {

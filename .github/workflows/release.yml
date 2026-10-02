@@ -16,7 +16,10 @@ jobs:
     # ever changed. Packages go only to GitHub Packages; the repository's
     # package.json stays private, so a checkout cannot be published.
     if: github.event.repository.private == true
-    runs-on: ubuntu-latest
+    # The maintainer's Mac (the self-hosted runners labelled stele-mac), like
+    # every CI job, which costs no Actions minutes. The Go build cross-compiles
+    # the Linux binaries there, but no job runs Stele on Linux any more.
+    runs-on: [self-hosted, stele-mac]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -29,12 +32,17 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-          cache: true
+          # The Mac already holds these; restoring a cache would write into its home.
+          cache: false
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: npm
-      - run: npm install --global npm@11.13.0
+          package-manager-cache: false
+      # A prefix under the job's temporary directory, so this npm serves only
+      # this job and never replaces the npm of the Mac's shared Node.
+      - run: |
+          npm install --global --prefix "$RUNNER_TEMP/npm" npm@11.13.0
+          echo "$RUNNER_TEMP/npm/bin" >> "$GITHUB_PATH"
       - run: npm ci
       # npm run verify expects golangci-lint on PATH; install the same pinned
       # version CI uses before running the complete gate.
@@ -58,7 +66,7 @@ jobs:
           git -C "$RUNNER_TEMP/stele-ui-source" checkout --detach "$revision"
           cd "$RUNNER_TEMP/stele-ui-source/packages/review-ui"
           npm ci
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
       - name: Choose GitHub release channel
         id: channel
         shell: bash
