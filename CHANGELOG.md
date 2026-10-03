@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Nested Stele projects stay out of the project around them.** A folder below the root that directly holds its own `stele.config.json`, such as an editor extension's fixture project, is skipped with everything below it by anchor discovery, the repository input set, the folders a scoped input set expands, and the language server, as `node_modules` is. Its anchors are no longer reported as dangling or indexed by the outer project, so a copy of its specification in the outer `openspec/specs/` is no longer needed. Files that an `inputs` entry's `files` globs name, and dependencies an adapter resolves, still reach it: declare a fixture project that tests read there. A project that relied on anchors inside such a folder loses them; verify it in its own folder.
+- A target `paths` or runner `match` pattern that lies entirely inside a nested project reports a `CONFIG_PATH_NESTED_PROJECT` warning on `stele.config.json` at the pattern's line.
+
 ## 0.1.0-rc.23 — Release candidate
 
 - **Swift tests run in `stele test`.** Two runner kinds join `runners`: `swift` runs the selected tests of each SwiftPM package in one `swift test --filter … --xunit-output …` process, and `xcodebuild` runs those of each entry, scheme, and destination in one `xcodebuild test -only-testing:…` process and reads the result bundle with `xcrun xcresulttool`. A Swift test's selector is its test target and title path joined with `/`, such as `CartTests/TotalsTests/sumsPrices()` or `CartTests/CartTests/testAddsItem`. New fields: `target` (both), and `scheme`, `destination` (default `platform=macOS`), and `project` or `workspace` (`xcodebuild`). See [Test names in Swift files](https://jensvansteen.github.io/stele/reference/cli#test-names-in-swift-files).

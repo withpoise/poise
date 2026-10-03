@@ -317,12 +317,13 @@ func configuredTestRunners(repo repoFiles, root string) *testRunners {
 // that are neither scanned for anchors nor part of the input digest.
 var runnerOutputDirectories = []string{"test-results", "playwright-report", "blob-report", "coverage"}
 
-// runnerFolderFiles lists the accepted files below a runner folder, without
-// the files of its test output folders.
+// runnerFolderFiles lists the accepted files below a runner folder of the
+// project at root, without the files of its test output folders and of nested
+// Stele projects.
 //
 // @implements req.testrunners.fc38ab4709cc
-func runnerFolderFiles(repo repoFiles, directory string, accept func(string) bool) []string {
-	return repo.walk(directory, func(file string) bool {
+func runnerFolderFiles(repo repoFiles, root, directory string, accept func(string) bool) []string {
+	return projectWalk(repo, root, directory, func(file string) bool {
 		relative, _ := relativePath(directory, file)
 		for segment := range strings.SplitSeq(filepath.ToSlash(filepath.Dir(relative)), "/") {
 			if slices.Contains(runnerOutputDirectories, segment) {

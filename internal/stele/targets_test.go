@@ -2,6 +2,7 @@ package stele
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -965,5 +966,86 @@ func TestTargetsFromKeepsAndRemovesTargets(t *testing.T) {
 		if content := readTestFile(t, root, "openspec/specs/"+file+"/spec.md"); content != want {
 			t.Fatalf("%s = %q", file, content)
 		}
+	}
+}
+
+// @verifies scn.verificationscope.bed0e439ba96.unit
+func TestAConfiguredPathInsideANestedProjectWarns(t *testing.T) {
+	root := nestedProjectsFixture(t, map[string]any{
+		"targets": map[string]any{
+			"web":  map[string]any{"paths": []string{"web/**"}},
+			"demo": map[string]any{"paths": []string{"web/demo/src/**"}},
+		},
+		"runners": []any{map[string]any{"runner": "node", "match": []string{"tests/fixtures/inner/**/*.test.mts"}}},
+	})
+	config := readTestFile(t, root, "stele.config.json")
+	lineOf := func(pattern string) int {
+		before, _, _ := strings.Cut(config, `"`+pattern+`"`)
+		return strings.Count(before, "\n") + 1
+	}
+	report, err := RunVerification(root, "example", "implementation", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	warnings := make([]Diagnostic, 0)
+	for _, item := range report.Diagnostics {
+		if item.Code == "CONFIG_PATH_NESTED_PROJECT" {
+			warnings = append(warnings, item)
+		}
+	}
+	want := []struct{ pattern, owner, folder string }{
+		{"web/demo/src/**", "target demo", "web/demo"},
+		{"tests/fixtures/inner/**/*.test.mts", "runners[0]", "tests/fixtures/inner"},
+	}
+	if len(warnings) != len(want) {
+		t.Fatalf("warnings = %#v", warnings)
+	}
+	for index, expected := range want {
+		matching := slices.IndexFunc(warnings, func(item Diagnostic) bool {
+			return strings.Contains(item.Message, " pattern "+expected.pattern+" ")
+		})
+		if matching < 0 {
+			t.Fatalf("no warning for %s: %#v", expected.pattern, warnings)
+		}
+		item := warnings[matching]
+		if item.Severity != "warning" || item.Source == nil || item.Source.Path != "stele.config.json" ||
+			item.Source.Line != lineOf(expected.pattern) ||
+			!strings.Contains(item.Message, expected.owner+" pattern "+expected.pattern+
+				" lies inside the nested Stele project "+expected.folder+",") {
+			t.Fatalf("warning %d = %#v", index, item)
+		}
+	}
+	for _, item := range report.Diagnostics {
+		if item.Code != "CONFIG_PATH_NESTED_PROJECT" && item.Severity == "error" &&
+			strings.Contains(item.Message, "nested") {
+			t.Fatalf("the nested project failed verification: %#v", item)
+		}
+	}
+	for _, path := range anchorPaths(t, root) {
+		if strings.HasPrefix(path, "web/demo/") || strings.HasPrefix(path, "tests/fixtures/inner/") {
+			t.Fatalf("anchor below a nested project: %s", path)
+		}
+	}
+}
+
+func TestNestedPathDiagnosticsEdgeCases(t *testing.T) {
+	root := fixtureRoot(t)
+	writeFixture(t, root, "stele.config.json", "{")
+	if diagnostics := nestedPathDiagnostics(diskFiles{}, root); len(diagnostics) != 0 {
+		t.Fatalf("an unreadable configuration = %#v", diagnostics)
+	}
+	writeFixture(t, root, "stele.config.json", "{\"schemaVersion\":1,\"adapter\":\"openspec\",\n"+
+		`"runners":[{"runner":"node","match":["inner/{a,b}/*.test.mts"]}],`+"\n"+
+		`"targets":{"demo":{"paths":["web\/demo\/**"]}}}`)
+	writeFixture(t, root, "web/demo/stele.config.json", "{}\n")
+	writeFixture(t, root, "inner/stele.config.json", "{}\n")
+	diagnostics := nestedPathDiagnostics(diskFiles{}, root)
+	lines := make([]string, 0)
+	for _, item := range diagnostics {
+		owner, _, _ := strings.Cut(item.Message, " lies")
+		lines = append(lines, fmt.Sprintf("%d %s", item.Source.Line, owner))
+	}
+	if strings.Join(lines, "\n") != "1 target demo pattern web/demo/**\n2 runners[0] pattern inner/{a,b}/*.test.mts" {
+		t.Fatalf("diagnostics = %q", lines)
 	}
 }

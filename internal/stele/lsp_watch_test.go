@@ -321,3 +321,56 @@ func TestLSPFiles(t *testing.T) {
 		t.Fatal("the root is its own empty path")
 	}
 }
+
+// anchorLocations lists the locations of the anchors of the fixture's
+// requirement and its first scenario, as definition from the specification
+// returns them.
+func anchorLocations(t *testing.T, client *lspTestClient, root string) []string {
+	t.Helper()
+	return slices.Concat(
+		locationsAt(t, client, root, "textDocument/definition", position(root, lspChangeSpec, 3, 4)),
+		locationsAt(t, client, root, "textDocument/definition", position(root, lspChangeSpec, 8, 4)),
+	)
+}
+
+func locationsBelow(locations []string, folder string) bool {
+	return slices.ContainsFunc(locations, func(location string) bool { return strings.HasPrefix(location, folder) })
+}
+
+// @verifies scn.verificationscope.bbe4fc72b474.unit
+func TestLSPFollowsNestedProjects(t *testing.T) {
+	root := lspFixture(t)
+	writeFixture(t, root, "src/legacy/legacy.mts",
+		"// @implements "+"req.demo.aaaaaaaaaaaa\nexport function legacy() { return 1; }\n")
+	inner := "import test from \"node:test\";\n// @verifies " + "scn.demo.bbbbbbbbbbbb.unit\n" +
+		"void test(\"inner value\", () => {});\n"
+	writeFixture(t, root, "tests/fixtures/inner/stele.config.json", `{"schemaVersion":1,"adapter":"openspec"}`+"\n")
+	writeFixture(t, root, "tests/fixtures/inner/value.test.mts", inner)
+	client := openLSP(t, root, lspCapabilities())
+	locations := anchorLocations(t, client, root)
+	if !locationsBelow(locations, "src/legacy/") || locationsBelow(locations, "tests/fixtures/inner/") {
+		t.Fatalf("locations at start = %q", locations)
+	}
+	client.notify("textDocument/didOpen", map[string]any{"textDocument": map[string]any{
+		"uri": fileURI(filepath.Join(root, "tests/fixtures/inner/value.test.mts")), "languageId": "typescript",
+		"version": 1, "text": inner,
+	}})
+	watched(client, root, "tests/fixtures/inner/value.test.mts")
+	if locations := anchorLocations(t, client, root); locationsBelow(locations, "tests/fixtures/inner/") {
+		t.Fatalf("locations with the nested document open = %q", locations)
+	}
+	writeFixture(t, root, "src/legacy/stele.config.json", `{"schemaVersion":1,"adapter":"openspec"}`+"\n")
+	watched(client, root, "src/legacy/stele.config.json")
+	if locations := anchorLocations(t, client, root); locationsBelow(locations, "src/legacy/") ||
+		locationsBelow(locations, "tests/fixtures/inner/") || !locationsBelow(locations, "src/demo.mts") {
+		t.Fatalf("locations after src/legacy became a nested project = %q", locations)
+	}
+	if err := os.Remove(filepath.Join(root, "src/legacy/stele.config.json")); err != nil {
+		t.Fatal(err)
+	}
+	watched(client, root, "src/legacy/stele.config.json")
+	if locations := anchorLocations(t, client, root); !locationsBelow(locations, "src/legacy/") ||
+		locationsBelow(locations, "tests/fixtures/inner/") {
+		t.Fatalf("locations after src/legacy was a project no more = %q", locations)
+	}
+}

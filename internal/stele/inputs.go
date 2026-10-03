@@ -297,7 +297,7 @@ func (inputs *inputContext) packageFiles(relative string) []string {
 	for _, name := range directories {
 		child := path.Join(relative, name)
 		switch {
-		case ignoredScanDirectory(name):
+		case ignoredScanDirectory(name), inputs.nestedProject(child):
 		case name == "testdata" || strings.HasPrefix(name, "_") || strings.HasPrefix(name, "."):
 			result = append(result, inputs.tree(child)...)
 		case !inputs.goPackage(child):
@@ -307,19 +307,36 @@ func (inputs *inputContext) packageFiles(relative string) []string {
 	return result
 }
 
-// tree lists every file below a directory, without ignored folders.
+// tree lists every file below a directory, without ignored folders and
+// nested Stele projects.
 func (inputs *inputContext) tree(relative string) []string {
+	return inputs.listTree(relative, true)
+}
+
+// listTree lists every file below a directory, without ignored folders, and
+// without nested Stele projects when skipNested is set.
+func (inputs *inputContext) listTree(relative string, skipNested bool) []string {
 	files, directories := inputs.listing(relative)
 	result := make([]string, 0, len(files))
 	for _, name := range files {
 		result = append(result, path.Join(relative, name))
 	}
 	for _, name := range directories {
-		if !ignoredScanDirectory(name) {
-			result = append(result, inputs.tree(path.Join(relative, name))...)
+		child := path.Join(relative, name)
+		if !ignoredScanDirectory(name) && (!skipNested || !inputs.nestedProject(child)) {
+			result = append(result, inputs.listTree(child, skipNested)...)
 		}
 	}
 	return result
+}
+
+// nestedProject reports whether a folder below the root directly holds its
+// own stele.config.json.
+//
+// @implements req.verificationscope.aea4dec07fe8 Skip nested Stele projects in input sets
+func (inputs *inputContext) nestedProject(relative string) bool {
+	files, _ := inputs.listing(relative)
+	return slices.Contains(files, projectConfigFile)
 }
 
 // inputsFor returns an execution's input set, computed once per definition:
@@ -488,7 +505,7 @@ func (inputs *inputContext) repositorySet() InputSet {
 func (inputs *inputContext) reviewedDigest() string {
 	repository := inputs.repositorySet()
 	files := slices.Sorted(maps.Keys(repository.Files))
-	for _, file := range inputs.tree("openspec") {
+	for _, file := range inputs.listTree("openspec", false) {
 		if digestSource(inputs.set)(file) && !isAdvisoryPath(file) {
 			files = append(files, file)
 		}
@@ -504,10 +521,14 @@ func (inputs *inputContext) reviewedDigest() string {
 	return inputs.sealed("reviewed", files, adapters).Digest
 }
 
-// allFiles lists every repository file without ignored folders, once.
+// allFiles lists every repository file without ignored folders, once. It
+// keeps the files of nested Stele projects: the declared inputs it serves
+// name files explicitly, such as a fixture project that tests read.
+//
+// @implements req.verificationscope.aea4dec07fe8 Keep the nested files that inputs entries name
 func (inputs *inputContext) allFiles() []string {
 	if inputs.everything == nil {
-		inputs.everything = inputs.tree(".")
+		inputs.everything = inputs.listTree(".", false)
 		slices.Sort(inputs.everything)
 	}
 	return inputs.everything
