@@ -1,13 +1,13 @@
 {
   "repository": "jensvansteen/stele-ui",
-  "tag": "review-ui-v0.1.0-rc.9",
-  "asset": "stele-review-ui-0.1.0-rc.9.tgz",
-  "assetSha256": "8713541d6b44324447f541c7f0a8950f596628a22a8381bcbd504774e9358cd8",
+  "tag": "review-ui-v0.1.0-rc.10",
+  "asset": "stele-review-ui-0.1.0-rc.10.tgz",
+  "assetSha256": "ad49597126fb337bf0bd1c7bff5de4b87e981a52bd4eec8e07b0b16f7c149769",
   "manifest": {
     "schemaVersion": 1,
     "package": "@stele/review-ui",
-    "version": "0.1.0-rc.9",
-    "buildRevision": "4ffbd55db81323f54beeefa6aaca71b3efdd8c7f",
+    "version": "0.1.0-rc.10",
+    "buildRevision": "23c8d4199d11e0a2d410777df814207eafc79dca",
     "supportedReviewSnapshotVersions": [
       1
     ],
@@ -16,7 +16,7 @@
         "files": [
           {
             "path": "dist/compact/index.js",
-            "sha256": "0dc607618c23a84fcd23796a357e5b20a76d783992e0fde6f1879586ee12266d"
+            "sha256": "372812d57b8a6f2a9abdf7b727b86edbe30696481a4cb996849e43d6ec1f3396"
           },
           {
             "path": "dist/compact/stylex.css",
@@ -56,7 +56,7 @@
           },
           {
             "path": "dist/types/presentation/steps.d.ts",
-            "sha256": "936be8b9a1d38e71f999b3aaa4d0603298eac731833e7f5f0561ced1b85f39ca"
+            "sha256": "fa23122b8ead20d6a94c785c6f4923384a6ea992d43d1211e96ba7ffbb06f22e"
           },
           {
             "path": "dist/types/presentation/vocabulary.d.ts",
@@ -164,7 +164,7 @@
         "files": [
           {
             "path": "dist/full/index.js",
-            "sha256": "69ece71ffb0a9b24ef06d28e545bb478403f1f00bb926249e15e403ca16a8347"
+            "sha256": "84bd9e51f6de3f78d6f8e19a8fe94f3690a82561da4631c048143158beef7834"
           },
           {
             "path": "dist/full/stylex.css",
@@ -204,7 +204,7 @@
           },
           {
             "path": "dist/types/presentation/steps.d.ts",
-            "sha256": "936be8b9a1d38e71f999b3aaa4d0603298eac731833e7f5f0561ced1b85f39ca"
+            "sha256": "fa23122b8ead20d6a94c785c6f4923384a6ea992d43d1211e96ba7ffbb06f22e"
           },
           {
             "path": "dist/types/presentation/vocabulary.d.ts",
@@ -312,7 +312,7 @@
         "files": [
           {
             "path": "dist/mcp/index.html",
-            "sha256": "e295be655942a13d0db18a7665eec47e16a4b9cfbdda48772db1870732d59171"
+            "sha256": "30d054254d63d1fcfb40259f37ed2c5dacc4ec37591b4e89628f785ff2c92729"
           }
         ]
       },
@@ -320,11 +320,11 @@
         "files": [
           {
             "path": "dist/workspace/index.js",
-            "sha256": "92d95de74ad1515928f60df284c1454542cdf3ed5c4b43043a7740c8f49053a1"
+            "sha256": "e7515d2c64076e6c3e99aeeb77401f5c9b689b2ba52abfffa0649d2de304f4c8"
           },
           {
             "path": "dist/workspace/stylex.css",
-            "sha256": "12a84f369d41086417de54cb89ed7d3062ffcadab6eb9bec6b5e1c613a3c1e69"
+            "sha256": "eb5174c4f1f2afa7937c80e2cc327cad91ad20ed8346a5531ed7d93a6231e897"
           },
           {
             "path": "dist/workspace/manifest.json",
