@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 2,
+  "changeId": "generic-spec-wording",
+  "scenarios": {
+    "scn.verificationstrategy.ae3908d7cf45": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.ae3908d7cf45.unit",
+          "level": "unit",
+          "rationale": "The risk is that the installed skill lacks the rule or drops the list of values that may stay concrete, so agents either keep mock data or strip values that are the behavior. Installing the skill into a temporary project and asserting its text proves this in process, with no outside tool, so unit is the lowest convincing level.",
+          "placement": "internal/stele/init_test.go, beside the other TestPlanningSkill tests that read installedSkill"
+        }
+      ]
+    },
+    "scn.verificationstrategy.b730dc74e02a": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.b730dc74e02a.unit",
+          "level": "unit",
+          "rationale": "The risk is that the skill states the rule without saying where example data belongs and why, or buries it after the plan sections the agent reads later. Asserting the installed text and its section order in a temporary project proves it in process, so unit is the lowest convincing level.",
+          "placement": "internal/stele/init_test.go, beside the other TestPlanningSkill tests that read installedSkill"
+        }
+      ]
+    }
+  }
+}
