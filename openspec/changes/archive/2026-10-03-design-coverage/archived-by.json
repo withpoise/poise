@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "change": "design-coverage",
+  "digest": "sha256:cc2405c7bbf4459208d86cc9f181bf5cd088abd4a13217f27231c798034ce90f",
+  "revision": "3c38b91133e7de42e94bcefb8e0d20d053f735ae",
+  "date": "2026-10-03T16:40:51Z",
+  "actor": {
+    "reviewer": "jensvansteen",
+    "via": "agent-confirmed"
+  }
+}
