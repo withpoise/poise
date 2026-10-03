@@ -1,0 +1,252 @@
+{
+  "schemaVersion": 2,
+  "changeId": "workspace-performance",
+  "scenarios": {
+    "scn.workspaceperformance.c9b2157085a7": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.c9b2157085a7.unit",
+          "level": "unit",
+          "rationale": "Counting every read and listing needs only a recording repoFiles over temporary projects with N and 2N changes; no outside tool is involved, and N versus 2N catches work that still grows with the number of changes.",
+          "placement": "internal/stele/read_tracking_test.go, beside the tracked files tests"
+        }
+      ]
+    },
+    "scn.workspaceperformance.135ce9004eb3": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.135ce9004eb3.integration",
+          "level": "integration",
+          "rationale": "The risk is the number of real git processes, including the ones started outside the test seams. Only a git wrapper on PATH that counts launches over a real repository sees all of them; a seam would miss any launch that bypasses it.",
+          "placement": "internal/stele/workspace_performance_test.go, with a counting git wrapper on PATH; skipped without git"
+        }
+      ]
+    },
+    "scn.workspaceperformance.7f45a57b5447": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.7f45a57b5447.unit",
+          "level": "unit",
+          "rationale": "Sharing is pure in-process memoization. Comparing the canonical JSON of every page with a composition that has the memo switched off, over temporary projects, proves no memo key lets one scope read another's value.",
+          "placement": "internal/stele/read_tracking_test.go, beside the memo tests"
+        }
+      ]
+    },
+    "scn.workspaceperformance.aacc916bd4da": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.aacc916bd4da.integration",
+          "level": "integration",
+          "rationale": "The promise is zero adapter and OpenSpec processes and zero content reads on a repeat. It must be shown with the real language adapters and a real repository, through the host's HTTP handler, counting launches at the process boundary.",
+          "placement": "internal/stele/workspace_performance_test.go, host tests over a temporary Git repository; skipped without git or node"
+        }
+      ]
+    },
+    "scn.workspaceperformance.6b3a3386b1aa": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.6b3a3386b1aa.unit",
+          "level": "unit",
+          "rationale": "One composition counter over the host handler and a stub-free temporary project proves the outline, complete, capability page, and list share one snapshot; no outside tool is needed to count compositions.",
+          "placement": "internal/stele/validated_cache_test.go, beside the cache tests"
+        }
+      ]
+    },
+    "scn.workspaceperformance.25a7142d4265": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.25a7142d4265.unit",
+          "level": "unit",
+          "rationale": "A byte limit smaller than the project, set through the cache constructor, shows eviction without a large fixture; equality with a cold composition shows the limit costs speed only.",
+          "placement": "internal/stele/validated_cache_test.go, beside the eviction tests"
+        }
+      ]
+    },
+    "scn.workspaceperformance.144f00ccf064": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.144f00ccf064.integration",
+          "level": "integration",
+          "rationale": "Freshness rests on real file system stamps and real adapters. A differential run over a real Git repository compares the cached host with a backend that has nothing kept, after an edit of every kind of input, which stubs would not exercise.",
+          "placement": "internal/stele/workspace_performance_test.go, the differential freshness test; skipped without git or node"
+        },
+        {
+          "id": "scn.workspaceperformance.144f00ccf064.e2e",
+          "level": "e2e",
+          "rationale": "Distinct risk the in-process host cannot cover: the installed executable wires the cache into `stele open --workspace` and serves real HTTP. One journey (request, edit, request) shows the shipped host never serves the old answer.",
+          "placement": "tests/cli.test.mts, beside the installed command journeys"
+        }
+      ]
+    },
+    "scn.workspaceperformance.2dec3ca78e05": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.2dec3ca78e05.integration",
+          "level": "integration",
+          "rationale": "Creation and deletion are caught by directory stamps and recorded missing paths, which need a real file system and real adapters for the anchor case; compared against a cold backend.",
+          "placement": "internal/stele/workspace_performance_test.go, the differential freshness test"
+        }
+      ]
+    },
+    "scn.workspaceperformance.65d35b75253f": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.65d35b75253f.integration",
+          "level": "integration",
+          "rationale": "Needs a real file system: the overwrite, same size, with `os.Chtimes` restoring the modification time, only the change time and inode can reveal. A fake file layer would not show that the real stamp does.",
+          "placement": "internal/stele/workspace_performance_test.go, the differential freshness test"
+        }
+      ]
+    },
+    "scn.workspaceperformance.2ed2a1fa0e19": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.2ed2a1fa0e19.integration",
+          "level": "integration",
+          "rationale": "Commits, stashes, and untracked files need a real repository, and the dependent human review state comes from the real change set; compared against a cold backend.",
+          "placement": "internal/stele/workspace_performance_test.go, the differential freshness test; skipped without git"
+        }
+      ]
+    },
+    "scn.workspaceperformance.95970f1c9709": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.95970f1c9709.unit",
+          "level": "unit",
+          "rationale": "A hook in the tracked file layer edits a file after its read and before the composition ends, deterministically, which a real race would not.",
+          "placement": "internal/stele/validated_cache_test.go, beside the retry tests"
+        }
+      ]
+    },
+    "scn.workspaceperformance.a619dbfe0b23": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.a619dbfe0b23.unit",
+          "level": "unit",
+          "rationale": "A repaired file after a failed composition is pure cache logic over temporary files; no outside tool is needed.",
+          "placement": "internal/stele/validated_cache_test.go, beside the failure tests"
+        }
+      ]
+    },
+    "scn.workspaceperformance.b9784709aa30": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.b9784709aa30.unit",
+          "level": "unit",
+          "rationale": "The host has no notification source at all; an edit between two requests over a temporary project, with the background check off, shows validation alone is enough.",
+          "placement": "internal/stele/validated_cache_test.go, beside the cache tests"
+        }
+      ]
+    },
+    "scn.workspaceperformance.48a80d654688": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.48a80d654688.unit",
+          "level": "unit",
+          "rationale": "A controllable clock and a gate in the compose function make the background composition and the arriving request deterministic; one composition counter proves the join.",
+          "placement": "internal/stele/validated_cache_test.go, beside the background check tests"
+        }
+      ]
+    },
+    "scn.workspaceperformance.e3689cd3c116": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.e3689cd3c116.unit",
+          "level": "unit",
+          "rationale": "Eight goroutines released together over a gated compose function and a composition counter prove single flight without depending on timing.",
+          "placement": "internal/stele/validated_cache_test.go, beside the single flight tests"
+        }
+      ]
+    },
+    "scn.workspaceperformance.cf834e8d59d3": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.cf834e8d59d3.unit",
+          "level": "unit",
+          "rationale": "A gate holds a composition after it read a file; the edit and the new request are then ordered by the test, which is deterministic and cannot be done with real timing.",
+          "placement": "internal/stele/validated_cache_test.go, beside the single flight tests"
+        }
+      ]
+    },
+    "scn.workspaceperformance.4e15c08122e7": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.4e15c08122e7.unit",
+          "level": "unit",
+          "rationale": "Two waiters on a gated composition and a cancelled context show the computation survives; pure in-process behavior.",
+          "placement": "internal/stele/validated_cache_test.go, beside the single flight tests"
+        }
+      ]
+    },
+    "scn.workspaceperformance.5b8afaa3f3de": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.5b8afaa3f3de.unit",
+          "level": "unit",
+          "rationale": "A counter on the capability composition and a comparison with the complete snapshot's change fields over temporary projects prove the list is a subset of the same derivation.",
+          "placement": "internal/stele/review_host_workspace_test.go, beside the existing api/changes tests"
+        }
+      ]
+    },
+    "scn.workspaceperformance.199f51e7915a": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.199f51e7915a.unit",
+          "level": "unit",
+          "rationale": "An unreadable plan in a temporary project is the only trigger; the stage comes from the same function, so no outside tool is needed.",
+          "placement": "internal/stele/review_host_workspace_test.go, beside the existing api/changes tests"
+        }
+      ]
+    },
+    "scn.workspaceperformance.27d12f5c70fd": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.27d12f5c70fd.integration",
+          "level": "integration",
+          "rationale": "The risk is what the real adapter receives and returns. Only the real adapter, through a recording of its request, shows one file is sent and that the anchors equal a full analysis.",
+          "placement": "internal/stele/workspace_performance_test.go, the per-file analysis test; skipped without node"
+        }
+      ]
+    },
+    "scn.workspaceperformance.d99c00081b04": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.d99c00081b04.unit",
+          "level": "unit",
+          "rationale": "A stub adapter that refuses one file shows the strict error survives the per-file cache and no tolerant result is kept; no real adapter is needed to force the refusal.",
+          "placement": "internal/stele/language_anchors_test.go, beside the per-file cache tests"
+        }
+      ]
+    },
+    "scn.workspaceperformance.bca42488f7d4": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.bca42488f7d4.unit",
+          "level": "unit",
+          "rationale": "A stub adapter configuration whose version or input file changes between requests shows every file is analyzed again; the key is pure logic.",
+          "placement": "internal/stele/language_anchors_test.go, beside the per-file cache tests"
+        }
+      ]
+    },
+    "scn.workspaceperformance.b3af20aeef03": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.b3af20aeef03.unit",
+          "level": "unit",
+          "rationale": "The worker count is a parameter of the composition; comparing 1 and 8 workers over temporary projects with many changes proves the result does not depend on it, under `go test -race`.",
+          "placement": "internal/stele/project_test.go, beside the project snapshot tests"
+        }
+      ]
+    },
+    "scn.workspaceperformance.91750b074725": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.91750b074725.unit",
+          "level": "unit",
+          "rationale": "A gate counts the changes composing at once and records the maximum; deterministic, independent of load.",
+          "placement": "internal/stele/project_test.go, beside the project snapshot tests"
+        }
+      ]
+    }
+  }
+}
