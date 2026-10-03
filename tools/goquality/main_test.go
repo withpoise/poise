@@ -2,6 +2,8 @@ package main
 
 import (
 	"bytes"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -64,5 +66,55 @@ func TestParseCoverageRejectsInvalidProfiles(t *testing.T) {
 				t.Fatal("parseCoverage() error = nil, want an error")
 			}
 		})
+	}
+}
+
+func TestShardsDealTestsRoundRobin(t *testing.T) {
+	t.Parallel()
+
+	names := testNames("TestB\nBenchmarkX\nTestA\nExampleY\nTestC\nok  \t0.1s\n")
+	if strings.Join(names, ",") != "TestA,TestB,TestC" {
+		t.Fatalf("names = %v", names)
+	}
+	shards := shardTests(names, 2)
+	if len(shards) != 2 || strings.Join(shards[0], ",") != "TestA,TestC" || strings.Join(shards[1], ",") != "TestB" {
+		t.Fatalf("shards = %v", shards)
+	}
+	if shards := shardTests(names[:1], 4); len(shards) != 1 {
+		t.Fatalf("an empty shard was kept: %v", shards)
+	}
+	for processors, want := range map[int]int{1: 1, 2: 1, 6: 3, 8: 4, 16: 4} {
+		if got := shardCount(processors); got != want {
+			t.Fatalf("shardCount(%d) = %d, want %d", processors, got, want)
+		}
+	}
+	if got := string(lastLine("one\ntwo\n")); got != "two\n" {
+		t.Fatalf("lastLine = %q", got)
+	}
+}
+
+func TestShardProfilesCountEachBlockOnce(t *testing.T) {
+	t.Parallel()
+
+	directory := t.TempDir()
+	write := func(name, content string) string {
+		path := filepath.Join(directory, name)
+		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+	first := write("first", "mode: atomic\n"+corePackage+"a.go:1.1,2.2 3 1\n"+corePackage+"a.go:4.1,5.2 2 0\n")
+	second := write("second", "mode: atomic\n"+corePackage+"a.go:1.1,2.2 3 0\n"+corePackage+"a.go:4.1,5.2 2 4\n"+
+		"other/tool.go:1.1,2.2 7 0\n")
+	covered, total, err := readCoverage(first, second)
+	if err != nil || covered != 5 || total != 5 {
+		t.Fatalf("coverage = %d/%d, %v; want 5/5", covered, total, err)
+	}
+	if _, _, err := readCoverage(filepath.Join(directory, "missing")); err == nil {
+		t.Fatal("a missing profile was read")
+	}
+	if _, _, err := readCoverage(write("broken", "no header\n")); err == nil {
+		t.Fatal("a profile without a header was read")
 	}
 }
