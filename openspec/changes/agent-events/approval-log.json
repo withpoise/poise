@@ -1,0 +1,318 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:8734b018438ad24caef25f24ab5eb33b6f14ba5bacca07f172d34def4d2a8179",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-03",
+      "via": "agent-confirmed",
+      "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
+      "scope": {
+        "kind": "change",
+        "id": "agent-events"
+      },
+      "reviewDigest": "sha256:a7472cb4dc44bd92f60380557bc3ff4ae23c883b84355432a3c94ba2482c1257",
+      "entries": [
+        {
+          "id": "scn.agentevents.0af2ee8f0f27.unit",
+          "outcome": "approved",
+          "digest": "sha256:b0e1e614ed104e0ee9dc8dabdc1a18a855474f0ea367f87046a72df86fe82e49",
+          "scenario": "scn.agentevents.0af2ee8f0f27",
+          "level": "unit",
+          "rationale": "Tamper detection is recomputing the content-derived ID; editing one fixture file's data and listing in process proves the problem report and the unchanged exit code."
+        },
+        {
+          "id": "scn.agentevents.14f8a64619f7.unit",
+          "outcome": "approved",
+          "digest": "sha256:d23c0948ecb0ff6b9b01f432cea7887fd1dffbebd1c503e7332d650d8cf46f46",
+          "scenario": "scn.agentevents.14f8a64619f7",
+          "level": "unit",
+          "rationale": "Currency is derived from the plan's approvals; rewording a scenario in a temporary project between two in-process listings proves the flip from true to false."
+        },
+        {
+          "id": "scn.agentevents.1c6a8a30a3da.unit",
+          "outcome": "approved",
+          "digest": "sha256:37cc8f08974562defdbb432b7ecba765497a8446a79eb7b41ac1df2b05a6f091",
+          "scenario": "scn.agentevents.1c6a8a30a3da",
+          "level": "unit",
+          "rationale": "Without the exclusion every decision would make itself stale; composing the snapshot before and after writing uncommitted event and request files in a fixtureGit repository proves digest and changedFiles are unchanged."
+        },
+        {
+          "id": "scn.agentevents.250fc347775e.unit",
+          "outcome": "approved",
+          "digest": "sha256:47e76524d74b1624742df4d3b80c0d13bbc0645ca7e607f7e9e62aec668d722a",
+          "scenario": "scn.agentevents.250fc347775e",
+          "level": "unit",
+          "rationale": "Resolving the intent is configuration plus a flag; the in-process approve command over a fixture with agents.onPlanApproved \"start\" proves both sources."
+        },
+        {
+          "id": "scn.agentevents.2a95f3a2ecd3.unit",
+          "outcome": "approved",
+          "digest": "sha256:0be95a4ec4fb023978751869cd3ea58bac24b8520b0845bac5a904ea299a62de",
+          "scenario": "scn.agentevents.2a95f3a2ecd3",
+          "level": "unit",
+          "rationale": "Strict configuration decoding is a pure parse; the in-process command with the invalid value proves exit code 2 and the named values."
+        },
+        {
+          "id": "scn.agentevents.2d1cd0a1206a.unit",
+          "outcome": "approved",
+          "digest": "sha256:4b6887513994954c2de293f4f439c0bef41fb461e8180f7fbb7d2d1f0442f693",
+          "scenario": "scn.agentevents.2d1cd0a1206a",
+          "level": "unit",
+          "rationale": "Ordering is the writer's max(now, newest + 1 ms) rule; an injected clock that returns one fixed millisecond proves the bump and the resulting feed order deterministically."
+        },
+        {
+          "id": "scn.agentevents.4195fa51e8e1.unit",
+          "outcome": "approved",
+          "digest": "sha256:716f47252129b18e24725acfc776a543f48ae747a39ead3616756381412a1d50",
+          "scenario": "scn.agentevents.4195fa51e8e1",
+          "level": "unit",
+          "rationale": "The route is a handler on the workspace host; httptest against the handler with a two-change fixture proves filtering and the session's route list."
+        },
+        {
+          "id": "scn.agentevents.4aeea9ab69ca.unit",
+          "outcome": "approved",
+          "digest": "sha256:1b68cf661589e25dee7080bb2eb4c1758d59f59f910e2c082ba255edf321b4fd",
+          "scenario": "scn.agentevents.4aeea9ab69ca",
+          "level": "unit",
+          "rationale": "The risk is the intent leaking into the approval record or decision ID; approving the same entries twice in temporary copies, with and without the intent, through the httptest api/approve handler proves the event field and byte-identical approval logs."
+        },
+        {
+          "id": "scn.agentevents.4d76f53a87ca.unit",
+          "outcome": "approved",
+          "digest": "sha256:f7156f4e9b7fdab91eb0cddfcc783242f35a2d9e3b659b2c9c56897a4c88aa86",
+          "scenario": "scn.agentevents.4d76f53a87ca",
+          "level": "unit",
+          "rationale": "The MCP tool is a schema over the same reader; the existing in-process MCP session helpers prove the result and the cursor."
+        },
+        {
+          "id": "scn.agentevents.5001a9189c6c.unit",
+          "outcome": "approved",
+          "digest": "sha256:5cd3eaeef198f4af95c28994dd3ed2cb2b35d6074d73dad345afb6225703bcb7",
+          "scenario": "scn.agentevents.5001a9189c6c",
+          "level": "unit",
+          "rationale": "The installed skill text is the only behavior; init over a temporary directory and string assertions prove each step is present."
+        },
+        {
+          "id": "scn.agentevents.5a9f5b0dc4a5.unit",
+          "outcome": "approved",
+          "digest": "sha256:ed396feb35f9de779dfc2e2b6d89f0ce40265642001e3d3c3e369385d964fe9b",
+          "scenario": "scn.agentevents.5a9f5b0dc4a5",
+          "level": "unit",
+          "rationale": "A refused decision must leave no trace; a stale expected digest is a branch before any write, and listing the events directory afterwards proves nothing was written."
+        },
+        {
+          "id": "scn.agentevents.7bc59fba13b2.unit",
+          "outcome": "approved",
+          "digest": "sha256:42a4ec510f6a4fdd3dabbb0550efc81545e24dd979d76f6e9c13196475df9622",
+          "scenario": "scn.agentevents.7bc59fba13b2",
+          "level": "unit",
+          "rationale": "The cursor is a filter over the sorted feed across changes; the in-process CLI entry point over a fixture project with five events proves order, filtering, and the returned cursor."
+        },
+        {
+          "id": "scn.agentevents.7e344cd0f51d.unit",
+          "outcome": "approved",
+          "digest": "sha256:ec7833cfbff94520d950cd69cf4646214531e1d828a72a5318ad848489432985",
+          "scenario": "scn.agentevents.7e344cd0f51d",
+          "level": "unit",
+          "rationale": "The timeout is a bounded loop; the in-process CLI with a 2 s timeout and an empty feed proves the timedOut document and exit code 0 without a second process."
+        },
+        {
+          "id": "scn.agentevents.88413f732bf4.unit",
+          "outcome": "approved",
+          "digest": "sha256:89fd181f25a82ab1ab172fcc74b5cb95206a003126dade1b00183aefa8c30d7d",
+          "scenario": "scn.agentevents.88413f732bf4",
+          "level": "unit",
+          "rationale": "Remote provenance comes from hostActor and the Tailscale-User-Login header; an httptest request with the header against a remote-configured handler proves the login and mapped name reach the review.recorded event without a real tailnet."
+        },
+        {
+          "id": "scn.agentevents.97ab3dbdbecb.unit",
+          "outcome": "approved",
+          "digest": "sha256:5418f06087f9ce8af2c18b2e2612e7c8eb949b9bcccfebff58f26266b5be9b93",
+          "scenario": "scn.agentevents.97ab3dbdbecb",
+          "level": "unit",
+          "rationale": "Isolation from verdicts is a comparison of two in-process check runs on the same temporary project, with and without a malformed events file."
+        },
+        {
+          "id": "scn.agentevents.98edd7d242e9.unit",
+          "outcome": "approved",
+          "digest": "sha256:6300ae8fb0e58249dfb01a696efbaa27107b1687fd9261375908de4411da32cd",
+          "scenario": "scn.agentevents.98edd7d242e9",
+          "level": "unit",
+          "rationale": "Splitting one decision into two events is branching over the decision outcomes; calling ApprovePlanEntries with one approval and one rejection on a fixture plan proves both events and the shared decision ID."
+        },
+        {
+          "id": "scn.agentevents.e9dcc554ad17.unit",
+          "outcome": "approved",
+          "digest": "sha256:e52470c3c8fbba80f43a92383471f6688f68a0074a82c840f507472e37de3ba3",
+          "scenario": "scn.agentevents.e9dcc554ad17",
+          "level": "unit",
+          "rationale": "Losing or rewriting event files on archive is the risk; archiving a temporary change with three events in process and comparing bytes proves they moved unchanged."
+        },
+        {
+          "id": "scn.agentevents.ed8b993f73e3.unit",
+          "outcome": "approved",
+          "digest": "sha256:5c3c8b9d19a1a2f625daf828c75fbf81d2db44e5bd990281121ed5c96cb00c99",
+          "scenario": "scn.agentevents.ed8b993f73e3",
+          "level": "unit",
+          "rationale": "The risk is the shared approval service writing exactly one event with the decision's ID, digest, and provenance; posting to api/approve on an httptest workspace handler over a temporary project reaches that service in process and lets the test compare the event with approval-log.json."
+        },
+        {
+          "id": "scn.agentevents.f1dd1df49b9a.e2e",
+          "outcome": "approved",
+          "digest": "sha256:b64d0d45fdf052bc257f39a2e955d1d84438d6f229c02f0e4f81e2529b4d1581",
+          "scenario": "scn.agentevents.f1dd1df49b9a",
+          "level": "e2e",
+          "rationale": "The point of --wait is noticing a write by another process through the installed executable; only two real stele processes, one waiting and one approving, prove the polling, the output, and the exit code an agent loop relies on."
+        },
+        {
+          "id": "scn.agentevents.ffeea17379a5.unit",
+          "outcome": "approved",
+          "digest": "sha256:a1194a396015ab15608ce61362f3b69bcf41018c8063d0a0f8476fb5ce24f7c9",
+          "scenario": "scn.agentevents.ffeea17379a5",
+          "level": "unit",
+          "rationale": "The UI approval and archive services are separate call sites that could forget the event or write it into the moved directory; driving both in process on a temporary project, as archive_test.go already archives one, proves the scope IDs and the event landing in the archived directory."
+        },
+        {
+          "id": "scn.agentrequests.1f3186bd49c7.unit",
+          "outcome": "approved",
+          "digest": "sha256:b357d883334b45102c906fd2bd8ab287d8cc05d5403587d3a85dce68a2335bc1",
+          "scenario": "scn.agentrequests.1f3186bd49c7",
+          "level": "unit",
+          "rationale": "Staleness is derived from target resolution; removing the attention cause in a temporary project proves the open request turns stale and the claimed one does not."
+        },
+        {
+          "id": "scn.agentrequests.2cc07808391c.unit",
+          "outcome": "approved",
+          "digest": "sha256:e8daa0d32b74f87971a5857690af428f16b04c57de04c28b4e2daedd6790f969",
+          "scenario": "scn.agentrequests.2cc07808391c",
+          "level": "unit",
+          "rationale": "The requester comes from hostActor; httptest against a remote-configured workspace handler with a mapped and an unlisted login proves both outcomes without a tailnet."
+        },
+        {
+          "id": "scn.agentrequests.3f62b3a5f967.unit",
+          "outcome": "approved",
+          "digest": "sha256:7c52b3ab528c06ea2349969b6963cc06e108b981cb200271a12c0832b6004732",
+          "scenario": "scn.agentrequests.3f62b3a5f967",
+          "level": "unit",
+          "rationale": "The MCP tools are schemas over the request service; the in-process MCP session proves the mcp provenance and the absence of a creation tool in the tool list."
+        },
+        {
+          "id": "scn.agentrequests.534c1b9aa143.unit",
+          "outcome": "approved",
+          "digest": "sha256:c6dc13c22af8c621607f8e7c6657f429f1c2302b0b5b8946424a9cb309144eb5",
+          "scenario": "scn.agentrequests.534c1b9aa143",
+          "level": "unit",
+          "rationale": "The implement request is created in the same locked mutation as the start approval; two in-process approvals, with and without the intent, prove exactly one request and its order in the feed."
+        },
+        {
+          "id": "scn.agentrequests.5ff8e9bb77ed.unit",
+          "outcome": "approved",
+          "digest": "sha256:346b62c0e8eb4e8b9e97c1cd8e913a9c500e901e83be3750fc45ea71189f7147",
+          "scenario": "scn.agentrequests.5ff8e9bb77ed",
+          "level": "unit",
+          "rationale": "Creation is target resolution against a composed snapshot plus a write; posting to the httptest workspace handler over a fixture with a failing evidence entry proves the stored request, its requester, and the created event."
+        },
+        {
+          "id": "scn.agentrequests.71defde4b418.unit",
+          "outcome": "approved",
+          "digest": "sha256:7e633d996286834f83fe224d8f325504afd99bd00f84c2c6801ffeb49857af68",
+          "scenario": "scn.agentrequests.71defde4b418",
+          "level": "unit",
+          "rationale": "The guard sits in the shared approval service; the in-process approve command with --confirmed-in-chat while a request is claimed, compared with the httptest browser approval, proves the refusal, unchanged files, and the allowed human path."
+        },
+        {
+          "id": "scn.agentrequests.787641610ac1.unit",
+          "outcome": "approved",
+          "digest": "sha256:05c09512f59466e3b905c78f63d32eb3a7bef923e3aca0fd3d392603c80172b9",
+          "scenario": "scn.agentrequests.787641610ac1",
+          "level": "unit",
+          "rationale": "Both refusals are branches before any write; the request service in process with a stale digest and an unknown scenario proves the reports and the empty directory."
+        },
+        {
+          "id": "scn.agentrequests.85081fad4525.unit",
+          "outcome": "approved",
+          "digest": "sha256:4e52cc3f6aaab613a64174db8a5260198be14302e6277525f02789f0e55db072",
+          "scenario": "scn.agentrequests.85081fad4525",
+          "level": "unit",
+          "rationale": "The done rule reuses the proposal-stage check; answering in process before and after completing a fixture plan proves both outcomes and that nothing is approved."
+        },
+        {
+          "id": "scn.agentrequests.b249dc4790f8.unit",
+          "outcome": "approved",
+          "digest": "sha256:350263803b4e2f19f7c92cd5570b2e1668065f1976d20c59d58b57c575c32b9a",
+          "scenario": "scn.agentrequests.b249dc4790f8",
+          "level": "unit",
+          "rationale": "State is a fold over events; creating, claiming, and answering in process and listing after each step proves the sequence."
+        },
+        {
+          "id": "scn.agentrequests.cb44fe303a79.unit",
+          "outcome": "approved",
+          "digest": "sha256:d45cdf84d1bce71947850dd24561d30978f14b3171a017122efb3aac2167b043",
+          "scenario": "scn.agentrequests.cb44fe303a79",
+          "level": "unit",
+          "rationale": "Answer validation and recording are pure checks plus a write; in process with a fixture plan proves the stored answer."
+        },
+        {
+          "id": "scn.agentrequests.d6477aab1c2b.e2e",
+          "outcome": "approved",
+          "digest": "sha256:bacc5bdcfc20eda44dace5f08bcb09f8c0fc29290661019df78b8dae096f45b0",
+          "scenario": "scn.agentrequests.d6477aab1c2b",
+          "level": "e2e",
+          "rationale": "The command line is how an agent outside MCP works; the installed stele listing, claiming, and answering in separate invocations proves arguments, output, and exit codes as a user's agent sees them."
+        },
+        {
+          "id": "scn.agentrequests.e55fe845c0cc.unit",
+          "outcome": "approved",
+          "digest": "sha256:849fe8234be46ea182e26621a3990728bbb4fb2c567d5c630c628f54d2e83341",
+          "scenario": "scn.agentrequests.e55fe845c0cc",
+          "level": "unit",
+          "rationale": "Double pickup is prevented by the flock taken through separate file handles, which two goroutines in one test process exercise exactly as two processes would; the test asserts one event and one refusal naming the winner."
+        },
+        {
+          "id": "scn.agentrequests.e78978099a95.unit",
+          "outcome": "approved",
+          "digest": "sha256:b959125358823177f40ae2cb7e50b14c7ea17a846fd55dc079ef41c04a565c9d",
+          "scenario": "scn.agentrequests.e78978099a95",
+          "level": "unit",
+          "rationale": "Claimant and evidence checks are branches before any write; in process with two claimant names and an unknown evidence ID."
+        }
+      ],
+      "scenarios": {
+        "scn.agentevents.0af2ee8f0f27": "Report a tampered event as a problem - **WHEN** one event file's `data` was edited after it was written, so its ID no longer matches its content - **THEN** `stele events --json` lists the other events, reports that file in `problems`, and exits with code `0`",
+        "scn.agentevents.14f8a64619f7": "Mark an approval no longer current after the plan changes - **WHEN** a scenario whose entry a `plan.approved` event approved is reworded after the approval - **THEN** `stele events --json` lists that event with `approvalCurrent` `false`, and an earlier listing before the edit showed `true`",
+        "scn.agentevents.1c6a8a30a3da": "Record an event without changing the digest - **WHEN** the implementation snapshot of a change is composed before and after an uncommitted event and request file are written for it - **THEN** both snapshots have the same digest and `changedFiles`",
+        "scn.agentevents.250fc347775e": "Start by project default unless the approval says otherwise - **WHEN** `agents.onPlanApproved` is `\"start\"` and one approval is recorded with `stele approve` without a flag and another with `--no-start` - **THEN** the first event records `{ \"value\": true, \"source\": \"project-default\" }` and the second `{ \"value\": false, \"source\": \"decision\" }`",
+        "scn.agentevents.2a95f3a2ecd3": "Reject an unknown start policy - **WHEN** `stele.config.json` sets `agents.onPlanApproved` to `\"always\"` - **THEN** `stele approve` exits with code `2` and names the accepted values",
+        "scn.agentevents.2d1cd0a1206a": "Order two events written in the same millisecond - **WHEN** two decisions are recorded while the injected clock returns the same millisecond - **THEN** two event files exist, the second event's time is one millisecond later, and listing the feed returns them in the order they were recorded",
+        "scn.agentevents.4195fa51e8e1": "List a change's events in the workspace - **WHEN** the browser requests `api/events?change=add-fee-types` from a workspace host whose project has events for two changes - **THEN** the response holds only the events of `add-fee-types`, in feed order, and the session lists `api/events`",
+        "scn.agentevents.4aeea9ab69ca": "Ask an agent to start from the browser approval - **WHEN** a reviewer approves the plan in the browser review with `startImplementation` set to `true` - **THEN** the `plan.approved` event records `startImplementation` `{ \"value\": true, \"source\": \"decision\" }`, and `approval-log.json` is byte-identical to an approval of the same entries without the intent",
+        "scn.agentevents.4d76f53a87ca": "Read new events through MCP - **WHEN** an MCP client calls `stele_list_events` with the cursor of its previous call after one review decision was recorded - **THEN** the result holds exactly that `review.recorded` event and its ID as the new cursor",
+        "scn.agentevents.5001a9189c6c": "Install the event and request steps - **WHEN** `stele init` installs the skills - **THEN** `stele-apply` names `stele requests`, `stele events`, claiming and answering a request, starting only on a current approval with the start intent, stopping at the implementation review, and never approving while working on a request",
+        "scn.agentevents.5a9f5b0dc4a5": "Write no event for a refused decision - **WHEN** an approval is refused because the review changed since the digest it names - **THEN** no event file is written",
+        "scn.agentevents.7bc59fba13b2": "List events since a cursor across changes - **WHEN** two changes have five events and `stele events --since \u003csecond event ID\u003e --json` runs - **THEN** it prints the three later events of both changes in ID order and `cursor` is the ID of the last of them",
+        "scn.agentevents.7e344cd0f51d": "Time out without an event - **WHEN** `stele events --wait --json --timeout 2s` runs and no event is written - **THEN** after about two seconds it prints no events with `timedOut` set to `true` and exits with code `0`",
+        "scn.agentevents.88413f732bf4": "Record who decided through the remote review - **WHEN** a reviewer whose tailnet login is `maya@example.com` records changes requested with the note \"Split the rounding rule\" through the remote workspace host - **THEN** one `review.recorded` event is written with `actor.via` `remote-review`, `actor.login` `maya@example.com`, the mapped reviewer name, decision `changes-requested`, phase `implementation`, and the note",
+        "scn.agentevents.97ab3dbdbecb": "Ignore a malformed event in verification - **WHEN** `stele check --change add-fee-types` runs once without and once with a malformed file in the change's `events/` directory - **THEN** both runs have the same verdict, findings, and exit code",
+        "scn.agentevents.98edd7d242e9": "Record a decision that approves and rejects entries - **WHEN** one plan decision approves one entry and rejects another - **THEN** a `plan.approved` and a `plan.rejected` event are written that name the same decision ID, and each lists its own evidence IDs",
+        "scn.agentevents.e9dcc554ad17": "Keep archived events with the change - **WHEN** a change with three events is archived - **THEN** its archived directory holds the three event files byte-identical, plus the `change.archived` event",
+        "scn.agentevents.ed8b993f73e3": "Record a browser plan approval - **WHEN** a reviewer approves two plan entries of `add-fee-types` in the browser review at digest `D` - **THEN** one `plan.approved` event of change `add-fee-types` is written with `actor.via` `local-review`, `digest` `D`, the decision ID that `approval-log.json` records, and both evidence IDs as approved",
+        "scn.agentevents.f1dd1df49b9a": "Return when another process writes an event - **WHEN** `stele events --wait --json --timeout 1m` is running and another `stele` process records a plan approval - **THEN** the waiting command prints that `plan.approved` event and exits with code `0` well before the timeout",
+        "scn.agentevents.ffeea17379a5": "Record UI approvals and archives - **WHEN** a human approves a UI mapping of a change from the terminal, and later archives the change - **THEN** a `ui.approved` event names the approved scope, and a `change.archived` event is written in the archived change's directory naming that directory",
+        "scn.agentrequests.1f3186bd49c7": "Mark a request stale when its target is gone - **WHEN** an open `fix-attention` request's attention item disappears after a fix, and a claimed request's target disappears too - **THEN** the open request is listed `stale` and the claimed request stays `claimed`",
+        "scn.agentrequests.2cc07808391c": "Create a request through the remote workspace - **WHEN** the browser posts a request through the remote origin with the tailnet login `sam@example.com`, which `review.remote.people` maps to \"Sam Lee\", and once with an unlisted login - **THEN** the first request records requester `remote-review`, \"Sam Lee\", and the login, and the second is refused with `403` and writes nothing",
+        "scn.agentrequests.3f62b3a5f967": "Claim and answer a request through MCP - **WHEN** an MCP client lists open requests, claims one, and answers it `declined` with a summary - **THEN** the claim and answer events record provenance `mcp`, and the server's tool list contains no request creation tool",
+        "scn.agentrequests.534c1b9aa143": "Open one implement request for a start approval - **WHEN** a plan is approved with the start intent, and later another plan entry of the same change is approved without it - **THEN** exactly one open `implement` request targets the change, requested by the approver, and its creation follows the first `plan.approved` event in the feed",
+        "scn.agentrequests.5ff8e9bb77ed": "Ask an agent to fix an attention item - **WHEN** a reviewer in the browser workspace asks an agent to fix the `EVIDENCE_FAILED` attention item of scenario `S` of `add-fee-types` at the displayed digest, with the note \"The rounding test fails on negative amounts\" - **THEN** a `fix-attention` request file is written with that target, note, digest, and requester `local-review`, and a `request.created` event names it",
+        "scn.agentrequests.71defde4b418": "Refuse an agent approval while a request is claimed - **WHEN** a request of `add-fee-types` is claimed and an agent runs `stele approve --change add-fee-types --confirmed-in-chat --expect-digest D` - **THEN** the approval is refused, `linkage-plan.json` and `approval-log.json` are byte-identical, and no event is written, while the same approval from the browser review is recorded",
+        "scn.agentrequests.787641610ac1": "Refuse a request the human did not see - **WHEN** a request is created with a digest that is no longer current, and another names a scenario that the change does not declare - **THEN** neither is written, the first reports the current digest, and the second names the unresolved target",
+        "scn.agentrequests.85081fad4525": "End a plan request at awaiting approval - **WHEN** the claimant of a `plan` request answers `done` once while a scenario has no evidence entry, and again after every scenario is planned and none is approved - **THEN** the first answer is refused naming the missing entry, the second is accepted, and the plan has no approval",
+        "scn.agentrequests.b249dc4790f8": "Follow a request through its states - **WHEN** a request is created, claimed by `claude-code`, and answered `blocked` - **THEN** listing it after each step shows `open`, `claimed` with its claimant, and `blocked` with the answer",
+        "scn.agentrequests.cb44fe303a79": "Answer a request with commits and evidence - **WHEN** the claimant answers `done` with a summary, one commit, and the evidence ID of the scenario's unit test - **THEN** a `request.answered` event records them and the request is listed `done` with that answer",
+        "scn.agentrequests.d6477aab1c2b": "Claim and answer from the installed command - **WHEN** the installed `stele` lists open requests, claims one as `claude-code`, and answers it `done` - **THEN** each command exits with code `0` and the final listing shows the request `done` with the answer",
+        "scn.agentrequests.e55fe845c0cc": "Let only one of two agents claim a request - **WHEN** two processes claim the same open request at the same time, as `claude-code` and `codex` - **THEN** exactly one claim succeeds, one `request.claimed` event exists, and the other claim is refused naming the successful claimant",
+        "scn.agentrequests.e78978099a95": "Refuse an answer from someone else - **WHEN** `codex` answers a request that `claude-code` claimed, and `claude-code` answers with an evidence ID the plan does not have - **THEN** both answers are refused and no event is written"
+      }
+    }
+  ]
+}
