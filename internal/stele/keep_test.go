@@ -151,3 +151,34 @@ func TestAllScopesRunASharedTestOnce(t *testing.T) {
 		t.Fatalf("the second scope does not report the kept result:\n%s\n%s", stdout, stderr)
 	}
 }
+
+func TestAKeptResultIgnoresNestedProjects(t *testing.T) {
+	root := fixtureRoot(t)
+	writeFixture(t, root, "go.mod", "module example.com/fixture\n\ngo 1.22\n")
+	writeFixture(t, root, "openspec/changes/example/specs/keep/spec.md", "## ADDED Requirements\n"+
+		"### Requirement: Keep\nVerification-ID: req.keep.eeeeeeeeeeee\n"+
+		"#### Scenario: A\nVerification-ID: scn.keep.aaaaaaaaaaaa\n")
+	writeFixture(t, root, "internal/pkg/pkg_test.go", "package pkg\n\nimport \"testing\"\n\n"+
+		"// @verifies scn.keep.aaaaaaaaaaaa.unit\nfunc TestKeeps(t *testing.T) {}\n")
+	writeFixture(t, root, "internal/pkg/testdata/input.txt", "one\n")
+	writeFixture(t, root, "internal/pkg/fixture/stele.config.json", `{"schemaVersion": 1, "adapter": "openspec"}`)
+	writeFixture(t, root, "internal/pkg/fixture/notes.md", "one\n")
+	ran := recordTests(t)
+	run := func() {
+		t.Helper()
+		if code, stdout, _ := runCommand(t, "test", "--change", "example", "--root", root); code != 0 {
+			t.Fatalf("test = %d:\n%s", code, stdout)
+		}
+	}
+	run()
+	writeFixture(t, root, "internal/pkg/fixture/notes.md", "two\n")
+	run()
+	if !slices.Equal(*ran, []string{"TestKeeps"}) {
+		t.Fatalf("a nested project's file made the test run again: %v", *ran)
+	}
+	writeFixture(t, root, "internal/pkg/testdata/input.txt", "two\n")
+	run()
+	if !slices.Equal(*ran, []string{"TestKeeps", "TestKeeps"}) {
+		t.Fatalf("a changed testdata file kept the result: %v", *ran)
+	}
+}
