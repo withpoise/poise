@@ -59,6 +59,7 @@ export default defineConfig({
           { text: "CLI", link: "/reference/cli" },
           { text: "Link index", link: "/reference/link-index" },
           { text: "Project snapshot", link: "/reference/project-snapshot" },
+          { text: "App map", link: "/reference/app-map" },
           { text: "Advisory assessment", link: "/reference/advisory" },
           { text: "Agent events and annotations", link: "/reference/events" },
           { text: "Language adapters", link: "/reference/language-adapters" },

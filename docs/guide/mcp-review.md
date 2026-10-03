@@ -20,6 +20,7 @@ Stele has no hosted MCP transport. The server runs next to the repository; inter
 | `stele_get_review` | Returns the canonical snapshot for a phase, scope, and focused selection. |
 | `stele_open_review` | Returns the same canonical snapshot. Renderer-enabled builds attach the `ui://stele/review/v1` MCP Apps resource. |
 | `stele_get_project` | Read-only: returns the [project snapshot](/reference/project-snapshot) of the whole project, optionally as an outline or for selected capabilities. |
+| `stele_get_app_map` | Read-only, no input: returns the [app map](/reference/app-map) of the whole project, the same canonical map as `stele ui map --json`. |
 | `stele_run_evidence` | Runs exactly one run action the snapshot offers, reports progress, and returns the refreshed snapshot. |
 | `stele_approve_plan` | Approves explicitly named verification-plan entries with `via: mcp-ui`, as one [recorded decision](/reference/cli#decisions-and-the-approval-log). Verification accepts these approvals. A project with `"approval": {"agents": false}` refuses this tool; approve in the browser review or a terminal instead. |
 | `stele_record_review` | Records a human `approved` or `changes-requested` decision for the displayed phase and scope. |
@@ -179,6 +180,8 @@ The page loads `workspace/stylex.css` and a host-written module that calls `moun
 | `media/<sha256 hex>?change=ID` | A medium the named change (or, with `specs=1`, the current specifications) references, from the workspace or [artifact storage](#media-from-artifact-storage), as for a review host: captures, previews, thumbnails, baselines, design images, and attachments. |
 | `api/media/<sha256 hex>?change=ID` | Where the host serves that medium from, or why it cannot, as for a review host. |
 | `api/project` | The project snapshot, as for a review host. |
+| `api/app-map` | The canonical [`ProjectAppMapV1`](/reference/app-map), the same bytes as `stele ui map --json`: every screen and flow of the project's UI plans, its gaps, and the design catalog's state. |
+| `media/<sha256 hex>?map`, `api/media/<sha256 hex>?map` | A medium the app map references (a thumbnail, a capture image, or a recording), served and described as for a project scope. A digest the map does not reference is `404`. |
 | `api/record`, `api/approve`, `api/run` | The review actions; the body's `scope` and `selection` name the reviewed change or the current specifications. |
 | `api/approvals?change=ID` | The approval audit of a change, or of the current specifications with `specs=1`: the same bytes as `stele approvals --json`. An unknown change or a scope without a version 2 plan is `404` `unavailable`. |
 | `api/source?revision=<40 hex>&path=` | The text of a file at a commit, with `X-Stele-Blob` naming its blob. `path` is relative to the project root and must be a regular file tracked at that commit, of at most 1 MiB of UTF-8 text. `revision=worktree` serves the saved working-tree file, tracked or not ignored and no symbolic link, only while the working tree is dirty. A malformed revision or path is `400`; an unknown commit, an untracked path, a directory, a symbolic link, or a submodule is `404` `unavailable`; binary or larger content is `422` `unsupported`. |

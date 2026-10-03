@@ -171,6 +171,27 @@ Each `missing-required` cell is the error `UI_DESIGN_MISSING` in both stages, na
 
 **Approval.** Designs are approved with the UI mapping; there is no separate approval. The per-variant designs are canonical inventory fields, so the inventory digest the mapping approval binds covers them, and a scope's `designCoverage` object joins its mapping digest when the scope declares one. The project policy is not bound: tightening it shows new gaps without making approvals stale. `stele ui approve` shows each scope's matrix before asking.
 
+## The app map
+
+`stele ui map` composes everything above into one picture of the app: every screen and flow your plans present, the requirements and scenarios each screen links, the active changes that are about to alter it, its design and its latest capture, and the designed screens that no specification covers yet. A browser renders it, so nothing in the browser decides what a screen is. See the [app map reference](/reference/app-map) for the document.
+
+```sh
+npx stele ui map            # counts, one line per area, gaps, and the catalog's state
+npx stele ui map --json     # the canonical ProjectAppMapV1
+```
+
+- A screen is joined across scopes by its **screen key**. Declare the same `screen` key on a flow checkpoint and a surface-set screen when they show the same screen; without a key, two members whose first design reference is the same locator and selector are one screen, and any other member is a screen of its own.
+- A screen is `specified` when the current specifications present it, `planned` when only active changes do, and `unspecified` when it exists only in the design catalog. The map reports gaps, such as a designed screen no scope presents or a scope without an inventory, as information. A gap is a prompt to write or finish a specification, never a failed check.
+- The map reads saved state only. Run `stele ui discover` and `stele ui capture` to refresh inventories and captures, and `stele ui catalog` to refresh the design catalog.
+
+To list the screens of your design source that no specification covers yet, run:
+
+```sh
+npx stele ui catalog
+```
+
+It asks the adapter to list every designed screen of the design sources your plans already name and stores the answer under `artifacts/ui/catalog/`. The catalog is local state, like discovered inventories, and never affects verification. An adapter that cannot list answers unavailable, and the map says that the catalog is absent.
+
 ## Verdicts
 
 When a scope has a UI plan, reports add a `ui` verdict from the required captures of approved scopes: `failed`, then `stale`, `unavailable`, `not-run`, and only then `passed`. In the implementation stage a failed capture fails the overall verdict, and any other UI verdict but `passed` keeps it `incomplete`. The UI verdict never changes `execution` or any scenario's outcome. `stele verify` still exits on linkage; `stele validate` also requires `ui: passed`.
@@ -285,6 +306,48 @@ To report [design coverage](#design-coverage), a member declares a design per va
 Stele merges the results into `artifacts/ui/results.json` without discarding other captures, so earlier results stay visible. With [artifact storage](/reference/cli#stele-artifacts), `stele ui capture` then uploads every medium it recorded, including committed expected images, and `stele ui discover` uploads the thumbnails of the inventories it stored and the design images of `file` scopes; `stele artifacts push` backfills the rest. Stele adds `remote` to its stored copy of each reference, and of each thumbnail in the stored inventory, which `UiReviewV1` shows; committed plans, baselines, and design images are never changed. A manifest or discovered inventory that carries `remote` is invalid: only Stele writes it. `stele open` shows every one of these media from the workspace, or from storage when the file is missing. Preview results go to `artifacts/ui/preview/results.json` instead, with the same merge rule. Preview results go to `artifacts/ui/preview/results.json` instead, with the same merge rule.
 
 The package ships the contract in `fixtures/ui-adapter/v1/`: JSON Schemas of the request, the inventory, and the result, and a fixture project with the discovery and capture requests Stele wrote for it, what a scripted adapter answered, and Stele's outcomes, all recorded by Stele's own commands. Test an adapter against them, or run it on a copy of the fixture project.
+
+### Screen keys and element counts
+
+A member of kind `checkpoint`, `screen`, or `state` may declare a project-wide **screen key**, and any member may declare **element counts**, both optional and additive:
+
+```json
+{ "key": "payment", "kind": "checkpoint", "order": 2, "title": "Payment", "sourceDigest": "sha256:…",
+  "screen": "payment-page",
+  "elements": { "button": 3, "text": 12, "image": 1 },
+  "variants": { "light-wide": ["render"] } }
+```
+
+- `screen` matches the same pattern as member keys, and names the screen the member shows across the whole project. The [app map](/reference/app-map#screens) joins every occurrence with the same key into one screen. Take it from the mapping your adapter already keeps (a screens mapping key, a flow checkpoint entry's key, or a route), so no new project input is needed. A `screen` on any other member kind makes the inventory invalid.
+- It is part of the inventory digest, because it decides which requirements a screen shows: adding, removing, or changing one changes the digest, marks the member `changed`, and makes the approval stale.
+- `elements` maps element types, each matching the key pattern and chosen by the adapter (for example `button`, `text`, `image`, `input`, `icon`), to counts from 0 to 100000, at most 50 types. It is display-only: outside the inventory digest and the member comparison, like thumbnails, so a design edit that changes a count never makes an approval stale. The approved snapshot keeps the counts as discovered.
+- A malformed `screen` or `elements` makes the inventory invalid and discovery keeps the previous inventories. An inventory without either field stays valid and keeps exactly the digest it had.
+
+### The catalog operation
+
+To support `stele ui catalog`, answer a request whose `operation` is `catalog`. It carries `sources`, the distinct design sources (`provider`, `locator`, and optional `selector`) of every UI scope of the current specifications and of every active change, an empty `scopes`, and the `outputDir` for media and the `result` path under `artifacts/ui/catalog/`. Write a `UiDesignCatalogV1` to `result`:
+
+```json
+{
+  "schemaVersion": 1,
+  "provider": "my-design-tool",
+  "providerVersion": "1.4.0",
+  "revision": "etag-42",
+  "screens": [
+    { "key": "author-profile", "title": "Author profile", "group": "Authors",
+      "design": { "locator": "design/author.png", "selector": "frame-9", "digest": "sha256:…" },
+      "thumbnail": { "ref": "artifacts/ui/catalog/media/author.png", "digest": "sha256:…", "mediaType": "image/png",
+        "bytes": 2048, "width": 320, "height": 240 },
+      "elements": { "button": 1, "text": 10 } }
+  ]
+}
+```
+
+- Each screen has a `key` matching the key pattern, a `title`, an optional `group` such as a design page, a `design` reference with the locator rules of the catalog's provider, an optional display-only `thumbnail` under `artifacts/ui/` with the same rules as inventory thumbnails, and optional `elements`. Stele accepts at most 5000 screens.
+- Exit with code `3` when the provider is unavailable, or answer an unknown operation by rejecting the request. Stele then keeps the previous catalog and records the refresh as failed.
+- The map compares each catalog screen with the screens of the map by key, and by exact design locator and selector; the rest are `unspecified` screens.
+
+`fixtures/ui-adapter/v1/catalog.schema.json` is the schema of the catalog, and `request.schema.json` and `inventory.schema.json` carry the new fields.
 
 ## Review hosts
 
