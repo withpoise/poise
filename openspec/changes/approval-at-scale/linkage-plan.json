@@ -36,6 +36,16 @@
         }
       ]
     },
+    "scn.planapproval.10aa18c1b7af": {
+      "evidence": [
+        {
+          "id": "scn.planapproval.10aa18c1b7af.unit",
+          "level": "unit",
+          "rationale": "Composing the audit in process over a fixture UI plan, its log, and a changed inventory proves the decision kind, provenance, and per-scope states.",
+          "placement": "internal/stele/approvals_test.go"
+        }
+      ]
+    },
     "scn.planapproval.16f4bd50c8df": {
       "evidence": [
         {
@@ -70,6 +80,26 @@
         }
       ]
     },
+    "scn.planapproval.26fef4d053f9": {
+      "evidence": [
+        {
+          "id": "scn.planapproval.26fef4d053f9.unit",
+          "level": "unit",
+          "rationale": "Running the command in process with a non-terminal stub shows the per-group lines, the stale change, the digest, and the command; file digests prove nothing was written.",
+          "placement": "internal/stele/approve_group_test.go"
+        }
+      ]
+    },
+    "scn.planapproval.42c1cab7c414": {
+      "evidence": [
+        {
+          "id": "scn.planapproval.42c1cab7c414.unit",
+          "level": "unit",
+          "rationale": "Capability and target selection is filtering logic over a fixture plan with nested capabilities and two targets; running the command in process also proves the exit code and unchanged files for an unknown capability.",
+          "placement": "internal/stele/approve_decision_test.go"
+        }
+      ]
+    },
     "scn.planapproval.4bd87ef34680": {
       "evidence": [
         {
@@ -84,6 +114,16 @@
             "via": "agent-confirmed",
             "revision": "e12f576285e0cd3981b435417f6ed477e4bd3de0"
           }
+        }
+      ]
+    },
+    "scn.planapproval.55bbaa2234cf": {
+      "evidence": [
+        {
+          "id": "scn.planapproval.55bbaa2234cf.unit",
+          "level": "unit",
+          "rationale": "Workspace and scoped host handlers in process return bytes that are compared with the in-process command's JSON output.",
+          "placement": "internal/stele/review_host_workspace_test.go"
         }
       ]
     },
@@ -135,6 +175,26 @@
             "via": "agent-confirmed",
             "revision": "e12f576285e0cd3981b435417f6ed477e4bd3de0"
           }
+        }
+      ]
+    },
+    "scn.planapproval.8c8ce1993276": {
+      "evidence": [
+        {
+          "id": "scn.planapproval.8c8ce1993276.unit",
+          "level": "unit",
+          "rationale": "An httptest request through the host handler with the session token reaches the real decision service on a temporary project; the response and the written log prove the decision.",
+          "placement": "internal/stele/review_host_test.go"
+        }
+      ]
+    },
+    "scn.planapproval.9ef10d220fb3": {
+      "evidence": [
+        {
+          "id": "scn.planapproval.9ef10d220fb3.unit",
+          "level": "unit",
+          "rationale": "The terminal stub and injected answers drive every group answer, including entry-by-entry review, in process; the written log and plan prove the single decision and its outcomes.",
+          "placement": "internal/stele/approve_group_test.go"
         }
       ]
     },
@@ -206,6 +266,26 @@
         }
       ]
     },
+    "scn.planapproval.d3470a14a5de": {
+      "evidence": [
+        {
+          "id": "scn.planapproval.d3470a14a5de.unit",
+          "level": "unit",
+          "rationale": "Injected answers that decline the final question or end early, with file digests before and after, prove nothing is written.",
+          "placement": "internal/stele/approve_group_test.go"
+        }
+      ]
+    },
+    "scn.planapproval.dbf8dc418cae": {
+      "evidence": [
+        {
+          "id": "scn.planapproval.dbf8dc418cae.unit",
+          "level": "unit",
+          "rationale": "Host handler requests with conflicting or already approved IDs prove the client error and unchanged files in process.",
+          "placement": "internal/stele/review_host_test.go"
+        }
+      ]
+    },
     "scn.planapproval.f73750782b1f": {
       "evidence": [
         {
@@ -237,6 +317,112 @@
             "via": "agent-confirmed",
             "revision": "e12f576285e0cd3981b435417f6ed477e4bd3de0"
           }
+        }
+      ]
+    },
+    "scn.uiverification.1f0f00472cd6": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.1f0f00472cd6.unit",
+          "level": "unit",
+          "rationale": "The refusal depends only on options and terminal state; the existing in-process test proves it.",
+          "placement": "internal/stele/ui_approve_test.go, existing"
+        }
+      ]
+    },
+    "scn.uiverification.2ac8baf920b5": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.2ac8baf920b5.unit",
+          "level": "unit",
+          "rationale": "An httptest request through the UI approval route on a temporary UI fixture reaches the real UI approval service; the written log proves the decision.",
+          "placement": "internal/stele/review_host_archive_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.9df9288386b7": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.9df9288386b7.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; the existing in-process test still proves it.",
+          "placement": "internal/stele/ui_approve_test.go, existing"
+        }
+      ]
+    },
+    "scn.uiverification.abb9fde76845": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.abb9fde76845.unit",
+          "level": "unit",
+          "rationale": "The existing in-process test passes the digest of the summary; the plan, snapshots, and log it writes prove the records.",
+          "placement": "internal/stele/ui_approve_test.go, existing test with the digest"
+        }
+      ]
+    },
+    "scn.uiverification.b47ba4b7412e": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.b47ba4b7412e.unit",
+          "level": "unit",
+          "rationale": "The refusal depends only on parsed options; the command in process proves the exit code, the message, and unchanged files.",
+          "placement": "internal/stele/ui_approve_test.go"
+        }
+      ]
+    },
+    "scn.uiverification.cccc8149ecec": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.cccc8149ecec.unit",
+          "level": "unit",
+          "rationale": "The existing in-process test runs each command, the plan approval now with its digest, and proves the scope stays unapproved.",
+          "placement": "internal/stele/ui_approve_test.go, existing"
+        }
+      ]
+    },
+    "scn.uiverification.d39905ece00a": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.d39905ece00a.e2e",
+          "level": "e2e",
+          "rationale": "Only the built CLI across two separate invocations proves the printed UI review digest round-trips from standard output into `--expect-digest`, the written log, and the refusal after an inventory change.",
+          "placement": "tests/cli.test.mts"
+        }
+      ]
+    },
+    "scn.uiverification.e6f8a50f31f4": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.e6f8a50f31f4.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; the existing in-process test still proves it.",
+          "placement": "internal/stele/ui_approve_test.go, existing"
+        }
+      ]
+    },
+    "scn.verificationstrategy.09bee2a82cfa": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.09bee2a82cfa.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; accepting or rejecting a `via` value is a pure plan validation rule.",
+          "placement": "internal/stele/plan_test.go, existing"
+        }
+      ]
+    },
+    "scn.verificationstrategy.122427afc2f9": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.122427afc2f9.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; injected terminal input proves interactive decisions in process.",
+          "placement": "internal/stele/approve_test.go, existing"
+        },
+        {
+          "id": "scn.verificationstrategy.122427afc2f9.e2e",
+          "level": "e2e",
+          "rationale": "Unchanged scenario of the modified requirement; the built CLI proves the approval command and later validation.",
+          "placement": "tests/cli.test.mts, existing"
         }
       ]
     },
@@ -274,6 +460,56 @@
         }
       ]
     },
+    "scn.verificationstrategy.1eaf664142c0": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.1eaf664142c0.unit",
+          "level": "unit",
+          "rationale": "Conversation-confirmed mode is option and record logic; the existing in-process test passes the digest of the summary it composed.",
+          "placement": "internal/stele/approve_test.go, existing test with the digest"
+        }
+      ]
+    },
+    "scn.verificationstrategy.2a32cdda489a": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.2a32cdda489a.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; the shared service owns selection and provenance.",
+          "placement": "internal/stele/approve_test.go, existing"
+        }
+      ]
+    },
+    "scn.verificationstrategy.4988ab3ffb31": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.4988ab3ffb31.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; a mutation between read and approval proves atomic rejection in process.",
+          "placement": "internal/stele/approve_test.go, existing"
+        }
+      ]
+    },
+    "scn.verificationstrategy.4e5b236cc0c8": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.4e5b236cc0c8.unit",
+          "level": "unit",
+          "rationale": "The refusal depends only on options and terminal state.",
+          "placement": "internal/stele/approve_test.go, existing"
+        }
+      ]
+    },
+    "scn.verificationstrategy.7efc234ae03e": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.7efc234ae03e.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; the existing in-process plan validation test still proves it.",
+          "placement": "internal/stele/approve_test.go, existing"
+        }
+      ]
+    },
     "scn.verificationstrategy.9dad8263a6c0": {
       "evidence": [
         {
@@ -288,6 +524,26 @@
             "via": "agent-confirmed",
             "revision": "e12f576285e0cd3981b435417f6ed477e4bd3de0"
           }
+        }
+      ]
+    },
+    "scn.verificationstrategy.9f94fdeabd16": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.9f94fdeabd16.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; digest currentness and whitespace normalization are pure validation rules.",
+          "placement": "internal/stele/approve_test.go, existing"
+        }
+      ]
+    },
+    "scn.verificationstrategy.e7777aae3ad8": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.e7777aae3ad8.unit",
+          "level": "unit",
+          "rationale": "The refusal depends only on parsed options; running the command in process proves the exit code, the message, and unchanged files.",
+          "placement": "internal/stele/approve_test.go"
         }
       ]
     },
