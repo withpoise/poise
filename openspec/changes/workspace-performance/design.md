@@ -165,3 +165,57 @@ Rollback is reverting a milestone: every one is an addition behind the same func
 
 - Whether the racy window of 2 s and the content limit of 128 MiB suit the projects on the maintainer's other machines. Both are constants and can change without touching a requirement.
 - Whether the other workspace routes that compose project state (`api/ui`, `api/approvals`, `api/history`) should use the same cache. They are not slow in the profile, so they are left for a later change if they become so.
+
+## Results
+
+Measured on 2026-10-03 on the maintainer's Mac mini (10 cores), over `stele-specs-view` at `fb3f380`: 39 active changes, 21 specifications, 893 files read by a composition. The project was only read; the figures with an edit come from a copy. "Before" is this repository's `main` at 0.1.0-rc.24 (with one test seam added, and `Project` given the backend's files so that the counting layer sees `api/project`), "after" is this change at the end of milestones 1 to 3. The counts do not vary with load. The seconds do: the first runs of the "before" side, at a load average of 55 to 69, took 59 to 71 s per route and 111 to 166 s for the command line; the tables below were taken at a load average of about 20.
+
+`internal/stele/workspace_measure_test.go` takes these figures. It runs only when `STELE_MEASURE_ROOT` names a project (`STELE_MEASURE_EDIT` names a file to append to, `STELE_MEASURE_CHANGE` the change whose snapshot is requested), starts a workspace host over it, and counts at the file layer below the cache, with a `git` on `PATH` and a hook on the adapter launch. "CPU" is user and system time of the process and of the processes it waited for. A directory listing is one `ReadDir`; before, only the calls of `children` and `walk` could be counted, and a walk lists many directories.
+
+### One composition, from a host with nothing kept
+
+| Route | Before | After |
+| --- | --- | --- |
+| `api/changes` | 12.9 s wall, 15.2 s CPU; 80,675 file reads of 766.9 MB (79,782 of them repeats of 893 files); 1,986 existence checks; 12,547 `children` and 6,121 `walk` calls; 162 `git`; 2 adapters | 1.9 s wall, 1.7 s CPU; 893 reads of 8.2 MB, none twice; 146 existence checks; 307 directory listings, none twice; 12 `git` (the six queries, and the six again to validate); 2 adapters |
+| `api/project` | 12.2 s wall, 15.2 s CPU; the same counts | 1.2 s wall, 1.5 s CPU; the same counts as `api/changes` |
+| `api/project?outline=1` | 13.9 s wall, 16.9 s CPU; the same counts | 1.2 s wall, 1.5 s CPU; the same counts |
+| `api/snapshot` (this change, implementation) | 1.3 s wall, 1.7 s CPU; 6,377 reads of 61.2 MB (5,540 repeats of 837 files); 14 `git`; 2 adapters | 0.7 s wall, 0.9 s CPU; 837 reads of 8.2 MB, none twice; 12 `git`; 2 adapters |
+
+Every response has the same bytes before and after: 6,550 B, 95,453 B, 1,547,859 B, and 81,056 B.
+
+### A page load: `api/changes`, `api/project?outline=1`, and `api/snapshot`, then again, then after an edit
+
+| Step | Before | After |
+| --- | --- | --- |
+| Cold host | 24.8 s wall, 30.5 s CPU; 167,727 reads of 1,595 MB; 338 `git`; 2 adapters | 2.2 s wall, 2.2 s CPU; 902 reads; 30 `git`; 2 adapters |
+| The same three requests again | 22.9 s wall, 28.5 s CPU; the same 167,727 reads and 338 `git` | 0.30 s wall, 0.29 s CPU; no read, no composition, no adapter; 18 `git`, six per request |
+| After appending a line to a Go source file | 25.7 s wall (31.1 s cold on the copy, 29.7 s again), 32.2 s CPU; the same reads; 1 adapter | 1.3 s wall, 1.5 s CPU; 76 reads of 0.0 MB, 74 of them of paths that do not exist (asked for again, as nothing is kept for them) and two of files with a changed or too recent stamp; 30 `git`; 1 adapter (0.10 s of CPU) |
+| Again | 27.8 s wall | 0.31 s wall, 0.30 s CPU; no read, no composition, no adapter |
+
+### The host as started, on ports 7445 (after) and 7446 (before)
+
+`stele open --workspace` over the same project, requested with `curl`:
+
+| Request | Before | After |
+| --- | --- | --- |
+| `api/changes`, first | 11.5 s | 1.90 s |
+| `api/project?outline=1`, `api/project`, `api/snapshot`, first | 8.5 s, 8.4 s, 0.86 s | 0.084 s, 0.088 s, 0.26 s |
+| Each of the four, again | 10.7 s, 8.4 s, 8.1 s, 0.94 s | 0.082 s, 0.081 s, 0.082 s, 0.072 s |
+
+### From a terminal, with nothing kept
+
+| Command | Before | After |
+| --- | --- | --- |
+| `stele project --outline --json` | 166 s wall, 11.7 s user, 9.5 s system; 162 `git` | 20.5 s wall, 2.1 s user, 0.5 s system; 6 `git` |
+| `stele project --json` | 111 s wall, 12.4 s user, 9.8 s system; 162 `git` | 10.5 s wall, 1.9 s user, 0.4 s system; 6 `git` |
+
+Both ran at a load average of 56 to 67. The output of each is the same file before and after (SHA-256 `aa0b0669f0bf82c2…` and `9f74ad8e612d0f47…`).
+
+### What the numbers say about the milestones that remain
+
+- **Task 4.1, the change list.** A cold `api/changes` and a cold complete snapshot cost the same, 1.5 to 1.7 s of CPU, and the book of current specifications is one scope in 40, so the list path would save less than 5%. It was not built.
+- **Task 5.1, source analysis per file.** After an edit to one source file, the adapter that analyzes every file again takes 0.11 s of CPU of the 1.5 s that the recomposition takes. It was not built.
+- **Task 6.1, parallel workers.** A cold composition is 1.5 to 1.7 s of CPU in the host, most of it per-scope index and review work, on a machine whose other work keeps the load at 20 to 60 on 10 cores. It was not built.
+- **Task 7.1, the background check.** A repeated request costs 0.1 s of CPU, nearly all of it the six Git queries that validate, and the first request after an edit costs one recomposition of 1.5 s. A check every two seconds would move that one recomposition earlier and start six `git` processes every two seconds meanwhile. It was not built.
+
+The files of this change differ from the plan in layout: the stamps are in `file_stamps.go` with `stat_darwin.go` and `stat_linux.go` for the change time and inode, the read set in `read_set.go`, the tracked files in `read_tracking.go`, the kept content in `content_store.go`, the cache in `validated_cache.go`, and the computations a composition shares in `composition_shared.go`.
