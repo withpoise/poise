@@ -182,7 +182,7 @@ func TestApproveRecordsConversationConfirmation(t *testing.T) {
 	stubApprovalEnvironment(t, false, "")
 
 	code, stdout, stderr := runApprove(t, root, "--change", "example", "--confirmed-in-chat",
-		"--scenario", evidenceScenarioID, "--by", "Maintainer")
+		"--expect-digest", planDigest(t, root), "--scenario", evidenceScenarioID, "--by", "Maintainer")
 	if code != 0 {
 		t.Fatalf("approve = %d, %q", code, stderr)
 	}
@@ -202,7 +202,7 @@ func TestApproveRecordsConversationConfirmation(t *testing.T) {
 	}
 
 	code, stdout, _ = runApprove(t, root, "--change", "example", "--confirmed-in-chat",
-		"--evidence", other+".e2e,"+other+".unit")
+		"--expect-digest", planDigest(t, root), "--evidence", other+".e2e,"+other+".unit")
 	if code != 0 || !strings.Contains(stdout, "✓ approved "+other+".e2e by Jens") ||
 		strings.Contains(stdout, other+".unit") {
 		t.Fatalf("evidence selection = %d:\n%s", code, stdout)
@@ -323,20 +323,20 @@ func TestApproveHandlesScopesAndFailures(t *testing.T) {
 	stubApprovalEnvironment(t, false, "")
 
 	root := evidenceFixture(t)
-	if code, _, stderr := runApprove(t, root, "--change", "example", "--confirmed-in-chat"); code != 2 ||
+	if code, _, stderr := runApprove(t, root, "--change", "example", "--all", "--yes"); code != 2 ||
 		!strings.Contains(stderr, "no v2 linkage plan") {
 		t.Fatalf("missing plan = %d, %q", code, stderr)
 	}
 	writeFixture(t, root, changePlanPath, `{"schemaVersion":1,"scenarios":{}}`)
-	if code, _, stderr := runApprove(t, root, "--change", "example", "--confirmed-in-chat"); code != 2 ||
+	if code, _, stderr := runApprove(t, root, "--change", "example", "--all", "--yes"); code != 2 ||
 		!strings.Contains(stderr, "plan migrate") {
 		t.Fatalf("v1 plan = %d, %q", code, stderr)
 	}
 	writeFixture(t, root, changePlanPath, "{")
-	if code, _, _ := runApprove(t, root, "--change", "example", "--confirmed-in-chat"); code != 2 {
+	if code, _, _ := runApprove(t, root, "--change", "example", "--all", "--yes"); code != 2 {
 		t.Fatalf("broken plan = %d", code)
 	}
-	if code, _, _ := runApprove(t, root, "--change", "absent", "--confirmed-in-chat"); code != 2 {
+	if code, _, _ := runApprove(t, root, "--change", "absent", "--all", "--yes"); code != 2 {
 		t.Fatalf("missing change = %d", code)
 	}
 
@@ -350,12 +350,13 @@ func TestApproveHandlesScopesAndFailures(t *testing.T) {
 	failure := errors.New("disk full")
 	originalWrite := writePlanFile
 	writePlanFile = func(string, any) error { return failure }
-	code, _, stderr := runApprove(t, root, "--change", "example", "--confirmed-in-chat")
+	code, _, stderr := runApprove(t, root, "--change", "example", "--all", "--yes")
 	writePlanFile = originalWrite
 	if code != 2 || !strings.Contains(stderr, "disk full") {
 		t.Fatalf("write failure = %d, %q", code, stderr)
 	}
-	code, stdout, _ := runApprove(t, root, "--change", "example", "--confirmed-in-chat")
+	code, stdout, _ := runApprove(t, root, "--change", "example", "--confirmed-in-chat",
+		"--expect-digest", planDigest(t, root))
 	if code != 0 || strings.Count(stdout, "✓ approved") != 1 {
 		t.Fatalf("invalid and undeclared entries were approved:\n%s", stdout)
 	}
@@ -365,7 +366,7 @@ func TestApproveHandlesScopesAndFailures(t *testing.T) {
 		`":{"evidence":[{"id":"` + evidenceScenarioID + `.unit","level":"unit","rationale":"r"}]}}}`
 	writeFixture(t, archived, "openspec/changes/archive/2026-01-01-old/linkage-plan.json", scopePlanForExample)
 	writeFixture(t, archived, "openspec/changes/archive/2026-02-01-new/linkage-plan.json", v2)
-	code, stdout, stderr = runApprove(t, archived, "--specs", "--confirmed-in-chat")
+	code, stdout, stderr = runApprove(t, archived, "--specs", "--all", "--yes")
 	if code != 0 || !strings.Contains(stdout, "✓ approved "+evidenceScenarioID+".unit") {
 		t.Fatalf("specs approval = %d, %q, %q", code, stdout, stderr)
 	}
@@ -380,7 +381,7 @@ func TestApproveHandlesScopesAndFailures(t *testing.T) {
 	if err := os.Remove(filepath.Join(archived, "openspec/specs/demo/spec.md")); err != nil {
 		t.Fatal(err)
 	}
-	if code, _, _ := runApprove(t, archived, "--specs", "--confirmed-in-chat"); code != 2 {
+	if code, _, _ := runApprove(t, archived, "--specs", "--all", "--yes"); code != 2 {
 		t.Fatalf("specs without specifications = %d", code)
 	}
 }
@@ -568,5 +569,20 @@ func TestSharedApprovalServicePropagatesOverlayConfigurationFailures(t *testing.
 				t.Fatalf("error = %v (config reads: %d, compose reads: %d)", err, counter.reads, counter.after)
 			}
 		})
+	}
+}
+
+// @verifies scn.verificationstrategy.e7777aae3ad8.unit
+func TestApproveRefusesAConversationalConfirmationWithoutTheShownDigest(t *testing.T) {
+	root := threeEntryPlan(t)
+	stubApprovalEnvironment(t, false, "")
+	before := readTestFile(t, root, changePlanPath)
+	code, stdout, stderr := runApprove(t, root, "--change", "example", "--confirmed-in-chat")
+	if code != 2 || stdout != "" || !strings.Contains(stderr, "--expect-digest") ||
+		!strings.Contains(stderr, "`stele approve --show`") {
+		t.Fatalf("approve = %d, %q, %q", code, stdout, stderr)
+	}
+	if readTestFile(t, root, changePlanPath) != before || fileExists(filepath.Join(root, changeLogPath)) {
+		t.Fatal("a refused confirmation wrote files")
 	}
 }

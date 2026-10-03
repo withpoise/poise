@@ -10,7 +10,13 @@ import (
 
 const (
 	approvalLogSchemaVersion = 1
-	approvalLogFile          = "approval-log.json"
+	// approvalLogUIVersion is the version of a log that holds a UI mapping
+	// decision, which a Stele that reads only version 1 refuses instead of
+	// rewriting without the UI fields.
+	approvalLogUIVersion = 2
+	approvalLogFile      = "approval-log.json"
+	// decisionKindUI marks a UI mapping decision; a plan decision has no kind.
+	decisionKindUI = "ui-mapping"
 )
 
 var writeApprovalLogFile = writeJSON
@@ -23,21 +29,27 @@ const (
 )
 
 // DecidedEntry is one plan entry of a decision: its outcome, the approval
-// digest it had, and the content the reviewer saw.
+// digest it had, and the content the reviewer saw. In a UI mapping decision
+// it is one UI scope with its mapping digest and inventory digest.
 type DecidedEntry struct {
-	ID        string `json:"id"`
-	Outcome   string `json:"outcome"`
-	Digest    string `json:"digest"`
-	Scenario  string `json:"scenario"`
-	Level     string `json:"level"`
-	Target    string `json:"target,omitempty"`
-	Rationale string `json:"rationale"`
+	ID              string `json:"id"`
+	Outcome         string `json:"outcome"`
+	Digest          string `json:"digest"`
+	InventoryDigest string `json:"inventoryDigest,omitempty"`
+	Scenario        string `json:"scenario,omitempty"`
+	Level           string `json:"level,omitempty"`
+	Target          string `json:"target,omitempty"`
+	Rationale       string `json:"rationale,omitempty"`
 }
 
 // PlanDecision is one recorded, attributed plan approval decision. Its ID is
 // the digest of the rest of its content.
 type PlanDecision struct {
-	ID           string          `json:"id"`
+	ID string `json:"id"`
+	// Kind is ui-mapping for a UI mapping decision, whose Phase is the phase
+	// of the UI review it is bound to; a plan decision has neither.
+	Kind         string          `json:"kind,omitempty"`
+	Phase        string          `json:"phase,omitempty"`
 	Reviewer     string          `json:"reviewer"`
 	Date         string          `json:"date"`
 	Via          string          `json:"via"`
@@ -50,7 +62,7 @@ type PlanDecision struct {
 	Entries      []DecidedEntry  `json:"entries"`
 	// Scenarios holds the whitespace-normalized wording of each decided
 	// entry's scenario, as the reviewer saw it.
-	Scenarios map[string]string `json:"scenarios"`
+	Scenarios map[string]string `json:"scenarios,omitempty"`
 }
 
 // ApprovalLog is the Stele-written decision history stored beside a plan.
@@ -82,9 +94,9 @@ func readApprovalLog(files repoFiles, path string) (ApprovalLog, error) {
 	if err := json.Unmarshal(content, &stored); err != nil {
 		return ApprovalLog{}, fmt.Errorf("invalid %s: %w", filepath.ToSlash(path), err)
 	}
-	if stored.SchemaVersion != approvalLogSchemaVersion {
-		return ApprovalLog{}, fmt.Errorf("unsupported approval log schema version %d in %s; expected %d",
-			stored.SchemaVersion, filepath.ToSlash(path), approvalLogSchemaVersion)
+	if stored.SchemaVersion != approvalLogSchemaVersion && stored.SchemaVersion != approvalLogUIVersion {
+		return ApprovalLog{}, fmt.Errorf("unsupported approval log schema version %d in %s; expected %d or %d",
+			stored.SchemaVersion, filepath.ToSlash(path), approvalLogSchemaVersion, approvalLogUIVersion)
 	}
 	if stored.Decisions == nil {
 		stored.Decisions = []PlanDecision{}

@@ -32,8 +32,9 @@ Usage:
                  [--evidence-file PATH] [--json] [--strict-versions] [SUMMARY] [OUTPUT]
   stele index [--change ID | --specs | --all] [--target NAME]... [--root PATH] [--output-file PATH] [--json]
   stele approve [--change ID | --specs] [--evidence ID]... [--scenario ID]... [--requirement ID]... [--level LEVEL]...
-                [--show | --all [--yes | --expect-digest DIGEST] [--skip ID]... |
-                 --confirmed-in-chat [--expect-digest DIGEST] [--skip ID]...] [--by NAME] [--root PATH]
+                [--capability NAME]... [--target NAME]...
+                [--show [--group KEY] | --group KEY | --all [--yes | --expect-digest DIGEST] [--skip ID]... |
+                 --confirmed-in-chat --expect-digest DIGEST [--skip ID]...] [--by NAME] [--root PATH]
   stele approvals [--change ID | --specs] [--root PATH] [--json]
   stele archive --change ID [--dry-run | --yes --expect-digest DIGEST |
                 --confirmed-in-chat --expect-digest DIGEST] [--by NAME] [--root PATH] [--json]
@@ -95,9 +96,14 @@ listens on 127.0.0.1:N, and --renderer DIR serves the renderer from a local @ste
 tailnet logins review.remote.people in stele.config.json maps to approvers; decisions record via remote-review.
 stele approve --show prints the pending and stale plan entries with the review digest and writes nothing;
 --all asks once after that summary in a terminal, --expect-digest approves exactly what a summary showed, and
---skip leaves entries out. Each approval is one decision in approval-log.json beside the plan; stele approvals
-lists them. With "approval": {"agents": false} in stele.config.json, only a human in an interactive terminal or
-the browser review approves.
+--skip leaves entries out; --confirmed-in-chat needs the --expect-digest of the summary the human confirmed.
+--capability and --target narrow a decision like --requirement and --level. --group KEY (capability,
+requirement, scenario, level, or target) asks once per group in a terminal, and with --show prints one line
+per group. Each approval is one decision in approval-log.json beside the plan; stele approvals lists them.
+stele ui approve --show prints the pending UI mappings with the UI review digest; --all and --expect-digest
+work as for stele approve, and every UI decision is recorded in the same log. With
+"approval": {"agents": false} in stele.config.json, only a human in an interactive terminal or the browser
+review approves.
 stele archive --dry-run prints whether core lets a change be archived, with every blocker and the review
 digest, and writes nothing. Without --dry-run it archives only at that digest: the bundled OpenSpec archive,
 then the stele annotate --specs repair, and an archived-by.json record; it never commits or deletes history.
@@ -136,6 +142,11 @@ type options struct {
 	skipIDs         []string
 	requirementIDs  []string
 	levels          []string
+	// capabilities and approveTargets are the --capability and --target
+	// selections of stele approve, and group its --group key.
+	capabilities   []string
+	approveTargets []string
+	group          string
 	// approvalPolicy is the approval object of stele.config.json.
 	approvalPolicy approvalPolicy
 	// backend is the specification backend selected by the adapter setting.
@@ -712,6 +723,9 @@ func registerApproveFlags(flags *flag.FlagSet, parsed *options) {
 	flags.Var(listFlag{&parsed.skipIDs}, "skip", "evidence IDs to leave out")
 	flags.Var(listFlag{&parsed.requirementIDs}, "requirement", "requirement IDs to decide")
 	flags.Var(listFlag{&parsed.levels}, "level", "levels to decide")
+	flags.Var(listFlag{&parsed.capabilities}, "capability", "capabilities to decide, with the ones below them")
+	flags.Var(listFlag{&parsed.approveTargets}, "target", "targets to decide")
+	flags.StringVar(&parsed.group, "group", "", "decide by capability, requirement, scenario, level, or target")
 }
 
 // registerUIFlags adds the options of the ui subcommands, and reports
@@ -727,6 +741,7 @@ func registerUIFlags(flags *flag.FlagSet, command string, parsed *options) bool 
 		flags.BoolVar(&parsed.confirmedInChat, "confirmed-in-chat", false, "record a confirmation given in chat")
 		flags.StringVar(&parsed.approver, "by", "", "approver name")
 		flags.StringVar(&parsed.expectDigest, "expect-digest", "", "the plan review digest that was shown")
+		flags.BoolVar(&parsed.show, "show", false, "print the pending UI mappings and the review digest")
 	case "ui show":
 		flags.StringVar(&parsed.phase, "phase", "implementation", "review phase: plan or implementation")
 		flags.StringVar(&parsed.color, "color", "auto", "color: auto, always, or never")

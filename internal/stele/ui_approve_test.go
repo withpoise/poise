@@ -170,7 +170,8 @@ func TestUIApprovalRecordsAConfirmationGivenInChat(t *testing.T) {
 	}}))
 	linkage := readTestFile(t, root, "openspec/changes/checkout/linkage-plan.json")
 	stubUIApproval(t)
-	code, stdout, stderr := runUI(t, root, "approve", "--change", "checkout", "--confirmed-in-chat")
+	code, stdout, stderr := runUI(t, root, "approve", "--change", "checkout", "--confirmed-in-chat",
+		"--expect-digest", planUIDigest(t, root))
 	if code != 0 {
 		t.Fatalf("ui approve = %d\n%s%s", code, stdout, stderr)
 	}
@@ -198,7 +199,8 @@ func TestUIApprovalRecordsAConfirmationGivenInChat(t *testing.T) {
 		t.Fatal("UI approval changed linkage-plan.json")
 	}
 	// A second run has nothing left to decide.
-	if _, stdout, _ := runUI(t, root, "approve", "--change", "checkout", "--confirmed-in-chat"); !strings.Contains(
+	if _, stdout, _ := runUI(t, root, "approve", "--change", "checkout", "--confirmed-in-chat",
+		"--expect-digest", planUIDigest(t, root)); !strings.Contains(
 		stdout, "No pending or stale UI mappings were decided.") {
 		t.Fatalf("second run = %s", stdout)
 	}
@@ -219,7 +221,8 @@ func TestUIApprovalIsNeverInferred(t *testing.T) {
 	writeFixture(t, root, "stele.config.json", `{"schemaVersion": 1, "change": "checkout", `+
 		`"ui": {"adapter": {"command": ["adapter"]}}}`)
 	plan := readTestFile(t, root, uiPlanPath)
-	if code, stdout, stderr := runApprove(t, root, "--change", "checkout", "--confirmed-in-chat"); code != 0 {
+	if code, stdout, stderr := runApprove(t, root, "--change", "checkout", "--confirmed-in-chat",
+		"--expect-digest", changePlanDigest(t, root, "checkout")); code != 0 {
 		t.Fatalf("approve = %d\n%s%s", code, stdout, stderr)
 	}
 	if code, _, _ := runUI(t, root, "show", "--change", "checkout"); code != 0 {
@@ -509,5 +512,178 @@ func TestUIApprovalBindsADeclaredScopePolicy(t *testing.T) {
 	missing := uiDiagnostics(report, "UI_DESIGN_MISSING")
 	if len(missing) != 3 || !strings.Contains(missing[len(missing)-1].Message, "member button in variant light") {
 		t.Fatalf("design findings = %#v", missing)
+	}
+}
+
+const uiLogPath = "openspec/changes/checkout/approval-log.json"
+
+// pendingTwoScopeFixture has the flow and component scopes pending, each
+// with a current inventory.
+func pendingTwoScopeFixture(t *testing.T) string {
+	t.Helper()
+	root := uiFixture(t)
+	component := componentScope(root)
+	component.Links = UiLinks{Scenarios: []string{uiSystemScn}}
+	writeUIPlan(t, root, UiPlan{SchemaVersion: 1, ChangeID: "checkout", Scopes: []UiScope{flowScope(root), component}})
+	writeCurrentInventory(t, root, inventoryOf(uiFlowScope, "file", flowMembers()))
+	writeCurrentInventory(t, root, inventoryOf(uiComponentScope, "file", []UiInventoryMember{{
+		Key: "button", Kind: "component", Title: "Button", SourceDigest: digestOf("button"),
+		Variants: map[string][]string{"light": {"render"}},
+	}}))
+	return root
+}
+
+// readUILog reads the approval log beside the checkout UI plan.
+func readUILog(t *testing.T, root string) ApprovalLog {
+	t.Helper()
+	log, err := readApprovalLog(diskFiles{}, filepath.Join(root, uiLogPath))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return log
+}
+
+// @verifies scn.uiverification.b47ba4b7412e.unit
+func TestUIApprovalRefusesAConfirmationWithoutTheShownDigest(t *testing.T) {
+	root := pendingTwoScopeFixture(t)
+	stubUIApproval(t)
+	plan := readTestFile(t, root, uiPlanPath)
+	code, stdout, stderr := runUI(t, root, "approve", "--change", "checkout", "--confirmed-in-chat")
+	if code != 2 || stdout != "" || !strings.Contains(stderr, "--expect-digest") ||
+		!strings.Contains(stderr, "`stele ui approve --show`") {
+		t.Fatalf("ui approve = %d, %q, %q", code, stdout, stderr)
+	}
+	if readTestFile(t, root, uiPlanPath) != plan || fileExists(filepath.Join(root, uiLogPath)) ||
+		fileExists(filepath.Join(root, "openspec/changes/checkout/ui-inventories")) {
+		t.Fatal("a refused UI confirmation wrote files")
+	}
+}
+
+func TestUIApproveShowsAndApprovesExactlyWhatItShowed(t *testing.T) {
+	root := pendingTwoScopeFixture(t)
+	stubUIApproval(t)
+	plan := readTestFile(t, root, uiPlanPath)
+	digest := planUIDigest(t, root)
+	gitUserName = func(string) string { return "" }
+	code, stdout, stderr := runUI(t, root, "approve", "--change", "checkout", "--show")
+	if code != 0 {
+		t.Fatalf("show = %d, %q", code, stderr)
+	}
+	for _, shown := range []string{
+		"UI mapping approval, change checkout\n2 UI mappings to decide\n",
+		"\n" + uiFlowScope + " flow Checkout journey (pending)\n",
+		"\n" + uiComponentScope + " component-set Design system (pending)\n",
+		"\nUI review digest: " + digest + "\n",
+		"Approve exactly these UI mappings: stele ui approve --change checkout --all --expect-digest " + digest + "\n",
+	} {
+		if !strings.Contains(stdout, shown) {
+			t.Fatalf("summary lacks %q:\n%s", shown, stdout)
+		}
+	}
+	if readTestFile(t, root, uiPlanPath) != plan || fileExists(filepath.Join(root, uiLogPath)) {
+		t.Fatal("--show wrote files")
+	}
+	gitUserName = func(string) string { return "Jens" }
+	for _, arguments := range [][]string{
+		{"--show", "--all"}, {"--show", "--yes"}, {"--show", "--confirmed-in-chat"}, {"--show", "--expect-digest", "x"},
+	} {
+		arguments = append([]string{"approve", "--change", "checkout"}, arguments...)
+		if code, _, _ := runUI(t, root, arguments...); code != 2 {
+			t.Fatalf("%v = %d", arguments, code)
+		}
+	}
+	if code, stdout, _ := runUI(t, root, "approve", "--change", "checkout", "--show", uiFlowScope); code != 0 ||
+		!strings.Contains(stdout, "1 UI mapping to decide") ||
+		!strings.Contains(stdout, "--change checkout "+uiFlowScope+" --all --expect-digest") {
+		t.Fatalf("selected show = %d:\n%s", code, stdout)
+	}
+	if code, stdout, _ := runUI(t, evidenceFixture(t), "approve", "--change", "example", "--show"); code != 0 ||
+		!strings.Contains(stdout, "has no UI plan") {
+		t.Fatalf("no UI plan = %d:\n%s", code, stdout)
+	}
+	if code, _, stderr := runUI(t, root, "approve", "--change", "checkout", "--show",
+		"ui.checkout.ffffffffffff"); code != 2 ||
+		!strings.Contains(stderr, "names no UI scope") {
+		t.Fatalf("unknown selection = %d, %q", code, stderr)
+	}
+	// In a terminal, --all asks once after the summary.
+	stubApprovalEnvironment(t, true, "n\n")
+	if code, stdout, _ := runUI(t, root, "approve", "--change", "checkout", "--all"); code != 0 ||
+		!strings.Contains(stdout, "Approve all 2 UI mappings shown? [y/N] ") ||
+		!strings.Contains(stdout, "Nothing was approved.") || readTestFile(t, root, uiPlanPath) != plan {
+		t.Fatalf("declined = %d:\n%s", code, stdout)
+	}
+	stubApprovalEnvironment(t, true, "y\n")
+	if code, stdout, _ := runUI(t, root, "approve", "--change", "checkout", "--all", uiFlowScope); code != 0 ||
+		!strings.Contains(stdout, "✓ approved UI mapping "+uiFlowScope+" by Jens (via cli)") ||
+		strings.Contains(stdout, "✓ approved UI mapping "+uiComponentScope) {
+		t.Fatalf("confirmed = %d:\n%s", code, stdout)
+	}
+	log := readUILog(t, root)
+	if log.SchemaVersion != approvalLogUIVersion || len(log.Decisions) != 1 {
+		t.Fatalf("log = %#v", log)
+	}
+	decision := log.Decisions[0]
+	_, model := uiContext(t, root)
+	flow := model.scopes[uiFlowScope]
+	if decision.Kind != decisionKindUI || decision.Phase != reviewPhasePlan || decision.Via != "cli" ||
+		decision.ReviewDigest != digest || !decisionIntact(decision) || len(decision.Entries) != 1 ||
+		decision.Entries[0] != (DecidedEntry{
+			ID: uiFlowScope, Outcome: outcomeApproved, Digest: flow.mapping,
+			InventoryDigest: flow.current.Digest,
+		}) {
+		t.Fatalf("decision = %#v", decision)
+	}
+	// Nothing pending among the selection.
+	stubApprovalEnvironment(t, true, "")
+	if code, stdout, _ := runUI(t, root, "approve", "--change", "checkout", "--all", uiFlowScope); code != 0 ||
+		!strings.Contains(stdout, "No pending or stale UI mappings to decide in change checkout.") {
+		t.Fatalf("nothing pending = %d:\n%s", code, stdout)
+	}
+	// --all --expect-digest approves the rest without a prompt.
+	stubApprovalEnvironment(t, false, "")
+	if code, _, stderr := runUI(t, root, "approve", "--change", "checkout", "--all", "--expect-digest",
+		digest); code != 2 || !strings.Contains(stderr, "changed since it was shown") {
+		t.Fatalf("stale digest = %d, %q", code, stderr)
+	}
+	if code, stdout, stderr := runUI(t, root, "approve", "--change", "checkout", "--all", "--expect-digest",
+		planUIDigest(t, root)); code != 0 || !strings.Contains(stdout, "✓ approved UI mapping "+uiComponentScope) {
+		t.Fatalf("approve rest = %d, %q, %q", code, stdout, stderr)
+	}
+	if log := readUILog(t, root); len(log.Decisions) != 2 || log.Decisions[1].Entries[0].ID != uiComponentScope {
+		t.Fatalf("log = %#v", log)
+	}
+}
+
+func TestUIDecisionsRecordRejectionsAndRefuseABrokenLog(t *testing.T) {
+	root := pendingTwoScopeFixture(t)
+	plan := readTestFile(t, root, uiPlanPath)
+	writeFixture(t, root, uiLogPath, "{")
+	stubApprovalEnvironment(t, false, "")
+	if code, _, stderr := runUI(t, root, "approve", "--change", "checkout", "--all", "--yes"); code != 2 ||
+		!strings.Contains(stderr, "approval-log.json") || readTestFile(t, root, uiPlanPath) != plan ||
+		readTestFile(t, root, uiLogPath) != "{" {
+		t.Fatalf("broken log = %d, %q", code, stderr)
+	}
+	writeFixture(t, root, uiLogPath, `{"schemaVersion":1,"decisions":[]}`)
+	// Skipping every mapping decides nothing and writes nothing.
+	stubApprovalEnvironment(t, true, "s\ns\n")
+	if code, stdout, _ := runUI(t, root, "approve", "--change", "checkout"); code != 0 ||
+		!strings.Contains(stdout, "No pending or stale UI mappings were decided.") ||
+		readTestFile(t, root, uiLogPath) != `{"schemaVersion":1,"decisions":[]}` {
+		t.Fatalf("skip all = %d:\n%s", code, stdout)
+	}
+	stubApprovalEnvironment(t, true, "r\ns\n")
+	if code, _, _ := runUI(t, root, "approve", "--change", "checkout"); code != 0 {
+		t.Fatal("reject failed")
+	}
+	log := readUILog(t, root)
+	if log.SchemaVersion != approvalLogUIVersion || len(log.Decisions) != 1 ||
+		log.Decisions[0].Entries[0].Outcome != outcomeRejected ||
+		log.Decisions[0].Entries[1].Outcome != outcomeSkipped {
+		t.Fatalf("log = %#v", log)
+	}
+	if readTestFile(t, root, uiPlanPath) != plan {
+		t.Fatal("a rejection approved a mapping")
 	}
 }

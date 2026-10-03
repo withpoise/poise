@@ -36,6 +36,24 @@
         }
       ]
     },
+    "scn.planapproval.10aa18c1b7af": {
+      "evidence": [
+        {
+          "id": "scn.planapproval.10aa18c1b7af.unit",
+          "level": "unit",
+          "rationale": "Composing the audit in process over a fixture UI plan, its log, and a changed inventory proves the decision kind, provenance, and per-scope states.",
+          "placement": "internal/stele/approvals_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:eeee16e27731578f348fdb7d10f5dbbeb540c93183ca98880276f9591815e316",
+            "via": "agent-confirmed",
+            "revision": "ddd1190530ace71da09c485bcb6956cb1ec85909",
+            "decision": "sha256:dee963abc07b77ed121f2436d3b1e4ef6a9d84b88341299d9ab08900a51ad28c"
+          }
+        }
+      ]
+    },
     "scn.planapproval.16f4bd50c8df": {
       "evidence": [
         {
@@ -70,6 +88,42 @@
         }
       ]
     },
+    "scn.planapproval.26fef4d053f9": {
+      "evidence": [
+        {
+          "id": "scn.planapproval.26fef4d053f9.unit",
+          "level": "unit",
+          "rationale": "Running the command in process with a non-terminal stub shows the per-group lines, the stale change, the digest, and the command; file digests prove nothing was written.",
+          "placement": "internal/stele/approve_group_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:b85a6f964bd33640eb820983a37432479b64466fda426d58dd93dd15e7ad5d05",
+            "via": "agent-confirmed",
+            "revision": "ddd1190530ace71da09c485bcb6956cb1ec85909",
+            "decision": "sha256:dee963abc07b77ed121f2436d3b1e4ef6a9d84b88341299d9ab08900a51ad28c"
+          }
+        }
+      ]
+    },
+    "scn.planapproval.42c1cab7c414": {
+      "evidence": [
+        {
+          "id": "scn.planapproval.42c1cab7c414.unit",
+          "level": "unit",
+          "rationale": "Capability and target selection is filtering logic over a fixture plan with nested capabilities and two targets; running the command in process also proves the exit code and unchanged files for an unknown capability.",
+          "placement": "internal/stele/approve_decision_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:fc0468c9402859379bf8970c8a91c22b5a615b700ea0efe1a7ef7ec11d9187ba",
+            "via": "agent-confirmed",
+            "revision": "ddd1190530ace71da09c485bcb6956cb1ec85909",
+            "decision": "sha256:dee963abc07b77ed121f2436d3b1e4ef6a9d84b88341299d9ab08900a51ad28c"
+          }
+        }
+      ]
+    },
     "scn.planapproval.4bd87ef34680": {
       "evidence": [
         {
@@ -83,6 +137,24 @@
             "digest": "sha256:2dfb75e3ded5fc7a958e6cb9d0f8bca24c867cbdf754382d591eb1968d906f9f",
             "via": "agent-confirmed",
             "revision": "e12f576285e0cd3981b435417f6ed477e4bd3de0"
+          }
+        }
+      ]
+    },
+    "scn.planapproval.55bbaa2234cf": {
+      "evidence": [
+        {
+          "id": "scn.planapproval.55bbaa2234cf.unit",
+          "level": "unit",
+          "rationale": "Workspace and scoped host handlers in process return bytes that are compared with the in-process command's JSON output.",
+          "placement": "internal/stele/review_host_workspace_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:805b4211b148f4b325b1b79a2e0d1477728d25607f50bf4bd1c4ee1fbd5447de",
+            "via": "agent-confirmed",
+            "revision": "ddd1190530ace71da09c485bcb6956cb1ec85909",
+            "decision": "sha256:dee963abc07b77ed121f2436d3b1e4ef6a9d84b88341299d9ab08900a51ad28c"
           }
         }
       ]
@@ -134,6 +206,42 @@
             "digest": "sha256:5e4203992e4b7ac1d6195d7532de44c062f6ccf573074a4ade0e0665f09b24b8",
             "via": "agent-confirmed",
             "revision": "e12f576285e0cd3981b435417f6ed477e4bd3de0"
+          }
+        }
+      ]
+    },
+    "scn.planapproval.8c8ce1993276": {
+      "evidence": [
+        {
+          "id": "scn.planapproval.8c8ce1993276.unit",
+          "level": "unit",
+          "rationale": "An httptest request through the host handler with the session token reaches the real decision service on a temporary project; the response and the written log prove the decision.",
+          "placement": "internal/stele/review_host_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:b85248153f1b4b224d1c788a9d917e9964e210ea24c78c35e67681d113267900",
+            "via": "agent-confirmed",
+            "revision": "ddd1190530ace71da09c485bcb6956cb1ec85909",
+            "decision": "sha256:dee963abc07b77ed121f2436d3b1e4ef6a9d84b88341299d9ab08900a51ad28c"
+          }
+        }
+      ]
+    },
+    "scn.planapproval.9ef10d220fb3": {
+      "evidence": [
+        {
+          "id": "scn.planapproval.9ef10d220fb3.unit",
+          "level": "unit",
+          "rationale": "The terminal stub and injected answers drive every group answer, including entry-by-entry review, in process; the written log and plan prove the single decision and its outcomes.",
+          "placement": "internal/stele/approve_group_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:edef7a27c89be15f8d959b5bc08849fe104528183e800018c54e3c092ba581b9",
+            "via": "agent-confirmed",
+            "revision": "ddd1190530ace71da09c485bcb6956cb1ec85909",
+            "decision": "sha256:dee963abc07b77ed121f2436d3b1e4ef6a9d84b88341299d9ab08900a51ad28c"
           }
         }
       ]
@@ -206,6 +314,42 @@
         }
       ]
     },
+    "scn.planapproval.d3470a14a5de": {
+      "evidence": [
+        {
+          "id": "scn.planapproval.d3470a14a5de.unit",
+          "level": "unit",
+          "rationale": "Injected answers that decline the final question or end early, with file digests before and after, prove nothing is written.",
+          "placement": "internal/stele/approve_group_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:47b64dc4fba52cce3f3caf29dd0e6ad23380433d74ae5afe1caa28503f18cb5c",
+            "via": "agent-confirmed",
+            "revision": "ddd1190530ace71da09c485bcb6956cb1ec85909",
+            "decision": "sha256:dee963abc07b77ed121f2436d3b1e4ef6a9d84b88341299d9ab08900a51ad28c"
+          }
+        }
+      ]
+    },
+    "scn.planapproval.dbf8dc418cae": {
+      "evidence": [
+        {
+          "id": "scn.planapproval.dbf8dc418cae.unit",
+          "level": "unit",
+          "rationale": "Host handler requests with conflicting or already approved IDs prove the client error and unchanged files in process.",
+          "placement": "internal/stele/review_host_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:65a19f57cd637d47c94647f4649cbfbaf9b9b58894925a0905c57903e09e47a1",
+            "via": "agent-confirmed",
+            "revision": "ddd1190530ace71da09c485bcb6956cb1ec85909",
+            "decision": "sha256:dee963abc07b77ed121f2436d3b1e4ef6a9d84b88341299d9ab08900a51ad28c"
+          }
+        }
+      ]
+    },
     "scn.planapproval.f73750782b1f": {
       "evidence": [
         {
@@ -240,6 +384,200 @@
         }
       ]
     },
+    "scn.uiverification.1f0f00472cd6": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.1f0f00472cd6.unit",
+          "level": "unit",
+          "rationale": "The refusal depends only on options and terminal state; the existing in-process test proves it.",
+          "placement": "internal/stele/ui_approve_test.go, existing",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:1ed5a34e90dc3f39ac5ca2618b14d8fce5a10470901337bf5b918d733edbc199",
+            "via": "agent-confirmed",
+            "revision": "ddd1190530ace71da09c485bcb6956cb1ec85909",
+            "decision": "sha256:dee963abc07b77ed121f2436d3b1e4ef6a9d84b88341299d9ab08900a51ad28c"
+          }
+        }
+      ]
+    },
+    "scn.uiverification.2ac8baf920b5": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.2ac8baf920b5.unit",
+          "level": "unit",
+          "rationale": "An httptest request through the UI approval route on a temporary UI fixture reaches the real UI approval service; the written log proves the decision.",
+          "placement": "internal/stele/review_host_archive_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:c8fa01d89c8f0544347020587e499ce4a280485e286c2e4fc0d4eb8e6823a815",
+            "via": "agent-confirmed",
+            "revision": "ddd1190530ace71da09c485bcb6956cb1ec85909",
+            "decision": "sha256:dee963abc07b77ed121f2436d3b1e4ef6a9d84b88341299d9ab08900a51ad28c"
+          }
+        }
+      ]
+    },
+    "scn.uiverification.9df9288386b7": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.9df9288386b7.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; the existing in-process test still proves it.",
+          "placement": "internal/stele/ui_approve_test.go, existing",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:ad0ddd4b1812c48e648864e79e580b19f72cd5440f4a999d780ae95781b33c39",
+            "via": "agent-confirmed",
+            "revision": "ddd1190530ace71da09c485bcb6956cb1ec85909",
+            "decision": "sha256:dee963abc07b77ed121f2436d3b1e4ef6a9d84b88341299d9ab08900a51ad28c"
+          }
+        }
+      ]
+    },
+    "scn.uiverification.abb9fde76845": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.abb9fde76845.unit",
+          "level": "unit",
+          "rationale": "The existing in-process test passes the digest of the summary; the plan, snapshots, and log it writes prove the records.",
+          "placement": "internal/stele/ui_approve_test.go, existing test with the digest",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:9859f9763fc7d326cc440da8e34258d935bce02e7aa0914bc8d65c6392703d0c",
+            "via": "agent-confirmed",
+            "revision": "ddd1190530ace71da09c485bcb6956cb1ec85909",
+            "decision": "sha256:dee963abc07b77ed121f2436d3b1e4ef6a9d84b88341299d9ab08900a51ad28c"
+          }
+        }
+      ]
+    },
+    "scn.uiverification.b47ba4b7412e": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.b47ba4b7412e.unit",
+          "level": "unit",
+          "rationale": "The refusal depends only on parsed options; the command in process proves the exit code, the message, and unchanged files.",
+          "placement": "internal/stele/ui_approve_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:4fda6c0b8bf793d2149df84c66976e6f844acfd516455d56ed172ea1927e1d17",
+            "via": "agent-confirmed",
+            "revision": "ddd1190530ace71da09c485bcb6956cb1ec85909",
+            "decision": "sha256:dee963abc07b77ed121f2436d3b1e4ef6a9d84b88341299d9ab08900a51ad28c"
+          }
+        }
+      ]
+    },
+    "scn.uiverification.cccc8149ecec": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.cccc8149ecec.unit",
+          "level": "unit",
+          "rationale": "The existing in-process test runs each command, the plan approval now with its digest, and proves the scope stays unapproved.",
+          "placement": "internal/stele/ui_approve_test.go, existing",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:71ea96bbe7694b0b83c6dc367b011396869b84d23937619b54ff866c187e5bc3",
+            "via": "agent-confirmed",
+            "revision": "ddd1190530ace71da09c485bcb6956cb1ec85909",
+            "decision": "sha256:dee963abc07b77ed121f2436d3b1e4ef6a9d84b88341299d9ab08900a51ad28c"
+          }
+        }
+      ]
+    },
+    "scn.uiverification.d39905ece00a": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.d39905ece00a.e2e",
+          "level": "e2e",
+          "rationale": "Only the built CLI across two separate invocations proves the printed UI review digest round-trips from standard output into `--expect-digest`, the written log, and the refusal after an inventory change.",
+          "placement": "tests/cli.test.mts",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:5c2298d81e9006c0ce1acfd2d6567db19ca608e505de4868358feb23dd43f724",
+            "via": "agent-confirmed",
+            "revision": "ddd1190530ace71da09c485bcb6956cb1ec85909",
+            "decision": "sha256:dee963abc07b77ed121f2436d3b1e4ef6a9d84b88341299d9ab08900a51ad28c"
+          }
+        }
+      ]
+    },
+    "scn.uiverification.e6f8a50f31f4": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.e6f8a50f31f4.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; the existing in-process test still proves it.",
+          "placement": "internal/stele/ui_approve_test.go, existing",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:3e601113a6e592e325fc919f21703d40a844b50b7c43aba135a5f74d6a0abbf8",
+            "via": "agent-confirmed",
+            "revision": "ddd1190530ace71da09c485bcb6956cb1ec85909",
+            "decision": "sha256:dee963abc07b77ed121f2436d3b1e4ef6a9d84b88341299d9ab08900a51ad28c"
+          }
+        }
+      ]
+    },
+    "scn.verificationstrategy.09bee2a82cfa": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.09bee2a82cfa.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; accepting or rejecting a `via` value is a pure plan validation rule.",
+          "placement": "internal/stele/plan_test.go, existing",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:d306bf37796c96298fecd66d0e114e94adfc657f07bd0976d73d1bffc8fde8d3",
+            "via": "agent-confirmed",
+            "revision": "ddd1190530ace71da09c485bcb6956cb1ec85909",
+            "decision": "sha256:dee963abc07b77ed121f2436d3b1e4ef6a9d84b88341299d9ab08900a51ad28c"
+          }
+        }
+      ]
+    },
+    "scn.verificationstrategy.122427afc2f9": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.122427afc2f9.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; injected terminal input proves interactive decisions in process.",
+          "placement": "internal/stele/approve_test.go, existing",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:e041633d7821db30ca61a4d8a7fb2ae51baa55445cdbfa1c263d0d8de1573ecb",
+            "via": "agent-confirmed",
+            "revision": "ddd1190530ace71da09c485bcb6956cb1ec85909",
+            "decision": "sha256:dee963abc07b77ed121f2436d3b1e4ef6a9d84b88341299d9ab08900a51ad28c"
+          }
+        },
+        {
+          "id": "scn.verificationstrategy.122427afc2f9.e2e",
+          "level": "e2e",
+          "rationale": "Unchanged scenario of the modified requirement; the built CLI proves the approval command and later validation.",
+          "placement": "tests/cli.test.mts, existing",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:4e83bc4f884217b9c07d7c26987e3282cc02b47d844412c16cfcd5a2f28df181",
+            "via": "agent-confirmed",
+            "revision": "ddd1190530ace71da09c485bcb6956cb1ec85909",
+            "decision": "sha256:dee963abc07b77ed121f2436d3b1e4ef6a9d84b88341299d9ab08900a51ad28c"
+          }
+        }
+      ]
+    },
     "scn.verificationstrategy.17786fd23375": {
       "evidence": [
         {
@@ -249,10 +587,11 @@
           "placement": "internal/stele/init_test.go, existing test with new assertions",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-09-30",
-            "digest": "sha256:704578a432975dc90510a9e3dd4f1b4d0d612861618805dd5f94c85ccc13d516",
+            "date": "2026-10-03",
+            "digest": "sha256:0f4c68ca132c7435e35334d95dc5a7473408dfe92e93c4906fdd2701da16b1f7",
             "via": "agent-confirmed",
-            "revision": "e12f576285e0cd3981b435417f6ed477e4bd3de0"
+            "revision": "ddd1190530ace71da09c485bcb6956cb1ec85909",
+            "decision": "sha256:dee963abc07b77ed121f2436d3b1e4ef6a9d84b88341299d9ab08900a51ad28c"
           }
         }
       ]
@@ -274,6 +613,96 @@
         }
       ]
     },
+    "scn.verificationstrategy.1eaf664142c0": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.1eaf664142c0.unit",
+          "level": "unit",
+          "rationale": "Conversation-confirmed mode is option and record logic; the existing in-process test passes the digest of the summary it composed.",
+          "placement": "internal/stele/approve_test.go, existing test with the digest",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:d82db5d21b56febebabdc90efc67c799b4e663accb29b9a41d5b7a00521952b9",
+            "via": "agent-confirmed",
+            "revision": "ddd1190530ace71da09c485bcb6956cb1ec85909",
+            "decision": "sha256:dee963abc07b77ed121f2436d3b1e4ef6a9d84b88341299d9ab08900a51ad28c"
+          }
+        }
+      ]
+    },
+    "scn.verificationstrategy.2a32cdda489a": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.2a32cdda489a.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; the shared service owns selection and provenance.",
+          "placement": "internal/stele/approve_test.go, existing",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:e77bbc13b216f8fc5adc13380fbde768e10fe7767bbf07afd246310b0ba77e0e",
+            "via": "agent-confirmed",
+            "revision": "ddd1190530ace71da09c485bcb6956cb1ec85909",
+            "decision": "sha256:dee963abc07b77ed121f2436d3b1e4ef6a9d84b88341299d9ab08900a51ad28c"
+          }
+        }
+      ]
+    },
+    "scn.verificationstrategy.4988ab3ffb31": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.4988ab3ffb31.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; a mutation between read and approval proves atomic rejection in process.",
+          "placement": "internal/stele/approve_test.go, existing",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:5ae8f3360c298738e411effe149ab1a7dbef7fa33bb9862f960122c9379ef1e9",
+            "via": "agent-confirmed",
+            "revision": "ddd1190530ace71da09c485bcb6956cb1ec85909",
+            "decision": "sha256:dee963abc07b77ed121f2436d3b1e4ef6a9d84b88341299d9ab08900a51ad28c"
+          }
+        }
+      ]
+    },
+    "scn.verificationstrategy.4e5b236cc0c8": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.4e5b236cc0c8.unit",
+          "level": "unit",
+          "rationale": "The refusal depends only on options and terminal state.",
+          "placement": "internal/stele/approve_test.go, existing",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:5f5d90c4782d2f03793675a5082a70154c100603207325900b7001938c8ad418",
+            "via": "agent-confirmed",
+            "revision": "ddd1190530ace71da09c485bcb6956cb1ec85909",
+            "decision": "sha256:dee963abc07b77ed121f2436d3b1e4ef6a9d84b88341299d9ab08900a51ad28c"
+          }
+        }
+      ]
+    },
+    "scn.verificationstrategy.7efc234ae03e": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.7efc234ae03e.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; the existing in-process plan validation test still proves it.",
+          "placement": "internal/stele/approve_test.go, existing",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:4a2d4d598f9c302cea142bec04e7527c6e374df8a09280d6a1b7e114baca8794",
+            "via": "agent-confirmed",
+            "revision": "ddd1190530ace71da09c485bcb6956cb1ec85909",
+            "decision": "sha256:dee963abc07b77ed121f2436d3b1e4ef6a9d84b88341299d9ab08900a51ad28c"
+          }
+        }
+      ]
+    },
     "scn.verificationstrategy.9dad8263a6c0": {
       "evidence": [
         {
@@ -287,6 +716,42 @@
             "digest": "sha256:13c25173366a029396b051602f1847391680c4067addcecd807891c220fa58a5",
             "via": "agent-confirmed",
             "revision": "e12f576285e0cd3981b435417f6ed477e4bd3de0"
+          }
+        }
+      ]
+    },
+    "scn.verificationstrategy.9f94fdeabd16": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.9f94fdeabd16.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; digest currentness and whitespace normalization are pure validation rules.",
+          "placement": "internal/stele/approve_test.go, existing",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:412bb36413d1558a25fce6930ad1565c08e9b6351dbd1641746b39de389573fa",
+            "via": "agent-confirmed",
+            "revision": "ddd1190530ace71da09c485bcb6956cb1ec85909",
+            "decision": "sha256:dee963abc07b77ed121f2436d3b1e4ef6a9d84b88341299d9ab08900a51ad28c"
+          }
+        }
+      ]
+    },
+    "scn.verificationstrategy.e7777aae3ad8": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.e7777aae3ad8.unit",
+          "level": "unit",
+          "rationale": "The refusal depends only on parsed options; running the command in process proves the exit code, the message, and unchanged files.",
+          "placement": "internal/stele/approve_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:4f64794c6701bd4b555c5d07deda3a2d5c260c553fc686b1f9cf2903f81d0907",
+            "via": "agent-confirmed",
+            "revision": "ddd1190530ace71da09c485bcb6956cb1ec85909",
+            "decision": "sha256:dee963abc07b77ed121f2436d3b1e4ef6a9d84b88341299d9ab08900a51ad28c"
           }
         }
       ]

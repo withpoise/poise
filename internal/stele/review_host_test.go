@@ -998,3 +998,75 @@ func TestMCPFullReviewUsesTheSharedHostAndLocalReviewProvenance(t *testing.T) {
 		t.Fatalf("closed server opened a review: %v", err)
 	}
 }
+
+// planApproveBody is an api/approve body for the example change's plan
+// review with the given extra fields.
+func planApproveBody(t *testing.T, digest string, fields map[string]any) string {
+	t.Helper()
+	body := map[string]any{
+		"phase": reviewPhasePlan, "scope": ReviewScope{Kind: "change", ID: "example"},
+		"selection": ReviewSelection{}, "expectedDigest": digest, "reviewer": "Ada",
+	}
+	maps.Copy(body, fields)
+	content, err := json.Marshal(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(content)
+}
+
+// @verifies scn.planapproval.8c8ce1993276.unit
+func TestReviewHostDecidesAGroupExceptOneEntry(t *testing.T) {
+	root := threeEntryPlan(t)
+	approved := []string{evidenceScenarioID + ".unit", evidenceScenarioID + ".e2e"}
+	skipped := otherScenarioID + ".unit"
+	response := hostRecorderRequest(archiveHostHandler(t, root, "example"), http.MethodPost, "api/approve",
+		planApproveBody(t, planDigest(t, root), map[string]any{
+			"evidenceIds": approved, "skip": []string{skipped}, "note": "Search can wait.",
+		}))
+	var refreshed ReviewSnapshotV1
+	if response.Code != http.StatusOK || json.Unmarshal(response.Body.Bytes(), &refreshed) != nil ||
+		refreshed.Digest != planDigest(t, root) {
+		t.Fatalf("approve = %d %s", response.Code, response.Body.String())
+	}
+	log := readChangeLog(t, root)
+	if len(log.Decisions) != 1 || log.Decisions[0].Via != localReviewVia || log.Decisions[0].Reviewer != "Ada" ||
+		log.Decisions[0].Note != "Search can wait." || len(log.Decisions[0].Entries) != 3 {
+		t.Fatalf("log = %#v", log)
+	}
+	outcomes := map[string]string{}
+	for _, decided := range log.Decisions[0].Entries {
+		outcomes[decided.ID] = decided.Outcome
+	}
+	if outcomes[approved[0]] != outcomeApproved || outcomes[approved[1]] != outcomeApproved ||
+		outcomes[skipped] != outcomeSkipped {
+		t.Fatalf("outcomes = %v", outcomes)
+	}
+	if planEntries(t, root, otherScenarioID)[0].Approval != nil {
+		t.Fatal("the skipped entry was approved")
+	}
+}
+
+// @verifies scn.planapproval.dbf8dc418cae.unit
+func TestReviewHostRefusesAnAmbiguousDecision(t *testing.T) {
+	root := threeEntryPlan(t)
+	handler := archiveHostHandler(t, root, "example")
+	selected := evidenceScenarioID + ".unit"
+	response := hostRecorderRequest(handler, http.MethodPost, "api/approve", planApproveBody(t, planDigest(t, root),
+		map[string]any{"evidenceIds": []string{selected}, "skip": []string{selected}}))
+	if response.Code != http.StatusBadRequest || !strings.Contains(response.Body.String(), "repeated") ||
+		fileExists(filepath.Join(root, changeLogPath)) {
+		t.Fatalf("both lists = %d %s", response.Code, response.Body.String())
+	}
+	if response := hostRecorderRequest(handler, http.MethodPost, "api/approve", planApproveBody(t,
+		planDigest(t, root), map[string]any{"evidenceIds": []string{selected}})); response.Code != http.StatusOK {
+		t.Fatalf("approve = %d %s", response.Code, response.Body.String())
+	}
+	plan, log := readTestFile(t, root, changePlanPath), readTestFile(t, root, changeLogPath)
+	response = hostRecorderRequest(handler, http.MethodPost, "api/approve", planApproveBody(t, planDigest(t, root),
+		map[string]any{"evidenceIds": []string{selected}}))
+	if response.Code != http.StatusBadRequest || !strings.Contains(response.Body.String(), "not a pending entry") ||
+		readTestFile(t, root, changePlanPath) != plan || readTestFile(t, root, changeLogPath) != log {
+		t.Fatalf("approved entry = %d %s", response.Code, response.Body.String())
+	}
+}

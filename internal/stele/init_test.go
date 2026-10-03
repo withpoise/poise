@@ -339,8 +339,11 @@ func TestPlanningSkillGuidesUIVerification(t *testing.T) {
 		"run `stele ui ids --change <change>`. Never write a UI identity by hand.",
 		"A capture never replaces behavioral evidence.",
 		"UI mapping approval is separate from level approval.",
+		"Run `stele ui approve --change <change> --show`",
+		"Show the UI review digest it printed.",
 		`Ask: "Approve these UI mappings?"`,
-		"Only after an explicit yes, run `stele ui approve --change <change> --confirmed-in-chat`.",
+		"Only after an explicit yes, run `stele ui approve --change <change> --confirmed-in-chat "+
+			"--expect-digest <digest>` with the digest you showed.",
 		"## Version 1 plans",
 	)
 }
@@ -350,14 +353,24 @@ func TestPlanningSkillDescribesConversationalApproval(t *testing.T) {
 	skill := installedSkill(t, "stele-plan")
 	assertOrdered(t, skill,
 		"## Approval",
+		"UI mapping approval is separate from level approval.",
+		"Run `stele ui approve --change <change> --show`",
+		"`stele ui approve --change <change> --confirmed-in-chat --expect-digest <digest>`",
+	)
+	assertOrdered(t, skill,
+		"## Approval",
 		"Run `stele approve --change <change> --show`",
 		"`PLAN_UNAPPROVED` or `PLAN_APPROVAL_STALE`",
+		"For a plan of more than 20 such entries, run `stele approve --change <change> --show --group requirement`",
 		"scenario, level, why, and suggested placement",
 		"Show the review digest.",
+		"`stele approve --change <change> --group requirement`",
 		`"Approve these levels and start implementing?"`,
 		"Only after an explicit yes, run `stele approve --change <change> --confirmed-in-chat "+
 			"--expect-digest <digest>`",
+		"`--requirement`, `--capability`, `--level`, or `--target`",
 		"`--skip <evidence-id>`",
+		"Every decision changes the digest",
 		"requires a human to approve, ask the human to approve",
 		"Never work around the refusal.",
 		"`openspec-update-change` workflow",

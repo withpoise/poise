@@ -11,8 +11,8 @@ import (
 var errApprovalNeedsConfirmation = errors.New(
 	"stele approve needs a human decision: run it in an interactive terminal to review each entry, " +
 		"pass --all --yes to approve every pending entry, or, as an agent, pass --confirmed-in-chat " +
-		"only after the human explicitly confirmed the levels in the conversation; " +
-		"stele approve --show prints the pending entries and their review digest",
+		"--expect-digest DIGEST only after the human explicitly confirmed the levels shown with that digest " +
+		"in the conversation; stele approve --show prints the pending entries and their review digest",
 )
 
 // approvalMode says how pending entries are decided.
@@ -24,7 +24,18 @@ const (
 	approveConfirmedInChat
 	approveShow
 	approveAfterSummary
+	approveGrouped
 )
+
+// approvalGroupKeys are the keys `stele approve --group` groups entries by.
+var approvalGroupKeys = []string{"capability", "requirement", "scenario", "level", "target"}
+
+// errConfirmationNeedsDigest refuses a confirmation given in conversation
+// that names no shown review digest.
+func errConfirmationNeedsDigest(command string) error {
+	return fmt.Errorf("--confirmed-in-chat needs --expect-digest with the review digest of the summary the human "+
+		"confirmed; `%s --show` prints the summary and its digest", command)
+}
 
 // decisionView is what `stele approve` shows and decides: the scope's review,
 // its plans, the selected pending entries, and what stale entries were
@@ -43,7 +54,9 @@ type decisionView struct {
 // a confirmation recorded by an agent.
 //
 // @implements req.planapproval.acc9b136f091
-func selectApprovalMode(parsed options) (approvalMode, error) {
+// @implements req.verificationstrategy.c09342159cf0
+// @implements req.uiverification.54c3d4cf9e98
+func selectApprovalMode(parsed options, command string) (approvalMode, error) {
 	switch {
 	case parsed.yes && !parsed.all:
 		return 0, errors.New("--yes requires --all")
@@ -51,6 +64,8 @@ func selectApprovalMode(parsed options) (approvalMode, error) {
 		return 0, errors.New("--confirmed-in-chat cannot be combined with --all")
 	case parsed.approvalPolicy.humanOnly() && (parsed.confirmedInChat || !inputIsTerminal()):
 		return 0, errHumanApprovalRequired
+	case parsed.confirmedInChat && parsed.expectDigest == "":
+		return 0, errConfirmationNeedsDigest(command)
 	case parsed.confirmedInChat:
 		return approveConfirmedInChat, nil
 	case parsed.all && parsed.yes:
@@ -63,10 +78,14 @@ func selectApprovalMode(parsed options) (approvalMode, error) {
 }
 
 // selectPlanApprovalMode adds the plan-only modes: the read-only summary,
-// approval by a shown digest, and one question after the summary.
+// approval by a shown digest, one question after the summary, and the
+// grouped review.
 //
 // @implements req.planapproval.6a6a86f7f8e4
 func selectPlanApprovalMode(parsed options) (approvalMode, error) {
+	if parsed.group != "" {
+		return selectGroupedMode(parsed)
+	}
 	if parsed.show {
 		if parsed.all || parsed.yes || parsed.confirmedInChat || len(parsed.skipIDs) > 0 || parsed.expectDigest != "" {
 			return 0, errors.New(
@@ -81,7 +100,7 @@ func selectPlanApprovalMode(parsed options) (approvalMode, error) {
 	if parsed.all && !parsed.yes && parsed.expectDigest != "" && !parsed.confirmedInChat {
 		parsed.yes = true
 	}
-	mode, err := selectApprovalMode(parsed)
+	mode, err := selectApprovalMode(parsed, "stele approve")
 	if mode == approveInteractively && parsed.all {
 		return approveAfterSummary, err
 	}
@@ -115,28 +134,12 @@ func approveCommand(parsed options, stdout, stderr io.Writer) int {
 	request := PlanApprovalRequest{
 		Root: parsed.root, Review: view.review, AllShown: true, Skip: parsed.skipIDs,
 		Levels: parsed.levels, RequirementIDs: parsed.requirementIDs, ScenarioIDs: parsed.scenarioIDs,
-		EvidenceFilter: parsed.evidenceIDs, Approver: approver, Date: approvalDate(),
+		EvidenceFilter: parsed.evidenceIDs, Capabilities: parsed.capabilities, Targets: parsed.approveTargets,
+		Approver: approver, Date: approvalDate(),
 		Via: choose(mode == approveConfirmedInChat, "agent-confirmed", "cli"), ExpectedDigest: view.snapshot.Digest,
 	}
-	reader := bufio.NewScanner(standardInput)
-	switch mode {
-	case approveShow:
-		renderApprovalSummary(stdout, parsed, view)
+	if !prepareDecision(mode, parsed, view, &request, stdout) {
 		return 0
-	case approveAfterSummary:
-		renderApprovalSummary(stdout, parsed, view)
-		if len(view.candidates) == 0 {
-			return 0
-		}
-		if !confirmAllShown(reader, stdout, len(view.candidates)) {
-			_, _ = fmt.Fprintln(stdout, "Nothing was approved.")
-			return 0
-		}
-	case approveInteractively:
-		if !reviewEachEntry(reader, stdout, view, &request) {
-			_, _ = fmt.Fprintln(stdout, "No pending or stale evidence entries were decided.")
-			return 0
-		}
 	}
 	result, err := ApprovePlanEntries(request)
 	var conflict *ReviewConflict
@@ -147,7 +150,57 @@ func approveCommand(parsed options, stdout, stderr io.Writer) int {
 		return writeCommandError(stderr, err)
 	}
 	renderApprovals(stdout, result, request.Via, approver)
+	if len(result.Decisions) > 0 {
+		if now, err := ComposeReviewSnapshot(parsed.root, view.review); err == nil {
+			_, _ = fmt.Fprintf(stdout, "Review digest now: %s\n", now.Digest)
+		}
+	}
 	return 0
+}
+
+// prepareDecision shows or asks what the mode needs and fills the request.
+// It reports whether to record the decision.
+func prepareDecision(
+	mode approvalMode,
+	parsed options,
+	view decisionView,
+	request *PlanApprovalRequest,
+	stdout io.Writer,
+) bool {
+	reader := bufio.NewScanner(standardInput)
+	switch mode {
+	case approveShow:
+		if parsed.group != "" {
+			renderGroupOverview(stdout, parsed, view)
+		} else {
+			renderApprovalSummary(stdout, parsed, view)
+		}
+		return false
+	case approveGrouped:
+		if !reviewByGroup(reader, stdout, parsed, view, request) {
+			_, _ = fmt.Fprintln(stdout, "Nothing was approved.")
+			return false
+		}
+	case approveAfterSummary:
+		renderApprovalSummary(stdout, parsed, view)
+		if len(view.candidates) == 0 {
+			return false
+		}
+		if !confirmAllShown(reader, stdout, len(view.candidates), "entries") {
+			_, _ = fmt.Fprintln(stdout, "Nothing was approved.")
+			return false
+		}
+	case approveInteractively:
+		if len(view.candidates) > groupedReviewHint {
+			_, _ = fmt.Fprintf(stdout, "%d entries: `stele approve %s --group requirement` decides them "+
+				"a group at a time.\n", len(view.candidates), scopeFlagOf(parsed))
+		}
+		if !reviewEachEntry(reader, stdout, view, request) {
+			_, _ = fmt.Fprintln(stdout, "No pending or stale evidence entries were decided.")
+			return false
+		}
+	}
+	return true
 }
 
 // staleApprovalView refuses a decision on entries that changed since shown.
@@ -181,8 +234,11 @@ func loadDecisionView(parsed options) (decisionView, error) {
 		return decisionView{}, err
 	}
 	filters := decisionFilters{
-		evidence: parsed.evidenceIDs, scenarios: parsed.scenarioIDs,
-		requirements: parsed.requirementIDs, levels: parsed.levels,
+		evidence: parsed.evidenceIDs, scenarios: parsed.scenarioIDs, requirements: parsed.requirementIDs,
+		levels: parsed.levels, capabilities: parsed.capabilities, targets: parsed.approveTargets,
+	}
+	if err := checkSelectionNames(loaded, filters); err != nil {
+		return decisionView{}, err
 	}
 	view := decisionView{
 		scope: scope, review: review, snapshot: snapshot, loaded: loaded,
@@ -203,8 +259,8 @@ func loadDecisionView(parsed options) (decisionView, error) {
 }
 
 // confirmAllShown asks once whether to approve every entry of the summary.
-func confirmAllShown(reader *bufio.Scanner, output io.Writer, count int) bool {
-	_, _ = fmt.Fprintf(output, "Approve all %d entries shown? [y/N] ", count)
+func confirmAllShown(reader *bufio.Scanner, output io.Writer, count int, noun string) bool {
+	_, _ = fmt.Fprintf(output, "Approve all %d %s shown? [y/N] ", count, noun)
 	if !reader.Scan() {
 		_, _ = fmt.Fprintln(output)
 		return false

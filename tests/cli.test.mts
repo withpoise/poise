@@ -1400,6 +1400,98 @@ async function discoveredUIJourney(context: TestContext, prefix: string): Promis
   return { root, scope, run };
 }
 
+function shownUIDigest(output: string): string {
+  const digest: string | undefined = /UI review digest: (sha256:[0-9a-f]{64})/v.exec(output)?.[1];
+  assert.ok(digest !== undefined, output);
+  return digest;
+}
+
+// A change with three discovered UI scopes whose mappings are pending.
+async function threeScopeUIJourney(context: TestContext, prefix: string): Promise<PlannedUIJourney> {
+  const { root, scope, run }: PlannedUIJourney = await discoveredUIJourney(context, prefix);
+  const plan: { scopes: Record<string, unknown>[] } = JSON.parse(
+    await fs.readFile(path.join(root, "openspec/changes/checkout/ui-verification-plan.json"), "utf8"),
+  ) as { scopes: Record<string, unknown>[] };
+  const [first] = plan.scopes;
+  assert.ok(first !== undefined);
+  for (const ref of ["address", "receipt"]) {
+    const rest: Record<string, unknown> = Object.fromEntries(
+      Object.entries(first).filter(([key]: [string, unknown]): boolean => key !== "id"),
+    );
+    plan.scopes.push({ ...rest, title: `Checkout ${ref}`, entrypoint: { kind: "web-flow", ref } });
+  }
+  await writeProjectFile(root, "openspec/changes/checkout/ui-verification-plan.json", [JSON.stringify(plan), ""]);
+  const identities: SpawnSyncReturns<string> = run(["ui", "ids"]);
+  assert.equal(identities.status, 0, identities.stdout + identities.stderr);
+  const scopes: string[] = [scope, ...[...identities.stdout.matchAll(/ui\.checkout\.[0-9a-f]{12}/gv)].map(
+    (match: RegExpExecArray): string => match[0],
+  ).filter((id: string): boolean => id !== scope)];
+  assert.equal(new Set(scopes).size, 3, identities.stdout);
+  await writeProjectFile(root, "src/flow.mts", [
+    ...scopes.map((id: string): string => "// @" + `presents ${id}`), "export function checkoutFlow(): void {}", "",
+  ]);
+  await writeProjectFile(root, "tests/flow.test.mts", [
+    'import test from "node:test";', ...scopes.map((id: string): string => "// @" + `captures ${id}`),
+    'void test("captures the checkout", (): void => {});', "",
+  ]);
+  await writeProjectFile(root, "adapter-inventory.json", [JSON.stringify(Object.fromEntries(scopes.map(
+    (id: string, index: number): [string, unknown] => [id, [inventoryMember("step", 1, `step ${String(index)}`)]],
+  ))), ""]);
+  const discovered: SpawnSyncReturns<string> = run(["ui", "discover"]);
+  assert.equal(discovered.status, 0, discovered.stdout + discovered.stderr);
+  return { root, scope, run };
+}
+
+// @verifies scn.uiverification.d39905ece00a.e2e
+void test("approves exactly the UI mappings the summary showed", async (context: TestContext): Promise<void> => {
+  const { root, run }: PlannedUIJourney = await threeScopeUIJourney(context, "stele-cli-ui-summary-");
+  const shown: SpawnSyncReturns<string> = run(["ui", "approve", "--show"]);
+  assert.equal(shown.status, 0, shown.stdout + shown.stderr);
+  assert.match(shown.stdout, /3 UI mappings to decide/v);
+  const digest: string = shownUIDigest(shown.stdout);
+  assert.match(shown.stdout, new RegExp(`stele ui approve --change checkout --all --expect-digest ${digest}`, "v"));
+  const approved: SpawnSyncReturns<string> = run(["ui", "approve", "--all", "--expect-digest", digest, "--by", "Tester"]);
+  assert.equal(approved.status, 0, approved.stdout + approved.stderr);
+  assert.equal((approved.stdout.match(/✓ approved UI mapping ui\.checkout\.[0-9a-f]{12} by Tester \(via cli\)/gv) ?? []).length, 3);
+  interface LoggedDecision { readonly kind?: string; readonly reviewDigest: string; readonly entries: unknown[] }
+  const log: { schemaVersion: number; decisions: LoggedDecision[] } =
+    JSON.parse(await fs.readFile(path.join(root, "openspec/changes/checkout/approval-log.json"), "utf8")) as
+    { schemaVersion: number; decisions: LoggedDecision[] };
+  assert.equal(log.schemaVersion, 2);
+  const decisions: LoggedDecision[] = log.decisions.filter(
+    (decision: LoggedDecision): boolean => decision.kind === "ui-mapping",
+  );
+  assert.equal(decisions.length, 1);
+  const [decision]: LoggedDecision[] = decisions;
+  assert.ok(decision !== undefined);
+  assert.equal(decision.reviewDigest, digest);
+  assert.equal(decision.entries.length, 3);
+  for (const entry of decision.entries) {
+    assert.match(JSON.stringify(entry), /"digest":"sha256:[0-9a-f]{64}","inventoryDigest":"sha256:[0-9a-f]{64}"/v);
+  }
+
+  const other: PlannedUIJourney = await threeScopeUIJourney(context, "stele-cli-ui-summary-stale-");
+  const otherShown: SpawnSyncReturns<string> = other.run(["ui", "approve", "--show"]);
+  assert.equal(otherShown.status, 0, otherShown.stderr);
+  const planPath: string = path.join(other.root, "openspec/changes/checkout/ui-verification-plan.json");
+  const plan: string = await fs.readFile(planPath, "utf8");
+  const logPath: string = path.join(other.root, "openspec/changes/checkout/approval-log.json");
+  const levelsLog: string = await fs.readFile(logPath, "utf8");
+  await writeProjectFile(other.root, "adapter-inventory.json", [JSON.stringify(Object.fromEntries(
+    [...plan.matchAll(/ui\.checkout\.[0-9a-f]{12}/gv)].map((match: RegExpExecArray): [string, unknown] =>
+      [match[0], [inventoryMember("step", 1, `changed ${match[0]}`)]]),
+  )), ""]);
+  const rediscovered: SpawnSyncReturns<string> = other.run(["ui", "discover"]);
+  assert.equal(rediscovered.status, 0, rediscovered.stdout + rediscovered.stderr);
+  const refused: SpawnSyncReturns<string> = other.run([
+    "ui", "approve", "--all", "--expect-digest", shownUIDigest(otherShown.stdout), "--by", "Tester",
+  ]);
+  assert.equal(refused.status, 2, refused.stdout);
+  assert.equal(await fs.readFile(planPath, "utf8"), plan);
+  assert.equal(await fs.readFile(logPath, "utf8"), levelsLog);
+  await assert.rejects(fs.stat(path.join(other.root, "openspec/changes/checkout/ui-inventories")));
+});
+
 // @verifies scn.uiverification.cc1fe22b46de.e2e
 void test("runs the UI verification journey", async (context: TestContext): Promise<void> => {
   const { root, scope, run }: PlannedUIJourney = await discoveredUIJourney(context, "stele-cli-ui-");
@@ -1418,7 +1510,11 @@ void test("runs the UI verification journey", async (context: TestContext): Prom
   const staleCheck: SpawnSyncReturns<string> = run(["verify", "--stage", "proposal", "--json"]);
   assert.equal(staleCheck.status, 1, staleCheck.stdout);
   assert.match(staleCheck.stdout, /UI_MAPPING_APPROVAL_STALE/v);
-  const reapproved: SpawnSyncReturns<string> = run(["ui", "approve", "--confirmed-in-chat", "--by", "Tester"]);
+  const summary: SpawnSyncReturns<string> = run(["ui", "approve", "--show"]);
+  assert.equal(summary.status, 0, summary.stdout + summary.stderr);
+  const reapproved: SpawnSyncReturns<string> = run([
+    "ui", "approve", "--confirmed-in-chat", "--expect-digest", shownUIDigest(summary.stdout), "--by", "Tester",
+  ]);
   assert.equal(reapproved.status, 0, reapproved.stdout + reapproved.stderr);
   assert.match(reapproved.stdout, /via agent-confirmed/v);
 

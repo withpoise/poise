@@ -9,6 +9,10 @@ import (
 
 const approvalAuditSchemaVersion = 1
 
+// loadAuditUIContext reads the UI review the audit states UI decisions
+// against; tests replace it.
+var loadAuditUIContext = loadUIContext
+
 // ApprovalAuditV1 lists the recorded plan approval decisions of a scope and
 // the current approvals that name no recorded decision.
 type ApprovalAuditV1 struct {
@@ -19,9 +23,11 @@ type ApprovalAuditV1 struct {
 }
 
 // AuditDecision is one recorded decision and the current state of each entry
-// it decided.
+// or UI scope it decided. Kind is plan or ui-mapping.
 type AuditDecision struct {
 	ID           string       `json:"id"`
+	Kind         string       `json:"kind"`
+	Phase        string       `json:"phase,omitempty"`
 	Plan         string       `json:"plan"`
 	Reviewer     string       `json:"reviewer"`
 	Date         string       `json:"date"`
@@ -65,7 +71,7 @@ type auditedDecision struct {
 //
 // @implements req.planapproval.d432e14763ed
 func approvalsCommand(parsed options, stdout, stderr io.Writer) int {
-	audit, err := composeApprovalAudit(parsed)
+	audit, err := composeApprovalAudit(parsed.root, resolveScope(parsed))
 	if err != nil {
 		return writeCommandError(stderr, err)
 	}
@@ -81,38 +87,23 @@ func approvalsCommand(parsed options, stdout, stderr io.Writer) int {
 // composeApprovalAudit reads the scope's plans and approval logs.
 //
 // @implements req.planapproval.d432e14763ed
-func composeApprovalAudit(parsed options) (ApprovalAuditV1, error) {
-	scope := resolveScope(parsed)
-	loaded, err := loadApprovalDocuments(parsed.root, scope)
+func composeApprovalAudit(root string, scope verificationScope) (ApprovalAuditV1, error) {
+	loaded, err := loadApprovalDocuments(root, scope)
 	if err != nil {
 		return ApprovalAuditV1{}, err
 	}
 	audit := ApprovalAuditV1{
-		SchemaVersion: approvalAuditSchemaVersion, Scope: ReviewScope{Kind: "change", ID: parsed.changeID},
+		SchemaVersion: approvalAuditSchemaVersion, Scope: ReviewScope{Kind: "change", ID: scope.changeID},
 		Decisions: []AuditDecision{}, Unrecorded: []AuditApprovalGroup{},
 	}
 	if scope.currentSpecs {
 		audit.Scope = ReviewScope{Kind: "specs", ID: "specs"}
 	}
-	decisions := make([]auditedDecision, 0)
-	recorded := make(map[string]bool)
-	for _, document := range loaded.documents {
-		log, err := readApprovalLog(scope.files(), approvalLogPath(document.path))
-		if err != nil {
-			return ApprovalAuditV1{}, err
-		}
-		plan := repositoryPath(parsed.root, document.path)
-		for index, decision := range log.Decisions {
-			recorded[decision.ID] = true
-			later := make(map[string]bool)
-			for _, next := range log.Decisions[index+1:] {
-				for _, entry := range next.Entries {
-					later[entry.ID] = true
-				}
-			}
-			decisions = append(decisions, auditedDecision{decision: decision, plan: plan, index: index, later: later})
-		}
+	decisions, recorded, uiDecided, err := readAuditedDecisions(root, scope, loaded)
+	if err != nil {
+		return ApprovalAuditV1{}, err
 	}
+	var ui *uiModel
 	sort.SliceStable(decisions, func(left, right int) bool {
 		a, b := decisions[left], decisions[right]
 		if a.decision.Date != b.decision.Date {
@@ -123,18 +114,55 @@ func composeApprovalAudit(parsed options) (ApprovalAuditV1, error) {
 		}
 		return a.plan < b.plan
 	})
+	if uiDecided {
+		if _, ui, err = loadAuditUIContext(root, scope); err != nil {
+			return ApprovalAuditV1{}, err
+		}
+	}
 	for _, item := range decisions {
-		audit.Decisions = append(audit.Decisions, auditDecision(loaded, item))
+		audit.Decisions = append(audit.Decisions, auditDecision(loaded, ui, item))
 	}
 	audit.Unrecorded = unrecordedApprovals(loaded, recorded)
 	return audit, nil
 }
 
-// auditDecision states each decided entry now.
-func auditDecision(loaded approvalDocuments, item auditedDecision) AuditDecision {
+// readAuditedDecisions reads the decisions of the logs beside the scope's
+// plans, the IDs it recorded, and whether any decided UI mappings.
+func readAuditedDecisions(
+	root string,
+	scope verificationScope,
+	loaded approvalDocuments,
+) ([]auditedDecision, map[string]bool, bool, error) {
+	decisions := make([]auditedDecision, 0)
+	recorded := make(map[string]bool)
+	uiDecided := false
+	for _, document := range loaded.documents {
+		log, err := readApprovalLog(scope.files(), approvalLogPath(document.path))
+		if err != nil {
+			return nil, nil, false, err
+		}
+		plan := repositoryPath(root, document.path)
+		for index, decision := range log.Decisions {
+			recorded[decision.ID] = true
+			uiDecided = uiDecided || decision.Kind == decisionKindUI
+			later := make(map[string]bool)
+			for _, next := range log.Decisions[index+1:] {
+				for _, entry := range next.Entries {
+					later[entry.ID] = true
+				}
+			}
+			decisions = append(decisions, auditedDecision{decision: decision, plan: plan, index: index, later: later})
+		}
+	}
+	return decisions, recorded, uiDecided, nil
+}
+
+// auditDecision states each decided entry or UI scope now.
+func auditDecision(loaded approvalDocuments, ui *uiModel, item auditedDecision) AuditDecision {
 	decision := item.decision
 	result := AuditDecision{
-		ID: decision.ID, Plan: item.plan, Reviewer: decision.Reviewer, Date: decision.Date, Via: decision.Via,
+		ID: decision.ID, Kind: choose(decision.Kind == "", "plan", decision.Kind), Phase: decision.Phase,
+		Plan: item.plan, Reviewer: decision.Reviewer, Date: decision.Date, Via: decision.Via,
 		Revision: decision.Revision, ReviewDigest: decision.ReviewDigest, Note: decision.Note,
 		Altered: !decisionIntact(decision), Entries: []AuditEntry{},
 	}
@@ -147,9 +175,13 @@ func auditDecision(loaded approvalDocuments, item auditedDecision) AuditDecision
 		default:
 			result.Skipped++
 		}
-		result.Entries = append(result.Entries, AuditEntry{
-			ID: decided.ID, Outcome: decided.Outcome, State: decidedState(loaded, decision, decided, item.later),
-		})
+		state := ""
+		if decision.Kind == decisionKindUI {
+			state = decidedUIState(ui, decision, decided, item.later)
+		} else {
+			state = decidedState(loaded, decision, decided, item.later)
+		}
+		result.Entries = append(result.Entries, AuditEntry{ID: decided.ID, Outcome: decided.Outcome, State: state})
 	}
 	return result
 }
@@ -168,6 +200,40 @@ func decidedState(loaded approvalDocuments, decision PlanDecision, decided Decid
 		return "not-applied"
 	}
 	return choose(decided.Digest == evidenceDigest(scenario, entry), "current", "stale")
+}
+
+// decidedUIState is the state now of a UI scope a UI mapping decision
+// decided. UI approvals name no decision, so an approval belongs to the
+// decision whose mapping and inventory digests, reviewer, and date it
+// records.
+//
+// @implements req.planapproval.d432e14763ed
+func decidedUIState(ui *uiModel, decision PlanDecision, decided DecidedEntry, later map[string]bool) string {
+	var state *uiScopeState
+	if ui != nil {
+		state = ui.scopes[decided.ID]
+	}
+	if state == nil {
+		return "removed"
+	}
+	var approval *UiApproval
+	for _, scope := range state.plan.plan.Scopes {
+		if scope.ID == decided.ID {
+			approval = scope.Approval
+		}
+	}
+	matches := approval != nil && approval.Digest == decided.Digest &&
+		approval.InventoryDigest == decided.InventoryDigest && approval.Approver == decision.Reviewer &&
+		approval.Date == decision.Date
+	switch {
+	case decided.Outcome == outcomeApproved && matches:
+		return choose(state.approval == "approved", "current", "stale")
+	case later[decided.ID] || approval != nil && decided.Outcome == outcomeApproved:
+		return "superseded"
+	case decided.Outcome == outcomeApproved:
+		return "not-applied"
+	}
+	return choose(decided.Digest == state.mapping, "current", "stale")
 }
 
 // findPlanEntry finds an entry of the scope's plans by evidence ID.
@@ -255,8 +321,9 @@ func renderApprovalAudit(output io.Writer, audit ApprovalAuditV1) {
 	}
 	for _, decision := range audit.Decisions {
 		altered := choose(decision.Altered, "  (altered: it no longer matches its ID)", "")
-		_, _ = fmt.Fprintf(output, "\n%s  %s  via %s  %s%s\n", decision.Date, decision.Reviewer, decision.Via,
-			decision.ID, altered)
+		kind := choose(decision.Kind == decisionKindUI, "  UI mappings", "")
+		_, _ = fmt.Fprintf(output, "\n%s  %s  via %s  %s%s%s\n", decision.Date, decision.Reviewer, decision.Via,
+			decision.ID, kind, altered)
 		_, _ = fmt.Fprintf(output, "  %d approved, %d rejected, %d skipped · review %s · %s\n", decision.Approved,
 			decision.Rejected, decision.Skipped, decision.ReviewDigest, decision.Plan)
 		if decision.Note != "" {

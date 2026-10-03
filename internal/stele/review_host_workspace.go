@@ -90,7 +90,7 @@ var workspaceRouteAvailable = map[string]func(root string) bool{}
 
 // workspaceBuiltinRoutes are the routes every workspace host grants.
 var workspaceBuiltinRoutes = []string{
-	"api/approve", "api/changes", "api/diff", "api/history", "api/media", "api/project", "api/record",
+	"api/approvals", "api/approve", "api/changes", "api/diff", "api/history", "api/media", "api/project", "api/record",
 	"api/run", "api/session", "api/snapshot", "api/source", "api/ui", "media",
 }
 
@@ -257,6 +257,8 @@ func (host *reviewHostHandler) routeWorkspace(response http.ResponseWriter, requ
 		host.action(response, request, route)
 	case route == "api/ui":
 		host.uiReview(response, request)
+	case route == "api/approvals":
+		host.approvals(response, request)
 	case route == "api/project":
 		host.project(response, request)
 	case route == "api/source":
