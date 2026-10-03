@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 2,
+  "changeId": "github-integration",
+  "scenarios": {
+    "scn.githubintegration.93597a4cdabf": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.93597a4cdabf.unit",
+          "level": "unit",
+          "rationale": "Graceful absence is a branch on environment variables before any request; the in-process command with a cleared environment and an httptest server that fails the test on any request proves no call, the reason, and exit 0.",
+          "placement": "internal/stele/github_cli_test.go"
+        }
+      ]
+    },
+    "scn.githubintegration.096f7e8490db": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.096f7e8490db.unit",
+          "level": "unit",
+          "rationale": "Every output path goes through one redactor; an httptest stand-in that fails one call and echoes the authorization header, with the planted token, lets the test scan stdout, stderr, the document, and written files in process.",
+          "placement": "internal/stele/github_api_test.go"
+        },
+        {
+          "id": "scn.githubintegration.096f7e8490db.e2e",
+          "level": "e2e",
+          "rationale": "A distinct risk the unit test cannot cover: the installed executable reading the real environment and printing through its real entry point; the built stele against a Node stand-in API with the planted token proves no output of the packaged binary leaks it.",
+          "placement": "tests/cli.test.mts, beside the other installed-CLI tests"
+        }
+      ]
+    },
+    "scn.githubintegration.17b1ad3977e5": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.17b1ad3977e5.unit",
+          "level": "unit",
+          "rationale": "Determinism of the planned writes is a byte comparison of two in-process dry runs over fixture reports, events, and a saved event payload, with no server.",
+          "placement": "internal/stele/github_cli_test.go"
+        }
+      ]
+    },
+    "scn.githubintegration.ccf04e052934": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.ccf04e052934.unit",
+          "level": "unit",
+          "rationale": "Conclusion, output text, and annotation mapping are computed from fixture report and summary files; an httptest stand-in records the request bodies so the test compares them exactly.",
+          "placement": "internal/stele/github_checks_test.go"
+        }
+      ]
+    },
+    "scn.githubintegration.c4bdc5afe255": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.c4bdc5afe255.unit",
+          "level": "unit",
+          "rationale": "Update instead of create depends on the lookup response; a stateful httptest stand-in holding check runs proves one run after two publishes.",
+          "placement": "internal/stele/github_checks_test.go"
+        }
+      ]
+    },
+    "scn.githubintegration.61c9f62241b3": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.61c9f62241b3.unit",
+          "level": "unit",
+          "rationale": "Batching is arithmetic over the finding list; the stand-in records three requests of at most 50 annotations.",
+          "placement": "internal/stele/github_checks_test.go"
+        }
+      ]
+    },
+    "scn.githubintegration.d0dea53fc6ed": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.d0dea53fc6ed.unit",
+          "level": "unit",
+          "rationale": "Mapping is range lookup over parsed specifications plus reply resolution; a fixture specification and a stand-in comments page prove scenario, requirement, file, and reply mapping in process.",
+          "placement": "internal/stele/github_comments_test.go"
+        }
+      ]
+    },
+    "scn.githubintegration.8bf93b2caec7": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.8bf93b2caec7.unit",
+          "level": "unit",
+          "rationale": "Outdated detection is a comparison of commit IDs and line presence; the test also scans the document for the planted comment body.",
+          "placement": "internal/stele/github_comments_test.go"
+        }
+      ]
+    },
+    "scn.githubintegration.21f5f02fb113": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.21f5f02fb113.unit",
+          "level": "unit",
+          "rationale": "Ranges come from the specification parser and must stay outside the digest; composing a plan snapshot in process and comparing the digest with ranges stripped proves both.",
+          "placement": "internal/stele/review_plan_test.go, beside the plan-phase composer tests"
+        }
+      ]
+    },
+    "scn.githubintegration.4c4d3c79516d": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.4c4d3c79516d.unit",
+          "level": "unit",
+          "rationale": "Label derivation reads committed events, approvals, and the merge base; a fixtureGit repository with a start approval and a stand-in labels API proves the added labels and untouched others.",
+          "placement": "internal/stele/github_labels_test.go, using fixtureGit"
+        }
+      ]
+    },
+    "scn.githubintegration.15fbd8a6e887": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.15fbd8a6e887.unit",
+          "level": "unit",
+          "rationale": "Reconciliation must only touch managed names; the stand-in starts with a hand-added managed label and another label and records the single removal.",
+          "placement": "internal/stele/github_labels_test.go"
+        }
+      ]
+    },
+    "scn.githubintegration.5d7be893b57c": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.5d7be893b57c.unit",
+          "level": "unit",
+          "rationale": "The derivation's transitions over successive commits are pure given the repository; two publishes over fixtureGit commits prove the label changes.",
+          "placement": "internal/stele/github_labels_test.go, using fixtureGit"
+        }
+      ]
+    },
+    "scn.githubintegration.5811ac079828": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.5811ac079828.unit",
+          "level": "unit",
+          "rationale": "Selecting added event files between two commits and building payloads is deterministic; a fixtureGit repository and a recording stand-in prove the dispatch order and the disabled case.",
+          "placement": "internal/stele/github_dispatch_test.go, using fixtureGit"
+        }
+      ]
+    },
+    "scn.githubintegration.2767fba16799": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.2767fba16799.unit",
+          "level": "unit",
+          "rationale": "The risk is GitHub state leaking into decisions; a stand-in reporting an approved review and a label, over a temporary project whose files are hashed before and after, proves the failure check, the removal, and unchanged files.",
+          "placement": "internal/stele/github_labels_test.go"
+        }
+      ]
+    },
+    "scn.githubintegration.fbb71effe9e7": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.fbb71effe9e7.unit",
+          "level": "unit",
+          "rationale": "Strict configuration decoding and per-part gating are in-process branches; the recording stand-in proves no label request and the unknown-key exit code.",
+          "placement": "internal/stele/github_cli_test.go"
+        }
+      ]
+    }
+  }
+}
