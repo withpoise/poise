@@ -1,0 +1,236 @@
+{
+  "schemaVersion": 2,
+  "changeId": "app-map",
+  "scenarios": {
+    "scn.appmap.0a9138574ce3": {
+      "evidence": [
+        {
+          "id": "scn.appmap.0a9138574ce3.integration",
+          "level": "integration",
+          "rationale": "Generation builds a real Git repository for the fixture project, so Git is the one real outside tool involved.",
+          "placement": "tools/reviewfixtures/main_test.go, beside TestCommittedFixturesAreCurrent"
+        }
+      ]
+    },
+    "scn.appmap.0a9165bfff10": {
+      "evidence": [
+        {
+          "id": "scn.appmap.0a9165bfff10.unit",
+          "level": "unit",
+          "rationale": "Gap order is pure; isolation is proven by comparing in-process verify and validate reports and exit codes for the same project with and without a stored catalog.",
+          "placement": "internal/stele/app_map_gaps_test.go, comparing with verify results like advisory_test.go"
+        }
+      ]
+    },
+    "scn.appmap.0f2af9431cae": {
+      "evidence": [
+        {
+          "id": "scn.appmap.0f2af9431cae.unit",
+          "level": "unit",
+          "rationale": "The caps are a pure rule over a generated list of 2300 occurrences; no project of that size is needed.",
+          "placement": "internal/stele/app_map_test.go"
+        }
+      ]
+    },
+    "scn.appmap.21d616f25fd9": {
+      "evidence": [
+        {
+          "id": "scn.appmap.21d616f25fd9.e2e",
+          "level": "e2e",
+          "rationale": "User-visible diagnostics and exit code 2 are properties of the installed command.",
+          "placement": "tests/cli.test.mts"
+        }
+      ]
+    },
+    "scn.appmap.21f2e79d9dd8": {
+      "evidence": [
+        {
+          "id": "scn.appmap.21f2e79d9dd8.unit",
+          "level": "unit",
+          "rationale": "The description joins coverage cells, stored capture results, and change stages already composed in process; stored manifests stand in for an adapter run.",
+          "placement": "internal/stele/app_map_screens_test.go, using the stored-capture helpers of ui_capture_test.go"
+        }
+      ]
+    },
+    "scn.appmap.2e9bf39eaf9c": {
+      "evidence": [
+        {
+          "id": "scn.appmap.2e9bf39eaf9c.integration",
+          "level": "integration",
+          "rationale": "A real MCP client over JSON-RPC streams proves the listing, read-only annotation, result equality, and the input refusal together.",
+          "placement": "internal/stele/mcp_server_test.go, using paired MCP streams"
+        }
+      ]
+    },
+    "scn.appmap.38a39cc0699a": {
+      "evidence": [
+        {
+          "id": "scn.appmap.38a39cc0699a.unit",
+          "level": "unit",
+          "rationale": "Composition is a projection of in-process UI reviews and change stages; a temporary bookshop project with archived and change UI plans proves counts, statuses, areas, and order without an adapter process.",
+          "placement": "internal/stele/app_map_test.go (new, beside app_map.go)"
+        }
+      ]
+    },
+    "scn.appmap.3edac3dde21a": {
+      "evidence": [
+        {
+          "id": "scn.appmap.3edac3dde21a.unit",
+          "level": "unit",
+          "rationale": "Composing identical state twice in process and comparing bytes, digests, and the project tree before and after proves stability and that nothing is written; no adapter command is configured, so none can run.",
+          "placement": "internal/stele/app_map_test.go"
+        }
+      ]
+    },
+    "scn.appmap.4b7ed431e9a1": {
+      "evidence": [
+        {
+          "id": "scn.appmap.4b7ed431e9a1.unit",
+          "level": "unit",
+          "rationale": "The route and the map media scope are handlers on the workspace host; httptest against the handler with a temporary project and a local thumbnail proves the answers and the session listing.",
+          "placement": "internal/stele/review_host_app_map_test.go (new)"
+        }
+      ]
+    },
+    "scn.appmap.54415c252cd8": {
+      "evidence": [
+        {
+          "id": "scn.appmap.54415c252cd8.unit",
+          "level": "unit",
+          "rationale": "A pinned digest from the previous release compared with the canonical digest in process proves backward compatibility.",
+          "placement": "internal/stele/ui_inventory_test.go, beside the pinned-digest test of design-coverage"
+        }
+      ]
+    },
+    "scn.appmap.560919ffffd4": {
+      "evidence": [
+        {
+          "id": "scn.appmap.560919ffffd4.integration",
+          "level": "integration",
+          "rationale": "Exit code 3 and missing output are behaviors of a real child process; the stored file and refresh record are then read from disk.",
+          "placement": "internal/stele/app_map_catalog_test.go"
+        }
+      ]
+    },
+    "scn.appmap.58ce571861e5": {
+      "evidence": [
+        {
+          "id": "scn.appmap.58ce571861e5.unit",
+          "level": "unit",
+          "rationale": "Each rejection is a validation branch over a decoded inventory; the kept previous inventories are checked through the discovery helper.",
+          "placement": "internal/stele/ui_inventory_test.go"
+        }
+      ]
+    },
+    "scn.appmap.5de03dadccb5": {
+      "evidence": [
+        {
+          "id": "scn.appmap.5de03dadccb5.unit",
+          "level": "unit",
+          "rationale": "Separation by scope kind is a pure classification over a component-set inventory.",
+          "placement": "internal/stele/app_map_screens_test.go"
+        }
+      ]
+    },
+    "scn.appmap.613563505b2f": {
+      "evidence": [
+        {
+          "id": "scn.appmap.613563505b2f.unit",
+          "level": "unit",
+          "rationale": "The fallback chain is a pure function of member fields; three handcrafted members prove each branch.",
+          "placement": "internal/stele/app_map_screens_test.go"
+        }
+      ]
+    },
+    "scn.appmap.61d400b76778": {
+      "evidence": [
+        {
+          "id": "scn.appmap.61d400b76778.unit",
+          "level": "unit",
+          "rationale": "Member changes come from compareInventories over an approved snapshot and a discovered inventory written into a temporary project.",
+          "placement": "internal/stele/app_map_screens_test.go"
+        }
+      ]
+    },
+    "scn.appmap.7cc44edc7e43": {
+      "evidence": [
+        {
+          "id": "scn.appmap.7cc44edc7e43.unit",
+          "level": "unit",
+          "rationale": "Identity and primary-occurrence order are pure rules over inventories and plan order, decidable in process.",
+          "placement": "internal/stele/app_map_screens_test.go (new)"
+        }
+      ]
+    },
+    "scn.appmap.824576a5caac": {
+      "evidence": [
+        {
+          "id": "scn.appmap.824576a5caac.unit",
+          "level": "unit",
+          "rationale": "Discovery, digest, and approval state are file-based; the existing synthetic adapter returns the two inventories so the staleness rule is observed end to end in process.",
+          "placement": "internal/stele/ui_discover_test.go, with the synthetic discovery adapter"
+        }
+      ]
+    },
+    "scn.appmap.90094ac9ee2d": {
+      "evidence": [
+        {
+          "id": "scn.appmap.90094ac9ee2d.unit",
+          "level": "unit",
+          "rationale": "Steps, start, end, and the recording reference project the flow's inventory and stored recording result in process.",
+          "placement": "internal/stele/app_map_screens_test.go"
+        }
+      ]
+    },
+    "scn.appmap.9e122eca13b4": {
+      "evidence": [
+        {
+          "id": "scn.appmap.9e122eca13b4.integration",
+          "level": "integration",
+          "rationale": "The catalog crosses the adapter process boundary: request file, argv, output path, and exit code; a real child process proves the protocol, as discovery tests do.",
+          "placement": "internal/stele/app_map_catalog_test.go (new), with a Node stand-in adapter"
+        }
+      ]
+    },
+    "scn.appmap.e61d7ba1a7d6": {
+      "evidence": [
+        {
+          "id": "scn.appmap.e61d7ba1a7d6.integration",
+          "level": "integration",
+          "rationale": "Only npm pack over the real files list proves what the package contains.",
+          "placement": "tests/package_install_test.go, beside the review fixture checks"
+        }
+      ]
+    },
+    "scn.appmap.f0c8cabcc2f8": {
+      "evidence": [
+        {
+          "id": "scn.appmap.f0c8cabcc2f8.unit",
+          "level": "unit",
+          "rationale": "Matching catalog entries against occurrences by key and design reference is a pure rule over a stored catalog and inventories.",
+          "placement": "internal/stele/app_map_gaps_test.go (new)"
+        }
+      ]
+    },
+    "scn.appmap.f594c9c4cc79": {
+      "evidence": [
+        {
+          "id": "scn.appmap.f594c9c4cc79.unit",
+          "level": "unit",
+          "rationale": "Status, presence, and the thumbnail's project scope are derived from one change's UI review in process.",
+          "placement": "internal/stele/app_map_screens_test.go"
+        }
+      ]
+    },
+    "scn.appmap.f89309067527": {
+      "evidence": [
+        {
+          "id": "scn.appmap.f89309067527.e2e",
+          "level": "e2e",
+          "rationale": "The contract covers the installed command, the human summary, standard output, the output file, and exit codes.",
+          "placement": "tests/cli.test.mts, beside the stele project tests"
+        }
+      ]
+    }
+  }
+}
