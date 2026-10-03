@@ -1,6 +1,6 @@
 ## 0. Plan approval
 
-- [ ] 0.1 Present the proposed evidence levels, record approval with `stele approve --change spec-file-discovery --confirmed-in-chat` only after an explicit yes, and verify `stele verify --stage proposal --change spec-file-discovery` passes
+- [x] 0.1 Present the proposed evidence levels, record approval with `stele approve --change spec-file-discovery --confirmed-in-chat` only after an explicit yes, and verify `stele verify --stage proposal --change spec-file-discovery` passes (Done 2026-10-03, bookkeeping only: the approval was already recorded before implementation. `linkage-plan.json` and `approval-log.json` hold all 7 evidence entries as approved by jensvansteen, confirmed in chat (`agent-confirmed`), on 2026-10-01 and 2026-10-02 for the two re-approved entries; `stele verify --stage proposal --change spec-file-discovery` passes with 7/7 approved.)
 
 ## 1. Specification discovery
 
