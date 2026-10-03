@@ -31,7 +31,10 @@ const (
 	continueOnErr     = "continue-on-error"
 	trustedPRGuard    = "if: github.event_name == 'push' || " +
 		"github.event.pull_request.head.repo.full_name == github.repository"
-	summaryJob      = "  pr-summary:"
+	summaryJob     = "  pr-summary:"
+	githubJob      = "  stele-github:"
+	githubJobGuard = "if: ${{ !cancelled() && github.event_name == 'pull_request' && " +
+		"github.event.pull_request.head.repo.full_name == github.repository }}"
 	summaryJobGuard = "if: ${{ !cancelled() && github.event_name == 'pull_request' && " +
 		"github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft }}"
 	summaryMarker     = "<!-- stele-summary -->"
@@ -76,7 +79,14 @@ func TestContinuousIntegrationRunsBothGates(t *testing.T) {
 		"with a secret in the comment job": replaceInJob(workflow, summaryJob, "GH_TOKEN: ${{ github.token }}",
 			"GH_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}"),
 		"with wider comment permissions": replaceInJob(workflow, summaryJob, "contents: read", "contents: write"),
-		"with the comment job on Linux":  replaceInJob(workflow, summaryJob, macRunner, linuxRunner),
+		"without the GitHub job":         strings.Replace(workflow, githubJob, "  other-github:", 1),
+		"with a secret in the GitHub job": replaceInJob(workflow, githubJob, "GITHUB_TOKEN: ${{ github.token }}",
+			"GITHUB_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}"),
+		"with wider GitHub permissions": replaceInJob(workflow, githubJob, "contents: read", "contents: write"),
+		"with the GitHub job for forks": replaceInJob(workflow, githubJob,
+			" && github.event.pull_request.head.repo.full_name == github.repository", ""),
+		"without publishing":            replaceInJob(workflow, githubJob, "github publish --from", "true"),
+		"with the comment job on Linux": replaceInJob(workflow, summaryJob, macRunner, linuxRunner),
 		"commenting on drafts": replaceInJob(workflow, summaryJob,
 			" && !github.event.pull_request.draft", ""),
 		"without the summary upload": replaceInJob(workflow, changeGateJob, summaryArtifact, "name: other"),
@@ -201,7 +211,37 @@ func ciGateProblems(workflow string) []string {
 			problems = append(problems, "the "+strings.TrimSpace(gate.job)+" job lacks exactly one trusted PR guard")
 		}
 	}
-	return append(problems, summaryJobProblems(jobs)...)
+	problems = append(problems, summaryJobProblems(jobs)...)
+	return append(problems, githubJobProblems(jobs)...)
+}
+
+// githubJobProblems lists what is missing from the job that publishes to
+// GitHub: it runs on the Mac after check-changes for trusted pull requests,
+// with only the job token and the permissions its publications need, and
+// never with a repository secret.
+func githubJobProblems(jobs string) []string {
+	problems := make([]string, 0)
+	job := block(jobs, githubJob)
+	if job == "" {
+		return []string{"no stele-github job"}
+	}
+	if !containsLine(job, macRunner) || !containsLine(job, "needs: check-changes") || !containsLine(job,
+		githubJobGuard) {
+		problems = append(problems,
+			"the stele-github job does not run on the Mac after check-changes for trusted pull requests")
+	}
+	permissions := strings.TrimSpace(block(job, "    permissions:"))
+	if permissions != "permissions:\n      checks: write\n      contents: read\n      issues: write\n"+
+		"      pull-requests: write" {
+		problems = append(problems, "the stele-github job has other permissions than it needs")
+	}
+	if strings.Contains(job, "secrets.") || !strings.Contains(job, "GITHUB_TOKEN: ${{ github.token }}") {
+		problems = append(problems, "the stele-github job does not use only the job token")
+	}
+	if !strings.Contains(job, "github publish --from") {
+		problems = append(problems, "the stele-github job does not publish")
+	}
+	return problems
 }
 
 // summaryJobProblems lists what is missing from the job that posts the pull

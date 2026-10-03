@@ -507,21 +507,6 @@ func advisoryRelativePath(change, phase string) string {
 	return path.Join("openspec", "changes", change, advisoryDirectory, phase+".json")
 }
 
-// isAdvisoryPath reports whether a slash-separated, project-relative path is
-// below the advisory folder of an active or archived change.
-//
-// @implements req.advisoryreview.7c019f15b49a Keep advisory files out of what is reviewed
-func isAdvisoryPath(file string) bool {
-	parts := strings.Split(file, "/")
-	if len(parts) < 5 || parts[0] != "openspec" || parts[1] != "changes" {
-		return false
-	}
-	if parts[2] == "archive" {
-		return len(parts) >= 6 && parts[4] == advisoryDirectory
-	}
-	return parts[3] == advisoryDirectory
-}
-
 // projectReviewAdvisory reads the stored advisory of a change snapshot's
 // phase and states whether it is current for the whole-change snapshot,
 // stale, or invalid. It returns nil when none is stored or the scope is not

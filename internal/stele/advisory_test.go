@@ -368,8 +368,8 @@ func TestAdvisoryPathsAreRecognized(t *testing.T) {
 		"openspec/changes/archive/2026-01-01-example/specs/advisory/a.md":  false,
 		"openspec/changes/archive/2026-01-01-example/advisory/nested/a.md": true,
 	} {
-		if got := isAdvisoryPath(file); got != want {
-			t.Errorf("isAdvisoryPath(%q) = %v", file, got)
+		if got := isCoordinationPath(file); got != want {
+			t.Errorf("isCoordinationPath(%q) = %v", file, got)
 		}
 	}
 }

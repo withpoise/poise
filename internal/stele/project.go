@@ -380,8 +380,8 @@ func currentHumanReview(state HumanReviewState) HumanReviewState {
 }
 
 // projectRequirements strips a review's requirements to their bounded form:
-// no excerpts, no decision history, and no actions, which belong to the
-// scope's review snapshot, and adds each item's targets.
+// no excerpts, no decision history, no actions, and no source ranges, which
+// belong to the scope's review snapshot, and adds each item's targets.
 func projectRequirements(requirements []ReviewRequirement, index Index) []ProjectRequirement {
 	targets := targetsByItem(index)
 	projected := make([]ProjectRequirement, 0, len(requirements))
@@ -390,7 +390,7 @@ func projectRequirements(requirements []ReviewRequirement, index Index) []Projec
 		for _, scenario := range requirement.Scenarios {
 			stripped := ProjectScenario{ReviewScenario: scenario}
 			stripped.HumanReview = currentHumanReview(scenario.HumanReview)
-			stripped.Actions = []ReviewAction{}
+			stripped.Actions, stripped.SourceRange = []ReviewAction{}, nil
 			stripped.Evidence = make([]ReviewEvidence, 0, len(scenario.Evidence))
 			for _, evidence := range scenario.Evidence {
 				evidence.Tests = boundedSources(evidence.Tests)
@@ -404,6 +404,7 @@ func projectRequirements(requirements []ReviewRequirement, index Index) []Projec
 		requirement.Scenarios = nil
 		requirement.Implementations = boundedSources(requirement.Implementations)
 		requirement.HumanReview = currentHumanReview(requirement.HumanReview)
+		requirement.SourceRange = nil
 		item.ReviewRequirement = requirement
 		found := targets[requirement.ID+"\x00"+requirement.Source.Path]
 		item.DeclaredTargets, item.ApplicableTargets = found.declared, found.applicable

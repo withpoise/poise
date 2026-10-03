@@ -26,12 +26,15 @@ type ReviewPlan struct {
 
 // ReviewPlanRequirement is the structured form of one delta-spec requirement.
 type ReviewPlanRequirement struct {
-	ID        string               `json:"id"`
-	Title     string               `json:"title"`
-	Text      string               `json:"text"`
-	Source    Source               `json:"source"`
-	Links     []ReviewArtifactLink `json:"links,omitempty"`
-	Scenarios []ReviewPlanScenario `json:"scenarios"`
+	ID     string `json:"id"`
+	Title  string `json:"title"`
+	Text   string `json:"text"`
+	Source Source `json:"source"`
+	// SourceRange is where the requirement's block is written; it is left
+	// out of the digest.
+	SourceRange *ReviewSourceRange   `json:"sourceRange,omitempty"`
+	Links       []ReviewArtifactLink `json:"links,omitempty"`
+	Scenarios   []ReviewPlanScenario `json:"scenarios"`
 	// ReliesOn, ReliedOnBy, and Impact are as for an implementation review.
 	ReliesOn   []IndexSpecLink    `json:"reliesOn,omitempty"`
 	ReliedOnBy []IndexSpecLinkEnd `json:"reliedOnBy,omitempty"`
@@ -57,14 +60,17 @@ type ReviewPlanArtifact struct {
 // ReviewPlanScenario is one scenario of the change's delta specifications and
 // the proposed evidence entries planned for it.
 type ReviewPlanScenario struct {
-	ID            string         `json:"id"`
-	Title         string         `json:"title"`
-	Text          string         `json:"text"`
-	Steps         []ScenarioStep `json:"steps"`
-	Source        Source         `json:"source"`
-	RequirementID string         `json:"requirementId"`
-	Path          string         `json:"path"`
-	EvidenceIDs   []string       `json:"evidenceIds"`
+	ID     string         `json:"id"`
+	Title  string         `json:"title"`
+	Text   string         `json:"text"`
+	Steps  []ScenarioStep `json:"steps"`
+	Source Source         `json:"source"`
+	// SourceRange is where the scenario's block is written; it is left out
+	// of the digest.
+	SourceRange   *ReviewSourceRange `json:"sourceRange,omitempty"`
+	RequirementID string             `json:"requirementId"`
+	Path          string             `json:"path"`
+	EvidenceIDs   []string           `json:"evidenceIds"`
 	// Sources are the scenario's own source references, absent when empty.
 	Sources []ReviewSourceRef `json:"sources,omitempty"`
 }
@@ -125,6 +131,7 @@ func composePlanReview(context reviewContext) (ReviewSnapshotV1, error) {
 			ID: scenario.ID, Title: scenario.Title, RequirementID: scenario.Requirement,
 			Text: scenario.Text, Steps: append([]ScenarioStep{}, scenario.Steps...), Source: scenario.Source,
 			Path: scenario.Source.Path, EvidenceIDs: []string{},
+			SourceRange: sourceRangeOf(scenario.Source, scenario.endLine),
 		}
 		for _, evidence := range scenario.Evidence {
 			entry, found := planEntryByID(linkagePlan.Evidence[scenario.ID], evidence.ID)
@@ -152,7 +159,8 @@ func composePlanReview(context reviewContext) (ReviewSnapshotV1, error) {
 	for _, requirement := range context.index.Requirements {
 		plan.Requirements = append(plan.Requirements, ReviewPlanRequirement{
 			ID: requirement.ID, Title: requirement.Title, Text: requirement.Text, Source: requirement.Source,
-			Links: links[requirement.ID], Scenarios: byRequirement[requirement.ID],
+			SourceRange: sourceRangeOf(requirement.Source, requirement.endLine),
+			Links:       links[requirement.ID], Scenarios: byRequirement[requirement.ID],
 			ReliesOn: requirement.ReliesOn, ReliedOnBy: requirement.ReliedOnBy, Impact: requirement.impact,
 			ReliesOnCapabilities: requirement.ReliesOnCapabilities,
 		})

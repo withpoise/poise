@@ -29,8 +29,8 @@ func selectArchiveMode(parsed options) (approvalMode, error) {
 		return approveShow, nil
 	case parsed.yes && parsed.confirmedInChat:
 		return 0, errors.New("--yes cannot be combined with --confirmed-in-chat")
-	case parsed.approvalPolicy.humanOnly() && (parsed.confirmedInChat || !inputIsTerminal()):
-		return 0, errHumanApprovalRequired
+	case (parsed.confirmedInChat || !inputIsTerminal()) && humanOnlyRefusal(parsed) != nil:
+		return 0, humanOnlyRefusal(parsed)
 	case (parsed.yes || parsed.confirmedInChat) && parsed.expectDigest == "":
 		return 0, errArchiveNeedsConfirmation
 	case parsed.confirmedInChat:

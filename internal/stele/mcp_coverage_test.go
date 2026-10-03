@@ -355,10 +355,21 @@ func TestMCPProtocolSurfacesBackendErrors(t *testing.T) {
 		"stele_record_advisory": map[string]any{
 			"change": "example", "phase": "implementation", "digest": digest, "advisory": map[string]any{},
 		},
+		"stele_list_events":   map[string]any{},
+		"stele_list_requests": map[string]any{},
+		"stele_claim_request": map[string]any{"request": "x", "claimant": "claude-code"},
+		"stele_answer_request": map[string]any{
+			"request": "x", "claimant": "claude-code", "state": "done",
+			"summary": "x",
+		},
 	}
 	for _, name := range mcpReviewToolNames {
 		result := callMCPTool(t, session, name, arguments[name])
-		if !result.IsError || !strings.Contains(mcpResultText(t, result), backendErr.Error()) {
+		want := backendErr.Error()
+		if strings.Contains(name, "event") || strings.Contains(name, "request") {
+			want = errMCPNoProject.Error()
+		}
+		if !result.IsError || !strings.Contains(mcpResultText(t, result), want) {
 			t.Fatalf("%s result = %#v", name, result)
 		}
 	}

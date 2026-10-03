@@ -116,6 +116,7 @@ func composeReviewRequirement(
 ) ReviewRequirement {
 	item := ReviewRequirement{
 		ID: requirement.ID, Title: requirement.Title, Text: requirement.Text, Source: requirement.Source, Links: links,
+		SourceRange:        sourceRangeOf(requirement.Source, requirement.endLine),
 		Implementations:    make([]ReviewSource, 0, len(requirement.Implementations)),
 		ImplementationFlow: requirement.ImplementationFlow,
 		Scenarios:          []ReviewScenario{},
@@ -141,6 +142,7 @@ func composeReviewScenario(runs reviewRuns, scope ReviewScope, scenario IndexSce
 		ID: scenario.ID, Title: scenario.Title, Text: scenario.Text,
 		Steps:  append([]ScenarioStep{}, scenario.Steps...),
 		Source: scenario.Source, Evidence: []ReviewEvidence{}, Actions: []ReviewAction{},
+		SourceRange: sourceRangeOf(scenario.Source, scenario.endLine),
 	}
 	executions := make([]string, 0, len(scenario.Evidence))
 	linked := len(scenario.Evidence) > 0

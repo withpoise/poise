@@ -77,6 +77,11 @@
           "path": "openspec/changes/checkout/specs/checkout/spec.md",
           "line": 4
         },
+        "sourceRange": {
+          "path": "openspec/changes/checkout/specs/checkout/spec.md",
+          "startLine": 4,
+          "endLine": 25
+        },
         "links": [
           {
             "kind": "design",
@@ -108,6 +113,11 @@
               "path": "openspec/changes/checkout/specs/checkout/spec.md",
               "line": 9
             },
+            "sourceRange": {
+              "path": "openspec/changes/checkout/specs/checkout/spec.md",
+              "startLine": 9,
+              "endLine": 13
+            },
             "requirementId": "req.checkout.1a2b3c4d5e6f",
             "path": "openspec/changes/checkout/specs/checkout/spec.md",
             "evidenceIds": [
@@ -133,6 +143,11 @@
               "path": "openspec/changes/checkout/specs/checkout/spec.md",
               "line": 15
             },
+            "sourceRange": {
+              "path": "openspec/changes/checkout/specs/checkout/spec.md",
+              "startLine": 15,
+              "endLine": 19
+            },
             "requirementId": "req.checkout.1a2b3c4d5e6f",
             "path": "openspec/changes/checkout/specs/checkout/spec.md",
             "evidenceIds": [
@@ -157,6 +172,11 @@
               "path": "openspec/changes/checkout/specs/checkout/spec.md",
               "line": 21
             },
+            "sourceRange": {
+              "path": "openspec/changes/checkout/specs/checkout/spec.md",
+              "startLine": 21,
+              "endLine": 25
+            },
             "requirementId": "req.checkout.1a2b3c4d5e6f",
             "path": "openspec/changes/checkout/specs/checkout/spec.md",
             "evidenceIds": []
@@ -170,6 +190,11 @@
         "source": {
           "path": "openspec/changes/checkout/specs/payment/spec.md",
           "line": 4
+        },
+        "sourceRange": {
+          "path": "openspec/changes/checkout/specs/payment/spec.md",
+          "startLine": 4,
+          "endLine": 13
         },
         "links": [
           {
@@ -202,6 +227,11 @@
               "path": "openspec/changes/checkout/specs/payment/spec.md",
               "line": 9
             },
+            "sourceRange": {
+              "path": "openspec/changes/checkout/specs/payment/spec.md",
+              "startLine": 9,
+              "endLine": 13
+            },
             "requirementId": "req.payment.5e6f7a8b9c0d",
             "path": "openspec/changes/checkout/specs/payment/spec.md",
             "evidenceIds": [
@@ -230,6 +260,11 @@
           "path": "openspec/changes/checkout/specs/checkout/spec.md",
           "line": 9
         },
+        "sourceRange": {
+          "path": "openspec/changes/checkout/specs/checkout/spec.md",
+          "startLine": 9,
+          "endLine": 13
+        },
         "requirementId": "req.checkout.1a2b3c4d5e6f",
         "path": "openspec/changes/checkout/specs/checkout/spec.md",
         "evidenceIds": [
@@ -255,6 +290,11 @@
           "path": "openspec/changes/checkout/specs/checkout/spec.md",
           "line": 15
         },
+        "sourceRange": {
+          "path": "openspec/changes/checkout/specs/checkout/spec.md",
+          "startLine": 15,
+          "endLine": 19
+        },
         "requirementId": "req.checkout.1a2b3c4d5e6f",
         "path": "openspec/changes/checkout/specs/checkout/spec.md",
         "evidenceIds": [
@@ -279,6 +319,11 @@
           "path": "openspec/changes/checkout/specs/checkout/spec.md",
           "line": 21
         },
+        "sourceRange": {
+          "path": "openspec/changes/checkout/specs/checkout/spec.md",
+          "startLine": 21,
+          "endLine": 25
+        },
         "requirementId": "req.checkout.1a2b3c4d5e6f",
         "path": "openspec/changes/checkout/specs/checkout/spec.md",
         "evidenceIds": []
@@ -300,6 +345,11 @@
         "source": {
           "path": "openspec/changes/checkout/specs/payment/spec.md",
           "line": 9
+        },
+        "sourceRange": {
+          "path": "openspec/changes/checkout/specs/payment/spec.md",
+          "startLine": 9,
+          "endLine": 13
         },
         "requirementId": "req.payment.5e6f7a8b9c0d",
         "path": "openspec/changes/checkout/specs/payment/spec.md",

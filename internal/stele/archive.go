@@ -362,7 +362,7 @@ func worktreeBlockers(root, change string, snapshot ReviewSnapshotV1) []ArchiveB
 	}
 	dirty := make([]string, 0)
 	for entry := range bytes.SplitSeq(output, []byte{0}) {
-		if len(entry) > 3 && !isAdvisoryPath(filepath.ToSlash(string(entry[3:]))) {
+		if len(entry) > 3 && !isCoordinationPath(filepath.ToSlash(string(entry[3:]))) {
 			dirty = append(dirty, filepath.ToSlash(string(entry[3:])))
 		}
 	}
@@ -391,6 +391,10 @@ func ArchiveChange(request ArchiveRequest) (ArchiveResult, error) {
 		return ArchiveResult{}, err
 	}
 	defer release()
+	if err := refuseWhileClaimed(request.Root, ReviewScope{Kind: "change", ID: request.Change},
+		request.Actor.Via); err != nil {
+		return ArchiveResult{}, err
+	}
 	eligibility, err := ComputeArchiveEligibility(request.Root, request.Change)
 	if err != nil {
 		return ArchiveResult{}, err
@@ -438,6 +442,14 @@ func archiveEligibleChange(request ArchiveRequest, eligibility ArchiveEligibilit
 		Revision: choose(revision == "uncommitted", "", revision),
 	}
 	if err := writeArchivedBy(filepath.Join(history, directory, archivedByFile), record); err != nil {
+		return ArchiveResult{}, err
+	}
+	if _, err := appendEvent(root, filepath.Join(history, directory), EventV1{
+		Kind: eventChangeArchived, Change: request.Change,
+		Actor:  EventActor{Via: request.Actor.Via, Name: request.Actor.Reviewer, Login: request.Actor.Login},
+		Digest: digest, Revision: record.Revision,
+		Data: EventData{ArchiveDir: "openspec/changes/archive/" + directory},
+	}); err != nil {
 		return ArchiveResult{}, err
 	}
 	return ArchiveResult{

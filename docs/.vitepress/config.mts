@@ -38,6 +38,7 @@ export default defineConfig({
           { text: "Editor integration", link: "/guide/editors" },
           { text: "MCP review", link: "/guide/mcp-review" },
           { text: "Advisory review overview", link: "/guide/advisory-review" },
+          { text: "Work with coding agents", link: "/guide/agents" },
         ],
       },
       {
@@ -59,6 +60,7 @@ export default defineConfig({
           { text: "Link index", link: "/reference/link-index" },
           { text: "Project snapshot", link: "/reference/project-snapshot" },
           { text: "Advisory assessment", link: "/reference/advisory" },
+          { text: "Agent events and requests", link: "/reference/events" },
           { text: "Language adapters", link: "/reference/language-adapters" },
           { text: "Source adapters", link: "/reference/source-adapters" },
           { text: "Package architecture", link: "/reference/architecture" },
