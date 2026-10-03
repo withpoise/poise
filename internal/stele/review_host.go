@@ -42,6 +42,10 @@ var reviewHostAssets = map[string][2]string{
 	"full/stylex.css": {"stylex.css", "text/css; charset=utf-8"},
 }
 
+// reviewHostAssetDir is the request directory of the assets the full review
+// entry's manifest.json lists, such as the fonts its stylesheet names.
+const reviewHostAssetDir = "full/assets/"
+
 // reviewHostPolicy is the content security policy of every host response:
 // nothing leaves the host, and nothing can frame, submit, or rebase it.
 var reviewHostPolicy = strings.Join([]string{
@@ -273,6 +277,8 @@ func (host *reviewHostHandler) ServeHTTP(response http.ResponseWriter, request *
 		host.serveText(response, request, "text/javascript; charset=utf-8", localReviewJS)
 	case reviewHostAssets[path][0] != "":
 		host.serveAsset(response, request, reviewHostAssets[path])
+	case strings.HasPrefix(path, reviewHostAssetDir):
+		host.serveListedAsset(response, request, strings.TrimPrefix(path, "full/"))
 	case path == "api/snapshot":
 		host.snapshot(response, request)
 	case path == "api/record", path == "api/approve", path == "api/run":
@@ -375,6 +381,30 @@ func (host *reviewHostHandler) serveAsset(response http.ResponseWriter, request 
 		return
 	}
 	response.Header().Set("Content-Type", asset[1])
+	_, _ = response.Write(content)
+}
+
+// serveListedAsset serves an asset the full review entry's manifest.json
+// lists, by its name in the renderer directory, with the content type of its
+// extension. Any other name is not found, so the host serves nothing the
+// renderer did not declare.
+//
+// @implements req.reviewuiembedding.78f7f969a9cc
+func (host *reviewHostHandler) serveListedAsset(response http.ResponseWriter, request *http.Request, name string) {
+	if !host.allowGet(response, request) {
+		return
+	}
+	contentType := listedAssetType(host.config, name)
+	if contentType == "" || checkRendererFile(host.config, name) != nil {
+		http.NotFound(response, request)
+		return
+	}
+	content, err := fs.ReadFile(host.config.renderer, name)
+	if err != nil {
+		http.Error(response, "Renderer unavailable", http.StatusServiceUnavailable)
+		return
+	}
+	response.Header().Set("Content-Type", contentType)
 	_, _ = response.Write(content)
 }
 

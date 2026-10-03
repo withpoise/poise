@@ -1,13 +1,13 @@
 {
   "repository": "jensvansteen/stele-ui",
-  "tag": "review-ui-v0.1.0-rc.10",
-  "asset": "stele-review-ui-0.1.0-rc.10.tgz",
-  "assetSha256": "ad49597126fb337bf0bd1c7bff5de4b87e981a52bd4eec8e07b0b16f7c149769",
+  "tag": "review-ui-v0.1.0-rc.11",
+  "asset": "stele-review-ui-0.1.0-rc.11.tgz",
+  "assetSha256": "49f632d06f79fbdbecebf25f15734cec5ef9f5a9e9ed5a8c15058f70e416bb24",
   "manifest": {
     "schemaVersion": 1,
     "package": "@stele/review-ui",
-    "version": "0.1.0-rc.10",
-    "buildRevision": "23c8d4199d11e0a2d410777df814207eafc79dca",
+    "version": "0.1.0-rc.11",
+    "buildRevision": "0f08f589aa40f11abb9011f1d89465d3f7319fec",
     "supportedReviewSnapshotVersions": [
       1
     ],
@@ -16,11 +16,11 @@
         "files": [
           {
             "path": "dist/compact/index.js",
-            "sha256": "372812d57b8a6f2a9abdf7b727b86edbe30696481a4cb996849e43d6ec1f3396"
+            "sha256": "d72f687db9ed12806968c5d23cb18440e007f2a6a70edcdf65b77b00e4acdf26"
           },
           {
             "path": "dist/compact/stylex.css",
-            "sha256": "e7550aebc81423f1ff977f725125d94a4c328b1a9d971454424ca6e3ffdceec3"
+            "sha256": "4435ba8de978e34fd07933379fa2d1720cef36ba48273e7e47f80dbef8a59e59"
           },
           {
             "path": "dist/types/contract/snapshot.d.ts",
@@ -103,6 +103,10 @@
             "sha256": "d921231813845b249ca0b0be7b7a57cffb15d12c431c0855544716fbf212a47d"
           },
           {
+            "path": "dist/types/web/blocks/Refreshed.d.ts",
+            "sha256": "e563e8199357bcbbf65b531844c463c92c430075a695b0c21bc315c39e05d79f"
+          },
+          {
             "path": "dist/types/web/blocks/StateBand.d.ts",
             "sha256": "06a284c448ab0d303523da5dd5b9e42214d3c33078d39d3b0f65a6f7e621c581"
           },
@@ -152,7 +156,7 @@
           },
           {
             "path": "dist/types/web/views/Review.d.ts",
-            "sha256": "b331a7ae7e1dad574059e588708f4ae5e5f46cf4cf9a10cfd0c4c86e2a3a4a8b"
+            "sha256": "d42686c18600cbfc5981aecc2a51adb8c87836257a545992d7bb91bdba9fa6d5"
           },
           {
             "path": "dist/types/web/views/ReviewDecisions.d.ts",
@@ -164,11 +168,27 @@
         "files": [
           {
             "path": "dist/full/index.js",
-            "sha256": "84bd9e51f6de3f78d6f8e19a8fe94f3690a82561da4631c048143158beef7834"
+            "sha256": "a4d961ea1c4c69ad2886675e4ac5c47bbe8af566cb7ed3bf865405bd653b11e5"
           },
           {
             "path": "dist/full/stylex.css",
-            "sha256": "e7550aebc81423f1ff977f725125d94a4c328b1a9d971454424ca6e3ffdceec3"
+            "sha256": "e5eb52ca3968aa3ef09e93c764cfe0f2df5ccebdf1f1bdb80a3c5faa22f51c51"
+          },
+          {
+            "path": "dist/full/manifest.json",
+            "sha256": "7b631c67759858fbd086b015295786d0f2f03506ae9b3981982b73c235af7a6e"
+          },
+          {
+            "path": "dist/full/assets/InterVariable.woff2",
+            "sha256": "693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3"
+          },
+          {
+            "path": "dist/full/assets/InterVariable-Italic.woff2",
+            "sha256": "e564f652916db6c139570fefb9524a77c4d48f30c92928de9db19b6b5c7a262a"
+          },
+          {
+            "path": "dist/full/assets/LICENSE-Inter.txt",
+            "sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a"
           },
           {
             "path": "dist/types/contract/snapshot.d.ts",
@@ -251,6 +271,10 @@
             "sha256": "d921231813845b249ca0b0be7b7a57cffb15d12c431c0855544716fbf212a47d"
           },
           {
+            "path": "dist/types/web/blocks/Refreshed.d.ts",
+            "sha256": "e563e8199357bcbbf65b531844c463c92c430075a695b0c21bc315c39e05d79f"
+          },
+          {
             "path": "dist/types/web/blocks/StateBand.d.ts",
             "sha256": "06a284c448ab0d303523da5dd5b9e42214d3c33078d39d3b0f65a6f7e621c581"
           },
@@ -300,7 +324,7 @@
           },
           {
             "path": "dist/types/web/views/Review.d.ts",
-            "sha256": "b331a7ae7e1dad574059e588708f4ae5e5f46cf4cf9a10cfd0c4c86e2a3a4a8b"
+            "sha256": "d42686c18600cbfc5981aecc2a51adb8c87836257a545992d7bb91bdba9fa6d5"
           },
           {
             "path": "dist/types/web/views/ReviewDecisions.d.ts",
@@ -312,7 +336,7 @@
         "files": [
           {
             "path": "dist/mcp/index.html",
-            "sha256": "30d054254d63d1fcfb40259f37ed2c5dacc4ec37591b4e89628f785ff2c92729"
+            "sha256": "f84127aad61ec03af42da65ccc9ca489df99f687833a390bdd5a228db7d3f463"
           }
         ]
       },
@@ -320,15 +344,27 @@
         "files": [
           {
             "path": "dist/workspace/index.js",
-            "sha256": "e7515d2c64076e6c3e99aeeb77401f5c9b689b2ba52abfffa0649d2de304f4c8"
+            "sha256": "031ff3eab6e658fbcfd4cc17ec6387f30fa7033668ff615cf9a125f208773cea"
           },
           {
             "path": "dist/workspace/stylex.css",
-            "sha256": "eb5174c4f1f2afa7937c80e2cc327cad91ad20ed8346a5531ed7d93a6231e897"
+            "sha256": "a99f744ce853e20fbe1dadbbadeeb4c6e9a23588fb249e7b83ec84338ac0db97"
           },
           {
             "path": "dist/workspace/manifest.json",
-            "sha256": "3ff5f36c9d4b232659ddd88f4d22f3f01d313884e5a22190bda7a07a235333fa"
+            "sha256": "7b631c67759858fbd086b015295786d0f2f03506ae9b3981982b73c235af7a6e"
+          },
+          {
+            "path": "dist/workspace/assets/InterVariable.woff2",
+            "sha256": "693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3"
+          },
+          {
+            "path": "dist/workspace/assets/InterVariable-Italic.woff2",
+            "sha256": "e564f652916db6c139570fefb9524a77c4d48f30c92928de9db19b6b5c7a262a"
+          },
+          {
+            "path": "dist/workspace/assets/LICENSE-Inter.txt",
+            "sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a"
           }
         ]
       }

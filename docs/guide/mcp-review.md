@@ -161,7 +161,7 @@ An installed Stele release embeds the workspace entry of its pinned renderer and
 npx stele open --workspace --port 7420 --renderer ../stele-ui/packages/review-ui/dist --no-browser
 ```
 
-A build without an embedded renderer, such as a contributor build from source, refuses `--workspace` without `--renderer` with exit code `2`, before listening. The renderer directory's `workspace/` holds `index.js`, `stylex.css`, and an optional `manifest.json` whose `assets` lists further files, each `assets/<name>` with a `.js`, `.css`, `.woff2`, `.svg`, or `.png` extension. The host serves exactly these files; anything else, or a file that leaves the directory through a symbolic link, is refused before listening or answered `404`.
+A build without an embedded renderer, such as a contributor build from source, refuses `--workspace` without `--renderer` with exit code `2`, before listening. The renderer directory's `workspace/` holds `index.js`, `stylex.css`, and an optional `manifest.json` whose `assets` lists further files, each `assets/<name>` with a `.js`, `.css`, `.woff2`, `.svg`, or `.png` extension. The host serves exactly these files; anything else, or a file that leaves the directory through a symbolic link, is refused before listening or answered `404`. The `full/` entry that a single review (`stele open`) serves may list assets the same way, such as the Inter fonts its stylesheet names; the host serves a `full/assets/` file only when `full/manifest.json` lists it. The MCP Apps document carries its fonts itself, because an MCP host serves no files.
 
 The page loads `workspace/stylex.css` and a host-written module that calls `mount(element, { baseUrl })` from `workspace/index.js`. The renderer requests everything relative to `baseUrl`:
 

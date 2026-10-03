@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 2,
+  "changeId": "serve-review-fonts",
+  "scenarios": {
+    "scn.reviewuiembedding.3b740ce6a8a2": {
+      "evidence": [
+        {
+          "id": "scn.reviewuiembedding.3b740ce6a8a2.unit",
+          "level": "unit",
+          "rationale": "Serving is in-process HTTP over a temporary renderer directory: the content type, the policy header, the listed and unlisted files, and a path escape are all visible without a built renderer or a browser.",
+          "placement": "internal/stele/review_host_fonts_test.go, beside the other review host tests"
+        }
+      ]
+    },
+    "scn.reviewuiembedding.c40d46e9cf94": {
+      "evidence": [
+        {
+          "id": "scn.reviewuiembedding.c40d46e9cf94.unit",
+          "level": "unit",
+          "rationale": "The refusal happens before listening, so a temporary renderer directory with each bad manifest, including a symbolic link, shows the message without a socket.",
+          "placement": "internal/stele/review_host_fonts_test.go, beside the serving test"
+        }
+      ]
+    },
+    "scn.reviewuiembedding.3d736acc1cc0": {
+      "evidence": [
+        {
+          "id": "scn.reviewuiembedding.3d736acc1cc0.unit",
+          "level": "unit",
+          "rationale": "The release check is pure logic over a pin: a stray file in the full entry must fail it, and the committed pin must list the fonts and the license.",
+          "placement": "tests/review-ui-release.test.mts, beside the workspace pin tests"
+        },
+        {
+          "id": "scn.reviewuiembedding.3d736acc1cc0.integration",
+          "level": "integration",
+          "rationale": "A second risk the unit test cannot cover: the build must copy the full entry's assets into the embedded renderer, so only a host over the real embedded files, behind the reviewui build tag, shows the fonts are served from them.",
+          "placement": "internal/stele/review_full_embedded_test.go, beside the embedded full review test"
+        }
+      ]
+    }
+  }
+}

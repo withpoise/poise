@@ -41,6 +41,10 @@ try {
 
   browser = await chromium.launch();
   const page = await browser.newPage();
+  const fontResponses = [];
+  page.on("response", (response) => {
+    if (response.url().endsWith(".woff2")) fontResponses.push(response);
+  });
   await page.goto(opened);
   const ready = page.locator('[data-stele-phase="plan"][data-stele-ready]').first();
   try {
@@ -49,6 +53,13 @@ try {
     process.stderr.write(`page: ${await page.content()}\nhost: ${stderr}\n`);
     throw error;
   }
+  // The host serves the fonts its stylesheet names, as fonts, and the page uses Inter.
+  await page.waitForFunction(() => [...document.fonts].some((face) => face.family.replaceAll('"', "") === "Inter" &&
+    face.status === "loaded"), undefined, { timeout: 15_000 });
+  assert.ok(fontResponses.length > 0 && fontResponses.every((response) => response.status() === 200 &&
+    response.headers()["content-type"] === "font/woff2" && /\/full\/assets\/Inter[A-Za-z-]*\.woff2$/u.test(response.url())),
+  `the host must serve the Inter fonts: ${fontResponses.map((response) => `${response.status()} ${response.url()}`)}`);
+  process.stdout.write("verified stele open serves Inter to the single-review page\n");
   const before = await page.locator("[data-stele-ready]").first().getAttribute("data-stele-ready");
   await page.locator('[data-stele-decision="approve-plan"]').first().click();
   await page.getByRole("button", { name: "Choose approval" }).click();

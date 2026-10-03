@@ -47,17 +47,39 @@ export function validatePin(pin: Pin): Pin {
       fail(`renderer pin workspace entry names ${file}, which is neither an entry file nor an asset`);
     }
   }
+  for (const file of fullFiles(pin)) {
+    if (!["dist/full/index.js", "dist/full/stylex.css"].includes(file.path) && !fullAssetPath.test(file.path) &&
+      !file.path.startsWith("dist/types/")) {
+      fail(`renderer pin full entry names ${file.path}, which is neither an entry file, a manifest, nor an asset`);
+    }
+  }
   return pin;
 }
+
+// The files a release embeds as the single-review entry beyond its entry
+// files: its host manifest and the assets that manifest lists, such as the
+// fonts of its stylesheet. The entry's type declarations stay in the package.
+const fullAssetPath = /^dist\/full\/(?:manifest\.json|assets\/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:js|css|woff2|svg|png|txt))$/u;
 
 // The files a release embeds as the browser workspace entry.
 const workspaceEntryFiles: readonly string[] = ["dist/workspace/index.js", "dist/workspace/stylex.css",
   "dist/workspace/manifest.json"];
-const workspaceAssetPath = /^dist\/workspace\/assets\/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:js|css|woff2|svg|png)$/u;
+const workspaceAssetPath = /^dist\/workspace\/assets\/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:js|css|woff2|svg|png|txt)$/u;
 
 // @implements req.reviewuiembedding.f0696ddccc66
 export function workspaceFiles(pin: Pin): FileDigest[] {
   return pin.manifest.entries.workspace?.files ?? [];
+}
+
+// The files a release embeds as the single-review entry: its entry files, its
+// host manifest, and the assets the manifest lists.
+// @implements req.reviewuiembedding.78f7f969a9cc
+export function fullEntryFiles(pin: Pin): FileDigest[] {
+  return fullFiles(pin).filter((file) => file.path.startsWith("dist/full/"));
+}
+
+function fullFiles(pin: Pin): FileDigest[] {
+  return pin.manifest.entries.full?.files ?? [];
 }
 
 export async function readPin(): Promise<Pin> {
