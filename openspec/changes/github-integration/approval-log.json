@@ -159,6 +159,31 @@
         "scn.githubintegration.d0dea53fc6ed": "Map comments to a scenario, a requirement, and a file - **WHEN** the head commit's delta specification has review comments on a scenario's `THEN` line, on a requirement's text, and on the `## Purpose` heading, and one reply to the first - **THEN** the first comment and its reply map to the scenario's Verification-ID, the second to the requirement's, and the third is `file` with no Verification-ID",
         "scn.githubintegration.fbb71effe9e7": "Turn off labels and reject an unknown key - **WHEN** `github.labels` is `false`, and in another project `github.statuses` is set - **THEN** the first publish sends check runs but no label request, and the second exits with code `2` naming `statuses` and sends nothing"
       }
+    },
+    {
+      "id": "sha256:f170937dfd5116f0092dd930a81df3523c75b3a08892c1186d977c6998435deb",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-03",
+      "via": "agent-confirmed",
+      "revision": "e2cd371976b9167f4541d66a32c7bccbaae1d848",
+      "scope": {
+        "kind": "change",
+        "id": "github-integration"
+      },
+      "reviewDigest": "sha256:84c99f3a90492e43f8dfdd624c0587e64d265144631a988e949dd2c23382298b",
+      "entries": [
+        {
+          "id": "scn.githubintegration.ccf04e052934.unit",
+          "outcome": "approved",
+          "digest": "sha256:30228b99d3f7b25d60220890fb120becc9da451dca7ce169b279a197f424a34c",
+          "scenario": "scn.githubintegration.ccf04e052934",
+          "level": "unit",
+          "rationale": "Conclusion, output text, and annotation mapping are computed from fixture report and summary files; an httptest stand-in records the request bodies so the test compares them exactly."
+        }
+      ],
+      "scenarios": {
+        "scn.githubintegration.ccf04e052934": "Publish a failing change as a failed check with annotations - **WHEN** the report of change `reserve-books` failed with one error on line 12 of its delta specification and one warning on line 40 of a Go file - **THEN** one check run named `Stele / reserve-books` with conclusion `failure` is created on the head commit, its output text equals the summary file byte for byte, and it has a `failure` annotation at the specification line and a `warning` annotation at the Go line"
+      }
     }
   ]
 }

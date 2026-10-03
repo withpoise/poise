@@ -313,6 +313,94 @@
         "scn.agentrequests.e55fe845c0cc": "Let only one of two agents claim a request - **WHEN** two processes claim the same open request at the same time, as `claude-code` and `codex` - **THEN** exactly one claim succeeds, one `request.claimed` event exists, and the other claim is refused naming the successful claimant",
         "scn.agentrequests.e78978099a95": "Refuse an answer from someone else - **WHEN** `codex` answers a request that `claude-code` claimed, and `claude-code` answers with an evidence ID the plan does not have - **THEN** both answers are refused and no event is written"
       }
+    },
+    {
+      "id": "sha256:d54745a9ce637e8b3d3d4f6a28886e09fcc368408e8749aad58480bae4dc1553",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-03",
+      "via": "agent-confirmed",
+      "revision": "e2cd371976b9167f4541d66a32c7bccbaae1d848",
+      "scope": {
+        "kind": "change",
+        "id": "agent-events"
+      },
+      "reviewDigest": "sha256:e1ed601262ab93bbf843550db60e749a19094a6dd1218ac443935fd56affa5a4",
+      "entries": [
+        {
+          "id": "scn.agentevents.4195fa51e8e1.unit",
+          "outcome": "approved",
+          "digest": "sha256:0b2af783f6828089f38beb3b2b77cbd235243ef594194cdcb75470363a5973c9",
+          "scenario": "scn.agentevents.4195fa51e8e1",
+          "level": "unit",
+          "rationale": "The route is a handler on the workspace host; httptest against the handler with a two-change fixture proves filtering and the session's route list."
+        },
+        {
+          "id": "scn.agentevents.88413f732bf4.unit",
+          "outcome": "approved",
+          "digest": "sha256:ebc743d44bc655fcec3c3a4cc1d47aa7ae1c75c34dcf2cd3f6d526049fd22d73",
+          "scenario": "scn.agentevents.88413f732bf4",
+          "level": "unit",
+          "rationale": "Remote provenance comes from hostActor and the Tailscale-User-Login header; an httptest request with the header against a remote-configured handler proves the login and mapped name reach the review.recorded event without a real tailnet."
+        },
+        {
+          "id": "scn.agentevents.97ab3dbdbecb.unit",
+          "outcome": "approved",
+          "digest": "sha256:35eee190f95000ac77c537d46b3c2c57e8553b76ca45191f63eb19e5296f8e4a",
+          "scenario": "scn.agentevents.97ab3dbdbecb",
+          "level": "unit",
+          "rationale": "Isolation from verdicts is a comparison of two in-process check runs on the same temporary project, with and without a malformed events file."
+        },
+        {
+          "id": "scn.agentevents.ed8b993f73e3.unit",
+          "outcome": "approved",
+          "digest": "sha256:8f1b0c8a246a3920c551ead5ea347536f40d9784a1a7bb9213b040cb4b66ac79",
+          "scenario": "scn.agentevents.ed8b993f73e3",
+          "level": "unit",
+          "rationale": "The risk is the shared approval service writing exactly one event with the decision's ID, digest, and provenance; posting to api/approve on an httptest workspace handler over a temporary project reaches that service in process and lets the test compare the event with approval-log.json."
+        },
+        {
+          "id": "scn.agentrequests.2b4ba6d867c9.unit",
+          "outcome": "approved",
+          "digest": "sha256:f036b83e9cd2c9de8dd9fc21268bea6ae2af32fa05ebd60090175f997f60cbf7",
+          "scenario": "scn.agentrequests.2b4ba6d867c9",
+          "level": "unit",
+          "rationale": "Requester identity and terminal-state checks are branches before any write; in process with another reviewer and a done request proves both refusals and no new event."
+        },
+        {
+          "id": "scn.agentrequests.5ff8e9bb77ed.unit",
+          "outcome": "approved",
+          "digest": "sha256:f1c480c7b8363924f2eb73e06f1f59f0006ca25bfa2f4bfd8bf6c7648d3e2258",
+          "scenario": "scn.agentrequests.5ff8e9bb77ed",
+          "level": "unit",
+          "rationale": "Creation is target resolution against a composed snapshot plus a write; posting to the httptest workspace handler over a fixture with a failing evidence entry proves the stored request, its requester, and the created event."
+        },
+        {
+          "id": "scn.agentrequests.71defde4b418.unit",
+          "outcome": "approved",
+          "digest": "sha256:635b3afdf2e5c50f5638d8b656e1e5e2be013dec6eef917b3b83834e5a352305",
+          "scenario": "scn.agentrequests.71defde4b418",
+          "level": "unit",
+          "rationale": "The guard sits in the shared approval service; the in-process approve command with --confirmed-in-chat while a request is claimed, compared with the httptest browser approval, proves the refusal, unchanged files, and the allowed human path."
+        },
+        {
+          "id": "scn.agentrequests.ae45d4ff0239.unit",
+          "outcome": "approved",
+          "digest": "sha256:bdc8c9af52056ff8c8995719880dc303676a5f0bfeda18d8b20654122ddbe71f",
+          "scenario": "scn.agentrequests.ae45d4ff0239",
+          "level": "unit",
+          "rationale": "Withdrawal is one more transition in the state fold plus a guard in answer; withdrawing a claimed request in process and then answering proves the event, the state, and the refused answer."
+        }
+      ],
+      "scenarios": {
+        "scn.agentevents.4195fa51e8e1": "List a change's events in the workspace - **WHEN** the browser requests `api/events?change=reserve-books` from a workspace host whose project has events for two changes - **THEN** the response holds only the events of `reserve-books`, in feed order, and the session lists `api/events`",
+        "scn.agentevents.88413f732bf4": "Record who decided through the remote review - **WHEN** a reviewer whose tailnet login is `maya@example.com` records changes requested with the note \"Split the due-date rule\" through the remote workspace host - **THEN** one `review.recorded` event is written with `actor.via` `remote-review`, `actor.login` `maya@example.com`, the mapped reviewer name, decision `changes-requested`, phase `implementation`, and the note",
+        "scn.agentevents.97ab3dbdbecb": "Ignore a malformed event in verification - **WHEN** `stele check --change reserve-books` runs once without and once with a malformed file in the change's `events/` directory - **THEN** both runs have the same verdict, findings, and exit code",
+        "scn.agentevents.ed8b993f73e3": "Record a browser plan approval - **WHEN** a reviewer approves two plan entries of `reserve-books` in the browser review at digest `D` - **THEN** one `plan.approved` event of change `reserve-books` is written with `actor.via` `local-review`, `digest` `D`, the decision ID that `approval-log.json` records, and both evidence IDs as approved",
+        "scn.agentrequests.2b4ba6d867c9": "Refuse a withdrawal by someone else - **WHEN** another reviewer withdraws an open request, and the requester withdraws a request that is already `done` - **THEN** both withdrawals are refused and no event is written",
+        "scn.agentrequests.5ff8e9bb77ed": "Ask an agent to fix an attention item - **WHEN** a reviewer in the browser workspace asks an agent to fix the `EVIDENCE_FAILED` attention item of scenario `S` of `reserve-books` at the displayed digest, with the note \"The hold test fails when the last copy is on loan\" - **THEN** a `fix-attention` request file is written with that target, note, digest, and requester `local-review`, and a `request.created` event names it",
+        "scn.agentrequests.71defde4b418": "Refuse an agent approval while a request is claimed - **WHEN** a request of `reserve-books` is claimed and an agent runs `stele approve --change reserve-books --confirmed-in-chat --expect-digest D` - **THEN** the approval is refused, `linkage-plan.json` and `approval-log.json` are byte-identical, and no event is written, while the same approval from the browser review is recorded",
+        "scn.agentrequests.ae45d4ff0239": "Withdraw a claimed request - **WHEN** the reviewer who asked for a request withdraws it after `claude-code` claimed it, and `claude-code` then answers it - **THEN** a `request.withdrawn` event is written, the request is listed `withdrawn`, and the answer is refused and writes nothing"
+      }
     }
   ]
 }
