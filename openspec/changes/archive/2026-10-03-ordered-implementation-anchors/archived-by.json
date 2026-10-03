@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "change": "ordered-implementation-anchors",
+  "digest": "sha256:e6a6f1fdf7e9bd6e3aed806307504982f1d23571bf6b73f00a87f70e746c2660",
+  "revision": "9743f43665a029a0f25c61e7d80dbe5f32c3bb26",
+  "date": "2026-10-03T09:56:45Z",
+  "actor": {
+    "reviewer": "jensvansteen",
+    "via": "agent-confirmed"
+  }
+}
