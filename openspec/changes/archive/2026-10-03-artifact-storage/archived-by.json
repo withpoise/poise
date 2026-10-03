@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "change": "artifact-storage",
+  "digest": "sha256:c40df3e967b7930e80b6ab31baa7fcc73f6eac8429c507ec2acf80afc4430f18",
+  "revision": "96223fc3abeffee9d424348c5849381ba63bbd36",
+  "date": "2026-10-03T13:34:32Z",
+  "actor": {
+    "reviewer": "jensvansteen",
+    "via": "agent-confirmed"
+  }
+}
