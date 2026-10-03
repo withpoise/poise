@@ -8,17 +8,15 @@
           "id": "scn.reviewuiembedding.3b740ce6a8a2.unit",
           "level": "unit",
           "rationale": "Serving is in-process HTTP over a temporary renderer directory: the content type, the policy header, the listed and unlisted files, and a path escape are all visible without a built renderer or a browser.",
-          "placement": "internal/stele/review_host_fonts_test.go, beside the other review host tests"
-        }
-      ]
-    },
-    "scn.reviewuiembedding.c40d46e9cf94": {
-      "evidence": [
-        {
-          "id": "scn.reviewuiembedding.c40d46e9cf94.unit",
-          "level": "unit",
-          "rationale": "The refusal happens before listening, so a temporary renderer directory with each bad manifest, including a symbolic link, shows the message without a socket.",
-          "placement": "internal/stele/review_host_fonts_test.go, beside the serving test"
+          "placement": "internal/stele/review_host_fonts_test.go, beside the other review host tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:e0bc6f115d6d5cc18212cf41c3d91c805b40788d311d640b20bda7c95bc00a4c",
+            "via": "agent-confirmed",
+            "revision": "14e86e6a8360d286220a8077c8a1c543739b0d78",
+            "decision": "sha256:e13b56271c0e387deb6ec6b62ddfe472cdedd322826c1263bc8132c99f802b66"
+          }
         }
       ]
     },
@@ -28,13 +26,47 @@
           "id": "scn.reviewuiembedding.3d736acc1cc0.unit",
           "level": "unit",
           "rationale": "The release check is pure logic over a pin: a stray file in the full entry must fail it, and the committed pin must list the fonts and the license.",
-          "placement": "tests/review-ui-release.test.mts, beside the workspace pin tests"
+          "placement": "tests/review-ui-release.test.mts, beside the workspace pin tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:809f95da6bcd9d822ab1cf454d99b4738e55b0b8d51280d6882258065e328105",
+            "via": "agent-confirmed",
+            "revision": "14e86e6a8360d286220a8077c8a1c543739b0d78",
+            "decision": "sha256:e13b56271c0e387deb6ec6b62ddfe472cdedd322826c1263bc8132c99f802b66"
+          }
         },
         {
           "id": "scn.reviewuiembedding.3d736acc1cc0.integration",
           "level": "integration",
           "rationale": "A second risk the unit test cannot cover: the build must copy the full entry's assets into the embedded renderer, so only a host over the real embedded files, behind the reviewui build tag, shows the fonts are served from them.",
-          "placement": "internal/stele/review_full_embedded_test.go, beside the embedded full review test"
+          "placement": "internal/stele/review_full_embedded_test.go, beside the embedded full review test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:2e9282056b0e3790871cd923c9f82ca3d3bface4dae9c2c1d767b8b72c2159b7",
+            "via": "agent-confirmed",
+            "revision": "14e86e6a8360d286220a8077c8a1c543739b0d78",
+            "decision": "sha256:e13b56271c0e387deb6ec6b62ddfe472cdedd322826c1263bc8132c99f802b66"
+          }
+        }
+      ]
+    },
+    "scn.reviewuiembedding.c40d46e9cf94": {
+      "evidence": [
+        {
+          "id": "scn.reviewuiembedding.c40d46e9cf94.unit",
+          "level": "unit",
+          "rationale": "The refusal happens before listening, so a temporary renderer directory with each bad manifest, including a symbolic link, shows the message without a socket.",
+          "placement": "internal/stele/review_host_fonts_test.go, beside the serving test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:d1e20813847dacef45d09716c6b17d7e7ba1ef655c44b28c519a6cf35d9ba818",
+            "via": "agent-confirmed",
+            "revision": "14e86e6a8360d286220a8077c8a1c543739b0d78",
+            "decision": "sha256:e13b56271c0e387deb6ec6b62ddfe472cdedd322826c1263bc8132c99f802b66"
+          }
         }
       ]
     }
