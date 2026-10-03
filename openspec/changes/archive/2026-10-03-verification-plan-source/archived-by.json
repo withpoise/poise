@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "change": "verification-plan-source",
+  "digest": "sha256:ec71f0715c5a6d9459e8bce3901d042c630c3b6de68f184201f3f59127e4f569",
+  "revision": "3c143ea52a041ef76518cc567d35cc7bf1245f33",
+  "date": "2026-10-03T16:02:26Z",
+  "actor": {
+    "reviewer": "jensvansteen",
+    "via": "agent-confirmed"
+  }
+}
