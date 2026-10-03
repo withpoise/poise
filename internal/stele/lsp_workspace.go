@@ -100,7 +100,9 @@ func scanLSPFiles(root string, sources func(string) bool) map[string]*lspFileEnt
 		}
 	}
 	for _, directory := range presentFolders(diskFiles{}, root, lspTrackedRoots()) {
-		for _, path := range walkFiles(filepath.Join(root, directory), func(string) bool { return true }) {
+		for _, path := range projectWalk(diskFiles{}, root, filepath.Join(root, directory), func(string) bool {
+			return true
+		}) {
 			add(path)
 		}
 	}
@@ -138,26 +140,52 @@ func (files *lspFiles) keys() []string {
 }
 
 // update re-reads one file's state from disk: a new or changed file is listed
-// without content, and a missing one is dropped with everything below it.
+// without content, and a missing one is dropped with everything below it. A
+// stele.config.json below the root makes its folder a nested Stele project:
+// when it appears, the folder's files are dropped, and when it disappears,
+// they are read again.
+//
+// @implements req.verificationscope.aea4dec07fe8 Follow nested Stele projects in the editor
 func (files *lspFiles) update(relative string) {
 	files.sorted = nil
 	path := filepath.Join(files.root, filepath.FromSlash(relative))
 	info, err := os.Stat(path)
 	switch {
 	case err == nil && info.IsDir():
-		for _, file := range walkFiles(path, func(string) bool { return true }) {
+		for _, file := range projectWalk(diskFiles{}, files.root, path, func(string) bool { return true }) {
 			files.update(repositoryPath(files.root, file))
 		}
-	case err == nil && trackedPath(relative, files.sources):
+	case err == nil && files.tracks(relative):
 		files.entries[relative] = &lspFileEntry{size: info.Size(), modTime: info.ModTime()}
 	default:
-		delete(files.entries, relative)
-		for key := range files.entries {
-			if strings.HasPrefix(key, relative+"/") {
-				delete(files.entries, key)
-			}
+		files.drop(relative)
+	}
+	folder := filepath.ToSlash(filepath.Dir(filepath.FromSlash(relative)))
+	switch {
+	case filepath.Base(relative) != projectConfigFile || folder == ".":
+	case err == nil:
+		files.drop(folder)
+	default:
+		files.update(folder)
+	}
+}
+
+// drop removes a path and everything below it from the listing.
+func (files *lspFiles) drop(relative string) {
+	delete(files.entries, relative)
+	for key := range files.entries {
+		if strings.HasPrefix(key, relative+"/") {
+			delete(files.entries, key)
 		}
 	}
+}
+
+// tracks reports whether the snapshot keeps a repository path: a tracked
+// path outside every nested Stele project.
+func (files *lspFiles) tracks(relative string) bool {
+	path := filepath.Join(files.root, filepath.FromSlash(relative))
+	return trackedPath(relative, files.sources) &&
+		newNestedProjects(diskFiles{}, files.root).holding(filepath.Dir(path)) == ""
 }
 
 // refresh compares the listing with the disk by size and modification time

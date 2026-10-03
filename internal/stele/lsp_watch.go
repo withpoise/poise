@@ -101,7 +101,7 @@ func (server *lspServer) documentChanged(method string, raw json.RawMessage) {
 		delete(server.documents, path)
 	}
 	project, relative, found := server.projectOf(path)
-	if !found || !trackedPath(relative, project.files.sources) {
+	if !found || !project.files.tracks(relative) {
 		return
 	}
 	if method == "textDocument/didSave" {

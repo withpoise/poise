@@ -218,23 +218,23 @@ func inputFiles(repo repoFiles, root string, set languageSet) []string {
 	accept := digestSource(set)
 	files := make([]string, 0)
 	for _, directory := range presentFolders(repo, root, digestScanRoots) {
-		files = append(files, repo.walk(filepath.Join(root, directory), accept)...)
+		files = append(files, projectWalk(repo, root, filepath.Join(root, directory), accept)...)
 	}
 	// Target folders outside the conventional roots are inputs too; a target
 	// at the project root adds nothing, so generated artifacts stay out.
 	for _, directory := range configuredTargetRoots(repo, root) {
 		if directory != "." {
-			files = append(files, repo.walk(filepath.Join(root, directory), accept)...)
+			files = append(files, projectWalk(repo, root, filepath.Join(root, directory), accept)...)
 		}
 	}
 	// So are the Swift files of Xcode project folders.
 	for _, directory := range xcodeProjectFolders(repo, root) {
-		files = append(files, repo.walk(filepath.Join(root, directory), isSwiftFile)...)
+		files = append(files, projectWalk(repo, root, filepath.Join(root, directory), isSwiftFile)...)
 	}
 	// So are the folders of test runners, without their test output.
 	for _, directory := range configuredTestRunners(repo, root).scanRoots() {
 		if directory != "." {
-			files = append(files, runnerFolderFiles(repo, filepath.Join(root, directory), accept)...)
+			files = append(files, runnerFolderFiles(repo, root, filepath.Join(root, directory), accept)...)
 		}
 	}
 	files = append(files, rootGoFiles(repo, root)...)

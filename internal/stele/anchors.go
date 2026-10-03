@@ -67,7 +67,7 @@ func discoverAnchorFiles(repo repoFiles, root string, set languageSet) []anchorF
 		found[path] = found[path] || codeAllowed
 	}
 	for _, directory := range presentFolders(repo, root, anchorScanRoots) {
-		for _, file := range repo.walk(filepath.Join(root, directory), set.handles) {
+		for _, file := range projectWalk(repo, root, filepath.Join(root, directory), set.handles) {
 			add(file, !slices.Contains(testOnlyRoots, directory))
 		}
 	}
@@ -75,7 +75,7 @@ func discoverAnchorFiles(repo repoFiles, root string, set languageSet) []anchorF
 		add(file, true)
 	}
 	for _, directory := range configuredTargetRoots(repo, root) {
-		for _, file := range repo.walk(filepath.Join(root, directory), set.handles) {
+		for _, file := range projectWalk(repo, root, filepath.Join(root, directory), set.handles) {
 			relative, _ := relativePath(root, file)
 			slashed := filepath.ToSlash(relative)
 			add(file, !strings.HasPrefix(slashed, "tests/") && !strings.HasPrefix(slashed, "Tests/"))
@@ -83,7 +83,7 @@ func discoverAnchorFiles(repo repoFiles, root string, set languageSet) []anchorF
 	}
 	runners := configuredTestRunners(repo, root)
 	for _, directory := range runners.scanRoots() {
-		for _, file := range runnerFolderFiles(repo, filepath.Join(root, directory), set.handles) {
+		for _, file := range runnerFolderFiles(repo, root, filepath.Join(root, directory), set.handles) {
 			add(file, true)
 		}
 	}

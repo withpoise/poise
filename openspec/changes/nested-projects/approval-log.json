@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:b67ac128532b80f8a5a5b816923fb336f08acc4d7864e5acc4849c0b170d9bd6",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-03",
+      "via": "agent-confirmed",
+      "revision": "ea85d94c835f7449f47c0188d79e3af1e2ad07f4",
+      "scope": {
+        "kind": "change",
+        "id": "nested-projects"
+      },
+      "reviewDigest": "sha256:f1d7c5b4873d4c9f1ca8e222a91708cb0c2a1830dfe925d32c959a09ba9d3d4b",
+      "entries": [
+        {
+          "id": "scn.verificationscope.4a51e562223a.unit",
+          "outcome": "approved",
+          "digest": "sha256:c06f68505d34ae1e8b322a61b657ced36774fcc85bbc4a5cbab532adc8fcf518",
+          "scenario": "scn.verificationscope.4a51e562223a",
+          "level": "unit",
+          "rationale": "The risk is that the skip silently drops declared fixture inputs; the scoped input set and its digest are computed in process from a temporary project with stub adapter answers."
+        },
+        {
+          "id": "scn.verificationscope.afa6f3353529.unit",
+          "outcome": "approved",
+          "digest": "sha256:876f53e4e819879cede228802e0448b1511de828a5c19ff6b8fc5bf83a6be376",
+          "scenario": "scn.verificationscope.afa6f3353529",
+          "level": "unit",
+          "rationale": "Which folders the scans enter is decided by the walk over a temporary project; a stub language adapter reports the anchors, so anchors, the dangling check, the repository input set, and its digest after an edit are all observable in process without any outside tool."
+        },
+        {
+          "id": "scn.verificationscope.bbe4fc72b474.unit",
+          "outcome": "approved",
+          "digest": "sha256:3547e400be7b6a3f014de18f08c10d6d72fd7d927f0b4bf85ee8de08620fd5cc",
+          "scenario": "scn.verificationscope.bbe4fc72b474",
+          "level": "unit",
+          "rationale": "The risk is a stale snapshot after a stele.config.json appears or disappears; the in-process language server harness sends the change notifications and reads the index, as the existing watch tests do."
+        },
+        {
+          "id": "scn.verificationscope.bed0e439ba96.unit",
+          "outcome": "approved",
+          "digest": "sha256:dd90587c92c106f89edd5ff35043a425297995e526ec8e7cc990ae4144b165ee",
+          "scenario": "scn.verificationscope.bed0e439ba96",
+          "level": "unit",
+          "rationale": "The warning, its location, and the absence of a failure come from the verification pipeline over a temporary project and configuration; nothing outside the process is involved."
+        }
+      ],
+      "scenarios": {
+        "scn.verificationscope.4a51e562223a": "Keep a nested project's files that an inputs entry names - **WHEN** an `inputs` entry selects `tests/cart.test.mts` with its `tests` globs and declares `files: [\"tests/fixtures/**\"]`, and `tests/fixtures/inner/` is a nested project - **THEN** the scoped input set of the execution of `tests/cart.test.mts` contains the files of `tests/fixtures/inner/`, and editing one of them changes that input set's digest",
+        "scn.verificationscope.afa6f3353529": "Leave a nested project's anchors and files out - **WHEN** a project has `src/cart.ts` with `@implements` and `tests/cart.test.mts` with `@verifies` for identities its own specifications declare, a target `web` with `paths: [\"web/**\"]` and `web/app.ts` with an `@implements` anchor, and two nested projects, `tests/fixtures/inner/` and `web/demo/`, each with its own `stele.config.json` and source and test files whose anchors name identities that only the nested projects declare - **THEN** the scanner records the anchors of `src/cart.ts`, `tests/cart.test.mts`, and `web/app.ts` and none from the nested projects, verification reports no `ANCHOR_DANGLING` and no diagnostic for the nested identities, the repository input set contains no file of the nested projects, and editing a file of a nested project changes neither the anchors nor the repository input digest",
+        "scn.verificationscope.bbe4fc72b474": "Follow a nested project that appears and disappears in the editor - **WHEN** the language server indexes a project whose `src/legacy/` folder holds anchors and whose `tests/fixtures/inner/` is a nested project, and then a `stele.config.json` is created in `src/legacy/` and later deleted, each followed by a file change notification - **THEN** the index never lists the anchors of `tests/fixtures/inner/`, no longer lists the anchors of `src/legacy/` after the file is created, and lists them again after it is deleted",
+        "scn.verificationscope.bed0e439ba96": "Warn about a configured path inside a nested project - **WHEN** target `web` has `paths: [\"web/**\"]`, target `demo` has `paths: [\"web/demo/src/**\"]`, a runner entry has `match: [\"tests/fixtures/inner/**/*.test.mts\"]`, and `web/demo/` and `tests/fixtures/inner/` are nested projects - **THEN** verification reports one `CONFIG_PATH_NESTED_PROJECT` warning for `web/demo/src/**` naming target `demo` and `web/demo`, and one for the runner pattern naming `tests/fixtures/inner`, each with `stele.config.json` and the pattern's line, reports nothing for `web/**`, scans no file below either nested project, and does not fail for these warnings"
+      }
+    }
+  ]
+}

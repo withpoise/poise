@@ -24,7 +24,7 @@ Many products build one behavior in several places: an iOS and an Android app, a
 }
 ```
 
-In `paths`, `*` matches within one path segment and `**` any number of segments. Paths of different targets may overlap, for shared code such as a Kotlin Multiplatform module. A target name is lowercase, and `unit`, `integration`, and `e2e` are reserved for levels. `evidenceOnly` marks a target that proves behavior without implementing it, such as an end-to-end suite.
+In `paths`, `*` matches within one path segment and `**` any number of segments. Paths of different targets may overlap, for shared code such as a Kotlin Multiplatform module. A target name is lowercase, and `unit`, `integration`, and `e2e` are reserved for levels. `evidenceOnly` marks a target that proves behavior without implementing it, such as an end-to-end suite. A folder below a target's paths that holds its own `stele.config.json` is a [nested Stele project](/reference/language-adapters#nested-stele-projects) and is skipped; a pattern that lies entirely inside one reports `CONFIG_PATH_NESTED_PROJECT`.
 
 ## What Stele checks per target
 

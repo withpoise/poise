@@ -117,7 +117,7 @@ func presentFolders(repo repoFiles, root string, folders []string) []string {
 func xcodeAnchorFiles(repo repoFiles, root string, set languageSet) []string {
 	files := make([]string, 0)
 	for _, directory := range xcodeProjectFolders(repo, root) {
-		files = append(files, repo.walk(filepath.Join(root, directory), func(file string) bool {
+		files = append(files, projectWalk(repo, root, filepath.Join(root, directory), func(file string) bool {
 			return isSwiftFile(file) && set.handles(file)
 		})...)
 	}

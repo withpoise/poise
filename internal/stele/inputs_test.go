@@ -486,3 +486,54 @@ func TestStaleReasonsSummarizeAndMerge(t *testing.T) {
 		t.Fatalf("capped = %d of %d", len(files.Files), files.Total)
 	}
 }
+
+// @verifies scn.verificationscope.4a51e562223a.unit
+func TestDeclaredInputsReachIntoANestedProject(t *testing.T) {
+	root, _ := scopedProject(t, map[string]any{
+		"inputs": []any{map[string]any{
+			"tests": []string{"tests/cart.test.ts"}, "files": []string{"tests/fixtures/**"},
+		}},
+	})
+	writeFixture(t, root, "tests/cart.test.ts", "function testCart() {}\n")
+	nestedProject(t, root, "tests/fixtures/inner")
+	evidence := ranNow(t, root, TestExecution{Path: "tests/cart.test.ts"})
+	set := inputSetOf(t, evidence, evidence.Executions[0])
+	for _, file := range []string{
+		"tests/fixtures/inner/src/inner.ts", "tests/fixtures/inner/stele.config.json",
+		"tests/fixtures/inner/tests/inner.test.ts",
+	} {
+		if _, found := set.Files[file]; !found {
+			t.Fatalf("the input set misses %s: %v", file, slices.Sorted(maps.Keys(set.Files)))
+		}
+	}
+	writeFixture(t, root, "tests/fixtures/inner/src/inner.ts", "function changed() {}\n")
+	reason := judgedNow(t, root, evidence).reason(evidence.Executions[0])
+	if reason == nil || reason.summary() != "stale: tests/fixtures/inner/src/inner.ts changed" {
+		t.Fatalf("reason = %#v", reason)
+	}
+}
+
+func TestResolvedFoldersLeaveOutNestedProjects(t *testing.T) {
+	root, _ := scopedProject(t, nil)
+	writeFixture(t, root, "src/cart.ts", "function cart() {}\n")
+	nestedProject(t, root, "src/vendor")
+	writeFixture(t, root, "pkg/money/money.go", "package money\n")
+	writeFixture(t, root, "pkg/money/testdata/case.json", "{}\n")
+	writeFixture(t, root, "pkg/money/demo/stele.config.json", "{}\n")
+	writeFixture(t, root, "pkg/money/demo/demo.json", "{}\n")
+	inputs, err := newInputContext(diskFiles{}, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if files := inputs.expand("src"); !slices.Equal(files, []string{"src/cart.ts"}) {
+		t.Fatalf("expand(src) = %v", files)
+	}
+	if files := inputs.expand("pkg/money"); !slices.Equal(files, []string{
+		"pkg/money/money.go", "pkg/money/testdata/case.json",
+	}) {
+		t.Fatalf("expand(pkg/money) = %v", files)
+	}
+	if !slices.Contains(inputs.allFiles(), "src/vendor/src/inner.ts") {
+		t.Fatal("declared inputs no longer see nested projects")
+	}
+}
