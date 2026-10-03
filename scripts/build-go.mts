@@ -3,7 +3,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { cachedArchive, readPin as readLanguagePin, stage as stageLanguages } from "./languages-release.mts";
-import { downloadAndVerify, readPin, workspaceFiles } from "./review-ui-release.mts";
+import { downloadAndVerify, fullEntryFiles, readPin, workspaceFiles } from "./review-ui-release.mts";
 
 const root: string = path.resolve(import.meta.dirname, "..");
 const dist: string = path.join(root, "dist");
@@ -87,10 +87,11 @@ if (withRenderer) {
       throw new Error("release-only renderer rejection tests failed");
     }
     const pin = await readPin();
-    // The browser workspace entry is embedded whole: its entry files and
-    // every asset the pin lists for it.
-    const files = ["dist/compact/index.js", "dist/compact/stylex.css", "dist/full/index.js",
-      "dist/full/stylex.css", "dist/mcp/index.html", ...workspaceFiles(pin).map((file) => file.path)];
+    // The browser workspace and the single-review entries are embedded
+    // whole: their entry files and every asset, such as a font, the pin
+    // lists for them. The MCP document carries its fonts itself.
+    const files = [...new Set(["dist/compact/index.js", "dist/compact/stylex.css", "dist/mcp/index.html",
+      ...fullEntryFiles(pin).map((file) => file.path), ...workspaceFiles(pin).map((file) => file.path)])];
     for (const file of files) {
       const destination = path.join(embedded, file.slice("dist/".length));
       mkdirSync(path.dirname(destination), { recursive: true });

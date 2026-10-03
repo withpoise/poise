@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:e13b56271c0e387deb6ec6b62ddfe472cdedd322826c1263bc8132c99f802b66",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-03",
+      "via": "agent-confirmed",
+      "revision": "14e86e6a8360d286220a8077c8a1c543739b0d78",
+      "scope": {
+        "kind": "change",
+        "id": "serve-review-fonts"
+      },
+      "reviewDigest": "sha256:87ddcadea6ed4ea3b24c3aae228175bfec918cec805094e684a7be6cb0bf31e7",
+      "entries": [
+        {
+          "id": "scn.reviewuiembedding.3b740ce6a8a2.unit",
+          "outcome": "approved",
+          "digest": "sha256:e0bc6f115d6d5cc18212cf41c3d91c805b40788d311d640b20bda7c95bc00a4c",
+          "scenario": "scn.reviewuiembedding.3b740ce6a8a2",
+          "level": "unit",
+          "rationale": "Serving is in-process HTTP over a temporary renderer directory: the content type, the policy header, the listed and unlisted files, and a path escape are all visible without a built renderer or a browser."
+        },
+        {
+          "id": "scn.reviewuiembedding.3d736acc1cc0.unit",
+          "outcome": "approved",
+          "digest": "sha256:809f95da6bcd9d822ab1cf454d99b4738e55b0b8d51280d6882258065e328105",
+          "scenario": "scn.reviewuiembedding.3d736acc1cc0",
+          "level": "unit",
+          "rationale": "The release check is pure logic over a pin: a stray file in the full entry must fail it, and the committed pin must list the fonts and the license."
+        },
+        {
+          "id": "scn.reviewuiembedding.3d736acc1cc0.integration",
+          "outcome": "approved",
+          "digest": "sha256:2e9282056b0e3790871cd923c9f82ca3d3bface4dae9c2c1d767b8b72c2159b7",
+          "scenario": "scn.reviewuiembedding.3d736acc1cc0",
+          "level": "integration",
+          "rationale": "A second risk the unit test cannot cover: the build must copy the full entry's assets into the embedded renderer, so only a host over the real embedded files, behind the reviewui build tag, shows the fonts are served from them."
+        },
+        {
+          "id": "scn.reviewuiembedding.c40d46e9cf94.unit",
+          "outcome": "approved",
+          "digest": "sha256:d1e20813847dacef45d09716c6b17d7e7ba1ef655c44b28c519a6cf35d9ba818",
+          "scenario": "scn.reviewuiembedding.c40d46e9cf94",
+          "level": "unit",
+          "rationale": "The refusal happens before listening, so a temporary renderer directory with each bad manifest, including a symbolic link, shows the message without a socket."
+        }
+      ],
+      "scenarios": {
+        "scn.reviewuiembedding.3b740ce6a8a2": "Serve the fonts a single-review page names - **WHEN** the single-review host runs over a renderer whose `full` manifest lists `assets/InterVariable.woff2` and the page requests it, an unlisted asset in the same directory, and a path that leaves the directory - **THEN** the host serves the listed font with content type `font/woff2` and the content security policy that allows fonts from the host only, and answers not found for the others",
+        "scn.reviewuiembedding.3d736acc1cc0": "Embed the single-review fonts in a release - **WHEN** a release build embeds a pinned renderer whose `full` entry lists fonts, or the pin names a stray file in its `full` entry - **THEN** the embedded `full` entry holds its manifest, fonts, and license with the pinned bytes, and the release check fails on the stray file before any executable is produced",
+        "scn.reviewuiembedding.c40d46e9cf94": "Refuse an unusable asset manifest - **WHEN** the `full` entry's manifest lists a missing file, a path with a directory or `..`, a file type that is not allowed, or a symbolic link that leaves the renderer - **THEN** the host names the problem and does not listen"
+      }
+    }
+  ]
+}

@@ -147,6 +147,10 @@ window.addEventListener("message", async (event) => {
   browser = await chromium.launch();
   const page = await browser.newPage();
   const app = page.frameLocator("#app");
+  const fontRequests = [];
+  page.on("request", (request) => {
+    if (/\.woff2(?:$|\?)/u.test(request.url())) fontRequests.push(request.url());
+  });
 
   const navigation = await page.goto(`${origin}/host.html?phase=plan`);
   assert.equal(navigation.status(), 200, await page.locator("body").textContent());
@@ -156,6 +160,12 @@ window.addEventListener("message", async (event) => {
     process.stderr.write(`host: ${await page.content()}\niframe: ${await app.locator("body").textContent()}\nserver: ${stderr}\n`);
     throw error;
   }
+  // The document carries Inter and adds it from bytes: no font request, and a loaded face.
+  await page.waitForFunction(() => [...(window.frames[0]?.document.fonts ?? [])].some((face) =>
+    face.family.replaceAll('"', "") === "Inter" && face.status === "loaded"), undefined, { timeout: 10_000 });
+  assert.deepEqual(fontRequests, [], "the MCP document must not request a font file");
+  assert.ok(!document.includes("assets/InterVariable"), "the MCP document must not name a font file");
+  process.stdout.write("verified the MCP Apps document carries Inter without a font request\n");
   assert.equal(await app.locator("[data-stele-scope]").first().getAttribute("data-stele-scope"), "change:example");
   const planDigest = await app.locator("[data-stele-ready]").first().getAttribute("data-stele-ready");
   await app.locator('[data-stele-action="approve-plan"]').first().click();

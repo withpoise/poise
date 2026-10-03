@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The embedded review renderer is `@stele/review-ui` `0.1.0-rc.11`, which self-hosts the Inter variable fonts (SIL Open Font License 1.1). The workspace host serves the fonts its manifest lists, as before. `stele open` and `stele_open_full_review` now serve the assets the `full` renderer entry's `manifest.json` lists, such as the fonts, as `full/assets/<name>` with content type `font/woff2`, under the same guards and content security policy (`font-src 'self'`) as every other response, and nothing else under `full/assets/`; the host checks every listed asset before listening. The MCP Apps document carries Inter inline and adds it from bytes, so it needs no font source from the MCP host. Release builds embed the whole `full` entry (manifest, fonts, and the font license), and the release check refuses a stray file in it.
+
 ## 0.1.0-rc.24 — Release candidate
 
 - The embedded review renderer is `@stele/review-ui` `0.1.0-rc.10`: grouped plan approval and UI mapping approval in the browser, code spans rendered before the literal checks, wrapped scenario steps kept whole, numbers set apart only as quantities, implementation links shown as on the specification page, black stacked titles, and no Stores view.

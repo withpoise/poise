@@ -95,20 +95,21 @@ var workspaceBuiltinRoutes = []string{
 }
 
 // checkReviewRenderer requires every entry file the host serves to be a
-// regular file inside the renderer, and, for a workspace host, every asset
-// its manifest lists.
+// regular file inside the renderer, and every asset its manifest lists.
+// A single-review renderer may list assets such as the fonts of its
+// stylesheet; one without a manifest.json lists none.
 //
 // @implements req.workspacehost.53b2c305f484
+// @implements req.reviewuiembedding.78f7f969a9cc
 func checkReviewRenderer(config reviewHostConfig) error {
+	names := []string{"index.js", "stylex.css"}
 	if !config.workspace {
+		names = names[:0]
 		for _, asset := range reviewHostAssets {
-			if err := checkRendererFile(config, asset[0]); err != nil {
-				return err
-			}
+			names = append(names, asset[0])
 		}
-		return nil
 	}
-	for _, name := range []string{"index.js", "stylex.css"} {
+	for _, name := range names {
 		if err := checkRendererFile(config, name); err != nil {
 			return err
 		}
@@ -119,7 +120,7 @@ func checkReviewRenderer(config reviewHostConfig) error {
 	}
 	for _, asset := range manifest.Assets {
 		if !workspaceAssetPattern.MatchString(asset) {
-			return fmt.Errorf("the workspace renderer manifest lists %q, which is not an allowed asset", asset)
+			return fmt.Errorf("the review renderer manifest lists %q, which is not an allowed asset", asset)
 		}
 		if err := checkRendererFile(config, asset); err != nil {
 			return err
@@ -144,7 +145,7 @@ func checkRendererFile(config reviewHostConfig, name string) error {
 	return nil
 }
 
-// readWorkspaceManifest reads the optional manifest of a workspace entry.
+// readWorkspaceManifest reads the optional manifest of a renderer entry.
 func readWorkspaceManifest(config reviewHostConfig) (workspaceManifest, error) {
 	var manifest workspaceManifest
 	content, err := fs.ReadFile(config.renderer, "manifest.json")
@@ -152,7 +153,7 @@ func readWorkspaceManifest(config reviewHostConfig) (workspaceManifest, error) {
 		return manifest, nil
 	}
 	if err != nil || json.Unmarshal(content, &manifest) != nil {
-		return manifest, errors.New("the workspace renderer has an unreadable manifest.json")
+		return manifest, errors.New("the review renderer has an unreadable manifest.json")
 	}
 	return manifest, nil
 }
@@ -283,6 +284,18 @@ func (host *reviewHostHandler) routeContext(request *http.Request) hostRouteCont
 	return hostRouteContext{Root: host.config.root, Backend: host.config.backend, Actor: host.actor(request)}
 }
 
+// listedAssetType is the content type of an asset the renderer's current
+// manifest.json lists, or empty for any other name.
+func listedAssetType(config reviewHostConfig, name string) string {
+	if !workspaceAssetPattern.MatchString(name) {
+		return ""
+	}
+	if manifest, err := readWorkspaceManifest(config); err == nil && slices.Contains(manifest.Assets, name) {
+		return workspaceAssetTypes[path.Ext(name)]
+	}
+	return ""
+}
+
 // serveWorkspaceFile serves an entry file of the workspace renderer, or an
 // asset its current manifest lists.
 //
@@ -292,10 +305,8 @@ func (host *reviewHostHandler) serveWorkspaceFile(response http.ResponseWriter, 
 		return
 	}
 	contentType := workspaceEntryFiles[name]
-	if contentType == "" && workspaceAssetPattern.MatchString(name) {
-		if manifest, err := readWorkspaceManifest(host.config); err == nil && slices.Contains(manifest.Assets, name) {
-			contentType = workspaceAssetTypes[path.Ext(name)]
-		}
+	if contentType == "" {
+		contentType = listedAssetType(host.config, name)
 	}
 	if contentType == "" || checkRendererFile(host.config, name) != nil {
 		writeWorkspaceError(response, http.StatusNotFound, "unavailable", "No such renderer file.")

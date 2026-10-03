@@ -94,3 +94,26 @@ void test("renderer release rejects an archive without a pinned workspace file",
     rmSync(temporary, { recursive: true, force: true });
   }
 });
+
+// A committed pin with the full entry's files replaced.
+function pinWithFull(pin: RendererPin, full: { path: string; sha256: string }[]): RendererPin {
+  return { ...pin, manifest: { ...pin.manifest, entries: { ...pin.manifest.entries, full: { files: full } } } };
+}
+
+// @verifies scn.reviewuiembedding.3d736acc1cc0.unit
+void test("renderer release pin carries the fonts of the single-review and workspace entries", async () => {
+  const pin = await readPin();
+  const digest = "a".repeat(64);
+  for (const entry of ["full", "workspace"]) {
+    const paths = pin.manifest.entries[entry]?.files.map((file) => file.path) ?? [];
+    for (const required of ["manifest.json", "assets/InterVariable.woff2", "assets/InterVariable-Italic.woff2", "assets/LICENSE-Inter.txt"]) {
+      assert.ok(paths.includes(`dist/${entry}/${required}`), `the pin lists dist/${entry}/${required}`);
+    }
+  }
+  const full = pin.manifest.entries.full?.files ?? [];
+  assert.ok(validatePin(pinWithFull(pin, [...full, { path: "dist/full/assets/Extra.woff2", sha256: digest }])));
+  for (const stray of ["dist/full/page.html", "dist/full/assets/page.html", "dist/full/assets/sub/Extra.woff2", "dist/full/other.js"]) {
+    assert.throws(() => validatePin(pinWithFull(pin, [...full, { path: stray, sha256: digest }])),
+      /neither an entry file, a manifest, nor an asset/u);
+  }
+});

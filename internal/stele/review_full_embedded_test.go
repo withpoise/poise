@@ -62,6 +62,12 @@ func TestEmbeddedReviewResourceAndFullHandoff(t *testing.T) {
 		!strings.Contains(resource.Contents[0].Text, "data-stele-ready") {
 		t.Fatalf("review resource = %#v, %v", resource, err)
 	}
+	// The document carries Inter and adds it from bytes: it names no font file,
+	// so a host policy that allows no font source still shows Inter.
+	if document := resource.Contents[0].Text; !strings.Contains(document, `new FontFace("Inter"`) ||
+		strings.Contains(document, "assets/InterVariable") {
+		t.Fatal("the MCP Apps document must carry Inter and request no font file")
+	}
 	tools := listMCPTools(t, session)
 	if tools["stele_open_full_review"] == nil || tools["stele_open_review"].Meta == nil {
 		t.Fatalf("renderer tools = %#v", tools)
@@ -116,5 +122,33 @@ func TestEmbeddedReviewResourceAndFullHandoff(t *testing.T) {
 	})
 	if !stale.IsError {
 		t.Fatalf("stale full review unexpectedly opened: %#v", stale)
+	}
+}
+
+// @verifies scn.reviewuiembedding.3d736acc1cc0.integration
+func TestEmbeddedFullReviewServesItsFonts(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	host, err := startReviewHost(ctx, reviewHostConfig{
+		backend: &fakeMCPBackend{snapshot: fakeSnapshot()}, scope: ReviewScope{Kind: "change", ID: "example"},
+		renderer: fullReviewRenderer(reviewUIFiles),
+	})
+	if err != nil {
+		cancel()
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		cancel()
+		<-host.done
+	})
+	page := host.pageURL(reviewPhasePlan)
+	for _, name := range []string{"full/assets/InterVariable.woff2", "full/assets/InterVariable-Italic.woff2"} {
+		response, font := hostMediaRequest(t, page, name, "")
+		if response.StatusCode != http.StatusOK || response.Header.Get("Content-Type") != "font/woff2" ||
+			!strings.HasPrefix(string(font), "wOF2") || response.Header.Get("Content-Security-Policy") != reviewHostPolicy {
+			t.Fatalf("%s = %d %q", name, response.StatusCode, response.Header)
+		}
+	}
+	if status, _ := hostGet(t, page, "full/assets/LICENSE-Inter.txt"); status != http.StatusNotFound {
+		t.Fatalf("the unlisted license status %d", status)
 	}
 }

@@ -305,6 +305,7 @@ func TestInstalledMCPAppsJourney(t *testing.T) {
 	journey := runCommand(root, environment, "node", "tests/review-ui/mcp-apps.mjs")
 	requireCommandSuccess(t, "run installed MCP Apps browser journey", journey)
 	for _, expected := range []string{
+		"verified the MCP Apps document carries Inter without a font request",
 		"verified installed Plan Review approval and feedback",
 		"verified installed Implementation Review exact run and refresh",
 		"verified server-owned full review from MCP Apps",
@@ -431,6 +432,7 @@ func TestInstalledOpenJourney(t *testing.T) {
 	requireCommandSuccess(t, "run installed stele open browser journey", journey)
 	for _, expected := range []string{
 		"verified stele open handed the system browser its loopback URL",
+		"verified stele open serves Inter to the single-review page",
 		"verified plan approval from the browser full review",
 		"verified stele open stops on interrupt",
 	} {
@@ -542,5 +544,17 @@ func TestInstalledEmbeddedWorkspaceWorksWithoutNPMOrNetwork(t *testing.T) {
 	for _, name := range []string{"index.js", "stylex.css"} {
 		assertEmbeddedDigest(t, pin.Manifest.Entries["workspace"].Files, "dist/workspace/"+name,
 			get("workspace/"+name))
+	}
+	// The fonts the stylesheet names are served from the embedded renderer
+	// with the bytes the pin lists.
+	fonts := 0
+	for _, file := range pin.Manifest.Entries["workspace"].Files {
+		if name, found := strings.CutPrefix(file.Path, "dist/workspace/"); found && strings.HasSuffix(name, ".woff2") {
+			assertEmbeddedDigest(t, pin.Manifest.Entries["workspace"].Files, file.Path, get("workspace/"+name))
+			fonts++
+		}
+	}
+	if fonts == 0 {
+		t.Fatal("the pinned workspace entry lists no font")
 	}
 }
