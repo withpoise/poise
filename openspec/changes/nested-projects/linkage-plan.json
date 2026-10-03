@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "changeId": "nested-projects",
+  "scenarios": {
+    "scn.verificationscope.afa6f3353529": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.afa6f3353529.unit",
+          "level": "unit",
+          "rationale": "Which folders the scans enter is decided by the walk over a temporary project; a stub language adapter reports the anchors, so anchors, the dangling check, the repository input set, and its digest after an edit are all observable in process without any outside tool.",
+          "placement": "internal/stele/files_test.go, beside the tests of skipped Swift build folders"
+        }
+      ]
+    },
+    "scn.verificationscope.4a51e562223a": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.4a51e562223a.unit",
+          "level": "unit",
+          "rationale": "The risk is that the skip silently drops declared fixture inputs; the scoped input set and its digest are computed in process from a temporary project with stub adapter answers.",
+          "placement": "internal/stele/inputs_test.go, beside the declared inputs cases"
+        }
+      ]
+    },
+    "scn.verificationscope.bed0e439ba96": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.bed0e439ba96.unit",
+          "level": "unit",
+          "rationale": "The warning, its location, and the absence of a failure come from the verification pipeline over a temporary project and configuration; nothing outside the process is involved.",
+          "placement": "internal/stele/targets_test.go, beside the target configuration cases"
+        }
+      ]
+    },
+    "scn.verificationscope.bbe4fc72b474": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.bbe4fc72b474.unit",
+          "level": "unit",
+          "rationale": "The risk is a stale snapshot after a stele.config.json appears or disappears; the in-process language server harness sends the change notifications and reads the index, as the existing watch tests do.",
+          "placement": "internal/stele/lsp_watch_test.go, beside the file change notification tests"
+        }
+      ]
+    }
+  }
+}
