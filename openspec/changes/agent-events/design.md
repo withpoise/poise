@@ -116,9 +116,17 @@ Each requirement is implemented by a small number of functions, and no declarati
 
 Additive. Existing projects get events from the first decision after upgrading; earlier decisions have none (no backfill). Rollback: older Stele versions ignore the directories, which stay excluded only in newer versions, so a project that downgrades sees `events/` and `requests/` files as reviewed inputs again until they are removed or the upgrade is restored.
 
+## Resolved questions (Jens, 3 October 2026)
+
+- Committed storage only; no local-only mode now.
+- A start intent opens one claimable `implement` request (decision 8).
+- Staleness is target-based (decision 5).
+- A claimed request applies the human-only rule to its change (decision 9).
+- The requester can withdraw an open, stale, or claimed request: state `withdrawn`, event `request.withdrawn`, by the same reviewer name (and tailnet login for a remote request), from `stele requests withdraw` or `POST api/requests/withdraw`. No MCP tool withdraws, since agents are not requesters.
+- Project-level requests for changes that do not exist yet are later work.
+- The cross-machine `--since` caveat (decision 3) is accepted.
+- Examples and fixtures use invented, non-billing domains (a library, a bookshop, recipes).
+
 ## Open Questions
 
-- **Local-only mode.** Should a project be able to keep events and requests out of Git (`agents.store: "local"`), for repositories that do not want coordination commits? Deferrable: storage goes through one writer and one reader.
-- **Withdrawing a request.** Jens's states have no "withdrawn" for the requester. A human can ignore or decline today; a `request.withdrawn` event can be added later without changing the model.
-- **Project-level requests** ("propose a change for this idea") before a change exists. Later, with a project-level store.
 - **How long `--wait` may block** (10m default, 1h max) may need tuning once a runner loop uses it.

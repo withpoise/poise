@@ -57,7 +57,7 @@ Labels are a projection, recomputed on every publish from the head commit, never
 Multi-change pull requests: `plan-approved` and `archived` need every touched change ("the whole pull request is approved / archived"), `start-implementation` and `changes-requested` need any touched change ("someone has work to do"). Per-change detail is in the publication document and in dispatch payloads.
 
 - Alternative: commit statuses (`stele/plan-approved`) instead of labels. Statuses are per commit and reset on push; loops and people filter pull requests by label. Labels now; statuses are an open question.
-- Alternative: one label per change (`stele:plan-approved:add-fee-types`). Precise but floods the label list. Rejected.
+- Alternative: one label per change (`stele:plan-approved:reserve-books`). Precise but floods the label list. Rejected.
 
 ### 7. Dispatch because job-token labels start no workflow
 
@@ -106,9 +106,9 @@ Each requirement is implemented by its own file's entry function (`publishCheckR
 
 Additive and opt-in by adding the job. In this repository: add `--report-file` to `check-changes.mjs`, add the `stele-github` job, and leave `pr-summary` unchanged. Rollback: remove the job; labels and check runs stay on past pull requests.
 
-## Open Questions
+## Resolved questions (Jens, 3 October 2026)
 
-- Should label mirroring also apply to issues the pull request closes, for loops that work from issues? Deferred; the derivation is the same.
-- Commit statuses in addition to labels? Deferred until a consumer needs them.
-- Should `dispatch` default to on once this repository's own loop uses it?
-- The `stele-ui` plan-approval label ownership (decision 10).
+- Multi-change label rules as in decision 6.
+- `dispatch` stays off by default; no labels on linked issues; no commit statuses.
+- `stele-ui` reads core's `stele:plan-approved` and drops its own write (a `stele-ui` follow-up).
+- `sourceRange` stays in this change.
