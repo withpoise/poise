@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 2,
+  "changeId": "reviewer-identity",
+  "scenarios": {
+    "scn.revieweridentity.f5fd77aea21e": {
+      "evidence": [
+        {
+          "id": "scn.revieweridentity.f5fd77aea21e.unit",
+          "level": "unit",
+          "rationale": "Strict decoding of `decisionHosts` is a pure function of configuration bytes; table cases (bad name, bad key length, duplicate ID, unknown field) check the message names the host and field.",
+          "placement": "internal/stele/hosted_decision_test.go, beside the other configuration parsing tests"
+        }
+      ]
+    },
+    "scn.revieweridentity.fa415962d793": {
+      "evidence": [
+        {
+          "id": "scn.revieweridentity.fa415962d793.unit",
+          "level": "unit",
+          "rationale": "Without the key no code path changes; a temporary project with a plan shows `stele decide` refusing every statement and the plan and log bytes untouched, while the existing suite proves the other commands unchanged.",
+          "placement": "internal/stele/hosted_decision_test.go"
+        }
+      ]
+    },
+    "scn.revieweridentity.3c493bd190db": {
+      "evidence": [
+        {
+          "id": "scn.revieweridentity.3c493bd190db.unit",
+          "level": "unit",
+          "rationale": "The decision service, log writing, and event recording run in process over a temporary repository and a fixed test key; the test reads the written log, plan, and printed digest and checks they are byte-stable.",
+          "placement": "internal/stele/hosted_decision_test.go"
+        },
+        {
+          "id": "scn.revieweridentity.3c493bd190db.e2e",
+          "level": "e2e",
+          "rationale": "A distinct risk the unit test cannot cover: the built executable must read the envelope file, run with no terminal and no network, write the same files, and exit with the documented codes; a host runs exactly this binary.",
+          "placement": "tests/cli.test.mts, beside the installed approve checks"
+        }
+      ]
+    },
+    "scn.revieweridentity.c4972f35f480": {
+      "evidence": [
+        {
+          "id": "scn.revieweridentity.c4972f35f480.unit",
+          "level": "unit",
+          "rationale": "Outcome handling is the shared decision service; one statement with three outcomes over a temporary plan checks the decision and which entries stay unapproved.",
+          "placement": "internal/stele/hosted_decision_test.go"
+        }
+      ]
+    },
+    "scn.revieweridentity.6e36cf59067c": {
+      "evidence": [
+        {
+          "id": "scn.revieweridentity.6e36cf59067c.unit",
+          "level": "unit",
+          "rationale": "Running the command twice in process over a temporary repository and comparing file bytes and the message proves the no-op; no outside tool is involved.",
+          "placement": "internal/stele/hosted_decision_test.go"
+        }
+      ]
+    },
+    "scn.revieweridentity.f2a7da1a6752": {
+      "evidence": [
+        {
+          "id": "scn.revieweridentity.f2a7da1a6752.unit",
+          "level": "unit",
+          "rationale": "Signature failures are pure cryptographic checks; one case per refusal (unknown host, wrong key, retired key, other key, one altered character) with a snapshot of the repository showing no file written.",
+          "placement": "internal/stele/hosted_decision_test.go"
+        }
+      ]
+    },
+    "scn.revieweridentity.c8810005eeb0": {
+      "evidence": [
+        {
+          "id": "scn.revieweridentity.c8810005eeb0.unit",
+          "level": "unit",
+          "rationale": "A plan edit between composing the statement and applying it, in a temporary repository, shows the stale refusal and the named current digest.",
+          "placement": "internal/stele/hosted_decision_test.go"
+        }
+      ]
+    },
+    "scn.revieweridentity.12ccc26b4ca5": {
+      "evidence": [
+        {
+          "id": "scn.revieweridentity.12ccc26b4ca5.unit",
+          "level": "unit",
+          "rationale": "A correctly signed statement with each unsupported kind needs only the in-process command and a temporary repository.",
+          "placement": "internal/stele/hosted_decision_test.go"
+        }
+      ]
+    },
+    "scn.revieweridentity.316c3075d24f": {
+      "evidence": [
+        {
+          "id": "scn.revieweridentity.316c3075d24f.unit",
+          "level": "unit",
+          "rationale": "The policy gates and the verification diagnostics are in-process functions; a temporary project with `approval.agents: false` shows decide accepted, then proposal verification clean.",
+          "placement": "internal/stele/approve_policy_test.go, beside the human-only policy tests"
+        },
+        {
+          "id": "scn.revieweridentity.316c3075d24f.e2e",
+          "level": "e2e",
+          "rationale": "A distinct risk: the whole path a service uses, through the real executable with no terminal in a human-only project, from refusal of the agent flags to a clean `stele verify --stage proposal`; only the built binary shows the policy and the new command agree end to end.",
+          "placement": "tests/cli.test.mts, beside the installed approve checks"
+        }
+      ]
+    },
+    "scn.revieweridentity.8ad179733a31": {
+      "evidence": [
+        {
+          "id": "scn.revieweridentity.8ad179733a31.unit",
+          "level": "unit",
+          "rationale": "The agent paths are the existing policy gates plus the signature check; in-process runs show each exits `2`, writes nothing, and keeps its message.",
+          "placement": "internal/stele/approve_policy_test.go"
+        }
+      ]
+    },
+    "scn.revieweridentity.32d78dbcb70c": {
+      "evidence": [
+        {
+          "id": "scn.revieweridentity.32d78dbcb70c.unit",
+          "level": "unit",
+          "rationale": "Verification over a temporary plan and log with an edited `via`, an edited decision, or no statement is a pure function of the files and the pinned keys.",
+          "placement": "internal/stele/approve_policy_test.go"
+        }
+      ]
+    },
+    "scn.revieweridentity.80e5be730133": {
+      "evidence": [
+        {
+          "id": "scn.revieweridentity.80e5be730133.unit",
+          "level": "unit",
+          "rationale": "Retiring and removing a key between runs over one temporary repository shows refusal of new statements and the change in verification of old decisions, with fixed test keys.",
+          "placement": "internal/stele/hosted_decision_test.go"
+        }
+      ]
+    },
+    "scn.revieweridentity.389a1c6e50d5": {
+      "evidence": [
+        {
+          "id": "scn.revieweridentity.389a1c6e50d5.unit",
+          "level": "unit",
+          "rationale": "The audit is a pure function of the log; one hosted and one `local-review` decision by the same reviewer show the same name and different `via` and `host`.",
+          "placement": "internal/stele/approvals_test.go, beside the audit tests"
+        }
+      ]
+    },
+    "scn.revieweridentity.e4fcb1955c06": {
+      "evidence": [
+        {
+          "id": "scn.revieweridentity.e4fcb1955c06.unit",
+          "level": "unit",
+          "rationale": "The event is written by the decision service in process; reading the file and the unchanged digests of the change is enough.",
+          "placement": "internal/stele/events_decisions_test.go, beside the actor tests"
+        }
+      ]
+    }
+  }
+}
