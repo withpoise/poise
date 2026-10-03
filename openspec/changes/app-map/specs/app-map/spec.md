@@ -15,7 +15,7 @@ The map SHALL list at most 2000 screens, 500 flows, 2000 components, and 500 gap
 
 #### Scenario: Map a project's screens and flows
 Verification-ID: scn.appmap.38a39cc0699a
-- **WHEN** an app map is composed for a bookshop project whose current specifications have an approved browse flow over the book list and book detail screens and an approved surface set with the search results screen, and whose active change `reading-list` plans a flow ending in a new reading list screen
+- **WHEN** an app map is composed for a project whose current specifications have an approved flow over screens A and B and an approved surface set with screen C, and whose active change plans a flow ending in a new screen D
 - **THEN** the map counts four screens (three `specified`, one `planned`) and two flows, groups them under the areas of their linked capabilities, and lists every screen, flow, and area in canonical order
 
 #### Scenario: Keep the app map deterministic and offline
@@ -36,8 +36,8 @@ Each occurrence SHALL carry its project scope, UI scope ID and kind, member key,
 
 #### Scenario: Join a checkpoint and a screen that declare the same key
 Verification-ID: scn.appmap.7cc44edc7e43
-- **WHEN** the browse flow's second checkpoint and the book screens surface set's first screen both declare the screen key `book-detail`, with different member keys and titles
-- **THEN** the map has one `book-detail` screen with both occurrences, the flow checkpoint first because the flow comes first in plan order, and the checkpoint's title as the screen's title
+- **WHEN** a flow's second checkpoint and a surface set's first screen both declare the same screen key K, with different member keys and titles
+- **THEN** the map has one screen K with both occurrences, the flow checkpoint first because the flow comes first in plan order, and the checkpoint's title as the screen's title
 
 #### Scenario: Join occurrences by design reference without a key
 Verification-ID: scn.appmap.613563505b2f
@@ -46,8 +46,8 @@ Verification-ID: scn.appmap.613563505b2f
 
 #### Scenario: Keep components apart from screens
 Verification-ID: scn.appmap.5de03dadccb5
-- **WHEN** a project has a component-set scope with a button and a dialog beside its flows
-- **THEN** the map lists the button and the dialog as components with their scope and design summary, and neither appears among the screens or in the screen count
+- **WHEN** a project has a component-set scope with two members beside its flows
+- **THEN** the map lists both members as components with their scope and design summary, and neither appears among the screens or in the screen count
 
 ### Requirement: Describe each screen
 Verification-ID: req.appmap.51ffb8a49ff1
@@ -67,12 +67,12 @@ The map SHALL NOT change any capture state, verdict, or approval to describe a s
 
 #### Scenario: Describe a specified screen that a change alters
 Verification-ID: scn.appmap.21f2e79d9dd8
-- **WHEN** the `book-detail` screen is presented by the current specifications' approved browse flow with a passed render, and the active change `reading-list` at stage `approved` adds a checkpoint with the same screen key whose design is present but which has no capture yet
-- **THEN** the screen is `specified`, its area is the browse flow's linked capability, it lists `reading-list` with stage `approved` and member change `added`, its capture summary is `passed` with the actual image of the specifications' render, and its presence is `designed-and-captured`
+- **WHEN** screen K is presented by an approved flow of the current specifications with a passed render, and an active change C at stage `approved` adds a checkpoint with the same screen key whose design is present but which has no capture yet
+- **THEN** the screen is `specified`, its area is that flow's linked capability, it lists C with stage `approved` and member change `added`, its capture summary is `passed` with the actual image of the specifications' render, and its presence is `designed-and-captured`
 
 #### Scenario: Describe a planned screen without captures
 Verification-ID: scn.appmap.f594c9c4cc79
-- **WHEN** the change `reading-list` adds a reading list screen that only its own unapproved flow presents, with a present design and a thumbnail
+- **WHEN** an active change C adds a screen that only its own unapproved flow presents, with a present design and a thumbnail
 - **THEN** the screen is `planned`, its capture summary is `none`, its presence is `design-only`, and its design summary names the thumbnail with the change as its project scope
 
 ### Requirement: Present flows as ordered screen paths
@@ -83,12 +83,12 @@ A flow scope without a current inventory SHALL be a flow without steps that says
 
 #### Scenario: Show a flow as a numbered path of screens
 Verification-ID: scn.appmap.90094ac9ee2d
-- **WHEN** the browse flow's current inventory has the checkpoints book list, book detail, and add to basket in that order, the last with a passed `desktop` recording
-- **THEN** the flow lists three steps numbered 1 to 3 with their screen keys, starts at the book list, ends at add to basket, has 3 steps, and carries the passed `desktop` recording with its media reference
+- **WHEN** a flow's current inventory has the checkpoints A, B, and C in that order, the last with a passed `desktop` recording
+- **THEN** the flow lists three steps numbered 1 to 3 with their screen keys, starts at A, ends at C, has 3 steps, and carries the passed `desktop` recording with its media reference
 
 #### Scenario: Show a change's reordered flow
 Verification-ID: scn.appmap.61d400b76778
-- **WHEN** the change `reading-list` moves a checkpoint of its approved flow, adds one, and drops one
+- **WHEN** an active change C moves a checkpoint of its approved flow, adds one, and drops one
 - **THEN** the change's flow lists its steps in current order with the moved step marked `moved` with its approved order and the new step marked `added`, and the dropped checkpoint follows as a removed step
 
 ### Requirement: Declare screen keys and element counts in adapter inventories
@@ -122,7 +122,7 @@ The map SHALL carry the catalog's state: `absent`, or the stored catalog's provi
 
 #### Scenario: Store a design catalog
 Verification-ID: scn.appmap.9e122eca13b4
-- **WHEN** `stele ui catalog` runs with an adapter that lists the book list, book detail, search results, reading list, and author profile screens of the bookshop's design source
+- **WHEN** `stele ui catalog` runs with an adapter that lists five designed screens of a design source
 - **THEN** the catalog is stored under `artifacts/ui/catalog/`, the command exits with code `0`, and the next app map reports the catalog's provider and five screens
 
 #### Scenario: Keep the previous catalog when the adapter cannot list
@@ -143,8 +143,8 @@ Gaps SHALL be informational: listing them SHALL NOT produce a diagnostic, change
 
 #### Scenario: Prompt a specification for a designed but unspecified screen
 Verification-ID: scn.appmap.f0c8cabcc2f8
-- **WHEN** the stored catalog lists an author profile screen that no UI scope presents, and a book detail screen whose locator and selector equal a flow checkpoint's design
-- **THEN** the map lists the author profile as an `unspecified` screen without an area and one `unspecified-screen` gap naming it, and lists no gap for the book detail screen
+- **WHEN** the stored catalog lists a screen U that no UI scope presents, and a screen V whose locator and selector equal a flow checkpoint's design
+- **THEN** the map lists U as an `unspecified` screen without an area and one `unspecified-screen` gap naming it, and lists no gap for V
 
 #### Scenario: List coverage gaps without failing verification
 Verification-ID: scn.appmap.0a9165bfff10
@@ -159,12 +159,12 @@ The local MCP server SHALL expose a read-only `stele_get_app_map` tool without i
 
 #### Scenario: Print the app map
 Verification-ID: scn.appmap.f89309067527
-- **WHEN** `stele ui map` runs in the bookshop project, then `stele ui map --json`, then `stele ui map --json --output-file map.json`
+- **WHEN** `stele ui map` runs in a project with UI verification plans, then `stele ui map --json`, then `stele ui map --json --output-file map.json`
 - **THEN** the first prints the counts, one line per area, the gap counts, and the catalog state, the second prints the canonical map, the file contains the same bytes as the second, and all three exit with code `0`
 
 #### Scenario: Reject a scoped app map request
 Verification-ID: scn.appmap.21d616f25fd9
-- **WHEN** `stele ui map` receives `--change reading-list` or a UI scope selection
+- **WHEN** `stele ui map` receives `--change` with a change ID or a UI scope selection
 - **THEN** it prints no map, names the invalid option, and exits with code `2`
 
 #### Scenario: Fetch the app map through MCP

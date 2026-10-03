@@ -67,7 +67,7 @@
         {
           "id": "scn.appmap.38a39cc0699a.unit",
           "level": "unit",
-          "rationale": "Composition is a projection of in-process UI reviews and change stages; a temporary bookshop project with archived and change UI plans proves counts, statuses, areas, and order without an adapter process.",
+          "rationale": "Composition is a projection of in-process UI reviews and change stages; a temporary project with archived and change UI plans proves counts, statuses, areas, and order without an adapter process.",
           "placement": "internal/stele/app_map_test.go (new, beside app_map.go)"
         }
       ]
