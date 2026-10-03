@@ -217,7 +217,7 @@ func (resolver *linkResolver) loadCurrent() {
 	specs := resolver.scope
 	specs.currentSpecs, specs.changeID = true, ""
 	backend := resolver.scope.spec()
-	current, _ := parseSpecFiles(resolver.scope.files(), resolver.root, backend.SpecFiles(resolver.root, specs), "")
+	current, _ := parseCurrentSpecs(resolver.scope.files(), resolver.root, backend.SpecFiles(resolver.root, specs))
 	resolver.current = current.Requirements
 	resolver.removed = make(map[string]RemovedRequirement)
 	for _, item := range resolver.parsed.Removed {

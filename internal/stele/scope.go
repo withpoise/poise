@@ -321,6 +321,19 @@ func repositoryPath(root, file string) string {
 // @implements req.verificationscope.9c81618619df
 // @implements req.backend.61e87e5f7061
 func declaredIdentities(repo repoFiles, root string) (map[string]bool, map[string]bool, error) {
+	type identities struct {
+		declared, retired map[string]bool
+		err               error
+	}
+	// Every scope of a composition sees the same specifications.
+	result := memoized(repo, "declaredIdentities\x00"+root, func() identities {
+		declared, retired, err := readDeclaredIdentities(repo, root)
+		return identities{declared: declared, retired: retired, err: err}
+	})
+	return result.declared, result.retired, result.err
+}
+
+func readDeclaredIdentities(repo repoFiles, root string) (map[string]bool, map[string]bool, error) {
 	declared := make(map[string]bool)
 	live := make(map[string]bool)
 	files := repo.walk(filepath.Join(root, "openspec"), isSpecPath)

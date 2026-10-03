@@ -289,6 +289,7 @@ type reviewContext struct {
 // ComposeReviewSnapshot composes one saved repository review for a phase and
 // scope. A focused selection is a lens over the whole scope's review.
 func ComposeReviewSnapshot(root string, request ReviewRequest) (ReviewSnapshotV1, error) {
+	request.files = compositionFiles(request.files)
 	context, err := loadReviewContext(root, request)
 	if err != nil {
 		return ReviewSnapshotV1{}, err
@@ -304,7 +305,7 @@ func ComposeReviewSnapshot(root string, request ReviewRequest) (ReviewSnapshotV1
 	}
 	full.SpecChanges = reviewSpecChanges(context)
 	attachReviewSources(&full, context)
-	revision, dirty := gitState(context.root)
+	revision, dirty := gitStateFrom(context.files, context.root)
 	if revision != "uncommitted" {
 		full.Revision = revision
 	}

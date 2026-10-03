@@ -65,18 +65,45 @@ func (diskFiles) isFile(path string) bool {
 	return fileExists(path)
 }
 
-func (diskFiles) children(directory string) ([]string, []string) {
+func (files diskFiles) children(directory string) ([]string, []string) {
+	listing := files.childTree(directory, readDirEntries)
+	return listing.files, listing.directories
+}
+
+// dirLister lists the entries of a directory in name order; a directory that
+// cannot be read lists none.
+type dirLister func(directory string) []fs.DirEntry
+
+func readDirEntries(directory string) []fs.DirEntry {
 	entries, _ := os.ReadDir(directory)
-	files := make([]string, 0)
-	directories := make([]string, 0)
+	return entries
+}
+
+func (diskFiles) readDir(directory string) []fs.DirEntry { return readDirEntries(directory) }
+
+func (rootedDiskFiles) readDir(directory string) []fs.DirEntry { return readDirEntries(directory) }
+
+// childTree lists a directory like children, and names the entries that are
+// symbolic links.
+func (diskFiles) childTree(directory string, list dirLister) childTree {
+	entries := list(directory)
+	listing := childTree{files: make([]string, 0), directories: make([]string, 0)}
 	for _, entry := range entries {
 		if entry.IsDir() {
-			directories = append(directories, entry.Name())
+			listing.directories = append(listing.directories, entry.Name())
 		} else {
-			files = append(files, entry.Name())
+			listing.files = append(listing.files, entry.Name())
+		}
+		if entry.Type()&fs.ModeSymlink != 0 {
+			listing.links = append(listing.links, entry.Name())
 		}
 	}
-	return files, directories
+	return listing
+}
+
+// walkTree lists the files below a directory for every accept predicate.
+func (diskFiles) walkTree(directory string, list dirLister) walkTree {
+	return scanTree(directory, list, func(path string, _ bool) (string, bool) { return path, true })
 }
 
 // rootedDiskFiles exposes only existing files whose canonical path remains
@@ -121,14 +148,7 @@ func (files rootedDiskFiles) readFile(path string) ([]byte, error) {
 }
 
 func (files rootedDiskFiles) walk(directory string, accept func(string) bool) []string {
-	resolved, err := files.resolve(directory)
-	if err != nil {
-		return nil
-	}
-	return walkFiles(resolved, func(path string) bool {
-		canonical, resolveErr := files.resolve(path)
-		return resolveErr == nil && accept(canonical)
-	})
+	return files.walkTree(directory, readDirEntries).accepted(accept)
 }
 
 func (files rootedDiskFiles) isFile(path string) bool {
@@ -137,48 +157,125 @@ func (files rootedDiskFiles) isFile(path string) bool {
 }
 
 func (files rootedDiskFiles) children(directory string) ([]string, []string) {
+	listing := files.childTree(directory, readDirEntries)
+	return listing.files, listing.directories
+}
+
+// childTree lists a directory like children, and names the entries that are
+// symbolic links.
+func (files rootedDiskFiles) childTree(directory string, list dirLister) childTree {
 	resolved, err := files.resolve(directory)
 	if err != nil {
-		return nil, nil
+		return childTree{}
 	}
-	entries, _ := os.ReadDir(resolved)
-	regular, directories := make([]string, 0), make([]string, 0)
-	for _, entry := range entries {
+	listing := childTree{files: make([]string, 0), directories: make([]string, 0)}
+	for _, entry := range list(resolved) {
 		child, resolveErr := files.resolve(filepath.Join(resolved, entry.Name()))
 		if resolveErr != nil {
 			continue
+		}
+		if entry.Type()&fs.ModeSymlink != 0 {
+			listing.links = append(listing.links, entry.Name())
 		}
 		// An entry that disappeared after it was resolved is neither.
 		info, statErr := os.Stat(child)
 		switch {
 		case statErr == nil && info.IsDir():
-			directories = append(directories, entry.Name())
+			listing.directories = append(listing.directories, entry.Name())
 		case statErr == nil && info.Mode().IsRegular():
-			regular = append(regular, entry.Name())
+			listing.files = append(listing.files, entry.Name())
 		}
 	}
-	return regular, directories
+	return listing
+}
+
+// walkTree lists the files below a directory for every accept predicate.
+func (files rootedDiskFiles) walkTree(directory string, list dirLister) walkTree {
+	resolved, err := files.resolve(directory)
+	if err != nil {
+		return walkTree{unreachable: true}
+	}
+	// Below a canonical directory, only a symbolic link has another canonical path.
+	return scanTree(resolved, list, func(path string, link bool) (string, bool) {
+		if !link {
+			return path, true
+		}
+		canonical, resolveErr := files.resolve(path)
+		return canonical, resolveErr == nil
+	})
 }
 
 func walkFiles(root string, accept func(string) bool) []string {
-	files := make([]string, 0)
-	_ = filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
-		if err != nil {
-			return nil //nolint:nilerr // Optional scan roots may not exist in every consumer project.
-		}
-		if !entry.IsDir() {
-			if accept(path) {
-				files = append(files, path)
-			}
-			return nil
-		}
-		if ignoredScanDirectory(entry.Name()) {
-			return filepath.SkipDir
-		}
+	tree := scanTree(root, readDirEntries, func(path string, _ bool) (string, bool) { return path, true })
+	return tree.accepted(accept)
+}
+
+// childTree is the names a directory lists: its files and subdirectories,
+// and which of the entries are symbolic links.
+type childTree struct {
+	files, directories, links []string
+}
+
+// walkItem is one file a walk reached: its path as the walk reached it, and
+// its canonical path, which an accept predicate sees.
+type walkItem struct{ path, canonical string }
+
+// walkTree is everything a walk of a directory found, before any accept
+// predicate is applied: the files in path order, and the paths of the files
+// that are symbolic links.
+type walkTree struct {
+	items []walkItem
+	links []string
+	// unreachable is set when the directory itself cannot be reached.
+	unreachable bool
+}
+
+// accepted returns the paths of the files whose canonical path is accepted.
+func (tree walkTree) accepted(accept func(string) bool) []string {
+	if tree.unreachable {
 		return nil
-	})
-	sort.Strings(files)
+	}
+	files := make([]string, 0)
+	for _, item := range tree.items {
+		if accept(item.canonical) {
+			files = append(files, item.path)
+		}
+	}
 	return files
+}
+
+// scanTree walks a directory without following links, skipping the folders
+// every scan skips, and lists each directory through list. canonical gives a
+// file's canonical path, or false for a file that cannot be reached.
+func scanTree(root string, list dirLister, canonical func(path string, link bool) (string, bool)) walkTree {
+	var tree walkTree
+	// Optional scan roots may not exist in every consumer project.
+	if info, err := os.Lstat(root); err == nil {
+		tree.visit(root, fs.FileInfoToDirEntry(info), list, canonical)
+	}
+	sort.Slice(tree.items, func(left, right int) bool { return tree.items[left].path < tree.items[right].path })
+	return tree
+}
+
+func (tree *walkTree) visit(path string, entry fs.DirEntry, list dirLister,
+	canonical func(path string, link bool) (string, bool),
+) {
+	if entry.IsDir() {
+		if ignoredScanDirectory(entry.Name()) {
+			return
+		}
+		for _, child := range list(path) {
+			tree.visit(filepath.Join(path, child.Name()), child, list, canonical)
+		}
+		return
+	}
+	link := entry.Type()&fs.ModeSymlink != 0
+	if link {
+		tree.links = append(tree.links, path)
+	}
+	if resolved, reachable := canonical(path, link); reachable {
+		tree.items = append(tree.items, walkItem{path: path, canonical: resolved})
+	}
 }
 
 func fileExists(path string) bool {

@@ -70,11 +70,17 @@ type declaredDependency struct {
 //
 // @implements req.speclinks.4365d8a8947d
 func loadChangeGraph(root string, scope verificationScope) *changeGraph {
+	// Every scope of a composition sees the same changes; the graph does not
+	// depend on the scope beyond the files it reads.
+	return memoized(scope.files(), "changeGraph\x00"+root, func() *changeGraph { return readChangeGraph(root, scope) })
+}
+
+func readChangeGraph(root string, scope verificationScope) *changeGraph {
 	backend := scope.spec()
 	files := scope.files()
 	specs := scope
 	specs.currentSpecs, specs.changeID = true, ""
-	current, _ := parseSpecFiles(files, root, backend.SpecFiles(root, specs), "")
+	current, _ := parseCurrentSpecs(files, root, backend.SpecFiles(root, specs))
 	currentIDs := make(map[string]bool, len(current.Requirements))
 	for _, requirement := range current.Requirements {
 		currentIDs[requirement.ID] = requirement.ID != ""

@@ -10,7 +10,7 @@ func (backend *diskMCPReviewBackend) Project(ctx context.Context, request Projec
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	snapshot, err := ComposeProjectSnapshot(backend.root, request)
+	snapshot, err := backend.composeProject(ctx, request)
 	if err != nil {
 		return nil, err
 	}

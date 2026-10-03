@@ -130,6 +130,25 @@ type diskMCPReviewBackend struct {
 	// runs serializes evidence runs within this process; the project run lock
 	// excludes other processes.
 	runs *sync.Mutex
+	// cache keeps what the backend composed, with what each composition read;
+	// without one every request composes.
+	cache *validatedCache
+}
+
+// dropKept forgets what the backend kept after a write of its own. The next
+// request would find it stale anyway; this only saves the comparison.
+func (backend *diskMCPReviewBackend) dropKept() {
+	if backend.cache != nil {
+		backend.cache.drop()
+	}
+}
+
+// bindHost makes the context of the host stop the compositions that nobody
+// waits for any more.
+func (backend *diskMCPReviewBackend) bindHost(host context.Context) {
+	if backend.cache != nil {
+		backend.cache.bind(host)
+	}
 }
 
 func newDiskMCPReviewBackend(root string) (*diskMCPReviewBackend, error) {
@@ -148,6 +167,7 @@ func newDiskMCPReviewBackend(root string) (*diskMCPReviewBackend, error) {
 	}
 	return &diskMCPReviewBackend{
 		root: canonical, files: files, backend: backendWithFiles(backend, files), runs: &sync.Mutex{},
+		cache: newValidatedCache(files, keptContentLimit),
 	}, nil
 }
 
@@ -223,7 +243,25 @@ func (backend *diskMCPReviewBackend) GetReview(ctx context.Context, input mcpRev
 	if err := backend.validateSelection(input.Selection); err != nil {
 		return ReviewSnapshotV1{}, err
 	}
-	return ComposeReviewSnapshot(backend.root, backend.reviewRequest(input))
+	return backend.composeReview(ctx, backend.reviewRequest(input))
+}
+
+// composeReview composes a review from the kept composition when the project
+// has not changed since.
+func (backend *diskMCPReviewBackend) composeReview(ctx context.Context, request ReviewRequest) (ReviewSnapshotV1,
+	error,
+) {
+	if backend.cache == nil {
+		return ComposeReviewSnapshot(backend.root, request)
+	}
+	key := "review\x00" + request.Phase + "\x00" + request.Scope.Kind + "\x00" + request.Scope.ID + "\x00" +
+		request.Selection.Path + "\x00" + request.Selection.RequirementID + "\x00" + request.Selection.ScenarioID
+	value, err := backend.cache.get(ctx, key, func(files repoFiles) (any, error) {
+		request.files = files
+		return ComposeReviewSnapshot(backend.root, request)
+	})
+	snapshot, _ := value.(ReviewSnapshotV1)
+	return snapshot, err
 }
 
 // GetProject composes the project snapshot of the configured root. It reads
@@ -234,9 +272,30 @@ func (backend *diskMCPReviewBackend) GetProject(ctx context.Context, input mcpPr
 	if err := ctx.Err(); err != nil {
 		return ProjectSnapshotV1{}, err
 	}
-	return ComposeProjectSnapshot(backend.root, ProjectRequest{
-		Outline: input.Outline, Capabilities: input.Capabilities, files: backend.files,
+	return backend.composeProject(ctx, ProjectRequest{Outline: input.Outline, Capabilities: input.Capabilities})
+}
+
+// composeProject presents a page of the complete project snapshot, composed
+// once for every page while the project does not change.
+func (backend *diskMCPReviewBackend) composeProject(ctx context.Context, request ProjectRequest) (ProjectSnapshotV1,
+	error,
+) {
+	if backend.cache == nil {
+		request.files = backend.files
+		return ComposeProjectSnapshot(backend.root, request)
+	}
+	selection, err := normalizeProjectSelection(request)
+	if err != nil {
+		return ProjectSnapshotV1{}, err
+	}
+	value, err := backend.cache.get(ctx, "project", func(files repoFiles) (any, error) {
+		return composeCompleteProject(backend.root, files)
 	})
+	if err != nil {
+		return ProjectSnapshotV1{}, err
+	}
+	complete, _ := value.(ProjectSnapshotV1)
+	return pageProjectSnapshot(complete, selection)
 }
 
 func (backend *diskMCPReviewBackend) reviewRequest(input mcpReviewInput) ReviewRequest {
@@ -296,6 +355,7 @@ func (backend *diskMCPReviewBackend) RunEvidence(ctx context.Context, input mcpR
 		return ReviewSnapshotV1{}, errRunInProgress
 	}
 	defer backend.runs.Unlock()
+	defer backend.dropKept()
 	release, err := lockProjectRun(backend.root)
 	if err != nil {
 		return ReviewSnapshotV1{}, err
@@ -428,6 +488,7 @@ func (backend *diskMCPReviewBackend) ApprovePlan(
 	ctx context.Context,
 	input mcpApprovePlanInput,
 ) (ReviewSnapshotV1, error) {
+	defer backend.dropKept()
 	review := mcpReviewInput{Phase: input.Phase, Scope: input.Scope, Selection: input.Selection}
 	if err := backend.validateReview(ctx, review); err != nil {
 		return ReviewSnapshotV1{}, err
@@ -449,6 +510,7 @@ func (backend *diskMCPReviewBackend) RecordReview(
 	ctx context.Context,
 	input mcpRecordReviewInput,
 ) (ReviewSnapshotV1, error) {
+	defer backend.dropKept()
 	review := mcpReviewInput{Phase: input.Phase, Scope: input.Scope, Selection: input.Selection}
 	if err := backend.validateReview(ctx, review); err != nil {
 		return ReviewSnapshotV1{}, err
@@ -653,6 +715,7 @@ func addMCPAdvisoryTool(server *mcp.Server, backend mcpReviewBackend, stderr io.
 func (backend *diskMCPReviewBackend) RecordAdvisory(
 	ctx context.Context, input mcpRecordAdvisoryInput,
 ) (ReviewAdvisory, error) {
+	defer backend.dropKept()
 	if input.Digest == "" {
 		return ReviewAdvisory{}, errors.New("stele_record_advisory needs the digest of the displayed review")
 	}
