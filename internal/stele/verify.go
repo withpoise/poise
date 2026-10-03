@@ -73,6 +73,9 @@ type linkageValidationInput struct {
 	// selection.
 	Targets   *projectTargets
 	Selection targetSelection
+	// NestedPaths are the configured paths that lie inside nested Stele
+	// projects.
+	NestedPaths []Diagnostic
 }
 
 type reportBuildInput struct {
@@ -170,6 +173,8 @@ type sharedVerifyInput struct {
 	freshness inputFreshness
 	// languageErrors are the files the language server could not analyze.
 	languageErrors []Diagnostic
+	// nestedPaths are the configured paths inside nested Stele projects.
+	nestedPaths []Diagnostic
 }
 
 // loadVerifyInput reads what verifyLoaded checks for one scope: the scope's
@@ -219,7 +224,7 @@ func loadSharedVerifyInput(root string, scope verificationScope, saved repoFiles
 	shared := sharedVerifyInput{
 		anchors: resolvableAnchors(anchors), flowInvalid: flowInvalidAnchors(anchors), declared: declared,
 		retired: retired, inputDigest: inputs.repositorySet().Digest, languageErrors: scan.fileErrors,
-		inputs: inputs,
+		inputs: inputs, nestedPaths: nestedPathDiagnostics(files, root),
 	}
 	var evidence Evidence
 	if readJSONFrom(files, filepath.Join(root, defaultEvidencePath), &evidence) {
@@ -265,6 +270,7 @@ func scopeVerifyInput(root string, scope verificationScope, mode string, shared 
 			Retired:     retired,
 			Targets:     scope.targets,
 			Selection:   scope.selected,
+			NestedPaths: shared.nestedPaths,
 		},
 		root:        root,
 		changeID:    scope.changeID,
@@ -307,6 +313,7 @@ func validateLinkage(input linkageValidationInput) []Diagnostic {
 	known := knownIdentities(input.Parsed)
 	diagnostics = append(diagnostics, anchorDiagnostics(input.Mode, input.Anchors, known, input.Declared)...)
 	diagnostics = append(diagnostics, flowInvalidDiagnostics(input.FlowInvalid)...)
+	diagnostics = append(diagnostics, input.NestedPaths...)
 	diagnostics = append(diagnostics, anchorTargetDiagnostics(input, known)...)
 	if input.Mode == "implementation" {
 		diagnostics = append(diagnostics, removedAnchorDiagnostics(input.Anchors, input.Removed)...)

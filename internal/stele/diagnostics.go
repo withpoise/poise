@@ -313,6 +313,10 @@ var diagnosticGuides = map[string]diagnosticGuide{
 		"unimplemented target{s}", "add `@implements <requirement-id>` to that target's implementation, " +
 			"or narrow the requirement with Targets:",
 	},
+	"CONFIG_PATH_NESTED_PROJECT": {
+		stageLinkage, "A configured target or runner path lies inside a nested Stele project, which is never scanned.",
+		"path{s} inside a nested project", "run Stele in the nested project's folder, or remove the pattern",
+	},
 	"ANCHOR_DANGLING": {
 		stageLinkage, "An anchor names an ID no specification declares.", "dangling anchor{s}",
 		"fix the ID, or remove the anchor",
