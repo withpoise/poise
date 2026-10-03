@@ -120,7 +120,8 @@ func (client *githubClient) publishCheckRun(run *GitHubCheckRun, head string) er
 	batch := func(start int) map[string]any {
 		output := map[string]any{"title": run.Title, "summary": run.summary}
 		// GitHub refuses a null annotations list, so a run without any omits it.
-		if annotations := run.annotations[start:min(start+githubAnnotationBatch, len(run.annotations))]; len(annotations) > 0 {
+		end := min(start+githubAnnotationBatch, len(run.annotations))
+		if annotations := run.annotations[start:end]; len(annotations) > 0 {
 			output["annotations"] = annotations
 		}
 		return output
