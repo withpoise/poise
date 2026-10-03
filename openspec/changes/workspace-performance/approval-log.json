@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-03",
+      "via": "agent-confirmed",
+      "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
+      "scope": {
+        "kind": "change",
+        "id": "workspace-performance"
+      },
+      "reviewDigest": "sha256:9f76f4125bda97377eb5dbc2baa65c5e9e72ec3f01b1f4e4f039cdd7dfcf1799",
+      "entries": [
+        {
+          "id": "scn.workspaceperformance.135ce9004eb3.integration",
+          "outcome": "approved",
+          "digest": "sha256:54460b9b47599faf161d6742b0d7111130608c8228740157d7244f2224deb02f",
+          "scenario": "scn.workspaceperformance.135ce9004eb3",
+          "level": "integration",
+          "rationale": "The risk is the number of real git processes, including the ones started outside the test seams. Only a git wrapper on PATH that counts launches over a real repository sees all of them; a seam would miss any launch that bypasses it."
+        },
+        {
+          "id": "scn.workspaceperformance.144f00ccf064.integration",
+          "outcome": "approved",
+          "digest": "sha256:fbb1788d27018522ab9a14cfd30b5381451246e755f5947a73365ef4b14f454a",
+          "scenario": "scn.workspaceperformance.144f00ccf064",
+          "level": "integration",
+          "rationale": "Freshness rests on real file system stamps and real adapters. A differential run over a real Git repository compares the cached host with a backend that has nothing kept, after an edit of every kind of input, which stubs would not exercise."
+        },
+        {
+          "id": "scn.workspaceperformance.144f00ccf064.e2e",
+          "outcome": "approved",
+          "digest": "sha256:2fb16529c0b208a9d63ef3c8d8b384fce6b52b034711b3bc6835fcfc392f597b",
+          "scenario": "scn.workspaceperformance.144f00ccf064",
+          "level": "e2e",
+          "rationale": "Distinct risk the in-process host cannot cover: the installed executable wires the cache into `stele open --workspace` and serves real HTTP. One journey (request, edit, request) shows the shipped host never serves the old answer."
+        },
+        {
+          "id": "scn.workspaceperformance.199f51e7915a.unit",
+          "outcome": "approved",
+          "digest": "sha256:29435efd206dbae8955629b65b8f10f8f768a515393b4ae230e7984715e8bd70",
+          "scenario": "scn.workspaceperformance.199f51e7915a",
+          "level": "unit",
+          "rationale": "An unreadable plan in a temporary project is the only trigger; the stage comes from the same function, so no outside tool is needed."
+        },
+        {
+          "id": "scn.workspaceperformance.25a7142d4265.unit",
+          "outcome": "approved",
+          "digest": "sha256:0f4438603ba32a2d24a71dbd6f74717330203a1c1e066adecca10adc635d6377",
+          "scenario": "scn.workspaceperformance.25a7142d4265",
+          "level": "unit",
+          "rationale": "A byte limit smaller than the project, set through the cache constructor, shows eviction without a large fixture; equality with a cold composition shows the limit costs speed only."
+        },
+        {
+          "id": "scn.workspaceperformance.27d12f5c70fd.integration",
+          "outcome": "approved",
+          "digest": "sha256:948b503ce5058e34c5dfcc278b0c3663cb365d00df22f8a58ff178421b102a8c",
+          "scenario": "scn.workspaceperformance.27d12f5c70fd",
+          "level": "integration",
+          "rationale": "The risk is what the real adapter receives and returns. Only the real adapter, through a recording of its request, shows one file is sent and that the anchors equal a full analysis."
+        },
+        {
+          "id": "scn.workspaceperformance.2dec3ca78e05.integration",
+          "outcome": "approved",
+          "digest": "sha256:8fce7a443e1229c2ad01bc7fd01afdd595778e4da66be6b8469d6fc36cb372e4",
+          "scenario": "scn.workspaceperformance.2dec3ca78e05",
+          "level": "integration",
+          "rationale": "Creation and deletion are caught by directory stamps and recorded missing paths, which need a real file system and real adapters for the anchor case; compared against a cold backend."
+        },
+        {
+          "id": "scn.workspaceperformance.2ed2a1fa0e19.integration",
+          "outcome": "approved",
+          "digest": "sha256:2bc0a4c2d64f22e9552e98a661bd98fb41bee83a6a3bc0bf3e8b9b09d87eabb5",
+          "scenario": "scn.workspaceperformance.2ed2a1fa0e19",
+          "level": "integration",
+          "rationale": "Commits, stashes, and untracked files need a real repository, and the dependent human review state comes from the real change set; compared against a cold backend."
+        },
+        {
+          "id": "scn.workspaceperformance.48a80d654688.unit",
+          "outcome": "approved",
+          "digest": "sha256:881498222c834150dfb6981b614610b455efc398aac32328afbcf8d2f40bda50",
+          "scenario": "scn.workspaceperformance.48a80d654688",
+          "level": "unit",
+          "rationale": "A controllable clock and a gate in the compose function make the background composition and the arriving request deterministic; one composition counter proves the join."
+        },
+        {
+          "id": "scn.workspaceperformance.4e15c08122e7.unit",
+          "outcome": "approved",
+          "digest": "sha256:a71df2f8163c7472e4b338ee2454be00d33442f453dc11eedb1bbaab54af6417",
+          "scenario": "scn.workspaceperformance.4e15c08122e7",
+          "level": "unit",
+          "rationale": "Two waiters on a gated composition and a cancelled context show the computation survives; pure in-process behavior."
+        },
+        {
+          "id": "scn.workspaceperformance.5b8afaa3f3de.unit",
+          "outcome": "approved",
+          "digest": "sha256:b5f726b6479ed657d7ca99cec0cc337aee95d78623ac98d962e59cf6b3a70321",
+          "scenario": "scn.workspaceperformance.5b8afaa3f3de",
+          "level": "unit",
+          "rationale": "A counter on the capability composition and a comparison with the complete snapshot's change fields over temporary projects prove the list is a subset of the same derivation."
+        },
+        {
+          "id": "scn.workspaceperformance.65d35b75253f.integration",
+          "outcome": "approved",
+          "digest": "sha256:1c285841110d7e1f49e0046cd98556cd2585ae405283b58900930a1285fd9798",
+          "scenario": "scn.workspaceperformance.65d35b75253f",
+          "level": "integration",
+          "rationale": "Needs a real file system: the overwrite, same size, with `os.Chtimes` restoring the modification time, only the change time and inode can reveal. A fake file layer would not show that the real stamp does."
+        },
+        {
+          "id": "scn.workspaceperformance.6b3a3386b1aa.unit",
+          "outcome": "approved",
+          "digest": "sha256:a1bad9c3a72aafd3c1c5e6101c390487e0281d011568831af9c3a12062e818dd",
+          "scenario": "scn.workspaceperformance.6b3a3386b1aa",
+          "level": "unit",
+          "rationale": "One composition counter over the host handler and a stub-free temporary project proves the outline, complete, capability page, and list share one snapshot; no outside tool is needed to count compositions."
+        },
+        {
+          "id": "scn.workspaceperformance.7f45a57b5447.unit",
+          "outcome": "approved",
+          "digest": "sha256:45fd13f6a4ecafc0325b7a798903deb91d2aac966f41de1c6703d261d142d132",
+          "scenario": "scn.workspaceperformance.7f45a57b5447",
+          "level": "unit",
+          "rationale": "Sharing is pure in-process memoization. Comparing the canonical JSON of every page with a composition that has the memo switched off, over temporary projects, proves no memo key lets one scope read another's value."
+        },
+        {
+          "id": "scn.workspaceperformance.91750b074725.unit",
+          "outcome": "approved",
+          "digest": "sha256:aaaa681b292ffd29ccab5cdd914f31ff910f1990b0780b94866065841a173fb8",
+          "scenario": "scn.workspaceperformance.91750b074725",
+          "level": "unit",
+          "rationale": "A gate counts the changes composing at once and records the maximum; deterministic, independent of load."
+        },
+        {
+          "id": "scn.workspaceperformance.95970f1c9709.unit",
+          "outcome": "approved",
+          "digest": "sha256:f468af6a82b7fa697341005d85e088c7a4d29f4265e0d80b5357dbf228fbcc65",
+          "scenario": "scn.workspaceperformance.95970f1c9709",
+          "level": "unit",
+          "rationale": "A hook in the tracked file layer edits a file after its read and before the composition ends, deterministically, which a real race would not."
+        },
+        {
+          "id": "scn.workspaceperformance.a619dbfe0b23.unit",
+          "outcome": "approved",
+          "digest": "sha256:7686460cef53a0e0ee334481796352776a6b9c7c01e97771bf0a8c0405e13c63",
+          "scenario": "scn.workspaceperformance.a619dbfe0b23",
+          "level": "unit",
+          "rationale": "A repaired file after a failed composition is pure cache logic over temporary files; no outside tool is needed."
+        },
+        {
+          "id": "scn.workspaceperformance.aacc916bd4da.integration",
+          "outcome": "approved",
+          "digest": "sha256:bd6142111dfab03b5ef6876a8cc373c27969252b7baf81573cd1dd28c0f6325c",
+          "scenario": "scn.workspaceperformance.aacc916bd4da",
+          "level": "integration",
+          "rationale": "The promise is zero adapter and OpenSpec processes and zero content reads on a repeat. It must be shown with the real language adapters and a real repository, through the host's HTTP handler, counting launches at the process boundary."
+        },
+        {
+          "id": "scn.workspaceperformance.b3af20aeef03.unit",
+          "outcome": "approved",
+          "digest": "sha256:2a7a497b0b63c683264d59186afb181991779a6ab8c925db77a6fb27f3680cd6",
+          "scenario": "scn.workspaceperformance.b3af20aeef03",
+          "level": "unit",
+          "rationale": "The worker count is a parameter of the composition; comparing 1 and 8 workers over temporary projects with many changes proves the result does not depend on it, under `go test -race`."
+        },
+        {
+          "id": "scn.workspaceperformance.b9784709aa30.unit",
+          "outcome": "approved",
+          "digest": "sha256:8b0ce7ed54ed13a4e3f594aec606e2b4f58e93c6677412e0175e81d638def9b6",
+          "scenario": "scn.workspaceperformance.b9784709aa30",
+          "level": "unit",
+          "rationale": "The host has no notification source at all; an edit between two requests over a temporary project, with the background check off, shows validation alone is enough."
+        },
+        {
+          "id": "scn.workspaceperformance.bca42488f7d4.unit",
+          "outcome": "approved",
+          "digest": "sha256:58d9612bcac569d4155bfd98cd4ba1a7093712ce87aad7bba899a2ad7ff1551b",
+          "scenario": "scn.workspaceperformance.bca42488f7d4",
+          "level": "unit",
+          "rationale": "A stub adapter configuration whose version or input file changes between requests shows every file is analyzed again; the key is pure logic."
+        },
+        {
+          "id": "scn.workspaceperformance.c9b2157085a7.unit",
+          "outcome": "approved",
+          "digest": "sha256:70760e8a15c5c932b4b56fb38e7d42af1339e90aa71838bb2b6cf38a39e8f967",
+          "scenario": "scn.workspaceperformance.c9b2157085a7",
+          "level": "unit",
+          "rationale": "Counting every read and listing needs only a recording repoFiles over temporary projects with N and 2N changes; no outside tool is involved, and N versus 2N catches work that still grows with the number of changes."
+        },
+        {
+          "id": "scn.workspaceperformance.cf834e8d59d3.unit",
+          "outcome": "approved",
+          "digest": "sha256:0b50525f644bbbc957beca240f7485e4389404e700484c9a4938185662684bf4",
+          "scenario": "scn.workspaceperformance.cf834e8d59d3",
+          "level": "unit",
+          "rationale": "A gate holds a composition after it read a file; the edit and the new request are then ordered by the test, which is deterministic and cannot be done with real timing."
+        },
+        {
+          "id": "scn.workspaceperformance.d99c00081b04.unit",
+          "outcome": "approved",
+          "digest": "sha256:724f2980f51e328aa81cb619ba7050bba179b949f88fb5817fa1bead0fc528e3",
+          "scenario": "scn.workspaceperformance.d99c00081b04",
+          "level": "unit",
+          "rationale": "A stub adapter that refuses one file shows the strict error survives the per-file cache and no tolerant result is kept; no real adapter is needed to force the refusal."
+        },
+        {
+          "id": "scn.workspaceperformance.e3689cd3c116.unit",
+          "outcome": "approved",
+          "digest": "sha256:71a89c30ca2934ece3596b47077084b920743fdcda17a94174e0fc77ff4b469e",
+          "scenario": "scn.workspaceperformance.e3689cd3c116",
+          "level": "unit",
+          "rationale": "Eight goroutines released together over a gated compose function and a composition counter prove single flight without depending on timing."
+        }
+      ],
+      "scenarios": {
+        "scn.workspaceperformance.135ce9004eb3": "Run the same Git queries for any number of changes - **WHEN** the project snapshot is composed for a project with N active changes and for a project with 2N active changes in the same repository state - **THEN** both compositions start the same number of Git processes, which does not depend on the number of changes",
+        "scn.workspaceperformance.144f00ccf064": "Edit a file after the first request - **WHEN** a specification file is edited after the host has answered `api/changes` and `api/project` - **THEN** the next `api/changes` and `api/project` equal the responses of a composition from scratch of the edited project",
+        "scn.workspaceperformance.199f51e7915a": "List a change that cannot be composed - **WHEN** one active change has a linkage plan that cannot be read, and `api/changes` is requested on a host with nothing kept - **THEN** that change is listed with the stage and task counts the complete snapshot gives it, and the other changes are listed as usual",
+        "scn.workspaceperformance.25a7142d4265": "Exceed the limit on kept content - **WHEN** the file content a composition reads is larger than the host's limit - **THEN** the host keeps no more than the limit of file content, and every response equals the response of a composition from scratch",
+        "scn.workspaceperformance.27d12f5c70fd": "Edit one source file - **WHEN** one of M source files that carry anchors is edited after a request, and the host composes again - **THEN** the adapter receives that file alone, and the anchors equal those of an analysis of all M files",
+        "scn.workspaceperformance.2dec3ca78e05": "Create or delete a file the composition looked up - **WHEN** a change folder is created, a change folder is deleted, and a source file that carries an anchor is created, each between two requests - **THEN** the request after each equals the response of a composition from scratch",
+        "scn.workspaceperformance.2ed2a1fa0e19": "Move the Git state - **WHEN** a commit is made, a file outside the specifications is edited in the working tree, and an untracked file is added, each between two requests - **THEN** the request after each equals the response of a composition from scratch, including the revision, the dirty flag, and every human review state that depends on the changed files",
+        "scn.workspaceperformance.48a80d654688": "Join a background composition - **WHEN** the background check has found a change and is composing again, and a request arrives - **THEN** the request is answered from that composition when it started after the change, and the project is composed once",
+        "scn.workspaceperformance.4e15c08122e7": "Cancel one of two waiting requests - **WHEN** two requests wait for the same computation and the first is cancelled - **THEN** the second is answered from the computation",
+        "scn.workspaceperformance.5b8afaa3f3de": "List the changes of a project that was not composed - **WHEN** `api/changes` is requested on a host with nothing kept, for a project with N active changes - **THEN** the response lists each change with the stage and task counts the complete snapshot gives it, and no capability of the book of current specifications is composed",
+        "scn.workspaceperformance.65d35b75253f": "Replace a file with different content of the same size - **WHEN** a file the composition read is overwritten with different content of the same size, and its modification time is set back to the earlier value - **THEN** the next request equals the response of a composition from scratch, which shows the new content",
+        "scn.workspaceperformance.6b3a3386b1aa": "Answer every page from one snapshot - **WHEN** `api/project` is requested as an outline, then as the complete snapshot, then as a page of one capability, and `api/changes` is requested, for an unchanged project - **THEN** the project snapshot is composed once for all four requests",
+        "scn.workspaceperformance.7f45a57b5447": "Give the bytes of a composition that shares nothing - **WHEN** the outline, the complete snapshot, and a page of one capability are composed for a project, once shared and once with every scope reading on its own - **THEN** each page has identical canonical JSON in both compositions",
+        "scn.workspaceperformance.91750b074725": "Bound the workers - **WHEN** the project snapshot of a project with more active changes than the worker limit is composed - **THEN** no more changes than the limit are being composed at any moment",
+        "scn.workspaceperformance.95970f1c9709": "Change a file while a composition reads - **WHEN** a file is edited after a composition has read it and before the composition finishes - **THEN** the composition that read it is repeated or is not kept as current, and the next request equals the response of a composition from scratch",
+        "scn.workspaceperformance.a619dbfe0b23": "Recover after a failure - **WHEN** a request fails because a file cannot be read, and the file is then repaired - **THEN** the next request succeeds with the response of a composition from scratch, and the failure is not served again",
+        "scn.workspaceperformance.aacc916bd4da": "Repeat a request for an unchanged project - **WHEN** the host has answered `api/changes`, `api/project`, and `api/snapshot` for change C, and none of the project's files and none of its Git state has changed - **THEN** the same three requests are answered with the same bytes, with no composition, no adapter or OpenSpec process, and no file content read",
+        "scn.workspaceperformance.b3af20aeef03": "Compose with one worker and with many - **WHEN** the project snapshot of a project with N active changes is composed with one worker and with eight workers - **THEN** every page has identical canonical JSON in both compositions",
+        "scn.workspaceperformance.b9784709aa30": "Edit a file with no notification - **WHEN** a file is edited between two requests and the host has received no notification of the change and has run no background check - **THEN** the second request equals the response of a composition from scratch",
+        "scn.workspaceperformance.bca42488f7d4": "Change the adapter - **WHEN** the language adapter configuration changes between two requests - **THEN** every file the adapter handles is analyzed again",
+        "scn.workspaceperformance.c9b2157085a7": "Read each file once - **WHEN** the project snapshot is composed for a project with N active changes - **THEN** no file is read from disk more than once and no directory is listed more than once, for every N",
+        "scn.workspaceperformance.cf834e8d59d3": "Do not join a computation that started before a change - **WHEN** a file is edited while the project is being composed and a request arrives afterward - **THEN** the request is answered by a composition that began after the edit",
+        "scn.workspaceperformance.d99c00081b04": "Fail on a file the adapter cannot analyze - **WHEN** a source file the adapter cannot analyze is edited after a request, and the host composes again - **THEN** the request fails as an analysis of every file does, and no tolerant result is kept",
+        "scn.workspaceperformance.e3689cd3c116": "Request the snapshot many times at once - **WHEN** eight requests for `api/changes` and `api/project` arrive together on a host with nothing kept - **THEN** the project is composed once and all eight requests are answered with their responses"
+      }
+    }
+  ]
+}
