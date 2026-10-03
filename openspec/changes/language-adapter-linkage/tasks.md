@@ -55,7 +55,7 @@
 
 ## 11. Completion
 
-- [ ] 11.1 Run `npm run verify`, `npm run check:changes`, and `npm run verify:self`. Verify that all three pass, and that `npm run stele -- validate --change language-adapter-linkage` passes with approved, anchored, passing evidence. (Checked 2026-10-03 on `main` at 54ff933: `npm run verify` passes, and `npm run stele -- validate --change language-adapter-linkage` passes with 48/48 entries approved, 47/47 scenarios linked, and 48/48 tests passing. `npm run verify:self` passes 371 of 372 locally; the one left is the release-only `TestInstalledEmbeddedReviewWorksWithoutNPMOrNetwork`, which needs the pinned renderer that only CI embeds, so `verify:self` and `check:changes` are confirmed by the CI run of the pull request that records this.)
+- [x] 11.1 Run `npm run verify`, `npm run check:changes`, and `npm run verify:self`. Verify that all three pass, and that `npm run stele -- validate --change language-adapter-linkage` passes with approved, anchored, passing evidence. (Checked 2026-10-03 on `main` at 54ff933: `npm run verify` passes, and `npm run stele -- validate --change language-adapter-linkage` passes with 48/48 entries approved, 47/47 scenarios linked, and 48/48 tests passing. `npm run verify:self` passes 371 of 372 locally; the one left is the release-only `TestInstalledEmbeddedReviewWorksWithoutNPMOrNetwork`, which needs the pinned renderer that only CI embeds, so `verify:self` and `check:changes` were confirmed in CI: run 37130795985 of pull request #127 passed `verify`, `self-verify`, and `check-changes`.)
 
 ## 12. Before archiving this change
 
