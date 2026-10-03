@@ -316,7 +316,13 @@ type workspaceSession struct {
 	Mode          string           `json:"mode"`
 	Remote        bool             `json:"remote"`
 	Viewer        *workspaceViewer `json:"viewer,omitempty"`
+	Agents        *workspaceAgents `json:"agents,omitempty"`
 	Routes        []string         `json:"routes"`
+}
+
+// workspaceAgents is the project's agent settings a renderer may show.
+type workspaceAgents struct {
+	OnPlanApproved string `json:"onPlanApproved"`
 }
 
 // workspaceViewer is the identity of a remote request.
@@ -325,10 +331,11 @@ type workspaceViewer struct {
 	Login    string `json:"login"`
 }
 
-// session reports the host's mode, the request's viewer, and the granted
-// routes.
+// session reports the host's mode, the request's viewer, the project's
+// agent defaults, and the granted routes.
 //
 // @implements req.workspacehost.f0f1862cd007
+// @implements req.agentevents.cff08479c452
 func (host *reviewHostHandler) session(response http.ResponseWriter, request *http.Request) {
 	if !host.allowGet(response, request) {
 		return
@@ -344,6 +351,11 @@ func (host *reviewHostHandler) session(response http.ResponseWriter, request *ht
 	}
 	sort.Strings(routes)
 	session := workspaceSession{SchemaVersion: 1, Mode: "workspace", Routes: routes}
+	if config, err := readConfig(host.config.root); err == nil {
+		if agents, err := parseAgentsConfig(config.Agents); err == nil {
+			session.Agents = &workspaceAgents{OnPlanApproved: agents.OnPlanApproved}
+		}
+	}
 	if actor := host.actor(request); actor.Login != "" {
 		session.Remote = true
 		session.Viewer = &workspaceViewer{Reviewer: actor.Reviewer, Login: actor.Login}

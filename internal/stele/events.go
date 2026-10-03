@@ -129,6 +129,9 @@ type EventQuery struct {
 	Since  string
 	Change string
 	Kinds  []string
+	// Limit, when positive, keeps only the newest Limit of the selected
+	// events.
+	Limit int
 }
 
 // eventClock is the time of a new event; tests replace it.
@@ -176,18 +179,33 @@ func coordinationDirectories(root string) []coordinationDirectory {
 // @implements req.advisoryreview.7c019f15b49a Keep advisory files out of what is reviewed
 // @implements req.agentevents.0a0f3e2936ba
 func isCoordinationPath(file string) bool {
+	folder := coordinationFolder(file)
+	return folder == advisoryDirectory || folder == eventsDirectory || folder == requestsDirectory
+}
+
+// isEventOrRequestPath reports whether a slash path is a file below the
+// events or requests directory of an active or archived change, the files
+// that also never make the repository count as having uncommitted changes.
+func isEventOrRequestPath(file string) bool {
+	folder := coordinationFolder(file)
+	return folder == eventsDirectory || folder == requestsDirectory
+}
+
+// coordinationFolder is the directory directly below the change that holds
+// a slash path, or "" when the path is not below an active or archived
+// change directory.
+func coordinationFolder(file string) string {
 	parts := strings.Split(file, "/")
 	if len(parts) < 5 || parts[0] != "openspec" || parts[1] != "changes" {
-		return false
+		return ""
 	}
-	folder := parts[3]
 	if parts[2] == "archive" {
 		if len(parts) < 6 {
-			return false
+			return ""
 		}
-		folder = parts[4]
+		return parts[4]
 	}
-	return folder == advisoryDirectory || folder == eventsDirectory || folder == requestsDirectory
+	return parts[3]
 }
 
 // coordinationID is the ID of an event or request: its time and the first
@@ -298,9 +316,11 @@ var errEventCursor = errors.New("--since must be an event ID such as 20261003T10
 
 // ListEvents lists the valid events of the project after the query's cursor,
 // of its change and kinds, in feed order, with the derived currency of each
-// plan approval.
+// plan approval. A limit keeps only the newest events, before currency is
+// derived.
 //
 // @implements req.agentevents.77d8dc370191
+// @implements req.agentevents.75661f4d564d
 func ListEvents(root string, query EventQuery) (EventFeed, error) {
 	if query.Since != "" && !coordinationIDPattern.MatchString(query.Since) {
 		return EventFeed{}, errEventCursor
@@ -314,6 +334,9 @@ func ListEvents(root string, query EventQuery) (EventFeed, error) {
 		}
 		feed.Events = append(feed.Events, ListedEvent{EventV1: event})
 		feed.Cursor = event.ID
+	}
+	if query.Limit > 0 && len(feed.Events) > query.Limit {
+		feed.Events = slices.Clone(feed.Events[len(feed.Events)-query.Limit:])
 	}
 	deriveApprovalCurrency(root, feed.Events)
 	return feed, nil

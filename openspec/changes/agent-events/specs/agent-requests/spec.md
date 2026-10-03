@@ -152,8 +152,8 @@ Verification-ID: scn.agentrequests.2cc07808391c
 Verification-ID: scn.agentrequests.be06f78bf578
 Verification-ID:
 
-- **WHEN** a local reviewer "Ada" lists the requests of a project that holds an open request she made, an open request "Ben" made, and a `done` request she made, and a remote viewer mapped to "Sam Lee" lists the requests of a project with an open request that login made and one that "Sam Lee" made locally
-- **THEN** Ada's listing marks `canWithdraw` `true`, `false`, and `false`, and the remote listing marks the request of that login `true` and the local one `false`
+- **WHEN** a local reviewer "Ada" lists the requests of a project that holds an open request she made, an open request "Ben" made, and a `done` request she made, and a remote viewer whose login maps to "Sam Lee" lists the requests of a project with an open request that login made and one made through another login that maps to the same name
+- **THEN** Ada's listing marks `canWithdraw` `true`, `false`, and `false`, and the remote listing marks the request of that login `true` and the other `false`
 
 ### Requirement: Let agents list, claim, and answer requests over MCP
 Verification-ID: req.agentrequests.8a78801ff686

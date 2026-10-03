@@ -1,6 +1,7 @@
 package stele
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -43,17 +44,45 @@ func matchesPlanned(anchor Anchor, value string) bool {
 	return anchor.Path == path && anchor.Selector != nil && *anchor.Selector == selector
 }
 
+// gitState is the current revision and whether the repository has
+// uncommitted changes. Event and request files, which no digest or verdict
+// reads, never count as changes. A project inside a larger repository is
+// judged by Git's own list of paths, made relative to the project, so the
+// same working tree always gives the same answer.
+//
+// @implements req.agentevents.0a0f3e2936ba
 func gitState(root string) (string, bool) {
-	revisionCommand := exec.Command("git", "rev-parse", "HEAD")
+	revisionCommand := exec.Command("git", "rev-parse", "HEAD", "--show-prefix")
 	revisionCommand.Dir = root
 	revisionBytes, err := revisionCommand.Output()
 	if err != nil {
 		return "uncommitted", true
 	}
-	statusCommand := exec.Command("git", "status", "--porcelain")
+	revision, prefix, _ := strings.Cut(string(revisionBytes), "\n")
+	statusCommand := exec.Command("git", "status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames")
 	statusCommand.Dir = root
 	statusBytes, statusErr := statusCommand.Output()
-	return strings.TrimSpace(string(revisionBytes)), statusErr != nil || strings.TrimSpace(string(statusBytes)) != ""
+	return strings.TrimSpace(revision), statusErr != nil || hasUncommittedPaths(statusBytes, strings.TrimSpace(prefix))
+}
+
+// hasUncommittedPaths reports whether Git's null-separated status lists a
+// path that is not an event or request file of a change. The project's
+// prefix inside its repository is removed first, so a nested project's
+// files are judged like a root project's.
+func hasUncommittedPaths(status []byte, prefix string) bool {
+	for entry := range bytes.SplitSeq(status, []byte{0}) {
+		if len(entry) == 0 {
+			continue
+		}
+		path := ""
+		if len(entry) > 3 {
+			path = strings.TrimPrefix(filepath.ToSlash(string(entry[3:])), prefix)
+		}
+		if path == "" || !isEventOrRequestPath(path) {
+			return true
+		}
+	}
+	return false
 }
 
 type linkageValidationInput struct {

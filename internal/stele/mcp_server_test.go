@@ -60,11 +60,11 @@ func (backend *fakeMCPBackend) RunEvidence(_ context.Context, _ mcpRunEvidenceIn
 	return backend.snapshot, nil
 }
 
-func (backend *fakeMCPBackend) ApprovePlan(context.Context, mcpApprovePlanInput) (ReviewSnapshotV1, error) {
+func (backend *fakeMCPBackend) ApprovePlan(context.Context, mcpApprovePlanInput) (mcpApprovedPlan, error) {
 	if backend.err != nil {
-		return ReviewSnapshotV1{}, backend.err
+		return mcpApprovedPlan{}, backend.err
 	}
-	return backend.snapshot, nil
+	return mcpApprovedPlan{Snapshot: backend.snapshot}, nil
 }
 
 func (backend *fakeMCPBackend) RecordReview(context.Context, mcpRecordReviewInput) (ReviewSnapshotV1, error) {

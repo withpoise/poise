@@ -36,7 +36,7 @@ Every event is one file, `openspec/changes/<change>/events/<id>.json`:
 - `digest` is the review digest the decision was made at.
 - A new event's time is later than every stored event of the project, so the events one machine writes are ordered as they happened. Events written on two machines at the same time interleave by time after a merge: a `--since` cursor can miss an event that a pull brings in with an earlier time. Act on state (requests, approvals), and use events to be woken.
 
-Files below a change's `events/` and `requests/` directories are excluded from the reviewed input digest, from `changedFiles`, and from the archive's uncommitted-path check, like `advisory/`. The three folder names are reserved below a change.
+Files below a change's `events/` and `requests/` directories are excluded from the reviewed input digest, from `changedFiles`, and from the archive's uncommitted-path check, like `advisory/`. The three folder names are reserved below a change. Event and request files also never make `repository.dirty` true, in snapshots, reports, and the workspace host's `api/changes`: a project whose only uncommitted files are events and requests, active or archived, reads as clean, so the workspace does not say "uncommitted changes" after every request until you commit them. Stele reads Git's list of uncommitted paths and judges each on its own, relative to the project when it sits inside a larger repository; `advisory/` files still count.
 
 ### The feed
 
@@ -76,3 +76,5 @@ An approval may say that an agent may start implementing: `stele approve --start
 ```json
 { "agents": { "onPlanApproved": "start" } }
 ```
+
+The workspace host reports this default in `api/session` as `agents: { "onPlanApproved": "ask" | "start" }` (left out when the configuration is invalid), so a renderer can say what an approval that does not choose would do. Its `api/approve` answers the refreshed snapshot with one more field, `implementRequest`: `{ "opened": true, "id": "…" }` when the approval opened an `implement` request, or `{ "opened": false }`.
