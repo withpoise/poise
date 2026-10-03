@@ -111,13 +111,20 @@ Verification-ID: scn.agentrequests.85081fad4525
 ### Requirement: Open an implement request when an approval asks to start
 Verification-ID: req.agentrequests.bd97175598f3
 
-When a `plan.approved` event records a start-implementation intent of `true`, Stele SHALL, in the same locked mutation, create an `implement` request for the whole change, requested by the approver with the approval's provenance, at the digest the plan approval produced, with the note "Start implementation after plan approval", and its `request.created` event SHALL follow the `plan.approved` event. An approval without the intent SHALL create no request.
+When a `plan.approved` event records a start-implementation intent of `true`, Stele SHALL, in the same locked mutation, create an `implement` request for the whole change, requested by the approver with the approval's provenance, at the digest the plan approval produced, with the note "Start implementation after plan approval", and its `request.created` event SHALL follow the `plan.approved` event. An approval without the intent SHALL create no request. The hosts' `api/approve` route SHALL answer the refreshed review snapshot with one added field, `implementRequest`: `{ "opened": true, "id" }` naming the request the approval opened, or `{ "opened": false }`, so a renderer does not have to infer it from the intent it sent. A refused approval SHALL answer without it.
 
 #### Scenario: Open one implement request for a start approval
 Verification-ID: scn.agentrequests.534c1b9aa143
 
 - **WHEN** a plan is approved with the start intent, and later another plan entry of the same change is approved without it
 - **THEN** exactly one open `implement` request targets the change, requested by the approver, and its creation follows the first `plan.approved` event in the feed
+
+#### Scenario: Tell the browser which request an approval opened
+Verification-ID: scn.agentrequests.161e21754a25
+Verification-ID:
+
+- **WHEN** the browser approves a plan entry through `api/approve` with `startImplementation` `true`, and a later entry without it
+- **THEN** the first response's `implementRequest` is `{ "opened": true, "id" }` with the ID of the one open `implement` request, and the second response's is `{ "opened": false }`
 
 ### Requirement: Work with requests from the command line
 Verification-ID: req.agentrequests.b1786bc6dbfe
@@ -133,13 +140,20 @@ Verification-ID: scn.agentrequests.d6477aab1c2b
 ### Requirement: Serve requests to the browser workspace
 Verification-ID: req.agentrequests.9d7e3ab6aaa8
 
-The workspace host SHALL serve `GET api/requests` with the optional query parameters `change` and `state`, answering the `stele requests --json` document, `POST api/requests` with `{ change, phase, kind, target, note, digest, reviewer }`, which creates a request whose requester is the host's actor: `local-review` with the given reviewer name, or `remote-review` with the reviewer and login the request's tailnet login maps to, and `POST api/requests/withdraw` with `{ request, reviewer }`, which withdraws a request for the same actor. A remote request without a mapped login SHALL be refused with `403`, a stale digest SHALL answer `409` with the current digest, and an unresolved target `400 bad_request`. The routes SHALL be listed in the session's routes.
+The workspace host SHALL serve `GET api/requests` with the optional query parameters `change` and `state`, answering the `stele requests --json` document, `POST api/requests` with `{ change, phase, kind, target, note, digest, reviewer }`, which creates a request whose requester is the host's actor: `local-review` with the given reviewer name, or `remote-review` with the reviewer and login the request's tailnet login maps to, and `POST api/requests/withdraw` with `{ request, reviewer }`, which withdraws a request for the same actor. `GET api/requests` also accepts `reviewer`, the name a local browser reviews as, defaulting to the project's Git user name and ignored by a remote host, which uses the identity its tailnet login maps to. Every request that these routes answer SHALL carry `canWithdraw`, `true` exactly when that viewer may withdraw it by the rule of the withdrawal requirement, so a renderer never compares names. The command line and MCP listings have no viewer and carry no `canWithdraw`. A remote request without a mapped login SHALL be refused with `403`, a stale digest SHALL answer `409` with the current digest, and an unresolved target `400 bad_request`. The routes SHALL be listed in the session's routes.
 
 #### Scenario: Create a request through the remote workspace
 Verification-ID: scn.agentrequests.2cc07808391c
 
 - **WHEN** the browser posts a request through the remote origin with the tailnet login `sam@example.com`, which `review.remote.people` maps to "Sam Lee", and once with an unlisted login
 - **THEN** the first request records requester `remote-review`, "Sam Lee", and the login, and the second is refused with `403` and writes nothing
+
+#### Scenario: Tell each viewer which requests they may withdraw
+Verification-ID: scn.agentrequests.be06f78bf578
+Verification-ID:
+
+- **WHEN** a local reviewer "Ada" lists the requests of a project that holds an open request she made, an open request "Ben" made, and a `done` request she made, and a remote viewer mapped to "Sam Lee" lists the requests of a project with an open request that login made and one that "Sam Lee" made locally
+- **THEN** Ada's listing marks `canWithdraw` `true`, `false`, and `false`, and the remote listing marks the request of that login `true` and the local one `false`
 
 ### Requirement: Let agents list, claim, and answer requests over MCP
 Verification-ID: req.agentrequests.8a78801ff686
