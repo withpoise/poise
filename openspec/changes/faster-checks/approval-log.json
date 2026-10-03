@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:be6b1d61d623815275e51b263d1c9f23a0c462694e7e245a85a33a477e7d10ca",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-03",
+      "via": "agent-confirmed",
+      "revision": "c94dfef486f8d0e6b9374312189ff89342fc66af",
+      "scope": {
+        "kind": "change",
+        "id": "faster-checks"
+      },
+      "reviewDigest": "sha256:1b69db95e671efaed96acaabfc09fce93fde9dffec9acb16dd23d6b876ab1b35",
+      "entries": [
+        {
+          "id": "scn.execution.0aa78cf92f34.unit",
+          "outcome": "approved",
+          "digest": "sha256:ed5f992225d3335557057b24f4bf2d0fe56c327d711624bc1d70b9892863f208",
+          "scenario": "scn.execution.0aa78cf92f34",
+          "level": "unit",
+          "rationale": "Tests needing different build tags could share one command and silently not compile or not run. The batch key and arguments are pure planning; real tag handling is covered by scn.gosupport.4a0637d44b7a."
+        },
+        {
+          "id": "scn.execution.0bd38eebe62d.unit",
+          "outcome": "approved",
+          "digest": "sha256:939c315bae8cc65933019d4359ceadd0323ad9111606df1e4f3ca72b053e7017",
+          "scenario": "scn.execution.0bd38eebe62d",
+          "level": "unit",
+          "rationale": "The --all loop, the first scope's fresh evidence file, and the second scope reading it run in process through the CLI router with the runner seam counting runs."
+        },
+        {
+          "id": "scn.execution.25ac3b9eca64.unit",
+          "outcome": "approved",
+          "digest": "sha256:c6124317d0ebac63397975d6f06c0c7a532f2e337838934db7bf9f0bb99de411",
+          "scenario": "scn.execution.25ac3b9eca64",
+          "level": "unit",
+          "rationale": "The bound and the slots are scheduling logic; a stub batch process that records start, end, and environment under a controllable clock shows overlap and the cap deterministically, without timing-dependent real processes."
+        },
+        {
+          "id": "scn.execution.2d9ea36dc72d.unit",
+          "outcome": "approved",
+          "digest": "sha256:1d09a50f4742e4a1e7f6bce9647044ee21d5c56b8c6aae277f5bde7a6d5d9605",
+          "scenario": "scn.execution.2d9ea36dc72d",
+          "level": "unit",
+          "rationale": "Flag and configuration decoding exit before any test starts; in-process CLI calls with a temporary stele.config.json and the runner seam show that nothing ran."
+        },
+        {
+          "id": "scn.execution.31edcff8dabc.unit",
+          "outcome": "approved",
+          "digest": "sha256:f449ca584c8f73a52a8be273e2ed29b3159f50f85f8cae6c6b591eb2d770cb36",
+          "scenario": "scn.execution.31edcff8dabc",
+          "level": "unit",
+          "rationale": "The partition into kept and rerun tests is decided from stored evidence and recomputed input sets; a temporary project, a stub adapter, and the test-group runner seam that records which groups ran prove it in process, including that the kept execution is written byte for byte."
+        },
+        {
+          "id": "scn.execution.31edcff8dabc.e2e",
+          "outcome": "approved",
+          "digest": "sha256:f5be940a87876406c1160681e2830545591a56110849be62c359e35dfd295e2a",
+          "scenario": "scn.execution.31edcff8dabc",
+          "level": "e2e",
+          "rationale": "A distinct risk: keeping is now the default, so a wrong judgement silently skips a test. Only the installed executable with the real TypeScript adapter, real Node tests that count their runs in a marker file, and an edit between two `stele test` runs shows that real input-set digests keep exactly the unchanged test."
+        },
+        {
+          "id": "scn.execution.479c1e104077.unit",
+          "outcome": "approved",
+          "digest": "sha256:d77aa20e92c51d907c09d3955f7787fbdb27d501a0da2924dae9e941a1b047a7",
+          "scenario": "scn.execution.479c1e104077",
+          "level": "unit",
+          "rationale": "Whether positional selections bypass keeping is request logic; the runner seam shows the named group ran."
+        },
+        {
+          "id": "scn.execution.500afe3889f6.integration",
+          "outcome": "approved",
+          "digest": "sha256:005929a671a80b9bdac7f4737dce4c78d1006fe397c84ecb18a3e087a021645c",
+          "scenario": "scn.execution.500afe3889f6",
+          "level": "integration",
+          "rationale": "Per-test outcomes could be lost or misattributed when four Go names share one go test -json process. Needs real go test events."
+        },
+        {
+          "id": "scn.execution.62f0549acd0c.integration",
+          "outcome": "approved",
+          "digest": "sha256:e021e3e634e32b252979b000f5c7b443af167d511b04782ab9250759b4797597",
+          "scenario": "scn.execution.62f0549acd0c",
+          "level": "integration",
+          "rationale": "Concurrency could reorder executions, interleave results, or race on shared state; only real go test and node --test processes finishing in a different order show that the written bytes do not change."
+        },
+        {
+          "id": "scn.execution.8653331d296a.integration",
+          "outcome": "approved",
+          "digest": "sha256:d5195eeb86471ffb3ad0401a0cad3146e53b5a9b31e00c2439492bade0a3b0cd",
+          "scenario": "scn.execution.8653331d296a",
+          "level": "integration",
+          "rationale": "Per-test outcomes, including the new # SKIP mapping, could be misread from one node --test TAP stream. Needs the real Node runner."
+        },
+        {
+          "id": "scn.execution.93ab1bbe751c.unit",
+          "outcome": "approved",
+          "digest": "sha256:0a01a2e681a6ad77d7c5364224d501176e30596d34622d2f51543a51cec18758",
+          "scenario": "scn.execution.93ab1bbe751c",
+          "level": "unit",
+          "rationale": "Batching could delay every result until the process ends, hiding failures for the whole batch. A fake batch output stream and the plain reporter run in process."
+        },
+        {
+          "id": "scn.execution.9e5bff2455c9.unit",
+          "outcome": "approved",
+          "digest": "sha256:2bd43028404ade108cb082f272b5fac7dfda967134b379c2f7f38fad5f0c1924",
+          "scenario": "scn.execution.9e5bff2455c9",
+          "level": "unit",
+          "rationale": "Flag parsing and the request it builds are in-process CLI logic; the runner seam shows that every group ran."
+        },
+        {
+          "id": "scn.execution.aba48bf93edd.integration",
+          "outcome": "approved",
+          "digest": "sha256:f5e865f29b34b510facfb24f0e0248039fe0e9008812ac7249f3b8e771bcf12b",
+          "scenario": "scn.execution.aba48bf93edd",
+          "level": "integration",
+          "rationale": "A crashed batch could leave unreported tests as test-not-executed or passed. The completion markers exist only in real go test and node --test output after os.Exit and process.exit."
+        },
+        {
+          "id": "scn.execution.e050d14646a9.unit",
+          "outcome": "approved",
+          "digest": "sha256:230252d1a1e1569cbb373533b9cde2addc8a47e72fc739a166ae548dbc51ed21",
+          "scenario": "scn.execution.e050d14646a9",
+          "level": "unit",
+          "rationale": "Exclusivity from evidence levels and runner entries is planning and scheduling logic; the same stub batch process shows that exclusive batches never overlap while unit batches proceed."
+        },
+        {
+          "id": "scn.execution.e49b224babb8.integration",
+          "outcome": "approved",
+          "digest": "sha256:dc33539c9b9db95f48dbd1d3075bd5c7fa414fa9bbeec00c5a6b362e795da7c0",
+          "scenario": "scn.execution.e49b224babb8",
+          "level": "integration",
+          "rationale": "Batching could change outcomes, reasons, evidence, or JSON compared with one process per test. Only real Go and Node runs show the equivalence."
+        },
+        {
+          "id": "scn.terminalreport.2632666f1cd2.unit",
+          "outcome": "approved",
+          "digest": "sha256:add3d2af22ae66ee10ce0adbef3b23e2c745095560ba37d3131de2f626069df1",
+          "scenario": "scn.terminalreport.2632666f1cd2",
+          "level": "unit",
+          "rationale": "The scope position, kept count, running count, and estimate are formatting over observer events; a fake terminal and clock capture the exact line in process."
+        },
+        {
+          "id": "scn.terminalreport.3fc2e84a5b98.unit",
+          "outcome": "approved",
+          "digest": "sha256:5a665eb3fd51d5e3d51390c8c755cc4b6379a7108837bed184600f600f9b94c9",
+          "scenario": "scn.terminalreport.3fc2e84a5b98",
+          "level": "unit",
+          "rationale": "In-place control bytes could leak into logs, or lines have the wrong granularity. A fake writer captures the bytes in process."
+        },
+        {
+          "id": "scn.terminalreport.3fc2e84a5b98.e2e",
+          "outcome": "approved",
+          "digest": "sha256:0f377dd9d98f4fed853267832a2ee8acd4dd3254c87b583d8176804906f2db59",
+          "scenario": "scn.terminalreport.3fc2e84a5b98",
+          "level": "e2e",
+          "rationale": "Distinct risk: the real binary with redirected standard error is exactly CI; only it proves no escape byte reaches a log."
+        },
+        {
+          "id": "scn.terminalreport.9f3cb9c00f42.unit",
+          "outcome": "approved",
+          "digest": "sha256:e7cd28e13c9daad2731d0ee20fde9dd30395b735502e01f31c9fd83fc57bce94",
+          "scenario": "scn.terminalreport.9f3cb9c00f42",
+          "level": "unit",
+          "rationale": "Progress could reach standard output or change the JSON. Run in process with separate writers compares stdout with the current JSON format."
+        },
+        {
+          "id": "scn.terminalreport.a735c55107ce.unit",
+          "outcome": "approved",
+          "digest": "sha256:e625acdca592cfcf7e69333c21157c1c0a101f71401acf2dba5718f92c89ccf3",
+          "scenario": "scn.terminalreport.a735c55107ce",
+          "level": "unit",
+          "rationale": "The progress line could stay on screen, overwrite failures, or exceed the width. A fake terminal and clock capture the exact bytes in process."
+        },
+        {
+          "id": "scn.terminalreport.a735c55107ce.e2e",
+          "outcome": "approved",
+          "digest": "sha256:a0e35ad84128b2f5c3b7d8f3c47fe79048a44b025334e85221bebf1ea4794776",
+          "scenario": "scn.terminalreport.a735c55107ce",
+          "level": "e2e",
+          "rationale": "Distinct risk: terminal detection on the real standard error descriptor of the shipped binary, which no in-process writer exercises."
+        },
+        {
+          "id": "scn.terminalreport.ea0355bc3ac7.unit",
+          "outcome": "approved",
+          "digest": "sha256:eda58519d75484102933f19859c79511c1e8b473bfeec919351231fbcdcd1ac3",
+          "scenario": "scn.terminalreport.ea0355bc3ac7",
+          "level": "unit",
+          "rationale": "The kept-results line must appear once per scope and carry no escape bytes; a fake writer and the --all router run in process."
+        }
+      ],
+      "scenarios": {
+        "scn.execution.0aa78cf92f34": "Keep different build tag sets apart - **WHEN** one Go package has selected tests in a plain file and in a file guarded by `//go:build integration` - **THEN** the runner starts two processes for the package, only one of them with `-tags=integration`, and records every test's outcome",
+        "scn.execution.0bd38eebe62d": "Run a test once across the scopes of --all - **WHEN** two changes link the same unchanged test, which passes, and `stele check --all` runs without stored evidence - **THEN** the test runs during the first change's scope - **AND** the second scope keeps that result instead of running the test again - **AND** both scopes report the test as passed",
+        "scn.execution.25ac3b9eca64": "Run independent batches at most N at a time - **WHEN** `stele test --jobs 3` runs six non-exclusive batches that each record when they start and end - **THEN** at most three batches overlap at any moment, and more than one does - **AND** the running batches hold distinct `STELE_WORKER_ID` values from `0` to `2`, each with `STELE_JOBS` set to `3`",
+        "scn.execution.2d9ea36dc72d": "Refuse an invalid worker count - **WHEN** `stele test` runs with `--jobs 0`, then with `--jobs many`, then with `\"execution\": {\"jobs\": -2}` in `stele.config.json` - **THEN** each command exits with code `2` before any test runs, and names the invalid value",
+        "scn.execution.31edcff8dabc": "Keep a current passing result and run the rest - **WHEN** stored evidence holds four executions for a change, and `stele test --change` runs: - test A passed, and nothing it reaches changed; - test B passed, but a file it imports changed since; - test C failed; - test D passed, but an anchor added an evidence entry to it since. - **THEN** only tests B, C, and D run - **AND** test A's stored execution is written unchanged to the evidence - **AND** the report says that one result was kept",
+        "scn.execution.479c1e104077": "Run a named test even when its result is current - **WHEN** `stele test` is given test A's evidence ID as a positional selection, and test A's stored execution is current and passed - **THEN** test A runs again",
+        "scn.execution.500afe3889f6": "Batch the tests of one Go package - **WHEN** scenarios link four names in one Go package: a passing test, a failing test, a test that calls `t.Skip`, and a name no test has - **THEN** one `go test` process runs, and the scenarios are recorded as passed, failed with `test-process-failed`, failed with `test-skipped`, and failed with `test-not-executed`",
+        "scn.execution.62f0549acd0c": "Write the same evidence whatever the worker count - **WHEN** the same Go and Node fixtures of passing, failing, skipped, and missing tests run once with `--jobs 1` and once with `--jobs 4` - **THEN** both runs write byte-identical evidence files, `--json` output, and final reports",
+        "scn.execution.8653331d296a": "Batch the tests of one Node test file - **WHEN** scenarios link four names in one `.mts` file: a passing test, a failing test, a skipped test, and a name no test has - **THEN** one `node --test` process runs, and the scenarios are recorded as passed, failed with `test-process-failed`, failed with `test-skipped`, and failed with `test-not-executed`",
+        "scn.execution.93ab1bbe751c": "Show failures before the batch ends - **WHEN** a Go batch of three tests runs with standard error redirected to a file, and its first test fails while the others are still running - **THEN** the failed test's line appears on standard error before the batch ends, and the line of the test file follows once all three tests have results",
+        "scn.execution.9e5bff2455c9": "Run every test again with --force - **WHEN** `stele test --change --force` runs over the same stored evidence, with test A's execution current and passed - **THEN** all four tests run, and test A's execution is replaced by the new one",
+        "scn.execution.aba48bf93edd": "Mark the unreported tests of a crashed batch - **WHEN** a Go batch of three tests runs a test that calls `os.Exit(3)` after the first test passed, and a Node batch runs a test that calls `process.exit(3)` - **THEN** the Go test that passed stays passed, every other test of both batches is recorded as failed with `test-process-failed`, and the report names each batch and its exit status",
+        "scn.execution.e050d14646a9": "Keep end-to-end and exclusive batches one at a time - **WHEN** `--jobs 4` runs two unit batches, two batches of tests that prove `e2e` evidence, and one batch of a runner entry with `exclusive: true` - **THEN** none of the three exclusive batches overlaps another, and they run in batch order - **AND** the unit batches run while an exclusive batch is running",
+        "scn.execution.e49b224babb8": "Match the outcomes of one process per test - **WHEN** the same Go and Node fixtures of passing, failing, skipped, and missing tests run once in batches and once with one process per test - **THEN** both runs record the same outcome and reason for every test, and write byte-identical evidence files and `--json` output",
+        "scn.terminalreport.2632666f1cd2": "Show the overall progress of an --all run on a terminal - **WHEN** `stele check --all --jobs 2` runs the second of three scopes on a terminal, after 12 of its 40 tests finished and 8 results were kept, with two batches running - **THEN** the progress line shows the scope as 2 of 3, `12/40` tests, 8 kept, 2 running, the passed and failed counts, the elapsed time, and an estimate of the time left",
+        "scn.terminalreport.3fc2e84a5b98": "Print plain lines without a terminal - **WHEN** `stele validate` runs with standard error redirected to a file - **THEN** standard error contains append-only lines for each stage, each finished test file, and each failed test, and contains no ANSI escape sequences",
+        "scn.terminalreport.9f3cb9c00f42": "Keep standard output clean for JSON - **WHEN** `stele validate --json` runs tests - **THEN** standard output contains exactly the JSON document, unchanged from earlier releases, and all progress appears on standard error",
+        "scn.terminalreport.a735c55107ce": "Update one line on a terminal - **WHEN** `stele validate` runs tests with standard error attached to a terminal - **THEN** standard error shows one line that is updated in place with the test counter, the current scenario and level, the passed and failed counts, and the elapsed time, a failed test is printed on its own line as soon as it fails, and the progress line is cleared before the report",
+        "scn.terminalreport.ea0355bc3ac7": "Name kept results without a terminal - **WHEN** `stele check --all` runs with standard error redirected to a file, and its second scope keeps 8 results - **THEN** standard error contains a plain line for that scope that names the 8 kept results, and no ANSI escape sequences"
+      }
+    }
+  ]
+}
