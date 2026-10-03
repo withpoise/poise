@@ -149,6 +149,8 @@ type IndexRequirement struct {
 	impact []IndexSpecLinkEnd
 	// sources are the requirement's source references, for reviews.
 	sources []SourceRef
+	// endLine is the last line of the requirement's block.
+	endLine int
 }
 
 // IndexSpecLink is one `Relies on:` link: the named ID, the title written on
@@ -191,6 +193,8 @@ type IndexScenario struct {
 	ApplicableTargets []string        `json:"applicableTargets,omitempty"`
 	// sources are the scenario's source references, for reviews.
 	sources []SourceRef
+	// endLine is the last line of the scenario's block.
+	endLine int
 }
 
 // IndexEvidence is one planned or anchored piece of evidence of a scenario.
@@ -303,7 +307,7 @@ func BuildIndex(input IndexInput) Index {
 			entry.ReliedOnBy = withDependents(reliedOnBy[specLinkKey(scope.Scope.ID, requirement.ID)],
 				scope.Parsed.changes, scope.Scope.ID, requirement.ID)
 			entry.impact = indexLinkEnds(scope.Parsed.links.impact[requirement.ID])
-			entry.sources = requirement.Sources
+			entry.sources, entry.endLine = requirement.Sources, requirement.endLine
 			for _, scenario := range requirement.Scenarios {
 				if !input.Selection.appliesTo(scenario.Targeted, scenario.Targets) {
 					continue
@@ -324,7 +328,7 @@ func BuildIndex(input IndexInput) Index {
 					SpecVersion:       versions[scenario.Source.Path],
 					Evidence: indexEvidence(scope.Plan, scenario, input.Anchors, executions, input.freshness,
 						input.Selection),
-					sources: scenario.Sources,
+					sources: scenario.Sources, endLine: scenario.endLine,
 				})
 			}
 			index.Requirements = append(index.Requirements, entry)

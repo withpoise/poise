@@ -31,6 +31,11 @@
               "path": "openspec/changes/revise/specs/list/spec.md",
               "line": 4
             },
+            "sourceRange": {
+              "path": "openspec/changes/revise/specs/list/spec.md",
+              "startLine": 4,
+              "endLine": 13
+            },
             "linkage": "missing",
             "implementations": [],
             "scenarios": [
@@ -51,6 +56,11 @@
                 "source": {
                   "path": "openspec/changes/revise/specs/list/spec.md",
                   "line": 9
+                },
+                "sourceRange": {
+                  "path": "openspec/changes/revise/specs/list/spec.md",
+                  "startLine": 9,
+                  "endLine": 13
                 },
                 "linkage": "missing",
                 "execution": "not-run",
@@ -92,6 +102,11 @@
               "path": "openspec/changes/revise/specs/list/spec.md",
               "line": 17
             },
+            "sourceRange": {
+              "path": "openspec/changes/revise/specs/list/spec.md",
+              "startLine": 17,
+              "endLine": 26
+            },
             "linkage": "missing",
             "implementations": [],
             "scenarios": [
@@ -112,6 +127,11 @@
                 "source": {
                   "path": "openspec/changes/revise/specs/list/spec.md",
                   "line": 22
+                },
+                "sourceRange": {
+                  "path": "openspec/changes/revise/specs/list/spec.md",
+                  "startLine": 22,
+                  "endLine": 26
                 },
                 "linkage": "missing",
                 "execution": "not-run",
@@ -153,6 +173,11 @@
               "path": "openspec/changes/revise/specs/list/spec.md",
               "line": 28
             },
+            "sourceRange": {
+              "path": "openspec/changes/revise/specs/list/spec.md",
+              "startLine": 28,
+              "endLine": 37
+            },
             "linkage": "missing",
             "implementations": [],
             "scenarios": [
@@ -173,6 +198,11 @@
                 "source": {
                   "path": "openspec/changes/revise/specs/list/spec.md",
                   "line": 33
+                },
+                "sourceRange": {
+                  "path": "openspec/changes/revise/specs/list/spec.md",
+                  "startLine": 33,
+                  "endLine": 37
                 },
                 "linkage": "missing",
                 "execution": "not-run",

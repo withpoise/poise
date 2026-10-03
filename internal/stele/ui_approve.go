@@ -105,7 +105,31 @@ func approveUIMappings(request uiApprovalRequest) (approvalResult, error) {
 	if err := addUIDecisions(files, decided, outcomes, template); err != nil {
 		return approvalResult{Approved: []string{}, Rejected: []string{}}, err
 	}
-	return result, writeFilesTogether(files)
+	return result, writeUIDecision(request.root, template, files, result.Approved)
+}
+
+// writeUIDecision writes a UI mapping decision under the project mutation
+// lock, unless an agent records it while a request of the change is
+// claimed, and records the ui.approved event of the approved scopes.
+//
+// @implements req.agentevents.a1f2e9204986
+// @implements req.agentrequests.5bc1972cfc53
+func writeUIDecision(root string, template PlanDecision, files map[string][]byte, approved []string) error {
+	release, err := lockProjectMutations(root)
+	if err != nil {
+		return err
+	}
+	defer release()
+	if err := refuseWhileClaimed(root, template.Scope, template.Via); err != nil {
+		return err
+	}
+	if err := writeFilesTogether(files); err != nil || len(approved) == 0 {
+		return err
+	}
+	return recordChangeEvent(root, template.Scope, EventV1{
+		Kind: eventUIApproved, Actor: EventActor{Via: template.Via, Name: template.Reviewer, Login: template.Login},
+		Digest: template.ReviewDigest, Revision: template.Revision, Data: EventData{Scopes: approved},
+	})
 }
 
 // addUIDecisions appends one UI mapping decision per UI plan it decides to

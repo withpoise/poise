@@ -83,6 +83,7 @@ func runEvidenceInputSchema() map[string]any {
 func approvePlanInputSchema() map[string]any {
 	return mutationInputSchema(map[string]any{
 		"evidenceIds": evidenceIDsSchema(), "reviewer": reviewerSchema(), "expectedDigest": digestSchema(),
+		"startImplementation": map[string]any{"type": "boolean"},
 	}, "evidenceIds", "reviewer", "expectedDigest")
 }
 

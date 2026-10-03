@@ -286,6 +286,11 @@ func TestArchiveAnEligibleChangeKeepsEveryPieceOfHistory(t *testing.T) {
 	}
 	archived := treeDigests(directory)
 	delete(archived, archivedByFile)
+	for name := range archived {
+		if _, kept := changeFiles[name]; !kept && strings.HasPrefix(name, "events/") {
+			delete(archived, name)
+		}
+	}
 	if !reflect.DeepEqual(archived, changeFiles) ||
 		fileExists(filepath.Join(root, "openspec", "changes", "example", "tasks.md")) {
 		t.Fatalf("archived files = %v, want %v", archived, changeFiles)

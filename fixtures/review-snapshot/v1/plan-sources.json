@@ -66,6 +66,11 @@
           "path": "openspec/changes/reserve-books/specs/holds/spec.md",
           "line": 4
         },
+        "sourceRange": {
+          "path": "openspec/changes/reserve-books/specs/holds/spec.md",
+          "startLine": 4,
+          "endLine": 21
+        },
         "scenarios": [
           {
             "id": "scn.holds.4d5e6f7a8b9c",
@@ -84,6 +89,11 @@
             "source": {
               "path": "openspec/changes/reserve-books/specs/holds/spec.md",
               "line": 10
+            },
+            "sourceRange": {
+              "path": "openspec/changes/reserve-books/specs/holds/spec.md",
+              "startLine": 10,
+              "endLine": 14
             },
             "requirementId": "req.holds.3c4d5e6f7a8b",
             "path": "openspec/changes/reserve-books/specs/holds/spec.md",
@@ -121,6 +131,11 @@
             "source": {
               "path": "openspec/changes/reserve-books/specs/holds/spec.md",
               "line": 16
+            },
+            "sourceRange": {
+              "path": "openspec/changes/reserve-books/specs/holds/spec.md",
+              "startLine": 16,
+              "endLine": 21
             },
             "requirementId": "req.holds.3c4d5e6f7a8b",
             "path": "openspec/changes/reserve-books/specs/holds/spec.md",
@@ -177,6 +192,11 @@
           "path": "openspec/changes/reserve-books/specs/holds/spec.md",
           "line": 10
         },
+        "sourceRange": {
+          "path": "openspec/changes/reserve-books/specs/holds/spec.md",
+          "startLine": 10,
+          "endLine": 14
+        },
         "requirementId": "req.holds.3c4d5e6f7a8b",
         "path": "openspec/changes/reserve-books/specs/holds/spec.md",
         "evidenceIds": [
@@ -213,6 +233,11 @@
         "source": {
           "path": "openspec/changes/reserve-books/specs/holds/spec.md",
           "line": 16
+        },
+        "sourceRange": {
+          "path": "openspec/changes/reserve-books/specs/holds/spec.md",
+          "startLine": 16,
+          "endLine": 21
         },
         "requirementId": "req.holds.3c4d5e6f7a8b",
         "path": "openspec/changes/reserve-books/specs/holds/spec.md",

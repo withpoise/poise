@@ -23,6 +23,7 @@ import (
 var mcpReviewToolNames = []string{
 	"stele_list_reviews", "stele_get_review", "stele_open_review", "stele_get_project",
 	"stele_run_evidence", "stele_approve_plan", "stele_record_review", "stele_record_advisory",
+	"stele_list_events", "stele_list_requests", "stele_claim_request", "stele_answer_request",
 }
 
 const (
@@ -94,6 +95,8 @@ type mcpApprovePlanInput struct {
 	Reject []string `json:"-"`
 	Skip   []string `json:"-"`
 	Note   string   `json:"-"`
+	// StartImplementation is the approval's start-implementation intent.
+	StartImplementation *bool `json:"startImplementation,omitempty"`
 }
 
 type mcpRecordReviewInput struct {
@@ -497,6 +500,7 @@ func (backend *diskMCPReviewBackend) ApprovePlan(
 		Root: backend.root, Review: backend.reviewRequest(review), EvidenceIDs: input.EvidenceIDs,
 		Approver: input.Reviewer, Via: choose(input.Via == "", "mcp-ui", input.Via), Login: input.Login,
 		ExpectedDigest: input.ExpectedDigest, Reject: input.Reject, Skip: input.Skip, Note: input.Note,
+		StartImplementation: input.StartImplementation,
 	})
 	if err != nil {
 		return ReviewSnapshotV1{}, err
@@ -680,6 +684,7 @@ func addMCPMutationTools(server *mcp.Server, backend mcpReviewBackend, stderr io
 			return mcpReviewOutput{Snapshot: snapshot}, err
 		}))
 	addMCPAdvisoryTool(server, backend, stderr)
+	addMCPCoordinationTools(server, backend, stderr)
 }
 
 // mcpRecordAdvisoryInput is the input of stele_record_advisory.

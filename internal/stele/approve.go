@@ -166,6 +166,9 @@ type PlanApprovalRequest struct {
 	Login          string
 	ExpectedDigest string
 	Note           string
+	// StartImplementation is the approval's own choice whether an agent may
+	// start implementing; nil leaves it to the project default.
+	StartImplementation *bool
 }
 
 // ApprovePlanEntries records one decision about the selected pending or stale
@@ -200,6 +203,9 @@ func ApprovePlanEntries(request PlanApprovalRequest) (PlanApprovalResult, error)
 	if request.ExpectedDigest == "" || request.ExpectedDigest != current.Digest {
 		return approvalResult{}, &ReviewConflict{CurrentDigest: current.Digest}
 	}
+	if err := refuseWhileClaimed(request.Root, current.Scope, request.Via); err != nil {
+		return approvalResult{}, err
+	}
 	scope, err := reviewVerificationScope(request.Root, files, current.Scope)
 	if err != nil {
 		return approvalResult{}, err
@@ -228,7 +234,11 @@ func ApprovePlanEntries(request PlanApprovalRequest) (PlanApprovalResult, error)
 		Revision: current.Revision, Scope: current.Scope, Selection: current.Selection,
 		ReviewDigest: current.Digest, Note: strings.TrimSpace(request.Note),
 	}
-	return writePlanDecision(files, candidates, outcomes, decision)
+	result, err := writePlanDecision(files, candidates, outcomes, decision)
+	if err != nil || current.Scope.Kind != "change" || len(result.Decisions) == 0 {
+		return result, err
+	}
+	return result, recordPlanEvents(request, current, result)
 }
 
 // validatePlanApprovalRequest checks a request before any file is read.

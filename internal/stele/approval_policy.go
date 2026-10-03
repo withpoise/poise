@@ -56,6 +56,24 @@ func projectApprovalPolicy(files repoFiles, root string) approvalPolicy {
 	return policy
 }
 
+// humanOnlyRefusal says why only a human in an interactive terminal may
+// decide in a command, or returns nil: a claimed request of the change, or
+// the project's human-only policy.
+//
+// @implements req.planapproval.acc9b136f091
+// @implements req.agentrequests.5bc1972cfc53
+func humanOnlyRefusal(parsed options) error {
+	if parsed.changeID != "" {
+		if request := claimedRequestOf(parsed.root, parsed.changeID); request != "" {
+			return errClaimedRequest(request)
+		}
+	}
+	if parsed.approvalPolicy.humanOnly() {
+		return errHumanApprovalRequired
+	}
+	return nil
+}
+
 // refuseAgentApprovals marks the approvals of a change's plan that the
 // human-only policy does not accept: those recorded with `via:
 // agent-confirmed`.

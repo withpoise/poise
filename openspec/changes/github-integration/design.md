@@ -92,6 +92,16 @@ The data behind each surface (verdicts, annotation list, mapping, label set, eve
 
 Each requirement is implemented by its own file's entry function (`publishCheckRuns`, `mapReviewComments`, `deriveLabels`/`reconcileLabels`, `dispatchEvents`, `skipReason`, `parseGitHubConfig`, the range computation in the specification parser), so no declaration needs more than six stacked anchors.
 
+### 12. A change is a pull request moving through its lifecycle (design input, 3 October 2026)
+
+Jens described the intended GitHub workflow: the plan is a draft pull request whose discussion is review comments on specification lines (mapped to requirements and scenarios, never copied into the repository); the plan decision is taken on GitHub (a pull request review Approve, later `/stele approve` through a GitHub App; Request changes as `plan.rejected`) and recorded by core in `approval-log.json` under the reviewer's Git identity; implementation commits land on the same branch; the pull request leaves draft when `stele check` passes at the implementation stage; the implementation review is again a GitHub review recorded as `review.recorded`; merging archives.
+
+This change implements the parts that need no GitHub App and no new decision path: the comment mapping, the labels and dispatches that let a loop react, and check runs. Recording a GitHub review as a Stele decision contradicts the approved requirement "Keep GitHub state out of Stele decisions" as long as the record is written by CI with the job token: the commit would not carry the reviewer's identity, and anyone who can review could approve. It belongs with the GitHub App change, which can commit under the reviewer's identity and check their permission; that change will modify that requirement. Leaving draft on a passing implementation check and archiving on merge are follow-ups of the same change. Recorded as follow-ups, not built here.
+
+**Several pull requests per change.** With specification stores (a specification repository separate from application repositories, one change touching several repositories), a change will have a plan pull request in the store and one implementation pull request per target repository. The data model stays open for that: the publication document names a pull request as a link record `{ repository, number, draft }` and reports per touched change what it derived, so a later version can add `target` and `role: plan | implementation` to the link and list several links per change, and "which pull requests belong to which change" stays derivable from the changes a pull request touches and the event feed. Nothing is stored per pull request.
+
+Parts that assume one repository today: touched changes are the change directories that differ from the merge base in the same repository; labels are derived only from that repository's approvals and events; dispatches go to the same repository; comments map only to specification files of the same checkout. The store flow is not built now.
+
 ## Risks / Trade-offs
 
 - [Token leak] → Environment only, one redactor on every output path, https enforced, planted-token tests at unit and installed-CLI level.

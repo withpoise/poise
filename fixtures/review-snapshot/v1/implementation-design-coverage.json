@@ -31,6 +31,11 @@
               "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
               "line": 4
             },
+            "sourceRange": {
+              "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+              "startLine": 4,
+              "endLine": 13
+            },
             "links": [
               {
                 "kind": "design",
@@ -80,6 +85,11 @@
                 "source": {
                   "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
                   "line": 9
+                },
+                "sourceRange": {
+                  "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+                  "startLine": 9,
+                  "endLine": 13
                 },
                 "linkage": "linked",
                 "execution": "not-run",
@@ -176,6 +186,11 @@
               "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
               "line": 15
             },
+            "sourceRange": {
+              "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+              "startLine": 15,
+              "endLine": 24
+            },
             "links": [
               {
                 "kind": "tasks",
@@ -220,6 +235,11 @@
                 "source": {
                   "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
                   "line": 20
+                },
+                "sourceRange": {
+                  "path": "openspec/changes/checkout-ui/specs/storefront/spec.md",
+                  "startLine": 20,
+                  "endLine": 24
                 },
                 "linkage": "linked",
                 "execution": "not-run",

@@ -177,6 +177,16 @@ jobs:
           path: artifacts/pr-summary/
           if-no-files-found: ignore
           retention-days: 7
+      # The publishing job runs this commit's Stele without building it, so
+      # it never needs the token that reads the language adapters.
+      - name: Keep the built Stele for publishing
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: stele-binary
+          path: dist/stele
+          if-no-files-found: ignore
+          retention-days: 1
 
   # Posts or updates one pull request comment with the summaries that
   # check-changes wrote. It runs on the Mac, holds only the job token with
@@ -226,3 +236,41 @@ jobs:
           else
             gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@"$COMMENT" > /dev/null
           fi
+
+  # Publishes the check runs, the review comment mapping, and the stele:
+  # labels from what check-changes wrote, with this commit's Stele. It runs
+  # on the Mac for trusted pull requests, drafts included (a plan is a draft
+  # pull request), holds only the job token, and never a repository secret.
+  stele-github:
+    name: Publish Stele to GitHub
+    needs: check-changes
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: [self-hosted, stele-mac]
+    permissions:
+      checks: write
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: stele-pr-summary
+          path: ${{ runner.temp }}/stele-gate
+          merge-multiple: true
+      - uses: actions/download-artifact@v8
+        with:
+          name: stele-binary
+          path: ${{ runner.temp }}/stele-binary
+      - name: Publish check runs, review comment mapping, and labels
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          chmod +x "$RUNNER_TEMP/stele-binary/stele"
+          "$RUNNER_TEMP/stele-binary/stele" github publish --from "$RUNNER_TEMP/stele-gate"

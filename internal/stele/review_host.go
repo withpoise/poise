@@ -460,6 +460,9 @@ type hostActionInput struct {
 	Reject         []string          `json:"reject"`
 	Skip           []string          `json:"skip"`
 	Targets        []ReviewRunTarget `json:"targets"`
+	// StartImplementation asks an agent to start implementing after a plan
+	// approval; absent leaves it to the project default.
+	StartImplementation *bool `json:"startImplementation"`
 }
 
 // action routes a granted action for the host's own scope and selection to
@@ -497,7 +500,7 @@ func (host *reviewHostHandler) action(response http.ResponseWriter, request *htt
 		snapshot, err = backend.ApprovePlan(request.Context(), mcpApprovePlanInput{
 			Phase: input.Phase, Scope: input.Scope, Selection: input.Selection, EvidenceIDs: input.EvidenceIDs,
 			Reviewer: reviewer, ExpectedDigest: input.ExpectedDigest, Via: actor.Via, Login: actor.Login,
-			Reject: input.Reject, Skip: input.Skip, Note: input.Note,
+			Reject: input.Reject, Skip: input.Skip, Note: input.Note, StartImplementation: input.StartImplementation,
 		})
 	default:
 		snapshot, err = backend.RunEvidence(request.Context(), mcpRunEvidenceInput{

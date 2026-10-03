@@ -2453,3 +2453,86 @@ void test("serves the edited project from a running workspace host", async (cont
   );
   await host.stop();
 });
+
+// @verifies scn.agentevents.f1dd1df49b9a.e2e
+void test("waits for an approval that another process records", async (context: TestContext): Promise<void> => {
+  const root: string = await pendingPlanProject(context, "stele-cli-events-");
+  const scope: readonly string[] = ["--root", root, "--change", "todo-basics"];
+  const started: number = Date.now();
+  const waiting: Promise<CommandResult> = runAsync(
+    ["events", "--root", root, "--wait", "--json", "--timeout", "1m"], testEnvironment(),
+  );
+  await new Promise((resolve: (value: unknown) => void): void => { setTimeout(resolve, 1500); });
+  const digest: string = shownDigest(cli(["approve", ...scope, "--show"]).stdout);
+  const approved: SpawnSyncReturns<string> = cli(["approve", ...scope, "--all", "--expect-digest", digest, "--by", "Tester"]);
+  assert.equal(approved.status, 0, approved.stderr);
+  const waited: CommandResult = await waiting;
+  assert.equal(waited.status, 0, waited.stderr);
+  const feed: unknown = JSON.parse(waited.stdout);
+  assert.ok(isRecord(feed) && isArray(feed.events) && feed.events.length === 1, waited.stdout);
+  const event: unknown = feed.events[0];
+  assert.ok(isRecord(event) && event.kind === "plan.approved" && event.change === "todo-basics", waited.stdout);
+  assert.equal(feed.timedOut, false);
+  assert.ok(Date.now() - started < 50_000, "the wait ran until its timeout");
+});
+
+// @verifies scn.agentrequests.d6477aab1c2b.e2e
+void test("claims and answers a request from the installed command", async (context: TestContext): Promise<void> => {
+  const root: string = await pendingPlanProject(context, "stele-cli-requests-");
+  const digest: string = shownDigest(cli(["approve", "--root", root, "--change", "todo-basics", "--show"]).stdout);
+  const created: SpawnSyncReturns<string> = cli([
+    "requests", "create", "--root", root, "--change", "todo-basics", "--phase", "plan", "--kind", "plan",
+    "--target", "change", "--note", "Plan the reading list", "--expect-digest", digest, "--by", "Ada", "--json",
+  ]);
+  assert.equal(created.status, 0, created.stderr);
+  const request: unknown = JSON.parse(created.stdout);
+  assert.ok(isRecord(request) && typeof request.id === "string", created.stdout);
+  const id: string = request.id;
+  const open: SpawnSyncReturns<string> = cli(["requests", "--root", root, "--state", "open"]);
+  assert.equal(open.status, 0, open.stderr);
+  assert.match(open.stdout, new RegExp(`${id}  todo-basics  plan  the change  open \\(asked by Ada\\)`, "v"));
+  const claimed: SpawnSyncReturns<string> = cli(["requests", "claim", id, "--root", root, "--by", "claude-code"]);
+  assert.equal(claimed.status, 0, claimed.stderr);
+  const answered: SpawnSyncReturns<string> = cli([
+    "requests", "answer", id, "--root", root, "--by", "claude-code", "--state", "done",
+    "--summary", "Every scenario is planned",
+  ]);
+  assert.equal(answered.status, 0, answered.stderr);
+  const done: SpawnSyncReturns<string> = cli(["requests", "--root", root, "--json"]);
+  assert.equal(done.status, 0, done.stderr);
+  assert.match(done.stdout, /"state": "done"/v);
+  assert.match(done.stdout, /"summary": "Every scenario is planned"/v);
+});
+
+// @verifies scn.githubintegration.096f7e8490db.e2e
+void test("never reveals the GitHub token from the installed command", async (context: TestContext): Promise<void> => {
+  const token = "ghs_PLANTEDexampleTOKEN000";
+  const root: string = await fs.mkdtemp(path.join(os.tmpdir(), "stele-cli-github-"));
+  context.after((): Promise<void> => fs.rm(root, { recursive: true }));
+  await writeProjectFile(root, "gate/reserve-books.json", ['{ "verdict": "fail", "diagnostics": [] }', ""]);
+  await writeProjectFile(root, "gate/reserve-books.md", ["### reserve-books — FAILED", ""]);
+  await writeProjectFile(root, "event.json", ['{ "after": "0123456789abcdef0123456789abcdef01234567" }', ""]);
+  const requests: string[] = [];
+  const server: Server = createServer((request: IncomingMessage, response: ServerResponse): void => {
+    requests.push(`${request.method ?? ""} ${request.url ?? ""}`);
+    response.writeHead(500, { "Content-Type": "text/plain" }).end(`denied for ${request.headers.authorization ?? ""}`);
+  });
+  await new Promise<void>((resolve: () => void): void => { server.listen(0, "127.0.0.1", resolve); });
+  context.after((): void => { server.close(); });
+  const address: AddressInfo | string | null = server.address();
+  assert.ok(address !== null && typeof address !== "string");
+  const result: CommandResult = await runAsync(
+    ["github", "publish", "--root", root, "--from", "gate", "--json", "--output-file", "out/github.json"],
+    {
+      ...testEnvironment(), GITHUB_ACTIONS: "true", GITHUB_TOKEN: token, GITHUB_REPOSITORY: "library/shelf",
+      GITHUB_EVENT_PATH: path.join(root, "event.json"), GITHUB_API_URL: `http://127.0.0.1:${String(address.port)}`,
+    },
+  );
+  assert.equal(result.status, 2, result.stderr);
+  assert.ok(requests.length > 0);
+  const written: string = await fs.readFile(path.join(root, "out/github.json"), "utf8");
+  for (const text of [result.stdout, result.stderr, written]) {
+    assert.ok(!text.includes(token), text);
+  }
+  assert.match(result.stderr, /Bearer \*\*\*/v);
+});
