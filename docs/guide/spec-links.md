@@ -1,6 +1,6 @@
 # Specification links
 
-A feature usually builds on rules that are written down elsewhere. A Rents screen in a tenant app relies on the billing rules of the platform; an admin report of overdue rents relies on the same rules. Stele lets a requirement say so with a link, checks every such link deterministically, and shows the links in both directions in the [link index](/reference/link-index) and in review snapshots.
+A feature usually builds on rules that are written down elsewhere. A Reservations screen in a customer app relies on the reservation rules of the platform; an admin report of overdue reservations relies on the same rules. Stele lets a requirement say so with a link, checks every such link deterministically, and shows the links in both directions in the [link index](/reference/link-index) and in review snapshots.
 
 Links are the English counterpart of an import: they say which rule a behavior builds on, never how the code is organized.
 
@@ -9,20 +9,20 @@ Links are the English counterpart of an import: they say which rule a behavior b
 Write one link per relied-on requirement in the metadata block directly below the requirement heading, next to its Verification-ID and, in a targeted specification, its `Targets:` line. The order of these lines does not matter. A [version 2 specification](/concepts/spec-format#version-2-hidden-identities-and-links) writes the link as an `<!-- relies-on: … -->` comment, so the rendered specification reads as prose; a version 1 specification writes the same value on a visible `Relies on:` line. The language server shows links in both directions when you hover a requirement heading, and counts them in an inlay hint.
 
 ```markdown
-<!-- stele: spec v2; targets: community, admin -->
-### Requirement: Show the rents of a tenant
-<!-- id: req.communityrents.4a5b6c7d8e9f -->
-Targets: community
-<!-- relies-on: req.domainbilling.1a2b3c4d5e6f (Charge rent on the first day of the month) -->
-<!-- relies-on: req.domaincashaccounts.2b3c4d5e6f7a -->
+<!-- stele: spec v2; targets: storefront, admin -->
+### Requirement: Show the holds of a reader
+<!-- id: req.storefrontholds.4a5b6c7d8e9f -->
+Targets: storefront
+<!-- relies-on: req.domainholds.1a2b3c4d5e6f (Hold a reservation for seven days) -->
+<!-- relies-on: req.domainstock.2b3c4d5e6f7a -->
 
-The Rents screen SHALL list each charge of the tenant with its due date and whether it is paid.
+The Reservations screen SHALL list each reservation of the customer with its pickup date and whether it is collected.
 ```
 
 - A line names exactly one requirement ID. The title in parentheses is optional and is there for people reading the Markdown; the ID is the link.
 - Links belong to requirements. A scenario or evidence ID, a line below a scenario heading, or a line after the requirement's text is reported.
 - The line is metadata: it is not part of the requirement text, a scenario, or an approval digest. Adding or removing a link never makes an approval stale.
-- Links may cross capabilities and targets. A `community` requirement may rely on an untargeted domain rule; Stele never compares the targets of the two ends.
+- Links may cross capabilities and targets. A `storefront` requirement may rely on an untargeted domain rule; Stele never compares the targets of the two ends.
 - Two requirements may rely on each other. A requirement may not rely on itself.
 
 ## Rely on a whole capability
@@ -30,11 +30,11 @@ The Rents screen SHALL list each charge of the tenant with its due date and whet
 A screen often builds on a domain capability as a whole, or on one that is planned but not specified yet. Name its path under `openspec/specs/` instead of a requirement ID, one per line, in the same metadata block:
 
 ```markdown
-### Requirement: Show the fees of an account
-<!-- id: req.appsadminaccountsfeesandbudgets.8d3b6f0e2a71 -->
-<!-- relies-on: domain/fees/recurring-fees -->
-<!-- relies-on: domain/fees/ledger-codes -->
-<!-- relies-on: req.domainfeesfeetypes.5c2e8a1f9b04 (Keep one catalogue of fee types per organisation) -->
+### Requirement: Show the points of a member
+<!-- id: req.appsadminmemberspointsandlimits.8d3b6f0e2a71 -->
+<!-- relies-on: domain/loyalty/earning-rules -->
+<!-- relies-on: domain/loyalty/tiers -->
+<!-- relies-on: req.domainloyaltyrewardtypes.5c2e8a1f9b04 (Keep one catalogue of reward types per shop) -->
 ```
 
 - A value whose first word contains a `.` is an ID; any other value is a capability path. A path is one or more segments of lowercase letters, digits, hyphens, and underscores separated by `/`, relative to `openspec/specs/`, with nothing after it: a capability link has no title.
@@ -43,7 +43,7 @@ A screen often builds on a domain capability as a whole, or on one that is plann
 
 ## Lines written as prose
 
-Specifications written before Stele often state dependencies in prose, such as `Depends-On: domain/fees/recurring-fees, domain/fees/ledger-codes` after the requirement's text. Such a line in a requirement or one of its scenarios stays text, and verification warns with `SPEC_LINK_PROSE`, showing the links to write instead, one per comma-separated item, in the form of the file: `Relies on: domain/fees/recurring-fees` and `Relies on: domain/fees/ledger-codes` in version 1, `<!-- relies-on: … -->` comments in version 2. Move them below the heading and delete the prose line.
+Specifications written before Stele often state dependencies in prose, such as `Depends-On: domain/loyalty/earning-rules, domain/loyalty/tiers` after the requirement's text. Such a line in a requirement or one of its scenarios stays text, and verification warns with `SPEC_LINK_PROSE`, showing the links to write instead, one per comma-separated item, in the form of the file: `Relies on: domain/loyalty/earning-rules` and `Relies on: domain/loyalty/tiers` in version 1, `<!-- relies-on: … -->` comments in version 2. Move them below the heading and delete the prose line.
 
 ## What Stele checks
 
@@ -75,33 +75,33 @@ Because IDs survive archiving, a link to another change's requirement resolves t
 
 ## Links between active changes
 
-A feature change can rely on rules that another active change is still planning, like "blocked by" between issues. A domain change `charges` adds `domain/charges/fee-kinds`; the app change `admin-charges` relies on it before `charges` is archived:
+A feature change can rely on rules that another active change is still planning, like "blocked by" between issues. A domain change `deals` adds `domain/deals/offer-kinds`; the app change `admin-deals` relies on it before `deals` is archived:
 
 ```markdown
-### Requirement: Show the fees of a property
-<!-- id: req.appsadminfees.2b3c4d5e6f7a -->
-<!-- relies-on: req.domainchargesfeekinds.1a2b3c4d5e6f (Keep one list of fee kinds) -->
+### Requirement: Show the deals of a shop
+<!-- id: req.appsadminbalances.2b3c4d5e6f7a -->
+<!-- relies-on: req.domaindealsofferkinds.1a2b3c4d5e6f (Keep one list of offer kinds) -->
 ```
 
-The link makes `admin-charges` depend on `charges`. Stele derives the dependency from the links on every run and never stores it:
+The link makes `admin-deals` depend on `deals`. Stele derives the dependency from the links on every run and never stores it:
 
-- `stele index --change admin-charges` lists the link as `linked` with scope `charges`; `stele index --change charges` lists the `admin-charges` requirement in `reliedOnBy`. The language server's hover names the upstream change.
+- `stele index --change admin-deals` lists the link as `linked` with scope `deals`; `stele index --change deals` lists the `admin-deals` requirement in `reliedOnBy`. The language server's hover names the upstream change.
 - Review snapshots of both changes, and every change of the project snapshot, carry `dependsOn` and `dependedOnBy`: the other change, its lifecycle stage, and the links between them. See the [project snapshot reference](/reference/project-snapshot#changes).
-- Only archive is ordered: `stele archive --change admin-charges` is refused with `UPSTREAM_UNARCHIVED` while `charges` is active. Archive `charges` first; the links of `admin-charges` then resolve to the current specifications. Planning, implementation, and verification of both changes stay independent, and the evidence of `admin-charges` may use the real rule or a stub, as for any link.
-- A change that modifies a current requirement another active change relies on reports `SPEC_LINK_UPSTREAM_CHANGED`, and one that removes it `SPEC_LINK_REMOVED_ELSEWHERE`, both naming the relying change. When `charges` drops a requirement from its delta, the link in `admin-charges` becomes `SPEC_LINK_UNKNOWN`. None of these makes an approval, evidence, or human review stale, and a change that starts or stops relying on `charges` never changes the review digest of `charges`.
+- Only archive is ordered: `stele archive --change admin-deals` is refused with `UPSTREAM_UNARCHIVED` while `deals` is active. Archive `deals` first; the links of `admin-deals` then resolve to the current specifications. Planning, implementation, and verification of both changes stay independent, and the evidence of `admin-deals` may use the real rule or a stub, as for any link.
+- A change that modifies a current requirement another active change relies on reports `SPEC_LINK_UPSTREAM_CHANGED`, and one that removes it `SPEC_LINK_REMOVED_ELSEWHERE`, both naming the relying change. When `deals` drops a requirement from its delta, the link in `admin-deals` becomes `SPEC_LINK_UNKNOWN`. None of these makes an approval, evidence, or human review stale, and a change that starts or stops relying on `deals` never changes the review digest of `deals`.
 - Changes that depend on each other report `CHANGE_DEPENDENCY_CYCLE`, and none of them can be archived (`DEPENDENCY_CYCLE`): move the requirements into one change, or drop a link.
 
 ### Declare a dependency in the proposal
 
-Some dependencies have no link to carry them, such as relying on the new behavior of a current requirement that `charges` modifies: that link resolves to the current version. Name the change in an optional `## Depends on` section of the proposal, one change per list item:
+Some dependencies have no link to carry them, such as relying on the new behavior of a current requirement that `deals` modifies: that link resolves to the current version. Name the change in an optional `## Depends on` section of the proposal, one change per list item:
 
 ```markdown
 ## Depends on
 
-- charges
+- deals
 ```
 
-A declared dependency joins the derived ones in `dependsOn`, with `declared: true`, and in the archive order. An entry that names an archived change (`openspec/changes/archive/<date>-charges`) is satisfied. One that names the change itself, or no active or archived change, is reported as `CHANGE_DEPENDENCY_UNKNOWN`. Other lines of the section are prose.
+A declared dependency joins the derived ones in `dependsOn`, with `declared: true`, and in the archive order. An entry that names an archived change (`openspec/changes/archive/<date>-deals`) is satisfied. One that names the change itself, or no active or archived change, is reported as `CHANGE_DEPENDENCY_UNKNOWN`. Other lines of the section are prose.
 
 ### Removing a relied-on requirement
 
@@ -115,16 +115,16 @@ A change modifies a requirement when its version differs from the current one in
 Warnings
   SPEC_LINK_UPSTREAM_CHANGED ×2  The change modifies a requirement that other requirements rely on.
     → Fix: check that each relying requirement still holds, and change it in this change if it does not
-    req.domainbilling.1a2b3c4d5e6f  Charge rent on the first day of the month  openspec/changes/reprice/specs/domain/billing/spec.md:4
-      relied on by req.adminrents.3c4d5e6f7a8b "List overdue rents" (admin/rents)
-      relied on by req.communityrents.4a5b6c7d8e9f "Show the rents of a tenant" (community/rents)
+    req.domainholds.1a2b3c4d5e6f  Hold a reservation for seven days  openspec/changes/reprice/specs/domain/holds/spec.md:4
+      relied on by req.adminholds.3c4d5e6f7a8b "List expired holds" (admin/holds)
+      relied on by req.storefrontholds.4a5b6c7d8e9f "Show the holds of a reader" (storefront/holds)
 ```
 
 The warning never fails verification and never makes an approval, an execution outcome, or a human review stale. The review snapshot lists the same requirements as the modified requirement's `impact`, each with an `upstream-changed` attention item for the reviewer to decide on. Impact is one hop: a requirement that relies on a relying requirement is only reported when that requirement changes in turn.
 
 ## Prove each rule once
 
-A requirement proves its own behavior. The relied-on rule stays proven where it is specified. For the Rents screen, plan evidence that the screen shows the charges the billing rule produces, with the billing computation real or stubbed; do not plan a second proof of the billing rule. The plan review shows each relied-on requirement with its capability path, so a reviewer can see where its evidence lives.
+A requirement proves its own behavior. The relied-on rule stays proven where it is specified. For the Reservations screen, plan evidence that the screen shows the pickup dates the reservation rule produces, with the pickup-date computation real or stubbed; do not plan a second proof of the reservation rule. The plan review shows each relied-on requirement with its capability path, so a reviewer can see where its evidence lives.
 
 ## Organize specifications by capability path
 
@@ -132,10 +132,10 @@ Stele does not enforce a layout, but links read best in one `openspec/specs` tre
 
 ```text
 openspec/specs/
-  domain/billing/spec.md               untargeted rules of the platform
-  domain/cash-accounts/spec.md
-  community/rents/spec.md              <!-- stele: spec v2; targets: community -->
-  admin/rents/spec.md                  <!-- stele: spec v2; targets: admin -->
+  domain/holds/spec.md          untargeted rules of the platform
+  domain/stock/spec.md
+  storefront/holds/spec.md      <!-- stele: spec v2; targets: storefront -->
+  admin/holds/spec.md           <!-- stele: spec v2; targets: admin -->
   admin/reports/spec.md
 ```
 

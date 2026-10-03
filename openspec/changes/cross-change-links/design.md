@@ -4,7 +4,7 @@ See proposal.md for the problem; the request it follows is `2026-10-02-cross-cha
 
 - **Links resolve in two layers.** `linkResolver` (`speclinks.go`) builds a view of the change's own requirements and the current requirements it neither declares nor removes. `resolveOwn` reports `SPEC_LINK_UNKNOWN` for anything else, and `declaringChange` already parses every other active change lazily, only to name it in the message.
 - **Impact is current-only.** `resolveUntouched` and `reportImpact` look at current requirements that rely on what the change removes or modifies. Requirements of other active changes are never considered.
-- **Reverse links come from indexed scopes.** `indexReliedOnBy` collects edges of the scopes being indexed. `stele index --change charges` indexes one scope, so a relying requirement in `admin-charges` never appears there.
+- **Reverse links come from indexed scopes.** `indexReliedOnBy` collects edges of the scopes being indexed. `stele index --change upstream` indexes one scope, so a relying requirement in `downstream` never appears there.
 - **Stages are a project-level computation.** `projectComposition.change` derives a change's stage from its tasks, plan approval, verdicts, and human review. `ProjectChange.blockedBy` names stage conditions.
 - **Archive eligibility** (`archive.go`) concatenates blocker lists from the review snapshot, the check, the review record, and the worktree.
 - **Capability links** (`spec-readability`) resolve against capabilities and README-only planned folders and are navigation only.
@@ -53,7 +53,7 @@ A requirement of change `B` lists, in `reliedOnBy`, every requirement of another
 
 ### D6. `## Depends on` grammar
 
-List items only, `- charges` or ``- `charges` ``, one change per item; prose and other lines are ignored, mirroring `## Sources`. An entry naming the change itself is `CHANGE_DEPENDENCY_UNKNOWN`, like a name that is neither active nor archived: neither adds an edge. An archived change is recognized by its archive folder `openspec/changes/archive/<YYYY-MM-DD>-<name>`. Declared edges join the same graph, archive gate, and cycle detection as derived ones.
+List items only, `- upstream` or ``- `upstream` ``, one change per item; prose and other lines are ignored, mirroring `## Sources`. An entry naming the change itself is `CHANGE_DEPENDENCY_UNKNOWN`, like a name that is neither active nor archived: neither adds an edge. An archived change is recognized by its archive folder `openspec/changes/archive/<YYYY-MM-DD>-<name>`. Declared edges join the same graph, archive gate, and cycle detection as derived ones.
 
 ### D7. Capability links stay out of the dependency graph
 
@@ -69,7 +69,7 @@ An ID declared by the change itself or kept from the current specifications alwa
 
 ### D10. Dependents never change the upstream change's review digest
 
-The upstream change's review lists its dependents in `reliedOnBy` and `impact`, but the review digest leaves out entries whose scope is another active change. A change that starts or stops relying on `charges` therefore never makes the human review recorded against `charges` stale; `dependsOn` and `dependedOnBy`, which carry volatile stages, are outside the digest too. The dependent's own links stay covered as before. Archiving the upstream change edits `openspec/`, which the reviewed digest of every change covers, so the dependent's human review is recorded again after it, as after any archive; no dependency-specific step is needed.
+The upstream change's review lists its dependents in `reliedOnBy` and `impact`, but the review digest leaves out entries whose scope is another active change. A change that starts or stops relying on `upstream` therefore never makes the human review recorded against `upstream` stale; `dependsOn` and `dependedOnBy`, which carry volatile stages, are outside the digest too. The dependent's own links stay covered as before. Archiving the upstream change edits `openspec/`, which the reviewed digest of every change covers, so the dependent's human review is recorded again after it, as after any archive; no dependency-specific step is needed.
 
 - *Alternative: digest links only as written.* It would keep the dependent's digest across the upstream archive only if the archive did not already change the reviewed inputs, and it would change the digest of every existing review with links.
 

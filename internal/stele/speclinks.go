@@ -144,7 +144,7 @@ func linkEnd(scope verificationScope, scopeID string, requirement Requirement) s
 }
 
 // linkCapability returns the capability path of a current or delta
-// specification file, such as domain/billing.
+// specification file, such as domain/holds.
 func linkCapability(scope verificationScope, file string) string {
 	if strings.HasPrefix(file, "openspec/specs/") {
 		return capabilityOf(file)

@@ -35,14 +35,14 @@ See proposal.md for the problem. The current state that shapes the approach:
 **Chosen:** `Relies on: <requirement-id>` with an optional ` (<title>)`, one link per line, any number of lines, in the metadata block with `Verification-ID:` and `Targets:`, in any order.
 
 ```markdown
-<!-- stele: spec v1; targets: community, admin -->
-### Requirement: Show the rents of a tenant
-Verification-ID: req.communityrents.4a5b6c7d8e9f
-Targets: community
-Relies on: req.domainbilling.1a2b3c4d5e6f (Charge rent on the first day of the month)
-Relies on: req.domaincashaccounts.2b3c4d5e6f7a (Record every payment on the cash account)
+<!-- stele: spec v1; targets: web, admin -->
+### Requirement: Title of the screen requirement
+Verification-ID: req.webscreen.4a5b6c7d8e9f
+Targets: web
+Relies on: req.domainrules.1a2b3c4d5e6f (Title of the requirement)
+Relies on: req.domainstate.2b3c4d5e6f7a (Title of another requirement)
 
-The Rents screen SHALL list each charge of the tenant with its due date and whether it is paid.
+The screen SHALL show what the relied-on rules produce.
 ```
 
 - **Diffs are per link.** Adding or dropping a dependency is one added or removed line, which is exactly what a reviewer needs to see.
@@ -53,7 +53,7 @@ The Rents screen SHALL list each charge of the tenant with its due date and whet
 
 *Alternative: one comma-separated `Relies on:` line, like `Targets:`.* Rejected for the diff and escaping reasons above. Target names are short tokens; links carry titles.
 
-*Alternative: inline Markdown links in the requirement text, such as `[billing](../domain/billing/spec.md#…)`.* Rejected. Prose links are ambiguous (is every mention a dependency?), headings are not stable anchors, and they would enter the text and the approval digests.
+*Alternative: inline Markdown links in the requirement text, such as `[rules](../domain/rules/spec.md#…)`.* Rejected. Prose links are ambiguous (is every mention a dependency?), headings are not stable anchors, and they would enter the text and the approval digests.
 
 ### 2. Links are between requirements only
 
@@ -109,7 +109,7 @@ The Rents screen SHALL list each charge of the tenant with its due date and whet
 
 ### 7. Prove once: links never create or move evidence
 
-**Chosen:** a relying requirement plans evidence for its own scenarios only. The relied-on rule stays proven in its own capability. The plan snapshot shows each relied-on requirement with its capability path, so the reviewer sees where the rule is proven, and the `stele-plan` skill gains a short section: plan the relying behavior (for example, that the Rents screen shows the charges the billing rule produces, with the billing computation real or stubbed), never a second proof of the billing rule.
+**Chosen:** a relying requirement plans evidence for its own scenarios only. The relied-on rule stays proven in its own capability. The plan snapshot shows each relied-on requirement with its capability path, so the reviewer sees where the rule is proven, and the `stele-plan` skill gains a short section: plan the relying behavior (for example, that a screen shows what the rules produce, with the rules computation real or stubbed), never a second proof of the rules rule.
 
 - Stele cannot decide deterministically whether two tests prove the same thing, so this is guidance, not a check. What is deterministic is shown: the plan of a change lists only its own scenarios, and the relied-on requirement's evidence stays where it is.
 
@@ -128,7 +128,7 @@ The Rents screen SHALL list each charge of the tenant with its due date and whet
 
 ### 9. Targets and links are independent axes
 
-**Chosen:** Stele never compares the targets of the two ends of a link. A `community`-only requirement may rely on an untargeted domain rule or an `api` requirement.
+**Chosen:** Stele never compares the targets of the two ends of a link. A `web`-only requirement may rely on an untargeted domain rule or an `api` requirement.
 
 - Targets say where behavior is built and proven; links say which rules a behavior builds on. A multi-app product needs exactly this: three app targets relying on one domain specification.
 
@@ -136,13 +136,13 @@ The Rents screen SHALL list each charge of the tenant with its due date and whet
 
 ### 10. Organize specifications by nested capability paths (documented, not enforced)
 
-**Chosen:** the new guide recommends one `openspec/specs` tree whose first path segment groups capabilities: `domain/billing`, `domain/cash-accounts`, `community/rents`, `admin/rents`, `admin/reports`. Domain specifications are usually untargeted; feature specifications declare the app targets they apply to. Stele checks nothing about the layout.
+**Chosen:** the new guide recommends one `openspec/specs` tree whose first path segment groups capabilities: `domain/rules`, `domain/state`, `apps/web/screen`, `apps/admin/screen`, `admin/reports`. Domain specifications are usually untargeted; feature specifications declare the app targets they apply to. Stele checks nothing about the layout.
 
 ## Future work: links across repositories
 
 Not part of this change; recorded so a later change can plan it.
 
-- **Problem.** In a multi-repository product, the domain specification may live in a shared OpenSpec store while each app repository holds its feature specifications. A link from `community/rents` to `domain/billing` then crosses repositories.
+- **Problem.** In a multi-repository product, the domain specification may live in a shared OpenSpec store while each app repository holds its feature specifications. A link from `apps/web/screen` to `domain/rules` then crosses repositories.
 - **Direction.** Build on the pinned spec store outlined as phase 2 of the `verification-targets` design: a repository pins a store at a revision, and Stele reads the store's current specifications at that revision as an additional, read-only resolution view. A link to a store requirement uses the same `Relies on:` syntax (IDs are already globally unique by namespace and token); resolution records the store ID and pinned revision in the index and snapshot entries.
 - **Impact across repositories.** A change in the store cannot see the consuming repositories deterministically. Instead, each consuming repository reports `SPEC_LINK_UPSTREAM_CHANGED` when it moves its pin and a relied-on requirement differs between the old and new pinned revisions, and `SPEC_LINK_UNKNOWN` when the new revision removed it.
 - **Open points for that change:** where the pin lives (`stele.config.json` or `openspec/config.yaml`), how evidence proven in the store's repository is shown (read-only reference, Decision 7 still applies), and offline behavior.

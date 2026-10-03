@@ -11,11 +11,11 @@ func TestNodeRunsTitlesWithQuotesAndHashes(t *testing.T) {
 	root := fixtureRoot(t)
 	identity := scenarioIdentity(1)
 	writeFixture(t, root, "openspec/changes/example/specs/demo/spec.md", crashSpec(identity))
-	writeFixture(t, root, "tests/contract.test.mts", "import test from \"node:test\";\n"+
+	writeFixture(t, root, "tests/basket.test.mts", "import test from \"node:test\";\n"+
 		"// @verifies "+identity+"\n"+
-		"test(\"shows the resident's \\\"contract\\\" # 2\", () => {});\n")
+		"test(\"shows the reader's \\\"basket\\\" # 2\", () => {});\n")
 	outcomes, _, _ := runnerOutcomes(t, root, 0)
-	wantOutcomes(t, outcomes, map[string]string{`shows the resident's "contract" # 2`: "passed:"})
+	wantOutcomes(t, outcomes, map[string]string{`shows the reader's "basket" # 2`: "passed:"})
 }
 
 // @verifies scn.tsanchors.2b2f3b83692c.integration
@@ -28,9 +28,9 @@ func TestVitestRunsTitlesWithApostrophes(t *testing.T) {
 	writeFixture(t, root, "packages/page/src/page.test.ts", "import { describe, expect, it } from \"vitest\";\n"+
 		"describe(\"the member's page\", () => {\n"+
 		"  // @verifies "+identity+"\n"+
-		"  it(\"shows the resident's contract\", () => { expect(1).toBe(1); });\n});\n")
+		"  it(\"shows the reader's basket\", () => { expect(1).toBe(1); });\n});\n")
 	outcomes, _, output := runnerOutcomes(t, root, 0)
-	wantOutcomes(t, outcomes, map[string]string{"the member's page shows the resident's contract": "passed:"})
+	wantOutcomes(t, outcomes, map[string]string{"the member's page shows the reader's basket": "passed:"})
 	if strings.Contains(output, "test-not-executed") {
 		t.Fatal(output)
 	}

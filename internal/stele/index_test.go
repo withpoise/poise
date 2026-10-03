@@ -570,7 +570,7 @@ func flowJSON(t *testing.T, index Index, id string) string {
 func TestIndexOrdersAnImplementationFlow(t *testing.T) {
 	anchors := []Anchor{
 		flowCodeAnchor(checkoutRequirement, "src/payment.ts", 4, "authorize", 10, "Authorize payment"),
-		flowCodeAnchor(checkoutRequirement, "src/stock/service.ts", 12, "reserve", 2, "Reserve inventory"),
+		flowCodeAnchor(checkoutRequirement, "src/stock/service.ts", 12, "hold", 2, "Reserve inventory"),
 		flowCodeAnchor(checkoutRequirement, "src/cart.ts", 18, "validateBasket", 1, "Validate basket"),
 		flowCodeAnchor(checkoutRequirement, "src/stock/repository.ts", 3, "lock", 2, "Lock the rows"),
 		flowCodeAnchor(checkoutRequirement, "src/checkout.ts", 40, "checkout", 0, "Coordinates checkout"),
@@ -579,7 +579,7 @@ func TestIndexOrdersAnImplementationFlow(t *testing.T) {
 		`{"step":1,"contributors":[{"path":"src/cart.ts","line":18,"selector":"validateBasket",` +
 		`"description":"Validate basket"}]},` +
 		`{"step":2,"contributors":[{"path":"src/stock/repository.ts","line":3,"selector":"lock",` +
-		`"description":"Lock the rows"},{"path":"src/stock/service.ts","line":12,"selector":"reserve",` +
+		`"description":"Lock the rows"},{"path":"src/stock/service.ts","line":12,"selector":"hold",` +
 		`"description":"Reserve inventory"}]},` +
 		`{"step":10,"contributors":[{"path":"src/payment.ts","line":4,"selector":"authorize",` +
 		`"description":"Authorize payment"}]}],` +
@@ -749,11 +749,11 @@ func TestIndexOmitsEmptyFlowMetadata(t *testing.T) {
 // @verifies scn.linkindex.b2a2eb482b8f.unit
 func TestIndexListsLinksInBothDirections(t *testing.T) {
 	root := linkedFixture(t)
-	paidID := "req.communitypaid.ffffffffffff"
-	writeFixture(t, root, "openspec/changes/rents/specs/community/paid/spec.md", deltaLinkSpec("ADDED",
-		linkRequirement("Show paid rents", paidID, "show paid rents",
-			"Relies on: "+billingID+" ("+billingTitle+")", "Relies on: req.nothing.123456789abc")))
-	index, err := loadIndex(root, []verificationScope{changeScope("rents"), specsScope()})
+	paidID := "req.storefrontcollected.ffffffffffff"
+	writeFixture(t, root, "openspec/changes/reservations/specs/storefront/collected/spec.md", deltaLinkSpec("ADDED",
+		linkRequirement("Show collected holds", paidID, "show collected holds",
+			"Relies on: "+reservationID+" ("+reservationTitle+")", "Relies on: req.nothing.123456789abc")))
+	index, err := loadIndex(root, []verificationScope{changeScope("reservations"), specsScope()})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -761,31 +761,31 @@ func TestIndexListsLinksInBothDirections(t *testing.T) {
 	for _, requirement := range index.Requirements {
 		requirements[requirement.Scope+" "+requirement.ID] = requirement
 	}
-	paid := requirements["rents "+paidID]
-	title := billingTitle
+	paid := requirements["reservations "+paidID]
+	title := reservationTitle
 	if want := []IndexSpecLink{
 		{
-			ID: billingID, Title: &title, Status: "linked", Scope: "specs", Capability: "domain/billing",
-			RequirementTitle: billingTitle, Source: &Source{Path: billingSpecPath, Line: 9},
+			ID: reservationID, Title: &title, Status: "linked", Scope: "specs", Capability: "domain/holds",
+			RequirementTitle: reservationTitle, Source: &Source{Path: reservationSpecPath, Line: 9},
 		},
 		{ID: "req.nothing.123456789abc", Status: "unknown"},
 	}; mustJSON(t, paid.ReliesOn) != mustJSON(t, want) {
 		t.Fatalf("reliesOn = %s", mustJSON(t, paid.ReliesOn))
 	}
-	billing := requirements["specs "+billingID]
+	reservation := requirements["specs "+reservationID]
 	relying := make([]string, 0)
-	for _, end := range billing.ReliedOnBy {
+	for _, end := range reservation.ReliedOnBy {
 		relying = append(relying, end.Scope+" "+end.ID+" "+end.Capability)
 	}
 	if !slices.Equal(relying, []string{
-		"rents " + paidID + " community/paid",
-		"specs " + adminRentsID + " admin/rents",
-		"specs " + communityRentsID + " community/rents",
+		"reservations " + paidID + " storefront/collected",
+		"specs " + adminHoldsID + " admin/holds",
+		"specs " + storefrontHoldsID + " storefront/holds",
 	}) {
 		t.Fatalf("reliedOnBy = %v", relying)
 	}
-	if billing.ReliesOn != nil || paid.ReliedOnBy != nil {
-		t.Fatalf("unexpected links: %#v %#v", billing.ReliesOn, paid.ReliedOnBy)
+	if reservation.ReliesOn != nil || paid.ReliedOnBy != nil {
+		t.Fatalf("unexpected links: %#v %#v", reservation.ReliesOn, paid.ReliedOnBy)
 	}
 	document := mustJSON(t, index)
 	if !strings.Contains(document, `"title": null`) && !strings.Contains(document, `"title":null`) {

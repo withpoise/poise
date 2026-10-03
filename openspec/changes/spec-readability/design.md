@@ -28,27 +28,27 @@ See proposal.md for the problem. The current state that shapes the approach:
 
 ### D1. The note separator is a standalone `—` or `--` token outside a code span
 
-The separator is a whole token, so it must stand between whitespace: `BIL-001 — Create…`. The value is split at the first separator; the part before it is read by the unchanged grammar, so the resolve part stays "the last token", now the last token before the note. Later separators belong to the note.
+The separator is a whole token, so it must stand between whitespace: `REF-001 — Create…`. The value is split at the first separator; the part before it is read by the unchanged grammar, so the resolve part stays "the last token", now the last token before the note. Later separators belong to the note.
 
 | Value | Reference | Resolve part | Note |
 |---|---|---|---|
-| `notion BIL-001 — Create/edit/retire fee types without code.` | `BIL-001` | none | `Create/edit/retire fee types without code.` |
-| `notion BIL-001 https://www.notion.so/acme/BIL-001 — Create fee types` | `BIL-001` | link | `Create fee types` |
-| `legacy rent split legacy:app/models/rent.rb#L10-L42 -- Rent is split by weight.` | `rent split` | locator | `Rent is split by weight.` |
-| `notion BIL-002 — Tax — confirm with the accountant` | `BIL-002` | none | `Tax — confirm with the accountant` |
-| `notion BIL-001 — see https://www.notion.so/x` | `BIL-001` | none: a link in a note is text | `see https://www.notion.so/x` |
-| ``refactor `fee_type` (`schema/billing/fee-config.ts`)`` | ``` `fee_type` (`schema/billing/fee-config.ts`) ``` | none | none |
+| `notion REF-001 — A short note about the source.` | `REF-001` | none | `A short note about the source.` |
+| `notion REF-001 https://www.notion.so/acme/REF-001 — A note` | `REF-001` | link | `A note` |
+| `legacy some rule legacy:src/a.rb#L10-L42 -- A short note.` | `some rule` | locator | `A short note.` |
+| `notion REF-002 — Second note — with a separator inside` | `REF-002` | none | `Second note — with a separator inside` |
+| `notion REF-001 — see https://www.notion.so/x` | `REF-001` | none: a link in a note is text | `see https://www.notion.so/x` |
+| ``refactor `item_kind` (`schema/kinds.ts`)`` | ``` `item_kind` (`schema/kinds.ts`) ``` | none | none |
 | ``refactor `x — y` — the helper's rule`` | ``` `x — y` ``` | none | `the helper's rule` |
-| `notion BIL-003 – an en dash` | `BIL-003 – an en dash` | none | none |
-| `notion BIL-004 - a hyphen` | `BIL-004 - a hyphen` | none | none |
+| `notion REF-003 – an en dash` | `REF-003 – an en dash` | none | none |
+| `notion REF-004 - a hyphen` | `REF-004 - a hyphen` | none | none |
 | `none — inferred from the legacy admin UI` | none | never | reason `inferred from the legacy admin UI` |
 | `none inferred — from the admin UI` | none | never | reason `inferred — from the admin UI` |
-| `notion BIL-001 —` | | | malformed: empty note |
-| `notion — Create fee types` | | | malformed: no reference |
+| `notion REF-001 —` | | | malformed: empty note |
+| `notion — A note` | | | malformed: no reference |
 
-- *Alternative: also accept ` - ` (hyphen).* Real notes contain ` - ` ("Options weekly/monthly/… - inconsistent with the invoice"), and references such as `Admin - Settings` would split silently.
+- *Alternative: also accept ` - ` (hyphen).* Real notes contain ` - ` ("Options weekly/monthly/… - inconsistent with another document"), and references such as `Admin - Settings` would split silently.
 - *Alternative: also accept ` – ` (en dash), which editors produce from `--`.* Plausible, but it widens the rule on a guess; it can be added later without changing any line that parses today. Listed as open question 1.
-- *Alternative: the last separator instead of the first.* A note such as `Tax — confirm with the accountant` would lose its first half into the reference.
+- *Alternative: the last separator instead of the first.* A note such as `Second note — with a separator inside` would lose its first half into the reference.
 - *Alternative: ignore code spans.* Cheap to support and it keeps a reference that quotes code containing `--` or `—` intact; a single backtick count is enough, without Markdown parsing.
 
 `--` is accepted because it is the ASCII spelling people type, but a version 2 comment cannot hold it. Conversion to a comment writes it as `—`. A `--` elsewhere in a value still blocks conversion, as today. A version 2 author writes `—`.
@@ -59,7 +59,7 @@ The separator is a whole token, so it must stand between whitespace: `BIL-001 �
 
 ### D3. Backticks are text
 
-Stele gives backticks no meaning beyond code spans for the separator. Stripping them (`` `BIL-001` `` = `BIL-001`) would make two spellings one reference in coverage, but it changes the reference text people wrote and invites further normalization rules. Renderers may show backtick runs as code; the snapshot contract says the reference and the note are plain text written by people. Repeated-reference detection and `sourceCoverage` compare the reference as written.
+Stele gives backticks no meaning beyond code spans for the separator. Stripping them (`` `REF-001` `` = `REF-001`) would make two spellings one reference in coverage, but it changes the reference text people wrote and invites further normalization rules. Renderers may show backtick runs as code; the snapshot contract says the reference and the note are plain text written by people. Repeated-reference detection and `sourceCoverage` compare the reference as written.
 
 ### D4. A note is not identity
 
@@ -77,7 +77,7 @@ The purpose is carried by every page because it is what a tree of 267 planned fo
 
 ### D6. A capability link is a `Relies on:` line whose value has no `.` in its first token
 
-IDs always contain dots and capability path segments in OpenSpec are kebab-case, so the first token's dot decides between the two grammars without configuration: `req.billing.0a1b2c3d4e5f` is an ID (and `scn.…` stays a malformed ID), `domain/fees/recurring-fees` is a path. Path segments are lowercase letters, digits, hyphens, and underscores. A path takes no title: its readable name is the path, and its summary comes from the target.
+IDs always contain dots and capability path segments in OpenSpec are kebab-case, so the first token's dot decides between the two grammars without configuration: `req.rules.0a1b2c3d4e5f` is an ID (and `scn.…` stays a malformed ID), `group/capability-one` is a path. Path segments are lowercase letters, digits, hyphens, and underscores. A path takes no title: its readable name is the path, and its summary comes from the target.
 
 - *Alternative: a separate key, `Relies on capability:` or `Depends on:`.* A second spelling for one concept, and the misplaced and form rules would have to be duplicated. Real specifications mix IDs and paths on one `Depends-On:` line; one key keeps the rewrite one line per item.
 - *Alternative: capability-level metadata in the specification's `## Purpose` section.* A planned folder has no specification, and real specifications declare dependencies per requirement, which keeps them precise.

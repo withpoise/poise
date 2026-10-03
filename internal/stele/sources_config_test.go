@@ -16,9 +16,9 @@ const sourceTestRevision = "4f2a0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b"
 // @verifies scn.specsources.33106a624df4.unit
 func TestReferenceToAnUndeclaredSourceIsAWarning(t *testing.T) {
 	root := fixtureRoot(t)
-	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md",
+	writeFixture(t, root, "openspec/changes/hold/specs/holds/spec.md",
 		sourceSpecV2(nil, []string{"<!-- source: jira PROJ-12 -->"}))
-	parsed, err := parseScopeSpecs(root, verificationScope{changeID: "split", sources: recordedSources("notion",
+	parsed, err := parseScopeSpecs(root, verificationScope{changeID: "hold", sources: recordedSources("notion",
 		"legacy")})
 	if err != nil {
 		t.Fatal(err)
@@ -34,7 +34,7 @@ func TestReferenceToAnUndeclaredSourceIsAWarning(t *testing.T) {
 		len(codes(parsed.Diagnostics, "SOURCE_")) != 1 {
 		t.Fatalf("finding = %#v, codes = %v", found, codes(parsed.Diagnostics, "SOURCE_"))
 	}
-	parsed, _ = parseScopeSpecs(root, changeScope("split"))
+	parsed, _ = parseScopeSpecs(root, changeScope("hold"))
 	if found := codes(parsed.Diagnostics, "SOURCE_"); len(found) != 0 {
 		t.Fatalf("a project without sources accepts every name: %v", found)
 	}
@@ -44,16 +44,16 @@ func TestReferenceToAnUndeclaredSourceIsAWarning(t *testing.T) {
 func TestAttributeBehaviorWithoutRegisteringSources(t *testing.T) {
 	root := fixtureRoot(t)
 	writeFixture(t, root, "stele.config.json", `{"schemaVersion":1,"adapter":"openspec"}`+"\n")
-	currentRent(t, root, "### Requirement: Charge rent\n<!-- id: req.rent.111111111111 -->\n"+
-		"<!-- source: notion BIL-001 -->\n<!-- source: refactor fee_type (schema/billing/fee-config.ts) -->\n"+
-		"The system SHALL charge rent.\n\n"+lineageScenario(lineageS1, "Charge", "rent is charged"))
+	currentHolds(t, root, "### Requirement: Hold books\n<!-- id: req.holds.111111111111 -->\n"+
+		"<!-- source: notion BOOK-001 -->\n<!-- source: refactor hold_days (schema/shop/hold-config.ts) -->\n"+
+		"The system SHALL hold books.\n\n"+lineageScenario(lineageS1, "Hold", "the book is held"))
 	result := verifySourceScope(t, root, verificationScope{currentSpecs: true})
 	if found := codes(result.Diagnostics, "SOURCE_"); len(found) != 0 || !result.Passed {
 		t.Fatalf("findings = %v", found)
 	}
-	requirement, _ := projectItem(t, mustProject(t, root, ProjectRequest{}), "req.rent.111111111111")
+	requirement, _ := projectItem(t, mustProject(t, root, ProjectRequest{}), "req.holds.111111111111")
 	if len(requirement.Sources) != 2 || requirement.Sources[0].SourceTitle != "" ||
-		requirement.Sources[1].Reference != "fee_type (schema/billing/fee-config.ts)" {
+		requirement.Sources[1].Reference != "hold_days (schema/shop/hold-config.ts)" {
 		t.Fatalf("sources = %#v", requirement.Sources)
 	}
 	sourceConfigJSON(t, root, map[string]any{"notion": map[string]any{"title": "Product Notion"}}, "")
@@ -62,7 +62,7 @@ func TestAttributeBehaviorWithoutRegisteringSources(t *testing.T) {
 		!result.Passed || !strings.Contains(result.Diagnostics[0].Message, "refactor") {
 		t.Fatalf("findings = %v, %#v", found, result.Diagnostics)
 	}
-	requirement, _ = projectItem(t, mustProject(t, root, ProjectRequest{}), "req.rent.111111111111")
+	requirement, _ = projectItem(t, mustProject(t, root, ProjectRequest{}), "req.holds.111111111111")
 	if requirement.Sources[0].SourceTitle != "Product Notion" || requirement.Sources[1].SourceTitle != "" {
 		t.Fatalf("sources = %#v", requirement.Sources)
 	}
@@ -82,10 +82,10 @@ func TestInvalidSourceConfigurationStopsTheCommand(t *testing.T) {
 		{`{"notion":{"title":"Notion","excerpt":false}}`, "notion", "excerpt"},
 	} {
 		root := fixtureRoot(t)
-		writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil, nil))
+		writeFixture(t, root, "openspec/changes/hold/specs/holds/spec.md", sourceSpecV2(nil, nil))
 		writeFixture(t, root, "stele.config.json", `{"schemaVersion":1,"sources":`+item.sources+"}\n")
 		var stdout, stderr bytes.Buffer
-		code := Run([]string{"verify", "--root", root, "--change", "split"}, &stdout, &stderr)
+		code := Run([]string{"verify", "--root", root, "--change", "hold"}, &stdout, &stderr)
 		if code != 2 || stdout.Len() != 0 || !strings.Contains(stderr.String(), `source "`+item.source+`"`) ||
 			!strings.Contains(stderr.String(), `field "`+item.field+`"`) {
 			t.Errorf("%s: verify = %d, %q, %q", item.sources, code, stdout.String(), stderr.String())
@@ -205,8 +205,8 @@ func TestDocumentedConnectorConfigurationsAreAccepted(t *testing.T) {
 	}
 	root := fixtureRoot(t)
 	sourceConfigJSON(t, root, sources, "")
-	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: notion PRD notion:3f2a9c"))
-	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil, nil))
+	writeFixture(t, root, "openspec/changes/hold/proposal.md", sourceProposal("- Source: notion PRD notion:3f2a9c"))
+	writeFixture(t, root, "openspec/changes/hold/specs/holds/spec.md", sourceSpecV2(nil, nil))
 	var received map[string]any
 	fakeSourceAdapter(t, func(request map[string]any) (languageExchange, error) {
 		if request["operation"] == "describe" {
@@ -255,10 +255,10 @@ func TestConfigurationThatBreaksTheMCPContractIsRejected(t *testing.T) {
 		maps.Copy(source, base)
 		change(source)
 		root := fixtureRoot(t)
-		writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil, nil))
+		writeFixture(t, root, "openspec/changes/hold/specs/holds/spec.md", sourceSpecV2(nil, nil))
 		sourceConfigJSON(t, root, map[string]any{"notion": source}, "")
 		var stdout, stderr bytes.Buffer
-		code := Run([]string{"verify", "--root", root, "--change", "split"}, &stdout, &stderr)
+		code := Run([]string{"verify", "--root", root, "--change", "hold"}, &stdout, &stderr)
 		if code != 2 || stdout.Len() != 0 || !strings.Contains(stderr.String(), `source "notion"`) ||
 			!strings.Contains(stderr.String(), "field "+field) {
 			t.Errorf("%s: verify = %d, %q", field, code, stderr.String())

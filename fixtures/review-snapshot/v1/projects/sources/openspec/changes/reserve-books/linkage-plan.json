@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 2,
+  "changeId": "reserve-books",
+  "scenarios": {
+    "scn.holds.4d5e6f7a8b9c": {
+      "evidence": [
+        {
+          "id": "scn.holds.4d5e6f7a8b9c.unit",
+          "level": "unit",
+          "rationale": "Counting copies is pure arithmetic.",
+          "placement": "tests/holds.test.ts"
+        }
+      ]
+    },
+    "scn.holds.5e6f7a8b9c0d": {
+      "evidence": [
+        {
+          "id": "scn.holds.5e6f7a8b9c0d.unit",
+          "level": "unit",
+          "rationale": "The last copy is the boundary of the same arithmetic.",
+          "placement": "tests/holds.test.ts"
+        }
+      ]
+    }
+  }
+}

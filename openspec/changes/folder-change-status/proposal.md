@@ -1,13 +1,13 @@
 ## Why
 
-In a project with a deep specification tree, the browser workspace loses the link between an active change and the outline it fills in. A planned folder that a change is specifying still reads "Not specified yet", and a reader who wants to review a whole domain, such as `domain/charges`, has to open its capabilities one by one. The data a workspace needs for both is close to what core already has, but every client would have to derive it, and the review selection only accepts one exact specification file.
+In a project with a deep specification tree, the browser workspace loses the link between an active change and the outline it fills in. A planned folder that a change is specifying still reads "Not specified yet", and a reader who wants to review a whole domain, such as `group`, has to open its capabilities one by one. The data a workspace needs for both is close to what core already has, but every client would have to derive it, and the review selection only accepts one exact specification file.
 
 This change covers the core half of the folder-pages request: the project snapshot says which active changes fill in each folder, and a review can be selected by folder. The workspace pages that use them are built in `stele-ui`.
 
 ## What Changes
 
 - **Folders name the changes that fill them in.** Each `folders` entry of `ProjectSnapshotV1` carries `changes`: `{ changeId, stage }` for every active change whose delta specs declare a capability at that folder's path, in change ID order, on every page. A planned folder that a change specifies, and a specified capability that a change modifies, both carry it; it is absent when no change touches the folder. Folders stay navigation only: nothing changes for verification, approval, counts, attention, or stages.
-- **A review can be selected by folder.** The review selection path, `stele review --path`, the MCP review tools, and the workspace host's `api/snapshot?change=ID&path=` and `api/snapshot?specs=1&path=`, also accepts a capability folder relative to `openspec/specs/`, such as `domain/charges`. It selects every specification of the scope whose capability path is that folder or lies below it on a segment boundary, so `domain/charges` selects `domain/charges/charge-types` but not `domain/charges-archive`. A path that names a specification file keeps its exact meaning, and a folder that selects no specification of the scope is rejected as today.
+- **A review can be selected by folder.** The review selection path, `stele review --path`, the MCP review tools, and the workspace host's `api/snapshot?change=ID&path=` and `api/snapshot?specs=1&path=`, also accepts a capability folder relative to `openspec/specs/`, such as `group`. It selects every specification of the scope whose capability path is that folder or lies below it on a segment boundary, so `group` selects `group/first` but not `group-archive`. A path that names a specification file keeps its exact meaning, and a folder that selects no specification of the scope is rejected as today.
 
 ## Capabilities
 

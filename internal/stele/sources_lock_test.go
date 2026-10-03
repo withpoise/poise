@@ -24,9 +24,9 @@ func TestResolveFillsTheLockAndChangesNothingOnASecondRun(t *testing.T) {
 		t.Fatal(err)
 	}
 	kept := lockEntry(t, lock, "docs", "kept")
-	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(
-		[]string{"<!-- source: docs BIL-004 -->", "<!-- source: docs BIL-005 https://docs.example.com/x -->"},
-		[]string{"<!-- source: docs BIL-006 docs:new -->"}))
+	writeFixture(t, root, "openspec/changes/hold/specs/holds/spec.md", sourceSpecV2(
+		[]string{"<!-- source: docs BOOK-004 -->", "<!-- source: docs BOOK-005 https://docs.example.com/x -->"},
+		[]string{"<!-- source: docs BOOK-006 docs:new -->"}))
 	fixedSourceClock(t, "2026-10-05T09:00:00Z")
 	code, stdout, _ := runSources(t, "", "resolve", "--root", root, "--json")
 	result := sourceResultJSON(t, stdout)
@@ -59,10 +59,10 @@ func TestReferencesAreVerifiedAgainstTheLockAlone(t *testing.T) {
 	writeLock(t, root, map[string]string{"docs edited": "original"})
 	edited := strings.Replace(readTestFile(t, root, sourceLockFile), `"text": "original"`, `"text": "edited"`, 1)
 	writeFixture(t, root, sourceLockFile, edited)
-	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil,
+	writeFixture(t, root, "openspec/changes/hold/specs/holds/spec.md", sourceSpecV2(nil,
 		[]string{"<!-- source: docs edited docs:edited -->"}))
 	var stdout, stderr strings.Builder
-	code := Run([]string{"verify", "--root", root, "--change", "split", "--stage", "proposal", "--json"}, &stdout,
+	code := Run([]string{"verify", "--root", root, "--change", "hold", "--stage", "proposal", "--json"}, &stdout,
 		&stderr)
 	if code != 1 || !strings.Contains(stdout.String(), `"code": "SOURCE_UNRESOLVED"`) ||
 		!strings.Contains(stdout.String(), `"code": "SOURCE_LOCK_MISMATCH"`) {
@@ -73,7 +73,7 @@ func TestReferencesAreVerifiedAgainstTheLockAlone(t *testing.T) {
 		found[item.Code] = item
 	}
 	unresolved, mismatch := found["SOURCE_UNRESOLVED"], found["SOURCE_LOCK_MISMATCH"]
-	if len(found) != 2 || unresolved.Source.Path != "openspec/changes/split/proposal.md" ||
+	if len(found) != 2 || unresolved.Source.Path != "openspec/changes/hold/proposal.md" ||
 		!strings.Contains(unresolved.Message, "stele sources resolve") ||
 		!strings.Contains(unresolved.Message, "stele sources record") || mismatch.Source.Line != 10 {
 		t.Fatalf("findings = %#v", found)
@@ -87,9 +87,9 @@ func TestReferencesAreVerifiedAgainstTheLockAlone(t *testing.T) {
 func TestLinksAreNeverLocked(t *testing.T) {
 	root := fixtureRoot(t)
 	sourceConfigJSON(t, root, map[string]any{"notion": map[string]any{"adapter": "recorded"}}, "")
-	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil, []string{
-		"<!-- source: notion BIL-001 https://www.notion.so/acme/BIL-001-3f2a9c -->",
-		"<!-- source: notion BIL-002 -->",
+	writeFixture(t, root, "openspec/changes/hold/specs/holds/spec.md", sourceSpecV2(nil, []string{
+		"<!-- source: notion BOOK-001 https://www.notion.so/acme/BOOK-001-3f2a9c -->",
+		"<!-- source: notion BOOK-002 -->",
 	}))
 	for _, command := range []string{"resolve", "refresh"} {
 		if code, stdout, stderr := runSources(t, "", command, "--root", root); code != 0 {
@@ -103,13 +103,13 @@ func TestLinksAreNeverLocked(t *testing.T) {
 		t.Fatalf("findings = %#v", found)
 	}
 	snapshot, err := ComposeReviewSnapshot(root, ReviewRequest{
-		Phase: reviewPhasePlan, Scope: ReviewScope{Kind: "change", ID: "split"},
+		Phase: reviewPhasePlan, Scope: ReviewScope{Kind: "change", ID: "hold"},
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
 	sources := snapshot.Plan.Requirements[0].Scenarios[0].Sources
-	if len(sources) != 2 || sources[0].URL != "https://www.notion.so/acme/BIL-001-3f2a9c" ||
+	if len(sources) != 2 || sources[0].URL != "https://www.notion.so/acme/BOOK-001-3f2a9c" ||
 		sources[0].Resolved != nil || sources[0].Unresolved || sources[1].Resolved != nil || sources[1].Unresolved ||
 		snapshot.SourceEntries != nil {
 		t.Fatalf("sources = %#v", sources)
@@ -120,11 +120,11 @@ func TestLinksAreNeverLocked(t *testing.T) {
 func TestALocatorWithoutAnAdapterIsAWarning(t *testing.T) {
 	titled := fixtureRoot(t)
 	sourceConfigJSON(t, titled, map[string]any{"notion": map[string]any{"title": "Product Notion"}}, "")
-	writeFixture(t, titled, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil,
-		[]string{"<!-- source: notion BIL-001 notion:3f2a9c -->"}))
+	writeFixture(t, titled, "openspec/changes/hold/specs/holds/spec.md", sourceSpecV2(nil,
+		[]string{"<!-- source: notion BOOK-001 notion:3f2a9c -->"}))
 	unregistered := fixtureRoot(t)
 	writeFixture(t, unregistered, "stele.config.json", `{"schemaVersion":1,"adapter":"openspec"}`+"\n")
-	writeFixture(t, unregistered, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil,
+	writeFixture(t, unregistered, "openspec/changes/hold/specs/holds/spec.md", sourceSpecV2(nil,
 		[]string{"<!-- source: jira PROJ-12 jira:PROJ-12 -->"}))
 	for root, source := range map[string]string{titled: "notion", unregistered: "jira"} {
 		found := changeSourceFindings(t, root)
@@ -145,7 +145,7 @@ func TestALocatorWithoutAnAdapterIsAWarning(t *testing.T) {
 
 func TestAnInvalidLockIsReportedOnce(t *testing.T) {
 	root := recordedProject(t)
-	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil,
+	writeFixture(t, root, "openspec/changes/hold/specs/holds/spec.md", sourceSpecV2(nil,
 		[]string{"<!-- source: notion other notion:other -->"}))
 	writeFixture(t, root, sourceLockFile, `{"schemaVersion": 1, "entries": [], "extra": 1}`)
 	found := changeSourceFindings(t, root)
@@ -230,9 +230,9 @@ func entryJSON(t *testing.T, entry SourceLockEntry) string {
 
 func TestResolveListsRecordedReferencesAndSkipsUndeclaredOnes(t *testing.T) {
 	root := recordedProject(t)
-	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(
+	writeFixture(t, root, "openspec/changes/hold/specs/holds/spec.md", sourceSpecV2(
 		[]string{"<!-- source: jira PROJ-1 jira:PROJ-1 -->", "<!-- source: none -->"}, nil))
-	writeFixture(t, root, "openspec/specs/rent/spec.md",
+	writeFixture(t, root, "openspec/specs/holds/spec.md",
 		sourceSpecV2(nil, []string{"<!-- source: notion 3f2a9c notion:3f2a9c -->"}))
 	writeFixture(t, root, "openspec/changes/archive/2026-09-01-old/proposal.md",
 		sourceProposal("- Source: notion old notion:old"))

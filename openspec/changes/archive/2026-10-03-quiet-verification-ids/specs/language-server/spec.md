@@ -83,8 +83,8 @@ Hovering a requirement or scenario heading, or its Verification-ID in either for
 
 #### Scenario: Hover a requirement heading of a version 2 specification
 Verification-ID: scn.languageserver.a38c78f74cd4
-- **WHEN** the cursor is on the heading of a version 2 requirement that relies on a `domain/billing` requirement and on an ID no specification declares, and that a `community/rents` requirement relies on
-- **THEN** the hover shows the requirement's ID first, the billing requirement's ID, title, capability path, and scope, the undeclared ID marked unknown, the relying rents requirement with its ID, title, capability path, and scope, and then the implementation and test locations
+- **WHEN** the cursor is on the heading of a version 2 requirement that relies on a `domain/rules` requirement and on an ID no specification declares, and that a `apps/web/screen` requirement relies on
+- **THEN** the hover shows the requirement's ID first, the rules requirement's ID, title, capability path, and scope, the undeclared ID marked unknown, the relying requirement with its ID, title, capability path, and scope, and then the implementation and test locations
 
 #### Scenario: Show IDs as inlay hints
 Verification-ID: scn.languageserver.4ff8b9cb33d7

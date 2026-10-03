@@ -41,7 +41,7 @@ The snapshot is composed from saved repository state only. Composing it never ru
 
 ## Capabilities
 
-Each current specification under `openspec/specs` is one capability, in path order. A specification is a file named exactly `spec.md` in a capability directory, such as `openspec/specs/platform/billing/spec.md`; a `README.md` or any other Markdown file beside it is never a capability.
+Each current specification under `openspec/specs` is one capability, in path order. A specification is a file named exactly `spec.md` in a capability directory, such as `openspec/specs/platform/orders/spec.md`; a `README.md` or any other Markdown file beside it is never a capability.
 
 | Field | Meaning |
 |---|---|
@@ -63,14 +63,14 @@ A scenario is a review scenario (`id`, `title`, `text`, `steps`, `source`, `link
 A requirement with [capability links](/guide/spec-links#rely-on-a-whole-capability) carries `reliesOnCapabilities`, as the [link index](/reference/link-index#capability-links) gives it. The reverse is on the target: each capability, and each planned folder, that a capability link resolves to carries `reliedOnBy`, the relying requirements of the current specifications and of every active change, each with its `id`, `scope` (`specs` or the change ID), `capability`, `title`, and `source`. They are ordered with the current specifications first, then changes by ID, then by path and line. Every page carries `reliedOnBy`, so an outline shows what relies on each capability.
 
 ```json
-{ "id": "domain/fees/recurring-fees", "…": "…",
+{ "id": "domain/loyalty/earning-rules", "…": "…",
   "reliedOnBy": [
-    { "id": "req.appsadminaccountsfeesandbudgets.8d3b6f0e2a71", "scope": "specs",
-      "capability": "apps/admin/accounts/fees-and-budgets", "title": "Show the fees of an account",
-      "source": { "path": "openspec/specs/apps/admin/accounts/fees-and-budgets/spec.md", "line": 11 } },
-    { "id": "req.appsadminsettingsfeetypes.4c1d2e3f4a5b", "scope": "admin-fees",
-      "capability": "apps/admin/settings/fee-types", "title": "List the catalogue",
-      "source": { "path": "openspec/changes/admin-fees/specs/apps/admin/settings/fee-types/spec.md", "line": 4 } }
+    { "id": "req.appsadminmemberspointsandlimits.8d3b6f0e2a71", "scope": "specs",
+      "capability": "apps/admin/members/points-and-limits", "title": "Show the points of a member",
+      "source": { "path": "openspec/specs/apps/admin/members/points-and-limits/spec.md", "line": 11 } },
+    { "id": "req.appsadminsettingsrewardtypes.4c1d2e3f4a5b", "scope": "admin-rewards",
+      "capability": "apps/admin/settings/reward-types", "title": "List the catalogue",
+      "source": { "path": "openspec/changes/admin-rewards/specs/apps/admin/settings/reward-types/spec.md", "line": 4 } }
   ] }
 ```
 
@@ -89,10 +89,10 @@ Lineage is derived only from the delta specifications of the archived changes, n
 Every reference has the same form. Only `source` is always present:
 
 ```json
-{ "source": "legacy", "sourceTitle": "Legacy Rails app", "reference": "rent split",
-  "resolve": "legacy:app/models/rent.rb#L10-L42",
-  "url": "https://github.com/acme/legacy-rails/blob/4f2a…/app/models/rent.rb#L10-L42",
-  "resolved": { "title": "app/models/rent.rb:10-42", "version": "4f2a0c1d…", "digest": "sha256:…",
+{ "source": "legacy", "sourceTitle": "Legacy Rails app", "reference": "reserve rule",
+  "resolve": "legacy:app/models/hold.rb#L10-L42",
+  "url": "https://github.com/acme/legacy-rails/blob/4f2a…/app/models/hold.rb#L10-L42",
+  "resolved": { "title": "app/models/hold.rb:10-42", "version": "4f2a0c1d…", "digest": "sha256:…",
                 "drift": { "status": "changed", "observedAt": "2026-10-03T07:00:00Z" } } }
 ```
 
@@ -100,14 +100,14 @@ Every reference has the same form. Only `source` is always present:
 |---|---|
 | `source` | The source name, or `none` for behavior no source supports. |
 | `sourceTitle` | The source's `title` from `stele.config.json`, when it has one. |
-| `reference` | The free text that names what was read, such as `BIL-001`. Absent for `none`. |
-| `note` | The note written after ` — ` or ` -- `, such as `Create/edit/retire fee types without code.`, or the reason of a `none` reference, such as `inferred from the legacy admin UI`, when it has one. Plain text; never resolved. |
+| `reference` | The free text that names what was read, such as `BOOK-001`. Absent for `none`. |
+| `note` | The note written after ` — ` or ` -- `, such as `Create/edit/retire reward types without code.`, or the reason of a `none` reference, such as `inferred from the legacy admin UI`, when it has one. Plain text; never resolved. |
 | `resolve` | The resolve part as written: a link, or `<source>:<locator>`. |
 | `url` | The link of a link resolve part, or the URL of the reference's lock entry. |
 | `resolved` | For a locator of a source with an adapter, what the lock recorded: `title`, `version`, `digest`, and `drift` when the entry has drift. |
 | `unresolved` | `true` for a locator of a source with an adapter that has no lock entry. |
 
-An attribution-only reference is just `{ "source": "notion", "reference": "BIL-001" }`, and a link adds `resolve` and `url` and nothing else: neither is ever locked, so neither has `resolved` or `unresolved`. The project snapshot carries no excerpt text: the review snapshot of the same scope has the lock entries with their excerpts in `sourceEntries`.
+An attribution-only reference is just `{ "source": "notion", "reference": "BOOK-001" }`, and a link adds `resolve` and `url` and nothing else: neither is ever locked, so neither has `resolved` or `unresolved`. The project snapshot carries no excerpt text: the review snapshot of the same scope has the lock entries with their excerpts in `sourceEntries`.
 
 The complete snapshot also carries `sourceCoverage`, for a source browser: one entry per source that `stele.config.json` declares or a reference uses, in name order, with its `title`, `adapter`, and a Git source's `revision` when configured, and `references`: every distinct `reference` and `resolve` of that source in byte order, with `url`, `resolved` or `unresolved` as for a reference, and `referencedBy` (each requirement, scenario, or change with its `scope`, and `archived` for an archived change). An outline or capability page leaves `sourceCoverage` out; the digest covers it.
 
@@ -217,17 +217,17 @@ When the current specifications or a change have a UI verification plan, `ui.sco
 The purpose is the first run of non-blank lines that is a paragraph. Stele skips fenced code blocks and HTML comments whole, and ATX headings, blockquotes, list items, table rows, HTML blocks, indented code, thematic breaks, and setext headings. Each line is trimmed and the lines are joined with line feeds, so hard wraps stay soft breaks. A README such as
 
 ```markdown
-# domain/fees/fee-types
+# domain/loyalty/reward-types
 
 > Placeholder. Not specified yet: an OpenSpec change adds `spec.md` here.
 
-Admin-managed catalogue: code, name, recurring/one-off, default billing day,
-default split rule, tax rate; retiring keeps history.
+Admin-managed catalogue: code, name, discount or free shipping, default expiry,
+default stacking rule, minimum order; retiring keeps history.
 
 ## Sources
 ```
 
-has the purpose `Admin-managed catalogue: code, name, recurring/one-off, default billing day,\ndefault split rule, tax rate; retiring keeps history.` A capability's own `purpose` stays its specification's `## Purpose` section; prefer it for a folder that is also a capability.
+has the purpose `Admin-managed catalogue: code, name, discount or free shipping, default expiry,\ndefault stacking rule, minimum order; retiring keeps history.` A capability's own `purpose` stays its specification's `## Purpose` section; prefer it for a folder that is also a capability.
 
 ## Size and paging
 

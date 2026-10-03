@@ -30,9 +30,9 @@ func formFixture(t *testing.T, hidden bool) string {
 	root := linkedFixture(t)
 	writeFixture(t, root, "stele.config.json", targetsConfig)
 	writeFixture(t, root, "openspec/changes/example/specs/share/spec.md", shareSpec)
-	writeFixture(t, root, "openspec/changes/example/specs/domain/billing/spec.md", deltaLinkSpec("ADDED",
-		linkRequirement("Remind the tenant", "req.domainbilling.ffffffffffff", "remind the tenant",
-			"Relies on: "+billingID+" ("+billingTitle+")")))
+	writeFixture(t, root, "openspec/changes/example/specs/domain/holds/spec.md", deltaLinkSpec("ADDED",
+		linkRequirement("Remind the customer", "req.domainholds.ffffffffffff", "remind the customer",
+			"Relies on: "+reservationID+" ("+reservationTitle+")")))
 	if !hidden {
 		return root
 	}
@@ -60,7 +60,7 @@ func withoutVersions(document string) string {
 // @verifies scn.specannotation.b5089df30606.unit
 func TestHiddenMetadataReadsLikeVisibleMetadata(t *testing.T) {
 	visible, hidden := formFixture(t, false), formFixture(t, true)
-	if !strings.Contains(readTestFile(t, hidden, communitySpec), "<!-- relies-on: "+billingID) ||
+	if !strings.Contains(readTestFile(t, hidden, storefrontSpec), "<!-- relies-on: "+reservationID) ||
 		!strings.Contains(readTestFile(t, hidden, "openspec/changes/example/specs/share/spec.md"), "Targets: ios") {
 		t.Fatal("the version 2 fixture was not written as expected")
 	}
@@ -88,7 +88,7 @@ func TestHiddenMetadataReadsLikeVisibleMetadata(t *testing.T) {
 	if !strings.Contains(before[0], `"reliesOn"`) || !strings.Contains(before[0], `"declaredTargets"`) {
 		t.Fatalf("the index lacks links or targets:\n%s", before[0])
 	}
-	for _, file := range []string{communitySpec, "openspec/changes/example/specs/share/spec.md"} {
+	for _, file := range []string{storefrontSpec, "openspec/changes/example/specs/share/spec.md"} {
 		visibleSpecs, _ := parseSpecFiles(diskFiles{}, visible, []string{filepath.Join(visible, file)}, "")
 		hiddenSpecs, _ := parseSpecFiles(diskFiles{}, hidden, []string{filepath.Join(hidden, file)}, "")
 		for index, requirement := range visibleSpecs.Requirements {

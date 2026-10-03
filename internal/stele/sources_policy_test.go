@@ -11,7 +11,7 @@ import (
 func verifyChangeCode(t *testing.T, root string) (int, []Diagnostic) {
 	t.Helper()
 	var stdout, stderr bytes.Buffer
-	code := Run([]string{"verify", "--root", root, "--change", "split", "--stage", "proposal", "--json"}, &stdout,
+	code := Run([]string{"verify", "--root", root, "--change", "hold", "--stage", "proposal", "--json"}, &stdout,
 		&stderr)
 	var report Report
 	if err := json.Unmarshal(stdout.Bytes(), &report); err != nil {
@@ -23,10 +23,11 @@ func verifyChangeCode(t *testing.T, root string) (int, []Diagnostic) {
 // @verifies scn.specsources.a81b95630d06.unit
 func TestBehaviorWithoutASourceIsReportedByPolicy(t *testing.T) {
 	root := fixtureRoot(t)
-	content := sourceSpecV2(nil, nil) + "\n#### Scenario: Guess the rounding\n<!-- id: scn.rent.555555555555 -->\n" +
-		"<!-- source: none -->\n- **THEN** cents go to the first tenant\n"
-	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", content)
-	approvedPlan(t, root, "split")
+	content := sourceSpecV2(nil, nil) + "\n#### Scenario: Guess the hold length\n" +
+		"<!-- id: scn.holds.555555555555 -->\n" +
+		"<!-- source: none -->\n- **THEN** the book returns to the shelf\n"
+	writeFixture(t, root, "openspec/changes/hold/specs/holds/spec.md", content)
+	approvedPlan(t, root, "hold")
 	baseline, _ := verifyChangeCode(t, root)
 	for _, item := range []struct {
 		policy, severity string
@@ -43,12 +44,12 @@ func TestBehaviorWithoutASourceIsReportedByPolicy(t *testing.T) {
 				missing = append(missing, *diagnostic.IdentityID)
 			}
 		}
-		if code != item.code || len(missing) != 2 || missing[0] != "req.rent.333333333333" ||
-			missing[1] != "scn.rent.444444444444" {
+		if code != item.code || len(missing) != 2 || missing[0] != "req.holds.333333333333" ||
+			missing[1] != "scn.holds.444444444444" {
 			t.Fatalf("%s: verify = %d, missing %v", item.policy, code, missing)
 		}
 	}
-	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: notion BIL-001"))
+	writeFixture(t, root, "openspec/changes/hold/proposal.md", sourceProposal("- Source: notion BOOK-001"))
 	if _, diagnostics := verifyChangeCode(t, root); hasDiagnostic(diagnostics, "SOURCE_MISSING") {
 		t.Fatal("a change-level reference must cover the change")
 	}

@@ -9,11 +9,11 @@ When a reference should also be checked, a third part resolves it: a link that r
 A source line names a source and, in free text, what was read:
 
 ```markdown
-### Requirement: Fee types
-<!-- id: req.billing.4a5b6c7d8e9f -->
-<!-- source: notion BIL-001 -->
-<!-- source: refactor fee_type (schema/billing/fee-config.ts) -->
-The system SHALL offer the fee types monthly, yearly, and one-off.
+### Requirement: Reward types
+<!-- id: req.orders.4a5b6c7d8e9f -->
+<!-- source: notion BOOK-001 -->
+<!-- source: refactor hold_days (schema/shop/hold-config.ts) -->
+The system SHALL offer the reward types discount, free shipping, and gift.
 ```
 
 The first word is the source name: a lowercase letter followed by lowercase letters, digits, or hyphens. Everything after it is the reference, free text that may hold spaces, quotes, and parentheses: a requirement code, a glossary term, a file. Put source lines in the metadata block below a requirement or scenario heading, next to its ID. A version 1 specification writes the same value on a visible `Source:` line, and `stele ids --migrate` and `stele annotate` convert between the two forms.
@@ -37,15 +37,15 @@ A reference has no relation. When the behavior deliberately differs from what th
 An optional last word resolves the reference. It is recognized only when the value has at least three words, and only in two forms:
 
 - a **link**, starting with `http://` or `https://`. Reviews show it as the reference's link. Stele never fetches, locks, or checks a link.
-- a **locator**, the reference's own source name, a colon, and what the source's adapter resolves: `notion:3f2a9c`, `legacy:app/models/rent.rb#L10-L42`. Stele resolves it through the source's adapter, locks it, and reports when it changes.
+- a **locator**, the reference's own source name, a colon, and what the source's adapter resolves: `notion:3f2a9c`, `legacy:app/models/hold.rb#L10-L42`. Stele resolves it through the source's adapter, locks it, and reports when it changes.
 
 | Source line | Reference | Resolve part |
 |---|---|---|
-| `notion BIL-001` | `BIL-001` | none |
-| `notion BIL-001 https://www.notion.so/acme/BIL-001-3f2a9c` | `BIL-001` | a link |
-| `notion BIL-001 notion:3f2a9c` | `BIL-001` | the locator `3f2a9c` |
-| `legacy rent split legacy:app/models/rent.rb#L10-L42` | `rent split` | the locator `app/models/rent.rb#L10-L42` |
-| `notion https://www.notion.so/acme/BIL-003` | the URL: with two words, the second is always the reference | none |
+| `notion BOOK-001` | `BOOK-001` | none |
+| `notion BOOK-001 https://www.notion.so/acme/BOOK-001-3f2a9c` | `BOOK-001` | a link |
+| `notion BOOK-001 notion:3f2a9c` | `BOOK-001` | the locator `3f2a9c` |
+| `legacy reserve rule legacy:app/models/hold.rb#L10-L42` | `reserve rule` | the locator `app/models/hold.rb#L10-L42` |
+| `notion https://www.notion.so/acme/BOOK-003` | the URL: with two words, the second is always the reference | none |
 | `notion meeting note:pricing` | `meeting note:pricing`: `note` is not the source | none |
 | `linear ENG-412 notion:3f2a9c` | `ENG-412 notion:3f2a9c`: another source's prefix is text | none |
 | `none see https://example.com/admin` | none; the reason is `see https://example.com/admin` | never |
@@ -57,25 +57,25 @@ A link without a host, such as `https://`, and an empty locator, such as `legacy
 A reference may end with a note: a few words saying what the source states, after an em dash standing alone between spaces. A reviewer reads the claim without opening the source:
 
 ```markdown
-<!-- source: notion BIL-001 — Create/edit/retire fee types without code. -->
-<!-- source: notion BIL-002 https://www.notion.so/acme/BIL-002 — Tax treatment and trial-period flag. -->
+<!-- source: notion BOOK-001 — Create/edit/retire reward types without code. -->
+<!-- source: notion BOOK-002 https://www.notion.so/acme/BOOK-002 — Expiry and stackable flag. -->
 ```
 
 Stele splits the value at its first separator. The part before it is read as above, so a resolve part is the last word before the note; everything after it is the note, which is never resolved, locked, or checked, even when it contains a link. `--` works as an ASCII separator in a version 1 file and in a proposal; a version 2 comment cannot hold `--`, so `stele ids --migrate` writes it as `—`.
 
 | Source line | Reference | Resolve part | Note |
 |---|---|---|---|
-| `notion BIL-001 — Create/edit/retire fee types without code.` | `BIL-001` | none | `Create/edit/retire fee types without code.` |
-| `legacy rent split legacy:app/models/rent.rb#L10-L42 -- Rent is split by weight.` | `rent split` | the locator | `Rent is split by weight.` |
-| `notion BIL-002 — Tax — confirm with the accountant` | `BIL-002` | none | `Tax — confirm with the accountant`: only the first separator counts |
+| `notion BOOK-001 — Create/edit/retire reward types without code.` | `BOOK-001` | none | `Create/edit/retire reward types without code.` |
+| `legacy reserve rule legacy:app/models/hold.rb#L10-L42 -- A hold lasts seven days.` | `reserve rule` | the locator | `A hold lasts seven days.` |
+| `notion BOOK-002 — Expiry — confirm with the buyer` | `BOOK-002` | none | `Expiry — confirm with the buyer`: only the first separator counts |
 | ``refactor `x — y` — the helper's rule`` | ``` `x — y` ``` | none | `the helper's rule`: a separator inside backticks is text |
-| `notion BIL-003 – an en dash` | `BIL-003 – an en dash` | none | none: only `—` and `--` separate |
-| `notion BIL-004 - a hyphen` | `BIL-004 - a hyphen` | none | none |
+| `notion BOOK-003 – an en dash` | `BOOK-003 – an en dash` | none | none: only `—` and `--` separate |
+| `notion BOOK-004 - a hyphen` | `BOOK-004 - a hyphen` | none | none |
 | `none — inferred from the legacy admin UI` | none | never | the reason `inferred from the legacy admin UI` |
 
 A separator with nothing after it, or with no reference before it, is malformed. Backticks have no other meaning: they stay in the reference as written. A note is not part of a reference's identity: two lines with the same source and reference repeat each other whatever their notes, and `sourceCoverage` lists references without notes. Snapshots show the note as the reference's `note`, the field that also carries the reason of `none`.
 
-A capability README that lists its sources as `` - `BIL-001` — Create/edit/retire fee types without code.`` keeps its note when it becomes a specification: `Source: notion BIL-001 — Create/edit/retire fee types without code.`
+A capability README that lists its sources as `` - `BOOK-001` — Create/edit/retire reward types without code.`` keeps its note when it becomes a specification: `Source: notion BOOK-001 — Create/edit/retire reward types without code.`
 
 ## Reference the sources of a change
 
@@ -87,7 +87,7 @@ Most changes come from one ticket, thread, or document. Name it once, in the pro
 The ticket and the product document that asked for this change:
 
 - Source: linear ENG-412
-- Source: notion Rent split PRD https://www.notion.so/acme/3f2a9c
+- Source: notion Book reservations PRD https://www.notion.so/acme/3f2a9c
 ```
 
 Each line has the grammar of a specification's source line. A list marker is allowed, and the hidden form `<!-- source: linear ENG-412 -->` works too. Other lines of the section are prose, and a `Source:` line elsewhere in the proposal is ordinary text.
@@ -97,19 +97,19 @@ Each line has the grammar of a specification's source line. A list marker is all
 A `Source:` line outside a heading's metadata block, such as one at the end of a requirement's text, stays part of that text. Verification warns with `SOURCE_REF_MISPLACED` and shows the line to write instead, directly below the heading. Prose such as this:
 
 ```markdown
-The system SHALL offer the fee types monthly, yearly, and one-off.
-Source: BIL-001, BIL-002, glossary "Fee type"
-Refactor: fee_type (schema/billing/fee-config.ts)
+The system SHALL offer the reward types discount, free shipping, and gift.
+Source: BOOK-001, BOOK-002, glossary "Reward type"
+Refactor: hold_days (schema/shop/hold-config.ts)
 ```
 
 becomes metadata below the heading, each line with a source name:
 
 ```markdown
-### Requirement: Fee types
-Verification-ID: req.billing.4a5b6c7d8e9f
-Source: notion BIL-001, BIL-002, glossary "Fee type"
-Source: refactor fee_type (schema/billing/fee-config.ts)
-The system SHALL offer the fee types monthly, yearly, and one-off.
+### Requirement: Reward types
+Verification-ID: req.orders.4a5b6c7d8e9f
+Source: notion BOOK-001, BOOK-002, glossary "Reward type"
+Source: refactor hold_days (schema/shop/hold-config.ts)
+The system SHALL offer the reward types discount, free shipping, and gift.
 ```
 
 Moving a line out of the text changes the text it was in, so an approval bound to that text becomes stale.
@@ -184,7 +184,7 @@ To resolve locators, give the source an `adapter`:
 }
 ```
 
-- **`git`** is built in. `repository` is a path relative to the project root or an `https:`, `ssh:`, or `file:` URL, and `revision` a full commit name. Pin the revision: a branch would make verification depend on when it runs. Locators are `path`, `path#L12`, or `path#L12-L40`, written `legacy:app/models/rent.rb#L10-L42`. A legacy codebase, an abandoned refactor branch (the project's own repository at that branch's last commit), and another app all work the same way. `browse` builds the link a review shows.
+- **`git`** is built in. `repository` is a path relative to the project root or an `https:`, `ssh:`, or `file:` URL, and `revision` a full commit name. Pin the revision: a branch would make verification depend on when it runs. Locators are `path`, `path#L12`, or `path#L12-L40`, written `legacy:app/models/hold.rb#L10-L42`. A legacy codebase, an abandoned refactor branch (the project's own repository at that branch's last commit), and another app all work the same way. `browse` builds the link a review shows.
 - **`command`** runs any program that speaks the [source adapter protocol](/reference/source-adapters), with `options` passed to it unchanged.
 - **`mcp`** is a command source whose options follow the generic MCP source adapter contract: which MCP server to start or reach, which tool to call with which arguments, and how its result maps to a title, text, URL, and version. The generic adapter is published as `@jensvansteen/stele-source-mcp`.
 - **`recorded`** has no adapter program. Content arrives through `stele sources record`.
@@ -251,12 +251,12 @@ Sources stay linked when you read the current specifications. For every current 
 0.1.0-rc.18 references were `<source> <locator> [relation]`, and every one was resolved. They keep parsing:
 
 - A trailing `derived-from`, `contradicts`, `dropped`, or `assumption` is removed with a `SOURCE_REF_DEPRECATED` warning that shows the rewritten line, and `none assumption` is read as `none`. Stele 0.1.0 stops removing them, and the words then count as reference text.
-- A two-word reference such as `legacy app/models/rent.rb#L10-L42` is now attribution only, and the next `stele sources resolve` removes its lock entry. To keep it resolved, add the locator: `legacy rent split legacy:app/models/rent.rb#L10-L42`. The lock key stays the same, so the entry is kept.
+- A two-word reference such as `legacy app/models/hold.rb#L10-L42` is now attribution only, and the next `stele sources resolve` removes its lock entry. To keep it resolved, add the locator: `legacy reserve rule legacy:app/models/hold.rb#L10-L42`. The lock key stays the same, so the entry is kept.
 - `Source:` lines in prose become warnings instead of errors.
 
 ## A rebuild, end to end
 
-1. Plan each change with `stele-propose`. The agent cites what it read, such as `notion BIL-001` or `refactor fee_type (schema/billing/fee-config.ts)`, puts the product document in the proposal's `## Sources`, and writes `none` with a reason where it guessed.
+1. Plan each change with `stele-propose`. The agent cites what it read, such as `notion BOOK-001` or `refactor hold_days (schema/shop/hold-config.ts)`, puts the product document in the proposal's `## Sources`, and writes `none` with a reason where it guessed.
 2. Add a link when the agent has one, and a locator for sources worth re-checking, such as the legacy repository configured as a `git` source.
 3. Run `stele sources resolve`, and `stele sources record` for what the agent read through its own tools. Commit the lock.
 4. Review: every requirement shows where it came from, and every guess is visible.

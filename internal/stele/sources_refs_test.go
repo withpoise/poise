@@ -25,12 +25,12 @@ func visibleSpec(content string) string {
 // and three references, and whose scenario holds none.
 func referencedChange(t *testing.T, root, change string, version1 bool, withReferences bool) {
 	t.Helper()
-	requirementMeta := []string{"<!-- relies-on: req.rent.111111111111 (Charge rent) -->", "Targets: web"}
+	requirementMeta := []string{"<!-- relies-on: req.holds.111111111111 (Hold books) -->", "Targets: web"}
 	scenarioMeta := []string{}
 	if withReferences {
-		requirementMeta = append(requirementMeta, "<!-- source: notion BIL-001 -->",
-			"<!-- source: refactor fee_type (schema/billing/fee-config.ts) -->",
-			"<!-- source: legacy rent split legacy:app/models/rent.rb#L10-L42 -->")
+		requirementMeta = append(requirementMeta, "<!-- source: notion BOOK-001 -->",
+			"<!-- source: refactor hold_days (schema/shop/hold-config.ts) -->",
+			"<!-- source: legacy reserve rule legacy:app/models/hold.rb#L10-L42 -->")
 		scenarioMeta = append(scenarioMeta, "<!-- source: none -->")
 	}
 	content := strings.Replace(sourceSpecV2(requirementMeta, scenarioMeta), "<!-- stele: spec v2 -->",
@@ -38,16 +38,16 @@ func referencedChange(t *testing.T, root, change string, version1 bool, withRefe
 	if version1 {
 		content = visibleSpec(content)
 	}
-	writeFixture(t, root, "openspec/changes/"+change+"/specs/rent/spec.md", content)
+	writeFixture(t, root, "openspec/changes/"+change+"/specs/holds/spec.md", content)
 }
 
 // @verifies scn.specsources.e4e5b278cff1.unit
 func TestReadReferencesInBothSpecificationFormats(t *testing.T) {
 	root := fixtureRoot(t)
-	writeFixture(t, root, "openspec/specs/rent/spec.md", "<!-- stele: spec v2; targets: web -->\n"+
-		"### Requirement: Charge rent\n<!-- id: req.rent.111111111111 -->\nThe system SHALL charge rent.\n\n"+
-		"#### Scenario: Charge monthly\n<!-- id: scn.rent.222222222222 -->\n- **WHEN** a month starts\n"+
-		"- **THEN** rent is charged\n")
+	writeFixture(t, root, "openspec/specs/holds/spec.md", "<!-- stele: spec v2; targets: web -->\n"+
+		"### Requirement: Hold books\n<!-- id: req.holds.111111111111 -->\nThe system SHALL hold books.\n\n"+
+		"#### Scenario: Hold weekly\n<!-- id: scn.holds.222222222222 -->\n- **WHEN** a book is reserved\n"+
+		"- **THEN** the book is held\n")
 	referencedChange(t, root, "hidden", false, true)
 	referencedChange(t, root, "visible", true, true)
 	referencedChange(t, root, "plain", false, false)
@@ -56,16 +56,16 @@ func TestReadReferencesInBothSpecificationFormats(t *testing.T) {
 	visible := parseTargetedScope(t, root, changeScope("visible"), targets)
 	plain := parseTargetedScope(t, root, changeScope("plain"), targets)
 	requirement := hidden.Requirements[0]
-	path := "openspec/changes/hidden/specs/rent/spec.md"
+	path := "openspec/changes/hidden/specs/holds/spec.md"
 	want := []SourceRef{
-		{Source: "notion", Reference: "BIL-001", At: Source{Path: path, Line: 8}},
+		{Source: "notion", Reference: "BOOK-001", At: Source{Path: path, Line: 8}},
 		{
-			Source: "refactor", Reference: "fee_type (schema/billing/fee-config.ts)",
+			Source: "refactor", Reference: "hold_days (schema/shop/hold-config.ts)",
 			At: Source{Path: path, Line: 9},
 		},
 		{
-			Source: "legacy", Reference: "rent split", Resolve: "legacy:app/models/rent.rb#L10-L42",
-			Locator: "app/models/rent.rb#L10-L42", At: Source{Path: path, Line: 10},
+			Source: "legacy", Reference: "reserve rule", Resolve: "legacy:app/models/hold.rb#L10-L42",
+			Locator: "app/models/hold.rb#L10-L42", At: Source{Path: path, Line: 10},
 		},
 	}
 	if !reflect.DeepEqual(requirement.Sources, want) {
@@ -86,7 +86,7 @@ func TestReadReferencesInBothSpecificationFormats(t *testing.T) {
 		visibleSources[2].Locator != want[2].Locator {
 		t.Fatalf("version 1 sources = %#v", visibleSources)
 	}
-	entry := EvidenceEntry{ID: "scn.rent.444444444444.unit", Level: "unit", Rationale: "pure"}
+	entry := EvidenceEntry{ID: "scn.holds.444444444444.unit", Level: "unit", Rationale: "pure"}
 	if evidenceDigest(scenario, entry) != evidenceDigest(plain.Requirements[0].Scenarios[0], entry) {
 		t.Fatal("a reference changed the approval digest")
 	}
@@ -101,29 +101,29 @@ func TestReadReferencesInBothSpecificationFormats(t *testing.T) {
 // @verifies scn.specsources.e4e5b278cff1.integration
 func TestOpenSpecKeepsReferencesThroughValidationAndArchive(t *testing.T) {
 	root := openSpecOnlyProject(t)
-	writeFixture(t, root, "openspec/specs/rent/spec.md", "<!-- stele: spec v2 -->\n# rent Specification\n\n"+
-		"## Purpose\n\nCharge and split the rent of shared homes.\n\n## Requirements\n\n"+
-		"### Requirement: Charge rent\n<!-- id: req.rent.111111111111 -->\nThe system SHALL charge rent.\n\n"+
-		"#### Scenario: Charge monthly\n<!-- id: scn.rent.222222222222 -->\n- **WHEN** a month starts\n"+
-		"- **THEN** rent is charged\n")
-	directory := "openspec/changes/split/"
+	writeFixture(t, root, "openspec/specs/holds/spec.md", "<!-- stele: spec v2 -->\n# holds Specification\n\n"+
+		"## Purpose\n\nHold books for the customers who reserved them.\n\n## Requirements\n\n"+
+		"### Requirement: Hold books\n<!-- id: req.holds.111111111111 -->\nThe system SHALL hold books.\n\n"+
+		"#### Scenario: Hold weekly\n<!-- id: scn.holds.222222222222 -->\n- **WHEN** a book is reserved\n"+
+		"- **THEN** the book is held\n")
+	directory := "openspec/changes/hold/"
 	writeFixture(t, root, directory+"proposal.md", sourceProposal("- Source: linear ENG-412"))
-	writeFixture(t, root, directory+"tasks.md", "## 1. Work\n\n- [ ] 1.1 Split rent\n")
-	writeFixture(t, root, directory+"specs/rent/spec.md", sourceSpecV2(
-		[]string{"<!-- source: legacy rent split legacy:app/models/rent.rb#L10-L42 -->"},
+	writeFixture(t, root, directory+"tasks.md", "## 1. Work\n\n- [ ] 1.1 Reserve books\n")
+	writeFixture(t, root, directory+"specs/holds/spec.md", sourceSpecV2(
+		[]string{"<!-- source: legacy reserve rule legacy:app/models/hold.rb#L10-L42 -->"},
 		[]string{
-			"<!-- source: refactor fee_type (schema/billing/fee-config.ts) -->",
-			`<!-- source: notion glossary "Fee type" -->`, "<!-- source: none -->",
+			"<!-- source: refactor hold_days (schema/shop/hold-config.ts) -->",
+			`<!-- source: notion glossary "Reward type" -->`, "<!-- source: none -->",
 		}))
-	openSpec(t, root, "validate", "split", "--strict")
-	openSpec(t, root, "archive", "split", "--yes")
-	archived := readTestFile(t, root, "openspec/specs/rent/spec.md")
+	openSpec(t, root, "validate", "hold", "--strict")
+	openSpec(t, root, "archive", "hold", "--yes")
+	archived := readTestFile(t, root, "openspec/specs/holds/spec.md")
 	for _, kept := range []string{
-		"### Requirement: Split rent\n<!-- id: req.rent.333333333333 -->\n" +
-			"<!-- source: legacy rent split legacy:app/models/rent.rb#L10-L42 -->\n",
-		"<!-- id: scn.rent.444444444444 -->\n" +
-			"<!-- source: refactor fee_type (schema/billing/fee-config.ts) -->\n" +
-			"<!-- source: notion glossary \"Fee type\" -->\n<!-- source: none -->\n",
+		"### Requirement: Reserve books\n<!-- id: req.holds.333333333333 -->\n" +
+			"<!-- source: legacy reserve rule legacy:app/models/hold.rb#L10-L42 -->\n",
+		"<!-- id: scn.holds.444444444444 -->\n" +
+			"<!-- source: refactor hold_days (schema/shop/hold-config.ts) -->\n" +
+			"<!-- source: notion glossary \"Reward type\" -->\n<!-- source: none -->\n",
 	} {
 		if !strings.Contains(archived, kept) {
 			t.Fatalf("the archived specification lost a reference:\n%s", archived)
@@ -152,12 +152,12 @@ func sourceFindings(diagnostics []Diagnostic) map[int]string {
 // @verifies scn.specsources.54e161fd996e.unit
 func TestMalformedReferencesAreReported(t *testing.T) {
 	root := fixtureRoot(t)
-	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil, []string{
-		"<!-- source: notion -->", "<!-- source: BIL-001, BIL-002 -->",
-		"<!-- source: notion BIL-001 https:// -->", "<!-- source: legacy rent split legacy: -->",
-		"<!-- source: notion BIL-001 -->", "<!-- source: notion BIL-001 -->",
+	writeFixture(t, root, "openspec/changes/hold/specs/holds/spec.md", sourceSpecV2(nil, []string{
+		"<!-- source: notion -->", "<!-- source: BOOK-001, BOOK-002 -->",
+		"<!-- source: notion BOOK-001 https:// -->", "<!-- source: legacy reserve rule legacy: -->",
+		"<!-- source: notion BOOK-001 -->", "<!-- source: notion BOOK-001 -->",
 	}))
-	result := verifySourceScope(t, root, changeScope("split"))
+	result := verifySourceScope(t, root, changeScope("hold"))
 	malformed := "SOURCE_REF_MALFORMED error"
 	want := map[int]string{10: malformed, 11: malformed, 12: malformed, 13: malformed, 15: malformed}
 	if got := sourceFindings(result.Diagnostics); !reflect.DeepEqual(got, want) {
@@ -167,7 +167,7 @@ func TestMalformedReferencesAreReported(t *testing.T) {
 		t.Fatal("verification must fail on malformed references")
 	}
 	scenario := result.parsed.Requirements[0].Scenarios[0]
-	if len(scenario.Sources) != 1 || scenario.Sources[0].Reference != "BIL-001" {
+	if len(scenario.Sources) != 1 || scenario.Sources[0].Reference != "BOOK-001" {
 		t.Fatalf("well-formed references = %#v", scenario.Sources)
 	}
 }
@@ -175,21 +175,21 @@ func TestMalformedReferencesAreReported(t *testing.T) {
 // @verifies scn.specsources.319acd1ab6a6.unit
 func TestRecognizeTheResolvePart(t *testing.T) {
 	for value, want := range map[string]SourceRef{
-		"notion BIL-001 https://www.notion.so/acme/BIL-001-3f2a9c": {
-			Source: "notion", Reference: "BIL-001", Resolve: "https://www.notion.so/acme/BIL-001-3f2a9c",
-			Link: "https://www.notion.so/acme/BIL-001-3f2a9c",
+		"notion BOOK-001 https://www.notion.so/acme/BOOK-001-3f2a9c": {
+			Source: "notion", Reference: "BOOK-001", Resolve: "https://www.notion.so/acme/BOOK-001-3f2a9c",
+			Link: "https://www.notion.so/acme/BOOK-001-3f2a9c",
 		},
-		"notion BIL-002 notion:3f2a9c": {
-			Source: "notion", Reference: "BIL-002", Resolve: "notion:3f2a9c", Locator: "3f2a9c",
+		"notion BOOK-002 notion:3f2a9c": {
+			Source: "notion", Reference: "BOOK-002", Resolve: "notion:3f2a9c", Locator: "3f2a9c",
 		},
-		"notion https://www.notion.so/acme/BIL-003": {
-			Source: "notion", Reference: "https://www.notion.so/acme/BIL-003",
+		"notion https://www.notion.so/acme/BOOK-003": {
+			Source: "notion", Reference: "https://www.notion.so/acme/BOOK-003",
 		},
-		"notion meeting note:pricing":  {Source: "notion", Reference: "meeting note:pricing"},
-		"linear ENG-412 notion:3f2a9c": {Source: "linear", Reference: "ENG-412 notion:3f2a9c"},
-		`notion glossary "Fee type"`:   {Source: "notion", Reference: `glossary "Fee type"`},
-		"refactor fee_type (schema/billing/fee-config.ts)": {
-			Source: "refactor", Reference: "fee_type (schema/billing/fee-config.ts)",
+		"notion meeting note:pricing":   {Source: "notion", Reference: "meeting note:pricing"},
+		"linear ENG-412 notion:3f2a9c":  {Source: "linear", Reference: "ENG-412 notion:3f2a9c"},
+		`notion glossary "Reward type"`: {Source: "notion", Reference: `glossary "Reward type"`},
+		"refactor hold_days (schema/shop/hold-config.ts)": {
+			Source: "refactor", Reference: "hold_days (schema/shop/hold-config.ts)",
 		},
 		"notion  two\tspaces   apart": {Source: "notion", Reference: "two spaces apart"},
 	} {
@@ -199,12 +199,12 @@ func TestRecognizeTheResolvePart(t *testing.T) {
 		}
 	}
 	for value, problem := range map[string]string{
-		"":                          "it names no source",
-		"Notion BIL-001":            "is not a source name",
-		"notion":                    "has no reference",
-		"notion BIL-001 https://":   "is not an absolute URL with a host",
-		"notion BIL-001 http://[":   "is not an absolute URL with a host",
-		"legacy rent split legacy:": "the locator after legacy: is empty",
+		"":                            "it names no source",
+		"Notion BOOK-001":             "is not a source name",
+		"notion":                      "has no reference",
+		"notion BOOK-001 https://":    "is not an absolute URL with a host",
+		"notion BOOK-001 http://[":    "is not an absolute URL with a host",
+		"legacy reserve rule legacy:": "the locator after legacy: is empty",
 	} {
 		if parsed := parseSourceValue(value); !strings.Contains(parsed.problem, problem) || problem == "" {
 			t.Errorf("parseSourceValue(%q) problem = %q, want %q", value, parsed.problem, problem)
@@ -215,13 +215,13 @@ func TestRecognizeTheResolvePart(t *testing.T) {
 // @verifies scn.specsources.7c17d02a1baf.unit
 func TestSourceLinesInProseAreWarnings(t *testing.T) {
 	root := fixtureRoot(t)
-	content := strings.Replace(visibleSpec(sourceSpecV2(nil, nil)), "The system SHALL split rent between tenants.",
-		"The system SHALL split rent between tenants.\nSource: BIL-001, BIL-002, glossary \"Fee type\"\n"+
-			"Source: notion BIL-003", 1)
-	content = strings.Replace(content, "- **THEN** each pays half", "- **THEN** each pays half\n"+
+	content := strings.Replace(visibleSpec(sourceSpecV2(nil, nil)), "The system SHALL reserve books for customers.",
+		"The system SHALL reserve books for customers.\nSource: BOOK-001, BOOK-002, glossary \"Reward type\"\n"+
+			"Source: notion BOOK-003", 1)
+	content = strings.Replace(content, "- **THEN** both are held", "- **THEN** both are held\n"+
 		"<!-- source: none inferred -->", 1)
-	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", content)
-	result := verifySourceScope(t, root, changeScope("split"))
+	writeFixture(t, root, "openspec/changes/hold/specs/holds/spec.md", content)
+	result := verifySourceScope(t, root, changeScope("hold"))
 	misplaced := "SOURCE_REF_MISPLACED warning"
 	want := map[int]string{7: misplaced, 8: misplaced, 14: misplaced}
 	if got := sourceFindings(result.Diagnostics); !reflect.DeepEqual(got, want) || !result.Passed {
@@ -232,8 +232,8 @@ func TestSourceLinesInProseAreWarnings(t *testing.T) {
 		messages[item.Source.Line] = item.Message
 	}
 	for line, rewritten := range map[int]string{
-		7:  "`Source: <source> BIL-001, BIL-002, glossary \"Fee type\"`",
-		8:  "`Source: notion BIL-003`",
+		7:  "`Source: <source> BOOK-001, BOOK-002, glossary \"Reward type\"`",
+		8:  "`Source: notion BOOK-003`",
 		14: "`<!-- source: none inferred -->`",
 	} {
 		if !strings.Contains(messages[line], rewritten) {
@@ -241,7 +241,7 @@ func TestSourceLinesInProseAreWarnings(t *testing.T) {
 		}
 	}
 	requirement := result.parsed.Requirements[0]
-	if !strings.Contains(requirement.Text, "Source: notion BIL-003") || len(requirement.Sources) != 0 {
+	if !strings.Contains(requirement.Text, "Source: notion BOOK-003") || len(requirement.Sources) != 0 {
 		t.Fatalf("misplaced lines must stay text: %q, %#v", requirement.Text, requirement.Sources)
 	}
 }
@@ -249,22 +249,22 @@ func TestSourceLinesInProseAreWarnings(t *testing.T) {
 // @verifies scn.specsources.6583cb157502.unit
 func TestDeprecatedRelationsAreWarnings(t *testing.T) {
 	root := fixtureRoot(t)
-	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", visibleSpec(sourceSpecV2(nil, []string{
-		"<!-- source: legacy app/models/rent.rb#L10-L42 contradicts -->",
-		"<!-- source: notion BIL-001 https://www.notion.so/acme/BIL-001 dropped -->",
+	writeFixture(t, root, "openspec/changes/hold/specs/holds/spec.md", visibleSpec(sourceSpecV2(nil, []string{
+		"<!-- source: legacy app/models/hold.rb#L10-L42 contradicts -->",
+		"<!-- source: notion BOOK-001 https://www.notion.so/acme/BOOK-001 dropped -->",
 		"<!-- source: none assumption -->", "<!-- source: notion contradicts -->",
 	})))
-	result := verifySourceScope(t, root, changeScope("split"))
+	result := verifySourceScope(t, root, changeScope("hold"))
 	deprecated := "SOURCE_REF_DEPRECATED warning"
 	if got := sourceFindings(result.Diagnostics); !reflect.DeepEqual(got,
 		map[int]string{10: deprecated, 11: deprecated, 12: deprecated}) || !result.Passed {
 		t.Fatalf("findings = %v, passed = %v", got, result.Passed)
 	}
 	want := []SourceRef{
-		{Source: "legacy", Reference: "app/models/rent.rb#L10-L42"},
+		{Source: "legacy", Reference: "app/models/hold.rb#L10-L42"},
 		{
-			Source: "notion", Reference: "BIL-001", Resolve: "https://www.notion.so/acme/BIL-001",
-			Link: "https://www.notion.so/acme/BIL-001",
+			Source: "notion", Reference: "BOOK-001", Resolve: "https://www.notion.so/acme/BOOK-001",
+			Link: "https://www.notion.so/acme/BOOK-001",
 		},
 		{Source: "none"},
 		{Source: "notion", Reference: "contradicts"},
@@ -278,8 +278,8 @@ func TestDeprecatedRelationsAreWarnings(t *testing.T) {
 	}
 	messages := strings.Join(diagnosticMessages(result.Diagnostics), "\n")
 	for _, rewritten := range []string{
-		"`Source: legacy app/models/rent.rb#L10-L42`",
-		"`Source: notion BIL-001 https://www.notion.so/acme/BIL-001`",
+		"`Source: legacy app/models/hold.rb#L10-L42`",
+		"`Source: notion BOOK-001 https://www.notion.so/acme/BOOK-001`",
 		"`Source: none`",
 	} {
 		if !strings.Contains(messages, rewritten) {
@@ -292,12 +292,12 @@ func TestDeprecatedRelationsAreWarnings(t *testing.T) {
 func TestAnAssumptionCarriesItsReason(t *testing.T) {
 	root := fixtureRoot(t)
 	writeFixture(t, root, "stele.config.json", `{"schemaVersion":1,"adapter":"openspec"}`+"\n")
-	writeFixture(t, root, "openspec/specs/rent/spec.md", strings.Replace(sourceSpecV2(
+	writeFixture(t, root, "openspec/specs/holds/spec.md", strings.Replace(sourceSpecV2(
 		[]string{"<!-- source: none inferred from the legacy admin UI -->"},
 		[]string{"<!-- source: none see https://example.com/admin none:x -->"}),
-		"## ADDED Requirements", "## Requirements", 1)+"\n#### Scenario: Split between three\n"+
-		"<!-- id: scn.rent.555555555555 -->\n<!-- source: none -->\n- **WHEN** three tenants share a home\n"+
-		"- **THEN** each pays a third\n")
+		"## ADDED Requirements", "## Requirements", 1)+"\n#### Scenario: Reserve three books\n"+
+		"<!-- id: scn.holds.555555555555 -->\n<!-- source: none -->\n- **WHEN** three books are reserved\n"+
+		"- **THEN** all three are held\n")
 	result := verifySourceScope(t, root, verificationScope{currentSpecs: true})
 	if got := sourceFindings(result.Diagnostics); len(got) != 0 || !result.Passed {
 		t.Fatalf("findings = %v, passed = %v", got, result.Passed)
@@ -313,7 +313,7 @@ func TestAnAssumptionCarriesItsReason(t *testing.T) {
 		t.Fatalf("notes = %q, sources = %#v", notes, requirement.Scenarios[0].Sources)
 	}
 	snapshot := mustProject(t, root, ProjectRequest{})
-	shown, _ := projectItem(t, snapshot, "req.rent.333333333333")
+	shown, _ := projectItem(t, snapshot, "req.holds.333333333333")
 	if shown.Sources[0].Note != "inferred from the legacy admin UI" ||
 		shown.Scenarios[0].Sources[0].Note != "see https://example.com/admin none:x" ||
 		shown.Scenarios[1].Sources[0].Note != "" || shown.Scenarios[1].Sources[0].Source != sourceNone {
@@ -326,9 +326,9 @@ func TestAnAssumptionCarriesItsReason(t *testing.T) {
 
 func TestSourceLinesInTheOtherFormAreReported(t *testing.T) {
 	root := fixtureRoot(t)
-	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md",
+	writeFixture(t, root, "openspec/changes/hold/specs/holds/spec.md",
 		sourceSpecV2([]string{"Source: legacy app.rb"}, nil))
-	parsed, err := parseScopeSpecs(root, changeScope("split"))
+	parsed, err := parseScopeSpecs(root, changeScope("hold"))
 	if err != nil {
 		t.Fatal(err)
 	}

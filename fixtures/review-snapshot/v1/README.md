@@ -30,7 +30,7 @@ every review renderer, and they ship in the `@jensvansteen/stele-spec` package.
   the removed requirement keeps its baseline text with both scenarios. Every
   change snapshot carries `specChanges`; the other fixtures only add.
 - `plan-sources.json`, `implementation-sources.json`: both phases of
-  `split-rent`, whose proposal names a Linear issue and a Notion page with
+  `reserve-books`, whose proposal names a Linear issue and a Notion page with
   changed drift as `changeSources`, whose requirement has a legacy locator
   without a lock entry and an attribution-only reference to a source with only
   a title, and whose scenarios carry a resolved legacy locator, a `none`

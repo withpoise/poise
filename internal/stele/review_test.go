@@ -682,10 +682,10 @@ func upstreamItems(t *testing.T, snapshot ReviewSnapshotV1) []ReviewAttentionIte
 // @verifies scn.reviewservice.eb8639ec8e30.unit
 func TestReviewShowsTheImpactOfModifyingAReliedOnRequirement(t *testing.T) {
 	root := linkedFixture(t)
-	modifyBilling(t, root, "reprice", "charge rent on the fifth day of the month")
-	linkedPlan(t, root, "reprice", billingScenario)
+	modifyReservation(t, root, "reprice", "hold a reservation for ten days")
+	linkedPlan(t, root, "reprice", reservationScenario)
 	scope := ReviewScope{Kind: "change", ID: "reprice"}
-	relying := []string{adminRentsID + " admin/rents", communityRentsID + " community/rents"}
+	relying := []string{adminHoldsID + " admin/holds", storefrontHoldsID + " storefront/holds"}
 	ends := func(values []IndexSpecLinkEnd) []string {
 		listed := make([]string, 0, len(values))
 		for _, end := range values {
@@ -711,12 +711,12 @@ func TestReviewShowsTheImpactOfModifyingAReliedOnRequirement(t *testing.T) {
 			t.Fatalf("%s: reliedOnBy %v, impact %v", phase, ends(reliedOnBy), ends(impact))
 		}
 		items := upstreamItems(t, snapshot)
-		if len(items) != 2 || items[0].Class != attentionDecision || items[0].Target.RequirementID != billingID ||
-			!strings.Contains(items[1].Reason, communityRentsID+` "Show the rents of a tenant" in community/rents`) {
+		if len(items) != 2 || items[0].Class != attentionDecision || items[0].Target.RequirementID != reservationID ||
+			!strings.Contains(items[1].Reason, storefrontHoldsID+` "Show the holds of a reader" in storefront/holds`) {
 			t.Fatalf("%s: upstream items = %#v", phase, items)
 		}
 		focused, err := ComposeReviewSnapshot(root, ReviewRequest{
-			Phase: phase, Scope: scope, Selection: ReviewSelection{ScenarioID: billingScenario},
+			Phase: phase, Scope: scope, Selection: ReviewSelection{ScenarioID: reservationScenario},
 		})
 		if err != nil {
 			t.Fatal(err)
@@ -725,8 +725,8 @@ func TestReviewShowsTheImpactOfModifyingAReliedOnRequirement(t *testing.T) {
 			t.Fatalf("%s: the scenario lens lost the upstream items: %#v", phase, focused.Attention)
 		}
 	}
-	writeFixture(t, root, adminSpec, currentLinkSpec("admin/rents",
-		linkRequirement("List overdue rents", adminRentsID, "list overdue rents")))
+	writeFixture(t, root, adminSpec, currentLinkSpec("admin/holds",
+		linkRequirement("List expired holds", adminHoldsID, "list expired holds")))
 	snapshot, err := ComposeReviewSnapshot(root, ReviewRequest{Phase: reviewPhaseImplementation, Scope: scope})
 	if err != nil {
 		t.Fatal(err)

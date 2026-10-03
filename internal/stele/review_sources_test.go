@@ -38,17 +38,17 @@ func TestReviewShowsAChangeWithItsSources(t *testing.T) {
 	sourceConfigJSON(t, root, map[string]any{
 		"notion": map[string]any{"adapter": "recorded"}, "legacy": map[string]any{"adapter": "recorded"},
 	}, "")
-	writeFixture(t, root, "openspec/changes/split/proposal.md",
-		sourceProposal("- Source: notion BIL-001 notion:prd"))
-	content := sourceSpecV2(nil, []string{"<!-- source: legacy rent split legacy:rent.rb#L1-L4 -->"}) +
-		"\n#### Scenario: Split between three\n<!-- id: scn.rent.555555555555 -->\n" +
-		"<!-- source: notion BIL-002 https://www.notion.so/acme/BIL-002 -->\n" +
-		"- **WHEN** three tenants share a home\n- **THEN** each pays a third\n"
-	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", content)
+	writeFixture(t, root, "openspec/changes/hold/proposal.md",
+		sourceProposal("- Source: notion BOOK-001 notion:prd"))
+	content := sourceSpecV2(nil, []string{"<!-- source: legacy reserve rule legacy:hold.rb#L1-L4 -->"}) +
+		"\n#### Scenario: Reserve three books\n<!-- id: scn.holds.555555555555 -->\n" +
+		"<!-- source: notion BOOK-002 https://www.notion.so/acme/BOOK-002 -->\n" +
+		"- **WHEN** three books are reserved\n- **THEN** all three are held\n"
+	writeFixture(t, root, "openspec/changes/hold/specs/holds/spec.md", content)
 	drifted(t, root, writeLock(t, root, map[string]string{"notion prd": "PRD"}), "prd")
 	snapshot, err := ComposeReviewSnapshot(root, ReviewRequest{
 		Phase: reviewPhasePlan,
-		Scope: ReviewScope{Kind: "change", ID: "split"},
+		Scope: ReviewScope{Kind: "change", ID: "hold"},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -56,16 +56,16 @@ func TestReviewShowsAChangeWithItsSources(t *testing.T) {
 	changeSource := snapshot.ChangeSources[0]
 	if len(snapshot.ChangeSources) != 1 || changeSource.Resolved == nil || changeSource.Resolved.Drift == nil ||
 		changeSource.Resolved.Drift.Status != driftChanged || changeSource.Resolved.Title != "Title of prd" ||
-		changeSource.Reference != "BIL-001" {
+		changeSource.Reference != "BOOK-001" {
 		t.Fatalf("change sources = %#v", snapshot.ChangeSources)
 	}
 	scenario := snapshot.Plan.Requirements[0].Scenarios[0]
-	if len(scenario.Sources) != 1 || scenario.Sources[0].Resolve != "legacy:rent.rb#L1-L4" ||
+	if len(scenario.Sources) != 1 || scenario.Sources[0].Resolve != "legacy:hold.rb#L1-L4" ||
 		!scenario.Sources[0].Unresolved || len(snapshot.Plan.Scenarios[0].Sources) != 1 {
 		t.Fatalf("scenario sources = %#v", scenario.Sources)
 	}
 	link := snapshot.Plan.Requirements[0].Scenarios[1].Sources[0]
-	if link.URL != "https://www.notion.so/acme/BIL-002" || link.Resolved != nil || link.Unresolved {
+	if link.URL != "https://www.notion.so/acme/BOOK-002" || link.Resolved != nil || link.Unresolved {
 		t.Fatalf("link = %#v", link)
 	}
 	if len(snapshot.SourceEntries) != 1 || snapshot.SourceEntries[0].Excerpt.Text != "PRD" ||
@@ -83,8 +83,8 @@ func TestReviewShowsAChangeWithItsSources(t *testing.T) {
 	}
 	focused, err := ComposeReviewSnapshot(root, ReviewRequest{
 		Phase:     reviewPhasePlan,
-		Scope:     ReviewScope{Kind: "change", ID: "split"},
-		Selection: ReviewSelection{ScenarioID: "scn.rent.444444444444"},
+		Scope:     ReviewScope{Kind: "change", ID: "hold"},
+		Selection: ReviewSelection{ScenarioID: "scn.holds.444444444444"},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -95,7 +95,7 @@ func TestReviewShowsAChangeWithItsSources(t *testing.T) {
 		!slices.Contains(focusedCodes, "staleness:source-drift:change") {
 		t.Fatalf("focused = %#v, %v", focused.SourceEntries, focusedCodes)
 	}
-	implementation, err := ComposeReviewSnapshot(root, ReviewRequest{Scope: ReviewScope{Kind: "change", ID: "split"}})
+	implementation, err := ComposeReviewSnapshot(root, ReviewRequest{Scope: ReviewScope{Kind: "change", ID: "hold"}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -103,10 +103,10 @@ func TestReviewShowsAChangeWithItsSources(t *testing.T) {
 		t.Fatalf("implementation scenario sources = %#v", got)
 	}
 	withoutSources := fixtureRoot(t)
-	writeFixture(t, withoutSources, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil, nil))
+	writeFixture(t, withoutSources, "openspec/changes/hold/specs/holds/spec.md", sourceSpecV2(nil, nil))
 	plain, err := ComposeReviewSnapshot(withoutSources, ReviewRequest{
 		Phase: reviewPhasePlan,
-		Scope: ReviewScope{Kind: "change", ID: "split"},
+		Scope: ReviewScope{Kind: "change", ID: "hold"},
 	})
 	if err != nil || plain.ChangeSources != nil || plain.SourceEntries != nil {
 		t.Fatalf("a review without references = %#v, %v", plain.SourceEntries, err)
@@ -129,7 +129,7 @@ func TestReviewOfTheCurrentSpecificationsShowsLineage(t *testing.T) {
 		t.Fatalf("review lineage = %#v", reviewed.Lineage)
 	}
 	if len(review.SourceEntries) != 2 || review.SourceEntries[0].Locator != "ENG-1" ||
-		review.SourceEntries[0].Excerpt.Text != "Split rent" {
+		review.SourceEntries[0].Excerpt.Text != "Reserve books" {
 		t.Fatalf("entries = %#v", review.SourceEntries)
 	}
 	if !slices.Contains(attentionCodes(review.Attention), "staleness:source-drift:requirement") {

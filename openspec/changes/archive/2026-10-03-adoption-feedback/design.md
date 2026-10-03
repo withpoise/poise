@@ -44,7 +44,7 @@ The safe next step is an opt-in per-runner `inputs` glob list (default: the whol
 
 ### 8. Title literals are parsed, not matched
 
-Test and describe titles were read with a pattern that stopped at the first quote character of any kind, so `it("shows the resident's contract", …)` was cut at the apostrophe and reported as `test-not-executed`. A small parser now reads the literal that starts the call's first argument up to its own closing quote, resolving escapes. Titles whose runtime value the scanner cannot know exactly, such as hexadecimal or Unicode escapes, line continuations, and interpolations, stay unresolved. Node's TAP reporter escapes `#` and `\` in names, so the Node batch reader reverses that escaping.
+Test and describe titles were read with a pattern that stopped at the first quote character of any kind, so `it("it's ready", …)` was cut at the apostrophe and reported as `test-not-executed`. A small parser now reads the literal that starts the call's first argument up to its own closing quote, resolving escapes. Titles whose runtime value the scanner cannot know exactly, such as hexadecimal or Unicode escapes, line continuations, and interpolations, stay unresolved. Node's TAP reporter escapes `#` and `\` in names, so the Node batch reader reverses that escaping.
 
 Regular-expression literals are a separate limitation of the comment lexer, not the cause of this defect, and stay as documented: recognizing them needs a division-versus-regex heuristic that could change which comments hold anchors.
 

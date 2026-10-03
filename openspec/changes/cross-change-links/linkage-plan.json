@@ -202,7 +202,7 @@
           "id": "scn.speclinks.acd1e2f56d6d.unit",
           "level": "unit",
           "rationale": "The third layer, the cross-change stale title, and re-resolution after the upstream change's files move to the current specifications and the archive folder are in-process over temporary files; the real archive is covered by the archive scenarios.",
-          "placement": "internal/stele/speclinks_changes_test.go, a new file with a charges/admin-charges fixture",
+          "placement": "internal/stele/speclinks_changes_test.go, a new file with an upstream/downstream fixture",
           "approval": {
             "approver": "jensvansteen",
             "date": "2026-10-02",

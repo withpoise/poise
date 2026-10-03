@@ -20,15 +20,15 @@ func commandSourceProject(t *testing.T, command []string, locators ...string) st
 	for _, locator := range locators {
 		lines = append(lines, "- Source: docs "+locator+" docs:"+locator)
 	}
-	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal(lines...))
-	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil, nil))
+	writeFixture(t, root, "openspec/changes/hold/proposal.md", sourceProposal(lines...))
+	writeFixture(t, root, "openspec/changes/hold/specs/holds/spec.md", sourceSpecV2(nil, nil))
 	return root
 }
 
 // @verifies scn.specsources.2e0afaa6486e.unit
 func TestReferencesResolveThroughAnAdapter(t *testing.T) {
 	long := strings.Repeat("é", 5000) + "end"
-	command, log := useSourceStub(t, "replay", map[string]string{"zeta": long, "alpha": "Split rent equally."})
+	command, log := useSourceStub(t, "replay", map[string]string{"zeta": long, "alpha": "Hold books for a week."})
 	root := commandSourceProject(t, command, "zeta", "alpha")
 	fixedSourceClock(t, "2026-10-01T09:00:00Z")
 	code, stdout, stderr := runSources(t, "", "resolve", "--root", root)
@@ -48,7 +48,7 @@ func TestReferencesResolveThroughAnAdapter(t *testing.T) {
 	short := lockEntry(t, lock, "docs", "alpha")
 	if short.Adapter != (SourceAdapterIdentity{Name: "stele-source-stub", Version: "0.1.0"}) ||
 		short.Title != "Page alpha" || short.URL != "https://docs.example.com/alpha" || short.Version != "v-alpha" ||
-		short.Digest != sourceDigest("Split rent equally.") || short.Excerpt.Text != "Split rent equally." ||
+		short.Digest != sourceDigest("Hold books for a week.") || short.Excerpt.Text != "Hold books for a week." ||
 		short.Excerpt.Truncated || short.ResolvedAt != "2026-10-01T09:00:00Z" {
 		t.Fatalf("short entry = %#v", short)
 	}
@@ -111,7 +111,7 @@ func TestErrorsOfSingleLocatorsAreReported(t *testing.T) {
 		"docs": map[string]any{"adapter": "command", "command": command},
 		"slow": map[string]any{"adapter": "command", "command": []string{"slow"}, "timeout": "1s"},
 	}, "")
-	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: docs alpha docs:alpha",
+	writeFixture(t, root, "openspec/changes/hold/proposal.md", sourceProposal("- Source: docs alpha docs:alpha",
 		"- Source: docs gone docs:gone", "- Source: slow page slow:page"))
 	original := runSourceAdapter
 	t.Cleanup(func() { runSourceAdapter = original })

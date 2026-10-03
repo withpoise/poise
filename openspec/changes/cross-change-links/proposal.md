@@ -2,7 +2,7 @@
 
 A change's links resolve only against the specifications as they will be after that change is archived: its own requirements and the current requirements it keeps. A link to a requirement that only another active change declares fails with `SPEC_LINK_UNKNOWN`, and the only fixes are to merge the two changes into one large change or to archive the upstream change first.
 
-That does not scale to a rebuild with hundreds of capabilities and many changes in flight. A domain change such as `charges`, which specifies `domain/charges/*`, and an app change such as `admin-charges`, whose screens rely on those rules, move at different speeds. Planning the screens should not wait until every domain rule is implemented and reviewed, and the screens should not restate the rules to avoid the link.
+That does not scale to a rebuild with hundreds of capabilities and many changes in flight. A domain change such as `upstream`, which specifies `group/*`, and an app change such as `downstream`, whose screens rely on those rules, move at different speeds. Planning the screens should not wait until every domain rule is implemented and reviewed, and the screens should not restate the rules to avoid the link.
 
 Links between active changes should work like "blocked by" in an issue tracker: a feature change may rely on rules planned in another active change, and Stele derives, shows, and enforces the resulting order at archive time, deterministically and offline.
 

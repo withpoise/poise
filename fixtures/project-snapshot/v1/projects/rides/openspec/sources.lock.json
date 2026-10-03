@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "source": "legacy",
+      "locator": "app/models/surge.rb#L10-L42",
+      "adapter": {
+        "name": "recorded"
+      },
+      "title": "app/models/surge.rb:10-42",
+      "digest": "sha256:53f7071a15adca348a806d3b7d2cde7899df50bb7df190f429c86c704930e40f",
+      "excerpt": {
+        "text": "    fare = base * surge\n    fare.round(2)\n",
+        "truncated": false
+      },
+      "resolvedAt": "2026-09-30T09:00:00Z"
+    },
+    {
+      "source": "linear",
+      "locator": "ENG-412",
+      "adapter": {
+        "name": "recorded"
+      },
+      "title": "Surge pricing in busy zones",
+      "digest": "sha256:e650760bc0077f5d5a9bf57e71cf12832701b885e61ce173a1a1458023c5fae1",
+      "excerpt": {
+        "text": "Riders in a busy zone want to see the surge before they book.",
+        "truncated": false
+      },
+      "resolvedAt": "2026-09-30T09:00:00Z"
+    },
+    {
+      "source": "notion",
+      "locator": "prd-surge-pricing",
+      "adapter": {
+        "name": "recorded"
+      },
+      "title": "Surge pricing PRD",
+      "digest": "sha256:2be4752e21bfb365b6b83aaf6fca0c07a38057fe9b7f80e837f5ff50faf9f1bf",
+      "excerpt": {
+        "text": "Multiply the base fare by the surge of the pickup zone.",
+        "truncated": false
+      },
+      "resolvedAt": "2026-09-30T09:00:00Z",
+      "drift": {
+        "status": "changed",
+        "observedAt": "2026-10-01T07:00:00Z",
+        "title": "Surge pricing PRD",
+        "digest": "sha256:f3666dbc8f4fb292589a3b75f7de34723f8ba4dedbedc4b69b03de9740a50857",
+        "excerpt": {
+          "text": "Multiply the base fare by the surge of the pickup zone and the time band.",
+          "truncated": false
+        }
+      }
+    }
+  ]
+}

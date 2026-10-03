@@ -54,7 +54,7 @@ This is an **agent-driven** operation - you will read delta specs and directly e
    A caller narrows it by naming an explicit list of complete entries from
    `existingOutputPaths` — copy those absolute values verbatim. Archive does
    this inline, and a user can too (for example, by selecting the entry ending
-   in `/specs/billing/invoices/spec.md`).
+   in `/specs/orders/shipments/spec.md`).
    Then sync only the named paths and leave the remaining delta specs untouched:
    bulk archive excludes a delta whose implementation it could not find, and
    syncing it anyway would write a main spec the caller deliberately withheld.

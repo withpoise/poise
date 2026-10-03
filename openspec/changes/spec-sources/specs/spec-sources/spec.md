@@ -27,7 +27,7 @@ Source findings SHALL be specification findings, so `--target` never hides them.
 #### Scenario: Read references in both specification formats
 Verification-ID: scn.specsources.e4e5b278cff1
 
-- **WHEN** the same change is verified once in format version 1 and once in version 2, where a requirement's metadata block holds its ID, a link, a `Targets:` line, and the references `legacy app/models/rent.rb#L10-L42` and `notion 3f2a9c contradicts`, and one of its scenarios holds the reference `none assumption`, and the version 2 files write each metadata line as its comment
+- **WHEN** the same change is verified once in format version 1 and once in version 2, where a requirement's metadata block holds its ID, a link, a `Targets:` line, and the references `legacy src/a.rb#L10-L42` and `notion 3f2a9c contradicts`, and one of its scenarios holds the reference `none assumption`, and the version 2 files write each metadata line as its comment
 - **THEN** both runs read the same references in line order, the first with relation `derived-from`, report the same findings and requirement and scenario texts, compute the same approval digests as for the change without the references, OpenSpec strict validation passes, and archiving the change with the bundled OpenSpec keeps every reference directly below its heading
 
 #### Scenario: Reject malformed and misplaced references
@@ -39,8 +39,8 @@ Verification-ID: scn.specsources.54e161fd996e
 #### Scenario: Convert references between the two forms
 Verification-ID: scn.specsources.68c011533a0d
 
-- **WHEN** `stele ids --migrate` converts a version 1 delta spec whose requirement holds `Source: legacy app/models/rent.rb#L10-L42 contradicts`
-- **THEN** the line becomes `<!-- source: legacy app/models/rent.rb#L10-L42 contradicts -->` on the same line with its line ending, every other byte is unchanged, and verification reads the same reference
+- **WHEN** `stele ids --migrate` converts a version 1 delta spec whose requirement holds `Source: legacy src/a.rb#L10-L42 contradicts`
+- **THEN** the line becomes `<!-- source: legacy src/a.rb#L10-L42 contradicts -->` on the same line with its line ending, every other byte is unchanged, and verification reads the same reference
 
 ### Requirement: Reference the sources of a change in its proposal
 Verification-ID: req.specsources.1afc3ec53695
@@ -92,8 +92,8 @@ Verification SHALL check every lock entry of a `git` source that a reference in 
 #### Scenario: Resolve a legacy codebase and an abandoned branch
 Verification-ID: scn.specsources.d790aea6bc2b
 
-- **WHEN** the source `legacy` is a sibling repository pinned at commit `A` with a `browse` template, the source `refactor` is the project's own repository pinned at the last commit `B` of an abandoned branch, and `stele sources resolve` runs for the references `legacy app/models/rent.rb#L10-L12` and `refactor lib/split.ts`
-- **THEN** the lock records the exact bytes of lines 10 to 12 with their line endings and the whole of `lib/split.ts` as excerpts, their `sha256:` digests, the titles `app/models/rent.rb:10-12` and `lib/split.ts`, the versions `A` and `B`, and the expanded URL for the first only, and later commits to either repository change neither the lock nor the verification result
+- **WHEN** the source `legacy` is a sibling repository pinned at commit `A` with a `browse` template, the source `refactor` is the project's own repository pinned at the last commit `B` of an abandoned branch, and `stele sources resolve` runs for the references `legacy src/a.rb#L10-L12` and `refactor lib/b.ts`
+- **THEN** the lock records the exact bytes of lines 10 to 12 with their line endings and the whole of `lib/b.ts` as excerpts, their `sha256:` digests, the titles `src/a.rb:10-12` and `lib/b.ts`, the versions `A` and `B`, and the expanded URL for the first only, and later commits to either repository change neither the lock nor the verification result
 
 #### Scenario: Refuse a locator that does not resolve
 Verification-ID: scn.specsources.5876f181f3c8
@@ -164,7 +164,7 @@ Verification-ID: req.specsources.4e1bcb72a584
 #### Scenario: Record what an agent read
 Verification-ID: scn.specsources.4d444c751d27
 
-- **WHEN** an agent pipes `{"title": "Rent split PRD", "url": "https://www.notion.so/acme/3f2a9c", "text": "…"}` into `stele sources record notion 3f2a9c` for a `recorded` source, and then runs the same command again
+- **WHEN** an agent pipes `{"title": "Page title", "url": "https://www.notion.so/acme/3f2a9c", "text": "…"}` into `stele sources record notion 3f2a9c` for a `recorded` source, and then runs the same command again
 - **THEN** the first run writes an entry with adapter `recorded`, the title, URL, digest, and excerpt, the second run changes nothing, and verification reports no source finding for references to it
 
 #### Scenario: Refuse to record invalid content
@@ -240,7 +240,7 @@ The package SHALL ship the protocol's request and response JSON Schemas, the MCP
 #### Scenario: Pass a conforming adapter and name the differences of another
 Verification-ID: scn.specsources.161d85a82fff
 
-- **WHEN** the conformance command runs against a stub adapter that answers every canonical case and two cases from `--cases` as expected, and then against one that answers a case with the title `Rent Split` where `Rent split` is expected
+- **WHEN** the conformance command runs against a stub adapter that answers every canonical case and two cases from `--cases` as expected, and then against one that answers a case with the title `Page Title` where `Page title` is expected
 - **THEN** the first run passes every case and exits with code `0`, and the second fails that case with a difference at the result's `title` showing both values and exits with code `1`
 
 #### Scenario: Refuse an adapter that cannot be described

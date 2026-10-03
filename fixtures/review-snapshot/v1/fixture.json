@@ -147,7 +147,7 @@
     },
     {
       "project": "projects/sources",
-      "change": "split-rent",
+      "change": "reserve-books",
       "commit": {
         "author": "Stele Fixtures <fixtures@stele.invalid>",
         "date": "2026-10-01T12:00:00Z",

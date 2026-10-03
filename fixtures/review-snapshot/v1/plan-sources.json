@@ -3,11 +3,11 @@
   "phase": "plan",
   "scope": {
     "kind": "change",
-    "id": "split-rent"
+    "id": "reserve-books"
   },
   "selection": {},
-  "revision": "d6e19306e04c5c7b0fec0ddcf293f4b82319f789",
-  "digest": "sha256:d62d6035888e4a867d4ffe927d398a9cc3e7a144492c41a8e43954e1a9f9cc84",
+  "revision": "02d504e6021423e5d7f6cac4540b4a4314ca193a",
+  "digest": "sha256:8fbe721b76c521112ee4a5d36d86cf8884e0d76925bbe6b388f9b5f991091f9f",
   "repository": {
     "dirty": false
   },
@@ -22,110 +22,110 @@
     "artifacts": [
       {
         "kind": "proposal",
-        "path": "openspec/changes/split-rent/proposal.md",
+        "path": "openspec/changes/reserve-books/proposal.md",
         "presence": "present",
         "format": "markdown",
-        "digest": "sha256:196729863151c665eb5b780dfce82b1691a59b545add8305d1b50d7e622c4df6",
-        "text": "## Why\n\nTenants share homes and want each to pay their share of the rent.\n\n## What Changes\n\n- Split each home's rent equally between its tenants.\n\n## Sources\n\nThe ticket and the product document that asked for this change:\n\n- Source: linear ENG-412 linear:ENG-412\n- Source: notion Rent split PRD notion:prd-rent-split\n"
+        "digest": "sha256:039d8639d910bda73165dc8161c0f1afa837b68907149dd3a4dadf8e69e3a0de",
+        "text": "## Why\n\nCustomers want to reserve books and collect them in the shop.\n\n## What Changes\n\n- Reserve each requested book for the customer while copies are in stock.\n\n## Sources\n\nThe ticket and the product document that asked for this change:\n\n- Source: linear ENG-412 linear:ENG-412\n- Source: notion Book reservations PRD notion:prd-book-reservations\n"
       },
       {
         "kind": "specification",
-        "path": "openspec/changes/split-rent/specs/rent/spec.md",
+        "path": "openspec/changes/reserve-books/specs/holds/spec.md",
         "presence": "present",
         "format": "markdown",
-        "digest": "sha256:d97cff82f3b5c56600e477a721e0517edc60efb487e1d566c1b217d09509df4a",
-        "text": "\u003c!-- stele: spec v2 --\u003e\n## ADDED Requirements\n\n### Requirement: Split rent between tenants\n\u003c!-- id: req.rent.3c4d5e6f7a8b --\u003e\n\u003c!-- source: legacy charge rule legacy:app/models/rent.rb#L1-L8 --\u003e\n\u003c!-- source: refactor fee_type (schema/billing/fee-config.ts) --\u003e\nThe system SHALL split each month's rent equally between the tenants of a home.\n\n#### Scenario: Split between two tenants\n\u003c!-- id: scn.rent.4d5e6f7a8b9c --\u003e\n\u003c!-- source: legacy rent split legacy:app/models/rent.rb#L10-L42 --\u003e\n- **WHEN** a rent of 1000.00 is split between two tenants\n- **THEN** each tenant pays 500.00\n\n#### Scenario: Round to the cent\n\u003c!-- id: scn.rent.5e6f7a8b9c0d --\u003e\n\u003c!-- source: none inferred from the legacy admin UI --\u003e\n\u003c!-- source: notion pricing glossary https://www.notion.so/acme/pricing-glossary --\u003e\n- **WHEN** a rent of 1000.00 is split between three tenants\n- **THEN** two tenants pay 333.33 and one pays 333.34\n"
+        "digest": "sha256:fd79f3e54e1ffa6220f440cead964df357104fb3bb492ba95e53b1d24ba6a30a",
+        "text": "\u003c!-- stele: spec v2 --\u003e\n## ADDED Requirements\n\n### Requirement: Reserve books for a customer\n\u003c!-- id: req.holds.3c4d5e6f7a8b --\u003e\n\u003c!-- source: legacy reserve rule legacy:app/models/hold.rb#L1-L8 --\u003e\n\u003c!-- source: refactor hold_days (schema/shop/hold-config.ts) --\u003e\nThe system SHALL reserve each requested book for the customer while copies are in stock.\n\n#### Scenario: Reserve from several copies\n\u003c!-- id: scn.holds.4d5e6f7a8b9c --\u003e\n\u003c!-- source: legacy reserve rule legacy:app/models/hold.rb#L10-L42 --\u003e\n- **WHEN** a book is reserved of which 3 copies are in stock\n- **THEN** 2 copies stay available on the shelf\n\n#### Scenario: Reserve the last copy\n\u003c!-- id: scn.holds.5e6f7a8b9c0d --\u003e\n\u003c!-- source: none inferred from the legacy admin UI --\u003e\n\u003c!-- source: notion stock glossary https://www.notion.so/acme/stock-glossary --\u003e\n- **WHEN** a book is reserved of which 1 copy is in stock\n- **THEN** no copy stays available and the copy is held for the customer\n"
       },
       {
         "kind": "design",
-        "path": "openspec/changes/split-rent/design.md",
+        "path": "openspec/changes/reserve-books/design.md",
         "presence": "absent"
       },
       {
         "kind": "tasks",
-        "path": "openspec/changes/split-rent/tasks.md",
+        "path": "openspec/changes/reserve-books/tasks.md",
         "presence": "present",
         "format": "markdown",
-        "digest": "sha256:11ca1456b8aa1359e03c6a6355ae0053aa2a17ef5fd58d93a713e5002fffbd46",
-        "text": "## 1. Rent\n\n- [ ] 1.1 Split the rent\n"
+        "digest": "sha256:d930f7632dbebe7737f82779c25b763c45b6df66114b8bdf07da8bce6e3e9803",
+        "text": "## 1. Reservations\n\n- [ ] 1.1 Reserve the books\n"
       },
       {
         "kind": "verification-plan",
-        "path": "openspec/changes/split-rent/linkage-plan.json",
+        "path": "openspec/changes/reserve-books/linkage-plan.json",
         "presence": "present",
         "format": "json",
-        "digest": "sha256:8b3020dc570b3db78b1e38ba580f5ea103c9806a9ecabc43b8a230423d577e27"
+        "digest": "sha256:c387b35c9dc0ed501accf7255345d363ff856c7a3491eee300e439c15edda743"
       }
     ],
     "requirements": [
       {
-        "id": "req.rent.3c4d5e6f7a8b",
-        "title": "Split rent between tenants",
-        "text": "The system SHALL split each month's rent equally between the tenants of a home.",
+        "id": "req.holds.3c4d5e6f7a8b",
+        "title": "Reserve books for a customer",
+        "text": "The system SHALL reserve each requested book for the customer while copies are in stock.",
         "source": {
-          "path": "openspec/changes/split-rent/specs/rent/spec.md",
+          "path": "openspec/changes/reserve-books/specs/holds/spec.md",
           "line": 4
         },
         "scenarios": [
           {
-            "id": "scn.rent.4d5e6f7a8b9c",
-            "title": "Split between two tenants",
-            "text": "- **WHEN** a rent of 1000.00 is split between two tenants\n- **THEN** each tenant pays 500.00",
+            "id": "scn.holds.4d5e6f7a8b9c",
+            "title": "Reserve from several copies",
+            "text": "- **WHEN** a book is reserved of which 3 copies are in stock\n- **THEN** 2 copies stay available on the shelf",
             "steps": [
               {
                 "keyword": "WHEN",
-                "text": "a rent of 1000.00 is split between two tenants"
+                "text": "a book is reserved of which 3 copies are in stock"
               },
               {
                 "keyword": "THEN",
-                "text": "each tenant pays 500.00"
+                "text": "2 copies stay available on the shelf"
               }
             ],
             "source": {
-              "path": "openspec/changes/split-rent/specs/rent/spec.md",
+              "path": "openspec/changes/reserve-books/specs/holds/spec.md",
               "line": 10
             },
-            "requirementId": "req.rent.3c4d5e6f7a8b",
-            "path": "openspec/changes/split-rent/specs/rent/spec.md",
+            "requirementId": "req.holds.3c4d5e6f7a8b",
+            "path": "openspec/changes/reserve-books/specs/holds/spec.md",
             "evidenceIds": [
-              "scn.rent.4d5e6f7a8b9c.unit"
+              "scn.holds.4d5e6f7a8b9c.unit"
             ],
             "sources": [
               {
                 "source": "legacy",
                 "sourceTitle": "Legacy Rails app",
-                "reference": "rent split",
-                "resolve": "legacy:app/models/rent.rb#L10-L42",
-                "url": "https://git.example.com/legacy/blob/4f2a0c1d/app/models/rent.rb#L10-L42",
+                "reference": "reserve rule",
+                "resolve": "legacy:app/models/hold.rb#L10-L42",
+                "url": "https://git.example.com/legacy/blob/4f2a0c1d/app/models/hold.rb#L10-L42",
                 "resolved": {
-                  "title": "app/models/rent.rb:10-42",
-                  "digest": "sha256:a4d7f392b5a70ff036e6770321e8cfe159ecc4863d9153c5c8616b390970f03a"
+                  "title": "app/models/hold.rb:10-42",
+                  "digest": "sha256:030ae4d59e82c235475ff8dfba60c73206316889e1e842f8acb885e776693be1"
                 }
               }
             ]
           },
           {
-            "id": "scn.rent.5e6f7a8b9c0d",
-            "title": "Round to the cent",
-            "text": "- **WHEN** a rent of 1000.00 is split between three tenants\n- **THEN** two tenants pay 333.33 and one pays 333.34",
+            "id": "scn.holds.5e6f7a8b9c0d",
+            "title": "Reserve the last copy",
+            "text": "- **WHEN** a book is reserved of which 1 copy is in stock\n- **THEN** no copy stays available and the copy is held for the customer",
             "steps": [
               {
                 "keyword": "WHEN",
-                "text": "a rent of 1000.00 is split between three tenants"
+                "text": "a book is reserved of which 1 copy is in stock"
               },
               {
                 "keyword": "THEN",
-                "text": "two tenants pay 333.33 and one pays 333.34"
+                "text": "no copy stays available and the copy is held for the customer"
               }
             ],
             "source": {
-              "path": "openspec/changes/split-rent/specs/rent/spec.md",
+              "path": "openspec/changes/reserve-books/specs/holds/spec.md",
               "line": 16
             },
-            "requirementId": "req.rent.3c4d5e6f7a8b",
-            "path": "openspec/changes/split-rent/specs/rent/spec.md",
+            "requirementId": "req.holds.3c4d5e6f7a8b",
+            "path": "openspec/changes/reserve-books/specs/holds/spec.md",
             "evidenceIds": [
-              "scn.rent.5e6f7a8b9c0d.unit"
+              "scn.holds.5e6f7a8b9c0d.unit"
             ],
             "sources": [
               {
@@ -134,10 +134,10 @@
               },
               {
                 "source": "notion",
-                "sourceTitle": "Rentals Notion",
-                "reference": "pricing glossary",
-                "resolve": "https://www.notion.so/acme/pricing-glossary",
-                "url": "https://www.notion.so/acme/pricing-glossary"
+                "sourceTitle": "Bookshop Notion",
+                "reference": "stock glossary",
+                "resolve": "https://www.notion.so/acme/stock-glossary",
+                "url": "https://www.notion.so/acme/stock-glossary"
               }
             ]
           }
@@ -146,78 +146,78 @@
           {
             "source": "legacy",
             "sourceTitle": "Legacy Rails app",
-            "reference": "charge rule",
-            "resolve": "legacy:app/models/rent.rb#L1-L8",
+            "reference": "reserve rule",
+            "resolve": "legacy:app/models/hold.rb#L1-L8",
             "unresolved": true
           },
           {
             "source": "refactor",
             "sourceTitle": "Abandoned refactor branch",
-            "reference": "fee_type (schema/billing/fee-config.ts)"
+            "reference": "hold_days (schema/shop/hold-config.ts)"
           }
         ]
       }
     ],
     "scenarios": [
       {
-        "id": "scn.rent.4d5e6f7a8b9c",
-        "title": "Split between two tenants",
-        "text": "- **WHEN** a rent of 1000.00 is split between two tenants\n- **THEN** each tenant pays 500.00",
+        "id": "scn.holds.4d5e6f7a8b9c",
+        "title": "Reserve from several copies",
+        "text": "- **WHEN** a book is reserved of which 3 copies are in stock\n- **THEN** 2 copies stay available on the shelf",
         "steps": [
           {
             "keyword": "WHEN",
-            "text": "a rent of 1000.00 is split between two tenants"
+            "text": "a book is reserved of which 3 copies are in stock"
           },
           {
             "keyword": "THEN",
-            "text": "each tenant pays 500.00"
+            "text": "2 copies stay available on the shelf"
           }
         ],
         "source": {
-          "path": "openspec/changes/split-rent/specs/rent/spec.md",
+          "path": "openspec/changes/reserve-books/specs/holds/spec.md",
           "line": 10
         },
-        "requirementId": "req.rent.3c4d5e6f7a8b",
-        "path": "openspec/changes/split-rent/specs/rent/spec.md",
+        "requirementId": "req.holds.3c4d5e6f7a8b",
+        "path": "openspec/changes/reserve-books/specs/holds/spec.md",
         "evidenceIds": [
-          "scn.rent.4d5e6f7a8b9c.unit"
+          "scn.holds.4d5e6f7a8b9c.unit"
         ],
         "sources": [
           {
             "source": "legacy",
             "sourceTitle": "Legacy Rails app",
-            "reference": "rent split",
-            "resolve": "legacy:app/models/rent.rb#L10-L42",
-            "url": "https://git.example.com/legacy/blob/4f2a0c1d/app/models/rent.rb#L10-L42",
+            "reference": "reserve rule",
+            "resolve": "legacy:app/models/hold.rb#L10-L42",
+            "url": "https://git.example.com/legacy/blob/4f2a0c1d/app/models/hold.rb#L10-L42",
             "resolved": {
-              "title": "app/models/rent.rb:10-42",
-              "digest": "sha256:a4d7f392b5a70ff036e6770321e8cfe159ecc4863d9153c5c8616b390970f03a"
+              "title": "app/models/hold.rb:10-42",
+              "digest": "sha256:030ae4d59e82c235475ff8dfba60c73206316889e1e842f8acb885e776693be1"
             }
           }
         ]
       },
       {
-        "id": "scn.rent.5e6f7a8b9c0d",
-        "title": "Round to the cent",
-        "text": "- **WHEN** a rent of 1000.00 is split between three tenants\n- **THEN** two tenants pay 333.33 and one pays 333.34",
+        "id": "scn.holds.5e6f7a8b9c0d",
+        "title": "Reserve the last copy",
+        "text": "- **WHEN** a book is reserved of which 1 copy is in stock\n- **THEN** no copy stays available and the copy is held for the customer",
         "steps": [
           {
             "keyword": "WHEN",
-            "text": "a rent of 1000.00 is split between three tenants"
+            "text": "a book is reserved of which 1 copy is in stock"
           },
           {
             "keyword": "THEN",
-            "text": "two tenants pay 333.33 and one pays 333.34"
+            "text": "no copy stays available and the copy is held for the customer"
           }
         ],
         "source": {
-          "path": "openspec/changes/split-rent/specs/rent/spec.md",
+          "path": "openspec/changes/reserve-books/specs/holds/spec.md",
           "line": 16
         },
-        "requirementId": "req.rent.3c4d5e6f7a8b",
-        "path": "openspec/changes/split-rent/specs/rent/spec.md",
+        "requirementId": "req.holds.3c4d5e6f7a8b",
+        "path": "openspec/changes/reserve-books/specs/holds/spec.md",
         "evidenceIds": [
-          "scn.rent.5e6f7a8b9c0d.unit"
+          "scn.holds.5e6f7a8b9c0d.unit"
         ],
         "sources": [
           {
@@ -226,34 +226,34 @@
           },
           {
             "source": "notion",
-            "sourceTitle": "Rentals Notion",
-            "reference": "pricing glossary",
-            "resolve": "https://www.notion.so/acme/pricing-glossary",
-            "url": "https://www.notion.so/acme/pricing-glossary"
+            "sourceTitle": "Bookshop Notion",
+            "reference": "stock glossary",
+            "resolve": "https://www.notion.so/acme/stock-glossary",
+            "url": "https://www.notion.so/acme/stock-glossary"
           }
         ]
       }
     ],
     "entries": [
       {
-        "evidenceId": "scn.rent.4d5e6f7a8b9c.unit",
-        "scenarioId": "scn.rent.4d5e6f7a8b9c",
-        "requirementId": "req.rent.3c4d5e6f7a8b",
-        "path": "openspec/changes/split-rent/specs/rent/spec.md",
+        "evidenceId": "scn.holds.4d5e6f7a8b9c.unit",
+        "scenarioId": "scn.holds.4d5e6f7a8b9c",
+        "requirementId": "req.holds.3c4d5e6f7a8b",
+        "path": "openspec/changes/reserve-books/specs/holds/spec.md",
         "level": "unit",
-        "rationale": "Splitting is pure arithmetic.",
-        "placement": "tests/rent.test.ts",
+        "rationale": "Counting copies is pure arithmetic.",
+        "placement": "tests/holds.test.ts",
         "approval": "unapproved",
         "suggestion": true
       },
       {
-        "evidenceId": "scn.rent.5e6f7a8b9c0d.unit",
-        "scenarioId": "scn.rent.5e6f7a8b9c0d",
-        "requirementId": "req.rent.3c4d5e6f7a8b",
-        "path": "openspec/changes/split-rent/specs/rent/spec.md",
+        "evidenceId": "scn.holds.5e6f7a8b9c0d.unit",
+        "scenarioId": "scn.holds.5e6f7a8b9c0d",
+        "requirementId": "req.holds.3c4d5e6f7a8b",
+        "path": "openspec/changes/reserve-books/specs/holds/spec.md",
         "level": "unit",
-        "rationale": "Rounding is pure arithmetic.",
-        "placement": "tests/rent.test.ts",
+        "rationale": "The last copy is the boundary of the same arithmetic.",
+        "placement": "tests/holds.test.ts",
         "approval": "unapproved",
         "suggestion": true
       }
@@ -261,13 +261,13 @@
   },
   "specChanges": [
     {
-      "capability": "rent",
+      "capability": "holds",
       "requirements": [
         {
-          "id": "req.rent.3c4d5e6f7a8b",
-          "title": "Split rent between tenants",
+          "id": "req.holds.3c4d5e6f7a8b",
+          "title": "Reserve books for a customer",
           "kind": "added",
-          "after": "### Requirement: Split rent between tenants\nThe system SHALL split each month's rent equally between the tenants of a home.\n\n#### Scenario: Split between two tenants\n- **WHEN** a rent of 1000.00 is split between two tenants\n- **THEN** each tenant pays 500.00\n\n#### Scenario: Round to the cent\n- **WHEN** a rent of 1000.00 is split between three tenants\n- **THEN** two tenants pay 333.33 and one pays 333.34"
+          "after": "### Requirement: Reserve books for a customer\nThe system SHALL reserve each requested book for the customer while copies are in stock.\n\n#### Scenario: Reserve from several copies\n- **WHEN** a book is reserved of which 3 copies are in stock\n- **THEN** 2 copies stay available on the shelf\n\n#### Scenario: Reserve the last copy\n- **WHEN** a book is reserved of which 1 copy is in stock\n- **THEN** no copy stays available and the copy is held for the customer"
         }
       ]
     }
@@ -279,19 +279,19 @@
       "resolve": "linear:ENG-412",
       "url": "https://linear.app/acme/issue/ENG-412",
       "resolved": {
-        "title": "Split rent between tenants",
-        "digest": "sha256:1a23b5a2f0197f40e2702bc0487defed0bdd3c0457f6867b44f02a4429bc009e"
+        "title": "Reserve books for pickup",
+        "digest": "sha256:e1d73b8f253a7733651df1e23e4ee52db609994a21052a528a3c969478895109"
       }
     },
     {
       "source": "notion",
-      "sourceTitle": "Rentals Notion",
-      "reference": "Rent split PRD",
-      "resolve": "notion:prd-rent-split",
-      "url": "https://www.notion.so/acme/prd-rent-split",
+      "sourceTitle": "Bookshop Notion",
+      "reference": "Book reservations PRD",
+      "resolve": "notion:prd-book-reservations",
+      "url": "https://www.notion.so/acme/prd-book-reservations",
       "resolved": {
-        "title": "Rent split PRD",
-        "digest": "sha256:29ca200f2d0e7649855a5147fd31828da2b96f1163fcc2a856387a76deb00497",
+        "title": "Book reservations PRD",
+        "digest": "sha256:8f116e001930dec51568d7b2ba98034bfe01f6c13f11430e16608b4b4aa7d63b",
         "drift": {
           "status": "changed",
           "observedAt": "2026-10-01T07:00:00Z"
@@ -302,15 +302,15 @@
   "sourceEntries": [
     {
       "source": "legacy",
-      "locator": "app/models/rent.rb#L10-L42",
+      "locator": "app/models/hold.rb#L10-L42",
       "adapter": {
         "name": "recorded"
       },
-      "title": "app/models/rent.rb:10-42",
-      "url": "https://git.example.com/legacy/blob/4f2a0c1d/app/models/rent.rb#L10-L42",
-      "digest": "sha256:a4d7f392b5a70ff036e6770321e8cfe159ecc4863d9153c5c8616b390970f03a",
+      "title": "app/models/hold.rb:10-42",
+      "url": "https://git.example.com/legacy/blob/4f2a0c1d/app/models/hold.rb#L10-L42",
+      "digest": "sha256:030ae4d59e82c235475ff8dfba60c73206316889e1e842f8acb885e776693be1",
       "excerpt": {
-        "text": "    share = total / tenants\n    share.round(2)\n",
+        "text": "    held_until = reserved_on + 7.days\n    held_until.to_date\n",
         "truncated": false
       },
       "resolvedAt": "2026-09-30T09:00:00Z"
@@ -321,37 +321,37 @@
       "adapter": {
         "name": "recorded"
       },
-      "title": "Split rent between tenants",
+      "title": "Reserve books for pickup",
       "url": "https://linear.app/acme/issue/ENG-412",
-      "digest": "sha256:1a23b5a2f0197f40e2702bc0487defed0bdd3c0457f6867b44f02a4429bc009e",
+      "digest": "sha256:e1d73b8f253a7733651df1e23e4ee52db609994a21052a528a3c969478895109",
       "excerpt": {
-        "text": "Tenants of a shared home want the rent split equally.",
+        "text": "Customers want to reserve a book and collect it in the shop.",
         "truncated": false
       },
       "resolvedAt": "2026-09-30T09:00:00Z"
     },
     {
       "source": "notion",
-      "locator": "prd-rent-split",
+      "locator": "prd-book-reservations",
       "adapter": {
         "name": "recorded"
       },
-      "title": "Rent split PRD",
-      "url": "https://www.notion.so/acme/prd-rent-split",
-      "digest": "sha256:29ca200f2d0e7649855a5147fd31828da2b96f1163fcc2a856387a76deb00497",
+      "title": "Book reservations PRD",
+      "url": "https://www.notion.so/acme/prd-book-reservations",
+      "digest": "sha256:8f116e001930dec51568d7b2ba98034bfe01f6c13f11430e16608b4b4aa7d63b",
       "excerpt": {
-        "text": "Split the rent equally. Round each share to the cent.",
+        "text": "Hold a reserved book for seven days. Release it afterwards.",
         "truncated": false
       },
       "resolvedAt": "2026-09-30T09:00:00Z",
       "drift": {
         "status": "changed",
         "observedAt": "2026-10-01T07:00:00Z",
-        "title": "Rent split PRD",
-        "url": "https://www.notion.so/acme/prd-rent-split",
-        "digest": "sha256:ec3a870a7ef5b8d93c760cc13e381d52d0dea6d7a472d32aaae6c2bb787ece17",
+        "title": "Book reservations PRD",
+        "url": "https://www.notion.so/acme/prd-book-reservations",
+        "digest": "sha256:4f36eb8eb36712d688170a7ac21675bcca686de0f913c3ed77591993676cfe3e",
         "excerpt": {
-          "text": "Split the rent by income. Round each share to the cent.",
+          "text": "Hold a reserved book for fourteen days. Release it afterwards.",
           "truncated": false
         }
       }
@@ -361,31 +361,31 @@
     {
       "class": "staleness",
       "code": "source-drift",
-      "reason": "The source notion notion:prd-rent-split has changed since it was recorded; check the behavior and accept or change it",
+      "reason": "The source notion notion:prd-book-reservations has changed since it was recorded; check the behavior and accept or change it",
       "target": {
         "kind": "change",
-        "id": "split-rent"
+        "id": "reserve-books"
       }
     },
     {
       "class": "missing",
       "code": "source-unresolved",
-      "reason": "The source reference legacy legacy:app/models/rent.rb#L1-L8 has no lock entry; run stele sources resolve",
+      "reason": "The source reference legacy legacy:app/models/hold.rb#L1-L8 has no lock entry; run stele sources resolve",
       "target": {
         "kind": "requirement",
-        "id": "req.rent.3c4d5e6f7a8b",
-        "path": "openspec/changes/split-rent/specs/rent/spec.md",
-        "requirementId": "req.rent.3c4d5e6f7a8b"
+        "id": "req.holds.3c4d5e6f7a8b",
+        "path": "openspec/changes/reserve-books/specs/holds/spec.md",
+        "requirementId": "req.holds.3c4d5e6f7a8b"
       }
     },
     {
       "class": "missing",
       "code": "artifact-missing",
-      "reason": "The change has no design at openspec/changes/split-rent/design.md",
+      "reason": "The change has no design at openspec/changes/reserve-books/design.md",
       "target": {
         "kind": "artifact",
         "id": "design",
-        "path": "openspec/changes/split-rent/design.md"
+        "path": "openspec/changes/reserve-books/design.md"
       }
     },
     {
@@ -394,31 +394,31 @@
       "reason": "No reviewer has signed off on this review yet",
       "target": {
         "kind": "change",
-        "id": "split-rent"
+        "id": "reserve-books"
       }
     },
     {
       "class": "suggestion",
       "code": "evidence-suggested",
-      "reason": "Proposed unit evidence scn.rent.4d5e6f7a8b9c.unit awaits explicit plan approval",
+      "reason": "Proposed unit evidence scn.holds.4d5e6f7a8b9c.unit awaits explicit plan approval",
       "target": {
         "kind": "evidence",
-        "id": "scn.rent.4d5e6f7a8b9c.unit",
-        "path": "openspec/changes/split-rent/specs/rent/spec.md",
-        "requirementId": "req.rent.3c4d5e6f7a8b",
-        "scenarioId": "scn.rent.4d5e6f7a8b9c"
+        "id": "scn.holds.4d5e6f7a8b9c.unit",
+        "path": "openspec/changes/reserve-books/specs/holds/spec.md",
+        "requirementId": "req.holds.3c4d5e6f7a8b",
+        "scenarioId": "scn.holds.4d5e6f7a8b9c"
       }
     },
     {
       "class": "suggestion",
       "code": "evidence-suggested",
-      "reason": "Proposed unit evidence scn.rent.5e6f7a8b9c0d.unit awaits explicit plan approval",
+      "reason": "Proposed unit evidence scn.holds.5e6f7a8b9c0d.unit awaits explicit plan approval",
       "target": {
         "kind": "evidence",
-        "id": "scn.rent.5e6f7a8b9c0d.unit",
-        "path": "openspec/changes/split-rent/specs/rent/spec.md",
-        "requirementId": "req.rent.3c4d5e6f7a8b",
-        "scenarioId": "scn.rent.5e6f7a8b9c0d"
+        "id": "scn.holds.5e6f7a8b9c0d.unit",
+        "path": "openspec/changes/reserve-books/specs/holds/spec.md",
+        "requirementId": "req.holds.3c4d5e6f7a8b",
+        "scenarioId": "scn.holds.5e6f7a8b9c0d"
       }
     }
   ],
@@ -431,18 +431,18 @@
       "kind": "approve-plan",
       "scope": {
         "kind": "change",
-        "id": "split-rent"
+        "id": "reserve-books"
       },
       "evidenceIds": [
-        "scn.rent.4d5e6f7a8b9c.unit",
-        "scn.rent.5e6f7a8b9c0d.unit"
+        "scn.holds.4d5e6f7a8b9c.unit",
+        "scn.holds.5e6f7a8b9c0d.unit"
       ]
     },
     {
       "kind": "record-review",
       "scope": {
         "kind": "change",
-        "id": "split-rent"
+        "id": "reserve-books"
       },
       "decisions": [
         "approved",

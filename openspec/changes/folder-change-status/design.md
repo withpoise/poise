@@ -22,7 +22,7 @@ See proposal.md; the request is `2026-10-02-folder-pages.md`, of which this chan
 
 ### D1. `folders[].changes` matches exact capability paths
 
-A change fills in a folder when one of its delta specs declares exactly that capability path. A parent folder such as `domain/charges` lists no change for its children's specifications: the tree derives "a change is working below here" from its children, and an exact match keeps the field small and unambiguous. Each entry is `{ changeId, stage }`, ordered by change ID, with the stage from the same snapshot, so a renderer can show "In change `charges` · planned" without another request.
+A change fills in a folder when one of its delta specs declares exactly that capability path. A parent folder such as `group` lists no change for its children's specifications: the tree derives "a change is working below here" from its children, and an exact match keeps the field small and unambiguous. Each entry is `{ changeId, stage }`, ordered by change ID, with the stage from the same snapshot, so a renderer can show "In change `upstream` · planned" without another request.
 
 - *Alternative: list changes for every ancestor folder.* Duplicates the information on every level of a deep tree.
 
@@ -31,7 +31,7 @@ A change fills in a folder when one of its delta specs declares exactly that cap
 The path keeps its exact meaning when it names a specification file of the scope, so every existing selection behaves as before. Otherwise it is cleaned (`filepath.Clean`, trailing `/` removed) and read as a capability folder relative to `openspec/specs/`, and it selects each specification file whose capability path, as `capabilityOf` derives it for current and delta files alike, equals the folder or starts with the folder and `/`. The selection carries an unexported folder flag after validation, and the three composers use one `selection.coversPath(file)` helper instead of comparing paths.
 
 - *Alternative: a separate `folder=` parameter.* The request allows either; one parameter keeps the CLI, MCP, and host unchanged, and file paths and folders cannot collide because a file path ends in `spec.md` and starts with `openspec/`.
-- *Alternative: plain string prefix.* `domain/charges` would select `domain/charges-archive`.
+- *Alternative: plain string prefix.* `group` would select `group-archive`.
 
 ### D3. An empty folder selection is an error
 

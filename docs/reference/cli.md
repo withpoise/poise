@@ -489,7 +489,7 @@ Choose exactly one owning scope with `--change ID` or `--specs`. Without either 
 | Option | Meaning |
 |---|---|
 | `--phase PHASE` | `plan` or `implementation` (default). |
-| `--path SPEC` | Include one specification file in the selected scope, or, with a capability folder relative to `openspec/specs/` such as `domain/charges`, every specification of the scope whose capability is that folder or lies below it. Absolute paths must remain inside the project, and a folder that selects nothing is rejected. |
+| `--path SPEC` | Include one specification file in the selected scope, or, with a capability folder relative to `openspec/specs/` such as `domain/deals`, every specification of the scope whose capability is that folder or lies below it. Absolute paths must remain inside the project, and a folder that selects nothing is rejected. |
 | `--requirement ID` | Include one unambiguous requirement and its scenarios. |
 | `--scenario ID` | Include one unambiguous scenario and its owning requirement. |
 
