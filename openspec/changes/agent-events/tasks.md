@@ -29,3 +29,12 @@
 
 - [x] 6.1 Add `docs/guide/agents.md` (events, requests, start intent, state over events, pulling before claiming, the human-only rule while claimed), `docs/reference/events.md` (EventV1, request schema, routes, MCP tools), `stele events`/`stele requests` and the `agents` key in `docs/reference/cli.md`, the routes in `docs/guide/mcp-review.md`, the sidebar, and `CHANGELOG.md`; verify `npm run docs:build`.
 - [x] 6.2 Anchor every requirement (`@implements`, at most six per declaration) and evidence entry (`@verifies`); verify `npm run verify` and `npm run stele -- check --change agent-events`.
+
+## 7. Contract gaps found by the first renderer
+
+- [ ] 7.1 Make `repository.dirty` ignore event and request files: `gitState` reads the null-separated Git status with all untracked files, strips the project's prefix inside a larger repository, and skips `events/` and `requests/` paths; verify `events_test.go` for the clean, dirty, and nested cases and `TestGitState`.
+- [ ] 7.2 Add `limit` to `api/events` and refuse a limit that is not a positive whole number; verify `review_host_events_test.go`.
+- [ ] 7.3 Add `agents.onPlanApproved` to `api/session`; verify `review_host_workspace_test.go`.
+- [ ] 7.4 Return the opened implement request from the approval and add `implementRequest` to the hosts' `api/approve` response; verify `review_host_events_test.go`.
+- [ ] 7.5 Add `canWithdraw` and the `reviewer` parameter to the request routes through one shared withdrawal rule; verify `review_host_events_test.go`.
+- [ ] 7.6 Update `docs/reference/events.md`, `docs/guide/agents.md`, and `CHANGELOG.md`; verify `npm run docs:build`, `npm run verify`, and `stele check --change agent-events` with only plan approval failing.

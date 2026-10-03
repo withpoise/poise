@@ -69,13 +69,27 @@ Verification-ID: scn.agentevents.e9dcc554ad17
 ### Requirement: Keep events and requests out of every digest and verdict
 Verification-ID: req.agentevents.0a0f3e2936ba
 
-Files below a change's `events/` and `requests/` directories, active or archived, SHALL be excluded from the reviewed input digest, from a snapshot's `changedFiles`, and from the archive's uncommitted-path check, so writing an event or a request never makes a review, an approval, or an advisory stale. No verdict, approval, attention item, ordering, archive eligibility, or exit code of `check`, `verify`, `validate`, `test`, or `review` SHALL depend on these files, whether they are valid or not.
+Files below a change's `events/` and `requests/` directories, active or archived, SHALL be excluded from the reviewed input digest, from a snapshot's `changedFiles`, and from the archive's uncommitted-path check, so writing an event or a request never makes a review, an approval, or an advisory stale. They SHALL also be left out when Stele decides whether the repository has uncommitted changes (`repository.dirty` of snapshots, reports, and the review host's change list): a project whose only uncommitted files are events and requests is reported as clean. Stele SHALL decide this from Git's list of uncommitted paths, judging each path on its own, with the paths made relative to the project when it lies inside a larger repository, so the same working tree always gives the same flag. No verdict, approval, attention item, ordering, archive eligibility, or exit code of `check`, `verify`, `validate`, `test`, or `review` SHALL depend on these files, whether they are valid or not.
 
 #### Scenario: Record an event without changing the digest
 Verification-ID: scn.agentevents.1c6a8a30a3da
 
 - **WHEN** the implementation snapshot of a change is composed before and after an uncommitted event and request file are written for it
 - **THEN** both snapshots have the same digest and `changedFiles`
+
+#### Scenario: Keep the repository clean while only events and requests are uncommitted
+Verification-ID: scn.agentevents.b017d4093b2f
+Verification-ID:
+
+- **WHEN** the snapshot of a committed project is composed after an event file and a request file of `reserve-books` are written and not committed, and again after a source file is also edited
+- **THEN** the first snapshot reports `repository.dirty` `false`, and the second reports `true`
+
+#### Scenario: Judge a nested project by its own paths
+Verification-ID: scn.agentevents.d023d98632bd
+Verification-ID:
+
+- **WHEN** the project is a subdirectory of a larger Git repository and only its event and request files are uncommitted
+- **THEN** its snapshot reports `repository.dirty` `false`, and an uncommitted event file in a sibling directory of the repository, outside the project, makes it `true`
 
 #### Scenario: Ignore a malformed event in verification
 Verification-ID: scn.agentevents.97ab3dbdbecb
@@ -120,7 +134,7 @@ Verification-ID: scn.agentevents.7e344cd0f51d
 ### Requirement: Record the intent to start implementing after an approval
 Verification-ID: req.agentevents.cff08479c452
 
-A plan approval SHALL accept an explicit start-implementation intent: `stele approve --start` or `--no-start`, the `startImplementation` boolean of the review hosts' `api/approve` route, and the same field of the MCP plan approval tool. When the request does not say, the intent SHALL come from `agents.onPlanApproved` in `stele.config.json`, `"ask"` (do not start, the default) or `"start"`; any other value or an unknown key of `agents` SHALL be an invalid configuration. The `plan.approved` event SHALL record `startImplementation: { "value", "source" }` with `source` `decision` or `project-default`. The intent SHALL NOT be stored in `linkage-plan.json` or `approval-log.json` and SHALL NOT change the decision's ID.
+A plan approval SHALL accept an explicit start-implementation intent: `stele approve --start` or `--no-start`, the `startImplementation` boolean of the review hosts' `api/approve` route, and the same field of the MCP plan approval tool. When the request does not say, the intent SHALL come from `agents.onPlanApproved` in `stele.config.json`, `"ask"` (do not start, the default) or `"start"`; any other value or an unknown key of `agents` SHALL be an invalid configuration. The `plan.approved` event SHALL record `startImplementation: { "value", "source" }` with `source` `decision` or `project-default`. The intent SHALL NOT be stored in `linkage-plan.json` or `approval-log.json` and SHALL NOT change the decision's ID. The workspace host's `api/session` SHALL report the project's default as `agents: { "onPlanApproved": "ask" | "start" }`, `"ask"` when the project sets none, so a renderer can say what an approval that does not choose would do; it SHALL leave `agents` out when the project's configuration is invalid.
 
 #### Scenario: Ask an agent to start from the browser approval
 Verification-ID: scn.agentevents.4aeea9ab69ca
@@ -140,6 +154,13 @@ Verification-ID: scn.agentevents.2a95f3a2ecd3
 - **WHEN** `stele.config.json` sets `agents.onPlanApproved` to `"always"`
 - **THEN** `stele approve` exits with code `2` and names the accepted values
 
+#### Scenario: Tell the browser the project's start default
+Verification-ID: scn.agentevents.6d27ba9cdda4
+Verification-ID:
+
+- **WHEN** the browser reads `api/session` from workspace hosts whose projects set `agents.onPlanApproved` to `"start"`, set no `agents`, and set it to `"always"`
+- **THEN** the sessions report `"start"`, `"ask"`, and no `agents` field
+
 ### Requirement: Report whether an approval is still current
 Verification-ID: req.agentevents.2e909f6f42d8
 
@@ -154,13 +175,27 @@ Verification-ID: scn.agentevents.14f8a64619f7
 ### Requirement: Serve the event feed to the browser workspace
 Verification-ID: req.agentevents.75661f4d564d
 
-The workspace host SHALL serve `GET api/events` with the optional query parameters `since`, `change`, and `kind` (repeatable), answering the same JSON document as `stele events --json` without waiting. The route SHALL be listed in the session's routes. A malformed `since` SHALL answer `400 bad_request`.
+The workspace host SHALL serve `GET api/events` with the optional query parameters `since`, `change`, `kind` (repeatable), and `limit`, answering the same JSON document as `stele events --json` without waiting. With `limit`, a positive whole number, the route SHALL keep only the newest `limit` of the events the other parameters select, still in feed order, and `cursor` is the ID of the last of them. The route SHALL be listed in the session's routes. A malformed `since`, or a `limit` that is not a positive whole number, SHALL answer `400 bad_request`.
 
 #### Scenario: List a change's events in the workspace
 Verification-ID: scn.agentevents.4195fa51e8e1
 
 - **WHEN** the browser requests `api/events?change=reserve-books` from a workspace host whose project has events for two changes
 - **THEN** the response holds only the events of `reserve-books`, in feed order, and the session lists `api/events`
+
+#### Scenario: Read only the newest events of a change
+Verification-ID: scn.agentevents.8c6d3c9431ab
+Verification-ID:
+
+- **WHEN** the browser requests `api/events?change=reserve-books&limit=2` from a host whose project has five events of `reserve-books` and one of another change
+- **THEN** the response holds the last two events of `reserve-books` in feed order, and `cursor` is the ID of the last of them
+
+#### Scenario: Refuse a limit that is not a positive number
+Verification-ID: scn.agentevents.b0cb389b34d6
+Verification-ID:
+
+- **WHEN** the browser requests `api/events` with `limit` `0`, `-1`, or `many`
+- **THEN** each answer is `400 bad_request`
 
 ### Requirement: Expose the event feed over MCP
 Verification-ID: req.agentevents.ac646c983e2a

@@ -102,6 +102,18 @@ Requests have no code path to the approval, review, UI approval, or archive serv
 
 Each requirement is implemented by a small number of functions, and no declaration should carry more than six stacked `@implements` anchors. The writer (`appendEvent`) anchors only the storage and ordering requirement; the decision-point requirement is anchored at each call site's service function; request rules are anchored on their own functions (`createRequest`, `foldRequestState`, `claimRequest`, `answerRequest`, `refuseWhileClaimed`).
 
+### 12. Contract additions from the first renderer (4 October 2026)
+
+The `stele-ui` requests screen (its draft PR 50) was built against this change and listed five gaps. Each is additive:
+
+- **Approval response.** `api/approve` answers the refreshed snapshot plus `implementRequest: { opened, id? }`. `recordPlanEvents` already creates the request in the locked mutation, so it returns the ID, `PlanApprovalResult.ImplementRequest` carries it, and the host wraps the snapshot. The backend's `ApprovePlan` returns that result beside the snapshot; the MCP tool still returns the snapshot only, because its output schema is closed.
+- **Session default.** `api/session` gains `agents.onPlanApproved`, read with the same strict parser as the approval, and is omitted when the configuration is invalid rather than guessed.
+- **Event limit.** `limit` keeps the newest N events after the other filters and before approval currency is derived (which composes a plan snapshot per change, so it is the costly part). Feed order and the cursor semantics are unchanged: the cursor is the last returned event. A consumer that combines `since` with `limit` skips what the limit cut, which is why only the host route offers it, for a renderer that wants a recent tail, and `--wait` consumers keep reading everything after their cursor.
+- **`canWithdraw`.** Core applies the withdrawal rule (`requesterMatches` plus the withdrawable states, now shared with `WithdrawRequest`) to the viewer: the mapped identity on a remote host, otherwise the `reviewer` query parameter, otherwise the project's Git user, the same fallback the `POST` routes use. The field is set only on host responses, where a viewer exists; the command line and MCP have none.
+- **Dirty flag.** `gitState` now reads `git status --porcelain=v1 -z --untracked-files=all --no-renames` and ignores paths below a change's `events/` or `requests/`, active or archived, after removing the prefix `git rev-parse --show-prefix` reports for a project inside a larger repository. Reading all untracked files, as the archive check already does, avoids collapsed directory entries. `advisory/` files are still counted, since the advisory capability does not exclude them from dirtiness.
+
+Not now: a streaming route (renderers poll `api/events`) and titles in events (renderers have them from the snapshot).
+
 ## Risks / Trade-offs
 
 - [Commit noise from many small files] → One file per decision, the same order of magnitude as `approval-log.json` entries; archived with the change. A local-only mode stays an open question.

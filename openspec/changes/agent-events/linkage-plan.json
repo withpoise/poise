@@ -200,6 +200,16 @@
         }
       ]
     },
+    "scn.agentevents.6d27ba9cdda4": {
+      "evidence": [
+        {
+          "id": "scn.agentevents.6d27ba9cdda4.unit",
+          "level": "unit",
+          "rationale": "The default is read from configuration into the session document; the httptest session handler over three fixture configurations proves the three outcomes without a browser.",
+          "placement": "internal/stele/review_host_workspace_test.go, beside the session tests"
+        }
+      ]
+    },
     "scn.agentevents.7bc59fba13b2": {
       "evidence": [
         {
@@ -254,6 +264,16 @@
         }
       ]
     },
+    "scn.agentevents.8c6d3c9431ab": {
+      "evidence": [
+        {
+          "id": "scn.agentevents.8c6d3c9431ab.unit",
+          "level": "unit",
+          "rationale": "The limit is a slice of the filtered feed taken before approval currency is derived; httptest against the route with a two-change fixture of six events proves which events remain, their order, and the cursor.",
+          "placement": "internal/stele/review_host_events_test.go"
+        }
+      ]
+    },
     "scn.agentevents.97ab3dbdbecb": {
       "evidence": [
         {
@@ -287,6 +307,36 @@
             "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
             "decision": "sha256:8734b018438ad24caef25f24ab5eb33b6f14ba5bacca07f172d34def4d2a8179"
           }
+        }
+      ]
+    },
+    "scn.agentevents.b017d4093b2f": {
+      "evidence": [
+        {
+          "id": "scn.agentevents.b017d4093b2f.unit",
+          "level": "unit",
+          "rationale": "Dirtiness is a decision over Git's own path list; a temporary Git repository with a committed project, an uncommitted event and request file, and then an edited source file proves clean and dirty from the real status output, which a stubbed Git could not show.",
+          "placement": "internal/stele/events_test.go, beside the digest isolation test"
+        }
+      ]
+    },
+    "scn.agentevents.b0cb389b34d6": {
+      "evidence": [
+        {
+          "id": "scn.agentevents.b0cb389b34d6.unit",
+          "level": "unit",
+          "rationale": "The refusal is a parse branch before any file is read; httptest with zero, a negative number, and a word proves each answers 400.",
+          "placement": "internal/stele/review_host_events_test.go"
+        }
+      ]
+    },
+    "scn.agentevents.d023d98632bd": {
+      "evidence": [
+        {
+          "id": "scn.agentevents.d023d98632bd.unit",
+          "level": "unit",
+          "rationale": "The risk is Git reporting paths relative to the repository, not the project, which would make a nested project's event files look like source changes; a temporary repository with the project in a subdirectory and a sibling event file proves the prefix is stripped and only the project's own files are excluded.",
+          "placement": "internal/stele/events_test.go, beside the digest isolation test"
         }
       ]
     },
@@ -359,6 +409,16 @@
             "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
             "decision": "sha256:8734b018438ad24caef25f24ab5eb33b6f14ba5bacca07f172d34def4d2a8179"
           }
+        }
+      ]
+    },
+    "scn.agentrequests.161e21754a25": {
+      "evidence": [
+        {
+          "id": "scn.agentrequests.161e21754a25.unit",
+          "level": "unit",
+          "rationale": "The field is built from what the locked approval created, not from the intent that was sent; httptest against the approve route with a start and a no-start approval proves the opened flag, that the ID names the one open request, and that nothing is added to a refusal.",
+          "placement": "internal/stele/review_host_events_test.go"
         }
       ]
     },
@@ -557,6 +617,16 @@
             "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
             "decision": "sha256:8734b018438ad24caef25f24ab5eb33b6f14ba5bacca07f172d34def4d2a8179"
           }
+        }
+      ]
+    },
+    "scn.agentrequests.be06f78bf578": {
+      "evidence": [
+        {
+          "id": "scn.agentrequests.be06f78bf578.unit",
+          "level": "unit",
+          "rationale": "The flag applies the withdrawal rule to the viewer, which a renderer would otherwise guess from names; httptest against a local host and a remote-configured host with mapped logins proves each viewer and request state without a tailnet.",
+          "placement": "internal/stele/review_host_events_test.go"
         }
       ]
     },
