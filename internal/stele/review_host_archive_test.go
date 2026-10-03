@@ -317,3 +317,26 @@ func TestRemoteUIApprovalRecordsTheMappedReviewer(t *testing.T) {
 		}
 	}
 }
+
+// @verifies scn.uiverification.2ac8baf920b5.unit
+func TestHostRecordsAUIMappingDecision(t *testing.T) {
+	root := pendingTwoScopeFixture(t)
+	stubUIApproval(t)
+	digest := planUIDigest(t, root)
+	body := `{"change":"checkout","phase":"plan","uiId":"` + uiFlowScope + `","mappings":["` + uiComponentScope +
+		`"],"digest":"` + digest + `","reviewer":"Ada"}`
+	response := hostRecorderRequest(archiveHostHandler(t, root, "checkout"), http.MethodPost, "api/ui-approve", body)
+	if response.Code != http.StatusOK {
+		t.Fatalf("status %d body %s", response.Code, response.Body.String())
+	}
+	log := readUILog(t, root)
+	if len(log.Decisions) != 1 {
+		t.Fatalf("log = %#v", log)
+	}
+	decision := log.Decisions[0]
+	if decision.Kind != decisionKindUI || decision.Via != localReviewVia || decision.Reviewer != "Ada" ||
+		decision.Phase != reviewPhasePlan || decision.ReviewDigest != digest || len(decision.Entries) != 2 ||
+		decision.Entries[0].ID != uiFlowScope || decision.Entries[1].ID != uiComponentScope {
+		t.Fatalf("decision = %#v", decision)
+	}
+}

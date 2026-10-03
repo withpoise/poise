@@ -279,6 +279,8 @@ func (host *reviewHostHandler) ServeHTTP(response http.ResponseWriter, request *
 		host.action(response, request, path)
 	case path == "api/ui":
 		host.uiReview(response, request)
+	case path == "api/approvals":
+		host.approvals(response, request)
 	case path == "api/project":
 		host.project(response, request)
 	case strings.HasPrefix(path, "api/media/"):
@@ -422,6 +424,8 @@ type hostActionInput struct {
 	Decision       string            `json:"decision"`
 	Note           string            `json:"note"`
 	EvidenceIDs    []string          `json:"evidenceIds"`
+	Reject         []string          `json:"reject"`
+	Skip           []string          `json:"skip"`
 	Targets        []ReviewRunTarget `json:"targets"`
 }
 
@@ -460,6 +464,7 @@ func (host *reviewHostHandler) action(response http.ResponseWriter, request *htt
 		snapshot, err = backend.ApprovePlan(request.Context(), mcpApprovePlanInput{
 			Phase: input.Phase, Scope: input.Scope, Selection: input.Selection, EvidenceIDs: input.EvidenceIDs,
 			Reviewer: reviewer, ExpectedDigest: input.ExpectedDigest, Via: actor.Via, Login: actor.Login,
+			Reject: input.Reject, Skip: input.Skip, Note: input.Note,
 		})
 	default:
 		snapshot, err = backend.RunEvidence(request.Context(), mcpRunEvidenceInput{
@@ -499,6 +504,33 @@ func writeHostError(response http.ResponseWriter, status int, message string) {
 	response.Header().Set("Content-Type", "application/json; charset=utf-8")
 	response.WriteHeader(status)
 	_ = json.NewEncoder(response).Encode(map[string]string{"error": message})
+}
+
+// approvals serves the approval audit of the host's scope, or on a
+// workspace host of the change or current specifications the query names:
+// the bytes `stele approvals --json` prints.
+//
+// @implements req.planapproval.d27d6f42b248
+func (host *reviewHostHandler) approvals(response http.ResponseWriter, request *http.Request) {
+	if !host.allowGet(response, request) {
+		return
+	}
+	scope, _, known := host.requestScope(request.URL.Query())
+	backend, rooted := host.config.backend.(rootedReviewBackend)
+	if !known || !rooted {
+		host.fail(response, http.StatusNotFound, "unavailable", "No approvals for that scope.")
+		return
+	}
+	verification, err := reviewVerificationScope(backend.projectRoot(), diskFiles{}, scope)
+	var audit ApprovalAuditV1
+	if err == nil {
+		audit, err = composeApprovalAudit(backend.projectRoot(), verification)
+	}
+	if err != nil {
+		host.fail(response, http.StatusNotFound, "unavailable", err.Error())
+		return
+	}
+	writeMachineResponse(response, audit)
 }
 
 // uiReview serves the scope's UI review for a phase.

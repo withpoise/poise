@@ -14,7 +14,8 @@ import (
 var errUIApprovalNeedsConfirmation = errors.New(
 	"stele ui approve needs a human decision: run it in an interactive terminal to review each UI mapping, " +
 		"pass --all --yes to approve every pending mapping, or, as an agent, pass --confirmed-in-chat " +
-		"only after the human explicitly confirmed the shown mappings in the conversation",
+		"--expect-digest DIGEST only after the human explicitly confirmed the mappings shown with that digest " +
+		"in the conversation; stele ui approve --show prints the pending mappings and their review digest",
 )
 
 // uiApprovalRequest selects the UI mappings to decide and how.
@@ -47,21 +48,13 @@ type uiApprovalRequest struct {
 // @implements req.designcoverage.613b1f4c22b9
 func approveUIMappings(request uiApprovalRequest) (approvalResult, error) {
 	result := approvalResult{Approved: []string{}, Rejected: []string{}}
-	report, model, err := loadUIContext(request.root, request.scope)
+	report, model, err := loadApprovableUI(request.root, request.scope)
 	if err != nil {
 		return result, err
 	}
-	if model == nil {
-		return result, errNoUIPlan
-	}
-	for _, item := range model.diagnostics {
-		if item.Code == "UI_PLAN_INVALID" || item.Code == "UI_PLAN_UNSUPPORTED" {
-			return result, fmt.Errorf("fix the UI plan before approving: %s", item.Message)
-		}
-	}
 	phase := choose(request.phase == "", reviewPhasePlan, request.phase)
-	if request.expectDigest != "" &&
-		composeUIReview(report, model, request.scope, phase, uiReviewSelection{}).Digest != request.expectDigest {
+	review := composeUIReview(report, model, request.scope, phase, uiReviewSelection{})
+	if request.expectDigest != "" && review.Digest != request.expectDigest {
 		return result, errUISnapshotStale
 	}
 	if err := refuseDecidedScopes(model, request); err != nil {
@@ -74,11 +67,17 @@ func approveUIMappings(request uiApprovalRequest) (approvalResult, error) {
 	reader := bufio.NewScanner(request.input)
 	files := make(map[string][]byte)
 	behavior := reportBehavior(report)
+	decided := make([]*uiScopeState, 0, len(pending))
+	outcomes := make(map[string]string, len(pending))
 	for _, state := range pending {
 		decision := "approve"
 		if request.mode == approveInteractively {
 			decision = askUIDecision(reader, request.output, state, behavior, model.config)
 		}
+		decided = append(decided, state)
+		outcomes[state.scope.ID] = map[string]string{
+			"approve": outcomeApproved, "reject": outcomeRejected, "skip": outcomeSkipped,
+		}[decision]
 		switch decision {
 		case "approve":
 			approveUIScope(state, request)
@@ -90,12 +89,81 @@ func approveUIMappings(request uiApprovalRequest) (approvalResult, error) {
 			result.Rejected = append(result.Rejected, state.scope.ID)
 		}
 	}
+	if len(result.Approved) == 0 && len(result.Rejected) == 0 {
+		return result, nil
+	}
 	for _, loaded := range model.plans {
 		if _, modified := files[loaded.path]; modified {
 			files[loaded.path] = canonicalUIPlan(loaded.plan)
 		}
 	}
+	template := PlanDecision{
+		Kind: decisionKindUI, Phase: phase, Reviewer: request.approver, Date: request.date,
+		Via: uiApprovalVia(request), Login: request.login, Revision: request.revision,
+		Scope: ReviewScope{Kind: review.Scope.Kind, ID: review.Scope.ID}, ReviewDigest: review.Digest,
+	}
+	if err := addUIDecisions(files, decided, outcomes, template); err != nil {
+		return approvalResult{Approved: []string{}, Rejected: []string{}}, err
+	}
 	return result, writeFilesTogether(files)
+}
+
+// addUIDecisions appends one UI mapping decision per UI plan it decides to
+// the approval log beside that plan, as version 2, among the files written
+// together with the approvals.
+//
+// @implements req.uiverification.54c3d4cf9e98
+func addUIDecisions(
+	files map[string][]byte,
+	decided []*uiScopeState,
+	outcomes map[string]string,
+	template PlanDecision,
+) error {
+	order := make([]string, 0)
+	byPlan := make(map[string][]DecidedEntry)
+	for _, state := range decided {
+		path := state.plan.path
+		if _, seen := byPlan[path]; !seen {
+			order = append(order, path)
+		}
+		byPlan[path] = append(byPlan[path], DecidedEntry{
+			ID: state.scope.ID, Outcome: outcomes[state.scope.ID], Digest: state.mapping,
+			InventoryDigest: state.current.Digest,
+		})
+	}
+	for _, path := range order {
+		logPath := approvalLogPath(path)
+		log, err := readApprovalLog(diskFiles{}, logPath)
+		if err != nil {
+			return err
+		}
+		decision := template
+		decision.Entries = byPlan[path]
+		decision.ID = decisionID(decision)
+		log.SchemaVersion = approvalLogUIVersion
+		log.Decisions = append(log.Decisions, decision)
+		// A log is strings, slices, and maps of strings; marshaling cannot fail.
+		files[logPath], _ = MarshalDeterministic(log)
+	}
+	return nil
+}
+
+// loadApprovableUI loads the UI review of a scope whose UI plan can be
+// approved: it exists and is valid.
+func loadApprovableUI(root string, scope verificationScope) (Report, *uiModel, error) {
+	report, model, err := loadUIContext(root, scope)
+	if err != nil {
+		return Report{}, nil, err
+	}
+	if model == nil {
+		return Report{}, nil, errNoUIPlan
+	}
+	for _, item := range model.diagnostics {
+		if item.Code == "UI_PLAN_INVALID" || item.Code == "UI_PLAN_UNSUPPORTED" {
+			return Report{}, nil, fmt.Errorf("fix the UI plan before approving: %s", item.Message)
+		}
+	}
+	return report, model, nil
 }
 
 // refuseDecidedScopes refuses a host approval that names an approved scope:
@@ -162,6 +230,29 @@ func uiApprovalVia(request uiApprovalRequest) string {
 func askUIDecision(reader *bufio.Scanner, output io.Writer, state *uiScopeState,
 	behavior map[string]reviewBehavior, config *UiConfig,
 ) string {
+	describeUIScope(output, state, behavior, config)
+	for {
+		_, _ = fmt.Fprint(output, "Approve, reject, or skip? [a/r/s] ")
+		if !reader.Scan() {
+			_, _ = fmt.Fprintln(output)
+			return "skip"
+		}
+		switch strings.ToLower(strings.TrimSpace(reader.Text())) {
+		case "a", "approve", "y", "yes":
+			return "approve"
+		case "r", "reject":
+			return "reject"
+		case "", "s", "skip":
+			return "skip"
+		}
+	}
+}
+
+// describeUIScope shows one mapping: its linked behavior, design,
+// entrypoint, variants, inventory, member changes, and design coverage.
+//
+// @implements req.designcoverage.613b1f4c22b9
+func describeUIScope(output io.Writer, state *uiScopeState, behavior map[string]reviewBehavior, config *UiConfig) {
 	scope := state.scope
 	_, _ = fmt.Fprintf(output, "\n%s %s%s (%s)\n", scope.ID, scope.Kind, choose(scope.Title != "", " "+scope.Title, ""),
 		state.approval)
@@ -186,21 +277,6 @@ func askUIDecision(reader *bufio.Scanner, output io.Writer, state *uiScopeState,
 	var coverage strings.Builder
 	renderDesignCoverage(&coverage, designCoverage(state, config, reviewPhasePlan, nil), reportStyle{})
 	_, _ = io.WriteString(output, coverage.String())
-	for {
-		_, _ = fmt.Fprint(output, "Approve, reject, or skip? [a/r/s] ")
-		if !reader.Scan() {
-			_, _ = fmt.Fprintln(output)
-			return "skip"
-		}
-		switch strings.ToLower(strings.TrimSpace(reader.Text())) {
-		case "a", "approve", "y", "yes":
-			return "approve"
-		case "r", "reject":
-			return "reject"
-		case "", "s", "skip":
-			return "skip"
-		}
-	}
 }
 
 // writeFilesTogether writes every file or none: each is written to a
@@ -269,12 +345,95 @@ func restoreFile(path string, content []byte) {
 	_ = os.WriteFile(path, content, 0o644)
 }
 
-// uiApproveCommand runs `stele ui approve`.
-func uiApproveCommand(parsed options, stdout, stderr io.Writer) int {
-	mode, err := selectApprovalMode(parsed)
+// selectUIApprovalMode adds the summary modes to the approval modes of
+// `stele ui approve`: the read-only summary, approval by a shown digest,
+// and one question after the summary.
+//
+// @implements req.uiverification.54c3d4cf9e98
+func selectUIApprovalMode(parsed options) (approvalMode, error) {
+	if parsed.show {
+		if parsed.all || parsed.yes || parsed.confirmedInChat || parsed.expectDigest != "" {
+			return 0, errors.New("--show only prints the UI mappings; it cannot be combined with --all, --yes, " +
+				"--confirmed-in-chat, or --expect-digest")
+		}
+		return approveShow, nil
+	}
+	if parsed.all && !parsed.yes && parsed.expectDigest != "" {
+		parsed.yes = true
+	}
+	mode, err := selectApprovalMode(parsed, "stele ui approve")
 	if errors.Is(err, errApprovalNeedsConfirmation) {
 		err = errUIApprovalNeedsConfirmation
 	}
+	if mode == approveInteractively && parsed.all {
+		return approveAfterSummary, err
+	}
+	return mode, err
+}
+
+// showUIMappings prints the selected pending and stale mappings, the
+// plan-phase UI review digest, and the command that approves exactly
+// them, and returns that digest and how many mappings it showed.
+//
+// @implements req.uiverification.54c3d4cf9e98
+func showUIMappings(parsed options, scope verificationScope, stdout io.Writer) (string, int, error) {
+	report, model, err := loadApprovableUI(parsed.root, scope)
+	if err != nil {
+		return "", 0, err
+	}
+	pending, err := pendingUIScopes(model, parsed.selections)
+	if err != nil {
+		return "", 0, err
+	}
+	digest := composeUIReview(report, model, scope, reviewPhasePlan, uiReviewSelection{}).Digest
+	if len(pending) == 0 {
+		_, _ = fmt.Fprintf(stdout, "No pending or stale UI mappings to decide in %s.\n",
+			strings.TrimPrefix(scopeFlagOf(parsed), "--"))
+		return digest, 0, nil
+	}
+	_, _ = fmt.Fprintf(stdout, "UI mapping approval, %s\n%s to decide\n", strings.TrimPrefix(scopeFlagOf(parsed), "--"),
+		plural(len(pending), "UI mapping"))
+	behavior := reportBehavior(report)
+	for _, state := range pending {
+		describeUIScope(stdout, state, behavior, model.config)
+	}
+	selections := ""
+	if len(parsed.selections) > 0 {
+		selections = " " + strings.Join(parsed.selections, " ")
+	}
+	_, _ = fmt.Fprintf(stdout, "\nUI review digest: %s\n", digest)
+	_, _ = fmt.Fprintf(stdout, "Approve exactly these UI mappings: stele ui approve %s%s --all --expect-digest %s\n",
+		scopeFlagOf(parsed), selections, digest)
+	return digest, len(pending), nil
+}
+
+// summarizeUIMappings prints the summary of `stele ui approve --show` and
+// `--all` in a terminal and, for --all, asks once. It returns the digest
+// shown and whether to approve every mapping shown, or else the exit code.
+func summarizeUIMappings(
+	parsed options,
+	scope verificationScope,
+	mode approvalMode,
+	stdout, stderr io.Writer,
+) (string, int, bool) {
+	digest, count, err := showUIMappings(parsed, scope, stdout)
+	switch {
+	case errors.Is(err, errNoUIPlan):
+		return "", reportNoUIPlan(parsed, scope, stdout), false
+	case err != nil:
+		return "", writeCommandError(stderr, err), false
+	case mode == approveShow || count == 0:
+		return "", 0, false
+	case !confirmAllShown(bufio.NewScanner(standardInput), stdout, count, "UI mappings"):
+		_, _ = fmt.Fprintln(stdout, "Nothing was approved.")
+		return "", 0, false
+	}
+	return digest, 0, true
+}
+
+// uiApproveCommand runs `stele ui approve`.
+func uiApproveCommand(parsed options, stdout, stderr io.Writer) int {
+	mode, err := selectUIApprovalMode(parsed)
 	if err != nil {
 		return writeCommandError(stderr, err)
 	}
@@ -282,11 +441,18 @@ func uiApproveCommand(parsed options, stdout, stderr io.Writer) int {
 	if approver == "" {
 		approver = gitUserName(parsed.root)
 	}
-	if approver == "" {
+	if approver == "" && mode != approveShow {
 		return writeCommandError(stderr, errors.New("no approver: set git config user.name or pass --by NAME"))
 	}
-	revision, _ := gitState(parsed.root)
 	scope := resolveScope(parsed)
+	if mode == approveShow || mode == approveAfterSummary {
+		digest, code, decide := summarizeUIMappings(parsed, scope, mode, stdout, stderr)
+		if !decide {
+			return code
+		}
+		mode, parsed.expectDigest = approveAll, digest
+	}
+	revision, _ := gitState(parsed.root)
 	result, err := approveUIMappings(uiApprovalRequest{
 		root: parsed.root, scope: scope, selections: parsed.selections, mode: mode, approver: approver,
 		date: approvalDate(), revision: choose(revision == "uncommitted", "", revision),

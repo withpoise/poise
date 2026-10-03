@@ -3,6 +3,8 @@ package stele
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
+	"net/http"
 	"strings"
 	"testing"
 )
@@ -164,5 +166,80 @@ func TestApprovalsOfTheCurrentSpecifications(t *testing.T) {
 	if code != 0 || !strings.HasPrefix(stdout, "Approvals, current specifications\n") ||
 		!strings.Contains(stdout, "openspec/changes/archive/2026-02-01-new/linkage-plan.json") {
 		t.Fatalf("specs approvals = %d:\n%s", code, stdout)
+	}
+}
+
+// @verifies scn.planapproval.10aa18c1b7af.unit
+func TestApprovalsListUIMappingDecisions(t *testing.T) {
+	root := pendingTwoScopeFixture(t)
+	stubUIApproval(t)
+	body := `{"change":"checkout","phase":"plan","uiId":"` + uiFlowScope + `","mappings":["` + uiComponentScope +
+		`"],"digest":"` + planUIDigest(t, root) + `","reviewer":"Ada"}`
+	if response := hostRecorderRequest(archiveHostHandler(t, root, "checkout"), http.MethodPost, "api/ui-approve",
+		body); response.Code != http.StatusOK {
+		t.Fatalf("ui approve = %d %s", response.Code, response.Body.String())
+	}
+	members := flowMembers()
+	members[0].Title = "Basket"
+	writeCurrentInventory(t, root, inventoryOf(uiFlowScope, "file", members))
+	code, stdout, stderr := runApprovals(t, root, "--change", "checkout")
+	decision := readUILog(t, root).Decisions[0]
+	if code != 0 || !strings.Contains(stdout, "2026-09-17  Ada  via local-review  "+decision.ID+"  UI mappings\n") ||
+		!strings.Contains(stdout, "  approved  "+uiFlowScope+"  stale\n") ||
+		!strings.Contains(stdout, "  approved  "+uiComponentScope+"  current\n") {
+		t.Fatalf("approvals = %d, %q:\n%s", code, stderr, stdout)
+	}
+	_, content, _ := runApprovals(t, root, "--change", "checkout", "--json")
+	var audit ApprovalAuditV1
+	if json.Unmarshal([]byte(content), &audit) != nil || len(audit.Decisions) != 1 ||
+		audit.Decisions[0].Kind != decisionKindUI || audit.Decisions[0].Phase != reviewPhasePlan {
+		t.Fatalf("json = %s", content)
+	}
+	original := loadAuditUIContext
+	t.Cleanup(func() { loadAuditUIContext = original })
+	loadAuditUIContext = func(string, verificationScope) (Report, *uiModel, error) {
+		return Report{}, nil, errors.New("unreadable UI review")
+	}
+	if code, _, stderr := runApprovals(t, root, "--change", "checkout"); code != 2 ||
+		!strings.Contains(stderr, "unreadable UI review") {
+		t.Fatalf("unreadable UI review = %d, %q", code, stderr)
+	}
+}
+
+func TestDecidedUIStates(t *testing.T) {
+	plan := &uiLoadedPlan{plan: UiPlan{Scopes: []UiScope{
+		{ID: "ui.a", Approval: &UiApproval{Approver: "Ada", Date: "2026-10-01", Digest: "m1", InventoryDigest: "i1"}},
+		{ID: "ui.b"},
+	}}}
+	model := &uiModel{scopes: map[string]*uiScopeState{
+		"ui.a": {plan: plan, approval: "approved", mapping: "m1"},
+		"ui.b": {plan: plan, approval: "pending", mapping: "m2"},
+	}}
+	decision := PlanDecision{Reviewer: "Ada", Date: "2026-10-01"}
+	approvedA := DecidedEntry{ID: "ui.a", Outcome: outcomeApproved, Digest: "m1", InventoryDigest: "i1"}
+	for name, test := range map[string]struct {
+		model    *uiModel
+		decision PlanDecision
+		entry    DecidedEntry
+		later    bool
+		want     string
+	}{
+		"current":        {model, decision, approvedA, false, "current"},
+		"no UI plan":     {nil, decision, approvedA, false, "removed"},
+		"removed":        {model, decision, DecidedEntry{ID: "ui.gone", Outcome: outcomeApproved}, false, "removed"},
+		"another one":    {model, PlanDecision{Reviewer: "Bo", Date: "2026-10-01"}, approvedA, false, "superseded"},
+		"later decision": {model, decision, DecidedEntry{ID: "ui.b", Outcome: outcomeRejected}, true, "superseded"},
+		"not applied":    {model, decision, DecidedEntry{ID: "ui.b", Outcome: outcomeApproved}, false, "not-applied"},
+		"skipped stays": {
+			model, decision, DecidedEntry{ID: "ui.b", Outcome: outcomeSkipped, Digest: "m2"}, false, "current",
+		},
+		"rejected stales": {
+			model, decision, DecidedEntry{ID: "ui.b", Outcome: outcomeRejected, Digest: "m0"}, false, "stale",
+		},
+	} {
+		later := map[string]bool{test.entry.ID: test.later}
+		if got := decidedUIState(test.model, test.decision, test.entry, later); got != test.want {
+			t.Fatalf("%s: state = %s, want %s", name, got, test.want)
+		}
 	}
 }

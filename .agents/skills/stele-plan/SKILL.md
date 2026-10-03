@@ -110,10 +110,10 @@ Record where the behavior you plan came from, so a reviewer can check it against
 
 At the start of applying a change, before any implementation:
 
-1. Run `stele approve --change <change> --show`. It lists every entry reported as `PLAN_UNAPPROVED` or `PLAN_APPROVAL_STALE`, grouped by requirement and scenario, and ends with the review digest. It writes nothing.
-2. Show the entries in the conversation as a table: scenario, level, why, and suggested placement. For a stale entry, show what changed since it was approved. Show the review digest. For a large plan, offer the browser review, `stele open --change <change> --phase plan`, where the human can approve directly.
-3. Ask: "Approve these levels and start implementing?"
-4. Only after an explicit yes, run `stele approve --change <change> --confirmed-in-chat --expect-digest <digest>` with the digest you showed, adding `--skip <evidence-id>` for each entry the human left out. It records the decision in `linkage-plan.json` and `approval-log.json`; there is nothing else to mark.
+1. Run `stele approve --change <change> --show`. It lists every entry reported as `PLAN_UNAPPROVED` or `PLAN_APPROVAL_STALE`, grouped by requirement and scenario, and ends with the review digest. It writes nothing. For a plan of more than 20 such entries, run `stele approve --change <change> --show --group requirement` instead: one line per requirement with its counts, every stale entry in full, and the digest.
+2. Show the entries in the conversation as a table: scenario, level, why, and suggested placement, or for a large plan the groups with their counts. For a stale entry, show what changed since it was approved. Show the review digest. For a large plan, also offer the human the grouped review in a terminal, `stele approve --change <change> --group requirement`, and the browser review, `stele open --change <change> --phase plan`, where the human can approve directly.
+3. Ask: "Approve these levels and start implementing?", or for a large plan which groups to approve.
+4. Only after an explicit yes, run `stele approve --change <change> --confirmed-in-chat --expect-digest <digest>` with the digest you showed, once: narrow it with `--requirement`, `--capability`, `--level`, or `--target` to what the human approved, and add `--skip <evidence-id>` for each entry they left out. It records the decision in `linkage-plan.json` and `approval-log.json`; there is nothing else to mark. Every decision changes the digest, so a second command with the same digest is refused.
 5. If Stele refuses because the plan changed since you showed it, show it again and ask again. If it refuses because the project requires a human to approve, ask the human to approve in a terminal with `stele approve --change <change>` or in the browser review, wait, and run the proposal check again. Never work around the refusal.
 6. Otherwise, revise the plan with the `openspec-update-change` workflow, run the proposal check again, and ask again.
 7. Never approve silently, and never treat a request to apply or implement as approval.
@@ -134,9 +134,9 @@ Skip this section unless appearance is part of the behavior the change specifies
 
 UI mapping approval is separate from level approval. After the levels are approved:
 
-1. Show each pending or stale UI mapping in the conversation: linked behavior, kind, design locator, variants, the inventory's members and changes, and its design coverage: per member and variant `present`, `missing-required`, `missing-optional`, or `not-applicable`, a flow's recording row, and every `missing-required` gap.
+1. Run `stele ui approve --change <change> --show` and show each pending or stale UI mapping in the conversation: linked behavior, kind, design locator, variants, the inventory's members and changes, and its design coverage: per member and variant `present`, `missing-required`, `missing-optional`, or `not-applicable`, a flow's recording row, and every `missing-required` gap. Show the UI review digest it printed.
 2. Ask: "Approve these UI mappings?"
-3. Only after an explicit yes, run `stele ui approve --change <change> --confirmed-in-chat`.
+3. Only after an explicit yes, run `stele ui approve --change <change> --confirmed-in-chat --expect-digest <digest>` with the digest you showed.
 4. A level approval never approves a UI mapping, and neither does a matching capture.
 
 ## Version 1 plans

@@ -17,13 +17,13 @@ stele review [--change ID | --specs] [--phase plan|implementation] [--path SPEC]
 stele project [--outline | --capability ID...] [--root PATH] [--output-file PATH] [--json]
 stele advise --change ID [--phase plan|implementation] [--print-input] [--root PATH] [--json]
 stele advise --record FILE [--change ID] [--phase plan|implementation] [--root PATH] [--json]
-stele approve [--change ID | --specs] [--evidence ID]... [--scenario ID]... [--requirement ID]... [--level LEVEL]... [--show | --all [--yes | --expect-digest DIGEST] [--skip ID]... | --confirmed-in-chat [--expect-digest DIGEST] [--skip ID]...] [--by NAME] [--root PATH]
+stele approve [--change ID | --specs] [--evidence ID]... [--scenario ID]... [--requirement ID]... [--level LEVEL]... [--capability NAME]... [--target NAME]... [--show [--group KEY] | --group KEY | --all [--yes | --expect-digest DIGEST] [--skip ID]... | --confirmed-in-chat --expect-digest DIGEST [--skip ID]...] [--by NAME] [--root PATH]
 stele approvals [--change ID | --specs] [--root PATH] [--json]
 stele plan migrate [--change ID | --specs] [--root PATH]
 stele ui ids [--change ID] [--check] [--root PATH] [--json]
 stele ui discover [selections...] [--change ID | --specs] [--expect-digest DIGEST] [--root PATH] [--json]
 stele ui capture [selections...] [--change ID | --specs] [--preview] [--expect-digest DIGEST] [--root PATH] [--json]
-stele ui approve [scopes...] [--change ID | --specs] [--all --yes | --confirmed-in-chat] [--by NAME] [--expect-digest DIGEST] [--root PATH]
+stele ui approve [scopes...] [--change ID | --specs] [--show | --all [--yes | --expect-digest DIGEST] | --confirmed-in-chat --expect-digest DIGEST] [--by NAME] [--root PATH]
 stele ui show [selections...] [--change ID | --specs] [--phase plan|implementation] [--color auto|always|never] [--root PATH] [--json]
 stele open [--change ID | --specs] [--phase plan|implementation] [--path SPEC] [--requirement ID | --scenario ID] [--no-browser] [--idle-timeout DURATION] [--port N] [--renderer DIR] [--root PATH]
 stele open --workspace [--port N] [--origin URL] [--renderer DIR] [--no-browser] [--idle-timeout DURATION] [--root PATH]
@@ -675,9 +675,10 @@ Records approvals for the pending and stale evidence entries of a version 2 plan
 | `--all` | In an interactive terminal, print the same summary and ask once whether to approve every entry shown. |
 | `--all --expect-digest DIGEST` | Approve every entry that the summary with this digest showed, without prompts, with `via: cli`. |
 | `--all --yes` | Approve every selected entry without prompts, with `via: cli`, bound to the plan as it is when the command starts. |
-| `--confirmed-in-chat` | Record a confirmation that a human gave in an agent conversation, with `via: agent-confirmed`. An agent may pass it only after an explicit yes, with `--expect-digest` set to the digest it showed. The output names each approved entry. |
+| `--confirmed-in-chat --expect-digest DIGEST` | Record a confirmation that a human gave in an agent conversation about the summary with that digest, with `via: agent-confirmed`. An agent may pass it only after an explicit yes. Without `--expect-digest` it approves nothing and exits with code `2`. The output names each approved entry. |
 | `--skip ID` | With `--all` or `--confirmed-in-chat`: leave the entry out; the decision records it as skipped. |
-| `--evidence ID`, `--scenario ID`, `--requirement ID`, `--level LEVEL` | Limit the selection; repeat the option or separate values with commas |
+| `--group KEY` | Group by `capability`, `requirement`, `scenario`, `level`, or `target`. With `--show`, print one line per group with its counts and every stale entry in full. Without `--show`, in an interactive terminal, ask once per group (see [Grouped review](#grouped-review)). Not combined with `--all`, `--yes`, `--confirmed-in-chat`, `--expect-digest`, or `--skip`. |
+| `--evidence ID`, `--scenario ID`, `--requirement ID`, `--level LEVEL`, `--capability NAME`, `--target NAME` | Limit the selection; repeat the option or separate values with commas. An entry is selected when it matches one value of every option given. `--capability` also selects the capabilities below it, such as `catalog/search` for `catalog`; `--target` selects the entries planned for that target. A capability or target the scope does not have exits with code `2`. |
 | `--by NAME` | Approver name; defaults to `git config user.name` |
 | `--specs` | Approve entries in the version 2 plans of archived changes |
 
@@ -706,7 +707,29 @@ Review digest: sha256:…
 Approve exactly these entries: stele approve --change todo-basics --all --expect-digest sha256:…
 ```
 
-The digest is the digest of the plan review, the same one `stele review --phase plan` prints and the browser review sends; for `--specs` it is the implementation review digest. Filters narrow which entries are decided, never what the digest covers. A stale entry shows what its recorded decision approved: each changed field, and a changed scenario wording as `[-removed-]` and `{+added+}` words. An entry approved before decisions were recorded shows that its earlier content was not recorded.
+The digest is the digest of the plan review, the same one `stele review --phase plan` prints and the browser review sends; for `--specs` it is the implementation review digest. Filters narrow which entries are decided, never what the digest covers. The plan review digest covers the approval states, so every decision changes it: after a decision the command prints `Review digest now:`, and a second command with the earlier digest is refused. Decide several groups in one command by repeating a filter, such as `--requirement A --requirement B`. A stale entry shows what its recorded decision approved: each changed field, and a changed scenario wording as `[-removed-]` and `{+added+}` words. An entry approved before decisions were recorded shows that its earlier content was not recorded.
+
+### Grouped review
+
+For a large plan, `stele approve --change ID --group requirement` in a terminal shows one group at a time: its counts, and each entry on a line with its scenario, level, target, state, and rationale, and for a stale entry what changed. It asks `Approve all N, reject all, skip, review each, or stop? [a/r/s/e/q]`; `e` asks about the group's entries one by one, and `q` stops, leaving the remaining groups out of the decision. Then it prints how many entries the decision approves, rejects, and skips, and asks `Record this decision? [y/N]`. Only a yes records one decision with `via: cli`, bound to the digest composed when the command started; a plan changed in the meantime is refused. Any other answer, or the end of input, writes nothing. When the per-entry review starts with more than 20 entries, it names the grouped review first.
+
+`stele approve --show --group requirement` prints the overview an agent shows in the conversation:
+
+```text
+Plan approval by requirement, change shop
+106 entries to decide: 104 unapproved, 2 stale · 71 unit, 24 integration, 11 e2e
+
+Requirement: Search products (req.catalog.0123456789ab)
+  12 entries to decide: 11 unapproved, 1 stale · 8 unit, 3 integration, 1 e2e
+  ~ scn.catalog.abcdef012345.unit · Matches are found · unit · stale
+      Rationale: Ranking logic and the index adapter.
+      Changed since approval (decision sha256:…):
+        Rationale was: Ranking logic.
+        Rationale now: Ranking logic and the index adapter.
+…
+Review digest: sha256:…
+Approve exactly these entries: stele approve --change shop --all --expect-digest sha256:…
+```
 
 ### Decisions and the approval log
 
@@ -735,7 +758,9 @@ Every approval surface records through one decision service: `stele approve`, th
 }
 ```
 
-A decision's `id` is the digest of the rest of its content. Outcomes are `approved`, `rejected`, and `skipped`; a decision without an approval or a rejection is not recorded. Only Stele writes the log: a malformed log or another schema version makes a decision fail and is never replaced. With `--specs`, a decision spanning several archived plans is recorded once per plan. Verification does not read the log; an approval is current while its digest matches, as before. Approvals recorded with `via` values `cli`, `agent-confirmed`, `mcp-ui`, `local-review`, and `remote-review` all verify; any other value is `PLAN_EVIDENCE_INVALID`.
+A decision's `id` is the digest of the rest of its content. Outcomes are `approved`, `rejected`, and `skipped`; a decision without an approval or a rejection is not recorded. Only Stele writes the log: a malformed log or an unknown schema version makes a decision fail and is never replaced.
+
+[UI mapping decisions](#ui-mapping-decisions) are recorded in the same log, with `"kind": "ui-mapping"`, the `phase` of the UI review, and per UI scope its outcome, mapping `digest`, and `inventoryDigest`. A log that holds one has `schemaVersion` `2`; Stele 0.1.0-rc.23 and older read only version `1` and refuse such a log instead of rewriting it without the UI fields. A log with only plan decisions stays version `1`. With `--specs`, a decision spanning several archived plans is recorded once per plan. Verification does not read the log; an approval is current while its digest matches, as before. Approvals recorded with `via` values `cli`, `agent-confirmed`, `mcp-ui`, `local-review`, and `remote-review` all verify; any other value is `PLAN_EVIDENCE_INVALID`.
 
 ### Human-only approval
 
@@ -754,7 +779,7 @@ The refusals address the human and name no command for an agent. `approval.agent
 
 ## `stele approvals`
 
-Lists every recorded decision of the scope's approval logs, newest first by date and then by log order: its date, reviewer, `via`, ID, counts by outcome, review digest, plan, and each entry with its outcome and current state. It writes nothing.
+Lists every recorded decision of the scope's approval logs, plan and UI mapping decisions alike, newest first by date and then by log order: its date, reviewer, `via`, ID, kind, counts by outcome, review digest, plan, and each entry or UI scope with its outcome and current state. It writes nothing. UI approvals name no decision, so a UI scope is `current` while its approval records the decision's mapping and inventory digests, reviewer, and date, and is current.
 
 | State | Meaning |
 |---|---|
@@ -797,12 +822,32 @@ The UI verification commands read `ui-verification-plan.json` beside a change's 
 |---|---|
 | `stele ui ids` | Assign a `ui.<capability>.<hash>` identity to every scope without one and write the plan in canonical form. `--check` writes nothing and exits with code `1` while a scope lacks an identity. An invalid plan is reported and not rewritten. |
 | `stele ui discover` | Ask the adapter for each selected scope's inventory, store valid ones under `artifacts/ui/inventories/`, and report the member changes against the approved snapshot. Exits with code `1` when a scope is unavailable or its inventory is invalid; previous inventories are kept. |
-| `stele ui approve` | Approve pending and stale UI mappings as `stele approve` does: interactive review, `--all --yes`, or `--confirmed-in-chat`, with `--by NAME`. Writes each approved inventory to `ui-inventories/<ui-id>.json` together with the plan, or nothing. A scope without an inventory cannot be approved. |
+| `stele ui approve` | Approve pending and stale UI mappings as `stele approve` does: interactive review; `--show` prints them with the UI review digest and writes nothing; `--all` asks once after that summary in a terminal; `--all --expect-digest DIGEST` approves what the summary showed; `--all --yes`; or `--confirmed-in-chat --expect-digest DIGEST`, with `--by NAME`. Writes each approved inventory to `ui-inventories/<ui-id>.json`, the plan, and one [decision](#ui-mapping-decisions) in `approval-log.json` together, or nothing. A scope without an inventory cannot be approved. |
 | `stele ui capture` | Ask the adapter to capture the selected captures of approved scopes, validate its result manifest, and merge it into `artifacts/ui/results.json`. Exits with code `0` when every selected capture passed and `1` otherwise, including when the provider is unavailable. |
 | `stele ui capture --preview` | Capture the current inventory of approved, pending, or stale scopes for a human to look at before approving. The request carries `"preview": true` and the current inventory's digest; the manifest is validated like a capture's and merged into `artifacts/ui/preview/results.json`. It never writes `artifacts/ui/results.json`, inventories, snapshots, the plan, or approvals, and never changes a UI verdict. Without selections, scopes without a current inventory or with an unsafe design locator are listed as skipped. `--json` prints the outcomes with `"preview": true` and `skipped`. Exit codes as for `ui capture`. |
 | `stele ui show` | Print the UI review of the scope: `--phase plan` shows links, design, variants, inventory, member changes, and approval; `--phase implementation`, the default, adds surfaces, producers, captures with their references and currentness, and the linked behavioral evidence, and a separate "Preview captures (mapping not approved)" section when previews exist. `--json` prints `UiReviewV1`, with previews in the optional scope field `previewCaptures`, whose entries name their `member`. Both phases show each scope's [design coverage](/guide/ui-verification#design-coverage) after its inventory: one line per member with a mark and state per variant, a flow's recording row, removed members, and one line per `missing-required` cell; `--json` adds it as the optional scope field `designCoverage`, and member selections narrow it. |
 
 Selections are UI scope, member (`<ui-id>.<member>`), or capture identities; `ui show` also accepts linked requirement and scenario IDs. An unknown selection, capturing an unapproved scope without `--preview`, previewing a scope without a current inventory, or a scope with an unsafe design locator exits with code `2` before anything runs. `--expect-digest` refuses to act when the review digest changed since it was shown. Requests are written under `artifacts/ui/requests/`, and preview requests, media, and manifests under `artifacts/ui/preview/`.
+
+### UI mapping decisions
+
+`stele ui approve --change checkout --show` prints each pending or stale UI mapping as the interactive review shows it, then the digest of the plan-phase `UiReviewV1` and the command that approves exactly what it showed:
+
+```text
+UI mapping approval, change checkout
+3 UI mappings to decide
+…
+UI review digest: sha256:…
+Approve exactly these UI mappings: stele ui approve --change checkout --all --expect-digest sha256:…
+```
+
+Every UI approval, from the command line or the review host's `api/ui-approve`, is recorded as one decision in `approval-log.json` beside the UI plan, bound to the UI review digest it was given or, without one, to the review as composed when the command started:
+
+```json
+{ "id": "sha256:…", "kind": "ui-mapping", "phase": "plan", "reviewer": "Jens", "date": "2026-10-03", "via": "cli",
+  "scope": { "kind": "change", "id": "checkout" }, "reviewDigest": "sha256:…",
+  "entries": [ { "id": "ui.checkout.0a1b2c3d4e5f", "outcome": "approved", "digest": "sha256:…", "inventoryDigest": "sha256:…" } ] }
+```
 
 ## `stele plan migrate`
 

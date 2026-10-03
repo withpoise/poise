@@ -9,6 +9,11 @@ import (
 
 // summaryCounts states how many entries a decision covers, by state and level.
 func summaryCounts(candidates []pendingEntry) string {
+	return entryCounts(candidates, "to decide")
+}
+
+// entryCounts states how many entries there are, by state and level.
+func entryCounts(candidates []pendingEntry, verb string) string {
 	states := map[string]int{}
 	levels := map[string]int{}
 	for _, candidate := range candidates {
@@ -27,8 +32,8 @@ func summaryCounts(candidates []pendingEntry) string {
 			byLevel = append(byLevel, fmt.Sprintf("%d %s", levels[level], level))
 		}
 	}
-	return fmt.Sprintf("%d %s to decide: %s · %s", len(candidates), choose(len(candidates) == 1, "entry", "entries"),
-		strings.Join(parts, ", "), strings.Join(byLevel, ", "))
+	return fmt.Sprintf("%d %s %s: %s · %s", len(candidates), choose(len(candidates) == 1, "entry", "entries"),
+		verb, strings.Join(parts, ", "), strings.Join(byLevel, ", "))
 }
 
 // renderApprovalSummary prints the selected pending entries grouped by
@@ -145,6 +150,8 @@ func filterFlags(parsed options) string {
 		{"scenario", parsed.scenarioIDs},
 		{"evidence", parsed.evidenceIDs},
 		{"level", parsed.levels},
+		{"capability", parsed.capabilities},
+		{"target", parsed.approveTargets},
 	} {
 		for _, value := range group.values {
 			_, _ = fmt.Fprintf(&flags, " --%s %s", group.name, value)

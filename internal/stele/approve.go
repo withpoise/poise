@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -60,9 +61,11 @@ type approvalDocuments struct {
 	documents    []*planDocument
 	scenarios    map[string]Scenario
 	requirements map[string]Requirement
-	// requirementOf maps a scenario ID to its requirement ID, and order lists
-	// the requirement IDs in specification order.
+	// requirementOf maps a scenario ID to its requirement ID, capabilityOf to
+	// the capability of its specification, and order lists the requirement
+	// IDs in specification order.
 	requirementOf map[string]string
+	capabilityOf  map[string]string
 	order         []string
 }
 
@@ -72,14 +75,56 @@ type decisionFilters struct {
 	scenarios    []string
 	requirements []string
 	levels       []string
+	capabilities []string
+	targets      []string
 }
 
 // selects reports whether the filters select an entry of a scenario.
-func (filters decisionFilters) selects(requirementID, scenarioID string, entry EvidenceEntry) bool {
+//
+// @implements req.planapproval.524b803089d8
+func (filters decisionFilters) selects(loaded approvalDocuments, scenarioID string, entry EvidenceEntry) bool {
 	return (len(filters.evidence) == 0 || slices.Contains(filters.evidence, entry.ID)) &&
 		(len(filters.scenarios) == 0 || slices.Contains(filters.scenarios, scenarioID)) &&
-		(len(filters.requirements) == 0 || slices.Contains(filters.requirements, requirementID)) &&
-		(len(filters.levels) == 0 || slices.Contains(filters.levels, entry.Level))
+		(len(filters.requirements) == 0 || slices.Contains(filters.requirements, loaded.requirementOf[scenarioID])) &&
+		(len(filters.levels) == 0 || slices.Contains(filters.levels, entry.Level)) &&
+		(len(filters.capabilities) == 0 || slices.ContainsFunc(filters.capabilities, func(name string) bool {
+			return capabilityAtOrBelow(loaded.capabilityOf[scenarioID], name)
+		})) &&
+		(len(filters.targets) == 0 || slices.Contains(filters.targets, entry.Target))
+}
+
+// capabilityAtOrBelow reports whether a capability is the named one or lies
+// below it on a path segment boundary.
+func capabilityAtOrBelow(capability, name string) bool {
+	return capability == name || strings.HasPrefix(capability, name+"/")
+}
+
+// checkSelectionNames refuses a capability or target that the scope's plans
+// do not have, so a mistyped selection never reads as nothing to decide.
+//
+// @implements req.planapproval.524b803089d8
+func checkSelectionNames(loaded approvalDocuments, filters decisionFilters) error {
+	for _, name := range filters.capabilities {
+		if !slices.ContainsFunc(slices.Collect(maps.Values(loaded.capabilityOf)), func(capability string) bool {
+			return capabilityAtOrBelow(capability, name)
+		}) {
+			return fmt.Errorf("capability %q is not part of this scope", name)
+		}
+	}
+	targets := map[string]bool{}
+	for _, document := range loaded.documents {
+		for _, planned := range document.file.Scenarios {
+			for _, entry := range planned.Evidence {
+				targets[entry.Target] = true
+			}
+		}
+	}
+	for _, name := range filters.targets {
+		if !targets[name] {
+			return fmt.Errorf("target %q has no planned evidence in this scope", name)
+		}
+	}
+	return nil
 }
 
 func stdinIsTerminal() bool {
@@ -106,12 +151,14 @@ type PlanApprovalRequest struct {
 	AllShown    bool
 	Skip        []string
 	Reject      []string
-	// Levels, RequirementIDs, ScenarioIDs, and EvidenceFilter narrow the
-	// entries the decision selects.
+	// Levels, RequirementIDs, ScenarioIDs, EvidenceFilter, Capabilities, and
+	// Targets narrow the entries the decision selects.
 	Levels         []string
 	RequirementIDs []string
 	ScenarioIDs    []string
 	EvidenceFilter []string
+	Capabilities   []string
+	Targets        []string
 	Approver       string
 	Date           string
 	Via            string
@@ -162,8 +209,11 @@ func ApprovePlanEntries(request PlanApprovalRequest) (PlanApprovalResult, error)
 		return approvalResult{}, err
 	}
 	filters := decisionFilters{
-		evidence: request.EvidenceFilter, scenarios: request.ScenarioIDs,
-		requirements: request.RequirementIDs, levels: request.Levels,
+		evidence: request.EvidenceFilter, scenarios: request.ScenarioIDs, requirements: request.RequirementIDs,
+		levels: request.Levels, capabilities: request.Capabilities, targets: request.Targets,
+	}
+	if err := checkSelectionNames(loaded, filters); err != nil {
+		return approvalResult{}, err
 	}
 	candidates := decisionCandidates(loaded, approvableEvidence(current), filters)
 	outcomes, err := decisionOutcomes(request, current, candidates)
@@ -359,6 +409,7 @@ func loadApprovalDocuments(root string, scope verificationScope) (approvalDocume
 	}
 	loaded := approvalDocuments{
 		scenarios: map[string]Scenario{}, requirements: map[string]Requirement{}, requirementOf: map[string]string{},
+		capabilityOf: map[string]string{},
 	}
 	for _, requirement := range parsed.Requirements {
 		loaded.requirements[requirement.ID] = requirement
@@ -366,6 +417,7 @@ func loadApprovalDocuments(root string, scope verificationScope) (approvalDocume
 		for _, scenario := range requirement.Scenarios {
 			loaded.scenarios[scenario.ID] = scenario
 			loaded.requirementOf[scenario.ID] = requirement.ID
+			loaded.capabilityOf[scenario.ID] = scope.spec().Capability(scope, scenario.Source.Path)
 		}
 	}
 	humanOnly := !scope.currentSpecs && projectApprovalPolicy(scope.files(), root).humanOnly()
@@ -436,7 +488,7 @@ func decisionCandidates(loaded approvalDocuments, approvable []string, filters d
 			for index, entry := range document.file.Scenarios[id].Evidence {
 				state := approvalState(scenario, entry)
 				if state == "approved" || evidenceEntryProblem(scenario, entry, map[string]bool{}) != "" ||
-					!slices.Contains(approvable, entry.ID) || !filters.selects(loaded.requirementOf[id], id, entry) {
+					!slices.Contains(approvable, entry.ID) || !filters.selects(loaded, id, entry) {
 					continue
 				}
 				candidates = append(candidates, pendingEntry{

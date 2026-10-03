@@ -89,6 +89,11 @@ type mcpApprovePlanInput struct {
 	// identity a trusted host names.
 	Via   string `json:"-"`
 	Login string `json:"-"`
+	// Reject, Skip, and Note are what a review host's reviewer decided
+	// besides the approvals; the MCP tool never carries them.
+	Reject []string `json:"-"`
+	Skip   []string `json:"-"`
+	Note   string   `json:"-"`
 }
 
 type mcpRecordReviewInput struct {
@@ -430,7 +435,7 @@ func (backend *diskMCPReviewBackend) ApprovePlan(
 	_, err := ApprovePlanEntries(PlanApprovalRequest{
 		Root: backend.root, Review: backend.reviewRequest(review), EvidenceIDs: input.EvidenceIDs,
 		Approver: input.Reviewer, Via: choose(input.Via == "", "mcp-ui", input.Via), Login: input.Login,
-		ExpectedDigest: input.ExpectedDigest,
+		ExpectedDigest: input.ExpectedDigest, Reject: input.Reject, Skip: input.Skip, Note: input.Note,
 	})
 	if err != nil {
 		return ReviewSnapshotV1{}, err

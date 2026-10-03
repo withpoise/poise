@@ -38,6 +38,18 @@ func planDigest(t *testing.T, root string) string {
 	return snapshot.Digest
 }
 
+// changePlanDigest is the plan review digest of a change.
+func changePlanDigest(t *testing.T, root, change string) string {
+	t.Helper()
+	snapshot, err := ComposeReviewSnapshot(root, ReviewRequest{
+		Phase: reviewPhasePlan, Scope: ReviewScope{Kind: "change", ID: change},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return snapshot.Digest
+}
+
 func readChangeLog(t *testing.T, root string) ApprovalLog {
 	t.Helper()
 	log, err := readApprovalLog(diskFiles{}, filepath.Join(root, changeLogPath))
@@ -138,7 +150,7 @@ func TestDecisionsAreRecordedFromEverySurface(t *testing.T) {
 	root := threeEntryPlan(t)
 	stubApprovalEnvironment(t, false, "")
 	code, stdout, stderr := runApprove(t, root, "--change", "example", "--confirmed-in-chat",
-		"--evidence", evidenceScenarioID+".unit")
+		"--expect-digest", planDigest(t, root), "--evidence", evidenceScenarioID+".unit")
 	if code != 0 || !strings.Contains(stdout, "Recorded decision sha256:") {
 		t.Fatalf("chat approval = %d, %q, %q", code, stdout, stderr)
 	}
@@ -287,7 +299,7 @@ func TestDecisionLogFailuresWriteNothing(t *testing.T) {
 	}
 	for name, content := range map[string]string{
 		"malformed": "{",
-		"newer":     `{"schemaVersion":2,"decisions":[]}`,
+		"newer":     `{"schemaVersion":3,"decisions":[]}`,
 	} {
 		writeFixture(t, root, changeLogPath, content)
 		if _, err := ApprovePlanEntries(request()); err == nil || readTestFile(t, root, changePlanPath) != before ||

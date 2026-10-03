@@ -526,8 +526,8 @@ func TestWorkspaceRoutesRegisterBehindTheGuards(t *testing.T) {
 	var session workspaceSession
 	if status != http.StatusOK || json.Unmarshal(body, &session) != nil ||
 		!slices.Equal(session.Routes, []string{
-			"api/approve", "api/changes", "api/diff", "api/extra", "api/history", "api/media", "api/project",
-			"api/record", "api/run", "api/session", "api/snapshot", "api/source", "api/ui", "media",
+			"api/approvals", "api/approve", "api/changes", "api/diff", "api/extra", "api/history", "api/media",
+			"api/project", "api/record", "api/run", "api/session", "api/snapshot", "api/source", "api/ui", "media",
 		}) {
 		t.Fatalf("session = %d %s", status, body)
 	}
@@ -582,5 +582,49 @@ func TestWorkspaceHostServesStoredInventoryMediaOfANamedChange(t *testing.T) {
 	}
 	if len(fake.requests()) != 0 {
 		t.Fatalf("local media reached storage: %v", fake.requests())
+	}
+}
+
+// @verifies scn.planapproval.55bbaa2234cf.unit
+func TestHostsServeTheApprovalAudit(t *testing.T) {
+	root := threeEntryPlan(t)
+	stubApprovalEnvironment(t, false, "")
+	if code, _, stderr := runApprove(t, root, "--change", "example", "--all", "--expect-digest",
+		planDigest(t, root), "--level", "unit"); code != 0 {
+		t.Fatalf("approve = %d, %q", code, stderr)
+	}
+	_, want, _ := runApprovals(t, root, "--change", "example", "--json")
+	_, page := diskWorkspaceHost(t, root)
+	status, body := hostGet(t, page, "api/approvals?change=example")
+	if status != http.StatusOK || string(body) != want {
+		t.Fatalf("workspace audit = %d %s, want %s", status, body, want)
+	}
+	scoped := hostRecorderRequest(archiveHostHandler(t, root, "example"), http.MethodGet, "api/approvals", "")
+	if scoped.Code != http.StatusOK || scoped.Body.String() != want {
+		t.Fatalf("scoped audit = %d %s", scoped.Code, scoped.Body.String())
+	}
+	status, body = hostGet(t, page, "api/session")
+	if status != http.StatusOK || !strings.Contains(string(body), `"api/approvals"`) {
+		t.Fatalf("session = %d %s", status, body)
+	}
+	for path, code := range map[string]int{
+		"api/approvals?change=absent": http.StatusNotFound,
+		"api/approvals?specs=1":       http.StatusNotFound,
+	} {
+		if status, body := hostGet(t, page, path); status != code || workspaceErrorCode(t, body) != "unavailable" {
+			t.Fatalf("%s = %d %s", path, status, body)
+		}
+	}
+	if response := hostRecorderRequest(archiveHostHandler(t, root, "example"), http.MethodPost, "api/approvals",
+		"{}"); response.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("post = %d", response.Code)
+	}
+	unrooted := newReviewHostHandler(reviewHostConfig{
+		backend: &spyBackend{mcpReviewBackend: &fakeMCPBackend{}}, scope: ReviewScope{Kind: "change", ID: "example"},
+		renderer: fullReviewRenderer(fakeRendererFiles()),
+	}, "http://127.0.0.1:43210", "secret")
+	if response := hostRecorderRequest(unrooted, http.MethodGet, "api/approvals", ""); response.Code !=
+		http.StatusNotFound {
+		t.Fatalf("unrooted = %d", response.Code)
 	}
 }
