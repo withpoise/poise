@@ -25,6 +25,11 @@
           "title": { "type": "string" },
           "sourceDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
           "state": { "type": "string" },
+          "screen": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "description": "Checkpoint, screen, and state members only: the project-wide key of the screen the member shows. Part of the inventory digest."
+          },
           "design": { "$ref": "#/$defs/reference" },
           "implementation": { "$ref": "#/$defs/reference" },
           "variants": {
@@ -39,6 +44,13 @@
             "type": "object",
             "description": "The design of each listed variant: a design reference, or why the variant needs no design of its own. A member-wide design counts for every listed variant without a declaration.",
             "additionalProperties": { "$ref": "#/$defs/designCell" }
+          },
+          "elements": {
+            "type": "object",
+            "description": "Display-only counts of design elements by type: at most 50 types, each 0 to 100000. Outside the inventory digest and the member comparison.",
+            "maxProperties": 50,
+            "propertyNames": { "pattern": "^[a-z0-9][a-z0-9-]*$" },
+            "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 100000 }
           }
         }
       }

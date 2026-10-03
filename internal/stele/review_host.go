@@ -692,6 +692,9 @@ func (host *reviewHostHandler) mediaMatch(response http.ResponseWriter, request 
 		return reviewMediaMatch{}, false
 	}
 	scope, _, known := host.requestScope(request.URL.Query())
+	if host.config.workspace && request.URL.Query().Has("map") {
+		scope, known = appMapMediaScope, true
+	}
 	if !served || !known || !reviewMediaDigestPattern.MatchString(digest) {
 		http.NotFound(response, request)
 		return reviewMediaMatch{}, false

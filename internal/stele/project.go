@@ -169,30 +169,40 @@ func ComposeProjectSnapshot(root string, request ProjectRequest) (ProjectSnapsho
 // composeCompleteProject composes the complete project snapshot, before any
 // page of it is presented, from the files it reads.
 func composeCompleteProject(root string, source repoFiles) (ProjectSnapshotV1, error) {
-	absolute, err := absolutePath(root)
+	composition, err := newProjectComposition(root, source)
 	if err != nil {
 		return ProjectSnapshotV1{}, err
 	}
-	files := compositionFiles(source)
-	base, err := reviewVerificationScope(absolute, files, ReviewScope{Kind: "specs", ID: "specs"})
-	if err != nil {
-		return ProjectSnapshotV1{}, err
-	}
-	record, err := newLocalReviewRecordStore(files, absolute).Read()
-	if err != nil {
-		return ProjectSnapshotV1{}, err
-	}
-	composition := &projectComposition{root: absolute, files: files, base: base, record: record}
 	snapshot, err := composition.compose()
 	if err != nil {
 		return ProjectSnapshotV1{}, err
 	}
-	revision, dirty := gitStateFrom(files, absolute)
+	revision, dirty := gitStateFrom(composition.files, composition.root)
 	if revision != "uncommitted" {
 		snapshot.Revision = revision
 	}
 	snapshot.Repository.Dirty = dirty
 	return snapshot, nil
+}
+
+// newProjectComposition prepares the saved state a project's composers read:
+// the absolute root, its files (the disk without any), the current
+// specifications' verification scope, and the review record.
+func newProjectComposition(root string, files repoFiles) (*projectComposition, error) {
+	absolute, err := absolutePath(root)
+	if err != nil {
+		return nil, err
+	}
+	files = compositionFiles(files)
+	base, err := reviewVerificationScope(absolute, files, ReviewScope{Kind: "specs", ID: "specs"})
+	if err != nil {
+		return nil, err
+	}
+	record, err := newLocalReviewRecordStore(files, absolute).Read()
+	if err != nil {
+		return nil, err
+	}
+	return &projectComposition{root: absolute, files: files, base: base, record: record}, nil
 }
 
 func normalizeProjectSelection(request ProjectRequest) (ProjectSelection, error) {
@@ -293,18 +303,25 @@ func (composition *projectComposition) scopeReview(scope ReviewScope) (ReviewSna
 // evidence. The input every scope shares is loaded once; a failure to load
 // it affects every scope and is returned as fatal.
 func (composition *projectComposition) report(scope verificationScope) (Report, bool, error) {
+	input, fatal, err := composition.verifyInput(scope)
+	if err != nil {
+		return Report{}, fatal, err
+	}
+	return verifyLoaded(input), false, nil
+}
+
+// verifyInput loads one scope's implementation-stage verification input from
+// stored evidence, with the input every scope shares loaded once.
+func (composition *projectComposition) verifyInput(scope verificationScope) (verifyInput, bool, error) {
 	if composition.shared == nil {
 		shared, err := loadProjectVerifyInput(composition.root, scope, scope.files())
 		if err != nil {
-			return Report{}, true, err
+			return verifyInput{}, true, err
 		}
 		composition.shared = &shared
 	}
 	input, err := scopeVerifyInput(composition.root, scope, "implementation", *composition.shared)
-	if err != nil {
-		return Report{}, false, err
-	}
-	return verifyLoaded(input), false, nil
+	return input, false, err
 }
 
 // capabilities composes the book of the current specifications, their

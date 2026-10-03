@@ -1,0 +1,78 @@
+[
+  {
+    "key": "shelf",
+    "title": "Shelf",
+    "group": "Browse",
+    "design": {
+      "locator": "design/shelf-light.png",
+      "digest": "sha256:d4a44fe41db14dd144f92d20a86aa0921086e2a47d38a95c21354092a7585fee",
+      "thumbnail": true
+    },
+    "elements": {
+      "button": 2,
+      "image": 5,
+      "input": 1,
+      "text": 11
+    }
+  },
+  {
+    "key": "book-details",
+    "title": "Book details",
+    "group": "Books",
+    "design": {
+      "locator": "design/details-light.png",
+      "digest": "sha256:998b099873c278aaa8f0b347988ff8feea1397d4acdae77842c29b54e454b6f3",
+      "thumbnail": true
+    },
+    "elements": {
+      "button": 3,
+      "image": 1,
+      "text": 9
+    }
+  },
+  {
+    "key": "search-results",
+    "title": "Search results",
+    "group": "Books",
+    "design": {
+      "locator": "design/search-light.png",
+      "digest": "sha256:0853229e8c6cf3ed5fa890e9132ead4dbb0097cddfd879edadf5fa467c4134b5",
+      "thumbnail": true
+    },
+    "elements": {
+      "image": 4,
+      "input": 1,
+      "text": 14
+    }
+  },
+  {
+    "key": "reading-list",
+    "title": "Reading list",
+    "group": "Reading list",
+    "design": {
+      "locator": "design/list-light.png",
+      "digest": "sha256:5255843b27d1c3f8e77a3c8793a9903fdf6673fe9511705f578cb5c91a8335b9",
+      "thumbnail": true
+    },
+    "elements": {
+      "button": 1,
+      "image": 4,
+      "text": 9
+    }
+  },
+  {
+    "key": "author-profile",
+    "title": "Author profile",
+    "group": "Authors",
+    "design": {
+      "locator": "design/author-light.png",
+      "digest": "sha256:b5d54af7eca74883905e5203e5a6703f20a96a22e5edfebc463695948b697f4d",
+      "thumbnail": true
+    },
+    "elements": {
+      "button": 1,
+      "image": 3,
+      "text": 10
+    }
+  }
+]

@@ -1,0 +1,1219 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "name": "bookshop-ui"
+  },
+  "revision": "62e91bd07f64da6e1230b9a85f0971405d185758",
+  "repository": {
+    "dirty": false
+  },
+  "digest": "sha256:689f618a507c38f1c2080f74eef23838d64312a331591c257fe2b6819027f628",
+  "counts": {
+    "screens": 7,
+    "specified": 4,
+    "planned": 2,
+    "unspecified": 1,
+    "flows": 2,
+    "components": 2,
+    "elements": {
+      "total": 109,
+      "byType": {
+        "button": 9,
+        "icon": 4,
+        "image": 17,
+        "input": 3,
+        "text": 76
+      },
+      "screens": 7
+    }
+  },
+  "totals": {
+    "screens": 7,
+    "flows": 2,
+    "components": 2,
+    "gaps": 5,
+    "gapsByKind": {
+      "capture-missing": 1,
+      "design-missing": 2,
+      "inventory-missing": 1,
+      "unspecified-screen": 1
+    }
+  },
+  "catalog": {
+    "state": "stored",
+    "provider": "file",
+    "providerVersion": "1.0.0",
+    "screens": 5,
+    "refresh": {
+      "schemaVersion": 1,
+      "status": "current"
+    }
+  },
+  "areas": [
+    {
+      "path": "browse",
+      "purpose": "Let readers walk from the shelf to a book and its reviews.",
+      "screens": 3,
+      "flows": 1
+    },
+    {
+      "path": "details",
+      "purpose": "Show a book's page and the results of a search for books.",
+      "screens": 1,
+      "flows": 0
+    },
+    {
+      "path": "readinglist",
+      "screens": 2,
+      "flows": 1
+    }
+  ],
+  "screens": [
+    {
+      "key": "book-details",
+      "title": "Book details",
+      "area": "browse",
+      "status": "specified",
+      "behavior": [
+        {
+          "id": "req.browse.1a2b3c4d5e6f",
+          "kind": "requirement",
+          "title": "Browse the shelf",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "req.details.4d5e6f7a8b9c",
+          "kind": "requirement",
+          "title": "Show a book",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "req.details.6f7a8b9c0d1e",
+          "kind": "requirement",
+          "title": "Search the books",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "req.readinglist.0d1e2f3a4b5c",
+          "kind": "requirement",
+          "title": "Keep a reading list",
+          "scope": {
+            "kind": "change",
+            "id": "reading-list"
+          }
+        },
+        {
+          "id": "scn.browse.2b3c4d5e6f7a",
+          "kind": "scenario",
+          "title": "Open a book from the shelf",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.browse.3c4d5e6f7a8b",
+          "kind": "scenario",
+          "title": "Read the reviews of a book",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.details.5e6f7a8b9c0d",
+          "kind": "scenario",
+          "title": "Open the page of a book",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.details.7a8b9c0d1e2f",
+          "kind": "scenario",
+          "title": "Search by title",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.readinglist.1e2f3a4b5c6d",
+          "kind": "scenario",
+          "title": "Add a book to the list",
+          "scope": {
+            "kind": "change",
+            "id": "reading-list"
+          }
+        },
+        {
+          "id": "scn.readinglist.2f3a4b5c6d7e",
+          "kind": "scenario",
+          "title": "Reorder the list",
+          "scope": {
+            "kind": "change",
+            "id": "reading-list"
+          }
+        }
+      ],
+      "occurrences": [
+        {
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "uiScope": "ui.browse.7f3a9c1d2e4b",
+          "uiKind": "flow",
+          "member": "details",
+          "memberKind": "checkpoint",
+          "order": 2,
+          "approval": "approved"
+        },
+        {
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "uiScope": "ui.details.8a4b0d2e3f5c",
+          "uiKind": "surface-set",
+          "member": "book-page",
+          "memberKind": "screen",
+          "approval": "approved"
+        },
+        {
+          "scope": {
+            "kind": "change",
+            "id": "reading-list"
+          },
+          "uiScope": "ui.readinglist.a0c6d2f4b5e7",
+          "uiKind": "flow",
+          "member": "details",
+          "memberKind": "checkpoint",
+          "order": 3,
+          "approval": "stale",
+          "change": "moved"
+        }
+      ],
+      "changes": [
+        {
+          "change": "reading-list",
+          "stage": "approved",
+          "memberChange": "moved"
+        }
+      ],
+      "variants": [
+        {
+          "key": "dark",
+          "environment": {
+            "theme": "dark",
+            "viewport": {
+              "width": 360,
+              "height": 640,
+              "scale": 2
+            },
+            "locale": "en-US"
+          }
+        },
+        {
+          "key": "light",
+          "environment": {
+            "theme": "light",
+            "viewport": {
+              "width": 360,
+              "height": 640,
+              "scale": 2
+            },
+            "locale": "en-US"
+          }
+        }
+      ],
+      "design": {
+        "cells": {
+          "present": 5,
+          "missingRequired": 0,
+          "missingOptional": 0,
+          "notApplicable": 0
+        },
+        "thumbnail": {
+          "ref": "artifacts/ui/thumbnails/ui.browse.7f3a9c1d2e4b.details.light.png",
+          "digest": "sha256:998b099873c278aaa8f0b347988ff8feea1397d4acdae77842c29b54e454b6f3",
+          "mediaType": "image/png",
+          "bytes": 837,
+          "width": 180,
+          "height": 320,
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      },
+      "capture": {
+        "state": "passed",
+        "image": {
+          "role": "actual",
+          "capture": "ui.browse.7f3a9c1d2e4b.details.light.render",
+          "variant": "light",
+          "state": "passed",
+          "media": {
+            "ref": "artifacts/ui/captures/1bafae5bc06eaee5/ui.browse.7f3a9c1d2e4b.details.light.render.actual.png",
+            "digest": "sha256:998b099873c278aaa8f0b347988ff8feea1397d4acdae77842c29b54e454b6f3",
+            "mediaType": "image/png",
+            "bytes": 837,
+            "width": 180,
+            "height": 320,
+            "scope": {
+              "kind": "specs",
+              "id": "specs"
+            }
+          }
+        }
+      },
+      "presence": "designed-and-captured",
+      "elements": {
+        "total": 13,
+        "byType": {
+          "button": 3,
+          "image": 1,
+          "text": 9
+        }
+      }
+    },
+    {
+      "key": "design:design/reviews-light.png",
+      "title": "Reviews",
+      "area": "browse",
+      "status": "specified",
+      "behavior": [
+        {
+          "id": "req.browse.1a2b3c4d5e6f",
+          "kind": "requirement",
+          "title": "Browse the shelf",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.browse.2b3c4d5e6f7a",
+          "kind": "scenario",
+          "title": "Open a book from the shelf",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.browse.3c4d5e6f7a8b",
+          "kind": "scenario",
+          "title": "Read the reviews of a book",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      ],
+      "occurrences": [
+        {
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "uiScope": "ui.browse.7f3a9c1d2e4b",
+          "uiKind": "flow",
+          "member": "reviews",
+          "memberKind": "checkpoint",
+          "order": 3,
+          "approval": "approved"
+        }
+      ],
+      "changes": [],
+      "variants": [
+        {
+          "key": "dark",
+          "environment": {
+            "theme": "dark",
+            "viewport": {
+              "width": 360,
+              "height": 640,
+              "scale": 2
+            },
+            "locale": "en-US"
+          }
+        },
+        {
+          "key": "light",
+          "environment": {
+            "theme": "light",
+            "viewport": {
+              "width": 360,
+              "height": 640,
+              "scale": 2
+            },
+            "locale": "en-US"
+          }
+        }
+      ],
+      "design": {
+        "cells": {
+          "present": 2,
+          "missingRequired": 0,
+          "missingOptional": 0,
+          "notApplicable": 0
+        },
+        "thumbnail": {
+          "ref": "artifacts/ui/thumbnails/ui.browse.7f3a9c1d2e4b.reviews.light.png",
+          "digest": "sha256:380e2789a0ee64b583cb0f78bc6621a2450d93d8a2e00deff5fcda8853aac7b9",
+          "mediaType": "image/png",
+          "bytes": 830,
+          "width": 180,
+          "height": 320,
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      },
+      "capture": {
+        "state": "passed",
+        "image": {
+          "role": "actual",
+          "capture": "ui.browse.7f3a9c1d2e4b.reviews.light.render",
+          "variant": "light",
+          "state": "passed",
+          "media": {
+            "ref": "artifacts/ui/captures/1bafae5bc06eaee5/ui.browse.7f3a9c1d2e4b.reviews.light.render.actual.png",
+            "digest": "sha256:380e2789a0ee64b583cb0f78bc6621a2450d93d8a2e00deff5fcda8853aac7b9",
+            "mediaType": "image/png",
+            "bytes": 830,
+            "width": 180,
+            "height": 320,
+            "scope": {
+              "kind": "specs",
+              "id": "specs"
+            }
+          }
+        }
+      },
+      "presence": "designed-and-captured",
+      "elements": {
+        "total": 20,
+        "byType": {
+          "icon": 4,
+          "text": 16
+        }
+      }
+    },
+    {
+      "key": "design:design/shelf-light.png",
+      "title": "Shelf",
+      "area": "browse",
+      "status": "specified",
+      "behavior": [
+        {
+          "id": "req.browse.1a2b3c4d5e6f",
+          "kind": "requirement",
+          "title": "Browse the shelf",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.browse.2b3c4d5e6f7a",
+          "kind": "scenario",
+          "title": "Open a book from the shelf",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.browse.3c4d5e6f7a8b",
+          "kind": "scenario",
+          "title": "Read the reviews of a book",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      ],
+      "occurrences": [
+        {
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "uiScope": "ui.browse.7f3a9c1d2e4b",
+          "uiKind": "flow",
+          "member": "shelf",
+          "memberKind": "checkpoint",
+          "order": 1,
+          "approval": "approved"
+        }
+      ],
+      "changes": [],
+      "variants": [
+        {
+          "key": "dark",
+          "environment": {
+            "theme": "dark",
+            "viewport": {
+              "width": 360,
+              "height": 640,
+              "scale": 2
+            },
+            "locale": "en-US"
+          }
+        },
+        {
+          "key": "light",
+          "environment": {
+            "theme": "light",
+            "viewport": {
+              "width": 360,
+              "height": 640,
+              "scale": 2
+            },
+            "locale": "en-US"
+          }
+        }
+      ],
+      "design": {
+        "cells": {
+          "present": 2,
+          "missingRequired": 0,
+          "missingOptional": 0,
+          "notApplicable": 0
+        },
+        "thumbnail": {
+          "ref": "artifacts/ui/thumbnails/ui.browse.7f3a9c1d2e4b.shelf.light.png",
+          "digest": "sha256:d4a44fe41db14dd144f92d20a86aa0921086e2a47d38a95c21354092a7585fee",
+          "mediaType": "image/png",
+          "bytes": 910,
+          "width": 180,
+          "height": 320,
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      },
+      "capture": {
+        "state": "failed",
+        "image": {
+          "role": "actual",
+          "capture": "ui.browse.7f3a9c1d2e4b.shelf.light.render",
+          "variant": "light",
+          "state": "passed",
+          "media": {
+            "ref": "artifacts/ui/captures/1bafae5bc06eaee5/ui.browse.7f3a9c1d2e4b.shelf.light.render.actual.png",
+            "digest": "sha256:d4a44fe41db14dd144f92d20a86aa0921086e2a47d38a95c21354092a7585fee",
+            "mediaType": "image/png",
+            "bytes": 910,
+            "width": 180,
+            "height": 320,
+            "scope": {
+              "kind": "specs",
+              "id": "specs"
+            }
+          }
+        }
+      },
+      "presence": "designed-and-captured",
+      "elements": {
+        "total": 19,
+        "byType": {
+          "button": 2,
+          "image": 5,
+          "input": 1,
+          "text": 11
+        }
+      }
+    },
+    {
+      "key": "search-results",
+      "title": "Search results",
+      "area": "details",
+      "status": "specified",
+      "behavior": [
+        {
+          "id": "req.details.4d5e6f7a8b9c",
+          "kind": "requirement",
+          "title": "Show a book",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "req.details.6f7a8b9c0d1e",
+          "kind": "requirement",
+          "title": "Search the books",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.details.5e6f7a8b9c0d",
+          "kind": "scenario",
+          "title": "Open the page of a book",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.details.7a8b9c0d1e2f",
+          "kind": "scenario",
+          "title": "Search by title",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      ],
+      "occurrences": [
+        {
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "uiScope": "ui.details.8a4b0d2e3f5c",
+          "uiKind": "surface-set",
+          "member": "search",
+          "memberKind": "screen",
+          "approval": "approved"
+        }
+      ],
+      "changes": [],
+      "variants": [
+        {
+          "key": "light",
+          "environment": {
+            "theme": "light",
+            "viewport": {
+              "width": 360,
+              "height": 640,
+              "scale": 2
+            },
+            "locale": "en-US"
+          }
+        }
+      ],
+      "design": {
+        "cells": {
+          "present": 1,
+          "missingRequired": 0,
+          "missingOptional": 0,
+          "notApplicable": 0
+        },
+        "thumbnail": {
+          "ref": "artifacts/ui/thumbnails/ui.details.8a4b0d2e3f5c.search.light.png",
+          "digest": "sha256:0853229e8c6cf3ed5fa890e9132ead4dbb0097cddfd879edadf5fa467c4134b5",
+          "mediaType": "image/png",
+          "bytes": 871,
+          "width": 180,
+          "height": 320,
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      },
+      "capture": {
+        "state": "not-run"
+      },
+      "presence": "design-only",
+      "elements": {
+        "total": 19,
+        "byType": {
+          "image": 4,
+          "input": 1,
+          "text": 14
+        }
+      }
+    },
+    {
+      "key": "add-book",
+      "title": "Add a book",
+      "area": "readinglist",
+      "status": "planned",
+      "behavior": [
+        {
+          "id": "req.readinglist.0d1e2f3a4b5c",
+          "kind": "requirement",
+          "title": "Keep a reading list",
+          "scope": {
+            "kind": "change",
+            "id": "reading-list"
+          }
+        },
+        {
+          "id": "scn.readinglist.1e2f3a4b5c6d",
+          "kind": "scenario",
+          "title": "Add a book to the list",
+          "scope": {
+            "kind": "change",
+            "id": "reading-list"
+          }
+        },
+        {
+          "id": "scn.readinglist.2f3a4b5c6d7e",
+          "kind": "scenario",
+          "title": "Reorder the list",
+          "scope": {
+            "kind": "change",
+            "id": "reading-list"
+          }
+        }
+      ],
+      "occurrences": [
+        {
+          "scope": {
+            "kind": "change",
+            "id": "reading-list"
+          },
+          "uiScope": "ui.readinglist.a0c6d2f4b5e7",
+          "uiKind": "flow",
+          "member": "add",
+          "memberKind": "checkpoint",
+          "order": 2,
+          "approval": "stale",
+          "change": "added"
+        }
+      ],
+      "changes": [
+        {
+          "change": "reading-list",
+          "stage": "approved",
+          "memberChange": "added"
+        }
+      ],
+      "variants": [
+        {
+          "key": "dark",
+          "environment": {
+            "theme": "dark",
+            "viewport": {
+              "width": 360,
+              "height": 640,
+              "scale": 2
+            },
+            "locale": "en-US"
+          }
+        },
+        {
+          "key": "light",
+          "environment": {
+            "theme": "light",
+            "viewport": {
+              "width": 360,
+              "height": 640,
+              "scale": 2
+            },
+            "locale": "en-US"
+          }
+        }
+      ],
+      "design": {
+        "cells": {
+          "present": 1,
+          "missingRequired": 0,
+          "missingOptional": 1,
+          "notApplicable": 0
+        },
+        "thumbnail": {
+          "ref": "artifacts/ui/thumbnails/ui.readinglist.a0c6d2f4b5e7.add.light.png",
+          "digest": "sha256:83ca37e3142cef5df31f49d06a667d0abd664424ccf43e747cb456f9d25a5c02",
+          "mediaType": "image/png",
+          "bytes": 848,
+          "width": 180,
+          "height": 320,
+          "scope": {
+            "kind": "change",
+            "id": "reading-list"
+          }
+        }
+      },
+      "capture": {
+        "state": "none"
+      },
+      "presence": "design-only",
+      "elements": {
+        "total": 10,
+        "byType": {
+          "button": 2,
+          "input": 1,
+          "text": 7
+        }
+      }
+    },
+    {
+      "key": "reading-list",
+      "title": "Reading list",
+      "area": "readinglist",
+      "status": "planned",
+      "behavior": [
+        {
+          "id": "req.readinglist.0d1e2f3a4b5c",
+          "kind": "requirement",
+          "title": "Keep a reading list",
+          "scope": {
+            "kind": "change",
+            "id": "reading-list"
+          }
+        },
+        {
+          "id": "scn.readinglist.1e2f3a4b5c6d",
+          "kind": "scenario",
+          "title": "Add a book to the list",
+          "scope": {
+            "kind": "change",
+            "id": "reading-list"
+          }
+        },
+        {
+          "id": "scn.readinglist.2f3a4b5c6d7e",
+          "kind": "scenario",
+          "title": "Reorder the list",
+          "scope": {
+            "kind": "change",
+            "id": "reading-list"
+          }
+        }
+      ],
+      "occurrences": [
+        {
+          "scope": {
+            "kind": "change",
+            "id": "reading-list"
+          },
+          "uiScope": "ui.readinglist.a0c6d2f4b5e7",
+          "uiKind": "flow",
+          "member": "list",
+          "memberKind": "checkpoint",
+          "order": 1,
+          "approval": "stale"
+        }
+      ],
+      "changes": [
+        {
+          "change": "reading-list",
+          "stage": "approved",
+          "memberChange": "unchanged"
+        }
+      ],
+      "variants": [
+        {
+          "key": "dark",
+          "environment": {
+            "theme": "dark",
+            "viewport": {
+              "width": 360,
+              "height": 640,
+              "scale": 2
+            },
+            "locale": "en-US"
+          }
+        },
+        {
+          "key": "light",
+          "environment": {
+            "theme": "light",
+            "viewport": {
+              "width": 360,
+              "height": 640,
+              "scale": 2
+            },
+            "locale": "en-US"
+          }
+        }
+      ],
+      "design": {
+        "cells": {
+          "present": 2,
+          "missingRequired": 0,
+          "missingOptional": 0,
+          "notApplicable": 0
+        },
+        "thumbnail": {
+          "ref": "artifacts/ui/thumbnails/ui.readinglist.a0c6d2f4b5e7.list.light.png",
+          "digest": "sha256:5255843b27d1c3f8e77a3c8793a9903fdf6673fe9511705f578cb5c91a8335b9",
+          "mediaType": "image/png",
+          "bytes": 893,
+          "width": 180,
+          "height": 320,
+          "scope": {
+            "kind": "change",
+            "id": "reading-list"
+          }
+        }
+      },
+      "capture": {
+        "state": "none"
+      },
+      "presence": "design-only",
+      "elements": {
+        "total": 14,
+        "byType": {
+          "button": 1,
+          "image": 4,
+          "text": 9
+        }
+      }
+    },
+    {
+      "key": "author-profile",
+      "title": "Author profile",
+      "group": "Authors",
+      "status": "unspecified",
+      "behavior": [],
+      "occurrences": [],
+      "changes": [],
+      "variants": [],
+      "design": {
+        "cells": {
+          "present": 1,
+          "missingRequired": 0,
+          "missingOptional": 0,
+          "notApplicable": 0
+        },
+        "thumbnail": {
+          "ref": "artifacts/ui/catalog/media/a42135776edf5a7f/author-profile.png",
+          "digest": "sha256:b5d54af7eca74883905e5203e5a6703f20a96a22e5edfebc463695948b697f4d",
+          "mediaType": "image/png",
+          "bytes": 882,
+          "width": 180,
+          "height": 320
+        },
+        "reference": {
+          "locator": "design/author-light.png",
+          "digest": "sha256:b5d54af7eca74883905e5203e5a6703f20a96a22e5edfebc463695948b697f4d"
+        }
+      },
+      "capture": {
+        "state": "none"
+      },
+      "presence": "design-only",
+      "elements": {
+        "total": 14,
+        "byType": {
+          "button": 1,
+          "image": 3,
+          "text": 10
+        }
+      }
+    }
+  ],
+  "flows": [
+    {
+      "uiScope": "ui.browse.7f3a9c1d2e4b",
+      "scope": {
+        "kind": "specs",
+        "id": "specs"
+      },
+      "title": "Browse the shelf",
+      "area": "browse",
+      "behavior": [
+        {
+          "id": "req.browse.1a2b3c4d5e6f",
+          "kind": "requirement",
+          "title": "Browse the shelf",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.browse.2b3c4d5e6f7a",
+          "kind": "scenario",
+          "title": "Open a book from the shelf",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.browse.3c4d5e6f7a8b",
+          "kind": "scenario",
+          "title": "Read the reviews of a book",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      ],
+      "approval": "approved",
+      "verdict": "failed",
+      "start": "design:design/shelf-light.png",
+      "end": "design:design/reviews-light.png",
+      "stepCount": 3,
+      "steps": [
+        {
+          "order": 1,
+          "member": "shelf",
+          "title": "Shelf",
+          "screen": "design:design/shelf-light.png"
+        },
+        {
+          "order": 2,
+          "member": "details",
+          "title": "Book details",
+          "screen": "book-details"
+        },
+        {
+          "order": 3,
+          "member": "reviews",
+          "title": "Reviews",
+          "screen": "design:design/reviews-light.png"
+        }
+      ],
+      "removed": [],
+      "recordings": [
+        {
+          "variant": "light",
+          "capture": "ui.browse.7f3a9c1d2e4b.reviews.light.recording",
+          "state": "passed",
+          "media": {
+            "ref": "artifacts/ui/captures/1bafae5bc06eaee5/ui.browse.7f3a9c1d2e4b.reviews.light.recording.webm",
+            "digest": "sha256:5fd872525fa77d054b86ca7b50927b4d1f860b21ab2b166fdf6c3ed3c4b5d0bc",
+            "mediaType": "video/webm",
+            "bytes": 4,
+            "durationMs": 4200,
+            "scope": {
+              "kind": "specs",
+              "id": "specs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "uiScope": "ui.readinglist.a0c6d2f4b5e7",
+      "scope": {
+        "kind": "change",
+        "id": "reading-list"
+      },
+      "title": "Reading list",
+      "area": "readinglist",
+      "behavior": [
+        {
+          "id": "req.readinglist.0d1e2f3a4b5c",
+          "kind": "requirement",
+          "title": "Keep a reading list",
+          "scope": {
+            "kind": "change",
+            "id": "reading-list"
+          }
+        },
+        {
+          "id": "scn.readinglist.1e2f3a4b5c6d",
+          "kind": "scenario",
+          "title": "Add a book to the list",
+          "scope": {
+            "kind": "change",
+            "id": "reading-list"
+          }
+        },
+        {
+          "id": "scn.readinglist.2f3a4b5c6d7e",
+          "kind": "scenario",
+          "title": "Reorder the list",
+          "scope": {
+            "kind": "change",
+            "id": "reading-list"
+          }
+        }
+      ],
+      "approval": "stale",
+      "verdict": "not-run",
+      "start": "reading-list",
+      "end": "book-details",
+      "stepCount": 3,
+      "steps": [
+        {
+          "order": 1,
+          "member": "list",
+          "title": "Reading list",
+          "screen": "reading-list"
+        },
+        {
+          "order": 2,
+          "member": "add",
+          "title": "Add a book",
+          "screen": "add-book",
+          "change": "added"
+        },
+        {
+          "order": 3,
+          "member": "details",
+          "title": "Book details",
+          "screen": "book-details",
+          "change": "moved",
+          "approvedOrder": 2
+        }
+      ],
+      "removed": [
+        {
+          "order": 3,
+          "member": "remove",
+          "title": "Remove a book",
+          "screen": "remove-book"
+        }
+      ],
+      "recordings": []
+    }
+  ],
+  "components": [
+    {
+      "scope": {
+        "kind": "specs",
+        "id": "specs"
+      },
+      "uiScope": "ui.components.9b5c1e3f4a6d",
+      "key": "book-card",
+      "kind": "component",
+      "title": "Book card",
+      "design": {
+        "cells": {
+          "present": 1,
+          "missingRequired": 0,
+          "missingOptional": 1,
+          "notApplicable": 0
+        },
+        "thumbnail": {
+          "ref": "artifacts/ui/thumbnails/ui.components.9b5c1e3f4a6d.book-card.light.png",
+          "digest": "sha256:cbedad4e3935a4803be55f6859799e0c0d1a5d3a807102038f6e86418ce6cc73",
+          "mediaType": "image/png",
+          "bytes": 788,
+          "width": 180,
+          "height": 320,
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      }
+    },
+    {
+      "scope": {
+        "kind": "specs",
+        "id": "specs"
+      },
+      "uiScope": "ui.components.9b5c1e3f4a6d",
+      "key": "button",
+      "kind": "component",
+      "title": "Button",
+      "design": {
+        "cells": {
+          "present": 2,
+          "missingRequired": 0,
+          "missingOptional": 0,
+          "notApplicable": 0
+        },
+        "thumbnail": {
+          "ref": "artifacts/ui/thumbnails/ui.components.9b5c1e3f4a6d.button.light.png",
+          "digest": "sha256:34b959d9b4cc067949cebb368a74e37b53c74a663d57a542dc5110b18214db67",
+          "mediaType": "image/png",
+          "bytes": 715,
+          "width": 180,
+          "height": 320,
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      }
+    }
+  ],
+  "gaps": [
+    {
+      "kind": "unspecified-screen",
+      "target": "author-profile",
+      "reason": "the design catalog lists screen author-profile, which no UI scope presents"
+    },
+    {
+      "kind": "inventory-missing",
+      "scope": {
+        "kind": "change",
+        "id": "reading-list"
+      },
+      "target": "ui.readinglist.b1d7e3a5c6f8",
+      "link": {
+        "id": "req.readinglist.3a4b5c6d7e8f",
+        "kind": "requirement",
+        "title": "Choose who sees a list",
+        "scope": {
+          "kind": "change",
+          "id": "reading-list"
+        }
+      },
+      "reason": "UI scope ui.readinglist.b1d7e3a5c6f8 has no current inventory; run stele ui discover"
+    },
+    {
+      "kind": "design-missing",
+      "scope": {
+        "kind": "specs",
+        "id": "specs"
+      },
+      "target": "ui.components.9b5c1e3f4a6d.book-card.dark",
+      "link": {
+        "id": "req.components.8b9c0d1e2f3a",
+        "kind": "requirement",
+        "title": "Share components",
+        "scope": {
+          "kind": "specs",
+          "id": "specs"
+        }
+      },
+      "reason": "member book-card has no design for variant dark (optional)"
+    },
+    {
+      "kind": "design-missing",
+      "scope": {
+        "kind": "change",
+        "id": "reading-list"
+      },
+      "target": "ui.readinglist.a0c6d2f4b5e7.add.dark",
+      "link": {
+        "id": "req.readinglist.0d1e2f3a4b5c",
+        "kind": "requirement",
+        "title": "Keep a reading list",
+        "scope": {
+          "kind": "change",
+          "id": "reading-list"
+        }
+      },
+      "reason": "member add has no design for variant dark (optional)"
+    },
+    {
+      "kind": "capture-missing",
+      "scope": {
+        "kind": "specs",
+        "id": "specs"
+      },
+      "target": "ui.details.8a4b0d2e3f5c.search.light.render",
+      "link": {
+        "id": "req.details.4d5e6f7a8b9c",
+        "kind": "requirement",
+        "title": "Show a book",
+        "scope": {
+          "kind": "specs",
+          "id": "specs"
+        }
+      },
+      "reason": "the required render capture of member search in variant light is not-run"
+    }
+  ]
+}

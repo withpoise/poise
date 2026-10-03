@@ -1,0 +1,298 @@
+{
+  "ui.browse.7f3a9c1d2e4b": [
+    {
+      "key": "shelf",
+      "kind": "checkpoint",
+      "title": "Shelf",
+      "sourceDigest": "sha256:821a12d01582f006b21ef3d47c9b114354d123860143f121a7d87392e9fdb0a8",
+      "variants": {
+        "light": [
+          "render"
+        ],
+        "dark": [
+          "render"
+        ]
+      },
+      "order": 1,
+      "designs": {
+        "light": {
+          "locator": "design/shelf-light.png",
+          "digest": "sha256:d4a44fe41db14dd144f92d20a86aa0921086e2a47d38a95c21354092a7585fee",
+          "thumbnail": true
+        },
+        "dark": {
+          "locator": "design/shelf-dark.png",
+          "digest": "sha256:2693910ec749b7d607ea374d46a1e7b3bfd465cf4405c077da37e70ea899cbcd"
+        }
+      },
+      "elements": {
+        "button": 2,
+        "image": 5,
+        "input": 1,
+        "text": 11
+      }
+    },
+    {
+      "key": "details",
+      "kind": "checkpoint",
+      "title": "Book details",
+      "sourceDigest": "sha256:b59724b7f01de67b9a3a85723c583156dbc0831b798a2068e89a324cc5915310",
+      "variants": {
+        "light": [
+          "render"
+        ],
+        "dark": [
+          "render"
+        ]
+      },
+      "order": 2,
+      "screen": "book-details",
+      "designs": {
+        "light": {
+          "locator": "design/details-light.png",
+          "digest": "sha256:998b099873c278aaa8f0b347988ff8feea1397d4acdae77842c29b54e454b6f3",
+          "thumbnail": true
+        },
+        "dark": {
+          "locator": "design/details-dark.png",
+          "digest": "sha256:3a635886f861ace5ec6438119a9e0196f33807fed8fe7466539d451b4ec17288"
+        }
+      },
+      "elements": {
+        "button": 3,
+        "image": 1,
+        "text": 9
+      }
+    },
+    {
+      "key": "reviews",
+      "kind": "checkpoint",
+      "title": "Reviews",
+      "sourceDigest": "sha256:70fd75e46c0ed5d4cc50ef00c7e5bc9e503d48103c172919be9f21cd65e6c8ad",
+      "variants": {
+        "light": [
+          "recording",
+          "render"
+        ],
+        "dark": [
+          "render"
+        ]
+      },
+      "order": 3,
+      "designs": {
+        "light": {
+          "locator": "design/reviews-light.png",
+          "digest": "sha256:380e2789a0ee64b583cb0f78bc6621a2450d93d8a2e00deff5fcda8853aac7b9",
+          "thumbnail": true
+        },
+        "dark": {
+          "locator": "design/reviews-dark.png",
+          "digest": "sha256:e81b6b0935100058f629f3eaf97cc0720f2be66b953c802106e56c600290d002"
+        }
+      },
+      "elements": {
+        "icon": 4,
+        "text": 16
+      }
+    }
+  ],
+  "ui.details.8a4b0d2e3f5c": [
+    {
+      "key": "book-page",
+      "kind": "screen",
+      "title": "Book page",
+      "sourceDigest": "sha256:39428e507576b1732d55512df891fdc5175d9cc1b33416a99c6757ce8f8ac4c7",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "book-details",
+      "designs": {
+        "light": {
+          "locator": "design/details-light.png",
+          "digest": "sha256:998b099873c278aaa8f0b347988ff8feea1397d4acdae77842c29b54e454b6f3",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "button": 3,
+        "image": 1,
+        "text": 9
+      }
+    },
+    {
+      "key": "search",
+      "kind": "screen",
+      "title": "Search results",
+      "sourceDigest": "sha256:c368ebf7d1c65978ccc97efa0f50a2286936d8b9e35b2d4b0065f7c960af4d2e",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "search-results",
+      "designs": {
+        "light": {
+          "locator": "design/search-light.png",
+          "digest": "sha256:0853229e8c6cf3ed5fa890e9132ead4dbb0097cddfd879edadf5fa467c4134b5",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "image": 4,
+        "input": 1,
+        "text": 14
+      }
+    }
+  ],
+  "ui.components.9b5c1e3f4a6d": [
+    {
+      "key": "button",
+      "kind": "component",
+      "title": "Button",
+      "sourceDigest": "sha256:e7d43b61668ae1f9097402a5f2ee5be8a5e2aeb7b1f314a70f64f1a0b9136bd6",
+      "variants": {
+        "light": [
+          "render"
+        ],
+        "dark": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/button-light.png",
+          "digest": "sha256:34b959d9b4cc067949cebb368a74e37b53c74a663d57a542dc5110b18214db67",
+          "thumbnail": true
+        },
+        "dark": {
+          "locator": "design/button-dark.png",
+          "digest": "sha256:7413816b18b85efb7a4d4e1d4754b2f0b639e97d5936ed3941220285a439e9a3"
+        }
+      },
+      "elements": {
+        "button": 3
+      }
+    },
+    {
+      "key": "book-card",
+      "kind": "component",
+      "title": "Book card",
+      "sourceDigest": "sha256:b1b4650c06f54fbc0062a7a8e2caf85fe11b9abefc5dfbff855df0a370f81f7c",
+      "variants": {
+        "light": [
+          "render"
+        ],
+        "dark": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/bookcard-light.png",
+          "digest": "sha256:cbedad4e3935a4803be55f6859799e0c0d1a5d3a807102038f6e86418ce6cc73",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "image": 2,
+        "text": 4
+      }
+    }
+  ],
+  "ui.readinglist.a0c6d2f4b5e7": [
+    {
+      "key": "list",
+      "kind": "checkpoint",
+      "title": "Reading list",
+      "sourceDigest": "sha256:01fe76ba007a38f7bfb9c6212e82e94a0fce7b0efef694e07294c61cfe4214b7",
+      "variants": {
+        "light": [
+          "render"
+        ],
+        "dark": [
+          "render"
+        ]
+      },
+      "order": 1,
+      "screen": "reading-list",
+      "designs": {
+        "light": {
+          "locator": "design/list-light.png",
+          "digest": "sha256:5255843b27d1c3f8e77a3c8793a9903fdf6673fe9511705f578cb5c91a8335b9",
+          "thumbnail": true
+        },
+        "dark": {
+          "locator": "design/list-dark.png",
+          "digest": "sha256:476402f1201d57f9d6ac398f8095ee1085249d14e53c5857336406052e32b7e6"
+        }
+      },
+      "elements": {
+        "button": 1,
+        "image": 4,
+        "text": 9
+      }
+    },
+    {
+      "key": "add",
+      "kind": "checkpoint",
+      "title": "Add a book",
+      "sourceDigest": "sha256:af388ac310c07bfb6589f24f44068eb65a9d8663804ec69a88416c3b77577186",
+      "variants": {
+        "light": [
+          "render"
+        ],
+        "dark": [
+          "render"
+        ]
+      },
+      "order": 2,
+      "screen": "add-book",
+      "designs": {
+        "light": {
+          "locator": "design/add-light.png",
+          "digest": "sha256:83ca37e3142cef5df31f49d06a667d0abd664424ccf43e747cb456f9d25a5c02",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "button": 2,
+        "input": 1,
+        "text": 7
+      }
+    },
+    {
+      "key": "details",
+      "kind": "checkpoint",
+      "title": "Book details",
+      "sourceDigest": "sha256:b59724b7f01de67b9a3a85723c583156dbc0831b798a2068e89a324cc5915310",
+      "variants": {
+        "light": [
+          "render"
+        ],
+        "dark": [
+          "render"
+        ]
+      },
+      "order": 3,
+      "screen": "book-details",
+      "designs": {
+        "light": {
+          "locator": "design/details-light.png",
+          "digest": "sha256:998b099873c278aaa8f0b347988ff8feea1397d4acdae77842c29b54e454b6f3",
+          "thumbnail": true
+        },
+        "dark": {
+          "locator": "design/details-dark.png",
+          "digest": "sha256:3a635886f861ace5ec6438119a9e0196f33807fed8fe7466539d451b4ec17288"
+        }
+      },
+      "elements": {
+        "button": 3,
+        "image": 1,
+        "text": 9
+      }
+    }
+  ]
+}

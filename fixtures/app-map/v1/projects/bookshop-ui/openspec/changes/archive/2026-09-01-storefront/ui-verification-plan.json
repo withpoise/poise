@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "changeId": "storefront",
+  "scopes": [
+    {
+      "id": "ui.browse.7f3a9c1d2e4b",
+      "kind": "flow",
+      "links": {
+        "requirements": [
+          "req.browse.1a2b3c4d5e6f"
+        ],
+        "scenarios": [
+          "scn.browse.2b3c4d5e6f7a",
+          "scn.browse.3c4d5e6f7a8b"
+        ]
+      },
+      "title": "Browse the shelf",
+      "design": {
+        "provider": "file",
+        "locator": "design/shelf-light.png",
+        "digest": "sha256:d4a44fe41db14dd144f92d20a86aa0921086e2a47d38a95c21354092a7585fee"
+      },
+      "entrypoint": {
+        "kind": "web-flow",
+        "ref": "browse/shelf-to-reviews"
+      },
+      "defaults": {
+        "viewport": {
+          "width": 360,
+          "height": 640,
+          "scale": 2
+        },
+        "locale": "en-US"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "theme": "light"
+        },
+        {
+          "key": "dark",
+          "theme": "dark"
+        }
+      ],
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-09-30",
+        "digest": "sha256:f4ea3d826502c8bfa9a1b08657351d5af345812c04f69dacedc18c077fde0d31",
+        "inventoryDigest": "sha256:050cc1b118dbb69de7ac7ce7b69142fd88c83d7116b95f8716c3554583bb5372",
+        "via": "cli"
+      }
+    },
+    {
+      "id": "ui.components.9b5c1e3f4a6d",
+      "kind": "component-set",
+      "links": {
+        "requirements": [
+          "req.components.8b9c0d1e2f3a"
+        ]
+      },
+      "title": "Shared components",
+      "design": {
+        "provider": "file",
+        "locator": "design/button-light.png",
+        "digest": "sha256:34b959d9b4cc067949cebb368a74e37b53c74a663d57a542dc5110b18214db67"
+      },
+      "entrypoint": {
+        "kind": "catalog",
+        "ref": "components"
+      },
+      "defaults": {
+        "viewport": {
+          "width": 360,
+          "height": 640,
+          "scale": 2
+        },
+        "locale": "en-US"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "theme": "light"
+        },
+        {
+          "key": "dark",
+          "theme": "dark"
+        }
+      ],
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-09-30",
+        "digest": "sha256:1fe1b28e49b20eb51f143efb205efabe789f04f79dcb8242f9fc8d0e54051517",
+        "inventoryDigest": "sha256:4b3ba346f3127ab0bd374d72a70097bd55256c189a9dd65d4450ef6a6ef64a21",
+        "via": "cli"
+      }
+    },
+    {
+      "id": "ui.details.8a4b0d2e3f5c",
+      "kind": "surface-set",
+      "links": {
+        "requirements": [
+          "req.details.4d5e6f7a8b9c",
+          "req.details.6f7a8b9c0d1e"
+        ],
+        "scenarios": [
+          "scn.details.5e6f7a8b9c0d",
+          "scn.details.7a8b9c0d1e2f"
+        ]
+      },
+      "title": "Book pages",
+      "design": {
+        "provider": "file",
+        "locator": "design/details-light.png",
+        "digest": "sha256:998b099873c278aaa8f0b347988ff8feea1397d4acdae77842c29b54e454b6f3"
+      },
+      "entrypoint": {
+        "kind": "web",
+        "ref": "books"
+      },
+      "defaults": {
+        "viewport": {
+          "width": 360,
+          "height": 640,
+          "scale": 2
+        },
+        "locale": "en-US"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "theme": "light"
+        }
+      ],
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-09-30",
+        "digest": "sha256:613e96c99f7f6b1e97a0fbbd27a49b1718905ca6b6056e5c37ec46b030de11da",
+        "inventoryDigest": "sha256:b91d0a8f5c46998d3f426dc5966000a1758558e7bf9c8376ad9c33516dc7c490",
+        "via": "cli"
+      }
+    }
+  ]
+}

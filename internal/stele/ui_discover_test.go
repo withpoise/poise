@@ -338,3 +338,60 @@ func TestUIDiscoveryChecksRemoteDesignLocators(t *testing.T) {
 		t.Fatalf("credential locator = %d\n%s", code, stdout)
 	}
 }
+
+// @verifies scn.appmap.824576a5caac.unit
+func TestUIDiscoveryBindsScreenKeysButNotElementCountsToTheApproval(t *testing.T) {
+	root := uiFixture(t)
+	withSyntheticAdapter(t, root, "")
+	discover := func(members []UiInventoryMember) {
+		t.Helper()
+		writeAdapterInventory(t, root, map[string][]UiInventoryMember{uiFlowScope: members})
+		if code, stdout, stderr := runUI(t, root, "discover", "--change", "checkout"); code != 0 {
+			t.Fatalf("ui discover = %d\n%s%s", code, stdout, stderr)
+		}
+	}
+	state := func() *uiScopeState {
+		_, model := uiContext(t, root)
+		return model.scopes[uiFlowScope]
+	}
+	members := flowMembers()
+	members[0].Elements = map[string]int{"button": 2}
+	discover(members)
+	approveUIFixture(t, root)
+	before := state()
+	if before.approval != "approved" {
+		t.Fatalf("approval = %s", before.approval)
+	}
+
+	// Changed element counts keep the digest and the approval, and the map
+	// shows them.
+	members[0].Elements = map[string]int{"button": 5, "text": 3}
+	discover(members)
+	counted := state()
+	if counted.current.Digest != before.current.Digest || counted.approval != "approved" ||
+		!counted.delta.empty() || counted.current.Members[0].Elements["button"] != 5 {
+		t.Fatalf("counts: digest %s -> %s, approval %s, delta %#v", before.current.Digest, counted.current.Digest,
+			counted.approval, counted.delta)
+	}
+	appMap, err := ComposeAppMap(root, AppMapRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if appMap.Counts.Elements.Total != 8 || appMap.Counts.Elements.ByType["button"] != 5 {
+		t.Fatalf("element counts = %#v", appMap.Counts.Elements)
+	}
+	snapshot := readTestFile(t, root, "openspec/changes/checkout/"+uiInventoriesDir+"/"+uiFlowScope+".json")
+	if !strings.Contains(snapshot, `"button": 2`) {
+		t.Fatalf("the approved snapshot lost the counts it was approved with:\n%s", snapshot)
+	}
+
+	// A new screen key changes the digest, marks the checkpoint changed, and
+	// makes the approval stale.
+	members[0].Screen = "cart-page"
+	discover(members)
+	keyed := state()
+	if keyed.current.Digest == before.current.Digest || strings.Join(keyed.delta.Changed, ",") != "cart" ||
+		keyed.approval != "stale" {
+		t.Fatalf("screen key: digest %s, delta %#v, approval %s", keyed.current.Digest, keyed.delta, keyed.approval)
+	}
+}

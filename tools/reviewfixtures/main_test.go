@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"io"
 	"io/fs"
 	"os"
@@ -316,5 +317,96 @@ func TestDesignCoverageFixturesAreAddedBesideUnchangedSnapshots(t *testing.T) {
 	}
 	if !bytes.Contains(snapshots["implementation-design-coverage.json"], []byte(`"state": "failed"`)) {
 		t.Fatal("the implementation fixture has no stored capture result")
+	}
+}
+
+// @verifies scn.appmap.0a9138574ce3.integration
+func TestCommittedAppMapFixtureIsCurrent(t *testing.T) {
+	directory := filepath.Join("..", "..", filepath.FromSlash(appMapFixtureDirectory))
+	first, err := generateAppMaps(directory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := generateAppMaps(directory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	committed, err := os.ReadFile(filepath.Join(directory, "app-map.json"))
+	if err != nil || len(first) != 1 || !bytes.Equal(first["app-map.json"], committed) ||
+		!bytes.Equal(second["app-map.json"], committed) {
+		t.Fatalf("the generator does not reproduce the committed map: %v", err)
+	}
+	// A copy in which the map was edited fails the check, naming the file.
+	repository := copyCorpora(t)
+	edited := filepath.Join(repository, filepath.FromSlash(appMapFixtureDirectory), "app-map.json")
+	if err := os.WriteFile(edited, bytes.Replace(committed, []byte(`"screens": 7`), []byte(`"screens": 8`), 1),
+		0o644); err != nil {
+		t.Fatal(err)
+	}
+	var stderr bytes.Buffer
+	if code := run([]string{"--check"}, repository, io.Discard, &stderr); code != 1 ||
+		!strings.Contains(stderr.String(), "fixtures/app-map/v1/app-map.json is not current") {
+		t.Fatalf("check = %d: %s", code, stderr.String())
+	}
+	if bytes.Equal(mustRead(t, edited), committed) {
+		t.Fatal("the edit changed nothing")
+	}
+}
+
+func mustRead(t *testing.T, path string) []byte {
+	t.Helper()
+	content, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return content
+}
+
+func TestAppMapFixtureProjectIsMaterializedAndItsScriptIsChecked(t *testing.T) {
+	repository := copyCorpora(t)
+	prepared := filepath.Join(t.TempDir(), "bookshop-ui")
+	if code := run([]string{"--materialize", prepared, "--project", "bookshop-ui"}, repository, io.Discard,
+		io.Discard); code != 0 {
+		t.Fatalf("materialize bookshop-ui = %d", code)
+	}
+	for _, stored := range []string{"artifacts/ui/results.json", "artifacts/ui/catalog/catalog.json"} {
+		if _, err := os.Stat(filepath.Join(prepared, filepath.FromSlash(stored))); err != nil {
+			t.Fatalf("the prepared project lacks %s: %v", stored, err)
+		}
+	}
+	directory := filepath.Join(repository, filepath.FromSlash(appMapFixtureDirectory))
+	if err := materializeAppMap(directory, "absent", t.TempDir()); !errors.Is(err, errUnknownProject) {
+		t.Fatalf("an unknown project = %v", err)
+	}
+	if err := materializeAppMap(t.TempDir(), "bookshop-ui", t.TempDir()); err == nil {
+		t.Fatal("a missing fixture.json was materialized")
+	}
+	if _, err := generateAppMaps(t.TempDir()); err == nil {
+		t.Fatal("a missing app map fixture was generated")
+	}
+	// A script that expects another exit code fails with the command's output.
+	script := filepath.Join(directory, "fixture.json")
+	content := bytes.Replace(mustRead(t, script), []byte(`"exit": 1`), []byte(`"exit": 0`), 1)
+	if err := os.WriteFile(script, content, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := generateAppMaps(directory); err == nil || !strings.Contains(err.Error(), "exited with 1, not 0") {
+		t.Fatalf("a wrong exit code = %v", err)
+	}
+	// A project that cannot be copied or committed fails too.
+	if err := os.WriteFile(script, []byte("{"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := readAppMapCorpus(directory); err == nil || !strings.Contains(err.Error(), "invalid fixture.json") {
+		t.Fatalf("an invalid script = %v", err)
+	}
+	if err := os.WriteFile(script, content, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.RemoveAll(filepath.Join(directory, "projects")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := generateAppMaps(directory); err == nil {
+		t.Fatal("a missing project was generated")
 	}
 }

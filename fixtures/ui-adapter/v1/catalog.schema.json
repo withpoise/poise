@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stele.dev/schemas/ui-adapter/v1/catalog.schema.json",
+  "title": "UiDesignCatalogV1",
+  "description": "What a UI adapter writes to a catalog request's result path: every designed screen of the project's design sources. It only feeds the app map's unspecified screens and never affects verification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "provider", "providerVersion", "screens"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "provider": { "type": "string", "minLength": 1 },
+    "providerVersion": { "type": "string", "minLength": 1 },
+    "revision": { "type": "string" },
+    "screens": {
+      "type": "array",
+      "maxItems": 5000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "title", "design"],
+        "properties": {
+          "key": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+          "title": { "type": "string", "minLength": 1 },
+          "group": { "type": "string", "description": "An optional group such as a design page." },
+          "design": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["locator", "digest"],
+            "properties": {
+              "locator": { "type": "string", "minLength": 1 },
+              "selector": { "type": "string" },
+              "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+            }
+          },
+          "thumbnail": {
+            "type": "object",
+            "description": "A display-only image under artifacts/ui/.",
+            "additionalProperties": false,
+            "required": ["ref", "digest", "mediaType", "bytes", "width", "height"],
+            "properties": {
+              "ref": { "type": "string", "pattern": "^artifacts/ui/" },
+              "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+              "mediaType": { "enum": ["image/png", "image/jpeg", "image/webp"] },
+              "bytes": { "type": "integer", "minimum": 1 },
+              "width": { "type": "integer", "minimum": 1 },
+              "height": { "type": "integer", "minimum": 1 }
+            }
+          },
+          "elements": {
+            "type": "object",
+            "description": "Display-only counts of design elements by type: at most 50 types, each 0 to 100000.",
+            "maxProperties": 50,
+            "propertyNames": { "pattern": "^[a-z0-9][a-z0-9-]*$" },
+            "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 100000 }
+          }
+        }
+      }
+    }
+  }
+}

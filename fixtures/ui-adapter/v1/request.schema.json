@@ -8,13 +8,23 @@
   "required": ["schemaVersion", "operation", "revision", "scopes"],
   "properties": {
     "schemaVersion": { "const": 1 },
-    "operation": { "enum": ["discover", "capture"] },
+    "operation": { "enum": ["discover", "capture", "catalog"] },
     "preview": { "const": true, "description": "Only on a capture of current inventories whose mappings need not be approved." },
     "change": { "type": "string" },
     "currentSpecs": { "const": true },
     "revision": { "type": "string" },
-    "outputDir": { "type": "string", "description": "Capture only: where to write media." },
-    "result": { "type": "string", "description": "Capture only: where to write the UiAdapterResultV1." },
+    "outputDir": { "type": "string", "description": "Capture and catalog: where to write media." },
+    "result": { "type": "string", "description": "Capture: where to write the UiAdapterResultV1. Catalog: where to write the UiDesignCatalogV1." },
+    "sources": {
+      "type": "array",
+      "description": "Catalog only: the distinct design sources of every UI scope.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["provider", "locator"],
+        "properties": { "provider": { "type": "string" }, "locator": { "type": "string" }, "selector": { "type": "string" } }
+      }
+    },
     "scopes": { "type": "array", "items": { "$ref": "#/$defs/scope" } },
     "captures": { "type": "array", "items": { "$ref": "#/$defs/capture" } }
   },

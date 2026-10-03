@@ -32,6 +32,7 @@ func TestMain(m *testing.M) {
 	}
 	languageCacheDirectory = func() string { return cache }
 	code := m.Run()
+	removeAppMapTemplate()
 	_ = os.RemoveAll(cache) // The run's result is known; cleanup is best-effort.
 	os.Exit(code)
 }

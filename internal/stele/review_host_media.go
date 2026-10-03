@@ -88,6 +88,9 @@ func (match *reviewMediaMatch) readLocal() {
 func (backend *diskMCPReviewBackend) ReviewMedia(
 	ctx context.Context, scope ReviewScope, digest string,
 ) (reviewMediaMatch, error) {
+	if scope == appMapMediaScope {
+		return backend.appMapMedia(ctx, digest)
+	}
 	input := mcpReviewInput{Phase: reviewPhaseImplementation, Scope: scope}
 	snapshot, err := backend.GetReview(ctx, input)
 	if err != nil {

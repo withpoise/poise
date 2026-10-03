@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "scope": "ui.components.9b5c1e3f4a6d",
+  "provider": "file",
+  "providerVersion": "1.0.0",
+  "members": [
+    {
+      "key": "book-card",
+      "kind": "component",
+      "title": "Book card",
+      "sourceDigest": "sha256:b1b4650c06f54fbc0062a7a8e2caf85fe11b9abefc5dfbff855df0a370f81f7c",
+      "variants": {
+        "dark": [
+          "render"
+        ],
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/bookcard-light.png",
+          "digest": "sha256:cbedad4e3935a4803be55f6859799e0c0d1a5d3a807102038f6e86418ce6cc73"
+        }
+      },
+      "elements": {
+        "image": 2,
+        "text": 4
+      }
+    },
+    {
+      "key": "button",
+      "kind": "component",
+      "title": "Button",
+      "sourceDigest": "sha256:e7d43b61668ae1f9097402a5f2ee5be8a5e2aeb7b1f314a70f64f1a0b9136bd6",
+      "variants": {
+        "dark": [
+          "render"
+        ],
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "dark": {
+          "locator": "design/button-dark.png",
+          "digest": "sha256:7413816b18b85efb7a4d4e1d4754b2f0b639e97d5936ed3941220285a439e9a3"
+        },
+        "light": {
+          "locator": "design/button-light.png",
+          "digest": "sha256:34b959d9b4cc067949cebb368a74e37b53c74a663d57a542dc5110b18214db67"
+        }
+      },
+      "elements": {
+        "button": 3
+      }
+    }
+  ],
+  "digest": "sha256:4b3ba346f3127ab0bd374d72a70097bd55256c189a9dd65d4450ef6a6ef64a21"
+}

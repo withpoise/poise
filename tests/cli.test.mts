@@ -1611,6 +1611,46 @@ void test("previews a UI mapping before it is approved", async (context: TestCon
   assert.match(verified.stdout, /UI_MAPPING_UNAPPROVED/v);
 });
 
+// @verifies scn.appmap.f89309067527.e2e
+void test("prints the app map and writes it to a file", async (context: TestContext): Promise<void> => {
+  const { root, scope, run }: PlannedUIJourney = await discoveredUIJourney(context, "stele-cli-ui-map-");
+  const summary: SpawnSyncReturns<string> = run(["ui", "map"]);
+  assert.equal(summary.status, 0, summary.stdout + summary.stderr);
+  assert.match(summary.stdout, /· ui map · /v);
+  assert.match(summary.stdout, /2 screens \(0 specified, 2 planned, 0 unspecified\) · 1 flow · 0 components · 0 elements\n/v);
+  assert.match(summary.stdout, /\n {2}checkout {18}2 screens · 1 flow\n/v);
+  assert.match(summary.stdout, /\nGaps: 0 unspecified-screen · 0 inventory-missing · 4 design-missing · 0 capture-missing\nCatalog: absent\n/v);
+
+  const json: SpawnSyncReturns<string> = run(["ui", "map", "--json"]);
+  assert.equal(json.status, 0, json.stdout + json.stderr);
+  const map: unknown = JSON.parse(json.stdout);
+  assert.ok(isRecord(map) && isArray(map.screens) && isArray(map.flows));
+  assert.equal(map.schemaVersion, 1);
+  assert.equal(map.screens.length, 2);
+  const flow: unknown = map.flows[0];
+  assert.ok(isRecord(flow));
+  assert.equal(flow.uiScope, scope);
+
+  const written: SpawnSyncReturns<string> = run(["ui", "map", "--json", "--output-file", "map.json"]);
+  assert.equal(written.status, 0, written.stdout + written.stderr);
+  assert.equal(written.stdout, json.stdout);
+  assert.equal(await fs.readFile(path.join(root, "map.json"), "utf8"), json.stdout);
+});
+
+// @verifies scn.appmap.21d616f25fd9.e2e
+void test("refuses a scoped app map request", async (context: TestContext): Promise<void> => {
+  const { scope, run }: PlannedUIJourney = await discoveredUIJourney(context, "stele-cli-ui-map-scoped-");
+  for (const [args, message] of [
+    [["--change", "checkout"], /--change selects one scope/v],
+    [[scope], /covers the whole project/v],
+  ] as const) {
+    const refused: SpawnSyncReturns<string> = run(["ui", "map", ...args]);
+    assert.equal(refused.status, 2, refused.stdout + refused.stderr);
+    assert.equal(refused.stdout, "");
+    assert.match(refused.stderr, message);
+  }
+});
+
 // @verifies scn.ids.f66a12f01e2d.e2e
 void test("migrates to hidden identities without staling approvals or results", async (context: TestContext): Promise<void> => {
   const { root, run }: PlannedUIJourney = await discoveredUIJourney(context, "stele-cli-migrate-");

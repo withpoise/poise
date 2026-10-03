@@ -1,0 +1,51 @@
+{
+  "projects": [
+    {
+      "project": "projects/bookshop-ui",
+      "commit": {
+        "author": "Stele Fixtures <fixtures@stele.invalid>",
+        "date": "2026-10-01T12:00:00Z",
+        "message": "Bookshop UI fixture"
+      },
+      "ui": [
+        {
+          "args": [
+            "discover",
+            "--specs"
+          ],
+          "exit": 0
+        },
+        {
+          "args": [
+            "capture",
+            "--specs",
+            "ui.browse.7f3a9c1d2e4b",
+            "ui.components.9b5c1e3f4a6d",
+            "ui.details.8a4b0d2e3f5c.book-page"
+          ],
+          "exit": 1
+        },
+        {
+          "args": [
+            "discover",
+            "--change",
+            "reading-list",
+            "ui.readinglist.a0c6d2f4b5e7"
+          ],
+          "exit": 0
+        },
+        {
+          "args": [
+            "catalog"
+          ],
+          "exit": 0
+        }
+      ],
+      "maps": [
+        {
+          "file": "app-map.json"
+        }
+      ]
+    }
+  ]
+}

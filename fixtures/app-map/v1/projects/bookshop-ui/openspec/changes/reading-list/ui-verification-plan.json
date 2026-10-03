@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "changeId": "reading-list",
+  "scopes": [
+    {
+      "id": "ui.readinglist.a0c6d2f4b5e7",
+      "kind": "flow",
+      "links": {
+        "requirements": [
+          "req.readinglist.0d1e2f3a4b5c"
+        ],
+        "scenarios": [
+          "scn.readinglist.1e2f3a4b5c6d",
+          "scn.readinglist.2f3a4b5c6d7e"
+        ]
+      },
+      "title": "Reading list",
+      "design": {
+        "provider": "file",
+        "locator": "design/list-light.png",
+        "digest": "sha256:5255843b27d1c3f8e77a3c8793a9903fdf6673fe9511705f578cb5c91a8335b9"
+      },
+      "entrypoint": {
+        "kind": "web-flow",
+        "ref": "reading-list/keep"
+      },
+      "defaults": {
+        "viewport": {
+          "width": 360,
+          "height": 640,
+          "scale": 2
+        },
+        "locale": "en-US"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "theme": "light"
+        },
+        {
+          "key": "dark",
+          "theme": "dark"
+        }
+      ],
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-09-30",
+        "digest": "sha256:7e754a526a81a83aed7fee23a6837e47053c0bb5683f5b092edeced506ac0657",
+        "inventoryDigest": "sha256:cf183643c0b628b2922b022ba5d9cd3d1832ae62c3e5eda5de056371be750a8c",
+        "via": "cli"
+      }
+    },
+    {
+      "id": "ui.readinglist.b1d7e3a5c6f8",
+      "kind": "surface-set",
+      "links": {
+        "requirements": [
+          "req.readinglist.3a4b5c6d7e8f"
+        ],
+        "scenarios": [
+          "scn.readinglist.4b5c6d7e8f9a"
+        ]
+      },
+      "title": "Reading list privacy",
+      "design": {
+        "provider": "file",
+        "locator": "design/list-light.png",
+        "digest": "sha256:5255843b27d1c3f8e77a3c8793a9903fdf6673fe9511705f578cb5c91a8335b9"
+      },
+      "entrypoint": {
+        "kind": "web",
+        "ref": "reading-list/privacy"
+      },
+      "defaults": {
+        "viewport": {
+          "width": 360,
+          "height": 640,
+          "scale": 2
+        },
+        "locale": "en-US"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "theme": "light"
+        }
+      ]
+    }
+  ]
+}

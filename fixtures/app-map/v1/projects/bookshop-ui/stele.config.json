@@ -1,0 +1,10 @@
+{
+  "ui": {
+    "adapter": {
+      "command": [
+        "node",
+        "scripts/ui-adapter.mjs"
+      ]
+    }
+  }
+}

@@ -60,9 +60,10 @@ type UiRequestCapture struct {
 }
 
 // UiAdapterRequestV1 is the request Stele writes for an external adapter: a
-// discovery of selected scopes or a capture of selected captures, with the
-// safe output locations under artifacts/ui/. Preview is set only for a
-// capture of current inventories whose mappings need not be approved.
+// discovery of selected scopes, a capture of selected captures, or a catalog
+// of the project's designed screens, with the safe output locations under
+// artifacts/ui/. Preview is set only for a capture of current inventories
+// whose mappings need not be approved.
 type UiAdapterRequestV1 struct {
 	SchemaVersion int                `json:"schemaVersion"`
 	Operation     string             `json:"operation"`
@@ -74,6 +75,9 @@ type UiAdapterRequestV1 struct {
 	Result        string             `json:"result,omitempty"`
 	Scopes        []UiRequestScope   `json:"scopes"`
 	Captures      []UiRequestCapture `json:"captures,omitempty"`
+	// Sources are the distinct design sources of every UI scope, only in a
+	// catalog request.
+	Sources []UiCatalogSource `json:"sources,omitempty"`
 }
 
 // uiProcess is one adapter invocation.
@@ -428,6 +432,10 @@ func writeAdapterRequest(root string, request *UiAdapterRequestV1) (string, erro
 	if request.Operation == "capture" {
 		request.OutputDir = media + "/" + name
 		request.Result = results + "/" + name + ".json"
+	}
+	if request.Operation == "catalog" {
+		request.OutputDir = uiCatalogMediaDir + "/" + name
+		request.Result = uiCatalogResults + "/" + name + ".json"
 	}
 	for index := range request.Scopes {
 		if request.Operation == "discover" {
