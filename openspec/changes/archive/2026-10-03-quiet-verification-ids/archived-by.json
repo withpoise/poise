@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "change": "quiet-verification-ids",
+  "digest": "sha256:cdf6174ff8ee157893f4d126c915a1be2ff1a35aa0cee4351473f01edb53fb5e",
+  "revision": "b39fd002762d973ad684e6cdeb3c982322776c8b",
+  "date": "2026-10-03T10:52:37Z",
+  "actor": {
+    "reviewer": "jensvansteen",
+    "via": "agent-confirmed"
+  }
+}
