@@ -242,10 +242,10 @@
           "approval": {
             "approver": "jensvansteen",
             "date": "2026-10-03",
-            "digest": "sha256:1b8006356f99a240fb319d401086641f6aedd250506bb02002031ec7c7e5cf29",
+            "digest": "sha256:30228b99d3f7b25d60220890fb120becc9da451dca7ce169b279a197f424a34c",
             "via": "agent-confirmed",
-            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
-            "decision": "sha256:4b7b56d156ae89856d7815c58687567970904f9c1e79b5df4d59ede847d0b779"
+            "revision": "e2cd371976b9167f4541d66a32c7bccbaae1d848",
+            "decision": "sha256:f170937dfd5116f0092dd930a81df3523c75b3a08892c1186d977c6998435deb"
           }
         }
       ]

@@ -120,10 +120,10 @@
           "approval": {
             "approver": "jensvansteen",
             "date": "2026-10-03",
-            "digest": "sha256:716f47252129b18e24725acfc776a543f48ae747a39ead3616756381412a1d50",
+            "digest": "sha256:0b2af783f6828089f38beb3b2b77cbd235243ef594194cdcb75470363a5973c9",
             "via": "agent-confirmed",
-            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
-            "decision": "sha256:8734b018438ad24caef25f24ab5eb33b6f14ba5bacca07f172d34def4d2a8179"
+            "revision": "e2cd371976b9167f4541d66a32c7bccbaae1d848",
+            "decision": "sha256:d54745a9ce637e8b3d3d4f6a28886e09fcc368408e8749aad58480bae4dc1553"
           }
         }
       ]
@@ -246,10 +246,10 @@
           "approval": {
             "approver": "jensvansteen",
             "date": "2026-10-03",
-            "digest": "sha256:89fd181f25a82ab1ab172fcc74b5cb95206a003126dade1b00183aefa8c30d7d",
+            "digest": "sha256:ebc743d44bc655fcec3c3a4cc1d47aa7ae1c75c34dcf2cd3f6d526049fd22d73",
             "via": "agent-confirmed",
-            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
-            "decision": "sha256:8734b018438ad24caef25f24ab5eb33b6f14ba5bacca07f172d34def4d2a8179"
+            "revision": "e2cd371976b9167f4541d66a32c7bccbaae1d848",
+            "decision": "sha256:d54745a9ce637e8b3d3d4f6a28886e09fcc368408e8749aad58480bae4dc1553"
           }
         }
       ]
@@ -264,10 +264,10 @@
           "approval": {
             "approver": "jensvansteen",
             "date": "2026-10-03",
-            "digest": "sha256:5418f06087f9ce8af2c18b2e2612e7c8eb949b9bcccfebff58f26266b5be9b93",
+            "digest": "sha256:35eee190f95000ac77c537d46b3c2c57e8553b76ca45191f63eb19e5296f8e4a",
             "via": "agent-confirmed",
-            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
-            "decision": "sha256:8734b018438ad24caef25f24ab5eb33b6f14ba5bacca07f172d34def4d2a8179"
+            "revision": "e2cd371976b9167f4541d66a32c7bccbaae1d848",
+            "decision": "sha256:d54745a9ce637e8b3d3d4f6a28886e09fcc368408e8749aad58480bae4dc1553"
           }
         }
       ]
@@ -318,10 +318,10 @@
           "approval": {
             "approver": "jensvansteen",
             "date": "2026-10-03",
-            "digest": "sha256:5c3c8b9d19a1a2f625daf828c75fbf81d2db44e5bd990281121ed5c96cb00c99",
+            "digest": "sha256:8f1b0c8a246a3920c551ead5ea347536f40d9784a1a7bb9213b040cb4b66ac79",
             "via": "agent-confirmed",
-            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
-            "decision": "sha256:8734b018438ad24caef25f24ab5eb33b6f14ba5bacca07f172d34def4d2a8179"
+            "revision": "e2cd371976b9167f4541d66a32c7bccbaae1d848",
+            "decision": "sha256:d54745a9ce637e8b3d3d4f6a28886e09fcc368408e8749aad58480bae4dc1553"
           }
         }
       ]
@@ -386,7 +386,15 @@
           "id": "scn.agentrequests.2b4ba6d867c9.unit",
           "level": "unit",
           "rationale": "Requester identity and terminal-state checks are branches before any write; in process with another reviewer and a done request proves both refusals and no new event.",
-          "placement": "internal/stele/requests_test.go"
+          "placement": "internal/stele/requests_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:f036b83e9cd2c9de8dd9fc21268bea6ae2af32fa05ebd60090175f997f60cbf7",
+            "via": "agent-confirmed",
+            "revision": "e2cd371976b9167f4541d66a32c7bccbaae1d848",
+            "decision": "sha256:d54745a9ce637e8b3d3d4f6a28886e09fcc368408e8749aad58480bae4dc1553"
+          }
         }
       ]
     },
@@ -454,10 +462,10 @@
           "approval": {
             "approver": "jensvansteen",
             "date": "2026-10-03",
-            "digest": "sha256:346b62c0e8eb4e8b9e97c1cd8e913a9c500e901e83be3750fc45ea71189f7147",
+            "digest": "sha256:f1c480c7b8363924f2eb73e06f1f59f0006ca25bfa2f4bfd8bf6c7648d3e2258",
             "via": "agent-confirmed",
-            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
-            "decision": "sha256:8734b018438ad24caef25f24ab5eb33b6f14ba5bacca07f172d34def4d2a8179"
+            "revision": "e2cd371976b9167f4541d66a32c7bccbaae1d848",
+            "decision": "sha256:d54745a9ce637e8b3d3d4f6a28886e09fcc368408e8749aad58480bae4dc1553"
           }
         }
       ]
@@ -472,10 +480,10 @@
           "approval": {
             "approver": "jensvansteen",
             "date": "2026-10-03",
-            "digest": "sha256:7e633d996286834f83fe224d8f325504afd99bd00f84c2c6801ffeb49857af68",
+            "digest": "sha256:635b3afdf2e5c50f5638d8b656e1e5e2be013dec6eef917b3b83834e5a352305",
             "via": "agent-confirmed",
-            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
-            "decision": "sha256:8734b018438ad24caef25f24ab5eb33b6f14ba5bacca07f172d34def4d2a8179"
+            "revision": "e2cd371976b9167f4541d66a32c7bccbaae1d848",
+            "decision": "sha256:d54745a9ce637e8b3d3d4f6a28886e09fcc368408e8749aad58480bae4dc1553"
           }
         }
       ]
@@ -522,7 +530,15 @@
           "id": "scn.agentrequests.ae45d4ff0239.unit",
           "level": "unit",
           "rationale": "Withdrawal is one more transition in the state fold plus a guard in answer; withdrawing a claimed request in process and then answering proves the event, the state, and the refused answer.",
-          "placement": "internal/stele/requests_test.go"
+          "placement": "internal/stele/requests_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:bdc8c9af52056ff8c8995719880dc303676a5f0bfeda18d8b20654122ddbe71f",
+            "via": "agent-confirmed",
+            "revision": "e2cd371976b9167f4541d66a32c7bccbaae1d848",
+            "decision": "sha256:d54745a9ce637e8b3d3d4f6a28886e09fcc368408e8749aad58480bae4dc1553"
+          }
         }
       ]
     },
