@@ -379,3 +379,85 @@ func TestApplySkillActsOnEventsAndRequests(t *testing.T) {
 		"never record an approval or a review decision on a person's behalf",
 	)
 }
+
+// committedReviewFixture is the reviewed example project, committed.
+func committedReviewFixture(t *testing.T) string {
+	t.Helper()
+	root := reviewFixture(t)
+	writeFixture(t, root, ".gitignore", "artifacts/\nnode_modules/\n")
+	gitCommit(t, root)
+	return root
+}
+
+// @verifies scn.agentevents.b017d4093b2f.unit
+func TestEventAndRequestFilesDoNotMakeTheRepositoryDirty(t *testing.T) {
+	root := committedReviewFixture(t)
+	writeFixture(t, root, "openspec/changes/example/events/tracked.json", "{}\n")
+	fixtureGit(t, root, "add", ".")
+	fixtureGit(t, root, "commit", "--quiet", "--message", "an event")
+	if got := wholeReview(t, root, reviewPhaseImplementation); got.Repository.Dirty {
+		t.Fatal("a committed project is dirty")
+	}
+	writeEventFixture(t, root, "example", EventV1{Kind: eventUIApproved, Digest: "sha256:x"},
+		"2026-10-03T10:00:00.000Z")
+	writeFixture(t, root, "openspec/changes/example/events/tracked.json", "{\"edited\":true}\n")
+	writeFixture(t, root, "openspec/changes/example/requests/20261003T100000.000Z-000000000000.json", "{}\n")
+	writeFixture(t, root, "openspec/changes/archive/2026-01-01-old/requests/20261003T100000.000Z-000000000000.json",
+		"{}\n")
+	if _, dirty := gitState(root); dirty {
+		t.Fatal("uncommitted event and request files make the repository dirty")
+	}
+	if got := wholeReview(t, root, reviewPhaseImplementation); got.Repository.Dirty {
+		t.Fatal("the snapshot calls uncommitted event and request files changes")
+	}
+	writeFixture(t, root, "src/demo.mts", readTestFile(t, root, "src/demo.mts")+"// changed\n")
+	if got := wholeReview(t, root, reviewPhaseImplementation); !got.Repository.Dirty {
+		t.Fatal("an edited source file leaves the repository clean")
+	}
+	fixtureGit(t, root, "checkout", "--", "src/demo.mts")
+	writeFixture(t, root, "openspec/changes/example/notes/events.json", "{}\n")
+	if _, dirty := gitState(root); !dirty {
+		t.Fatal("a file that only has events in its name is ignored")
+	}
+}
+
+// @verifies scn.agentevents.d023d98632bd.unit
+func TestANestedProjectIsJudgedByItsOwnPaths(t *testing.T) {
+	repository := t.TempDir()
+	project := filepath.Join(repository, "app")
+	writeFixture(t, project, "openspec/changes/example/proposal.md", "## Why\n\nIt.\n")
+	writeFixture(t, project, "src/a.txt", "a\n")
+	writeFixture(t, repository, "sibling/openspec/changes/example/proposal.md", "## Why\n\nIt.\n")
+	gitCommit(t, repository)
+	revision, dirty := gitState(project)
+	if revision == "" || dirty {
+		t.Fatalf("committed nested project = %q, %v", revision, dirty)
+	}
+	writeFixture(t, project, "openspec/changes/example/events/20261003T100000.000Z-000000000000.json", "{}\n")
+	writeFixture(t, project, "openspec/changes/example/requests/20261003T100000.000Z-000000000000.json", "{}\n")
+	if _, dirty := gitState(project); dirty {
+		t.Fatal("a nested project's event and request files make it dirty")
+	}
+	writeFixture(t, repository, "sibling/openspec/changes/example/events/20261003T100000.000Z-000000000000.json",
+		"{}\n")
+	if _, dirty := gitState(project); !dirty {
+		t.Fatal("a sibling directory's event file was taken for the project's own")
+	}
+}
+
+func TestAnUnreadableGitStatusEntryCountsAsUncommitted(t *testing.T) {
+	for status, want := range map[string]bool{
+		"":                 false,
+		"ab\x00":           true,
+		"?? src/a.txt\x00": true,
+		"?? openspec/changes/x/events/e.json\x00 M openspec/changes/x/requests/r.json\x00": false,
+		" M openspec/changes/x/specs/a/spec.md\x00":                                        true,
+	} {
+		if got := hasUncommittedPaths([]byte(status), ""); got != want {
+			t.Errorf("status %q: uncommitted = %v", status, got)
+		}
+	}
+	if hasUncommittedPaths([]byte("?? app/openspec/changes/x/events/e.json\x00"), "app/") {
+		t.Error("the project prefix was not removed")
+	}
+}

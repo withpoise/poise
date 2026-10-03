@@ -44,7 +44,7 @@ func addMCPCoordinationTools(server *mcp.Server, backend mcpReviewBackend, stder
 	addCoordinationTool(server, backend, stderr, readTool("stele_list_events",
 		"List the project's agent events after a cursor, without waiting", eventsInputSchema()),
 		func(root string, input mcpEventsInput) (any, error) {
-			return ListEvents(root, EventQuery(input))
+			return ListEvents(root, EventQuery{Since: input.Since, Change: input.Change, Kinds: input.Kinds})
 		})
 	addCoordinationTool(server, backend, stderr, readTool("stele_list_requests",
 		"List the requests people made of agents, with their states", requestsInputSchema()),

@@ -376,7 +376,7 @@ func (spy *spyBackend) RecordReview(ctx context.Context, input mcpRecordReviewIn
 	return spy.mcpReviewBackend.RecordReview(ctx, input)
 }
 
-func (spy *spyBackend) ApprovePlan(ctx context.Context, input mcpApprovePlanInput) (ReviewSnapshotV1, error) {
+func (spy *spyBackend) ApprovePlan(ctx context.Context, input mcpApprovePlanInput) (mcpApprovedPlan, error) {
 	spy.count()
 	return spy.mcpReviewBackend.ApprovePlan(ctx, input)
 }

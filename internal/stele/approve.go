@@ -32,6 +32,9 @@ type PlanApprovalResult struct {
 	Rejected  []string
 	Skipped   []string
 	Decisions []PlanDecision
+	// ImplementRequest is the ID of the implement request the approval
+	// opened, or "" when it opened none.
+	ImplementRequest string
 }
 
 type approvalResult = PlanApprovalResult
@@ -238,7 +241,8 @@ func ApprovePlanEntries(request PlanApprovalRequest) (PlanApprovalResult, error)
 	if err != nil || current.Scope.Kind != "change" || len(result.Decisions) == 0 {
 		return result, err
 	}
-	return result, recordPlanEvents(request, current, result)
+	result.ImplementRequest, err = recordPlanEvents(request, current, result)
+	return result, err
 }
 
 // validatePlanApprovalRequest checks a request before any file is read.

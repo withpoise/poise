@@ -489,6 +489,7 @@ func (host *reviewHostHandler) action(response http.ResponseWriter, request *htt
 	}
 	backend := host.config.backend
 	var snapshot ReviewSnapshotV1
+	var payload any
 	switch path {
 	case "api/record":
 		snapshot, err = backend.RecordReview(request.Context(), mcpRecordReviewInput{
@@ -497,21 +498,46 @@ func (host *reviewHostHandler) action(response http.ResponseWriter, request *htt
 			ExpectedDigest: input.ExpectedDigest, Via: actor.Via, Login: actor.Login,
 		})
 	case "api/approve":
-		snapshot, err = backend.ApprovePlan(request.Context(), mcpApprovePlanInput{
+		var approved mcpApprovedPlan
+		approved, err = backend.ApprovePlan(request.Context(), mcpApprovePlanInput{
 			Phase: input.Phase, Scope: input.Scope, Selection: input.Selection, EvidenceIDs: input.EvidenceIDs,
 			Reviewer: reviewer, ExpectedDigest: input.ExpectedDigest, Via: actor.Via, Login: actor.Login,
 			Reject: input.Reject, Skip: input.Skip, Note: input.Note, StartImplementation: input.StartImplementation,
 		})
+		payload = approvalResponse{
+			ReviewSnapshotV1: approved.Snapshot, ImplementRequest: implementRequestOutcome{
+				Opened: approved.ImplementRequest != "", ID: approved.ImplementRequest,
+			},
+		}
 	default:
 		snapshot, err = backend.RunEvidence(request.Context(), mcpRunEvidenceInput{
 			Phase: input.Phase, Scope: input.Scope, Selection: input.Selection,
 			EvidenceIDs: input.EvidenceIDs, Targets: input.Targets, ExpectedDigest: input.ExpectedDigest,
 		}, func(string, float64, float64) {})
 	}
-	host.writeResult(response, snapshot, err)
+	if payload == nil {
+		payload = snapshot
+	}
+	host.writeResult(response, payload, err)
 }
 
-func (host *reviewHostHandler) writeResult(response http.ResponseWriter, snapshot ReviewSnapshotV1, err error) {
+// approvalResponse is the answer of api/approve: the refreshed snapshot, and
+// whether the approval opened an implement request.
+//
+// @implements req.agentrequests.bd97175598f3
+type approvalResponse struct {
+	ReviewSnapshotV1
+	ImplementRequest implementRequestOutcome `json:"implementRequest"`
+}
+
+// implementRequestOutcome says whether an approval opened an implement
+// request, and which.
+type implementRequestOutcome struct {
+	Opened bool   `json:"opened"`
+	ID     string `json:"id,omitempty"`
+}
+
+func (host *reviewHostHandler) writeResult(response http.ResponseWriter, payload any, err error) {
 	var conflict *ReviewConflict
 	switch {
 	case errors.As(err, &conflict) && host.config.workspace:
@@ -527,7 +553,7 @@ func (host *reviewHostHandler) writeResult(response http.ResponseWriter, snapsho
 	case err != nil:
 		writeHostError(response, http.StatusBadRequest, err.Error())
 	default:
-		writeHostJSON(response, snapshot)
+		writeHostJSON(response, payload)
 	}
 }
 

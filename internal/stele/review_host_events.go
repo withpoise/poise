@@ -3,6 +3,9 @@ package stele
 import (
 	"errors"
 	"net/http"
+	"net/url"
+	"strconv"
+	"strings"
 )
 
 // init registers the event and request routes on the workspace host.
@@ -21,15 +24,33 @@ func serveEvents(ctx hostRouteContext, response http.ResponseWriter, request *ht
 		return
 	}
 	query := request.URL.Query()
+	limit, err := eventLimit(query)
+	if err != nil {
+		writeWorkspaceError(response, http.StatusBadRequest, "bad_request", err.Error())
+		return
+	}
 	feed, err := ListEvents(ctx.Root, EventQuery{
 		Since: query.Get("since"), Change: query.Get("change"),
-		Kinds: query["kind"],
+		Kinds: query["kind"], Limit: limit,
 	})
 	if err != nil {
 		writeWorkspaceError(response, http.StatusBadRequest, "bad_request", err.Error())
 		return
 	}
 	writeMachineResponse(response, feed)
+}
+
+// eventLimit reads the optional limit query parameter: a positive whole
+// number, or 0 when absent.
+func eventLimit(query url.Values) (int, error) {
+	if !query.Has("limit") {
+		return 0, nil
+	}
+	limit, err := strconv.Atoi(query.Get("limit"))
+	if err != nil || limit < 1 {
+		return 0, errors.New("limit must be a positive whole number")
+	}
+	return limit, nil
 }
 
 // allowHostGet accepts only GET and HEAD.
@@ -60,7 +81,12 @@ func serveRequests(ctx hostRouteContext, response http.ResponseWriter, request *
 	if request.Method != http.MethodPost {
 		if allowHostGet(response, request) {
 			query := request.URL.Query()
-			writeMachineResponse(response, ListRequests(ctx.Root, query.Get("change"), query["state"]))
+			list := ListRequests(ctx.Root, query.Get("change"), query["state"])
+			viewer := hostViewer(ctx, query.Get("reviewer"))
+			for index := range list.Requests {
+				markWithdrawable(&list.Requests[index], viewer)
+			}
+			writeMachineResponse(response, list)
 		}
 		return
 	}
@@ -76,7 +102,7 @@ func serveRequests(ctx hostRouteContext, response http.ResponseWriter, request *
 		Root: ctx.Root, Change: input.Change, Phase: input.Phase, Kind: input.Kind, Target: input.Target,
 		Note: input.Note, Digest: input.Digest, Requester: requester,
 	})
-	writeRequestResult(response, created, err)
+	writeRequestResult(response, created, requester, err)
 }
 
 // hostWithdrawInput is the body of a withdrawal.
@@ -102,7 +128,7 @@ func serveWithdrawRequest(ctx hostRouteContext, response http.ResponseWriter, re
 		return
 	}
 	withdrawn, err := WithdrawRequest(RequestAction{Root: ctx.Root, Request: input.Request, Actor: requester})
-	writeRequestResult(response, withdrawn, err)
+	writeRequestResult(response, withdrawn, requester, err)
 }
 
 // hostRequester is who asks through the host: a remote request's mapped
@@ -113,9 +139,24 @@ func hostRequester(ctx hostRouteContext, response http.ResponseWriter, named str
 	return EventActor{Via: actor.Via, Name: actor.Reviewer, Login: actor.Login}, allowed
 }
 
-// writeRequestResult answers a request operation: the request, a conflict
-// with the current digest, 409 for a refusal, or 400.
-func writeRequestResult(response http.ResponseWriter, listed ListedRequest, err error) {
+// hostViewer is who reads through the host: the identity a remote login
+// maps to, otherwise the reviewer the browser names, otherwise the
+// project's Git user, as for the operations that write.
+func hostViewer(ctx hostRouteContext, named string) EventActor {
+	if ctx.Actor.Reviewer != "" {
+		return EventActor{Via: ctx.Actor.Via, Name: ctx.Actor.Reviewer, Login: ctx.Actor.Login}
+	}
+	name := strings.TrimSpace(named)
+	if name == "" {
+		name = gitUserName(ctx.Root)
+	}
+	return EventActor{Via: ctx.Actor.Via, Name: name}
+}
+
+// writeRequestResult answers a request operation: the request as the
+// viewer sees it, a conflict with the current digest, 409 for a refusal, or
+// 400.
+func writeRequestResult(response http.ResponseWriter, listed ListedRequest, viewer EventActor, err error) {
 	var conflict *ReviewConflict
 	var refused *RequestRefusedError
 	switch {
@@ -126,6 +167,7 @@ func writeRequestResult(response http.ResponseWriter, listed ListedRequest, err 
 	case err != nil:
 		writeWorkspaceError(response, http.StatusBadRequest, "bad_request", err.Error())
 	default:
+		markWithdrawable(&listed, viewer)
 		writeMachineResponse(response, listed)
 	}
 }

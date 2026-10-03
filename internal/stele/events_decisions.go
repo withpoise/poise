@@ -47,12 +47,15 @@ func changeEventDirectory(root, change string) string {
 }
 
 // recordPlanEvents writes the plan.approved and plan.rejected events of the
-// decisions one approval recorded, and opens one implement request when an
-// approval asks an agent to start. The caller holds the mutation lock.
+// decisions one approval recorded. When the approval asks an agent to start
+// it also opens one implement request and returns its ID. The caller holds
+// the mutation lock.
 //
 // @implements req.agentevents.a1f2e9204986
 // @implements req.agentrequests.bd97175598f3
-func recordPlanEvents(request PlanApprovalRequest, current ReviewSnapshotV1, result PlanApprovalResult) error {
+func recordPlanEvents(
+	request PlanApprovalRequest, current ReviewSnapshotV1, result PlanApprovalResult,
+) (string, error) {
 	change := current.Scope.ID
 	directory := changeEventDirectory(request.Root, change)
 	intent := startIntent(request.Root, request.StartImplementation)
@@ -86,22 +89,22 @@ func recordPlanEvents(request PlanApprovalRequest, current ReviewSnapshotV1, res
 		}
 		for _, event := range events {
 			if _, err := appendEvent(request.Root, directory, event); err != nil {
-				return err
+				return "", err
 			}
 		}
 	}
 	if starter == nil {
-		return nil
+		return "", nil
 	}
 	// The decision was just composed from the same change; its plan review composes.
 	snapshot, _ := ComposeReviewSnapshot(request.Root, ReviewRequest{
 		Phase: reviewPhasePlan, Scope: ReviewScope{Kind: "change", ID: change},
 	})
-	_, err := storeRequest(request.Root, RequestV1{
+	opened, err := storeRequest(request.Root, RequestV1{
 		Change: change, Kind: requestImplement, Phase: reviewPhasePlan, Target: RequestTarget{Kind: "change"},
 		Note: "Start implementation after plan approval", Digest: snapshot.Digest, Requester: *starter,
 	}, snapshot.Revision)
-	return err
+	return opened.ID, err
 }
 
 // recordChangeEvent writes one event of a change decision. Decisions about

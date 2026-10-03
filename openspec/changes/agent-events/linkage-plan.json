@@ -205,7 +205,7 @@
         {
           "id": "scn.agentevents.6d27ba9cdda4.unit",
           "level": "unit",
-          "rationale": "The default is read from configuration into the session document; the httptest session handler over three fixture configurations proves the three outcomes without a browser.",
+          "rationale": "The default is read from configuration into the session document; the httptest session handler over a start, an absent, an invalid, and an unreadable configuration proves each outcome without a browser.",
           "placement": "internal/stele/review_host_workspace_test.go, beside the session tests"
         }
       ]

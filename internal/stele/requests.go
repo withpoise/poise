@@ -97,8 +97,11 @@ type ListedRequest struct {
 	DigestCurrent bool           `json:"digestCurrent"`
 	Claimant      *EventActor    `json:"claimant,omitempty"`
 	Answer        *RequestAnswer `json:"answer,omitempty"`
-	archived      bool
-	directory     string
+	// CanWithdraw is whether the viewer a host answers for may withdraw the
+	// request; listings without a viewer leave it out.
+	CanWithdraw *bool `json:"canWithdraw,omitempty"`
+	archived    bool
+	directory   string
 }
 
 // RequestList is what `stele requests --json` prints.
@@ -561,18 +564,38 @@ func answerAllowed(action RequestAction, request RequestV1) error {
 // @implements req.agentrequests.bdf673fbd51d
 func WithdrawRequest(action RequestAction) (ListedRequest, error) {
 	return requestTransition(action, func(request *ListedRequest) error {
-		requester := request.Requester
 		switch {
-		case requester.Name != strings.TrimSpace(action.Actor.Name) ||
-			(requester.Via == remoteReviewVia && requester.Login != action.Actor.Login):
-			return refuseRequest("only %s, who asked, withdraws request %s", requester.Name, request.ID)
-		case request.State != requestOpen && request.State != requestStale && request.State != requestClaimed:
+		case !requesterIs(request.Requester, action.Actor):
+			return refuseRequest("only %s, who asked, withdraws request %s", request.Requester.Name, request.ID)
+		case !withdrawableState(request.State):
 			return refuseRequest("request %s is %s", request.ID, request.State)
 		}
 		return nil
 	}, func(request ListedRequest) EventV1 {
 		return EventV1{Kind: eventRequestWithdrawn, Digest: request.Digest}
 	})
+}
+
+// requesterIs reports whether actor is the person who made a request: the
+// same reviewer name, and for a remote request also the same login.
+func requesterIs(requester, actor EventActor) bool {
+	return requester.Name == strings.TrimSpace(actor.Name) &&
+		(requester.Via != remoteReviewVia || requester.Login == actor.Login)
+}
+
+// withdrawableState reports whether a request in this state may still be
+// withdrawn.
+func withdrawableState(state string) bool {
+	return state == requestOpen || state == requestStale || state == requestClaimed
+}
+
+// markWithdrawable sets canWithdraw on a request for the viewer, by the
+// rule of withdrawal itself.
+//
+// @implements req.agentrequests.9d7e3ab6aaa8
+func markWithdrawable(request *ListedRequest, viewer EventActor) {
+	can := requesterIs(request.Requester, viewer) && withdrawableState(request.State)
+	request.CanWithdraw = &can
 }
 
 // claimedRequestOf names a claimed request of a change, or returns "".
