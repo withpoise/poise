@@ -61,6 +61,13 @@ func (fake *fakeGitHub) serve(response http.ResponseWriter, request *http.Reques
 	}
 	var body map[string]any
 	_ = json.NewDecoder(request.Body).Decode(&body)
+	// GitHub refuses a check run whose output carries "annotations": null.
+	if output, ok := body["output"].(map[string]any); ok {
+		if annotations, present := output["annotations"]; present && annotations == nil {
+			http.Error(response, "For 'properties/annotations', nil is not an array.", http.StatusUnprocessableEntity)
+			return
+		}
+	}
 	path := request.URL.Path
 	switch {
 	case request.Method == http.MethodGet && strings.HasSuffix(path, "/check-runs"):
