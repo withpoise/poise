@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import { spawn, spawnSync, type SpawnSyncReturns } from "node:child_process";
+import { spawn, spawnSync, type ChildProcessWithoutNullStreams, type SpawnSyncReturns } from "node:child_process";
 import { createHash } from "node:crypto";
 import { promises as fs } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
+import readline from "node:readline";
 import { pathToFileURL } from "node:url";
 import test, { type TestContext } from "node:test";
 
@@ -2374,4 +2375,81 @@ void test("shows an archived change's sources on the current specification", asy
   assert.equal(legacyReference.resolve, "legacy:app/models/rent.rb#L10-L42");
   assert.equal(legacyReference.title, "app/models/rent.rb:10-42");
   assert.match(legacyReference.digest ?? "", /^sha256:[0-9a-f]{64}$/v);
+});
+
+interface RunningHost {
+  readonly address: string;
+  readonly stop: () => Promise<void>;
+}
+
+// startWorkspaceHost runs `stele open --workspace` over a project with a
+// local renderer build, and resolves with the page URL it printed.
+async function startWorkspaceHost(context: TestContext, root: string): Promise<RunningHost> {
+  const renderer: string = await fs.mkdtemp(path.join(os.tmpdir(), "stele-cli-renderer-"));
+  context.after((): Promise<void> => fs.rm(renderer, { recursive: true }));
+  for (const entry of ["full", "workspace"]) {
+    await fs.mkdir(path.join(renderer, entry), { recursive: true });
+    await fs.writeFile(path.join(renderer, entry, "index.js"), "export function mount() {}\n");
+    await fs.writeFile(path.join(renderer, entry, "stylex.css"), "body { margin: 0 }\n");
+  }
+  const child: ChildProcessWithoutNullStreams = spawn(
+    "dist/stele",
+    ["open", "--workspace", "--no-browser", "--root", root, "--renderer", renderer],
+    { cwd: ROOT, env: testEnvironment() },
+  );
+  let stderr = "";
+  child.stderr.setEncoding("utf8").on("data", (chunk: string): void => {
+    stderr += chunk;
+  });
+  const exited = new Promise<number | null>((resolve: (code: number | null) => void): void => {
+    child.on("exit", resolve);
+  });
+  const address: string = await new Promise((resolve: (line: string) => void, reject: (error: Error) => void): void => {
+    const timer: NodeJS.Timeout = setTimeout((): void => {
+      reject(new Error(`stele open printed no URL: ${stderr}`));
+    }, 30_000);
+    readline.createInterface({ input: child.stdout }).once("line", (line: string): void => {
+      clearTimeout(timer);
+      resolve(line);
+    });
+  });
+  const stop: () => Promise<void> = async (): Promise<void> => {
+    child.kill("SIGINT");
+    await exited;
+  };
+  context.after(stop);
+  return { address, stop };
+}
+
+async function hostBody(address: string, route: string): Promise<string> {
+  const response: Response = await fetch(new URL(route, address));
+  const body: string = await response.text();
+  assert.equal(response.status, 200, body);
+  return body;
+}
+
+// @verifies scn.workspaceperformance.144f00ccf064.e2e
+void test("serves the edited project from a running workspace host", async (context: TestContext): Promise<void> => {
+  const root: string = await passingFixture(context);
+  const host: RunningHost = await startWorkspaceHost(context, root);
+  assert.match(host.address, /^http:\/\/127\.0\.0\.1:\d+\/[0-9a-f]{64}\/$/v);
+  const routes: readonly string[] = ["api/changes", "api/project", "api/project?outline=1"];
+  const first: readonly string[] = await Promise.all(routes.map((route: string): Promise<string> => hostBody(host.address, route)));
+  assert.deepEqual(
+    await Promise.all(routes.map((route: string): Promise<string> => hostBody(host.address, route))),
+    first,
+    "an unchanged project is answered with the same bytes",
+  );
+  assert.match(first[0] ?? "", /"tasks":\{"done":0,"total":0\}/v);
+  await fs.writeFile(path.join(root, "openspec/changes/example/tasks.md"), "## 1. Work\n\n- [x] 1.1 Done\n- [ ] 1.2 Next\n");
+  const changes: string = await hostBody(host.address, "api/changes");
+  assert.match(changes, /"tasks":\{"done":1,"total":2\}/v);
+  const edited: SpawnSyncReturns<string> = cli(["project", "--json", "--root", root]);
+  assert.equal(edited.status, 0, edited.stderr);
+  assert.equal(
+    (await hostBody(host.address, "api/project")).trimEnd(),
+    edited.stdout.trimEnd(),
+    "the host gives the bytes of the command line",
+  );
+  await host.stop();
 });
