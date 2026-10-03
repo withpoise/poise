@@ -41,6 +41,9 @@ type TestRunnerConfig struct {
 	Markers []string `json:"markers,omitempty"`
 	// Env adds environment variables to the runner's processes.
 	Env map[string]string `json:"env,omitempty"`
+	// Exclusive keeps the entry's batches from running at the same time as
+	// any other exclusive batch.
+	Exclusive bool `json:"exclusive,omitempty"`
 	// Target is the test target of every file a swift or xcodebuild entry
 	// matches; Scheme, Destination, Project, and Workspace configure an
 	// xcodebuild entry.

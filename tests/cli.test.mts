@@ -543,6 +543,54 @@ void test("keeps evidence current when unrelated files change", async (context: 
   assert.match(human.stdout, /stale: src\/money\.mts changed; run again/v);
 });
 
+// @verifies scn.execution.31edcff8dabc.e2e
+void test("keeps current passing results and runs the rest", async (context: TestContext): Promise<void> => {
+  const root: string = await fs.mkdtemp(path.join(os.tmpdir(), "stele-cli-keep-"));
+  context.after((): Promise<void> => fs.rm(root, { recursive: true }));
+  await writeProjectFile(root, "package.json", ['{ "type": "module" }', ""]);
+  await writeProjectFile(root, "openspec/changes/cart/specs/cart/spec.md", [
+    "### Requirement: Total a cart", "Verification-ID: req.cart.0123456789ab",
+    "#### Scenario: Add the prices", "Verification-ID: scn.cart.111111111111",
+    "#### Scenario: Round the total", "Verification-ID: scn.cart.222222222222",
+    "",
+  ]);
+  await writeProjectFile(root, "src/cart.mts", [
+    "// @" + "implements req.cart.0123456789ab",
+    "export function total(prices: readonly number[]): number { return prices.reduce((a, b) => a + b, 0); }",
+    "",
+  ]);
+  await writeProjectFile(root, "src/round.mts", ["export function round(value: number): number { return value; }", ""]);
+  // Each test appends its name to runs.txt, so the journey sees which tests ran.
+  const counted = (name: string, anchor: string, imports: string): string[] => [
+    'import fs from "node:fs";',
+    'import test from "node:test";',
+    imports,
+    "// @" + "verifies " + anchor,
+    `void test("${name}", (): void => { fs.appendFileSync("runs.txt", "${name}\\n"); });`,
+    "",
+  ];
+  await writeProjectFile(root, "tests/add.test.mts",
+    counted("adds", "scn.cart.111111111111.unit", 'import { total } from "../src/cart.mts"; void total;'));
+  await writeProjectFile(root, "tests/round.test.mts",
+    counted("rounds", "scn.cart.222222222222.unit", 'import { round } from "../src/round.mts"; void round;'));
+  const runs = async (): Promise<string[]> => {
+    const content: string = await fs.readFile(path.join(root, "runs.txt"), "utf8").catch((): string => "");
+    await fs.rm(path.join(root, "runs.txt"), { force: true });
+    return content.split("\n").filter((line: string): boolean => line !== "").sort();
+  };
+  const first: SpawnSyncReturns<string> = cli(["test", "--root", root, "--change", "cart"]);
+  assert.equal(first.status, 0, first.stdout + first.stderr);
+  assert.deepEqual(await runs(), ["adds", "rounds"]);
+
+  await writeProjectFile(root, "src/round.mts", ["export function round(value: number): number { return Math.round(value); }", ""]);
+  const second: SpawnSyncReturns<string> = cli(["test", "--root", root, "--change", "cart", "--color", "never"]);
+  assert.equal(second.status, 0, second.stdout + second.stderr);
+  assert.deepEqual(await runs(), ["rounds"]);
+  assert.match(second.stdout, /2\/2 passed · 1 kept/v);
+  const verified: SpawnSyncReturns<string> = cli(["verify", "--root", root, "--change", "cart", "--json"]);
+  assert.equal(parseVerificationReport(verified.stdout).stages.execution.status, "passed");
+});
+
 // @verifies scn.ids.83b2e0efd623.e2e
 void test("inserts and checks verification IDs", async (context: TestContext): Promise<void> => {
   const root: string = await fs.mkdtemp(path.join(os.tmpdir(), "stele-cli-ids-"));
@@ -1858,7 +1906,7 @@ void test("stores what a test run records automatically", async (context: TestCo
   const evidence: string = await fs.readFile(path.join(root, "artifacts/test-results.json"), "utf8");
   assert.match(evidence, new RegExp(`"remote": \\{\\n\\s+"endpoint": "${storage.endpoint}",\\n\\s+"bucket": "stele-artifacts",\\n\\s+"key": "${key}"`, "v"));
 
-  const second: CommandResult = await runAsync(["test", "--change", "checkout", "--root", root], environment);
+  const second: CommandResult = await runAsync(["test", "--change", "checkout", "--root", root, "--force"], environment);
   assert.equal(second.status, 0, second.stdout + second.stderr);
   assert.deepEqual(storage.requests.slice(2), [`HEAD ${key}`]);
   assert.match(await fs.readFile(path.join(root, "artifacts/test-results.json"), "utf8"), /"outcome": "passed"/v);

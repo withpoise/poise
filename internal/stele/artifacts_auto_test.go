@@ -80,7 +80,7 @@ func storedAttachments(t *testing.T, root string) []TestAttachment {
 func TestAutomaticUploadStoresWhatATestRunRecords(t *testing.T) {
 	fake := newFakeS3(t)
 	root := autoUploadProject(t, fake, "", 3)
-	code, stdout, stderr := runCommand(t, "test", "--root", root, "--color", "never")
+	code, stdout, stderr := runCommand(t, "test", "--root", root, "--color", "never", "--force")
 	if code != 0 || strings.Contains(stderr, "warning") {
 		t.Fatalf("first run = %d\n%s%s", code, stdout, stderr)
 	}
@@ -98,7 +98,7 @@ func TestAutomaticUploadStoresWhatATestRunRecords(t *testing.T) {
 		}
 	}
 	fake.with(func() { fake.log = nil })
-	code, stdout, stderr = runCommand(t, "test", "--root", root, "--color", "never")
+	code, stdout, stderr = runCommand(t, "test", "--root", root, "--color", "never", "--force")
 	requests = fake.requests()
 	if code != 0 || len(requests) != 3 || strings.Contains(strings.Join(requests, " "), "PUT") {
 		t.Fatalf("second run = %d %v\n%s%s", code, requests, stdout, stderr)
@@ -130,7 +130,7 @@ func TestAutomaticUploadWarnsAndKeepsTheOutcome(t *testing.T) {
 		"AWS_ACCESS_KEY_ID": fakeAccessKey, "AWS_SECRET_ACCESS_KEY": fakeSecretKey, "GITHUB_ACTIONS": "true",
 		"AWS_SESSION_TOKEN": fakeSessionToken,
 	})
-	code, _, stderr := runCommand(t, "test", "--root", root, "--color", "never")
+	code, _, stderr := runCommand(t, "test", "--root", root, "--color", "never", "--force")
 	digest := uiContentDigest([]byte(autoAttachments[0].content))
 	if code != 0 || !strings.Contains(stderr, "stele: warning: artifact not stored: failed "+digest+
 		" test-results/pays/video.webm — HTTP 503") ||
@@ -142,7 +142,7 @@ func TestAutomaticUploadWarnsAndKeepsTheOutcome(t *testing.T) {
 	}
 	fake.with(func() { fake.log = nil })
 	artifactLookup = fakeEnvironment(map[string]string{"AWS_ACCESS_KEY_ID": fakeAccessKey})
-	code, _, stderr = runCommand(t, "test", "--root", root, "--color", "never")
+	code, _, stderr = runCommand(t, "test", "--root", root, "--color", "never", "--force")
 	if code != 0 || len(fake.requests()) != 0 || !strings.Contains(stderr, "AWS_SECRET_ACCESS_KEY is not set") ||
 		!strings.Contains(stderr, "1 artifact not stored") || strings.Contains(stderr, "::warning") {
 		t.Fatalf("missing secret = %d %v\n%s", code, fake.requests(), stderr)
@@ -181,7 +181,7 @@ func TestAutomaticUploadCanBeRequiredOrManual(t *testing.T) {
 	fake := newFakeS3(t)
 	root := autoUploadProject(t, fake, artifactUploadRequired, 2)
 	artifactLookup = fakeEnvironment(map[string]string{})
-	code, _, stderr := runCommand(t, "test", "--root", root, "--color", "never")
+	code, _, stderr := runCommand(t, "test", "--root", root, "--color", "never", "--force")
 	if code != 1 || len(fake.requests()) != 0 || !strings.Contains(stderr, "2 artifacts not stored") {
 		t.Fatalf("required without credentials = %d\n%s", code, stderr)
 	}

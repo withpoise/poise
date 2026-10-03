@@ -98,6 +98,11 @@ type testRequest struct {
 	// cancel, when set, stops the run: the language server sets it, the CLI
 	// never does. A cancelled run writes no evidence.
 	cancel context.Context
+	// keep keeps the stored executions that are still current instead of
+	// running their tests again; jobs is how many batches may run at once,
+	// one when unset.
+	keep bool
+	jobs int
 	// warnings receives the warnings of the automatic artifact upload; nil
 	// writes them to standard error.
 	warnings io.Writer
@@ -124,6 +129,8 @@ type testRun struct {
 	incomplete []batchEvent
 	// storage is what the automatic artifact upload after the run did.
 	storage *artifactAutoUpload
+	// kept is how many stored executions the run kept as current.
+	kept int
 }
 
 // @implements req.execution.f9056cdc6fe6
@@ -171,18 +178,21 @@ func runScopeTests(request testRequest) (testRun, error) {
 		observer = silentProgress{}
 	}
 	inputDigest := inputs.repositorySet().Digest
-	executions, incomplete := executeCancellableGroups(request.cancel, root, selectedGroups, inputDigest, observer,
-		parsed)
+	toRun, kept := keepCurrent(request, selectedGroups, recorded, observer)
+	run.kept = len(kept)
+	ran, incomplete := executeCancellableGroups(request.cancel, root, toRun, inputDigest, observer, parsed,
+		request.jobs)
 	if request.cancel != nil && request.cancel.Err() != nil {
 		return testRun{}, errRunCancelled
 	}
 	revision, _ := gitState(root)
-	for index := range executions {
-		recorded.stamp(&executions[index], revision)
+	for index := range ran {
+		recorded.stamp(&ran[index], revision)
 	}
 	if request.scope.storage != nil {
-		digestAttachments(root, executions)
+		digestAttachments(root, ran)
 	}
+	executions := mergeKept(selectedGroups, ran, kept)
 	run.parsed, run.incomplete = parsed, incomplete
 	if run.targeted {
 		run.selected = executions
@@ -191,9 +201,34 @@ func runScopeTests(request testRequest) (testRun, error) {
 	run, err = storeRun(request, inputs, run, groups, executions, recorded)
 	if err == nil && request.evidencePath != "" {
 		run.storage = uploadRecorded(root, request.evidencePath, request.scope.storage,
-			attachmentDigests(executions), request.warnings)
+			attachmentDigests(ran), request.warnings)
 	}
 	return run, err
+}
+
+// keepCurrent returns the groups a run must run and, when the run keeps
+// current results, the stored executions it keeps, and shows their count.
+func keepCurrent(request testRequest, groups []testGroup, recorded recordedInputs, observer testObserver) (
+	[]testGroup, []TestExecution,
+) {
+	if !request.keep {
+		return groups, nil
+	}
+	toRun, kept := keptResults(groups, readStoredEvidence(request), recorded)
+	if observer, shows := observer.(keptObserver); shows {
+		observer.kept(len(kept))
+	}
+	return toRun, kept
+}
+
+// readStoredEvidence reads the evidence file a run writes or merges into, or
+// returns empty evidence without one.
+func readStoredEvidence(request testRequest) Evidence {
+	var stored Evidence
+	if request.evidencePath != "" {
+		readJSON(resolveWithin(request.root, request.evidencePath), &stored)
+	}
+	return stored
 }
 
 // storeRun assembles a run's evidence with the stored executions a targeted
@@ -536,7 +571,7 @@ func executeTestGroups(
 	observer testObserver,
 	parsed ParsedSpecs,
 ) ([]TestExecution, []batchEvent) {
-	return executeCancellableGroups(notCancellable, root, groups, inputDigest, observer, parsed)
+	return executeCancellableGroups(notCancellable, root, groups, inputDigest, observer, parsed, defaultJobs)
 }
 
 // executeCancellableGroups runs the groups like executeTestGroups; a set
@@ -548,8 +583,9 @@ func executeCancellableGroups(
 	inputDigest string,
 	observer testObserver,
 	parsed ParsedSpecs,
+	jobs int,
 ) ([]TestExecution, []batchEvent) {
-	reporter := groupReporter{observer: observer, titles: make(map[string]string), cancel: cancel}
+	reporter := groupReporter{observer: observer, titles: make(map[string]string), cancel: cancel, jobs: max(jobs, 1)}
 	for _, requirement := range parsed.Requirements {
 		for _, scenario := range requirement.Scenarios {
 			reporter.titles[scenario.ID] = scenario.Title
@@ -576,6 +612,8 @@ type groupReporter struct {
 	titles   map[string]string
 	// cancel is the run's cancel context, nil when the run cannot be cancelled.
 	cancel context.Context
+	// jobs is how many batches may run at once.
+	jobs int
 }
 
 // cancelled reports whether the run was cancelled.

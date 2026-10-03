@@ -74,12 +74,11 @@ The following runs SHALL NOT run a selected test again when its stored execution
 A stored execution is current when all of these hold:
 
 - it passed;
-- it names exactly the scenarios and evidence entries that the test's anchors name now;
-- it is not stale by the requirement "Bind evidence to verified inputs".
+- its recorded input set is the one the test would run with now, so it is not stale by the requirement "Bind evidence to verified inputs", and an anchor added to or removed from the test, which edits the test file, makes it run again.
 
-The run SHALL read stored executions from the evidence file that it writes or merges into. It SHALL keep each current execution in the evidence it writes, unchanged: its outcome, its recorded input set, its revision, and its attachments. It SHALL report how many results it kept.
+The run SHALL read stored executions from the evidence file that it writes or merges into. It SHALL keep each current execution in the evidence it writes with its outcome, its recorded input set, its revision, and its attachments unchanged, naming the scenarios and evidence entries the test proves in the run's scope, as a new execution would. It SHALL report how many results it kept.
 
-`--force` SHALL run every selected test, current or not. A test that a positional selection names SHALL always run. A stored execution that failed, is stale, or names other scenarios or evidence entries SHALL be run again.
+`--force` SHALL run every selected test, current or not. A test that a positional selection names SHALL always run. A stored execution that failed or is stale SHALL be run again.
 
 #### Scenario: Keep a current passing result and run the rest
 Verification-ID: scn.execution.31edcff8dabc

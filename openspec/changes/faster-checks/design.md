@@ -47,18 +47,21 @@ A profile of `go test -race -json ./internal/stele` on this Mac (10 cores) on 20
 
 ## Decisions
 
-### D1. Keep a stored execution when it passed, names the same evidence, and is current
+### D1. Keep a stored execution when it passed with the inputs its test has now
 
-Before it runs anything, `runScopeTests` reads the evidence file it will write or merge into. It does this even for the first scope of `--all`, which writes a fresh file. It judges the stored executions with the existing `inputs.judge`. A selected group is kept when its stored execution meets all of these:
+Before it runs anything, `runScopeTests` reads the evidence file it will write or merge into. It does this even for the first scope of `--all`, which writes a fresh file. A selected group is kept when its stored execution passed and its recorded input digest equals the digest `recordInputs` just computed for the group.
 
-- it passed;
-- it has exactly the group's scenario IDs and evidence IDs;
-- it is not stale.
+That is stricter than "not stale", and deliberately so. A recorded set is judged from its recorded seeds, while the comparison here uses the group's seeds today. A test that now proves a requirement with other implementing files gets a different set, and so runs again rather than being bound to inputs that miss those files.
 
-Kept executions are copied into the run's executions unchanged, including their recorded input set reference, revision, and attachments. `recorded.stamp` skips them, and `referencedInputSets` keeps their input sets from the stored file. They appear in progress as kept, never as started.
+- **Anchors.** An anchor added to or removed from a test edits the test file, which is in every input set, so such a test always runs again. This is why the requirement needs no separate comparison of scenario and evidence IDs.
+- **What a kept execution carries.** It keeps its outcome, recorded input set, revision, and attachments. It names the group's scenarios and evidence entries, as a new execution would, so a test kept by the second scope of `--all` names that scope's scenarios.
+- **Stamping and storage.** `recorded.stamp` and the attachment upload skip kept executions. Their input set is the computed one, so it is written with the evidence.
+- **Progress.** Kept executions appear in progress as kept, never as started.
+
+*Implementation note:* the plan compared the stored execution's scenario and evidence IDs with the group's. That broke keeping across `--all` scopes, where each scope names only its own scenarios. Since every anchor edit changes the digest anyway, the requirement's wording was changed to the input-set condition during implementation. No scenario's wording changed, so no approval went stale.
 
 - **When keeping applies.** Keeping is on for scope runs: `stele test` without positional selections, `validate`, and `check`, including `--all` and `--target`. A positional selection means "run this", so it always runs. The language server and the MCP run tool name their tests, so they never keep.
-- **Why only passing results.** A current failure would usually fail again. But a rerun is what a developer wants after fixing an environment, so it is not skipped. A test that newly carries an evidence entry must run, so that the entry gets its own execution.
+- **Why only passing results.** A current failure would usually fail again. But a rerun is what a developer wants after fixing an environment, so it is not skipped.
 - **`--force`** turns keeping off for one command.
 
 Alternatives considered:
@@ -111,6 +114,12 @@ The expected wall time is about the slowest shard. The 65-second snapshot test p
 - Each shard keeps its own 20-minute limit.
 - `package.json`'s `test:go` and `test:package` get `-timeout=30m`.
 - AGENTS.md says why: the race detector and a loaded maintainer Mac make Go's default ten minutes a source of false failures. A timeout should stop a hung test, not a slow machine.
+
+*Measured* on 2026-10-03, on this Mac with other agents building at a load average of 9 to 20, over three `npm run verify` runs:
+
+- The four shards took 2m11s to 4m43s each, and the slowest shard is the core's wall time.
+- Before, `go test -race ./internal/stele` alone took 12m36s (756 s) under the same load.
+- The whole `npm run verify` now takes 5m36s to 8m06s.
 
 Alternative considered: `t.Parallel` in the slow tests. Rejected. Most slow tests replace package-level seams, so making them parallel means rewriting them to inject their dependencies. That is a larger and riskier change than sharding, which needs no test edits.
 

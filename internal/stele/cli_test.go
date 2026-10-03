@@ -1135,7 +1135,7 @@ func TestAnnotationsLeaveOutputAndExitCodeUnchanged(t *testing.T) {
 	fakeClock(t)
 	root := danglingAnchorFixture(t)
 	recordTests(t)
-	arguments := []string{"validate", "--change", "example", "--root", root}
+	arguments := []string{"validate", "--change", "example", "--root", root, "--force"}
 	stubEnvironment(t, nil)
 	plainCode, plainStdout, plainStderr := runCommand(t, arguments...)
 	stubEnvironment(t, map[string]string{"GITHUB_ACTIONS": "true"})
@@ -1198,8 +1198,8 @@ func TestAllScopesSummary(t *testing.T) {
 		"  ✓ PASSED  change example · 1 warning\n",
 		"✗ FAILED  1 of 3 scopes failed: change broken\n",
 	)
-	assertOrdered(t, stderr, "[current specifications] OpenSpec strict validation: passed",
-		"[change broken] OpenSpec strict validation: passed", "[change example] test execution:")
+	assertOrdered(t, stderr, "[current specifications 1/3] OpenSpec strict validation: passed",
+		"[change broken 2/3] OpenSpec strict validation: passed", "[change example 3/3] test execution:")
 
 	writeFixture(t, root, "openspec/changes/draft/proposal.md", "## Why\n")
 	_, stdout, _ = runCommand(t, "validate", "--all", "--root", root)
@@ -1328,7 +1328,7 @@ func TestSummaryIsAppendedToTheStepSummary(t *testing.T) {
 	fakeClock(t)
 	root := allScopesFixture(t)
 	recordTests(t)
-	arguments := []string{"check", "--change", "example", "--root", root}
+	arguments := []string{"check", "--change", "example", "--root", root, "--force"}
 	stubEnvironment(t, nil)
 	plainCode, plainStdout, _ := runCommand(t, append(arguments, "--summary-file", "summary.md")...)
 	step := filepath.Join(root, "step.md")
