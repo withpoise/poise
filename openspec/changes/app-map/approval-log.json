@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:c061f62a1aebd00192f6b30b89533febf0468c107c00e84af659e04c59aef193",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-03",
+      "via": "agent-confirmed",
+      "revision": "b8a038e009324f787cfe3cbea7bfa6fa2b341871",
+      "scope": {
+        "kind": "change",
+        "id": "app-map"
+      },
+      "reviewDigest": "sha256:19259bb4aad9b1795b3bf1107f6f2f7a09e4419a169ec64b95d93d8efce18ca3",
+      "entries": [
+        {
+          "id": "scn.appmap.0a9138574ce3.integration",
+          "outcome": "approved",
+          "digest": "sha256:c064b959d7d016bd82c8a1cb06338c12fd0abe81992d69752b71b90f4d37dbd7",
+          "scenario": "scn.appmap.0a9138574ce3",
+          "level": "integration",
+          "rationale": "Generation builds a real Git repository for the fixture project, so Git is the one real outside tool involved."
+        },
+        {
+          "id": "scn.appmap.0a9165bfff10.unit",
+          "outcome": "approved",
+          "digest": "sha256:ddc4c525bd3784e21450f73545059c4fb5612d3b4c4eb0fed6c7f228530f0093",
+          "scenario": "scn.appmap.0a9165bfff10",
+          "level": "unit",
+          "rationale": "Gap order is pure; isolation is proven by comparing in-process verify and validate reports and exit codes for the same project with and without a stored catalog."
+        },
+        {
+          "id": "scn.appmap.0f2af9431cae.unit",
+          "outcome": "approved",
+          "digest": "sha256:807e3faf5c035844ddcd2d1defcafd224fd3d6f9cad870ab34be362df29ae298",
+          "scenario": "scn.appmap.0f2af9431cae",
+          "level": "unit",
+          "rationale": "The caps are a pure rule over a generated list of 2300 occurrences; no project of that size is needed."
+        },
+        {
+          "id": "scn.appmap.21d616f25fd9.e2e",
+          "outcome": "approved",
+          "digest": "sha256:5f6bb9858af98e51581724f2d25691e5e4f05d72815a54bb438b47922093ef5c",
+          "scenario": "scn.appmap.21d616f25fd9",
+          "level": "e2e",
+          "rationale": "User-visible diagnostics and exit code 2 are properties of the installed command."
+        },
+        {
+          "id": "scn.appmap.21f2e79d9dd8.unit",
+          "outcome": "approved",
+          "digest": "sha256:fb1e43df02bbbe12b9742b7dabb7b6119311c4fab9496f783a913936951eccc5",
+          "scenario": "scn.appmap.21f2e79d9dd8",
+          "level": "unit",
+          "rationale": "The description joins coverage cells, stored capture results, and change stages already composed in process; stored manifests stand in for an adapter run."
+        },
+        {
+          "id": "scn.appmap.2e9bf39eaf9c.integration",
+          "outcome": "approved",
+          "digest": "sha256:249e5051e822fe5b5ac0fd45426a94488069f6f2b4f6ff25a937df32062e950b",
+          "scenario": "scn.appmap.2e9bf39eaf9c",
+          "level": "integration",
+          "rationale": "A real MCP client over JSON-RPC streams proves the listing, read-only annotation, result equality, and the input refusal together."
+        },
+        {
+          "id": "scn.appmap.38a39cc0699a.unit",
+          "outcome": "approved",
+          "digest": "sha256:5677d63b6fb31618e21da8fe587b1574f4587dea074f9d46d79a24a0e28c6c73",
+          "scenario": "scn.appmap.38a39cc0699a",
+          "level": "unit",
+          "rationale": "Composition is a projection of in-process UI reviews and change stages; a temporary project with archived and change UI plans proves counts, statuses, areas, and order without an adapter process."
+        },
+        {
+          "id": "scn.appmap.3edac3dde21a.unit",
+          "outcome": "approved",
+          "digest": "sha256:86dd21b842fd6de12ace1b98af60247c77bb208710e7bf7206c8e5c30cde8732",
+          "scenario": "scn.appmap.3edac3dde21a",
+          "level": "unit",
+          "rationale": "Composing identical state twice in process and comparing bytes, digests, and the project tree before and after proves stability and that nothing is written; no adapter command is configured, so none can run."
+        },
+        {
+          "id": "scn.appmap.4b7ed431e9a1.unit",
+          "outcome": "approved",
+          "digest": "sha256:d0291dbcda301760447b368ee4ca63d653dc0f6a496df1c73dda3e2bef818f42",
+          "scenario": "scn.appmap.4b7ed431e9a1",
+          "level": "unit",
+          "rationale": "The route and the map media scope are handlers on the workspace host; httptest against the handler with a temporary project and a local thumbnail proves the answers and the session listing."
+        },
+        {
+          "id": "scn.appmap.54415c252cd8.unit",
+          "outcome": "approved",
+          "digest": "sha256:62fb138091e698693f5711b790b723cd82a4028290d761fcc5c005b390c75de6",
+          "scenario": "scn.appmap.54415c252cd8",
+          "level": "unit",
+          "rationale": "A pinned digest from the previous release compared with the canonical digest in process proves backward compatibility."
+        },
+        {
+          "id": "scn.appmap.560919ffffd4.integration",
+          "outcome": "approved",
+          "digest": "sha256:f6317b78c2fa430b91df6e3d144c312f3c9cb7e197d860627ca49b5c8682873b",
+          "scenario": "scn.appmap.560919ffffd4",
+          "level": "integration",
+          "rationale": "Exit code 3 and missing output are behaviors of a real child process; the stored file and refresh record are then read from disk."
+        },
+        {
+          "id": "scn.appmap.58ce571861e5.unit",
+          "outcome": "approved",
+          "digest": "sha256:e2e61eeb5f5eabc678889a5c061048e6047511d7412a88ed76109825b6293322",
+          "scenario": "scn.appmap.58ce571861e5",
+          "level": "unit",
+          "rationale": "Each rejection is a validation branch over a decoded inventory; the kept previous inventories are checked through the discovery helper."
+        },
+        {
+          "id": "scn.appmap.5de03dadccb5.unit",
+          "outcome": "approved",
+          "digest": "sha256:48620b26aadc5894a62a45ba856109bb7a7cacd86904658a5f248f4989ac56ca",
+          "scenario": "scn.appmap.5de03dadccb5",
+          "level": "unit",
+          "rationale": "Separation by scope kind is a pure classification over a component-set inventory."
+        },
+        {
+          "id": "scn.appmap.613563505b2f.unit",
+          "outcome": "approved",
+          "digest": "sha256:9046bbf8b11008ca1d786d3c43b8d418ac0bb071360d1ecaf647ae274b2e773b",
+          "scenario": "scn.appmap.613563505b2f",
+          "level": "unit",
+          "rationale": "The fallback chain is a pure function of member fields; three handcrafted members prove each branch."
+        },
+        {
+          "id": "scn.appmap.61d400b76778.unit",
+          "outcome": "approved",
+          "digest": "sha256:1a2f43b53c255eb3f62ee2e723b176a5c2ba7c319e9058033a19496cb3dd7b03",
+          "scenario": "scn.appmap.61d400b76778",
+          "level": "unit",
+          "rationale": "Member changes come from compareInventories over an approved snapshot and a discovered inventory written into a temporary project."
+        },
+        {
+          "id": "scn.appmap.7cc44edc7e43.unit",
+          "outcome": "approved",
+          "digest": "sha256:8674601a02da458ea7388caf7acdacc6ed3a01e3832c5b5448b7e0d8bdea6337",
+          "scenario": "scn.appmap.7cc44edc7e43",
+          "level": "unit",
+          "rationale": "Identity and primary-occurrence order are pure rules over inventories and plan order, decidable in process."
+        },
+        {
+          "id": "scn.appmap.824576a5caac.unit",
+          "outcome": "approved",
+          "digest": "sha256:14e4ece05de515844be4392298254c879b8b7d443eb59198b4c29af753ca9fc1",
+          "scenario": "scn.appmap.824576a5caac",
+          "level": "unit",
+          "rationale": "Discovery, digest, and approval state are file-based; the existing synthetic adapter returns the two inventories so the staleness rule is observed end to end in process."
+        },
+        {
+          "id": "scn.appmap.90094ac9ee2d.unit",
+          "outcome": "approved",
+          "digest": "sha256:c77cb8604fa6c6e32de5a69ddd54de81293263cbefd7f00c977a230dacf8b3b4",
+          "scenario": "scn.appmap.90094ac9ee2d",
+          "level": "unit",
+          "rationale": "Steps, start, end, and the recording reference project the flow's inventory and stored recording result in process."
+        },
+        {
+          "id": "scn.appmap.9e122eca13b4.integration",
+          "outcome": "approved",
+          "digest": "sha256:1598c99501d733cf82a359288b31440a0d1d757e2c5f06937391d82381c95817",
+          "scenario": "scn.appmap.9e122eca13b4",
+          "level": "integration",
+          "rationale": "The catalog crosses the adapter process boundary: request file, argv, output path, and exit code; a real child process proves the protocol, as discovery tests do."
+        },
+        {
+          "id": "scn.appmap.e61d7ba1a7d6.integration",
+          "outcome": "approved",
+          "digest": "sha256:4094fe82d83bf777f127eba652df06ad85c37f730285c6ff4019818308d3906e",
+          "scenario": "scn.appmap.e61d7ba1a7d6",
+          "level": "integration",
+          "rationale": "Only npm pack over the real files list proves what the package contains."
+        },
+        {
+          "id": "scn.appmap.f0c8cabcc2f8.unit",
+          "outcome": "approved",
+          "digest": "sha256:8cf54ca2ae71445c0da2903fb59f505090e7f449a9c5e1cfe4676fd11f24a4c2",
+          "scenario": "scn.appmap.f0c8cabcc2f8",
+          "level": "unit",
+          "rationale": "Matching catalog entries against occurrences by key and design reference is a pure rule over a stored catalog and inventories."
+        },
+        {
+          "id": "scn.appmap.f594c9c4cc79.unit",
+          "outcome": "approved",
+          "digest": "sha256:fdac671876838fc6430e6a59c059155a5669525f517f547d08c91fc33fa180e3",
+          "scenario": "scn.appmap.f594c9c4cc79",
+          "level": "unit",
+          "rationale": "Status, presence, and the thumbnail's project scope are derived from one change's UI review in process."
+        },
+        {
+          "id": "scn.appmap.f89309067527.e2e",
+          "outcome": "approved",
+          "digest": "sha256:0e4f8b5f3bc24ef735783efc8434c228a4d2855620af6ffb192d8f3d6a4d34c7",
+          "scenario": "scn.appmap.f89309067527",
+          "level": "e2e",
+          "rationale": "The contract covers the installed command, the human summary, standard output, the output file, and exit codes."
+        }
+      ],
+      "scenarios": {
+        "scn.appmap.0a9138574ce3": "Keep the committed app map fixture current - **WHEN** the fixture generator runs twice and then checks a copy of the fixtures in which the map was edited - **THEN** both runs produce the committed bytes, and the check names the edited file and fails",
+        "scn.appmap.0a9165bfff10": "List coverage gaps without failing verification - **WHEN** a change's surface set has no inventory, one of its flow's checkpoints lacks a `dark` design under the optional policy, and an approved specifications scope has a required render that never ran - **THEN** the map lists one `inventory-missing`, one `design-missing` marked optional, and one `capture-missing` gap in that order, and `stele verify` and `stele validate` report the same findings, verdicts, and exit codes as without the map",
+        "scn.appmap.0f2af9431cae": "Bound a large map and disclose the totals - **WHEN** a project's plans and inventories present 2300 distinct screens - **THEN** the map lists the first 2000 screens in canonical order, its counts and totals report 2300, and its digest covers the complete map",
+        "scn.appmap.21d616f25fd9": "Reject a scoped app map request - **WHEN** `stele ui map` receives `--change` with a change ID or a UI scope selection - **THEN** it prints no map, names the invalid option, and exits with code `2`",
+        "scn.appmap.21f2e79d9dd8": "Describe a specified screen that a change alters - **WHEN** screen K is presented by an approved flow of the current specifications with a passed render, and an active change C at stage `approved` adds a checkpoint with the same screen key whose design is present but which has no capture yet - **THEN** the screen is `specified`, its area is that flow's linked capability, it lists C with stage `approved` and member change `added`, its capture summary is `passed` with the actual image of the specifications' render, and its presence is `designed-and-captured`",
+        "scn.appmap.2e9bf39eaf9c": "Fetch the app map through MCP - **WHEN** an MCP client lists the local server's tools and calls `stele_get_app_map`, once without input and once with an input field - **THEN** the tool is listed as read-only, the first call returns the same canonical map as `stele ui map --json`, the second returns an error naming the field, and no project file changes",
+        "scn.appmap.38a39cc0699a": "Map a project's screens and flows - **WHEN** an app map is composed for a project whose current specifications have an approved flow over screens A and B and an approved surface set with screen C, and whose active change plans a flow ending in a new screen D - **THEN** the map counts four screens (three `specified`, one `planned`) and two flows, groups them under the areas of their linked capabilities, and lists every screen, flow, and area in canonical order",
+        "scn.appmap.3edac3dde21a": "Keep the app map deterministic and offline - **WHEN** the same saved repository state is composed twice with no adapter configured and no network available - **THEN** both maps have identical canonical JSON and digests, contain no response time or other volatile field, and no file in the project changed",
+        "scn.appmap.4b7ed431e9a1": "Read the app map and a thumbnail through the host - **WHEN** a workspace session requests `api/app-map`, then the media of a planned screen's thumbnail with `?map`, then a digest the map does not reference with `?map` - **THEN** the first answers the canonical map, the second the thumbnail's bytes with its media type, the third not found, and the session lists `api/app-map`",
+        "scn.appmap.54415c252cd8": "Keep inventories without the new fields unchanged - **WHEN** an adapter returns an inventory whose members have neither `screen` nor `elements` - **THEN** discovery accepts it, its canonical form and inventory digest equal those of the previous release, and an existing approval of it stays current",
+        "scn.appmap.560919ffffd4": "Keep the previous catalog when the adapter cannot list - **WHEN** a catalog is stored and `stele ui catalog` runs again with an adapter that exits with code `3` - **THEN** the stored catalog is unchanged, the refresh is recorded as unavailable, the command exits with code `1`, and the map shows the previous catalog with the failed refresh",
+        "scn.appmap.58ce571861e5": "Reject malformed screen keys and element counts - **WHEN** a discovered component declares a `screen` key, or a screen declares an element count of `-1` or 51 element types - **THEN** discovery reports the scope's refresh as failed naming the member and field, and keeps the previous current and approved inventories",
+        "scn.appmap.5de03dadccb5": "Keep components apart from screens - **WHEN** a project has a component-set scope with two members beside its flows - **THEN** the map lists both members as components with their scope and design summary, and neither appears among the screens or in the screen count",
+        "scn.appmap.613563505b2f": "Join occurrences by design reference without a key - **WHEN** two members of different scopes declare no screen key, and both have a design cell for their first variant with the same locator and selector - **THEN** they are one screen keyed `design:\u003clocator\u003e#\u003cselector\u003e`, and a third member without a key or a design reference is its own screen keyed by its member identity",
+        "scn.appmap.61d400b76778": "Show a change's reordered flow - **WHEN** an active change C moves a checkpoint of its approved flow, adds one, and drops one - **THEN** the change's flow lists its steps in current order with the moved step marked `moved` with its approved order and the new step marked `added`, and the dropped checkpoint follows as a removed step",
+        "scn.appmap.7cc44edc7e43": "Join a checkpoint and a screen that declare the same key - **WHEN** a flow's second checkpoint and a surface set's first screen both declare the same screen key K, with different member keys and titles - **THEN** the map has one screen K with both occurrences, the flow checkpoint first because the flow comes first in plan order, and the checkpoint's title as the screen's title",
+        "scn.appmap.824576a5caac": "Bind screen keys but not element counts to the approval - **WHEN** an approved scope is discovered again, once with only changed element counts and once with a new `screen` key on one checkpoint - **THEN** the first discovery keeps the inventory digest and the approval current while the map shows the new counts, and the second changes the digest, marks that checkpoint `changed`, and makes the approval stale",
+        "scn.appmap.90094ac9ee2d": "Show a flow as a numbered path of screens - **WHEN** a flow's current inventory has the checkpoints A, B, and C in that order, the last with a passed `desktop` recording - **THEN** the flow lists three steps numbered 1 to 3 with their screen keys, starts at A, ends at C, has 3 steps, and carries the passed `desktop` recording with its media reference",
+        "scn.appmap.9e122eca13b4": "Store a design catalog - **WHEN** `stele ui catalog` runs with an adapter that lists five designed screens of a design source - **THEN** the catalog is stored under `artifacts/ui/catalog/`, the command exits with code `0`, and the next app map reports the catalog's provider and five screens",
+        "scn.appmap.e61d7ba1a7d6": "Ship the app map fixture in the package - **WHEN** the packed `stele-spec` package is inspected - **THEN** it contains `fixtures/app-map/v1/app-map.json` and its fixture project",
+        "scn.appmap.f0c8cabcc2f8": "Prompt a specification for a designed but unspecified screen - **WHEN** the stored catalog lists a screen U that no UI scope presents, and a screen V whose locator and selector equal a flow checkpoint's design - **THEN** the map lists U as an `unspecified` screen without an area and one `unspecified-screen` gap naming it, and lists no gap for V",
+        "scn.appmap.f594c9c4cc79": "Describe a planned screen without captures - **WHEN** an active change C adds a screen that only its own unapproved flow presents, with a present design and a thumbnail - **THEN** the screen is `planned`, its capture summary is `none`, its presence is `design-only`, and its design summary names the thumbnail with the change as its project scope",
+        "scn.appmap.f89309067527": "Print the app map - **WHEN** `stele ui map` runs in a project with UI verification plans, then `stele ui map --json`, then `stele ui map --json --output-file map.json` - **THEN** the first prints the counts, one line per area, the gap counts, and the catalog state, the second prints the canonical map, the file contains the same bytes as the second, and all three exit with code `0`"
+      }
+    }
+  ]
+}
