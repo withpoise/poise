@@ -15,20 +15,20 @@ Stele SHALL write exactly one event for each of these decisions, from the servic
 - `review.recorded`: a human review decision, with its phase, its decision (`approved` or `changes-requested`), and its note;
 - `ui.approved`: a UI mapping approval, with the approved scope IDs;
 - `change.archived`: an archive, with the archived change directory;
-- `request.created`, `request.claimed`, and `request.answered`: the request transitions the `agent-requests` capability defines.
+- `request.created`, `request.claimed`, `request.answered`, and `request.withdrawn`: the request transitions the `agent-requests` capability defines.
 
 Every event SHALL be a JSON document `{ "schemaVersion": 1, "id", "at", "kind", "change", "actor": { "via", "name", "login"? }, "digest", "revision"?, "data" }`, where `at` is the UTC time in RFC 3339 with milliseconds, `actor.via` is the provenance the decision recorded (`cli`, `agent-confirmed`, `mcp-ui`, `local-review`, `remote-review`, or `mcp`), `actor.login` is the Tailscale login of a `remote-review` decision, `digest` is the review digest the decision was made at, `revision` is the Git revision when known, and `data` holds the kind's fields. Stele SHALL write the event while it holds the project mutation lock of the decision, after the decision's own records. A refused or failed decision SHALL write no event.
 
 #### Scenario: Record a browser plan approval
 Verification-ID: scn.agentevents.ed8b993f73e3
 
-- **WHEN** a reviewer approves two plan entries of `add-fee-types` in the browser review at digest `D`
-- **THEN** one `plan.approved` event of change `add-fee-types` is written with `actor.via` `local-review`, `digest` `D`, the decision ID that `approval-log.json` records, and both evidence IDs as approved
+- **WHEN** a reviewer approves two plan entries of `reserve-books` in the browser review at digest `D`
+- **THEN** one `plan.approved` event of change `reserve-books` is written with `actor.via` `local-review`, `digest` `D`, the decision ID that `approval-log.json` records, and both evidence IDs as approved
 
 #### Scenario: Record who decided through the remote review
 Verification-ID: scn.agentevents.88413f732bf4
 
-- **WHEN** a reviewer whose tailnet login is `maya@example.com` records changes requested with the note "Split the rounding rule" through the remote workspace host
+- **WHEN** a reviewer whose tailnet login is `maya@example.com` records changes requested with the note "Split the due-date rule" through the remote workspace host
 - **THEN** one `review.recorded` event is written with `actor.via` `remote-review`, `actor.login` `maya@example.com`, the mapped reviewer name, decision `changes-requested`, phase `implementation`, and the note
 
 #### Scenario: Record a decision that approves and rejects entries
@@ -80,7 +80,7 @@ Verification-ID: scn.agentevents.1c6a8a30a3da
 #### Scenario: Ignore a malformed event in verification
 Verification-ID: scn.agentevents.97ab3dbdbecb
 
-- **WHEN** `stele check --change add-fee-types` runs once without and once with a malformed file in the change's `events/` directory
+- **WHEN** `stele check --change reserve-books` runs once without and once with a malformed file in the change's `events/` directory
 - **THEN** both runs have the same verdict, findings, and exit code
 
 ### Requirement: List the event feed from the command line
@@ -159,8 +159,8 @@ The workspace host SHALL serve `GET api/events` with the optional query paramete
 #### Scenario: List a change's events in the workspace
 Verification-ID: scn.agentevents.4195fa51e8e1
 
-- **WHEN** the browser requests `api/events?change=add-fee-types` from a workspace host whose project has events for two changes
-- **THEN** the response holds only the events of `add-fee-types`, in feed order, and the session lists `api/events`
+- **WHEN** the browser requests `api/events?change=reserve-books` from a workspace host whose project has events for two changes
+- **THEN** the response holds only the events of `reserve-books`, in feed order, and the session lists `api/events`
 
 ### Requirement: Expose the event feed over MCP
 Verification-ID: req.agentevents.ac646c983e2a

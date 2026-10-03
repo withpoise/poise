@@ -20,7 +20,7 @@ Stele SHALL create a request only for an active change, only when its target res
 #### Scenario: Ask an agent to fix an attention item
 Verification-ID: scn.agentrequests.5ff8e9bb77ed
 
-- **WHEN** a reviewer in the browser workspace asks an agent to fix the `EVIDENCE_FAILED` attention item of scenario `S` of `add-fee-types` at the displayed digest, with the note "The rounding test fails on negative amounts"
+- **WHEN** a reviewer in the browser workspace asks an agent to fix the `EVIDENCE_FAILED` attention item of scenario `S` of `reserve-books` at the displayed digest, with the note "The hold test fails when the last copy is on loan"
 - **THEN** a `fix-attention` request file is written with that target, note, digest, and requester `local-review`, and a `request.created` event names it
 
 #### Scenario: Refuse a request the human did not see
@@ -32,7 +32,7 @@ Verification-ID: scn.agentrequests.787641610ac1
 ### Requirement: Derive a request's state from its events
 Verification-ID: req.agentrequests.9c9b60de33c1
 
-A request's state SHALL be derived from its events, never stored in the request file: `open` after `request.created`, `claimed` after the first `request.claimed`, and `done`, `declined`, or `blocked` after the `request.answered` of its claimant. An open request SHALL be `stale` when its target no longer resolves in the change's current snapshot, when a newer review decision supersedes the review it addresses, when a `plan` request's change already has an approved plan, or when the change was archived. A claimed request SHALL never be stale. A digest that changed since the request was made SHALL NOT by itself make it stale; listings SHALL show whether the request's digest is still current.
+A request's state SHALL be derived from its events, never stored in the request file: `open` after `request.created`, `claimed` after the first `request.claimed`, `done`, `declined`, or `blocked` after the `request.answered` of its claimant, and `withdrawn` after a `request.withdrawn` that its requester recorded while it was open or claimed. An open request SHALL be `stale` when its target no longer resolves in the change's current snapshot, when a newer review decision supersedes the review it addresses, when a `plan` request's change already has an approved plan, or when the change was archived. A claimed request SHALL never be stale. A digest that changed since the request was made SHALL NOT by itself make it stale; listings SHALL show whether the request's digest is still current.
 
 #### Scenario: Follow a request through its states
 Verification-ID: scn.agentrequests.b249dc4790f8
@@ -60,7 +60,7 @@ Verification-ID: scn.agentrequests.e55fe845c0cc
 ### Requirement: Answer a claimed request
 Verification-ID: req.agentrequests.9f725f5aec04
 
-Only the claimant SHALL answer a claimed request, once, with a state `done`, `declined`, or `blocked`, a summary of 1 to 4,000 characters of plain text, and optionally commits, each a full hexadecimal Git object name, and evidence IDs, each an evidence entry of the change's plan. The answer SHALL be recorded as a `request.answered` event. An answer by anyone else, a second answer, an unknown evidence ID, or a malformed commit SHALL be refused and write nothing.
+Only the claimant SHALL answer a claimed request that was not withdrawn, once, with a state `done`, `declined`, or `blocked`, a summary of 1 to 4,000 characters of plain text, and optionally commits, each a full hexadecimal Git object name, and evidence IDs, each an evidence entry of the change's plan. The answer SHALL be recorded as a `request.answered` event. An answer by anyone else, a second answer, an unknown evidence ID, or a malformed commit SHALL be refused and write nothing.
 
 #### Scenario: Answer a request with commits and evidence
 Verification-ID: scn.agentrequests.cb44fe303a79
@@ -74,6 +74,23 @@ Verification-ID: scn.agentrequests.e78978099a95
 - **WHEN** `codex` answers a request that `claude-code` claimed, and `claude-code` answers with an evidence ID the plan does not have
 - **THEN** both answers are refused and no event is written
 
+### Requirement: Let the requester withdraw a request
+Verification-ID: req.agentrequests.bdf673fbd51d
+
+The person who created a request SHALL be able to withdraw it while it is `open`, `stale`, or `claimed`, which records a `request.withdrawn` event under the project mutation lock. Only the requester SHALL withdraw: the same reviewer name, and for a `remote-review` request also the same tailnet login. A withdrawn request SHALL NOT be claimed or answered, and a claim it ends SHALL no longer count as claimed. Withdrawing a request that is answered or already withdrawn, or withdrawing as someone else, SHALL be refused and write nothing.
+
+#### Scenario: Withdraw a claimed request
+Verification-ID: scn.agentrequests.ae45d4ff0239
+
+- **WHEN** the reviewer who asked for a request withdraws it after `claude-code` claimed it, and `claude-code` then answers it
+- **THEN** a `request.withdrawn` event is written, the request is listed `withdrawn`, and the answer is refused and writes nothing
+
+#### Scenario: Refuse a withdrawal by someone else
+Verification-ID: scn.agentrequests.2b4ba6d867c9
+
+- **WHEN** another reviewer withdraws an open request, and the requester withdraws a request that is already `done`
+- **THEN** both withdrawals are refused and no event is written
+
 ### Requirement: Never let a request approve or sign off
 Verification-ID: req.agentrequests.5bc1972cfc53
 
@@ -82,7 +99,7 @@ No request operation SHALL write a plan approval, a review decision, a UI mappin
 #### Scenario: Refuse an agent approval while a request is claimed
 Verification-ID: scn.agentrequests.71defde4b418
 
-- **WHEN** a request of `add-fee-types` is claimed and an agent runs `stele approve --change add-fee-types --confirmed-in-chat --expect-digest D`
+- **WHEN** a request of `reserve-books` is claimed and an agent runs `stele approve --change reserve-books --confirmed-in-chat --expect-digest D`
 - **THEN** the approval is refused, `linkage-plan.json` and `approval-log.json` are byte-identical, and no event is written, while the same approval from the browser review is recorded
 
 #### Scenario: End a plan request at awaiting approval
@@ -105,7 +122,7 @@ Verification-ID: scn.agentrequests.534c1b9aa143
 ### Requirement: Work with requests from the command line
 Verification-ID: req.agentrequests.b1786bc6dbfe
 
-`stele requests [--change ID] [--state STATE]... [--json]` SHALL list requests with their derived state, claimant, answer, and whether their digest is current. `stele requests create --change ID --phase PHASE --kind KIND --target TARGET --note TEXT --expect-digest DIGEST`, `stele requests claim ID --by NAME`, and `stele requests answer ID --by NAME --state STATE --summary TEXT [--commit SHA]... [--evidence ID]...` SHALL perform the operations above with provenance `cli`, and print the request with `--json`. A refusal SHALL exit with code `1` and an invalid invocation with code `2`.
+`stele requests [--change ID] [--state STATE]... [--json]` SHALL list requests with their derived state, claimant, answer, and whether their digest is current. `stele requests create --change ID --phase PHASE --kind KIND --target TARGET --note TEXT --expect-digest DIGEST`, `stele requests claim ID --by NAME`, `stele requests answer ID --by NAME --state STATE --summary TEXT [--commit SHA]... [--evidence ID]...`, and `stele requests withdraw ID --by NAME` SHALL perform the operations above with provenance `cli`, and print the request with `--json`. A refusal SHALL exit with code `1` and an invalid invocation with code `2`.
 
 #### Scenario: Claim and answer from the installed command
 Verification-ID: scn.agentrequests.d6477aab1c2b
@@ -116,7 +133,7 @@ Verification-ID: scn.agentrequests.d6477aab1c2b
 ### Requirement: Serve requests to the browser workspace
 Verification-ID: req.agentrequests.9d7e3ab6aaa8
 
-The workspace host SHALL serve `GET api/requests` with the optional query parameters `change` and `state`, answering the `stele requests --json` document, and `POST api/requests` with `{ change, phase, kind, target, note, digest }`, which creates a request whose requester is the host's actor: `local-review`, or `remote-review` with the reviewer and login the request's tailnet login maps to. A remote request without a mapped login SHALL be refused with `403`, a stale digest SHALL answer `409` with the current digest, and an unresolved target `400 bad_request`. Both routes SHALL be listed in the session's routes.
+The workspace host SHALL serve `GET api/requests` with the optional query parameters `change` and `state`, answering the `stele requests --json` document, `POST api/requests` with `{ change, phase, kind, target, note, digest, reviewer }`, which creates a request whose requester is the host's actor: `local-review` with the given reviewer name, or `remote-review` with the reviewer and login the request's tailnet login maps to, and `POST api/requests/withdraw` with `{ request, reviewer }`, which withdraws a request for the same actor. A remote request without a mapped login SHALL be refused with `403`, a stale digest SHALL answer `409` with the current digest, and an unresolved target `400 bad_request`. The routes SHALL be listed in the session's routes.
 
 #### Scenario: Create a request through the remote workspace
 Verification-ID: scn.agentrequests.2cc07808391c

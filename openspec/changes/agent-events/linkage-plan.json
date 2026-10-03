@@ -380,6 +380,16 @@
         }
       ]
     },
+    "scn.agentrequests.2b4ba6d867c9": {
+      "evidence": [
+        {
+          "id": "scn.agentrequests.2b4ba6d867c9.unit",
+          "level": "unit",
+          "rationale": "Requester identity and terminal-state checks are branches before any write; in process with another reviewer and a done request proves both refusals and no new event.",
+          "placement": "internal/stele/requests_test.go"
+        }
+      ]
+    },
     "scn.agentrequests.2cc07808391c": {
       "evidence": [
         {
@@ -503,6 +513,16 @@
             "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
             "decision": "sha256:8734b018438ad24caef25f24ab5eb33b6f14ba5bacca07f172d34def4d2a8179"
           }
+        }
+      ]
+    },
+    "scn.agentrequests.ae45d4ff0239": {
+      "evidence": [
+        {
+          "id": "scn.agentrequests.ae45d4ff0239.unit",
+          "level": "unit",
+          "rationale": "Withdrawal is one more transition in the state fold plus a guard in answer; withdrawing a claimed request in process and then answering proves the event, the state, and the refused answer.",
+          "placement": "internal/stele/requests_test.go"
         }
       ]
     },

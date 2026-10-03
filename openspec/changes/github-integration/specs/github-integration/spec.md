@@ -36,8 +36,8 @@ For each pair of report and summary files in `--from` that one `stele check`, `v
 #### Scenario: Publish a failing change as a failed check with annotations
 Verification-ID: scn.githubintegration.ccf04e052934
 
-- **WHEN** the report of change `add-fee-types` failed with one error on line 12 of its delta specification and one warning on line 40 of a Go file
-- **THEN** one check run named `Stele / add-fee-types` with conclusion `failure` is created on the head commit, its output text equals the summary file byte for byte, and it has a `failure` annotation at the specification line and a `warning` annotation at the Go line
+- **WHEN** the report of change `reserve-books` failed with one error on line 12 of its delta specification and one warning on line 40 of a Go file
+- **THEN** one check run named `Stele / reserve-books` with conclusion `failure` is created on the head commit, its output text equals the summary file byte for byte, and it has a `failure` annotation at the specification line and a `warning` annotation at the Go line
 
 #### Scenario: Update the check run on a re-run
 Verification-ID: scn.githubintegration.c4bdc5afe255
