@@ -1,0 +1,336 @@
+{
+  "schemaVersion": 2,
+  "changeId": "agent-events",
+  "scenarios": {
+    "scn.agentevents.ed8b993f73e3": {
+      "evidence": [
+        {
+          "id": "scn.agentevents.ed8b993f73e3.unit",
+          "level": "unit",
+          "rationale": "The risk is the shared approval service writing exactly one event with the decision's ID, digest, and provenance; posting to api/approve on an httptest workspace handler over a temporary project reaches that service in process and lets the test compare the event with approval-log.json.",
+          "placement": "internal/stele/events_decisions_test.go, beside approve_decision_test.go"
+        }
+      ]
+    },
+    "scn.agentevents.88413f732bf4": {
+      "evidence": [
+        {
+          "id": "scn.agentevents.88413f732bf4.unit",
+          "level": "unit",
+          "rationale": "Remote provenance comes from hostActor and the Tailscale-User-Login header; an httptest request with the header against a remote-configured handler proves the login and mapped name reach the review.recorded event without a real tailnet.",
+          "placement": "internal/stele/events_decisions_test.go, beside review_host_remote tests"
+        }
+      ]
+    },
+    "scn.agentevents.98edd7d242e9": {
+      "evidence": [
+        {
+          "id": "scn.agentevents.98edd7d242e9.unit",
+          "level": "unit",
+          "rationale": "Splitting one decision into two events is branching over the decision outcomes; calling ApprovePlanEntries with one approval and one rejection on a fixture plan proves both events and the shared decision ID.",
+          "placement": "internal/stele/events_decisions_test.go"
+        }
+      ]
+    },
+    "scn.agentevents.ffeea17379a5": {
+      "evidence": [
+        {
+          "id": "scn.agentevents.ffeea17379a5.unit",
+          "level": "unit",
+          "rationale": "The UI approval and archive services are separate call sites that could forget the event or write it into the moved directory; driving both in process on a temporary project, as archive_test.go already archives one, proves the scope IDs and the event landing in the archived directory.",
+          "placement": "internal/stele/events_decisions_test.go, using the archive_test.go project helpers"
+        }
+      ]
+    },
+    "scn.agentevents.5a9f5b0dc4a5": {
+      "evidence": [
+        {
+          "id": "scn.agentevents.5a9f5b0dc4a5.unit",
+          "level": "unit",
+          "rationale": "A refused decision must leave no trace; a stale expected digest is a branch before any write, and listing the events directory afterwards proves nothing was written.",
+          "placement": "internal/stele/events_decisions_test.go"
+        }
+      ]
+    },
+    "scn.agentevents.2d1cd0a1206a": {
+      "evidence": [
+        {
+          "id": "scn.agentevents.2d1cd0a1206a.unit",
+          "level": "unit",
+          "rationale": "Ordering is the writer's max(now, newest + 1 ms) rule; an injected clock that returns one fixed millisecond proves the bump and the resulting feed order deterministically.",
+          "placement": "internal/stele/events_test.go"
+        }
+      ]
+    },
+    "scn.agentevents.e9dcc554ad17": {
+      "evidence": [
+        {
+          "id": "scn.agentevents.e9dcc554ad17.unit",
+          "level": "unit",
+          "rationale": "Losing or rewriting event files on archive is the risk; archiving a temporary change with three events in process and comparing bytes proves they moved unchanged.",
+          "placement": "internal/stele/events_test.go, using the archive_test.go project helpers"
+        }
+      ]
+    },
+    "scn.agentevents.1c6a8a30a3da": {
+      "evidence": [
+        {
+          "id": "scn.agentevents.1c6a8a30a3da.unit",
+          "level": "unit",
+          "rationale": "Without the exclusion every decision would make itself stale; composing the snapshot before and after writing uncommitted event and request files in a fixtureGit repository proves digest and changedFiles are unchanged.",
+          "placement": "internal/stele/events_test.go, beside the advisory isolation test"
+        }
+      ]
+    },
+    "scn.agentevents.97ab3dbdbecb": {
+      "evidence": [
+        {
+          "id": "scn.agentevents.97ab3dbdbecb.unit",
+          "level": "unit",
+          "rationale": "Isolation from verdicts is a comparison of two in-process check runs on the same temporary project, with and without a malformed events file.",
+          "placement": "internal/stele/events_test.go"
+        }
+      ]
+    },
+    "scn.agentevents.7bc59fba13b2": {
+      "evidence": [
+        {
+          "id": "scn.agentevents.7bc59fba13b2.unit",
+          "level": "unit",
+          "rationale": "The cursor is a filter over the sorted feed across changes; the in-process CLI entry point over a fixture project with five events proves order, filtering, and the returned cursor.",
+          "placement": "internal/stele/events_cli_test.go"
+        }
+      ]
+    },
+    "scn.agentevents.0af2ee8f0f27": {
+      "evidence": [
+        {
+          "id": "scn.agentevents.0af2ee8f0f27.unit",
+          "level": "unit",
+          "rationale": "Tamper detection is recomputing the content-derived ID; editing one fixture file's data and listing in process proves the problem report and the unchanged exit code.",
+          "placement": "internal/stele/events_cli_test.go"
+        }
+      ]
+    },
+    "scn.agentevents.f1dd1df49b9a": {
+      "evidence": [
+        {
+          "id": "scn.agentevents.f1dd1df49b9a.e2e",
+          "level": "e2e",
+          "rationale": "The point of --wait is noticing a write by another process through the installed executable; only two real stele processes, one waiting and one approving, prove the polling, the output, and the exit code an agent loop relies on.",
+          "placement": "tests/cli.test.mts, beside the other installed-CLI tests"
+        }
+      ]
+    },
+    "scn.agentevents.7e344cd0f51d": {
+      "evidence": [
+        {
+          "id": "scn.agentevents.7e344cd0f51d.unit",
+          "level": "unit",
+          "rationale": "The timeout is a bounded loop; the in-process CLI with a 2 s timeout and an empty feed proves the timedOut document and exit code 0 without a second process.",
+          "placement": "internal/stele/events_cli_test.go"
+        }
+      ]
+    },
+    "scn.agentevents.4aeea9ab69ca": {
+      "evidence": [
+        {
+          "id": "scn.agentevents.4aeea9ab69ca.unit",
+          "level": "unit",
+          "rationale": "The risk is the intent leaking into the approval record or decision ID; approving the same entries twice in temporary copies, with and without the intent, through the httptest api/approve handler proves the event field and byte-identical approval logs.",
+          "placement": "internal/stele/events_decisions_test.go"
+        }
+      ]
+    },
+    "scn.agentevents.250fc347775e": {
+      "evidence": [
+        {
+          "id": "scn.agentevents.250fc347775e.unit",
+          "level": "unit",
+          "rationale": "Resolving the intent is configuration plus a flag; the in-process approve command over a fixture with agents.onPlanApproved \"start\" proves both sources.",
+          "placement": "internal/stele/approve_cli_test.go, beside the existing flag tests"
+        }
+      ]
+    },
+    "scn.agentevents.2a95f3a2ecd3": {
+      "evidence": [
+        {
+          "id": "scn.agentevents.2a95f3a2ecd3.unit",
+          "level": "unit",
+          "rationale": "Strict configuration decoding is a pure parse; the in-process command with the invalid value proves exit code 2 and the named values.",
+          "placement": "internal/stele/approve_cli_test.go"
+        }
+      ]
+    },
+    "scn.agentevents.14f8a64619f7": {
+      "evidence": [
+        {
+          "id": "scn.agentevents.14f8a64619f7.unit",
+          "level": "unit",
+          "rationale": "Currency is derived from the plan's approvals; rewording a scenario in a temporary project between two in-process listings proves the flip from true to false.",
+          "placement": "internal/stele/events_cli_test.go"
+        }
+      ]
+    },
+    "scn.agentevents.4195fa51e8e1": {
+      "evidence": [
+        {
+          "id": "scn.agentevents.4195fa51e8e1.unit",
+          "level": "unit",
+          "rationale": "The route is a handler on the workspace host; httptest against the handler with a two-change fixture proves filtering and the session's route list.",
+          "placement": "internal/stele/review_host_events_test.go, beside review_host_advisory_test.go"
+        }
+      ]
+    },
+    "scn.agentevents.4d76f53a87ca": {
+      "evidence": [
+        {
+          "id": "scn.agentevents.4d76f53a87ca.unit",
+          "level": "unit",
+          "rationale": "The MCP tool is a schema over the same reader; the existing in-process MCP session helpers prove the result and the cursor.",
+          "placement": "internal/stele/mcp_tools_test.go"
+        }
+      ]
+    },
+    "scn.agentevents.5001a9189c6c": {
+      "evidence": [
+        {
+          "id": "scn.agentevents.5001a9189c6c.unit",
+          "level": "unit",
+          "rationale": "The installed skill text is the only behavior; init over a temporary directory and string assertions prove each step is present.",
+          "placement": "internal/stele/init_test.go, existing skill assertions"
+        }
+      ]
+    },
+    "scn.agentrequests.5ff8e9bb77ed": {
+      "evidence": [
+        {
+          "id": "scn.agentrequests.5ff8e9bb77ed.unit",
+          "level": "unit",
+          "rationale": "Creation is target resolution against a composed snapshot plus a write; posting to the httptest workspace handler over a fixture with a failing evidence entry proves the stored request, its requester, and the created event.",
+          "placement": "internal/stele/requests_test.go"
+        }
+      ]
+    },
+    "scn.agentrequests.787641610ac1": {
+      "evidence": [
+        {
+          "id": "scn.agentrequests.787641610ac1.unit",
+          "level": "unit",
+          "rationale": "Both refusals are branches before any write; the request service in process with a stale digest and an unknown scenario proves the reports and the empty directory.",
+          "placement": "internal/stele/requests_test.go"
+        }
+      ]
+    },
+    "scn.agentrequests.b249dc4790f8": {
+      "evidence": [
+        {
+          "id": "scn.agentrequests.b249dc4790f8.unit",
+          "level": "unit",
+          "rationale": "State is a fold over events; creating, claiming, and answering in process and listing after each step proves the sequence.",
+          "placement": "internal/stele/requests_test.go"
+        }
+      ]
+    },
+    "scn.agentrequests.1f3186bd49c7": {
+      "evidence": [
+        {
+          "id": "scn.agentrequests.1f3186bd49c7.unit",
+          "level": "unit",
+          "rationale": "Staleness is derived from target resolution; removing the attention cause in a temporary project proves the open request turns stale and the claimed one does not.",
+          "placement": "internal/stele/requests_test.go"
+        }
+      ]
+    },
+    "scn.agentrequests.e55fe845c0cc": {
+      "evidence": [
+        {
+          "id": "scn.agentrequests.e55fe845c0cc.unit",
+          "level": "unit",
+          "rationale": "Double pickup is prevented by the flock taken through separate file handles, which two goroutines in one test process exercise exactly as two processes would; the test asserts one event and one refusal naming the winner.",
+          "placement": "internal/stele/requests_test.go, beside project_lock tests"
+        }
+      ]
+    },
+    "scn.agentrequests.cb44fe303a79": {
+      "evidence": [
+        {
+          "id": "scn.agentrequests.cb44fe303a79.unit",
+          "level": "unit",
+          "rationale": "Answer validation and recording are pure checks plus a write; in process with a fixture plan proves the stored answer.",
+          "placement": "internal/stele/requests_test.go"
+        }
+      ]
+    },
+    "scn.agentrequests.e78978099a95": {
+      "evidence": [
+        {
+          "id": "scn.agentrequests.e78978099a95.unit",
+          "level": "unit",
+          "rationale": "Claimant and evidence checks are branches before any write; in process with two claimant names and an unknown evidence ID.",
+          "placement": "internal/stele/requests_test.go"
+        }
+      ]
+    },
+    "scn.agentrequests.71defde4b418": {
+      "evidence": [
+        {
+          "id": "scn.agentrequests.71defde4b418.unit",
+          "level": "unit",
+          "rationale": "The guard sits in the shared approval service; the in-process approve command with --confirmed-in-chat while a request is claimed, compared with the httptest browser approval, proves the refusal, unchanged files, and the allowed human path.",
+          "placement": "internal/stele/requests_guard_test.go, beside approve_policy_test.go"
+        }
+      ]
+    },
+    "scn.agentrequests.85081fad4525": {
+      "evidence": [
+        {
+          "id": "scn.agentrequests.85081fad4525.unit",
+          "level": "unit",
+          "rationale": "The done rule reuses the proposal-stage check; answering in process before and after completing a fixture plan proves both outcomes and that nothing is approved.",
+          "placement": "internal/stele/requests_guard_test.go"
+        }
+      ]
+    },
+    "scn.agentrequests.534c1b9aa143": {
+      "evidence": [
+        {
+          "id": "scn.agentrequests.534c1b9aa143.unit",
+          "level": "unit",
+          "rationale": "The implement request is created in the same locked mutation as the start approval; two in-process approvals, with and without the intent, prove exactly one request and its order in the feed.",
+          "placement": "internal/stele/requests_test.go"
+        }
+      ]
+    },
+    "scn.agentrequests.d6477aab1c2b": {
+      "evidence": [
+        {
+          "id": "scn.agentrequests.d6477aab1c2b.e2e",
+          "level": "e2e",
+          "rationale": "The command line is how an agent outside MCP works; the installed stele listing, claiming, and answering in separate invocations proves arguments, output, and exit codes as a user's agent sees them.",
+          "placement": "tests/cli.test.mts, beside the other installed-CLI tests"
+        }
+      ]
+    },
+    "scn.agentrequests.2cc07808391c": {
+      "evidence": [
+        {
+          "id": "scn.agentrequests.2cc07808391c.unit",
+          "level": "unit",
+          "rationale": "The requester comes from hostActor; httptest against a remote-configured workspace handler with a mapped and an unlisted login proves both outcomes without a tailnet.",
+          "placement": "internal/stele/review_host_events_test.go"
+        }
+      ]
+    },
+    "scn.agentrequests.3f62b3a5f967": {
+      "evidence": [
+        {
+          "id": "scn.agentrequests.3f62b3a5f967.unit",
+          "level": "unit",
+          "rationale": "The MCP tools are schemas over the request service; the in-process MCP session proves the mcp provenance and the absence of a creation tool in the tool list.",
+          "placement": "internal/stele/mcp_tools_test.go"
+        }
+      ]
+    }
+  }
+}

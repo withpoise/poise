@@ -1,0 +1,136 @@
+<!-- stele: spec v1 -->
+## Purpose
+
+Let a person hand a coding agent a precise, validated task about a change, and let exactly one agent pick it up and answer it, without a request ever approving or signing off anything.
+
+## ADDED Requirements
+
+### Requirement: Create validated requests for an active change
+Verification-ID: req.agentrequests.6cfc4dc7843e
+
+A request SHALL be a JSON document `{ "schemaVersion": 1, "id", "change", "kind", "phase", "target", "note", "digest", "requester": { "via", "name", "login"? }, "createdAt" }` stored as canonical JSON in `openspec/changes/<change>/requests/<id>.json` and never rewritten. Its kind SHALL be one of:
+
+- `fix-attention`: target `{ "kind": "attention", "code", "subject" }`, an attention item of the change's snapshot in that phase, identified by its code and target;
+- `implement`: target `{ "kind": "requirement" | "scenario", "id" }` of the change, or `{ "kind": "change" }`;
+- `address-review`: target `{ "kind": "review", "event" }`, the `review.recorded` event of a `changes-requested` decision of the change;
+- `plan`: target `{ "kind": "change" }`.
+
+Stele SHALL create a request only for an active change, only when its target resolves in the change's current snapshot of that phase, and only when `digest` equals that snapshot's digest; otherwise it SHALL write nothing and report the current digest or the unresolved target. The note SHALL be 1 to 4,000 characters of plain text. The request ID SHALL be formed like an event ID. Creating a request SHALL write a `request.created` event naming it, under the project mutation lock.
+
+#### Scenario: Ask an agent to fix an attention item
+Verification-ID: scn.agentrequests.5ff8e9bb77ed
+
+- **WHEN** a reviewer in the browser workspace asks an agent to fix the `EVIDENCE_FAILED` attention item of scenario `S` of `add-fee-types` at the displayed digest, with the note "The rounding test fails on negative amounts"
+- **THEN** a `fix-attention` request file is written with that target, note, digest, and requester `local-review`, and a `request.created` event names it
+
+#### Scenario: Refuse a request the human did not see
+Verification-ID: scn.agentrequests.787641610ac1
+
+- **WHEN** a request is created with a digest that is no longer current, and another names a scenario that the change does not declare
+- **THEN** neither is written, the first reports the current digest, and the second names the unresolved target
+
+### Requirement: Derive a request's state from its events
+Verification-ID: req.agentrequests.9c9b60de33c1
+
+A request's state SHALL be derived from its events, never stored in the request file: `open` after `request.created`, `claimed` after the first `request.claimed`, and `done`, `declined`, or `blocked` after the `request.answered` of its claimant. An open request SHALL be `stale` when its target no longer resolves in the change's current snapshot, when a newer review decision supersedes the review it addresses, when a `plan` request's change already has an approved plan, or when the change was archived. A claimed request SHALL never be stale. A digest that changed since the request was made SHALL NOT by itself make it stale; listings SHALL show whether the request's digest is still current.
+
+#### Scenario: Follow a request through its states
+Verification-ID: scn.agentrequests.b249dc4790f8
+
+- **WHEN** a request is created, claimed by `claude-code`, and answered `blocked`
+- **THEN** listing it after each step shows `open`, `claimed` with its claimant, and `blocked` with the answer
+
+#### Scenario: Mark a request stale when its target is gone
+Verification-ID: scn.agentrequests.1f3186bd49c7
+
+- **WHEN** an open `fix-attention` request's attention item disappears after a fix, and a claimed request's target disappears too
+- **THEN** the open request is listed `stale` and the claimed request stays `claimed`
+
+### Requirement: Claim a request exactly once
+Verification-ID: req.agentrequests.fe398d252be9
+
+Claiming SHALL take the project mutation lock, derive the request's state, and record a `request.claimed` event with the claimant's name and provenance only when the request is `open`. A request that is claimed or answered SHALL be refused naming its claimant, and a stale request SHALL be refused naming why it is stale. Two concurrent claims of one request SHALL leave exactly one `request.claimed` event.
+
+#### Scenario: Let only one of two agents claim a request
+Verification-ID: scn.agentrequests.e55fe845c0cc
+
+- **WHEN** two processes claim the same open request at the same time, as `claude-code` and `codex`
+- **THEN** exactly one claim succeeds, one `request.claimed` event exists, and the other claim is refused naming the successful claimant
+
+### Requirement: Answer a claimed request
+Verification-ID: req.agentrequests.9f725f5aec04
+
+Only the claimant SHALL answer a claimed request, once, with a state `done`, `declined`, or `blocked`, a summary of 1 to 4,000 characters of plain text, and optionally commits, each a full hexadecimal Git object name, and evidence IDs, each an evidence entry of the change's plan. The answer SHALL be recorded as a `request.answered` event. An answer by anyone else, a second answer, an unknown evidence ID, or a malformed commit SHALL be refused and write nothing.
+
+#### Scenario: Answer a request with commits and evidence
+Verification-ID: scn.agentrequests.cb44fe303a79
+
+- **WHEN** the claimant answers `done` with a summary, one commit, and the evidence ID of the scenario's unit test
+- **THEN** a `request.answered` event records them and the request is listed `done` with that answer
+
+#### Scenario: Refuse an answer from someone else
+Verification-ID: scn.agentrequests.e78978099a95
+
+- **WHEN** `codex` answers a request that `claude-code` claimed, and `claude-code` answers with an evidence ID the plan does not have
+- **THEN** both answers are refused and no event is written
+
+### Requirement: Never let a request approve or sign off
+Verification-ID: req.agentrequests.5bc1972cfc53
+
+No request operation SHALL write a plan approval, a review decision, a UI mapping approval, or an archive. While a request of a change is claimed, Stele SHALL apply the human-only approval rule of `"approval": {"agents": false}` to that change: it SHALL refuse every plan approval, review decision, UI mapping approval, and archive of the change that is recorded with `agent-confirmed` or `mcp-ui` provenance or from a command line whose input is not an interactive terminal, with a message that a human decides in an interactive terminal or the browser review. Decisions from an interactive terminal, `local-review`, and `remote-review` stay allowed. A `plan` request SHALL be answered `done` only when the change's proposal-stage check reports no finding other than unapproved plan entries, so planning ends at awaiting approval.
+
+#### Scenario: Refuse an agent approval while a request is claimed
+Verification-ID: scn.agentrequests.71defde4b418
+
+- **WHEN** a request of `add-fee-types` is claimed and an agent runs `stele approve --change add-fee-types --confirmed-in-chat --expect-digest D`
+- **THEN** the approval is refused, `linkage-plan.json` and `approval-log.json` are byte-identical, and no event is written, while the same approval from the browser review is recorded
+
+#### Scenario: End a plan request at awaiting approval
+Verification-ID: scn.agentrequests.85081fad4525
+
+- **WHEN** the claimant of a `plan` request answers `done` once while a scenario has no evidence entry, and again after every scenario is planned and none is approved
+- **THEN** the first answer is refused naming the missing entry, the second is accepted, and the plan has no approval
+
+### Requirement: Open an implement request when an approval asks to start
+Verification-ID: req.agentrequests.bd97175598f3
+
+When a `plan.approved` event records a start-implementation intent of `true`, Stele SHALL, in the same locked mutation, create an `implement` request for the whole change, requested by the approver with the approval's provenance, at the digest the plan approval produced, with the note "Start implementation after plan approval", and its `request.created` event SHALL follow the `plan.approved` event. An approval without the intent SHALL create no request.
+
+#### Scenario: Open one implement request for a start approval
+Verification-ID: scn.agentrequests.534c1b9aa143
+
+- **WHEN** a plan is approved with the start intent, and later another plan entry of the same change is approved without it
+- **THEN** exactly one open `implement` request targets the change, requested by the approver, and its creation follows the first `plan.approved` event in the feed
+
+### Requirement: Work with requests from the command line
+Verification-ID: req.agentrequests.b1786bc6dbfe
+
+`stele requests [--change ID] [--state STATE]... [--json]` SHALL list requests with their derived state, claimant, answer, and whether their digest is current. `stele requests create --change ID --phase PHASE --kind KIND --target TARGET --note TEXT --expect-digest DIGEST`, `stele requests claim ID --by NAME`, and `stele requests answer ID --by NAME --state STATE --summary TEXT [--commit SHA]... [--evidence ID]...` SHALL perform the operations above with provenance `cli`, and print the request with `--json`. A refusal SHALL exit with code `1` and an invalid invocation with code `2`.
+
+#### Scenario: Claim and answer from the installed command
+Verification-ID: scn.agentrequests.d6477aab1c2b
+
+- **WHEN** the installed `stele` lists open requests, claims one as `claude-code`, and answers it `done`
+- **THEN** each command exits with code `0` and the final listing shows the request `done` with the answer
+
+### Requirement: Serve requests to the browser workspace
+Verification-ID: req.agentrequests.9d7e3ab6aaa8
+
+The workspace host SHALL serve `GET api/requests` with the optional query parameters `change` and `state`, answering the `stele requests --json` document, and `POST api/requests` with `{ change, phase, kind, target, note, digest }`, which creates a request whose requester is the host's actor: `local-review`, or `remote-review` with the reviewer and login the request's tailnet login maps to. A remote request without a mapped login SHALL be refused with `403`, a stale digest SHALL answer `409` with the current digest, and an unresolved target `400 bad_request`. Both routes SHALL be listed in the session's routes.
+
+#### Scenario: Create a request through the remote workspace
+Verification-ID: scn.agentrequests.2cc07808391c
+
+- **WHEN** the browser posts a request through the remote origin with the tailnet login `sam@example.com`, which `review.remote.people` maps to "Sam Lee", and once with an unlisted login
+- **THEN** the first request records requester `remote-review`, "Sam Lee", and the login, and the second is refused with `403` and writes nothing
+
+### Requirement: Let agents list, claim, and answer requests over MCP
+Verification-ID: req.agentrequests.8a78801ff686
+
+The local MCP server SHALL offer `stele_list_requests` (read-only, with optional `change` and `states`), `stele_claim_request` (`request`, `claimant`), and `stele_answer_request` (`request`, `claimant`, `state`, `summary`, `commits`, `evidence`), each with provenance `mcp` and the rules above. The MCP server SHALL offer no tool that creates a request.
+
+#### Scenario: Claim and answer a request through MCP
+Verification-ID: scn.agentrequests.3f62b3a5f967
+
+- **WHEN** an MCP client lists open requests, claims one, and answers it `declined` with a summary
+- **THEN** the claim and answer events record provenance `mcp`, and the server's tool list contains no request creation tool
