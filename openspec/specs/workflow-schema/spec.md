@@ -9,7 +9,7 @@ Extend OpenSpec's own workflow with Stele's verification planning, apply, and ar
 ### Requirement: Install the Stele workflow schema
 Verification-ID: req.workflowschema.97dec0adc04d
 
-`stele init` SHALL fork OpenSpec's `spec-driven` schema into a project schema named `stele`, using the bundled OpenSpec CLI. The fork SHALL add a `verification` artifact between `design` and `tasks` that generates the change's `linkage-plan.json`, SHALL make `tasks` and the apply phase require it, SHALL extend the apply instruction with the Stele apply steps, and SHALL select `stele` as the project's default schema when the project still uses `spec-driven`. When the project has no OpenSpec setup, `stele init` SHALL first run the bundled OpenSpec initialization, with the tool-neutral `.agents/skills` target unless `--tools` names other tools, and SHALL link `.claude/skills` to `.agents/skills` for the default target unless `.claude/skills` already exists. An existing OpenSpec setup, existing changes, and an existing `stele` schema SHALL be left unchanged, except that `--refresh-schema` re-forks and re-patches the `stele` schema.
+`stele init` SHALL fork OpenSpec's `spec-driven` schema into a project schema named `stele`, using the bundled OpenSpec CLI. The fork SHALL add a `verification` artifact between `design` and `tasks` that generates the change's `linkage-plan.json`, SHALL make `tasks` and the apply phase require it, SHALL extend the apply instruction with the Stele apply steps, and SHALL select `stele` as the project's default schema when the project still uses `spec-driven`. When the project has no OpenSpec setup, `stele init` SHALL first run the bundled OpenSpec initialization, with the tool-neutral `.agents/skills` target unless `--tools` names other tools, and SHALL link `.claude/skills` to `.agents/skills` for the default target unless `.claude/skills` already exists. Whenever `.claude/skills` is a real directory, `stele init` SHALL link every skill folder of `.agents/skills` that it lacks into it, as `.claude/skills/<skill>` pointing to `../../.agents/skills/<skill>`, and SHALL leave the directory's own entries unchanged; a `.claude/skills` link or file SHALL be left unchanged with a warning. An existing OpenSpec setup, existing changes, and an existing `stele` schema SHALL be left unchanged, except that `--refresh-schema` re-forks and re-patches the `stele` schema.
 
 #### Scenario: Create new changes with the Stele schema
 Verification-ID: scn.workflowschema.b4a054dbe512
@@ -39,7 +39,7 @@ Verification-ID: scn.workflowschema.3aef78a653b4
 Verification-ID: scn.workflowschema.779f1d7cebcb
 
 - **WHEN** `stele init` runs in a project without an `openspec/` directory
-- **THEN** it runs the bundled OpenSpec initialization for `.agents/skills`, or for the tools passed with `--tools`, links `.claude/skills` to `.agents/skills` for the default target or warns and leaves an existing `.claude/skills` alone, and then installs the Stele schema, guidance, and skills
+- **THEN** it runs the bundled OpenSpec initialization for `.agents/skills`, or for the tools passed with `--tools`, links `.claude/skills` to `.agents/skills` for the default target, links each skill into an existing `.claude/skills` directory beside its own skills, or warns and leaves an existing `.claude/skills` link alone, and then installs the Stele schema, guidance, and skills
 
 ### Requirement: Guide apply and archive through OpenSpec configuration
 Verification-ID: req.workflowschema.db5e762d55ea
@@ -48,7 +48,8 @@ Verification-ID: req.workflowschema.db5e762d55ea
 
 - `operations.apply.guidance`: confirm the verification levels first, add `@implements` and `@verifies` anchors while coding, and run `stele validate --change` before reporting the change done;
 - `operations.archive.guidance`: `stele validate --change` must pass before archiving, and `stele validate --specs` runs afterwards;
-- rules for the `verification` artifact.
+- rules for the `verification` artifact;
+- rules for the `design` artifact: evidence entries and their approval belong in the change's `linkage-plan.json`, and `design.md` explains the technical approach, discussing verification strategy only where it explains a design decision.
 
 It SHALL keep every existing value and comment, add only missing entries, and leave the file byte-for-byte unchanged when nothing is missing.
 
@@ -69,3 +70,8 @@ Verification-ID: scn.workflowschema.b184c4d2986a
 
 - **WHEN** an agent asks OpenSpec for the apply or archive instructions of a change after `stele init`
 - **THEN** the JSON output's `operationGuidance` contains the Stele guidance for that operation
+
+#### Scenario: Keep evidence entries out of the design instructions
+Verification-ID: scn.workflowschema.d0bd5c9ec410
+- **WHEN** an agent asks OpenSpec for the `design` artifact instructions of a change after `stele init`
+- **THEN** the JSON output's rules say that evidence entries and their approval belong in `linkage-plan.json` and that `design.md` explains the technical approach

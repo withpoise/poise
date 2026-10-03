@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "change": "browser-workspace-host",
+  "digest": "sha256:6c20bc42c87b35d51fdf04ca40b4bb9c00f27d12b74e54990e924469572f2340",
+  "revision": "d25a597d2ac632816dff235da38c52e4b1896c05",
+  "date": "2026-10-03T12:54:32Z",
+  "actor": {
+    "reviewer": "jensvansteen",
+    "via": "agent-confirmed"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "change": "review-contract-enrichment",
+  "digest": "sha256:36b8ad9ab8c56a0f1952f78f5075a50f04b60beea7eb5389fc66cd6fff60db9e",
+  "revision": "06684a2b7d6d73a2072d779b72e87f1c87bbd451",
+  "date": "2026-10-03T11:43:44Z",
+  "actor": {
+    "reviewer": "jensvansteen",
+    "via": "agent-confirmed"
+  }
+}

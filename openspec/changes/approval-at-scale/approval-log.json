@@ -258,6 +258,31 @@
         "scn.verificationstrategy.9f94fdeabd16": "Report entries changed since approval - **WHEN** an approved entry's level or rationale, or the wording of its scenario, changes after approval, while another scenario only changes whitespace - **THEN** proposal verification fails with `PLAN_APPROVAL_STALE` for the first entry, and the whitespace-only change keeps its approval",
         "scn.verificationstrategy.e7777aae3ad8": "Refuse a conversational confirmation without the shown digest - **WHEN** an agent runs `stele approve --change \u003cchange\u003e --confirmed-in-chat` without `--expect-digest` - **THEN** it approves nothing, exits with code `2`, writes no plan or log file, and names `stele approve --show` and `--expect-digest`"
       }
+    },
+    {
+      "id": "sha256:c2e0ba79cbb921b9a35729823c827d8e003248629785a9a488649fdf5860d78e",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-03",
+      "via": "agent-confirmed",
+      "revision": "54ba2ba08e48f0181778ef3a076ed03002b6b1dd",
+      "scope": {
+        "kind": "change",
+        "id": "approval-at-scale"
+      },
+      "reviewDigest": "sha256:dd2cecce10f871b3399b08714a1669b7bc48335aaa12a7bd273295e2effb8213",
+      "entries": [
+        {
+          "id": "scn.verificationstrategy.4377fdfc72bc.unit",
+          "outcome": "approved",
+          "digest": "sha256:3ffd7598825e8a475cfe55bd82ef78dbb80948605f3bcf1a7e9ccc9de066e670",
+          "scenario": "scn.verificationstrategy.4377fdfc72bc",
+          "level": "unit",
+          "rationale": "The skill could still ask for a table or for marking it approved. The installed text is asserted in process."
+        }
+      ],
+      "scenarios": {
+        "scn.verificationstrategy.4377fdfc72bc": "Keep the plan out of the design - **WHEN** `stele init` installs the `stele-plan` skill and an agent reads its plan and approval sections - **THEN** the skill names `linkage-plan.json` as the only record of evidence entries and their approval, allows verification strategy in `design.md` only where it explains a design decision, and asks for no verification table in `design.md` and no marking of a design table as approved"
+      }
     }
   ]
 }

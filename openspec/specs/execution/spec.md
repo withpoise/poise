@@ -93,3 +93,33 @@ Verification-ID: scn.execution.93ab1bbe751c
 
 - **WHEN** a Go batch of three tests runs with standard error redirected to a file, and its first test fails while the others are still running
 - **THEN** the failed test's line appears on standard error before the batch ends, and the line of the test file follows once all three tests have results
+
+### Requirement: Store the evidence of every test run
+Verification-ID: req.execution.8bd0be77daf5
+
+Without `--evidence-file`, `stele test` SHALL merge the outcomes of the tests it ran into the stored evidence file, `artifacts/test-results.json`, whether or not it has selections, so that a later `stele verify` of the same inputs reports those outcomes. The outcomes of other tests and scopes in the file SHALL be kept as the merge of a selected run keeps them. With `--evidence-file`, a run without selections SHALL write that file as before.
+
+#### Scenario: Verify after testing a whole change
+Verification-ID: scn.execution.6ae3bce08aab
+
+- **WHEN** `stele test --change demo` runs every test of the change without `--evidence-file`, and then `stele verify --change demo` runs with the same inputs
+- **THEN** the evidence file holds every executed test, and verify reports the change's execution as passed instead of not run
+
+### Requirement: Share exact tests across evidence entries
+Verification-ID: req.execution.1e8a7996e277
+A named test MAY carry several distinct `@verifies` anchors, including anchors for different scenarios. Stele SHALL group anchors by exact path and test selector, execute that named test once per run, and associate its outcome with every linked evidence entry. Several distinct named tests MAY carry the same evidence ID; Stele SHALL execute every distinct test and that evidence entry SHALL pass only when all of them pass. Optional anchor descriptions SHALL NOT affect grouping, selection, or outcomes.
+
+#### Scenario: Run one test shared by several scenarios once
+Verification-ID: scn.execution.d8b2e2e62d1c
+- **WHEN** one named test carries planned evidence anchors for two scenarios and both scenarios are selected
+- **THEN** Stele executes the test once and records its outcome for both evidence entries
+
+#### Scenario: Require every test of one evidence entry to pass
+Verification-ID: scn.execution.d87717cf8b1a
+- **WHEN** two named tests carry the same evidence ID and one passes while the other fails
+- **THEN** both tests execute and that evidence entry and scenario fail
+
+#### Scenario: Ignore descriptions when grouping tests
+Verification-ID: scn.execution.8d08205ef4d9
+- **WHEN** stacked evidence anchors on one named test have different descriptions
+- **THEN** Stele executes the test once and retains both descriptions in the index without changing either outcome

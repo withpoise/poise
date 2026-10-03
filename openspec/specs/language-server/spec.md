@@ -196,7 +196,7 @@ Verification-ID: scn.languageserver.3efdcf7c5cf2
 
 #### Scenario: Show annotation problems in a specification
 Verification-ID: scn.languageserver.2d35637c302f
-- **WHEN** one delta spec of an active change has no Stele annotation and another starts with `<!-- stele: spec v2 -->`, in a project without an `unannotatedSpecs` policy
+- **WHEN** one delta spec of an active change has no Stele annotation and another starts with `<!-- stele: spec v3 -->`, in a project without an `unannotatedSpecs` policy
 - **THEN** the first file has a `SPEC_ANNOTATION_MISSING` warning on line 1 whose fix names `stele annotate --change` with the change ID, and the second has a `SPEC_ANNOTATION_UNSUPPORTED` error on line 1
 
 #### Scenario: Flag a test anchored to removed behavior
@@ -211,7 +211,7 @@ Verification-ID: scn.languageserver.5df656e62280
 
 ### Requirement: Add the Stele annotation from the editor
 Verification-ID: req.languageserver.c37c196d0a2e
-The server SHALL offer a quick fix named "Add Stele annotation" for every `SPEC_ANNOTATION_MISSING` diagnostic of an open specification file. Its edit SHALL produce exactly the bytes that `stele annotate` writes for the same content: `<!-- stele: spec v1 -->` inserted as the first line, after a byte order mark if there is one, ended with the file's first line ending, or with a line feed when the file has none. It SHALL be the preferred fix and name the diagnostic it resolves. The server SHALL NOT offer it for a file with a malformed, unsupported, or misplaced annotation. When the client cannot receive code action literals, the server SHALL offer the same fix as a command that applies the edit through the client.
+The server SHALL offer a quick fix named "Add Stele annotation" for every `SPEC_ANNOTATION_MISSING` diagnostic of an open specification file. Its edit SHALL produce exactly the bytes that `stele annotate` writes for the same content: the annotation that `stele annotate` inserts for the file, with the version it chooses, inserted as the first line, after a byte order mark if there is one, ended with the file's first line ending, or with a line feed when the file has none. It SHALL be the preferred fix and name the diagnostic it resolves. The server SHALL NOT offer it for a file with a malformed, unsupported, or misplaced annotation. When the client cannot receive code action literals, the server SHALL offer the same fix as a command that applies the edit through the client.
 
 #### Scenario: Offer the annotation quick fix
 Verification-ID: scn.languageserver.4edc5f1a06b4
@@ -225,13 +225,18 @@ Verification-ID: scn.languageserver.fe68c635aa85
 
 #### Scenario: Leave broken annotations to a person
 Verification-ID: scn.languageserver.4b2f05995999
-- **WHEN** code actions are requested for a specification whose first line is `<!-- stele: spec -->`, one whose first line is `<!-- stele: spec v2 -->`, and one with the annotation on line 3
+- **WHEN** code actions are requested for a specification whose first line is `<!-- stele: spec -->`, one whose first line is `<!-- stele: spec v3 -->`, and one with the annotation on line 3
 - **THEN** no "Add Stele annotation" fix is offered for any of them
 
 #### Scenario: Apply the fix through a command
 Verification-ID: scn.languageserver.53c81eb42bf4
 - **WHEN** the client does not declare support for code action literals and executes the offered "Add Stele annotation" command
 - **THEN** the server asks the client to apply the same edit to the file
+
+#### Scenario: Offer the version that stele annotate chooses
+Verification-ID: scn.languageserver.3e1017373b19
+- **WHEN** code actions are requested for an unannotated delta spec of a new capability whose headings carry `<!-- id: … -->` comments, and for one whose headings carry `Verification-ID:` lines
+- **THEN** the first fix inserts `<!-- stele: spec v2 -->` and the second `<!-- stele: spec v1 -->`, each byte-for-byte what `stele annotate` writes for the file
 
 ### Requirement: Keep the index current as files change
 Verification-ID: req.languageserver.ab7fbe14be03
@@ -280,3 +285,41 @@ Verification-ID: scn.languageserver.bc6723089290
 Verification-ID: scn.languageserver.300e9d84bbbd
 - **WHEN** two sessions declare identical capabilities but different `clientInfo` names
 - **THEN** their responses to the same requests are identical
+
+### Requirement: Present ordered implementation flows
+Verification-ID: req.languageserver.80fca8e387f2
+When a requirement has ordered or described implementation anchors, its hover card and summary presentation SHALL show an `Implementation flow` section ordered numerically, with each step's contributor description, declaration selector, and workspace-relative location. Contributors that share a step SHALL be grouped under it. Described unnumbered contributors SHALL follow the ordered steps. Hovering an anchor SHALL also show that anchor's step and description. Definition and reference requests SHALL keep returning every physical anchor location, each once, using their existing deterministic location order.
+
+#### Scenario: Review a requirement's code flow
+Verification-ID: scn.languageserver.a73f2c02b07d
+- **WHEN** a requirement has steps 1 and 3 and two contributors at step 2
+- **THEN** hovering its heading shows steps 1, 2, and 3 in order, both step-2 contributors, and every available description and location
+
+#### Scenario: Hover one flow anchor
+Verification-ID: scn.languageserver.383f28b505fc
+- **WHEN** the cursor is on a step-2 implementation anchor with a description
+- **THEN** the hover shows the linked requirement text together with `Step 2` and that description
+
+#### Scenario: Navigate all contributors
+Verification-ID: scn.languageserver.1a2fca77157d
+- **WHEN** a requirement has two contributors at one step and another contributor at a later step
+- **THEN** definition and reference requests return all three anchor locations once
+
+### Requirement: Show identities and links on specification headings
+Verification-ID: req.languageserver.696723f6204d
+Hovering a requirement or scenario heading, or its Verification-ID in either form, in a specification SHALL show the heading's Verification-ID at the top of the card and, for a requirement, each requirement it relies on and each requirement that relies on it, with ID, title, capability path, and scope, as the link index gives them, before the implementation and test locations. A link the index marks `unknown` SHALL be shown with its ID and marked unknown. The server SHALL advertise inlay hint support and answer an inlay hint request for a specification with one hint at the end of each requirement and scenario heading line in the requested range that has a Verification-ID: its label SHALL be the ID, followed, for a requirement with links, by `· relies on <n>` and `· relied on by <m>` for each count that is not zero, and its tooltip SHALL list those links as the hover does. A heading without an ID SHALL get no hint. Hover, hints, go to definition, and find references SHALL answer the same for version 1 and version 2 specifications, and from a metadata comment the server SHALL answer as from its heading. Go to definition and find references from an anchor SHALL return the heading line, never the line that holds the ID.
+
+#### Scenario: Hover a requirement heading of a version 2 specification
+Verification-ID: scn.languageserver.a38c78f74cd4
+- **WHEN** the cursor is on the heading of a version 2 requirement that relies on a `domain/billing` requirement and on an ID no specification declares, and that a `community/rents` requirement relies on
+- **THEN** the hover shows the requirement's ID first, the billing requirement's ID, title, capability path, and scope, the undeclared ID marked unknown, the relying rents requirement with its ID, title, capability path, and scope, and then the implementation and test locations
+
+#### Scenario: Show IDs as inlay hints
+Verification-ID: scn.languageserver.4ff8b9cb33d7
+- **WHEN** inlay hints are requested for the full range of a version 2 specification with a requirement that relies on one requirement and is relied on by two, one of its scenarios with an ID, and one scenario without an ID, and then for a range holding only the scenario heading with an ID
+- **THEN** the first answer has a hint at the end of the requirement heading labelled with its ID, `· relies on 1`, and `· relied on by 2`, and one at the end of the scenario heading labelled with the scenario's ID, and none for the scenario without an ID, and the second answer has only the scenario's hint
+
+#### Scenario: Navigate from anchors and hidden IDs in a version 2 specification
+Verification-ID: scn.languageserver.132776ebe7c1
+- **WHEN** go to definition is requested on an `@verifies scn.….unit` anchor of a scenario declared in a version 2 specification, and then on that scenario's `<!-- id: … -->` line
+- **THEN** the first result is the scenario heading's line, not the comment's line, and the second result is the anchor's location, as from the heading

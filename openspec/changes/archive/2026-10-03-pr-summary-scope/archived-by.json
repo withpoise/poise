@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "change": "pr-summary-scope",
+  "digest": "sha256:23f8762864779fea118599ed29b294b5687ed43123cc449e5a954c2b1e6491d8",
+  "revision": "e54fbedf83d014eb25cde25d90e6396ff004814e",
+  "date": "2026-10-03T15:12:35Z",
+  "actor": {
+    "reviewer": "jensvansteen",
+    "via": "agent-confirmed"
+  }
+}

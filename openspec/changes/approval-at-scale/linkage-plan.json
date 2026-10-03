@@ -649,6 +649,24 @@
         }
       ]
     },
+    "scn.verificationstrategy.4377fdfc72bc": {
+      "evidence": [
+        {
+          "id": "scn.verificationstrategy.4377fdfc72bc.unit",
+          "level": "unit",
+          "rationale": "The skill could still ask for a table or for marking it approved. The installed text is asserted in process.",
+          "placement": "internal/stele/init_test.go, beside the planning guidance tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:3ffd7598825e8a475cfe55bd82ef78dbb80948605f3bcf1a7e9ccc9de066e670",
+            "via": "agent-confirmed",
+            "revision": "54ba2ba08e48f0181778ef3a076ed03002b6b1dd",
+            "decision": "sha256:c2e0ba79cbb921b9a35729823c827d8e003248629785a9a488649fdf5860d78e"
+          }
+        }
+      ]
+    },
     "scn.verificationstrategy.4988ab3ffb31": {
       "evidence": [
         {

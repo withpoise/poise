@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "change": "configurable-test-runners",
+  "digest": "sha256:03284661768f5867328f805b08e0bd9c58c8f3f1719fa566d24b8040f2587340",
+  "revision": "f599a95832ad65d74ea11ff5537dc9eb89f4067f",
+  "date": "2026-10-03T10:32:47Z",
+  "actor": {
+    "reviewer": "jensvansteen",
+    "via": "agent-confirmed"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "change": "language-adapter-protocol",
+  "digest": "sha256:34f505a104a59e42c99ab46c20fc7965b0ed87e65962d43ec400bb5284a60f27",
+  "revision": "18d617da19e1c3640af093f22d3d9c8904e07a66",
+  "date": "2026-10-03T10:14:37Z",
+  "actor": {
+    "reviewer": "jensvansteen",
+    "via": "agent-confirmed"
+  }
+}

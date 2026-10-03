@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "change": "adoption-feedback",
+  "digest": "sha256:cccccaf1dc95f03cf5a57fbdd8c3590946d39f6ac6bd42cf61700756db935814",
+  "revision": "07f236c08ceab441620b9b0954212fcedd9780bb",
+  "date": "2026-10-03T09:37:47Z",
+  "actor": {
+    "reviewer": "jensvansteen",
+    "via": "agent-confirmed"
+  }
+}

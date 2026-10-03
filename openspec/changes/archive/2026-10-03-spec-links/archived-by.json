@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "change": "spec-links",
+  "digest": "sha256:d5ddfc778f3e1231a36f0c6546644ec16ee63aaf3b7806af258f7e7846b57486",
+  "revision": "4121b4ae68db92370e07fd767f378008d1c6d1a0",
+  "date": "2026-10-03T11:12:52Z",
+  "actor": {
+    "reviewer": "jensvansteen",
+    "via": "agent-confirmed"
+  }
+}

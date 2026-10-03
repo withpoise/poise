@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "change": "adapter-contracts",
+  "digest": "sha256:8674d8dd6f4c1d36f954627a4b871b8c17c44581dd3d08833a950df74922df58",
+  "revision": "ec09270a7a50c4d4c2fa783f2b615ecea25d806e",
+  "date": "2026-10-03T16:24:17Z",
+  "actor": {
+    "reviewer": "jensvansteen",
+    "via": "agent-confirmed"
+  }
+}

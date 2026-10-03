@@ -131,3 +131,31 @@ Verification-ID: scn.linkindex.4d6ba51a47bc
 Verification-ID: scn.linkindex.094a437d7c9c
 - **WHEN** `stele verify --all --target web` runs in a project with current specifications and one active change that both declare the targets `api` and `web`
 - **THEN** both scopes are verified for `web` only, each reported separately, and the command exits with one combined code
+
+### Requirement: Export implementation flows
+Verification-ID: req.linkindex.81fb56580f2b
+For every requirement, the deterministic link index SHALL preserve the existing `implementations` locations and MAY additionally include `implementationFlow` when at least one implementation anchor has a step or description. The flow SHALL contain numbered steps in numeric order, each contributor in path-and-line order with its selector and optional description, followed by unnumbered described contributors. Test-anchor locations SHALL include an optional description. Fields introduced by this change SHALL be absent when their value is empty, so a project using only legacy anchors keeps byte-identical index output apart from the Stele version.
+
+#### Scenario: Index an ordered implementation flow
+Verification-ID: scn.linkindex.7b14de8698a5
+- **WHEN** a requirement has steps 10, 2, and 1 across several files, with two contributors at step 2
+- **THEN** `stele index` emits steps 1, 2, and 10, keeps both step-2 locations in deterministic order, and retains every description
+
+#### Scenario: Keep a legacy index compatible
+Verification-ID: scn.linkindex.e48a98a1bfda
+- **WHEN** `stele index` runs before and after this change on a project whose anchors have no steps or descriptions
+- **THEN** its JSON bytes are identical apart from the Stele version string
+
+#### Scenario: Describe a shared test once per evidence anchor
+Verification-ID: scn.linkindex.7f4908ce90b2
+- **WHEN** one named test carries described evidence anchors for two scenarios
+- **THEN** both scenarios' index entries point to the same test selector and retain their respective descriptions
+
+### Requirement: Export specification links
+Verification-ID: req.linkindex.ce69c97ad037
+The link index SHALL give every requirement that declares `Relies on:` lines a `reliesOn` list, and every requirement that an indexed requirement relies on a `reliedOnBy` list, as the `spec-links` capability defines links. Each `reliesOn` entry SHALL carry the named ID, the title written on the line or `null`, and a status of `linked` or `unknown`; a `linked` entry SHALL also carry the relied-on requirement's scope, capability path, title, and source location, resolved as verification resolves it. Each `reliedOnBy` entry SHALL carry the relying requirement's ID, scope, capability path, title, and source location. `reliesOn` SHALL follow line order, and `reliedOnBy` SHALL follow the index's scope order, then path, then line. A requirement without links in a direction SHALL have no field for it. Links SHALL be computed by one in-process component used by verification, the index, and the review service, which a later project-wide snapshot can reuse, and `--target` SHALL NOT narrow them.
+
+#### Scenario: Index links in both directions
+Verification-ID: scn.linkindex.b2a2eb482b8f
+- **WHEN** `stele index --change <change>` runs for a change whose `community/rents` requirement relies on a current `domain/billing` requirement and on an ID that no specification declares
+- **THEN** the change's requirement has a `reliesOn` list with the billing requirement as `linked` with scope `specs`, capability path `domain/billing`, title, and location, followed by the undeclared ID as `unknown` without a location, and the billing requirement has a `reliedOnBy` list naming the change's requirement with the change ID as its scope

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "change": "ui-capture-preview",
+  "digest": "sha256:e471154a8504d214254faf3b196847f61cbfc08ecfa0c2653655ada55924bf9c",
+  "revision": "d67b27a5fe64135fedfba832cacd1c3a03959412",
+  "date": "2026-10-03T15:38:26Z",
+  "actor": {
+    "reviewer": "jensvansteen",
+    "via": "agent-confirmed"
+  }
+}

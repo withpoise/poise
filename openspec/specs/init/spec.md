@@ -40,3 +40,14 @@ Verification-ID: scn.init.c8813c799047
 
 - **WHEN** `stele init` completes
 - **THEN** its output names `stele-propose`, `stele-apply`, and `stele-archive` as the default workflow, and, for projects that use OpenSpec skills directly, says that the Stele schema adds the planning step and lists `stele ids`, `stele verify --stage proposal`, `stele validate --change`, and `stele validate --specs` as the commands to run
+
+### Requirement: Omit an empty default change
+Verification-ID: req.init.266aa6bd94bd
+
+`stele init` without `--change` SHALL write `stele.config.json` without a `change` field, instead of an empty string.
+
+#### Scenario: Write a configuration without a change
+Verification-ID: scn.init.f14457cb5d02
+
+- **WHEN** `stele init` runs without `--change` in a project without `stele.config.json`
+- **THEN** the written configuration has `schemaVersion` and `adapter` and no `change` field
