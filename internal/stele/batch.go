@@ -13,7 +13,9 @@ import (
 	"regexp"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 )
@@ -63,6 +65,12 @@ type testBatch struct {
 	// into batches instead of the path and build tags.
 	xcode *xcodeOptions
 	key   string
+	// exclusive batches never run at the same time as each other; worker is
+	// the slot of the worker that runs the batch, and jobs how many workers
+	// the run has.
+	exclusive bool
+	worker    int
+	jobs      int
 }
 
 // label names the batch in progress and in the human report.
@@ -154,6 +162,9 @@ func planTestBatches(root string, groups []testGroup) batchPlan {
 			plan.batches = append(plan.batches, batch)
 		}
 		plan.batches[index].groups = append(plan.batches[index].groups, group)
+		// A test that proves end-to-end evidence, or a scenario without a
+		// planned level, makes its batch exclusive.
+		plan.batches[index].exclusive = plan.batches[index].exclusive || endToEndEvidence(group.EvidenceIDs)
 	}
 	sort.Slice(plan.batches, func(i, j int) bool {
 		left, right := plan.batches[i], plan.batches[j]
@@ -176,7 +187,9 @@ func planTestGroup(root string, runners *testRunners, group testGroup) (testBatc
 	case strings.HasSuffix(path, "_test.go"):
 		return planGoTest(root, path)
 	case entry != nil:
-		return planConfiguredTest(root, entry, path)
+		batch, result, batched := planConfiguredTest(root, entry, path)
+		batch.exclusive = entry.config.Exclusive
+		return batch, result, batched
 	case filepath.Ext(path) == ".mts" || filepath.Ext(path) == ".ts":
 		file := filepath.ToSlash(path)
 		return testBatch{runner: "node", path: file, directory: root, target: file}, exactResult{}, true
@@ -418,6 +431,19 @@ func runCancellableBatch(
 	return runBatchProcess(cancel, batch, onResult)
 }
 
+// withWorker gives a batch's process its worker identity, so tests that run
+// at the same time can use separate databases or ports.
+//
+// @implements req.execution.a55cbd74a923 Name the worker slot and count in every test process
+func withWorker(command *exec.Cmd, batch testBatch) *exec.Cmd {
+	if command.Env == nil {
+		command.Env = os.Environ()
+	}
+	command.Env = append(command.Env, "STELE_WORKER_ID="+strconv.Itoa(batch.worker),
+		"STELE_JOBS="+strconv.Itoa(max(batch.jobs, 1)))
+	return command
+}
+
 // runBatchProcess starts a batch's process and reads its results from the
 // output as it streams and, for a report runner, from the report at the end.
 func runBatchProcess(
@@ -427,7 +453,7 @@ func runBatchProcess(
 ) batchOutcome {
 	outcome := batchOutcome{results: map[string]exactResult{}, attachments: map[string][]TestAttachment{}}
 	var stderr bytes.Buffer
-	command := batch.command()
+	command := withWorker(batch.command(), batch)
 	if cancel != nil {
 		command.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	}
@@ -511,40 +537,146 @@ type batchEvent struct {
 	tail       []string
 }
 
-// executeGroupsInBatches runs the groups one batch at a time: every test of a
-// batch starts with its process, and finishes as soon as its result appears.
+// executeGroupsInBatches runs the groups in batches, at most the reporter's
+// jobs at a time: every test of a batch starts with its process, and finishes
+// as soon as its result appears. Executions are collected by test, so the
+// order in which batches finish never reaches evidence, and incomplete
+// batches are reported in batch order.
+//
+// @implements req.execution.5aa38806b077 Start batches in order on a bounded number of workers
 func executeGroupsInBatches(
 	root string,
 	groups []testGroup,
 	reporter groupReporter,
 ) (map[testGroupKey]TestExecution, []batchEvent) {
 	plan := planTestBatches(root, groups)
-	executions := make(map[testGroupKey]TestExecution, len(groups))
+	executions := &batchExecutions{byKey: make(map[testGroupKey]TestExecution, len(groups))}
 	for _, settled := range plan.settled {
 		reporter.started(settled.group, settled.group.Key.Path)
 		execution := groupExecution(settled.group, settled.result)
-		executions[settled.group.Key] = execution
+		executions.byKey[settled.group.Key] = execution
 		reporter.finished(settled.group, settled.group.Key.Path, execution)
 	}
+	events := make([]*batchEvent, len(plan.batches))
+	runOnWorkers(plan.batches, max(reporter.jobs, 1), reporter.cancelled, func(index, slot int) {
+		batch := plan.batches[index]
+		batch.worker, batch.jobs = slot, max(reporter.jobs, 1)
+		event := executeBatch(batch, executions, reporter)
+		events[index] = &event
+	})
 	incomplete := make([]batchEvent, 0)
-	for _, batch := range plan.batches {
-		if reporter.cancelled() {
-			break
-		}
-		if event := executeBatch(batch, executions, reporter); !event.completed {
-			incomplete = append(incomplete, event)
+	for _, event := range events {
+		if event != nil && !event.completed {
+			incomplete = append(incomplete, *event)
 		}
 	}
-	return executions, incomplete
+	return executions.byKey, incomplete
+}
+
+// batchExecutions collects executions from batches that may run at once.
+type batchExecutions struct {
+	mutex sync.Mutex
+	byKey map[testGroupKey]TestExecution
+}
+
+func (executions *batchExecutions) get(key testGroupKey) (TestExecution, bool) {
+	executions.mutex.Lock()
+	defer executions.mutex.Unlock()
+	execution, found := executions.byKey[key]
+	return execution, found
+}
+
+func (executions *batchExecutions) set(key testGroupKey, execution TestExecution) {
+	executions.mutex.Lock()
+	defer executions.mutex.Unlock()
+	executions.byKey[key] = execution
+}
+
+// runOnWorkers runs every batch on at most jobs workers. A free worker takes
+// the first remaining batch it may start: any batch that is not exclusive,
+// and an exclusive one only while no other exclusive batch runs, so exclusive
+// batches run one at a time in batch order. run receives the batch's index
+// and the worker's slot. No batch starts once stop reports true.
+//
+// @implements req.execution.a55cbd74a923 Run independent batches on parallel workers, exclusive ones one at a time
+func runOnWorkers(batches []testBatch, jobs int, stop func() bool, run func(index, slot int)) {
+	queue := newBatchQueue(batches, stop)
+	var workers sync.WaitGroup
+	for slot := range min(jobs, max(len(batches), 1)) {
+		workers.Add(1)
+		go func() {
+			defer workers.Done()
+			for index, found := queue.next(); found; index, found = queue.next() {
+				run(index, slot)
+				queue.done(index)
+			}
+		}()
+	}
+	workers.Wait()
+}
+
+// batchQueue hands out the batches of a run in order, holding back an
+// exclusive batch while another exclusive batch runs.
+type batchQueue struct {
+	mutex         sync.Mutex
+	changed       *sync.Cond
+	batches       []testBatch
+	pending       []int
+	exclusiveBusy bool
+	stop          func() bool
+}
+
+func newBatchQueue(batches []testBatch, stop func() bool) *batchQueue {
+	queue := &batchQueue{batches: batches, pending: make([]int, len(batches)), stop: stop}
+	queue.changed = sync.NewCond(&queue.mutex)
+	for index := range queue.pending {
+		queue.pending[index] = index
+	}
+	return queue
+}
+
+// next waits for the next batch a worker may start, and reports false when
+// none is left or the run stopped.
+func (queue *batchQueue) next() (int, bool) {
+	queue.mutex.Lock()
+	defer queue.mutex.Unlock()
+	for len(queue.pending) > 0 && !queue.stop() {
+		if position := queue.startable(); position >= 0 {
+			index := queue.pending[position]
+			queue.pending = slices.Delete(queue.pending, position, position+1)
+			queue.exclusiveBusy = queue.exclusiveBusy || queue.batches[index].exclusive
+			return index, true
+		}
+		queue.changed.Wait()
+	}
+	return 0, false
+}
+
+// startable returns the position of the first pending batch that may start,
+// or -1.
+func (queue *batchQueue) startable() int {
+	return slices.IndexFunc(queue.pending, func(index int) bool {
+		return !queue.batches[index].exclusive || !queue.exclusiveBusy
+	})
+}
+
+// done marks a batch as finished and wakes the waiting workers.
+func (queue *batchQueue) done(index int) {
+	queue.mutex.Lock()
+	defer queue.mutex.Unlock()
+	if queue.batches[index].exclusive {
+		queue.exclusiveBusy = false
+	}
+	queue.changed.Broadcast()
 }
 
 // executeBatch runs one batch, records the execution of each of its tests,
 // and returns the end of its process.
-func executeBatch(batch testBatch, executions map[testGroupKey]TestExecution, reporter groupReporter) batchEvent {
+func executeBatch(batch testBatch, executions *batchExecutions, reporter groupReporter) batchEvent {
 	label := batch.label()
 	record := func(group testGroup, result exactResult) {
 		execution := groupExecution(group, result)
-		executions[group.Key] = execution
+		executions.set(group.Key, execution)
 		reporter.finished(group, label, execution)
 	}
 	for _, group := range batch.groups {
@@ -561,14 +693,14 @@ func executeBatch(batch testBatch, executions map[testGroupKey]TestExecution, re
 	stopWatching()
 	unreported := make([]testGroup, 0)
 	for _, group := range batch.groups {
-		execution, done := executions[group.Key]
+		execution, done := executions.get(group.Key)
 		if !done {
 			unreported = append(unreported, group)
 			continue
 		}
 		if attachments := outcome.attachments[group.Key.Selector]; len(attachments) > 0 {
 			execution.Attachments = attachments
-			executions[group.Key] = execution
+			executions.set(group.Key, execution)
 		}
 	}
 	event := batchEvent{

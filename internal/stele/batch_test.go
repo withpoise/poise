@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -457,9 +458,12 @@ func TestBatchProgressNamesIncompleteBatches(t *testing.T) {
 	terminal.batchEnded(complete)
 	terminal.batchEnded(crashed)
 	terminal.started(progressEvent{path: "pkg/b_test.go", selector: "TestC"})
-	assertOrdered(t, stderr.String(), "tests 0/3 · pkg · 2 running",
+	assertOrdered(t, stderr.String(), "tests 0/3 · B · 0 ✓",
 		clearLine+"✗ pkg (-tags=integration) did not complete (exit status 1)\n",
-		"tests 0/3 · pkg/b_test.go · 3 running")
+		"tests 0/3 · pkg/b_test.go · 2 running")
+	if strings.Contains(stderr.String(), "pkg · 2 running") {
+		t.Fatalf("two tests of one batch count as two running batches: %q", stderr.String())
+	}
 
 	stderr.Reset()
 	line := &lineProgress{state: newProgressState(&stderr, "[x] ", reportStyle{})}
@@ -479,5 +483,51 @@ func TestBatchProgressNamesIncompleteBatches(t *testing.T) {
 		"      \x1b[2mpanic: boom\x1b[0m\n\n"
 	if report.String() != want {
 		t.Fatalf("report = %q", report.String())
+	}
+}
+
+// @verifies scn.execution.62f0549acd0c.integration
+func TestTheWorkerCountNeverChangesWrittenResults(t *testing.T) {
+	root := fixtureRoot(t)
+	writeFixture(t, root, "go.mod", "module example.com/fixture\n\ngo 1.22\n")
+	identities := []string{}
+	for index := 1; index <= 8; index++ {
+		identities = append(identities, scenarioIdentity(index))
+	}
+	writeFixture(t, root, "openspec/changes/example/specs/demo/spec.md", crashSpec(identities...))
+	unit := func(index int) string { return "// @verifies " + identities[index] + ".unit\n" }
+	writeFixture(t, root, "internal/pkg/demo_test.go", "package pkg\n\nimport (\n\t\"testing\"\n\t\"time\"\n)\n\n"+
+		unit(0)+"func TestPasses(t *testing.T) { time.Sleep(300 * time.Millisecond) }\n\n"+
+		unit(1)+"func TestFails(t *testing.T) { t.Fatal(\"expected failure\") }\n\n"+
+		unit(2)+"func TestSkips(t *testing.T) { t.Skip(\"skipped\") }\n")
+	writeFixture(t, root, "internal/pkg/tagged_test.go", "//go:build integration\n\npackage pkg\n\n"+
+		"import \"testing\"\n\n"+unit(3)+"func TestTagged(t *testing.T) {}\n")
+	writeFixture(t, root, "tests/a.test.mts", "import test from \"node:test\";\n"+
+		unit(4)+"void test(\"passes\", async () => { await new Promise((done) => setTimeout(done, 300)); });\n"+
+		unit(5)+"void test(\"fails\", () => { throw new Error(\"no\"); });\n"+
+		unit(6)+"void test(\"skips\", { skip: true }, () => {});\n")
+	writeFixture(t, root, "tests/b.test.mts",
+		"import test from \"node:test\";\n"+unit(7)+"void test(\"missing\", () => {});\n")
+	durations := regexp.MustCompile(`\(\d+(\.\d+)?m?s\)|\d+(\.\d+)?m?s\b`)
+	run := func(name, jobs string) (string, string, string) {
+		t.Helper()
+		arguments := []string{
+			"test", "--root", root, "--change", "example", "--jobs", jobs, "--evidence-file", "out/" + name + ".json",
+		}
+		code, report, stderr := runCommand(t, arguments...)
+		_, machine, _ := runCommand(t, append(arguments, "--json", "--force")...)
+		if code != 1 {
+			t.Fatalf("%s exit code = %d\n%s", name, code, stderr)
+		}
+		return durations.ReplaceAllString(report, "(…)"), machine, readFile(t, filepath.Join(root, "out", name+".json"))
+	}
+	oneReport, oneJSON, oneFile := run("one", "1")
+	fourReport, fourJSON, fourFile := run("four", "4")
+	if oneReport != fourReport || oneJSON != fourJSON || oneFile != fourFile {
+		t.Fatalf("one and four workers differ:\n%s\n%s\n%s\n%s", oneReport, fourReport, oneJSON, fourJSON)
+	}
+	var evidence Evidence
+	if !readJSON(filepath.Join(root, "out", "four.json"), &evidence) || len(evidence.Executions) != 8 {
+		t.Fatalf("evidence = %#v", evidence)
 	}
 }

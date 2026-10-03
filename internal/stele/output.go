@@ -34,7 +34,7 @@ func (parsed options) progress(stderr io.Writer) progressReporter {
 	prefix := ""
 	if parsed.every != nil {
 		_, _, label := scopeName(resolveScope(parsed))
-		prefix = "[" + label + "] "
+		prefix = fmt.Sprintf("[%s %d/%d] ", label, parsed.every.position, parsed.every.scopes)
 	}
 	return newProgress(stderr, parsed.quiet, prefix, parsed.style(stderr))
 }

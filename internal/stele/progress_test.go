@@ -2,6 +2,7 @@ package stele
 
 import (
 	"bytes"
+	"fmt"
 	"io"
 	"strings"
 	"sync"
@@ -111,8 +112,12 @@ func TestTerminalProgressUpdatesOneLine(t *testing.T) {
 	wide.planned(2, map[string]int{"a": 2})
 	wide.started(progressEvent{path: "a", selector: "one"})
 	wide.started(progressEvent{path: "a", selector: "two"})
+	if strings.Contains(stderr.String(), "running") {
+		t.Fatalf("one batch counts as several: %q", stderr.String())
+	}
+	wide.started(progressEvent{path: "b", selector: "three"})
 	if !strings.Contains(stderr.String(), "2 running") {
-		t.Fatalf("concurrent tests are not counted: %q", stderr.String())
+		t.Fatalf("concurrent batches are not counted: %q", stderr.String())
 	}
 }
 
@@ -210,4 +215,71 @@ func (buffer *lockedBuffer) String() string {
 	buffer.mutex.Lock()
 	defer buffer.mutex.Unlock()
 	return buffer.buffer.String()
+}
+
+// @verifies scn.terminalreport.2632666f1cd2.unit
+func TestTerminalProgressShowsTheOverallRun(t *testing.T) {
+	fakeClock(t)
+	fakeTerminal(t, true, map[string]string{"COLUMNS": "200"})
+	var stderr bytes.Buffer
+	progress := newProgress(&stderr, false, "[change x 2/3] ", reportStyle{})
+	progress.planned(40, map[string]int{})
+	observer, shows := progress.(keptObserver)
+	if !shows {
+		t.Fatalf("%T shows no kept results", progress)
+	}
+	observer.kept(8)
+	for index := range 12 {
+		event := progressEvent{
+			batch: "tests/a.test.mts", path: "tests/a.test.mts", selector: fmt.Sprint(index),
+			outcome: choose(index == 0, "failed", "passed"),
+		}
+		progress.started(event)
+		progress.finished(event)
+	}
+	progress.started(progressEvent{batch: "tests/b.test.mts", path: "tests/b.test.mts", selector: "b"})
+	progress.started(progressEvent{batch: "tests/c.test.mts", path: "tests/c.test.mts", selector: "c"})
+	line := stderr.String()[strings.LastIndex(stderr.String(), "\r"):]
+	for _, part := range []string{"[change x 2/3] tests 12/40", " · 8 kept · 2 running · 11 ✓ 1 ✗ · ", " s left"} {
+		if !strings.Contains(line, part) {
+			t.Fatalf("the progress line %q lacks %q", line, part)
+		}
+	}
+}
+
+func TestTheEstimateWaitsForATenthOfTheTests(t *testing.T) {
+	for _, test := range []struct {
+		finished, total int
+		spent           time.Duration
+		want            string
+	}{
+		{0, 10, time.Minute, ""},
+		{1, 20, time.Minute, ""},
+		{10, 10, time.Minute, ""},
+		{2, 10, 10 * time.Second, " · ~40 s left"},
+		{2, 10, time.Minute, " · ~4 min left"},
+	} {
+		if got := timeLeft(test.spent, test.finished, test.total); got != test.want {
+			t.Fatalf("timeLeft(%v, %d, %d) = %q, want %q", test.spent, test.finished, test.total, got, test.want)
+		}
+	}
+}
+
+// @verifies scn.terminalreport.ea0355bc3ac7.unit
+func TestPlainProgressNamesKeptResults(t *testing.T) {
+	fakeClock(t)
+	fakeTerminal(t, false, map[string]string{})
+	var stderr bytes.Buffer
+	progress := newProgress(&stderr, false, "[change x 2/3] ", reportStyle{})
+	observer, _ := progress.(keptObserver)
+	observer.kept(0)
+	observer.kept(1)
+	observer.kept(8)
+	want := "[change x 2/3] kept 1 current result\n[change x 2/3] kept 8 current results\n"
+	if stderr.String() != want {
+		t.Fatalf("plain progress = %q, want %q", stderr.String(), want)
+	}
+	if strings.Contains(stderr.String(), "\x1b") {
+		t.Fatal("plain progress contains an escape sequence")
+	}
 }

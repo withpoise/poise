@@ -173,13 +173,25 @@ Positional selections choose what runs, Jest-style:
 
 With selections or `--target`, Stele merges the outcomes into the stored evidence, `artifacts/test-results.json` unless `--evidence-file` names another file. Only executions of the tests that ran are replaced; other outcomes are kept. Each scenario's outcome is recomputed over all its tests, so a scenario whose other tests never ran is `not-run`, and one whose tests ran with older inputs is `stale`. The exit code follows the tests that ran: `0` when all passed, otherwise `1`. Without selections the whole scope runs. Without `--evidence-file`, every run merges into `artifacts/test-results.json` the same way, so `stele verify` afterwards reports the outcomes instead of `not run`; with `--evidence-file`, a run without selections writes that file with the scope's evidence only.
 
+### Keeping current results
+
+A run of a whole scope keeps the result of a test that is still current instead of running it again. Such runs are `stele test` without positional selections, `stele validate`, and `stele check`, including `--all` and `--target`. A stored execution is current when it passed and its recorded input set is the one the test would run with now: the same test file, implementing files, and reachable files, with the same content (see [Inputs of an execution](#inputs-of-an-execution)). Adding or removing an anchor edits the test file, so that test runs again.
+
+- A kept execution stays in the evidence with its outcome, input set, revision, and attachments. It names the scenarios and evidence entries the test proves in the run's scope.
+- The report says how many results were kept: `✓ Test execution  12/12 passed · 3 kept · unit 12 · 4.1s`.
+- A test that failed, or whose inputs changed, runs again.
+- In `--all`, a test that an earlier scope ran with the same inputs is kept by the later scopes, so it runs once.
+- An interrupted check picks up where it stopped.
+
+`--force` runs every selected test. A test that a positional selection names always runs.
+
 Only exact test names are selectable. A test whose name is a template literal with an interpolation, a `test.each` table, or a `describe` block leaves its anchor without a selector; the test is reported as not selectable (`target-not-resolved`), never run by a partial name.
 
 A named test can carry several `@verifies` anchors, also for different scenarios: it runs once and its outcome counts for every evidence entry it names. Several named tests can carry the same evidence ID; each runs, and the entry passes only when all of them pass. Descriptions after an evidence ID never change which tests run or how their outcomes count.
 
 ### Batches
 
-Stele starts one test process per batch, not one per test, and runs the batches one at a time, ordered by path and then build tags:
+Stele starts one test process per batch, not one per test. Batches start in the order of their path and build tags, at most N at a time (see [Parallel batches](#parallel-batches)). N is 1 unless configured, so by default batches run one at a time:
 
 - **Go:** the selected tests of one package that need the same build tags run as `go test -json -count=1 -run '^(TestA|TestB)$' [-tags=…] ./pkg`, from the nearest `go.mod`. Tests of a file guarded by `//go:build integration` run in their own batch with `-tags=integration`.
 - **Node:** the selected tests of one `.ts` or `.mts` file run as `node --test --test-reporter=tap --test-name-pattern='^(a|b)$' file`.
@@ -199,6 +211,21 @@ A batch **completes** when its process reports the end of its run: for Go, the t
 
 Tests of one batch share their process, as they do under `go test ./pkg` and `node --test file`: package-level state, `TestMain`, `init`, and Node module state are shared. A test that only passes alone in its process may change outcome. For tests that neither crash nor depend on running alone, the evidence, report files, `--json` output, and final report are identical to those of one process per test.
 
+#### Parallel batches
+
+`--jobs N`, or else `execution.jobs` in `stele.config.json`, lets up to N batches run at once:
+
+```json
+{ "execution": { "jobs": 4 } }
+```
+
+- **Exclusive batches.** A batch is exclusive when one of its tests proves an `e2e` evidence entry or a scenario without a planned level, or when the [runner entry](#test-runners) for its file sets `"exclusive": true`. Exclusive batches never run at the same time as each other, and they keep their order. Other batches run beside them, so unit and integration tests no longer wait behind journeys that start a simulator or a Docker stack.
+- **Worker variables.** Every test process gets `STELE_WORKER_ID`, its worker's slot from `0` to N−1, and `STELE_JOBS`, N. Integration tests can use them to pick separate databases, ports, or compose project names.
+- **Results.** Evidence, report files, `--json` output, and the final report are the same whatever N is and whichever batch finishes first.
+- **Validation.** N must be a positive integer. Any other value of `--jobs` or `execution.jobs` exits with code `2` before any test runs. `execution` is decoded strictly.
+
+Opt in only when your tests can share the machine. Tests that share a database, a port, or a built file need a runner entry with `exclusive` or their own resources per `STELE_WORKER_ID`.
+
 | Option | Meaning |
 |---|---|
 | `--change ID` | Override the configured change |
@@ -206,6 +233,8 @@ Tests of one batch share their process, as they do under `go test ./pkg` and `no
 | `--all` | Run the tests of every scope |
 | `--evidence-file PATH` | Write test evidence to this path |
 | `--json` | Print the scope's evidence document to standard output |
+| `--force` | Run every selected test, even one whose result is current |
+| `--jobs N` | Run up to N batches at once; overrides `execution.jobs` |
 
 ### Test runners
 
@@ -244,6 +273,7 @@ Tests of one batch share their process, as they do under `go test ./pkg` and `no
 | `cwd` | `root`, `package`, or a folder relative to the root. Defaults: `root` for Node, `package` for Vitest, Jest, Playwright, and Swift, and for `xcodebuild` the folder of its `project` or `workspace`, or the root without one |
 | `markers` | With `cwd` `package` only: the file names that mark a package folder |
 | `env` | Environment variables for the runner's processes, as a map of names to strings. A name is a letter or underscore followed by letters, digits, or underscores, and cannot start with `STELE_` |
+| `exclusive` | `true` keeps the entry's batches from running at the same time as any other exclusive batch under [`--jobs`](#parallel-batches); default `false` |
 | `target` | `swift` and `xcodebuild` only: the test target of every file the entry matches, instead of the target the [layout gives](#test-names-in-swift-files) |
 | `scheme` | `xcodebuild` only, required: the scheme whose test action runs the tests |
 | `destination` | `xcodebuild` only: the destination specifier, by default `platform=macOS` |
@@ -969,8 +999,8 @@ Any other `--color` or `--annotations` value exits with code `2`. `--json` outpu
 
 While a command runs, progress goes to standard error, never to standard output:
 
-- **On a terminal**, one line is updated in place: the stage, or during tests the test counter, the running batch (or the current scenario and evidence level when one test runs), the passed and failed counts, and the elapsed time. A failed test is printed on its own line as soon as the batch output shows its result, before the batch ends, and the progress line is cleared before the report.
-- **Otherwise**, as in CI, progress is plain append-only lines without escape sequences: one per stage, one per test file when its last test has a result, one per failed test, and one per batch that did not complete.
+- **On a terminal**, one line is updated in place: the stage, or during tests the scope's position in an `--all` run, the test counter, the results kept as current, the running batch (or the current scenario and evidence level when one batch runs), the number of running batches when several run, the passed and failed counts, the elapsed time, and, once a tenth of the tests have finished, an estimate of the time left. For example: `⠹ [change cart 2/3] tests 12/40 · 8 kept · 2 running · 11 ✓ 1 ✗ · 3:05 · ~6 min left`. A failed test is printed on its own line as soon as the batch output shows its result, before the batch ends, and the progress line is cleared before the report.
+- **Otherwise**, as in CI, progress is plain append-only lines without escape sequences: one per stage, one per test file when its last test has a result, one per failed test, one per batch that did not complete, and one per scope that kept results, such as `[change cart 2/3] kept 8 current results`.
 
 ```text
 OpenSpec strict validation: passed (0.2s)
@@ -1140,6 +1170,8 @@ The command line reports test execution in the report's `verdicts` and its test 
 | `compatibility` | How uploads use conditional headers: `auto` (default), `strict`, or `plain`. See [push](#stele-artifacts). |
 
 A credential-like field, such as `secretAccessKey`, is rejected with a message that credentials come from the environment, and no message repeats a value. With `artifactStorage`, `stele test` records each evidence attachment's `digest` and `bytes` and, unless `upload` is `manual`, uploads what it recorded; without it every output stays as it was.
+
+`execution` sets `jobs`, how many batches may run at once (see [Parallel batches](#parallel-batches)), and is decoded strictly.
 
 `runners` configures [test runners](#test-runners) for Vitest, Jest, Playwright, SwiftPM, Xcode, and custom Node commands and is decoded strictly: an unknown field or invalid value makes every command exit with code `2`.
 

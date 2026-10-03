@@ -45,6 +45,8 @@ type humanReportInput struct {
 	passed   bool
 	// notes are verdict remarks that do not fail the run.
 	notes []string
+	// kept is how many stored results the run kept as current.
+	kept int
 	// incomplete are the test batches whose process did not complete.
 	incomplete []batchEvent
 }
@@ -606,6 +608,9 @@ func testExecutionLine(input humanReportInput, tests testSummary) checkLine {
 	notRun := notRunScenarios(input.report)
 	if notRun > 0 {
 		parts = append(parts, plural(notRun, "scenario")+" not run")
+	}
+	if input.kept > 0 {
+		parts = append(parts, fmt.Sprintf("%d kept", input.kept))
 	}
 	for _, level := range evidenceLevels {
 		if count := tests.levels[level]; count > 0 {

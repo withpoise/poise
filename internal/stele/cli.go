@@ -2,6 +2,7 @@ package stele
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -224,6 +225,12 @@ type options struct {
 	expectDigest string
 	// preview is ui capture --preview.
 	preview bool
+	// force runs every selected test, even one whose result is current, and
+	// jobsValue is --jobs as given; jobs is the worker count it, or
+	// execution.jobs of stele.config.json, sets.
+	force     bool
+	jobsValue string
+	jobs      int
 }
 
 type validationResult struct {
@@ -517,21 +524,34 @@ func parseOptions(command string, arguments []string) (options, error) {
 	if parsed.stage != "proposal" && parsed.stage != "implementation" {
 		return options{}, fmt.Errorf("unknown stage: %s", parsed.stage)
 	}
+	return parsed, checkValueOptions(&parsed)
+}
+
+// checkValueOptions refuses option values outside their accepted sets, and
+// reads the --jobs worker count.
+func checkValueOptions(parsed *options) error {
 	if parsed.color != "" && !colorModes[parsed.color] {
-		return options{}, fmt.Errorf("unknown --color value %q; accepted values: auto, always, never", parsed.color)
+		return fmt.Errorf("unknown --color value %q; accepted values: auto, always, never", parsed.color)
 	}
 	if parsed.phase != "" && parsed.phase != "plan" && parsed.phase != "implementation" {
-		return options{}, fmt.Errorf("unknown --phase value %q; accepted values: plan, implementation", parsed.phase)
+		return fmt.Errorf("unknown --phase value %q; accepted values: plan, implementation", parsed.phase)
 	}
 	if parsed.annotationMode != "" && !annotationModes[parsed.annotationMode] {
-		return options{}, fmt.Errorf("unknown --annotations value %q; accepted values: auto, github, never",
+		return fmt.Errorf("unknown --annotations value %q; accepted values: auto, github, never",
 			parsed.annotationMode)
 	}
 	if parsed.stepSummaryMode != "" && !stepSummaryModes[parsed.stepSummaryMode] {
-		return options{}, fmt.Errorf("unknown --step-summary value %q; accepted values: auto, never",
+		return fmt.Errorf("unknown --step-summary value %q; accepted values: auto, never",
 			parsed.stepSummaryMode)
 	}
-	return parsed, nil
+	if parsed.jobsValue != "" {
+		jobs, err := parseJobs(parsed.jobsValue)
+		if err != nil {
+			return fmt.Errorf("invalid --jobs value: %w", err)
+		}
+		parsed.jobs = jobs
+	}
+	return nil
 }
 
 var errMigrateChange = errors.New("--migrate cannot be combined with --change: a migration covers " +
@@ -677,17 +697,28 @@ func registerCommandFlags(flags *flag.FlagSet, command string, parsed *options) 
 		registerSummaryFlags(flags, parsed)
 		fallthrough
 	case "test":
-		flags.Var(listFlag{&parsed.selectedTargets}, "target", "targets to cover")
-		flags.BoolVar(&parsed.details, "details", false, "list every finding without truncation")
-		flags.BoolVar(&parsed.quiet, "quiet", false, "print only the verdict line and no progress")
-		flags.StringVar(&parsed.color, "color", "auto", "color: auto, always, or never")
-		flags.StringVar(&parsed.annotationMode, "annotations", "auto",
-			"GitHub Actions annotations: auto, github, or never")
+		registerRunFlags(flags, command, parsed)
 		fallthrough
 	default:
 		flags.BoolVar(&parsed.allScopes, "all", false, "check the current specifications and every active change")
 	}
 	flags.BoolVar(&parsed.specs, "specs", false, "use the current specifications")
+}
+
+// registerRunFlags adds the options of the commands that run or report tests:
+// --target and the output options, and for test, validate, and check also
+// --force and --jobs.
+func registerRunFlags(flags *flag.FlagSet, command string, parsed *options) {
+	if command != "verify" {
+		flags.BoolVar(&parsed.force, "force", false, "run every selected test, even one whose result is current")
+		flags.StringVar(&parsed.jobsValue, "jobs", "", "how many batches may run at once")
+	}
+	flags.Var(listFlag{&parsed.selectedTargets}, "target", "targets to cover")
+	flags.BoolVar(&parsed.details, "details", false, "list every finding without truncation")
+	flags.BoolVar(&parsed.quiet, "quiet", false, "print only the verdict line and no progress")
+	flags.StringVar(&parsed.color, "color", "auto", "color: auto, always, or never")
+	flags.StringVar(&parsed.annotationMode, "annotations", "auto",
+		"GitHub Actions annotations: auto, github, or never")
 }
 
 // registerReviewFlags adds the review selection options of stele review and
@@ -815,6 +846,11 @@ func withConfig(parsed options) (options, error) {
 	if _, err = parseInputsConfig(config.Inputs); err != nil {
 		return options{}, err
 	}
+	jobs, err := parseExecutionConfig(config.Execution)
+	if err != nil {
+		return options{}, err
+	}
+	parsed.jobs = cmp.Or(parsed.jobs, jobs, defaultJobs)
 	if parsed.artifactStorage, err = parseArtifactStorage(config.ArtifactStorage); err != nil {
 		return options{}, err
 	}
@@ -927,6 +963,8 @@ func testCommand(parsed options, stdout, stderr io.Writer) int {
 		merge:        merge,
 		observer:     progress,
 		warnings:     stderr,
+		keep:         !parsed.force && len(parsed.selections) == 0,
+		jobs:         parsed.jobs,
 	})
 	duration := now().Sub(started)
 	progress.done()
@@ -948,6 +986,7 @@ func testCommand(parsed options, stdout, stderr io.Writer) int {
 		input.notes = []string{fmt.Sprintf("scope evidence: %d/%d scenarios passed",
 			countPassed(run.evidence), len(run.evidence.Scenarios))}
 	}
+	input.kept = run.kept
 	if parsed.json {
 		writeMachineJSON(stdout, run.evidence)
 	} else {
@@ -1008,6 +1047,8 @@ func validateCommand(parsed options, stdout, stderr io.Writer) int {
 		merge:        parsed.every.mergesEvidence(),
 		observer:     progress,
 		warnings:     stderr,
+		keep:         !parsed.force,
+		jobs:         parsed.jobs,
 	})
 	duration := now().Sub(started)
 	if err != nil {
@@ -1033,6 +1074,7 @@ func validateCommand(parsed options, stdout, stderr io.Writer) int {
 		command: "validate", scope: scope, report: &report,
 		executions: evidence.Executions, freshness: run.freshness, testsRelevant: true,
 		openSpec: &openSpecPassed, duration: &duration, passed: passed, incomplete: run.incomplete,
+		kept: run.kept,
 	}
 	if parsed.json {
 		writeMachineJSON(stdout, newValidationResult(evidence, report, openSpecPassed, passed))
@@ -1127,7 +1169,10 @@ func countPassed(evidence Evidence) int {
 // reports are collected into one file, evidence after the first scope merges
 // into the same file, and version drift is checked once.
 type everyScopeRun struct {
-	first    bool
+	first bool
+	// position and scopes place the scope among all scopes of the run, from 1.
+	position int
+	scopes   int
 	reports  *[]Report
 	verdicts *[]humanReport
 }
@@ -1238,7 +1283,9 @@ func runEveryScope(command string, parsed options, stdout, stderr io.Writer) int
 	failed := make([]string, 0)
 	worst := 0
 	for index, scope := range scopes {
-		run := &everyScopeRun{first: index == 0, reports: &reports, verdicts: &verdicts}
+		run := &everyScopeRun{
+			first: index == 0, position: index + 1, scopes: len(scopes), reports: &reports, verdicts: &verdicts,
+		}
 		result, output := runOneScope(command, parsed, scope, run, stdout, stderr)
 		worst = max(worst, result.ExitCode)
 		if result.ExitCode != 0 {

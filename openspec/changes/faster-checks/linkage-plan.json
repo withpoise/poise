@@ -1,0 +1,390 @@
+{
+  "schemaVersion": 2,
+  "changeId": "faster-checks",
+  "scenarios": {
+    "scn.execution.0aa78cf92f34": {
+      "evidence": [
+        {
+          "id": "scn.execution.0aa78cf92f34.unit",
+          "level": "unit",
+          "rationale": "Tests needing different build tags could share one command and silently not compile or not run. The batch key and arguments are pure planning; real tag handling is covered by scn.gosupport.4a0637d44b7a.",
+          "placement": "internal/stele/batch_test.go, the existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:ed5f992225d3335557057b24f4bf2d0fe56c327d711624bc1d70b9892863f208",
+            "via": "agent-confirmed",
+            "revision": "c94dfef486f8d0e6b9374312189ff89342fc66af",
+            "decision": "sha256:be6b1d61d623815275e51b263d1c9f23a0c462694e7e245a85a33a477e7d10ca"
+          }
+        }
+      ]
+    },
+    "scn.execution.0bd38eebe62d": {
+      "evidence": [
+        {
+          "id": "scn.execution.0bd38eebe62d.unit",
+          "level": "unit",
+          "rationale": "The --all loop, the first scope's fresh evidence file, and the second scope reading it run in process through the CLI router with the runner seam counting runs.",
+          "placement": "internal/stele/cli_test.go, beside the --all tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:939c315bae8cc65933019d4359ceadd0323ad9111606df1e4f3ca72b053e7017",
+            "via": "agent-confirmed",
+            "revision": "c94dfef486f8d0e6b9374312189ff89342fc66af",
+            "decision": "sha256:be6b1d61d623815275e51b263d1c9f23a0c462694e7e245a85a33a477e7d10ca"
+          }
+        }
+      ]
+    },
+    "scn.execution.25ac3b9eca64": {
+      "evidence": [
+        {
+          "id": "scn.execution.25ac3b9eca64.unit",
+          "level": "unit",
+          "rationale": "The bound and the slots are scheduling logic; a stub batch process that records start, end, and environment under a controllable clock shows overlap and the cap deterministically, without timing-dependent real processes.",
+          "placement": "internal/stele/workers_test.go, beside the new worker pool",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:c6124317d0ebac63397975d6f06c0c7a532f2e337838934db7bf9f0bb99de411",
+            "via": "agent-confirmed",
+            "revision": "c94dfef486f8d0e6b9374312189ff89342fc66af",
+            "decision": "sha256:be6b1d61d623815275e51b263d1c9f23a0c462694e7e245a85a33a477e7d10ca"
+          }
+        }
+      ]
+    },
+    "scn.execution.2d9ea36dc72d": {
+      "evidence": [
+        {
+          "id": "scn.execution.2d9ea36dc72d.unit",
+          "level": "unit",
+          "rationale": "Flag and configuration decoding exit before any test starts; in-process CLI calls with a temporary stele.config.json and the runner seam show that nothing ran.",
+          "placement": "internal/stele/cli_test.go, beside the configuration decoding tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:1d09a50f4742e4a1e7f6bce9647044ee21d5c56b8c6aae277f5bde7a6d5d9605",
+            "via": "agent-confirmed",
+            "revision": "c94dfef486f8d0e6b9374312189ff89342fc66af",
+            "decision": "sha256:be6b1d61d623815275e51b263d1c9f23a0c462694e7e245a85a33a477e7d10ca"
+          }
+        }
+      ]
+    },
+    "scn.execution.31edcff8dabc": {
+      "evidence": [
+        {
+          "id": "scn.execution.31edcff8dabc.unit",
+          "level": "unit",
+          "rationale": "The partition into kept and rerun tests is decided from stored evidence and recomputed input sets; a temporary project, a stub adapter, and the test-group runner seam that records which groups ran prove it in process, including that the kept execution is written byte for byte.",
+          "placement": "internal/stele/runner_test.go, beside the targeted-run tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:f449ca584c8f73a52a8be273e2ed29b3159f50f85f8cae6c6b591eb2d770cb36",
+            "via": "agent-confirmed",
+            "revision": "c94dfef486f8d0e6b9374312189ff89342fc66af",
+            "decision": "sha256:be6b1d61d623815275e51b263d1c9f23a0c462694e7e245a85a33a477e7d10ca"
+          }
+        },
+        {
+          "id": "scn.execution.31edcff8dabc.e2e",
+          "level": "e2e",
+          "rationale": "A distinct risk: keeping is now the default, so a wrong judgement silently skips a test. Only the installed executable with the real TypeScript adapter, real Node tests that count their runs in a marker file, and an edit between two `stele test` runs shows that real input-set digests keep exactly the unchanged test.",
+          "placement": "tests/cli.test.mts, beside the scoped-staleness journey",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:f5be940a87876406c1160681e2830545591a56110849be62c359e35dfd295e2a",
+            "via": "agent-confirmed",
+            "revision": "c94dfef486f8d0e6b9374312189ff89342fc66af",
+            "decision": "sha256:be6b1d61d623815275e51b263d1c9f23a0c462694e7e245a85a33a477e7d10ca"
+          }
+        }
+      ]
+    },
+    "scn.execution.479c1e104077": {
+      "evidence": [
+        {
+          "id": "scn.execution.479c1e104077.unit",
+          "level": "unit",
+          "rationale": "Whether positional selections bypass keeping is request logic; the runner seam shows the named group ran.",
+          "placement": "internal/stele/runner_test.go, beside the targeted-run tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:d77aa20e92c51d907c09d3955f7787fbdb27d501a0da2924dae9e941a1b047a7",
+            "via": "agent-confirmed",
+            "revision": "c94dfef486f8d0e6b9374312189ff89342fc66af",
+            "decision": "sha256:be6b1d61d623815275e51b263d1c9f23a0c462694e7e245a85a33a477e7d10ca"
+          }
+        }
+      ]
+    },
+    "scn.execution.500afe3889f6": {
+      "evidence": [
+        {
+          "id": "scn.execution.500afe3889f6.integration",
+          "level": "integration",
+          "rationale": "Per-test outcomes could be lost or misattributed when four Go names share one go test -json process. Needs real go test events.",
+          "placement": "internal/stele/gorunner_test.go, the existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:005929a671a80b9bdac7f4737dce4c78d1006fe397c84ecb18a3e087a021645c",
+            "via": "agent-confirmed",
+            "revision": "c94dfef486f8d0e6b9374312189ff89342fc66af",
+            "decision": "sha256:be6b1d61d623815275e51b263d1c9f23a0c462694e7e245a85a33a477e7d10ca"
+          }
+        }
+      ]
+    },
+    "scn.execution.62f0549acd0c": {
+      "evidence": [
+        {
+          "id": "scn.execution.62f0549acd0c.integration",
+          "level": "integration",
+          "rationale": "Concurrency could reorder executions, interleave results, or race on shared state; only real go test and node --test processes finishing in a different order show that the written bytes do not change.",
+          "placement": "internal/stele/batch_test.go, beside the one-process-per-test equivalence test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:e021e3e634e32b252979b000f5c7b443af167d511b04782ab9250759b4797597",
+            "via": "agent-confirmed",
+            "revision": "c94dfef486f8d0e6b9374312189ff89342fc66af",
+            "decision": "sha256:be6b1d61d623815275e51b263d1c9f23a0c462694e7e245a85a33a477e7d10ca"
+          }
+        }
+      ]
+    },
+    "scn.execution.8653331d296a": {
+      "evidence": [
+        {
+          "id": "scn.execution.8653331d296a.integration",
+          "level": "integration",
+          "rationale": "Per-test outcomes, including the new # SKIP mapping, could be misread from one node --test TAP stream. Needs the real Node runner.",
+          "placement": "internal/stele/runner_test.go, the existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:d5195eeb86471ffb3ad0401a0cad3146e53b5a9b31e00c2439492bade0a3b0cd",
+            "via": "agent-confirmed",
+            "revision": "c94dfef486f8d0e6b9374312189ff89342fc66af",
+            "decision": "sha256:be6b1d61d623815275e51b263d1c9f23a0c462694e7e245a85a33a477e7d10ca"
+          }
+        }
+      ]
+    },
+    "scn.execution.93ab1bbe751c": {
+      "evidence": [
+        {
+          "id": "scn.execution.93ab1bbe751c.unit",
+          "level": "unit",
+          "rationale": "Batching could delay every result until the process ends, hiding failures for the whole batch. A fake batch output stream and the plain reporter run in process.",
+          "placement": "internal/stele/progress_test.go, the existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:0a01a2e681a6ad77d7c5364224d501176e30596d34622d2f51543a51cec18758",
+            "via": "agent-confirmed",
+            "revision": "c94dfef486f8d0e6b9374312189ff89342fc66af",
+            "decision": "sha256:be6b1d61d623815275e51b263d1c9f23a0c462694e7e245a85a33a477e7d10ca"
+          }
+        }
+      ]
+    },
+    "scn.execution.9e5bff2455c9": {
+      "evidence": [
+        {
+          "id": "scn.execution.9e5bff2455c9.unit",
+          "level": "unit",
+          "rationale": "Flag parsing and the request it builds are in-process CLI logic; the runner seam shows that every group ran.",
+          "placement": "internal/stele/cli_test.go, beside the stele test flag tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:2bd43028404ade108cb082f272b5fac7dfda967134b379c2f7f38fad5f0c1924",
+            "via": "agent-confirmed",
+            "revision": "c94dfef486f8d0e6b9374312189ff89342fc66af",
+            "decision": "sha256:be6b1d61d623815275e51b263d1c9f23a0c462694e7e245a85a33a477e7d10ca"
+          }
+        }
+      ]
+    },
+    "scn.execution.aba48bf93edd": {
+      "evidence": [
+        {
+          "id": "scn.execution.aba48bf93edd.integration",
+          "level": "integration",
+          "rationale": "A crashed batch could leave unreported tests as test-not-executed or passed. The completion markers exist only in real go test and node --test output after os.Exit and process.exit.",
+          "placement": "internal/stele/batch_test.go, the existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:f5e865f29b34b510facfb24f0e0248039fe0e9008812ac7249f3b8e771bcf12b",
+            "via": "agent-confirmed",
+            "revision": "c94dfef486f8d0e6b9374312189ff89342fc66af",
+            "decision": "sha256:be6b1d61d623815275e51b263d1c9f23a0c462694e7e245a85a33a477e7d10ca"
+          }
+        }
+      ]
+    },
+    "scn.execution.e050d14646a9": {
+      "evidence": [
+        {
+          "id": "scn.execution.e050d14646a9.unit",
+          "level": "unit",
+          "rationale": "Exclusivity from evidence levels and runner entries is planning and scheduling logic; the same stub batch process shows that exclusive batches never overlap while unit batches proceed.",
+          "placement": "internal/stele/workers_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:230252d1a1e1569cbb373533b9cde2addc8a47e72fc739a166ae548dbc51ed21",
+            "via": "agent-confirmed",
+            "revision": "c94dfef486f8d0e6b9374312189ff89342fc66af",
+            "decision": "sha256:be6b1d61d623815275e51b263d1c9f23a0c462694e7e245a85a33a477e7d10ca"
+          }
+        }
+      ]
+    },
+    "scn.execution.e49b224babb8": {
+      "evidence": [
+        {
+          "id": "scn.execution.e49b224babb8.integration",
+          "level": "integration",
+          "rationale": "Batching could change outcomes, reasons, evidence, or JSON compared with one process per test. Only real Go and Node runs show the equivalence.",
+          "placement": "internal/stele/batch_test.go, the existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:dc33539c9b9db95f48dbd1d3075bd5c7fa414fa9bbeec00c5a6b362e795da7c0",
+            "via": "agent-confirmed",
+            "revision": "c94dfef486f8d0e6b9374312189ff89342fc66af",
+            "decision": "sha256:be6b1d61d623815275e51b263d1c9f23a0c462694e7e245a85a33a477e7d10ca"
+          }
+        }
+      ]
+    },
+    "scn.terminalreport.2632666f1cd2": {
+      "evidence": [
+        {
+          "id": "scn.terminalreport.2632666f1cd2.unit",
+          "level": "unit",
+          "rationale": "The scope position, kept count, running count, and estimate are formatting over observer events; a fake terminal and clock capture the exact line in process.",
+          "placement": "internal/stele/progress_test.go, beside the terminal line tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:add3d2af22ae66ee10ce0adbef3b23e2c745095560ba37d3131de2f626069df1",
+            "via": "agent-confirmed",
+            "revision": "c94dfef486f8d0e6b9374312189ff89342fc66af",
+            "decision": "sha256:be6b1d61d623815275e51b263d1c9f23a0c462694e7e245a85a33a477e7d10ca"
+          }
+        }
+      ]
+    },
+    "scn.terminalreport.3fc2e84a5b98": {
+      "evidence": [
+        {
+          "id": "scn.terminalreport.3fc2e84a5b98.unit",
+          "level": "unit",
+          "rationale": "In-place control bytes could leak into logs, or lines have the wrong granularity. A fake writer captures the bytes in process.",
+          "placement": "internal/stele/progress_test.go, the existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:5a665eb3fd51d5e3d51390c8c755cc4b6379a7108837bed184600f600f9b94c9",
+            "via": "agent-confirmed",
+            "revision": "c94dfef486f8d0e6b9374312189ff89342fc66af",
+            "decision": "sha256:be6b1d61d623815275e51b263d1c9f23a0c462694e7e245a85a33a477e7d10ca"
+          }
+        },
+        {
+          "id": "scn.terminalreport.3fc2e84a5b98.e2e",
+          "level": "e2e",
+          "rationale": "Distinct risk: the real binary with redirected standard error is exactly CI; only it proves no escape byte reaches a log.",
+          "placement": "tests/cli.test.mts, the existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:0f377dd9d98f4fed853267832a2ee8acd4dd3254c87b583d8176804906f2db59",
+            "via": "agent-confirmed",
+            "revision": "c94dfef486f8d0e6b9374312189ff89342fc66af",
+            "decision": "sha256:be6b1d61d623815275e51b263d1c9f23a0c462694e7e245a85a33a477e7d10ca"
+          }
+        }
+      ]
+    },
+    "scn.terminalreport.9f3cb9c00f42": {
+      "evidence": [
+        {
+          "id": "scn.terminalreport.9f3cb9c00f42.unit",
+          "level": "unit",
+          "rationale": "Progress could reach standard output or change the JSON. Run in process with separate writers compares stdout with the current JSON format.",
+          "placement": "internal/stele/cli_test.go, the existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:e7cd28e13c9daad2731d0ee20fde9dd30395b735502e01f31c9fd83fc57bce94",
+            "via": "agent-confirmed",
+            "revision": "c94dfef486f8d0e6b9374312189ff89342fc66af",
+            "decision": "sha256:be6b1d61d623815275e51b263d1c9f23a0c462694e7e245a85a33a477e7d10ca"
+          }
+        }
+      ]
+    },
+    "scn.terminalreport.a735c55107ce": {
+      "evidence": [
+        {
+          "id": "scn.terminalreport.a735c55107ce.unit",
+          "level": "unit",
+          "rationale": "The progress line could stay on screen, overwrite failures, or exceed the width. A fake terminal and clock capture the exact bytes in process.",
+          "placement": "internal/stele/progress_test.go, the existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:e625acdca592cfcf7e69333c21157c1c0a101f71401acf2dba5718f92c89ccf3",
+            "via": "agent-confirmed",
+            "revision": "c94dfef486f8d0e6b9374312189ff89342fc66af",
+            "decision": "sha256:be6b1d61d623815275e51b263d1c9f23a0c462694e7e245a85a33a477e7d10ca"
+          }
+        },
+        {
+          "id": "scn.terminalreport.a735c55107ce.e2e",
+          "level": "e2e",
+          "rationale": "Distinct risk: terminal detection on the real standard error descriptor of the shipped binary, which no in-process writer exercises.",
+          "placement": "tests/cli.test.mts, the existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:a0e35ad84128b2f5c3b7d8f3c47fe79048a44b025334e85221bebf1ea4794776",
+            "via": "agent-confirmed",
+            "revision": "c94dfef486f8d0e6b9374312189ff89342fc66af",
+            "decision": "sha256:be6b1d61d623815275e51b263d1c9f23a0c462694e7e245a85a33a477e7d10ca"
+          }
+        }
+      ]
+    },
+    "scn.terminalreport.ea0355bc3ac7": {
+      "evidence": [
+        {
+          "id": "scn.terminalreport.ea0355bc3ac7.unit",
+          "level": "unit",
+          "rationale": "The kept-results line must appear once per scope and carry no escape bytes; a fake writer and the --all router run in process.",
+          "placement": "internal/stele/progress_test.go, beside the plain line tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:eda58519d75484102933f19859c79511c1e8b473bfeec919351231fbcdcd1ac3",
+            "via": "agent-confirmed",
+            "revision": "c94dfef486f8d0e6b9374312189ff89342fc66af",
+            "decision": "sha256:be6b1d61d623815275e51b263d1c9f23a0c462694e7e245a85a33a477e7d10ca"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -774,7 +774,8 @@ func TestAndroidShareText(t *testing.T) {
 		t.Fatalf("test --specs = %d, %s, %q", code, stdout, stderr)
 	}
 	before := storedEvidence(t, root)
-	code, stdout, stderr := runCommand(t, "test", "--specs", "--target", "android", "--root", root, "--color", "never")
+	code, stdout, stderr := runCommand(t, "test", "--specs", "--target", "android", "--root", root, "--color", "never",
+		"--force")
 	if code != 0 || !strings.HasPrefix(stdout, "stele "+Version+" · test · current specifications · target android\n") {
 		t.Fatalf("test --target android = %d, %q, %q", code, stdout, stderr)
 	}

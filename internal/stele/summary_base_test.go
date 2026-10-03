@@ -129,7 +129,7 @@ func TestSummaryCollapsesAnUnchangedChangeToOneLine(t *testing.T) {
 	root := pullRequestRepository(t)
 	recordTests(t)
 	run := func(scope []string, extra ...string) (int, string, string) {
-		arguments := append(append([]string{"check", "--root", root}, scope...), extra...)
+		arguments := append(append([]string{"check", "--root", root, "--force"}, scope...), extra...)
 		code, stdout, _ := runCommand(t, arguments...)
 		return code, stdout, readText(t, filepath.Join(root, "artifacts", "summary.md"))
 	}

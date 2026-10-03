@@ -64,6 +64,12 @@ type batchObserver interface {
 	batchEnded(event batchEvent)
 }
 
+// keptObserver is an observer that shows how many stored results a scope
+// kept as current instead of running their tests again.
+type keptObserver interface {
+	kept(count int)
+}
+
 // incompleteText names a batch that did not complete and its exit status.
 func incompleteText(event batchEvent) string {
 	return fmt.Sprintf("%s did not complete (%s)", event.label, event.status)
@@ -107,6 +113,8 @@ type progressState struct {
 	fileStart  map[string]time.Time
 	running    map[string]progressEvent
 	latest     progressEvent
+	// keptCount is how many stored results the scope kept as current.
+	keptCount int
 }
 
 func newProgressState(writer io.Writer, prefix string, style reportStyle) progressState {
@@ -215,6 +223,16 @@ func (progress *terminalProgress) finished(event progressEvent) {
 	progress.redraw()
 }
 
+// kept shows the results the scope kept on the progress line.
+//
+// @implements req.terminalreport.a36aac068cc3 Show kept results, running batches, and the time left
+func (progress *terminalProgress) kept(count int) {
+	progress.state.mutex.Lock()
+	defer progress.state.mutex.Unlock()
+	progress.state.keptCount = count
+	progress.redraw()
+}
+
 func (progress *terminalProgress) batchEnded(event batchEvent) {
 	if event.completed {
 		return
@@ -246,10 +264,11 @@ func (progress *terminalProgress) redraw() {
 	frame := spinnerFrames[progress.redraws%len(spinnerFrames)]
 	progress.redraws++
 	head, middle, tail := frame+" "+state.prefix+state.stageName+"…", "", ""
-	if state.total > 0 {
+	if state.total > 0 || state.keptCount > 0 {
 		head = fmt.Sprintf("%s %stests %d/%d", frame, state.prefix, state.finished, state.total)
+		batches := state.runningBatches()
 		switch {
-		case len(state.running) > 1:
+		case batches > 1:
 			middle = " · " + choose(state.latest.batch != "", state.latest.batch, state.latest.path)
 		case state.latest.path != "":
 			middle = " · " + state.latest.title
@@ -257,11 +276,15 @@ func (progress *terminalProgress) redraw() {
 				middle += " (" + state.latest.level + ")"
 			}
 		}
-		if len(state.running) > 1 {
-			tail = fmt.Sprintf(" · %d running", len(state.running))
+		if state.keptCount > 0 {
+			tail = fmt.Sprintf(" · %d kept", state.keptCount)
 		}
-		tail += fmt.Sprintf(" · %d %s %d %s · %s", state.passed, markPass, state.failed, markFail,
-			elapsed(now().Sub(state.testStart)))
+		if batches > 1 {
+			tail += fmt.Sprintf(" · %d running", batches)
+		}
+		spent := now().Sub(state.testStart)
+		tail += fmt.Sprintf(" · %d %s %d %s · %s", state.passed, markPass, state.failed, markFail, elapsed(spent))
+		tail += timeLeft(spent, state.finished, state.total)
 	}
 	room := progress.width - utf8.RuneCountInString(head+tail)
 	if utf8.RuneCountInString(middle) > room {
@@ -275,6 +298,28 @@ func (progress *terminalProgress) redraw() {
 }
 
 // lineProgress writes append-only lines without escape sequences.
+// runningBatches counts the distinct batches of the running tests.
+func (state *progressState) runningBatches() int {
+	batches := map[string]bool{}
+	for _, event := range state.running {
+		batches[choose(event.batch != "", event.batch, event.path)] = true
+	}
+	return len(batches)
+}
+
+// timeLeft estimates the time the remaining tests take from the average time
+// of the finished ones, once a tenth of the tests have finished.
+func timeLeft(spent time.Duration, finished, total int) string {
+	if finished == 0 || finished >= total || finished*10 < total {
+		return ""
+	}
+	left := spent / time.Duration(finished) * time.Duration(total-finished)
+	if left > 2*time.Minute {
+		return fmt.Sprintf(" · ~%d min left", int(left.Round(time.Minute).Minutes()))
+	}
+	return fmt.Sprintf(" · ~%d s left", int(left.Round(time.Second).Seconds()))
+}
+
 type lineProgress struct {
 	state progressState
 }
@@ -334,6 +379,17 @@ func (progress *lineProgress) finished(event progressEvent) {
 			formatDuration(now().Sub(state.testStart)))
 	}
 	state.write(lines)
+}
+
+// kept prints one line naming the results the scope kept, when it kept any.
+func (progress *lineProgress) kept(count int) {
+	if count == 0 {
+		return
+	}
+	progress.state.mutex.Lock()
+	defer progress.state.mutex.Unlock()
+	progress.state.write(fmt.Sprintf("%skept %d current %s\n", progress.state.prefix, count,
+		choose(count == 1, "result", "results")))
 }
 
 func (progress *lineProgress) batchEnded(event batchEvent) {
