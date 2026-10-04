@@ -35,6 +35,6 @@ When a reviewer approves a plan with "start implementation" (`stele approve --st
 
 ## Only people decide
 
-A request never approves anything. While a request of a change is claimed, Stele refuses every approval, review decision, UI mapping approval, and archive of that change that an agent records (`--confirmed-in-chat`, the MCP tools, a non-interactive terminal). The person decides in a terminal or in the browser review. For a project where agents never approve, set `"approval": {"agents": false}`; the `agents` object only says what agents may do after an approval.
+A request never approves anything. While a request of a change is claimed, Stele refuses every approval, review decision, UI mapping approval, and archive of that change that an agent records (`--confirmed-in-chat`, the MCP tools, a non-interactive terminal, and `stele decide` without a valid proof). The person decides in a terminal or in the browser review. For a project where agents never approve, set `"approval": {"agents": false}`; the `agents` object only says what agents may do after an approval.
 
 The `stele-apply` skill follows these steps.

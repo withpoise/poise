@@ -24,7 +24,7 @@ Every event is one file, `openspec/changes/<change>/events/<id>.json`:
   "at": "2026-10-03T10:45:12.123Z",
   "kind": "plan.approved",
   "change": "reserve-books",
-  "actor": { "via": "local-review", "name": "Ada" },
+  "actor": { "via": "ui", "name": "Ada" },
   "digest": "sha256:…",
   "revision": "…",
   "data": { "decision": "sha256:…", "approved": ["scn.loans.0a1b2c3d4e5f.unit"], "startImplementation": { "value": true, "source": "decision" } }
@@ -32,7 +32,7 @@ Every event is one file, `openspec/changes/<change>/events/<id>.json`:
 ```
 
 - `id` is the time in compact form, a hyphen, and the first 12 hexadecimal characters of the SHA-256 of the canonical event without its ID, so IDs sort by time and an edited event no longer matches its ID.
-- `actor.via` is the decision's provenance: `cli`, `agent-confirmed`, `mcp-ui`, `local-review`, `remote-review` (with `actor.login`, the Tailscale login), or `mcp` for request operations of MCP clients.
+- `actor.via` is the decision's provenance, `ui`, `cli`, or `agent-confirmed`, and `actor.name` the person's name; a Tailscale login is never recorded in a decision event, and events that earlier releases wrote with `local-review`, `remote-review`, or `mcp-ui` are listed as `ui` without their login. For request events, `actor.via` is where the request came from: `cli`, `mcp`, `local-review`, or `remote-review` (with `actor.login`, the Tailscale login of a remote request). See [Who decided and how](/reference/cli#who-decided-and-how).
 - `digest` is the review digest the decision was made at.
 - A new event's time is later than every stored event of the project, so the events one machine writes are ordered as they happened. Events written on two machines at the same time interleave by time after a merge: a `--since` cursor can miss an event that a pull brings in with an earlier time. Act on state (requests, approvals), and use events to be woken.
 
@@ -66,7 +66,7 @@ Its state comes from its events: `open`, `claimed` (the first claim wins; a late
 Requests never approve:
 
 - No request operation writes an approval, a review decision, a UI mapping approval, or an archive.
-- While a request of a change is claimed, only a human decides about that change: decisions recorded with `agent-confirmed` or `mcp-ui`, or from a command line without an interactive terminal, are refused.
+- While a request of a change is claimed, only a human decides about that change: decisions made with `agent-confirmed`, through an MCP tool call, or from a command line without an interactive terminal, and `stele decide` without a valid proof, are refused.
 - A `plan` request is answered `done` only when the proposal-stage check reports nothing but unapproved entries: planning ends at awaiting approval.
 
 ### Start implementation after approving

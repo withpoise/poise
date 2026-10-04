@@ -516,10 +516,10 @@ It then starts a local review host on `127.0.0.1` at a port the operating system
 | `--port N` | Listen on `127.0.0.1:N` (1 to 65535) instead of a port the operating system chooses. A port in use exits with code `2`. |
 | `--renderer DIR` | Serve the renderer from `DIR`, the `dist` directory of a local `@stele/review-ui` build, instead of the embedded renderer: `full/` for a review, `workspace/` for `--workspace`. Every file is checked before listening. Release builds embed both entries; a build without an embedded renderer needs this option and otherwise exits with code `2`. |
 | `--workspace` | Serve the whole project to the browser workspace instead of one review. It cannot be combined with `--change`, `--specs`, `--phase`, `--path`, `--requirement`, or `--scenario`. See [The browser workspace](/guide/mcp-review#the-browser-workspace). |
-| `--origin URL` | With `--workspace` only: accept exactly this `https` origin, such as `https://machine.tailnet.ts.net:7443`, from Tailscale Serve instead of `127.0.0.1:<port>`, for the tailnet logins `review.remote.people` in `stele.config.json` maps to approvers. See [Remote review through Tailscale Serve](/guide/mcp-review#remote-review-through-tailscale-serve). |
+| `--origin URL` | With `--workspace` only: accept exactly this `https` origin, such as `https://machine.tailnet.ts.net:7443`, from Tailscale Serve instead of `127.0.0.1:<port>`, for the tailnet logins `review.remote.people` in `stele.config.json` maps to people, each a name and optionally an email. See [Remote review through Tailscale Serve](/guide/mcp-review#remote-review-through-tailscale-serve). |
 | `--media local\|storage` | Where the host serves media from. `local` (default) serves the workspace file first and fetches from artifact storage only when it is missing. `storage` fetches every medium from the configured bucket first and serves the workspace file only when the bucket does not have the object. Overrides `review.media` in `stele.config.json`. See [Media from artifact storage](/guide/mcp-review#media-from-artifact-storage). |
 
-The browser review can switch between the plan and implementation phases, refresh, run an offered run action, approve explicitly chosen plan entries, and record an `approved` or `changes-requested` decision. Every action names the digest the reviewer saw and goes through the same services as `stele approve` and MCP: a stale digest writes nothing. Plan approvals record the reviewer's name and `via: local-review`.
+The browser review can switch between the plan and implementation phases, refresh, run an offered run action, approve explicitly chosen plan entries, and record an `approved` or `changes-requested` decision. Every action names the digest the reviewer saw and goes through the same services as `stele approve` and MCP: a stale digest writes nothing. Decisions made there record `via: ui` and the reviewer: Git's `user.name` and `user.email` for the local host, and the person `review.remote.people` maps the tailnet login to for a remote request, never the login itself. See [Who decided and how](#who-decided-and-how).
 
 The host serves every medium the review references from the workspace first: screenshots, diffs, recordings, design coverage thumbnails, committed baselines, design images, and Playwright attachments. When a file is missing and [`artifactStorage`](#artifact-storage) is configured, it fetches the object from that bucket with `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` from its own environment, checks its size and digest, and serves it from its own address; the browser never sees a storage link. Fetched files stay in a temporary directory that the host removes when it stops.
 
@@ -584,7 +584,7 @@ stele requests withdraw ID [--by NAME]
 
 Lists and works with [agent requests](/reference/events#requests): what a person asked a coding agent to do about a change. The list shows each request's derived state (`open`, `claimed`, `done`, `declined`, `blocked`, `withdrawn`, or `stale`), its claimant and answer, and `digestCurrent`. `create` stores a request at the digest the person saw; `--target` is `change`, `requirement:ID`, `scenario:ID`, `review:EVENT`, or a JSON object such as `{"kind":"attention","code":"EVIDENCE_FAILED","subject":{...}}`. `claim` takes the project mutation lock, so exactly one agent claims a request; `answer` is the claimant's; `withdraw` is the requester's. `--by` defaults to `git config user.name`; every operation records provenance `cli`. A refusal (a stale digest, an unresolved target, a request that is claimed, answered, or withdrawn, someone else's request) exits `1` and writes nothing; an invalid invocation exits `2`.
 
-A request never approves anything. While a request of a change is claimed, only a human decides about that change: approvals, review decisions, UI mapping approvals, and archives recorded with `agent-confirmed` or `mcp-ui`, or from a command line without an interactive terminal, are refused.
+A request never approves anything. While a request of a change is claimed, only a human decides about that change: approvals, review decisions, UI mapping approvals, and archives made with `agent-confirmed`, through an MCP tool call, or from a command line without an interactive terminal, are refused, and so is `stele decide` without a valid proof.
 
 ## `stele github publish`
 
@@ -807,7 +807,7 @@ Approve exactly these entries: stele approve --change shop --all --expect-digest
 
 ### Decisions and the approval log
 
-Every approval surface records through one decision service: `stele approve`, the MCP `stele_approve_plan` tool (`via: mcp-ui`), and the browser review of [`stele open`](#stele-open) or `stele_open_full_review` (`via: local-review`), and a remote workspace reviewer through Tailscale Serve (`via: remote-review`, with the reviewer's tailnet `login` in the decision). The service composes the review again under the project mutation lock and writes nothing when its digest differs from the one the reviewer was shown, when a named entry is not pending or stale in that review, or when an entry is named twice. Otherwise it appends one decision to `approval-log.json` beside the plan, then writes the approvals, each naming the decision:
+Every approval surface records through one decision service: `stele approve`, the MCP `stele_approve_plan` tool, the browser review of [`stele open`](#stele-open) or `stele_open_full_review`, a remote workspace reviewer through Tailscale Serve, and [`stele decide`](#stele-decide) for a service. The service composes the review again under the project mutation lock and writes nothing when its digest differs from the one the reviewer was shown, when a named entry is not pending or stale in that review, or when an entry is named twice. Otherwise it appends one decision to `approval-log.json` beside the plan, then writes the approvals, each naming the decision:
 
 ```json
 {
@@ -832,9 +832,35 @@ Every approval surface records through one decision service: `stele approve`, th
 }
 ```
 
-A decision's `id` is the digest of the rest of its content. Outcomes are `approved`, `rejected`, and `skipped`; a decision without an approval or a rejection is not recorded. Only Stele writes the log: a malformed log or an unknown schema version makes a decision fail and is never replaced.
+A decision's `id` is the digest of the rest of its content. A decision also carries `email` when the surface knows the person's email, and the `requestRef` and `proof` of a [`stele decide`](#stele-decide) decision; none is written when absent. Outcomes are `approved`, `rejected`, and `skipped`; a decision without an approval or a rejection is not recorded. Only Stele writes the log: a malformed log or an unknown schema version makes a decision fail and is never replaced.
 
-[UI mapping decisions](#ui-mapping-decisions) are recorded in the same log, with `"kind": "ui-mapping"`, the `phase` of the UI review, and per UI scope its outcome, mapping `digest`, and `inventoryDigest`. A log that holds one has `schemaVersion` `2`; Stele 0.1.0-rc.23 and older read only version `1` and refuse such a log instead of rewriting it without the UI fields. A log with only plan decisions stays version `1`. With `--specs`, a decision spanning several archived plans is recorded once per plan. Verification does not read the log; an approval is current while its digest matches, as before. Approvals recorded with `via` values `cli`, `agent-confirmed`, `mcp-ui`, `local-review`, and `remote-review` all verify; any other value is `PLAN_EVIDENCE_INVALID`.
+[UI mapping decisions](#ui-mapping-decisions) are recorded in the same log, with `"kind": "ui-mapping"`, the `phase` of the UI review, and per UI scope its outcome, mapping `digest`, and `inventoryDigest`. A log that holds one has `schemaVersion` `2`; Stele 0.1.0-rc.23 and older read only version `1` and refuse such a log instead of rewriting it without the UI fields. A log that holds a decision with an `email`, a `requestRef`, or a `proof` has `schemaVersion` `3`, which a Stele that does not know these fields refuses instead of rewriting the log without them; a log with only plan decisions without them stays version `1`, and a log never goes back to an earlier version. With `--specs`, a decision spanning several archived plans is recorded once per plan. Verification does not read the log; an approval is current while its digest matches, as before. Approvals recorded with `via` `ui`, `cli`, or `agent-confirmed`, or with the earlier values that read as `ui`, all verify; any other value is `PLAN_EVIDENCE_INVALID`.
+
+#### Who decided and how
+
+Every decision, whether a plan decision, a UI mapping decision, a review decision, or an archive, names the person as Git does: `reviewer`, the name, and `email` where the surface knows it. There is no other identity field, and a Tailscale identity is never recorded in a decision, an event, or the audit.
+
+| Surface | `reviewer` and `email` |
+|---|---|
+| A terminal (`stele approve`, `stele ui approve`, `stele archive`) and the local browser review | Git's `user.name` and `user.email`. `--by NAME` replaces the name and then no email is read. In the browser, a name the reviewer gives that is not Git's `user.name` records no email. |
+| The browser review through the remote origin | The person `review.remote.people` maps the tailnet login to, a name and optionally an email. The tailnet login is only the key of that lookup. |
+| A service such as Stele Cloud, through `stele decide` | The name (for Stele Cloud, the account's username) and email its statement gives. |
+
+`review.remote.people` takes either a name or an object for each login: `{ "review": { "remote": { "people": { "maya@example.com": { "name": "Maya Lee", "email": "maya@example.com" }, "jens@example.com": "jensvansteen" } } } }`. The string form is unchanged.
+
+`via` is exactly one of three values:
+
+| `via` | Meaning |
+|---|---|
+| `ui` | A person decided in a review UI: the browser review of `stele open`, locally or through Tailscale, the in-chat MCP review UI, or a service that passes the person's decision to Stele with `stele decide`. |
+| `cli` | A person decided at a terminal or with its flags. |
+| `agent-confirmed` | An agent recorded a confirmation a human gave in conversation. |
+
+`ui` means that a person decided in a review UI. It does not mean the call was made by a person: the MCP approval tool records `ui` for the in-chat review UI, and a project that sets `"approval": { "agents": false }` still refuses that tool, because a tool call does not show that a person made it. A decision that names no other value is refused.
+
+**Earlier records.** The values `local-review`, `remote-review`, and `mcp-ui` that earlier releases recorded read as `ui` wherever Stele shows, compares, or decides on a `via`: verification, `stele approvals`, events, review and archive records, the workspace host's answers, and review snapshots. No stored file is rewritten, a decision's ID still covers what was stored, so no earlier decision is reported as altered, and the Tailscale `login` an earlier remote decision stored stays in the file and is never presented.
+
+**Migration.** A review snapshot presents `ui` for earlier approvals, and its digest covers what it presents, so the review digest of a plan that holds earlier `local-review` or `mcp-ui` approvals changes once, at the upgrade; no approval goes stale, and a digest a person was shown before the upgrade is refused as stale and shown again. Move a project's pinned Stele, Stele Cloud, and the review UI to a release that contains this change together: an older Stele refuses a log of version `3` and reports `via: ui` as invalid evidence.
 
 ### Human-only approval
 
@@ -842,18 +868,19 @@ A decision's `id` is the digest of the rest of its content. Outcomes are `approv
 { "approval": { "agents": false } }
 ```
 
-With this setting in `stele.config.json`, only a human in an interactive terminal or in the browser review approves:
+With this setting in `stele.config.json`, only a human in an interactive terminal or in the browser review approves. Decisions with `via: ui` and `via: cli` are accepted; `agent-confirmed` is refused:
 
 - `stele approve --confirmed-in-chat` and `stele ui approve --confirmed-in-chat` approve nothing and exit with code `2`;
 - `stele approve` and `stele ui approve` approve only in an interactive terminal, whatever other options are given; `--show` still works;
-- the MCP `stele_approve_plan` tool returns an error;
+- the MCP `stele_approve_plan` tool returns an error, although the decisions it would record are `ui`: the refusal is by the path, not by the recorded value;
+- `stele decide` approves nothing without a valid [proof](#proof-and-pinned-keys);
 - verification of a change reports `PLAN_APPROVAL_NOT_ALLOWED` for each current approval recorded with `via: agent-confirmed`, and counts the entry as unapproved. Archived approvals, verified with `--specs`, are history and are not reported.
 
 The refusals address the human and name no command for an agent. `approval.agents` must be `true` or `false`; any other value or key is a configuration error. The setting removes every approval path Stele offers an agent and flags agent records; it does not authenticate a person. A pseudo-terminal or a hand-edited plan can still bypass it, so pair it with required review of plan files.
 
 ## `stele approvals`
 
-Lists every recorded decision of the scope's approval logs, plan and UI mapping decisions alike, newest first by date and then by log order: its date, reviewer, `via`, ID, kind, counts by outcome, review digest, plan, and each entry or UI scope with its outcome and current state. It writes nothing. UI approvals name no decision, so a UI scope is `current` while its approval records the decision's mapping and inventory digests, reviewer, and date, and is current.
+Lists every recorded decision of the scope's approval logs, plan and UI mapping decisions alike, newest first by date and then by log order: its date, reviewer, `email` when recorded, `via` (`ui`, `cli`, or `agent-confirmed`; earlier values read as `ui`), the `requestRef` and, when it has a `proof`, the key ID and whether it verifies against the project's current `decisionKeys` (`valid`, or `invalid` with the reason `unknown key`, `retired key`, or `signature does not verify`), ID, kind, counts by outcome, review digest, plan, and each entry or UI scope with its outcome and current state. It writes nothing. UI approvals name no decision, so a UI scope is `current` while its approval records the decision's mapping and inventory digests, reviewer, and date, and is current.
 
 | State | Meaning |
 |---|---|
@@ -864,6 +891,85 @@ Lists every recorded decision of the scope's approval logs, plan and UI mapping 
 | `not-applied` | The decision approved the entry, but no approval names it. |
 
 A decision whose ID no longer matches its content is marked `altered`. Approvals that name no recorded decision, such as those made before decisions existed, follow, grouped by approver, date, and `via`. `--json` prints the same as `ApprovalAuditV1`; identical files give identical output. An unknown scope or an unreadable log exits with code `2`.
+
+## `stele decide`
+
+```bash
+stele decide --change ID --statement FILE [--json] [--root PATH]
+```
+
+Records one plan decision with `via: ui` for a person a service names, through the same decision service as `stele approve` and the browser review. A service such as Stele Cloud, which has no terminal and may serve a person with no Git account, passes the decision as a statement in a file. The command needs no network, no terminal, and no environment value, and the same file over the same repository writes the same bytes: the date is given, not read from a clock.
+
+The file is an envelope `{ "statement", "proof"? }`. The statement has exactly these fields:
+
+| Field | Meaning |
+|---|---|
+| `schemaVersion` | `1`. |
+| `kind` | `plan`. Other decision kinds are not supported by `stele decide` yet. |
+| `change` | The change, the same as `--change`. |
+| `reviewDigest` | The review digest the person saw, as `stele approve --show` prints it. |
+| `reviewer` | `{ "name", "email"? }`: the person's name or username, one line of at most 200 characters, without leading or trailing space, and an email when known. |
+| `date` | `YYYY-MM-DD`. |
+| `requestRef` | The service's reference for its own request, 1 to 200 characters. |
+| `approve`, `reject`, `skip` | The evidence IDs decided, each a list in ascending order with every ID named once; at least one entry is approved or rejected. |
+| `note` | Optional text without leading or trailing space. |
+
+The decision records the name and email as given, the `requestRef`, and the outcomes, bound to `reviewDigest` under the project mutation lock: a plan that changed since the person saw it, or an entry that is not a pending or stale entry of that review, is refused with exit code `2` and nothing is written. A stale digest names the current one. When a decision of the change's log already holds the `requestRef`, the command writes nothing, says which decision holds it, and exits `0`, so a service that crashed between the commit and its own bookkeeping can repeat the request. It prints what `stele approve` prints for a decision, or with `--json` a `DecideResultV1` document: `recorded`, `repeated` (the earlier decision), the entries by outcome, the decisions, and the `reviewDigest` the next review composes. It exits `2` for a malformed statement, another `kind`, a `change` that differs from `--change`, and any refusal above.
+
+The decision is the person's `ui` decision. Nothing about a proof appears to the reviewer.
+
+### Proof and pinned keys
+
+A statement may carry a proof: an ed25519 signature over the statement's [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785) canonical form, made with a key the project pins in a top-level `decisionKeys` list of `stele.config.json`:
+
+```json
+{
+  "approval": { "agents": false },
+  "decisionKeys": [
+    { "id": "cloud-2026", "publicKey": "A6EHv/POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg=" }
+  ]
+}
+```
+
+`id` is 1 to 63 letters, digits, hyphens, and dots, and unique; `publicKey` is the standard base64 encoding of a 32-byte ed25519 public key; `retired`, a boolean that defaults to `false`, makes a key refuse new proofs. Any other shape or field is a configuration error that names the key, and every command that reads the configuration exits with code `2`. `decisionKeys` is top-level because any other key under `approval` is a configuration error. A project without it behaves as before for every command except `stele decide`.
+
+An envelope's `proof` is `{ "keyId", "signature" }`, the signature in standard base64. Core recomputes the canonical form from the parsed statement, so spacing and key order in the file never matter. A proof is valid when `keyId` names a pinned key that is not retired and the signature verifies:
+
+- a proof that is present and not valid is refused with exit code `2` in every project;
+- in a project that sets `"approval": { "agents": false }`, `stele decide` refuses an envelope without a valid proof, because any process in the checkout can run the command and would otherwise record `via: ui` as a person;
+- elsewhere a proof is optional: agents are allowed there, so `via: ui` from `stele decide` without a proof is a claim in the same sense that `cli` is. While a request of the change is claimed, a decision without a valid proof is refused, as every path an agent can take is.
+
+A valid proof is recorded on the decision as `proof: { keyId, signature }`. Together with the decision's own fields (the change, the digest, the person, the date, the request reference, and the outcomes by entry) it is everything needed to verify it again, and [`stele approvals`](#stele-approvals) states whether it verifies against the keys the project pins now.
+
+A signed example, from the committed test vector `fixtures/decide/vector.json`:
+
+```json
+{
+  "statement": {
+    "schemaVersion": 1,
+    "kind": "plan",
+    "change": "add-lending-rules",
+    "reviewDigest": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "reviewer": { "name": "maya", "email": "maya@example.com" },
+    "date": "2026-10-04",
+    "requestRef": "cloud-req-7f3a",
+    "approve": ["scn.lending.aaaaaaaaaaaa.unit", "scn.lending.bbbbbbbbbbbb.e2e"],
+    "reject": ["scn.lending.cccccccccccc.unit"],
+    "skip": [],
+    "note": "Looks right to me"
+  },
+  "proof": {
+    "keyId": "cloud-2026",
+    "signature": "Gl/Qp6WoWCj7mZ85AjdUmgr5bowHLOG8leROg/ILkqoY+x2ggbCW8c0AwrRBymo056Us8ZJSaAtagOk4CtdOBQ=="
+  }
+}
+```
+
+The canonical form that this signature covers is the statement with its members sorted and no space: `{"approve":["scn.lending.aaaaaaaaaaaa.unit","scn.lending.bbbbbbbbbbbb.e2e"],"change":"add-lending-rules","date":"2026-10-04","kind":"plan","note":"Looks right to me","reject":["scn.lending.cccccccccccc.unit"],"requestRef":"cloud-req-7f3a","reviewDigest":"sha256:0123…cdef","reviewer":{"email":"maya@example.com","name":"maya"},"schemaVersion":1,"skip":[]}` (the digest shortened here). The vector file holds the seed of the ed25519 key (a public seed, for tests only), its public key, the full canonical text, and the signature. A signer in any language reproduces the signature from the seed and the canonical text, because ed25519 signatures are deterministic.
+
+**What the proof protects against.** A service whose key is pinned is trusted to speak for the people who sign in to it. In a human-only project the proof is bound to this change, this digest, this person, and these outcomes, so it cannot be reused on another state of the plan or for another person, and an agent with core in its checkout cannot record a decision as a person without the service's private key.
+
+**What it does not protect against.** A leaked private key lets its holder record decisions as anyone until the key is removed or marked `retired` in a reviewed commit; stored decisions stay, and the audit shows their proof as `invalid` against the keys pinned then. A person or an agent with write access to the repository can still write `via: ui` into a plan or log by hand, exactly as they can write `via: cli`; git review and the approval digests are what hold there, and verification does not re-check proofs. The local and Tailscale browser reviews have no proof: core is itself the review UI there. Core does not verify the name or email in a statement beyond the service's own authentication.
 
 ## `stele archive`
 
@@ -886,7 +992,7 @@ Archives a finished change, only when core says it may be archived. `--dry-run` 
 | `UPSTREAM_UNARCHIVED` | The change depends on another active change, through a link or its proposal's `## Depends on` section; the target names that change. Archive it first. See [Links between active changes](/guide/spec-links#links-between-active-changes). |
 | `DEPENDENCY_CYCLE` | The change is part of a dependency cycle; the message names its members. |
 
-Without `--dry-run`, the command archives at the digest the human saw, with the confirmation rules of [`stele approve`](#stele-approve): in a terminal it shows the eligibility and asks; `--yes` or, for an agent after the human confirmed in the conversation, `--confirmed-in-chat` need `--expect-digest` with the digest the dry run printed. With `"approval": { "agents": false }` only a human in a terminal, or in the [browser review](/guide/mcp-review#review-in-the-browser), archives. Holding the project lock, Stele computes the eligibility again: another digest refuses with the current one, and blockers refuse with the list; both exit `1` and write nothing. Otherwise it runs the bundled OpenSpec `archive ID --yes`, then the `stele annotate --specs --targets-from <archive-dir>` repair, checks that every earlier archived file and every file of the change arrived unchanged, and writes `archived-by.json` into the archive directory with the digest, date, revision, reviewer, and `via` (`cli`, `agent-confirmed`, `local-review`, or `remote-review`, with the login of a remote request). It never commits, and never deletes the plan, the approval log, or recorded review decisions. `--json` prints the result: `archiveDir`, the updated `specs`, the `digest`, the `actor`, and the `date`.
+Without `--dry-run`, the command archives at the digest the human saw, with the confirmation rules of [`stele approve`](#stele-approve): in a terminal it shows the eligibility and asks; `--yes` or, for an agent after the human confirmed in the conversation, `--confirmed-in-chat` need `--expect-digest` with the digest the dry run printed. With `"approval": { "agents": false }` only a human in a terminal, or in the [browser review](/guide/mcp-review#review-in-the-browser), archives. Holding the project lock, Stele computes the eligibility again: another digest refuses with the current one, and blockers refuse with the list; both exit `1` and write nothing. Otherwise it runs the bundled OpenSpec `archive ID --yes`, then the `stele annotate --specs --targets-from <archive-dir>` repair, checks that every earlier archived file and every file of the change arrived unchanged, and writes `archived-by.json` into the archive directory with the digest, date, revision, reviewer, `email` where known, and `via` (`cli`, `agent-confirmed`, or `ui` for the browser review). It never commits, and never deletes the plan, the approval log, or recorded review decisions. `--json` prints the result: `archiveDir`, the updated `specs`, the `digest`, the `actor`, and the `date`.
 
 ## `stele ui`
 
