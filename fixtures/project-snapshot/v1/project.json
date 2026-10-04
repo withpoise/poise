@@ -8,7 +8,7 @@
     "dirty": true,
     "inputDigest": "sha256:1da9d7d6b49f074ef1653820066b573c1e6f561686e82129ab8aba2a2dec076e"
   },
-  "digest": "sha256:094eabfc88b56694f2cf7ef76b3668d1dabb8a04b6b8f6f105b8b04a212f2448",
+  "digest": "sha256:9ed76cc3ca3aac36715e71feb717e9e7f6ad32d6825282ec7a6e06d0bf58f23e",
   "selection": {},
   "capabilities": [
     {
@@ -143,7 +143,8 @@
                   "decision": "changes-requested",
                   "note": "Adding the same book twice should say so.",
                   "snapshotDigest": "sha256:9cdaeffa2486d1f717f80957362c7d9aceae39608667ee34c78d92705abda734",
-                  "revision": "153baadadd8070c02f9e39cf95e751d40826442d"
+                  "revision": "153baadadd8070c02f9e39cf95e751d40826442d",
+                  "via": "ui"
                 }
               },
               "actions": []

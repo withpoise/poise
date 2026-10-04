@@ -396,7 +396,7 @@ func approve(root string, scope stele.ReviewScope, fixture script) error {
 	}
 	_, err = stele.ApprovePlanEntries(stele.PlanApprovalRequest{
 		Root: root, Review: review, EvidenceIDs: fixture.Approve.EvidenceIDs, Approver: fixture.Approve.Approver,
-		Date: fixture.Approve.Date, Via: "mcp-ui", ExpectedDigest: current.Digest,
+		Date: fixture.Approve.Date, Via: "ui", ExpectedDigest: current.Digest,
 	})
 	return err
 }

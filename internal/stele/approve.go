@@ -18,12 +18,10 @@ var (
 	standardInput   io.Reader = os.Stdin
 	inputIsTerminal           = stdinIsTerminal
 	gitUserName               = configuredGitUserName
+	gitUserEmail              = configuredGitUserEmail
 	approvalDate              = func() string { return time.Now().Format(time.DateOnly) }
 	writePlanFile             = writeJSON
 )
-
-// planApprovalVias are the provenances the decision service records.
-var planApprovalVias = []string{"cli", "agent-confirmed", "mcp-ui", "local-review", "remote-review"}
 
 // PlanApprovalResult names the entries decided by one approval request and
 // the decisions it recorded.
@@ -35,6 +33,9 @@ type PlanApprovalResult struct {
 	// StartImplementation is the start intent the approval's plan.approved
 	// event recorded, false when it wrote none.
 	StartImplementation bool
+	// Repeated is the decision that already holds the request's RequestRef,
+	// when the request records nothing for that reason.
+	Repeated *PlanDecision
 }
 
 type approvalResult = PlanApprovalResult
@@ -138,10 +139,36 @@ func stdinIsTerminal() bool {
 }
 
 func configuredGitUserName(root string) string {
-	command := exec.Command("git", "config", "user.name")
+	return configuredGitValue(root, "user.name")
+}
+
+func configuredGitUserEmail(root string) string {
+	return configuredGitValue(root, "user.email")
+}
+
+func configuredGitValue(root, key string) string {
+	command := exec.Command("git", "config", key)
 	command.Dir = root
 	output, _ := command.Output()
 	return strings.TrimSpace(string(output))
+}
+
+// gitIdentity is the person at a terminal or in the local browser review: the
+// name `--by` or the browser names, otherwise Git's user.name, and Git's
+// user.email only when the name is the Git user's own. A name given
+// explicitly that is not Git's reads no email.
+//
+// @implements req.revieweridentity.a280f1d17867
+func gitIdentity(root, named string) (string, string) {
+	named = strings.TrimSpace(named)
+	gitName := gitUserName(root)
+	if named != "" && named != gitName {
+		return named, ""
+	}
+	if gitName == "" {
+		return "", ""
+	}
+	return gitName, gitUserEmail(root)
 }
 
 // PlanApprovalRequest is the one plan decision mutation of Stele's approval
@@ -165,10 +192,20 @@ type PlanApprovalRequest struct {
 	Capabilities   []string
 	Targets        []string
 	Approver       string
-	Date           string
-	Via            string
-	// Login is the remote identity of a remote-review decision.
-	Login          string
+	// Email is the approver's email where the surface knows it.
+	Email string
+	Date  string
+	// Via is how the decision is made: ui, cli, or agent-confirmed.
+	Via string
+	// Agent marks a request made on a path an agent can take, which does not
+	// show that a person made it: an MCP tool call, or `stele decide` without
+	// a proof. The human-only policy refuses it, whatever Via it records.
+	Agent bool
+	// RequestRef is a service's reference for its own request; a decision
+	// that has one is recorded once. Proof is the optional proof the
+	// decision was recorded with.
+	RequestRef     string
+	Proof          *DecisionProof
 	ExpectedDigest string
 	Note           string
 	// StartImplementation is the approval's own choice whether an agent may
@@ -201,9 +238,13 @@ func ApprovePlanEntries(request PlanApprovalRequest) (PlanApprovalResult, error)
 	if files == nil {
 		files = diskFiles{}
 	}
-	if (request.Via == "agent-confirmed" || request.Via == "mcp-ui") &&
-		projectApprovalPolicy(files, request.Root).humanOnly() {
+	if request.agentPath() && projectApprovalPolicy(files, request.Root).humanOnly() {
 		return approvalResult{}, errHumanApprovalRequired
+	}
+	if repeated, err := repeatedRequest(request, current, files); err != nil || repeated != nil {
+		result := emptyApprovalResult()
+		result.Repeated = repeated
+		return result, err
 	}
 	if request.ExpectedDigest == "" || request.ExpectedDigest != current.Digest {
 		return approvalResult{}, &ReviewConflict{CurrentDigest: current.Digest}
@@ -232,7 +273,8 @@ func ApprovePlanEntries(request PlanApprovalRequest) (PlanApprovalResult, error)
 		request.Date = approvalDate()
 	}
 	decision := PlanDecision{
-		Reviewer: strings.TrimSpace(request.Approver), Date: request.Date, Via: request.Via, Login: request.Login,
+		Reviewer: strings.TrimSpace(request.Approver), Email: strings.TrimSpace(request.Email),
+		Date: request.Date, Via: request.Via, RequestRef: request.RequestRef, Proof: request.Proof,
 		Revision: current.Revision, Scope: current.Scope, Selection: current.Selection,
 		ReviewDigest: current.Digest, Note: strings.TrimSpace(request.Note),
 	}
@@ -244,13 +286,56 @@ func ApprovePlanEntries(request PlanApprovalRequest) (PlanApprovalResult, error)
 	return result, err
 }
 
+// agentPath reports whether the request is made on a path an agent can take:
+// a confirmation given in conversation, or an MCP tool call. The human-only
+// policy refuses these paths by the surface, not by the recorded provenance.
+//
+// @implements req.revieweridentity.c4b102a0cec0
+func (request PlanApprovalRequest) agentPath() bool {
+	return agentPath(request.Via, request.Agent)
+}
+
+// agentPath is whether a decision made with a provenance on a path is one an
+// agent can make.
+func agentPath(via string, agent bool) bool {
+	return agent || via == viaAgentConfirmed
+}
+
+// repeatedRequest finds the decision that already holds the request's
+// reference in the approval logs of the plans of the scope, so a second
+// application of the same request records nothing.
+//
+// @implements req.revieweridentity.a086bc7dd8dd
+func repeatedRequest(request PlanApprovalRequest, current ReviewSnapshotV1, files repoFiles) (*PlanDecision, error) {
+	if request.RequestRef == "" {
+		return nil, nil
+	}
+	scope, err := reviewVerificationScope(request.Root, files, current.Scope)
+	if err != nil {
+		return nil, err
+	}
+	for _, path := range scope.spec().PlanPaths(request.Root, scope) {
+		log, err := readApprovalLog(files, approvalLogPath(path))
+		if err != nil {
+			return nil, err
+		}
+		for _, decision := range log.Decisions {
+			if decision.RequestRef == request.RequestRef {
+				return &decision, nil
+			}
+		}
+	}
+	return nil, nil
+}
+
 // validatePlanApprovalRequest checks a request before any file is read.
 func validatePlanApprovalRequest(request PlanApprovalRequest) error {
 	if err := validateReviewer(request.Approver); err != nil {
 		return err
 	}
-	if !slices.Contains(planApprovalVias, request.Via) {
-		return fmt.Errorf("unsupported plan approval provenance %q", request.Via)
+	if !recordableProvenance(request.Via) {
+		return fmt.Errorf("unsupported plan approval provenance %q; use %s", request.Via,
+			strings.Join(provenanceNames(), ", "))
 	}
 	if !request.AllShown && len(request.EvidenceIDs) == 0 && len(request.Reject) == 0 {
 		return errors.New("at least one evidence entry is required")
@@ -359,6 +444,7 @@ func writePlanDecision(
 		}
 		decision := documentDecision(template, byDocument[document], outcomes)
 		log.Decisions = append(log.Decisions, decision)
+		stampLogVersion(&log)
 		logs[index] = log
 		result.Decisions = append(result.Decisions, decision)
 	}

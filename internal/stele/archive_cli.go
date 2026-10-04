@@ -74,16 +74,15 @@ func archiveCommand(parsed options, stdout, stderr io.Writer) int {
 		}
 		expected = eligibility.Digest
 	}
-	approver := parsed.approver
-	if approver == "" {
-		approver = gitUserName(parsed.root)
-	}
+	approver, email := gitIdentity(parsed.root, parsed.approver)
 	if approver == "" {
 		return writeCommandError(stderr, errors.New("no archiver: set git config user.name or pass --by NAME"))
 	}
 	result, err := ArchiveChange(ArchiveRequest{
 		Root: parsed.root, Change: parsed.changeID, ExpectedDigest: expected,
-		Actor: ArchiveActor{Reviewer: approver, Via: choose(mode == approveConfirmedInChat, "agent-confirmed", "cli")},
+		Actor: ArchiveActor{
+			Reviewer: approver, Email: email, Via: choose(mode == approveConfirmedInChat, viaAgentConfirmed, viaCLI),
+		},
 	})
 	return renderArchiveResult(stdout, stderr, parsed.json, result, err)
 }
