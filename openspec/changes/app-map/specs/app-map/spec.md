@@ -7,7 +7,7 @@ Give people and tools one deterministic map of a whole project's apps: which app
 
 ### Requirement: Compose a canonical app map
 Verification-ID: req.appmap.44692cfaeee9
-Stele SHALL compose a versioned `ProjectAppMapV1` from saved repository state. The map SHALL carry its schema version, the project's identity as the project snapshot defines it, one digest, its counts, its apps, its shared domain, its flows, its screens, its components, its edges, its element inventory, its change overlays, its gaps, the state of the recorded map, and the state of the design catalog. It SHALL be plain JSON in the canonical form of the project snapshot, with its own `schemaVersion` of `1` that only additive optional fields may extend, and its structure SHALL be Stele's own: no bundle or file format of an outside tool is read, written, or required. It SHALL be composed from the project's specification folders, configuration, and approved app map plan, the recorded app map (the current record and the record of each active change), the UI verification plans of the current specifications and of every active change, each UI scope's current inventory (the latest valid discovered inventory, or else the approved snapshot), the stored capture results, and the stored design catalog. Composing the map SHALL NOT run an adapter or a test, SHALL NOT make a network request, and SHALL NOT write any file.
+Stele SHALL compose a versioned `ProjectAppMapV1` from saved repository state. The map SHALL carry its schema version, the project's identity as the project snapshot defines it, one digest, its counts, its apps, its shared domain, its flows, its screens, its components, its edges, its app skeletons, its element inventory, its change overlays, its gaps, the state of the recorded map, and the state of the design catalog. It SHALL be plain JSON in the canonical form of the project snapshot, with its own `schemaVersion` of `1` that only additive optional fields may extend, and its structure SHALL be Stele's own: no bundle or file format of an outside tool is read, written, or required. It SHALL be composed from the project's specification folders, configuration, and approved app map plan, the recorded app map (the current record and the record of each active change), the UI verification plans of the current specifications and of every active change, each UI scope's current inventory (the latest valid discovered inventory, or else the approved snapshot), the stored capture results, and the stored design catalog. Composing the map SHALL NOT run an adapter or a test, SHALL NOT make a network request, and SHALL NOT write any file.
 
 The counts SHALL be the numbers of apps, of screens by status and in total, of flows, of components, and the sum of the known element counts, in total and by element type, with the number of screens that have one; each app SHALL carry the same numbers for its own screens and flows. The element inventory SHALL list every element type with its total, the number of screens that declare it, and the same two numbers per app. The areas of an app SHALL be the distinct capability paths of its screens and flows, each with the purpose of that capability when it is a current specification and its numbers of screens and flows.
 
@@ -125,7 +125,7 @@ Verification-ID: scn.appmap.ca67e36759ef
 
 ### Requirement: Present flows as ordered screen paths
 Verification-ID: req.appmap.d8386d6d4515
-Each flow scope of the current specifications and of every active change, and each flow of the current record and of the record of every active change, SHALL be one flow in the map. A flow scope SHALL be identified by its UI scope ID and have the origin `scope`; a recorded flow SHALL be identified by its record ID and have the origin `record`. The map SHALL present the flows of each app before its screens, as the key journeys of that app. A flow SHALL carry its origin, project scope, app, title, area as for a screen, linked requirements and scenarios with titles, mapping approval, capture verdict, and its steps: for a flow scope the checkpoints of its current inventory in ascending order, for a recorded flow its recorded steps in order, each with its order, title, screen key, the status of its screen (`specified` or `planned`) with the number of requirements and scenarios the screen links, and, for a flow scope, member change. A recorded flow SHALL be a `key` journey when an approved `journey` entry of the app map plan names it, a `proposed` journey when an unapproved entry does, and a `recorded` flow otherwise, and its linked behavior and area SHALL be those of its journey entry; a flow scope SHALL be a key journey when its UI mapping is approved. A flow SHALL name its first and last step as start and end and SHALL carry its number of steps. Approved checkpoints a flow scope's current inventory lacks SHALL follow its steps as removed steps with their approved order. When a flow scope plans a recording, it SHALL carry, per variant with a recording, the recording capture's state and media reference with its project scope, and a recorded flow SHALL carry its latest replay result.
+Each flow scope of the current specifications and of every active change, and each flow of the current record and of the record of every active change, SHALL be one flow in the map. A flow scope SHALL be identified by its UI scope ID and have the origin `scope`; a recorded flow SHALL be identified by its record ID and have the origin `record`. The map SHALL present the flows of each app before its screens, as the key journeys of that app. A flow SHALL carry its origin, project scope, app, title, area as for a screen, linked requirements and scenarios with titles, mapping approval, capture verdict, and its steps: for a flow scope the checkpoints of its current inventory in ascending order, for a recorded flow its recorded steps in order, each with its order, title, screen key, the status of its screen (`specified` or `planned`) with the number of requirements and scenarios the screen links, and, for a flow scope, member change. A recorded flow SHALL be a `key` journey when an approved `journey` entry of the app map plan names it, a `proposed` journey when an unapproved entry does, and a `recorded` flow otherwise, and its linked behavior and area SHALL be those of its journey entry, and its category the entry's, else the record's flow `category`, else absent; a flow scope SHALL be a key journey when its UI mapping is approved. A flow SHALL name its first and last step as start and end and SHALL carry its number of steps. Approved checkpoints a flow scope's current inventory lacks SHALL follow its steps as removed steps with their approved order. When a flow scope plans a recording, it SHALL carry, per variant with a recording, the recording capture's state and media reference with its project scope, and a recorded flow SHALL carry its latest replay result.
 
 A step's member change SHALL compare it with the approved inventory of its own scope, which is what a mapping approval reviews. How a change's flow differs from the app as specified is the overlay of that change, not a member change.
 
@@ -148,12 +148,44 @@ Verification-ID: scn.appmap.bd6ec5b2735d
 
 ### Requirement: Link screens with navigation edges
 Verification-ID: req.appmap.fec6973b0ed6
-The map SHALL show how screens connect with the edges of the current record: each edge entry SHALL be an edge from its source screen to its target screen with the action that triggers it (a kind from `tap`, `swipe`, `back`, `link`, and `system`, and the label of what was acted on) and, when the edge starts in a state, that state. An edge SHALL name the app of its source screen, SHALL list the IDs of the flows that walk it, and SHALL be marked `crossApp` when its two screens belong to different apps. Each screen SHALL list the keys it leads to and is reached from. Edges SHALL be informational in the map: listing them SHALL NOT produce a finding, change a verdict, or add a requirement, and a screen without edges SHALL stay a screen of the map.
+The map SHALL show how screens connect with the edges of the current record: each edge entry SHALL be an edge from its source screen to its target screen, or an exit with the label of what the action leaves the app for when it has no target screen, with the action that triggers it (a kind from `tap`, `swipe`, `back`, `link`, and `system`, and the label of what was acted on) and, when the edge starts in a state, that state. An edge SHALL name the app of its source screen, SHALL list the IDs of the flows that walk it, and SHALL be marked `crossApp` when its two screens belong to different apps. Each screen SHALL list the keys it leads to and is reached from. Edges SHALL be informational in the map: listing them SHALL NOT produce a finding, change a verdict, or add a requirement, and a screen without edges SHALL stay a screen of the map.
 
 #### Scenario: Link screens through recorded edges
 Verification-ID: scn.appmap.767ed1a7c5c3
 - **WHEN** the current record has the screens A, B, C, and D, the edges A to B by tap on a label, B to C by swipe, and B to D by tap from a sheet state, and a flow A, B, C
 - **THEN** the map lists the three edges with their actions and the sheet state of the third, lists the flow's ID on the first two, and A lists B as a screen it leads to and B lists A as a screen it is reached from
+
+### Requirement: Describe the navigation skeleton of each app
+Verification-ID: req.appmap.fa84b8953f3e
+For every app with at least one screen the map SHALL carry a skeleton: everything a renderer needs to draw the app as a site map, tree, or graph from its entry screens, without deciding anything and without any coordinate, size, or position, so that layout is a deterministic function of the map. The skeleton SHALL carry:
+
+- the app's `entries`: the screens that an approved `entry` entry of the app map plan names for the app, else the screens the current record's `entry` entries name, each marked `recorded` or `approved`, and an unapproved plan entry listed as `proposed` without taking effect; when the app has none, its first screen in canonical order SHALL be its only entry and the skeleton SHALL say `entryInferred`;
+- for each screen of the app its `depth`, the number of edges on a shortest path from the nearest entry along edges whose source and target are both screens of the app (an entry has depth 0), and its `parent`, the source screen of the first edge, in canonical edge order, that ends such a shortest path; a screen that no entry reaches SHALL be listed as `unreachable` with no depth;
+- for each edge its `role`: `tree` when it is the edge from a screen's parent, `forward` when its target's depth is greater than its source's and it is no tree edge, `lateral` when the depths are equal, and `back` when the target's depth is smaller, an edge into or out of an unreachable screen having no role;
+- its exits: for each screen the labels of its exit edges and the edges whose target is a screen of another app, the latter with that app's id;
+- its journeys: for each flow of the app its ID, title, category, start and end screens, its `via` (the label of the action of the flow's first edge, or absent), its number of screens, and the keys of the edges it walks in order, so that a renderer can highlight a path.
+
+The skeleton SHALL be informational: it SHALL NOT produce a finding, verdict, or requirement. The same record, plan, and specifications SHALL produce a byte-identical skeleton.
+
+#### Scenario: Derive depths, parents, and edge roles from the entry screens
+Verification-ID: scn.appmap.5c6d020c1dea
+- **WHEN** the current record has an entry for an app at screen E, the screens E, A, B, C, and D, the edges E to A, E to B, A to C, B to C, and C to E, and no edge reaching D
+- **THEN** E has depth 0, A and B depth 1, and C depth 2 with the parent A, the edge B to C is `forward`, the edge C to E is `back`, the other edges are `tree`, and D is listed as unreachable
+
+#### Scenario: Infer the entry screen when none is recorded
+Verification-ID: scn.appmap.e980c31718e9
+- **WHEN** an app has screens but neither the record nor the approved plan names an entry
+- **THEN** its first screen in canonical order is its only entry and the skeleton says the entry was inferred, and a proposed plan entry for another screen is listed as proposed without taking effect
+
+#### Scenario: Show exits and edges into other apps
+Verification-ID: scn.appmap.f4fcc434268f
+- **WHEN** a screen has an edge that leaves the app with the exit label "opens the phone dialer" and an edge to a screen of another app
+- **THEN** the skeleton lists the label as an exit of that screen and the other edge as an exit naming the other app, and neither is a tree edge
+
+#### Scenario: Describe a journey for highlighting
+Verification-ID: scn.appmap.f38e4f87ad67
+- **WHEN** a recorded flow with the category `booking` walks the screens E, A, and C along the edges E to A and A to C
+- **THEN** its journey lists the category, start E, end C, three screens, the `via` label of the action on E to A, and the keys of the two edges in order
 
 ### Requirement: Record the app skeleton in a versioned file
 Verification-ID: req.appmap.0e9dc0c5225f
@@ -163,18 +195,19 @@ The first line SHALL be the `header` entry with `schemaVersion` `1`, the reposit
 
 - `screen`: an `id` that matches the UI key pattern and is the project-wide screen key, a `title`, an optional `route`, and an optional `source` with a workspace-relative `path` and the `digest` of that file.
 - `state`: the `screen` it belongs to, a `key`, a `title`, and a `presentation` from `modal`, `sheet`, `drawer`, `popover`, and `inline`.
-- `edge`: `from` and `to` screen ids, an optional `state` of the source, and the `action` that triggers it with a `kind` from `tap`, `swipe`, `back`, `link`, and `system` and an optional `label`.
-- `flow`: an `id`, a `title`, its ordered `steps` (each a `screen` id and an optional `state` key), and an optional `replay` with the workspace-relative `file` of a flow file and its `digest`.
+- `edge`: a `from` screen id, a `to` screen id or, when the action leaves the app (a phone dialer, a map application, a browser), an `exit` label instead, an optional `state` of the source, and the `action` that triggers it with a `kind` from `tap`, `swipe`, `back`, `link`, and `system` and an optional `label`.
+- `flow`: an `id`, a `title`, its ordered `steps` (each a `screen` id and an optional `state` key), an optional `category` that matches the UI key pattern, and an optional `replay` with the workspace-relative `file` of a flow file and its `digest`.
+- `entry`: an `app` id and the `screen` id at which a person enters that app; an app MAY have several entries.
 - `capture`: the `screen`, an optional `state` and `flow` step, the `revision` it was captured at, a `variant`, and an `image` reference under `artifacts/ui/` with digest, media type, and size.
 
-Entries SHALL be ordered by kind in the order above, then by `id`, or by screen, state key, from, to, and action for the others, or by screen, revision, and variant for captures. A record SHALL be invalid, reported as `APP_MAP_RECORD_INVALID` naming the line, when it has no header, an unsupported version, an unknown entry kind or field, a line that is not canonical, entries out of order, a duplicate identity, or an edge, state, flow step, or capture that names a screen or state that is no entry, or a path that is absolute or escapes the project. `stele ui map normalize` SHALL rewrite a valid record into canonical form and order and SHALL leave an already canonical file byte-identical. A record SHALL carry no timestamp, absolute path, URL, or credential.
+Entries SHALL be ordered by kind in the order above, then by `id`, or by screen, state key, from, to, and action for the others, or by app and screen for entries, or by screen, revision, and variant for captures. A record SHALL be invalid, reported as `APP_MAP_RECORD_INVALID` naming the line, when it has no header, an unsupported version, an unknown entry kind or field, a line that is not canonical, entries out of order, a duplicate identity, or an edge, state, flow step, entry, or capture that names a screen or state that is no entry, or a path that is absolute or escapes the project. `stele ui map normalize` SHALL rewrite a valid record into canonical form and order and SHALL leave an already canonical file byte-identical. A record SHALL carry no timestamp, absolute path, URL, or credential.
 
 The map SHALL state whether a current record exists and, when it does, its revision, explorer, and counts, and a project without a record SHALL get a map that says so.
 
 #### Scenario: Read a recorded skeleton
 Verification-ID: scn.appmap.9f14bf1b2629
-- **WHEN** a current record has a header, three screens (one with a route and a source file), a sheet state, two edges, and a flow of three steps
-- **THEN** the map lists the screens with their route and source, the state on its screen, the edges with their actions, and the flow with its steps, and states the record's revision and explorer
+- **WHEN** a current record has a header, three screens (one with a route and a source file), a sheet state, two edges, a flow of three steps with the category `booking`, and an entry for an app
+- **THEN** the map lists the screens with their route and source, the state on its screen, the edges with their actions, the flow with its steps and category, and the app's entry screen, and states the record's revision and explorer
 
 #### Scenario: Reject a record that is not canonical or has dangling references
 Verification-ID: scn.appmap.8206913b196f
@@ -193,6 +226,7 @@ Verification-ID: req.appmap.b5c5543723f3
 - `APP_MAP_RECORD_INVALID`, as the record requirement defines;
 - `APP_MAP_SOURCE_STALE`: a screen's `source` file is missing or its current digest differs from the recorded one;
 - `APP_MAP_SCREEN_UNRECORDED`: a screen key that a UI scope of the current specifications presents through a member `screen` key is no screen of the current record, when a current record exists;
+- `APP_MAP_ENTRY_UNKNOWN`: an `entry` of the record or of the plan names an app that is no app of the project;
 - `APP_MAP_FLOW_BROKEN`: two consecutive steps of a recorded flow have no recorded edge between them;
 - `APP_MAP_FLOW_FILE_STALE`: a flow's `replay` file is missing or its digest differs;
 - `APP_MAP_ROUTE_UNKNOWN`: a screen's `route` is in no stored static route list, when one is stored.
@@ -208,6 +242,11 @@ Verification-ID: scn.appmap.25889b3db694
 Verification-ID: scn.appmap.06c3b87f6ecd
 - **WHEN** a UI scope of the current specifications presents the screen key K and the current record has no screen K
 - **THEN** the check reports `APP_MAP_SCREEN_UNRECORDED` naming K and the scope, and exits with code `1`
+
+#### Scenario: Report an entry for an unknown app
+Verification-ID: scn.appmap.88567e8c6817
+- **WHEN** the current record has an entry for an app id that no structure, configuration, or plan entry makes an app
+- **THEN** the check reports `APP_MAP_ENTRY_UNKNOWN` naming the entry, and exits with code `1`
 
 #### Scenario: Report a flow with a missing edge
 Verification-ID: scn.appmap.9cbd2b35ed61
@@ -254,7 +293,7 @@ Verification-ID: scn.appmap.65181dd0c0f2
 
 ### Requirement: Approve what an agent proposes
 Verification-ID: req.appmap.5bf3c86e5678
-An agent or a person MAY propose which capability folders are apps and which recorded flows are key journeys in `openspec/app-map/plan.json`, a file with `schemaVersion` `1` and entries of two kinds: `app` (`path`, optional `id` and `title`, and an `action` of `declare` or `exclude`) and `journey` (the recorded flow `id`, a `title`, and the requirement and scenario IDs it `links`), each with `proposedBy` of `agent` or `human`. An entry SHALL count only once a human has approved it: `stele ui map approve --show` SHALL list every entry that is unapproved or stale with the review digest and write nothing, and `stele ui map approve --confirmed-in-chat --expect-digest DIGEST` SHALL record the approver, date, and the digest of each entry's canonical content in the approval log as plan approvals are recorded, and SHALL refuse a digest that is not the current one. Changing an approved entry SHALL make its approval stale. A link that names an unknown requirement or scenario SHALL be reported as `APP_MAP_PLAN_INVALID`, and a project without a plan file SHALL behave as without proposals. Approval SHALL NOT change any verdict or the output of `stele verify`, and Stele SHALL NOT propose, run an agent, or approve by itself.
+An agent or a person MAY propose which capability folders are apps and which recorded flows are key journeys in `openspec/app-map/plan.json`, a file with `schemaVersion` `1` and entries of three kinds: `app` (`path`, optional `id` and `title`, and an `action` of `declare` or `exclude`), `journey` (the recorded flow `id`, a `title`, an optional `category` that matches the UI key pattern, and the requirement and scenario IDs it `links`), and `entry` (an `app` id and the `screen` id at which that app is entered), each with `proposedBy` of `agent` or `human`. An entry SHALL count only once a human has approved it: `stele ui map approve --show` SHALL list every entry that is unapproved or stale with the review digest and write nothing, and `stele ui map approve --confirmed-in-chat --expect-digest DIGEST` SHALL record the approver, date, and the digest of each entry's canonical content in the approval log as plan approvals are recorded, and SHALL refuse a digest that is not the current one. Changing an approved entry SHALL make its approval stale. A link that names an unknown requirement or scenario SHALL be reported as `APP_MAP_PLAN_INVALID`, and a project without a plan file SHALL behave as without proposals. Approval SHALL NOT change any verdict or the output of `stele verify`, and Stele SHALL NOT propose, run an agent, or approve by itself.
 
 #### Scenario: List unapproved proposals
 Verification-ID: scn.appmap.893985a15302
@@ -265,6 +304,11 @@ Verification-ID: scn.appmap.893985a15302
 Verification-ID: scn.appmap.d30afa8f35d7
 - **WHEN** `stele ui map approve --confirmed-in-chat` runs with the shown digest, and again with that same digest
 - **THEN** the first records the approvals and the second is refused because the digest changed, and the map lists the approved entries as approved
+
+#### Scenario: Approve an entry screen
+Verification-ID: scn.appmap.8310412f8a71
+- **WHEN** an agent proposes an `entry` for an app that the record gives a different entry, and a person then approves it
+- **THEN** before the approval the skeleton lists it as proposed and keeps the recorded entry, and after it the skeleton lists the approved entry and no longer the recorded one
 
 #### Scenario: Make an approval stale when an entry changes
 Verification-ID: scn.appmap.051283ca1dfa
@@ -281,7 +325,7 @@ The overlay SHALL diff the record of the change, when it has one, against the cu
 - `moved` when its screen key is a step of both flows but not part of the longest common subsequence of the two key lists, taking the subsequence that keeps the earliest steps of the revised flow when several are as long;
 - `changed` when its screen key is a step of both flows and the design of its occurrence in the change differs from the design of the same screen in the current specifications by design digest.
 
-Steps of the revised flow whose screen key is no step of the change's flow SHALL follow as `removed`. A screen that the change's UI scopes present and the current specifications do not SHALL be an added screen, and a screen present in both with a different design digest SHALL be a changed screen, whether or not a flow presents it. The footprint SHALL give, per app touched, the numbers of new flows, revised flows, added screens, changed screens, moved steps, removed steps, and added and removed edges, and an app SHALL be touched when any of them is not zero. The overlay SHALL NOT change any capture state, verdict, or approval, and a change without a UI scope SHALL have no overlay.
+Steps of the revised flow whose screen key is no step of the change's flow SHALL follow as `removed`. A screen that the change's UI scopes present and the current specifications do not SHALL be an added screen, and a screen present in both with a different design digest SHALL be a changed screen, whether or not a flow presents it. The footprint SHALL give, per app touched, the numbers of new flows, revised flows, added screens, changed screens, moved steps, removed steps, and added and removed edges, and an app SHALL be touched when any of them is not zero. For each touched app the overlay SHALL also carry the skeleton of the app as the change leaves it, computed as the skeleton requirement defines from the change's record, with every screen and edge marked `added`, `removed`, `changed`, or unchanged against the current skeleton and with removed screens and edges kept in the lists, so that a map of the change can show them; a change without a record SHALL carry no skeleton. The overlay SHALL NOT change any capture state, verdict, or approval, and a change without a UI scope SHALL have no overlay.
 
 #### Scenario: Mark added, moved, and changed steps of a revised flow
 Verification-ID: scn.appmap.c2b399a618fc
@@ -297,6 +341,11 @@ Verification-ID: scn.appmap.a91384f41777
 Verification-ID: scn.appmap.02edbebfdc8b
 - **WHEN** an active change adds a screen presented in the first app and changes the design of a screen of the second app, and a third app has no screen of the change
 - **THEN** the overlay lists the first and second apps as touched, each with its footprint, and does not list the third
+
+#### Scenario: Mark added and removed nodes on the skeleton
+Verification-ID: scn.appmap.af8962c57c11
+- **WHEN** an active change's record adds a screen N with an edge from the entry, and drops a screen R that the current skeleton has with its edges
+- **THEN** the overlay's skeleton for the app lists N as `added` with its depth and the edge to it as `added`, keeps R and its edges listed as `removed` with their current depths, and leaves the other screens and edges unmarked
 
 #### Scenario: Show added and removed edges of a changed record
 Verification-ID: scn.appmap.a5674a4dd0a4
@@ -417,7 +466,7 @@ Verification-ID: scn.appmap.4b7ed431e9a1
 
 ### Requirement: Publish canonical app map fixtures
 Verification-ID: req.appmap.efa906576b26
-Stele SHALL publish a canonical `ProjectAppMapV1` fixture composed by the real composer from a committed, invented fixture project of a ride-hail service: three apps (two found by spec structure and one declared in the configuration) beside shared domain specifications, with current-specification flows and surface sets, an active change that adds, moves, and changes steps of a flow it revises and touches two apps, a committed record with screens, states, edges, a replayable flow and captures per revision, an approved and an unapproved journey and app, a joined screen, a component set, element counts, a stored design catalog with an unspecified screen, a scope without an inventory, and stored captures. A check SHALL fail when the committed fixture differs from what the composer produces. The fixture SHALL ship in the `stele-spec` package.
+Stele SHALL publish a canonical `ProjectAppMapV1` fixture composed by the real composer from a committed, invented fixture project of a ride-hail service: three apps (two found by spec structure and one declared in the configuration) beside shared domain specifications, with current-specification flows and surface sets, an active change that adds, moves, and changes steps of a flow it revises and touches two apps, a committed record with screens, states, edges (one that exits the app), entry screens, journey categories, a replayable flow and captures per revision, an approved and an unapproved journey and app, a joined screen, a component set, element counts, a stored design catalog with an unspecified screen, a scope without an inventory, and stored captures. A check SHALL fail when the committed fixture differs from what the composer produces. The fixture SHALL ship in the `stele-spec` package.
 
 #### Scenario: Keep the committed app map fixture current
 Verification-ID: scn.appmap.0a9138574ce3

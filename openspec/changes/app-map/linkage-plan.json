@@ -298,6 +298,16 @@
         }
       ]
     },
+    "scn.appmap.5c6d020c1dea": {
+      "evidence": [
+        {
+          "id": "scn.appmap.5c6d020c1dea.unit",
+          "level": "unit",
+          "rationale": "Depth, parent, and role are a pure breadth-first search over a parsed record with the canonical edge order; exact small graphs prove the tie rule.",
+          "placement": "internal/stele/app_map_skeleton_test.go"
+        }
+      ]
+    },
     "scn.appmap.5de03dadccb5": {
       "evidence": [
         {
@@ -438,6 +448,26 @@
         }
       ]
     },
+    "scn.appmap.8310412f8a71": {
+      "evidence": [
+        {
+          "id": "scn.appmap.8310412f8a71.unit",
+          "level": "unit",
+          "rationale": "Approval state of an entry is read from the plan and the approval log in a temporary project, as for other plan entries.",
+          "placement": "internal/stele/app_map_plan_test.go"
+        }
+      ]
+    },
+    "scn.appmap.88567e8c6817": {
+      "evidence": [
+        {
+          "id": "scn.appmap.88567e8c6817.unit",
+          "level": "unit",
+          "rationale": "The finding is a set difference between entry app ids and the composed apps.",
+          "placement": "internal/stele/app_map_check_test.go"
+        }
+      ]
+    },
     "scn.appmap.893985a15302": {
       "evidence": [
         {
@@ -554,6 +584,16 @@
         }
       ]
     },
+    "scn.appmap.af8962c57c11": {
+      "evidence": [
+        {
+          "id": "scn.appmap.af8962c57c11.unit",
+          "level": "unit",
+          "rationale": "The overlay marks compare two skeletons computed in process from two parsed records.",
+          "placement": "internal/stele/app_map_overlay_test.go"
+        }
+      ]
+    },
     "scn.appmap.bd6ec5b2735d": {
       "evidence": [
         {
@@ -632,6 +672,16 @@
         }
       ]
     },
+    "scn.appmap.e980c31718e9": {
+      "evidence": [
+        {
+          "id": "scn.appmap.e980c31718e9.unit",
+          "level": "unit",
+          "rationale": "Entry resolution is a pure merge of record entries, approved and proposed plan entries, and the inferred default.",
+          "placement": "internal/stele/app_map_skeleton_test.go"
+        }
+      ]
+    },
     "scn.appmap.ecfa755c1b48": {
       "evidence": [
         {
@@ -657,6 +707,26 @@
             "revision": "b8a038e009324f787cfe3cbea7bfa6fa2b341871",
             "decision": "sha256:c061f62a1aebd00192f6b30b89533febf0468c107c00e84af659e04c59aef193"
           }
+        }
+      ]
+    },
+    "scn.appmap.f38e4f87ad67": {
+      "evidence": [
+        {
+          "id": "scn.appmap.f38e4f87ad67.unit",
+          "level": "unit",
+          "rationale": "A journey is a projection of a recorded flow and its walked edges; no files are involved.",
+          "placement": "internal/stele/app_map_skeleton_test.go"
+        }
+      ]
+    },
+    "scn.appmap.f4fcc434268f": {
+      "evidence": [
+        {
+          "id": "scn.appmap.f4fcc434268f.unit",
+          "level": "unit",
+          "rationale": "Exits are a projection of edges without a target and edges into screens of another app.",
+          "placement": "internal/stele/app_map_skeleton_test.go"
         }
       ]
     },
