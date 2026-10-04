@@ -107,6 +107,9 @@ func readConfigFrom(repo repoFiles, root string) (Config, error) {
 	if _, err := parseGitHubConfig(config.GitHub); err != nil {
 		return config, err
 	}
+	if _, err := parseDecisionKeys(config.DecisionKeys); err != nil {
+		return config, err
+	}
 	if _, err := parseSourceRegistry(config.Sources, config.RequireSources); err != nil {
 		return config, err
 	}

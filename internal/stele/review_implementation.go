@@ -172,7 +172,7 @@ func composeReviewEvidence(
 	entry, _ := planEntryByID(runs.plan[scenarioID], planned.ID)
 	evidence := ReviewEvidence{
 		ID: planned.ID, Target: planned.Target, Level: planned.Level, Rationale: entry.Rationale,
-		Approval: planned.Approval, ApprovalRecord: entry.Approval,
+		Approval: planned.Approval, ApprovalRecord: presentedApproval(entry.Approval),
 		Suggestion: planned.Approval == "unapproved", Placement: planned.Placement,
 		Tests: []ReviewSource{}, Actions: []ReviewAction{},
 	}

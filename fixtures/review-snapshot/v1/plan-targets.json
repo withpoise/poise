@@ -7,7 +7,7 @@
   },
   "selection": {},
   "revision": "d5e7d25e0e8fe29117e11e0a4b453dfb752d3077",
-  "digest": "sha256:2d88b408e33806838f1812dd35f8320ef0dc9747ea91d045f0efcfcb7ff6e70d",
+  "digest": "sha256:07e4366a90cae584aa159988c933e378d84f84ab81385522dc59a29cb58e7598",
   "repository": {
     "dirty": true
   },
@@ -57,7 +57,7 @@
         "path": "openspec/changes/share/linkage-plan.json",
         "presence": "present",
         "format": "json",
-        "digest": "sha256:66c54faf087cd47231e826f37a60da90a98f8bb90b4a2e91f9150f71b63b8dc8"
+        "digest": "sha256:c00f71394e3dec74f711d894474ac28dbabab8ad8e1414f1afc4a182c168239c"
       }
     ],
     "requirements": [
@@ -214,9 +214,9 @@
           "approver": "Fixture Reviewer",
           "date": "2026-09-22",
           "digest": "sha256:9514fe6f2c4a0d3f7ba995180d9aed760cef8f4b96a16fb48a0906c09e7db662",
-          "via": "mcp-ui",
+          "via": "ui",
           "revision": "d5e7d25e0e8fe29117e11e0a4b453dfb752d3077",
-          "decision": "sha256:57d7c44c3cd694ebad60f9f45f2ae5f6495874dc3ae4c7b855b0027a95a80825"
+          "decision": "sha256:d9ba67ed02db3a717e3b20d9250862889d2707bfee1fa9bd8611709819ce8f33"
         }
       },
       {

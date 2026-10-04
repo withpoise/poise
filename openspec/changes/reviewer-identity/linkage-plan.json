@@ -1,0 +1,304 @@
+{
+  "schemaVersion": 2,
+  "changeId": "reviewer-identity",
+  "scenarios": {
+    "scn.revieweridentity.00b2bc0bf4c0": {
+      "evidence": [
+        {
+          "id": "scn.revieweridentity.00b2bc0bf4c0.unit",
+          "level": "unit",
+          "rationale": "Each failure (no proof, other key, retired key, unpinned ID, altered statement) is a pure check against fixed test keys over a temporary human-only project, with a repository snapshot showing no write.",
+          "placement": "internal/stele/decide_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:5580e3f1e1e325180719c1b20178700ac9a45f58442643eadfa4224fa9607641",
+            "via": "agent-confirmed",
+            "revision": "daf9d04e93609b0abdf7d8a955972dbab534bbd4",
+            "decision": "sha256:3222e3900c6561f9654aa8fe1068fdcd0c8263b7fed852bbbcd69d254377d181"
+          }
+        },
+        {
+          "id": "scn.revieweridentity.00b2bc0bf4c0.e2e",
+          "level": "e2e",
+          "rationale": "A distinct risk: the whole path a service uses in a human-only project through the real executable without a terminal, from the refused agent flags to a valid-proof `stele decide` and a clean `stele verify --stage proposal`; only the built binary shows the policy and the new command agree end to end.",
+          "placement": "tests/cli.test.mts, beside the installed approve checks",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:b353e3c509d9a5a8a4543ef30f2f753821c45e0dc041f2c9c7550fd7db3d94b7",
+            "via": "agent-confirmed",
+            "revision": "daf9d04e93609b0abdf7d8a955972dbab534bbd4",
+            "decision": "sha256:3222e3900c6561f9654aa8fe1068fdcd0c8263b7fed852bbbcd69d254377d181"
+          }
+        }
+      ]
+    },
+    "scn.revieweridentity.07a49b322a7a": {
+      "evidence": [
+        {
+          "id": "scn.revieweridentity.07a49b322a7a.unit",
+          "level": "unit",
+          "rationale": "Strict decoding of `decisionKeys` is a pure function of configuration bytes; table cases (key length, duplicate and invalid ID, unknown field) check the message names the key.",
+          "placement": "internal/stele/decide_test.go, beside the other configuration parsing tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:31c0307e366052060663d5449e9e082dffee2e038f5a4e58b5d2e34140e45a16",
+            "via": "agent-confirmed",
+            "revision": "daf9d04e93609b0abdf7d8a955972dbab534bbd4",
+            "decision": "sha256:3222e3900c6561f9654aa8fe1068fdcd0c8263b7fed852bbbcd69d254377d181"
+          }
+        }
+      ]
+    },
+    "scn.revieweridentity.0e01ef4b7d82": {
+      "evidence": [
+        {
+          "id": "scn.revieweridentity.0e01ef4b7d82.unit",
+          "level": "unit",
+          "rationale": "Without the key no other command path changes; a temporary project shows `stele decide` refusing in human-only mode for want of a proof, while the existing suite proves the other commands unchanged.",
+          "placement": "internal/stele/decide_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:9b35b3d0a30526c30a61a5f5585809993901de7e3cc4ccec9bea1b39a0ae961a",
+            "via": "agent-confirmed",
+            "revision": "daf9d04e93609b0abdf7d8a955972dbab534bbd4",
+            "decision": "sha256:3222e3900c6561f9654aa8fe1068fdcd0c8263b7fed852bbbcd69d254377d181"
+          }
+        }
+      ]
+    },
+    "scn.revieweridentity.159803d3005f": {
+      "evidence": [
+        {
+          "id": "scn.revieweridentity.159803d3005f.unit",
+          "level": "unit",
+          "rationale": "The refusal is the table lookup of plan validation; one bad value in a temporary plan shows the diagnostic.",
+          "placement": "internal/stele/provenance_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:c8513d1cd118ee73e1d32ffe5b70570d02650aa1c040415df9843102b4e136a1",
+            "via": "agent-confirmed",
+            "revision": "daf9d04e93609b0abdf7d8a955972dbab534bbd4",
+            "decision": "sha256:3222e3900c6561f9654aa8fe1068fdcd0c8263b7fed852bbbcd69d254377d181"
+          }
+        }
+      ]
+    },
+    "scn.revieweridentity.3c35fa57522c": {
+      "evidence": [
+        {
+          "id": "scn.revieweridentity.3c35fa57522c.unit",
+          "level": "unit",
+          "rationale": "The two command paths run in process; comparing the written records with the existing expectations shows nothing else changed.",
+          "placement": "internal/stele/approve_decision_test.go, beside the decision service tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:232c0824ddeadf143d559e027196a1aa20c287e3eecca4175cd675bfcd9ddf2d",
+            "via": "agent-confirmed",
+            "revision": "daf9d04e93609b0abdf7d8a955972dbab534bbd4",
+            "decision": "sha256:3222e3900c6561f9654aa8fe1068fdcd0c8263b7fed852bbbcd69d254377d181"
+          }
+        }
+      ]
+    },
+    "scn.revieweridentity.5a7c8436b3eb": {
+      "evidence": [
+        {
+          "id": "scn.revieweridentity.5a7c8436b3eb.unit",
+          "level": "unit",
+          "rationale": "The policy gates and the verification diagnostics are in-process functions; a temporary human-only project with a terminal stub and a browser decision shows both accepted and verification clean.",
+          "placement": "internal/stele/approve_policy_test.go, beside the human-only policy tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:fe168031bfca5f3d9600642d54de605c1aed474ef3c46f20c4f8c08d2c23ba0a",
+            "via": "agent-confirmed",
+            "revision": "daf9d04e93609b0abdf7d8a955972dbab534bbd4",
+            "decision": "sha256:3222e3900c6561f9654aa8fe1068fdcd0c8263b7fed852bbbcd69d254377d181"
+          }
+        }
+      ]
+    },
+    "scn.revieweridentity.5d2815823b8c": {
+      "evidence": [
+        {
+          "id": "scn.revieweridentity.5d2815823b8c.unit",
+          "level": "unit",
+          "rationale": "The decision service, log, and events run in process over a temporary repository; the test reads the written log and checks the outcomes, the identity fields, the printed digest, and byte-stability on a second repository.",
+          "placement": "internal/stele/decide_test.go (new)",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:4da5cc7071ee7792b48981520f1e7ce797645d4f831823774961b3c2a7be8a64",
+            "via": "agent-confirmed",
+            "revision": "daf9d04e93609b0abdf7d8a955972dbab534bbd4",
+            "decision": "sha256:3222e3900c6561f9654aa8fe1068fdcd0c8263b7fed852bbbcd69d254377d181"
+          }
+        },
+        {
+          "id": "scn.revieweridentity.5d2815823b8c.e2e",
+          "level": "e2e",
+          "rationale": "A distinct risk the unit test cannot cover: the built executable must read the envelope file, run with no terminal and no network, write the same files, and exit with the documented codes; a service runs exactly this binary.",
+          "placement": "tests/cli.test.mts, beside the installed approve checks",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:a87cb33974b0a34745d44be7898e28f42090d86cedcc0c199c8e7bbe1b11ebd2",
+            "via": "agent-confirmed",
+            "revision": "daf9d04e93609b0abdf7d8a955972dbab534bbd4",
+            "decision": "sha256:3222e3900c6561f9654aa8fe1068fdcd0c8263b7fed852bbbcd69d254377d181"
+          }
+        }
+      ]
+    },
+    "scn.revieweridentity.648f9ccc19dd": {
+      "evidence": [
+        {
+          "id": "scn.revieweridentity.648f9ccc19dd.unit",
+          "level": "unit",
+          "rationale": "The event is written by the decision service in process; reading the file and the unchanged digests of the change is enough.",
+          "placement": "internal/stele/events_decisions_test.go, beside the actor tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:f9699003015db16d3ecbfe41ba9c0ce9caaffabf132ca2a862508a2ac35e3a7c",
+            "via": "agent-confirmed",
+            "revision": "daf9d04e93609b0abdf7d8a955972dbab534bbd4",
+            "decision": "sha256:3222e3900c6561f9654aa8fe1068fdcd0c8263b7fed852bbbcd69d254377d181"
+          }
+        }
+      ]
+    },
+    "scn.revieweridentity.69fcba177d41": {
+      "evidence": [
+        {
+          "id": "scn.revieweridentity.69fcba177d41.unit",
+          "level": "unit",
+          "rationale": "A temporary project holding earlier values runs verification, the audit, and the review; comparing every file's bytes before and after and the altered flags is a pure in-process check.",
+          "placement": "internal/stele/provenance_test.go (new), beside the reader",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:607251079e39723cd3daaf0ab4e9869188f2fd49c14aef711bcf24ee98b0266b",
+            "via": "agent-confirmed",
+            "revision": "daf9d04e93609b0abdf7d8a955972dbab534bbd4",
+            "decision": "sha256:3222e3900c6561f9654aa8fe1068fdcd0c8263b7fed852bbbcd69d254377d181"
+          }
+        }
+      ]
+    },
+    "scn.revieweridentity.6af7917f3feb": {
+      "evidence": [
+        {
+          "id": "scn.revieweridentity.6af7917f3feb.unit",
+          "level": "unit",
+          "rationale": "A plan edit between the statement and its application, a wrong kind, and a non-pending entry in a temporary repository show the refusals, exit code, no written file, and the named current digest.",
+          "placement": "internal/stele/decide_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:0ac73a7252b0f9049e28f91f3ec06d86ddc14155a7703772f6bb1ded3ba72794",
+            "via": "agent-confirmed",
+            "revision": "daf9d04e93609b0abdf7d8a955972dbab534bbd4",
+            "decision": "sha256:3222e3900c6561f9654aa8fe1068fdcd0c8263b7fed852bbbcd69d254377d181"
+          }
+        }
+      ]
+    },
+    "scn.revieweridentity.85657a6f1d26": {
+      "evidence": [
+        {
+          "id": "scn.revieweridentity.85657a6f1d26.unit",
+          "level": "unit",
+          "rationale": "The three surfaces (local host, remote host, MCP review tool) run in process through their handlers over a temporary repository; reading the written log shows `via: ui`, the name, the email, no Tailscale identity, and the log version, with no outside tool needed.",
+          "placement": "internal/stele/review_host_remote_test.go, beside the browser host decision tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:d691c918038ae88062538e309fc1fa59cd0b15588e6ea43301d72a1045b1285b",
+            "via": "agent-confirmed",
+            "revision": "daf9d04e93609b0abdf7d8a955972dbab534bbd4",
+            "decision": "sha256:3222e3900c6561f9654aa8fe1068fdcd0c8263b7fed852bbbcd69d254377d181"
+          }
+        }
+      ]
+    },
+    "scn.revieweridentity.89243ea14fdd": {
+      "evidence": [
+        {
+          "id": "scn.revieweridentity.89243ea14fdd.unit",
+          "level": "unit",
+          "rationale": "The refusals are the existing gates now keyed on the surface; in-process runs show each approves nothing with its present message, including while a request is claimed.",
+          "placement": "internal/stele/approve_policy_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:725ef232877bffec92173424614661c4f66d8e27e65ca7062b8b4aef45720e41",
+            "via": "agent-confirmed",
+            "revision": "daf9d04e93609b0abdf7d8a955972dbab534bbd4",
+            "decision": "sha256:3222e3900c6561f9654aa8fe1068fdcd0c8263b7fed852bbbcd69d254377d181"
+          }
+        }
+      ]
+    },
+    "scn.revieweridentity.b8b7f1db5bfe": {
+      "evidence": [
+        {
+          "id": "scn.revieweridentity.b8b7f1db5bfe.unit",
+          "level": "unit",
+          "rationale": "Running the command twice in process and comparing file bytes and the message proves the no-op.",
+          "placement": "internal/stele/decide_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:29aa27ce107d64dacd5379a9a66e3b5a90a98162044f83c45fe267c292f64ed9",
+            "via": "agent-confirmed",
+            "revision": "daf9d04e93609b0abdf7d8a955972dbab534bbd4",
+            "decision": "sha256:3222e3900c6561f9654aa8fe1068fdcd0c8263b7fed852bbbcd69d254377d181"
+          }
+        }
+      ]
+    },
+    "scn.revieweridentity.d8c4b75083a6": {
+      "evidence": [
+        {
+          "id": "scn.revieweridentity.d8c4b75083a6.unit",
+          "level": "unit",
+          "rationale": "The audit is a pure function of the log and configuration; a log with a terminal, an earlier browser, and a service decision shows the same-shaped identities, the three values, and the proof state.",
+          "placement": "internal/stele/approvals_test.go, beside the audit tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:e5924f27752e5fd3cd97628ac2fdd4392f2617d4f1e441f767eb5ba04fe5a33e",
+            "via": "agent-confirmed",
+            "revision": "daf9d04e93609b0abdf7d8a955972dbab534bbd4",
+            "decision": "sha256:3222e3900c6561f9654aa8fe1068fdcd0c8263b7fed852bbbcd69d254377d181"
+          }
+        }
+      ]
+    },
+    "scn.revieweridentity.eb2033585e3f": {
+      "evidence": [
+        {
+          "id": "scn.revieweridentity.eb2033585e3f.unit",
+          "level": "unit",
+          "rationale": "A bad proof in a project without the policy is the same signature check; two in-process runs show the refusal and the recording without it.",
+          "placement": "internal/stele/decide_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:508668a7b940aab4399fa635469f0e8d8c7e15c953f6d70a1977a64425e3772f",
+            "via": "agent-confirmed",
+            "revision": "daf9d04e93609b0abdf7d8a955972dbab534bbd4",
+            "decision": "sha256:3222e3900c6561f9654aa8fe1068fdcd0c8263b7fed852bbbcd69d254377d181"
+          }
+        }
+      ]
+    }
+  }
+}

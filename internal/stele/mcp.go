@@ -85,11 +85,12 @@ type mcpApprovePlanInput struct {
 	EvidenceIDs    []string        `json:"evidenceIds"`
 	Reviewer       string          `json:"reviewer"`
 	ExpectedDigest string          `json:"expectedDigest"`
-	// Via is the approval provenance a trusted host sets; MCP input never
-	// carries it, and an empty value records `mcp-ui`. Login is the remote
-	// identity a trusted host names.
+	// Via is the approval provenance a trusted host sets, `ui`; MCP input
+	// never carries it, and an empty value is an MCP tool call, which records
+	// `ui` and is an agent's path. Email is the person's email a trusted host
+	// names.
 	Via   string `json:"-"`
-	Login string `json:"-"`
+	Email string `json:"-"`
 	// Reject, Skip, and Note are what a review host's reviewer decided
 	// besides the approvals; the MCP tool never carries them.
 	Reject []string `json:"-"`
@@ -107,10 +108,11 @@ type mcpRecordReviewInput struct {
 	Decision       string          `json:"decision"`
 	Note           string          `json:"note,omitempty"`
 	ExpectedDigest string          `json:"expectedDigest"`
-	// Via and Login are the provenance and remote identity a trusted host
-	// sets; MCP input never carries them.
+	// Via and Email are the provenance and the person's email a trusted host
+	// sets; MCP input never carries them, and an empty Via is an MCP tool
+	// call.
 	Via   string `json:"-"`
-	Login string `json:"-"`
+	Email string `json:"-"`
 }
 
 // mcpReviewBackend is the transport-neutral review service that the MCP tools
@@ -492,7 +494,7 @@ type mcpApprovedPlan struct {
 }
 
 // ApprovePlan approves the explicitly named entries through the shared
-// approval service with `via: mcp-ui`, or the provenance of the host that
+// approval service with `via: ui`, or the provenance of the host that
 // asked, and returns the refreshed snapshot and whether the approval asks an
 // agent to start implementing.
 func (backend *diskMCPReviewBackend) ApprovePlan(
@@ -506,7 +508,8 @@ func (backend *diskMCPReviewBackend) ApprovePlan(
 	}
 	result, err := ApprovePlanEntries(PlanApprovalRequest{
 		Root: backend.root, Review: backend.reviewRequest(review), EvidenceIDs: input.EvidenceIDs,
-		Approver: input.Reviewer, Via: choose(input.Via == "", "mcp-ui", input.Via), Login: input.Login,
+		Approver: input.Reviewer, Email: input.Email, Via: choose(input.Via == "", viaUI, input.Via),
+		Agent:          input.Via == "",
 		ExpectedDigest: input.ExpectedDigest, Reject: input.Reject, Skip: input.Skip, Note: input.Note,
 		StartImplementation: input.StartImplementation,
 	})
@@ -534,7 +537,7 @@ func (backend *diskMCPReviewBackend) RecordReview(
 	return RecordReviewDecision(RecordReviewRequest{
 		Root: backend.root, Review: backend.reviewRequest(review), Reviewer: input.Reviewer,
 		Decision: input.Decision, Note: input.Note, ExpectedDigest: input.ExpectedDigest,
-		Via: input.Via, Login: input.Login,
+		Email: input.Email, Via: input.Via,
 	})
 }
 

@@ -7,7 +7,7 @@
   },
   "selection": {},
   "revision": "9a9e381dfd2c7f7b995102eea9f987b3fb1c30d0",
-  "digest": "sha256:a4d3d50019b71c514cf3dcffc93c6e37141be05a2ef8701a70383f7c2023446f",
+  "digest": "sha256:7ae8cab493c41fda5d5000e59e7e6b5b217ff4bd6e024c2ce50a5c391cabea58",
   "repository": {
     "dirty": true
   },
@@ -65,7 +65,7 @@
         "path": "openspec/changes/checkout/linkage-plan.json",
         "presence": "present",
         "format": "json",
-        "digest": "sha256:6b17cb795e2ca3eb9254605b3fc99e98f9db1ca8b55775547765473efa61a4c9"
+        "digest": "sha256:a38a2c00034f4845d045654c56d08dbfac784073cddb4dd2f3274d01f0110348"
       }
     ],
     "requirements": [
@@ -373,9 +373,9 @@
           "approver": "Fixture Reviewer",
           "date": "2026-09-22",
           "digest": "sha256:15d4561a838f062c7caf38d0d7e5f409e66fda0698801def6febae39172bc308",
-          "via": "mcp-ui",
+          "via": "ui",
           "revision": "9a9e381dfd2c7f7b995102eea9f987b3fb1c30d0",
-          "decision": "sha256:1095f21c780d69490161d62a4abcb8606c05b342b67c4efd64580e04e680300d"
+          "decision": "sha256:c0a9de43bebbcd3638638ef964ad43e892c620ed859cca2e013b8d2f2a43c601"
         }
       },
       {
@@ -392,9 +392,9 @@
           "approver": "Fixture Reviewer",
           "date": "2026-09-22",
           "digest": "sha256:36439cf0b86ae4a933deaf41e6e42cfc96984ea8145999b3e1537369203202a1",
-          "via": "mcp-ui",
+          "via": "ui",
           "revision": "9a9e381dfd2c7f7b995102eea9f987b3fb1c30d0",
-          "decision": "sha256:1095f21c780d69490161d62a4abcb8606c05b342b67c4efd64580e04e680300d"
+          "decision": "sha256:c0a9de43bebbcd3638638ef964ad43e892c620ed859cca2e013b8d2f2a43c601"
         }
       },
       {

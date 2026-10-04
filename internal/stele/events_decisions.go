@@ -64,7 +64,7 @@ func recordPlanEvents(request PlanApprovalRequest, current ReviewSnapshotV1, res
 			decided[entry.Outcome] = append(decided[entry.Outcome], entry.ID)
 		}
 		base := EventV1{
-			Change: change, Actor: EventActor{Via: decision.Via, Name: decision.Reviewer, Login: decision.Login},
+			Change: change, Actor: EventActor{Via: decision.Via, Name: decision.Reviewer},
 			Digest: decision.ReviewDigest, Revision: decision.Revision,
 		}
 		events := make([]EventV1, 0, 2)
@@ -103,9 +103,6 @@ func recordChangeEvent(root string, scope ReviewScope, event EventV1) error {
 		return nil
 	}
 	event.Change = scope.ID
-	if event.Actor.Via == "" {
-		event.Actor.Via = "mcp-ui"
-	}
 	_, err := appendEvent(root, changeEventDirectory(root, scope.ID), event)
 	return err
 }

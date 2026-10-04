@@ -143,7 +143,7 @@ func composePlanReview(context reviewContext) (ReviewSnapshotV1, error) {
 				EvidenceID: evidence.ID, ScenarioID: scenario.ID, RequirementID: scenario.Requirement,
 				Path: scenario.Source.Path, Target: entry.Target, Level: entry.Level, Rationale: entry.Rationale,
 				Placement: entry.Placement, Approval: evidence.Approval,
-				Suggestion: evidence.Approval != "approved", ApprovalRecord: entry.Approval,
+				Suggestion: evidence.Approval != "approved", ApprovalRecord: presentedApproval(entry.Approval),
 			}
 			if evidence.Approval == "stale" {
 				// An unreadable log leaves the entry without its earlier content;
