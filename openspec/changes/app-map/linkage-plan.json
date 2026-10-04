@@ -2,6 +2,36 @@
   "schemaVersion": 2,
   "changeId": "app-map",
   "scenarios": {
+    "scn.appmap.02edbebfdc8b": {
+      "evidence": [
+        {
+          "id": "scn.appmap.02edbebfdc8b.unit",
+          "level": "unit",
+          "rationale": "The footprint is counting over the marks of two apps; no files are involved.",
+          "placement": "internal/stele/app_map_overlay_test.go"
+        }
+      ]
+    },
+    "scn.appmap.051283ca1dfa": {
+      "evidence": [
+        {
+          "id": "scn.appmap.051283ca1dfa.unit",
+          "level": "unit",
+          "rationale": "Staleness is the entry digest compared with the recorded decision.",
+          "placement": "internal/stele/app_map_plan_test.go"
+        }
+      ]
+    },
+    "scn.appmap.06c3b87f6ecd": {
+      "evidence": [
+        {
+          "id": "scn.appmap.06c3b87f6ecd.unit",
+          "level": "unit",
+          "rationale": "The comparison is between the member screen keys of a stored plan and the record's screens.",
+          "placement": "internal/stele/app_map_check_test.go"
+        }
+      ]
+    },
     "scn.appmap.0a9138574ce3": {
       "evidence": [
         {
@@ -56,6 +86,16 @@
         }
       ]
     },
+    "scn.appmap.15fc67e6836b": {
+      "evidence": [
+        {
+          "id": "scn.appmap.15fc67e6836b.unit",
+          "level": "unit",
+          "rationale": "Declare, retitle, and exclude are a pure merge of the parsed ui.apps object over the structural apps.",
+          "placement": "internal/stele/app_map_apps_test.go"
+        }
+      ]
+    },
     "scn.appmap.21d616f25fd9": {
       "evidence": [
         {
@@ -89,6 +129,26 @@
             "revision": "b8a038e009324f787cfe3cbea7bfa6fa2b341871",
             "decision": "sha256:c061f62a1aebd00192f6b30b89533febf0468c107c00e84af659e04c59aef193"
           }
+        }
+      ]
+    },
+    "scn.appmap.25889b3db694": {
+      "evidence": [
+        {
+          "id": "scn.appmap.25889b3db694.unit",
+          "level": "unit",
+          "rationale": "Source digests are compared with temporary files; no command or adapter runs.",
+          "placement": "internal/stele/app_map_check_test.go"
+        }
+      ]
+    },
+    "scn.appmap.25986214483d": {
+      "evidence": [
+        {
+          "id": "scn.appmap.25986214483d.unit",
+          "level": "unit",
+          "rationale": "Assigning the app and listing a screen's flows join values already composed in process.",
+          "placement": "internal/stele/app_map_screens_test.go"
         }
       ]
     },
@@ -146,6 +206,16 @@
         }
       ]
     },
+    "scn.appmap.46d6762be3a7": {
+      "evidence": [
+        {
+          "id": "scn.appmap.46d6762be3a7.unit",
+          "level": "unit",
+          "rationale": "A synthetic adapter lists routes, as for the catalog operation; storage is a file in a temporary project.",
+          "placement": "internal/stele/app_map_routes_test.go"
+        }
+      ]
+    },
     "scn.appmap.4b7ed431e9a1": {
       "evidence": [
         {
@@ -161,6 +231,16 @@
             "revision": "b8a038e009324f787cfe3cbea7bfa6fa2b341871",
             "decision": "sha256:c061f62a1aebd00192f6b30b89533febf0468c107c00e84af659e04c59aef193"
           }
+        }
+      ]
+    },
+    "scn.appmap.4ef041ee2b90": {
+      "evidence": [
+        {
+          "id": "scn.appmap.4ef041ee2b90.unit",
+          "level": "unit",
+          "rationale": "Exit code 3 from the synthetic runner leaves the stored result untouched, as the catalog refresh does.",
+          "placement": "internal/stele/app_map_replay_test.go"
         }
       ]
     },
@@ -272,6 +352,46 @@
         }
       ]
     },
+    "scn.appmap.65181dd0c0f2": {
+      "evidence": [
+        {
+          "id": "scn.appmap.65181dd0c0f2.unit",
+          "level": "unit",
+          "rationale": "The finding is a set difference between a stored list and the recorded routes.",
+          "placement": "internal/stele/app_map_check_test.go"
+        }
+      ]
+    },
+    "scn.appmap.6feaec668d7b": {
+      "evidence": [
+        {
+          "id": "scn.appmap.6feaec668d7b.unit",
+          "level": "unit",
+          "rationale": "The design comparison joins design coverage cells and thumbnails already composed for the change and for the specifications; stored manifests stand in for an adapter run.",
+          "placement": "internal/stele/app_map_overlay_test.go"
+        }
+      ]
+    },
+    "scn.appmap.74050fdc9f1b": {
+      "evidence": [
+        {
+          "id": "scn.appmap.74050fdc9f1b.unit",
+          "level": "unit",
+          "rationale": "A planned app comes from an active change's delta specification paths and its derived stage, both already composed in process.",
+          "placement": "internal/stele/app_map_apps_test.go"
+        }
+      ]
+    },
+    "scn.appmap.767ed1a7c5c3": {
+      "evidence": [
+        {
+          "id": "scn.appmap.767ed1a7c5c3.unit",
+          "level": "unit",
+          "rationale": "Edges are pure joins over flow steps and declared member edges already composed in process.",
+          "placement": "internal/stele/app_map_edges_test.go"
+        }
+      ]
+    },
     "scn.appmap.7cc44edc7e43": {
       "evidence": [
         {
@@ -287,6 +407,16 @@
             "revision": "b8a038e009324f787cfe3cbea7bfa6fa2b341871",
             "decision": "sha256:c061f62a1aebd00192f6b30b89533febf0468c107c00e84af659e04c59aef193"
           }
+        }
+      ]
+    },
+    "scn.appmap.8206913b196f": {
+      "evidence": [
+        {
+          "id": "scn.appmap.8206913b196f.unit",
+          "level": "unit",
+          "rationale": "Each rejection is a validation branch over parsed lines, named by line number.",
+          "placement": "internal/stele/app_map_record_test.go"
         }
       ]
     },
@@ -308,6 +438,16 @@
         }
       ]
     },
+    "scn.appmap.893985a15302": {
+      "evidence": [
+        {
+          "id": "scn.appmap.893985a15302.unit",
+          "level": "unit",
+          "rationale": "Listing is read-only over a plan file and the approval log, in process, like the plan approval listing.",
+          "placement": "internal/stele/app_map_plan_test.go"
+        }
+      ]
+    },
     "scn.appmap.90094ac9ee2d": {
       "evidence": [
         {
@@ -323,6 +463,36 @@
             "revision": "b8a038e009324f787cfe3cbea7bfa6fa2b341871",
             "decision": "sha256:c061f62a1aebd00192f6b30b89533febf0468c107c00e84af659e04c59aef193"
           }
+        }
+      ]
+    },
+    "scn.appmap.965c6a0a9fdf": {
+      "evidence": [
+        {
+          "id": "scn.appmap.965c6a0a9fdf.unit",
+          "level": "unit",
+          "rationale": "Folder discovery and the longest-prefix rule are pure over specification folders and linked capability paths; no adapter or project on disk is needed.",
+          "placement": "internal/stele/app_map_apps_test.go"
+        }
+      ]
+    },
+    "scn.appmap.98f9e3906fad": {
+      "evidence": [
+        {
+          "id": "scn.appmap.98f9e3906fad.unit",
+          "level": "unit",
+          "rationale": "Drift is the first differing step between the observed and recorded screens, from the same synthetic runner.",
+          "placement": "internal/stele/app_map_replay_test.go"
+        }
+      ]
+    },
+    "scn.appmap.9cbd2b35ed61": {
+      "evidence": [
+        {
+          "id": "scn.appmap.9cbd2b35ed61.unit",
+          "level": "unit",
+          "rationale": "Consecutive step pairs are checked against the edge list; pure over a parsed record.",
+          "placement": "internal/stele/app_map_check_test.go"
         }
       ]
     },
@@ -344,6 +514,106 @@
         }
       ]
     },
+    "scn.appmap.9f14bf1b2629": {
+      "evidence": [
+        {
+          "id": "scn.appmap.9f14bf1b2629.unit",
+          "level": "unit",
+          "rationale": "Reading a record is parsing a file in process into the composed map.",
+          "placement": "internal/stele/app_map_record_test.go"
+        }
+      ]
+    },
+    "scn.appmap.a5674a4dd0a4": {
+      "evidence": [
+        {
+          "id": "scn.appmap.a5674a4dd0a4.unit",
+          "level": "unit",
+          "rationale": "Added and removed edges compare the declared edges of two occurrences of one screen; no files are involved.",
+          "placement": "internal/stele/app_map_overlay_test.go"
+        }
+      ]
+    },
+    "scn.appmap.a91384f41777": {
+      "evidence": [
+        {
+          "id": "scn.appmap.a91384f41777.unit",
+          "level": "unit",
+          "rationale": "Removed steps and new flows are the same pure comparison with a missing or empty revised flow.",
+          "placement": "internal/stele/app_map_overlay_test.go"
+        }
+      ]
+    },
+    "scn.appmap.ac538b12a9fd": {
+      "evidence": [
+        {
+          "id": "scn.appmap.ac538b12a9fd.unit",
+          "level": "unit",
+          "rationale": "Normalization rewrites a temporary file; running it twice proves the canonical form is stable.",
+          "placement": "internal/stele/app_map_record_test.go"
+        }
+      ]
+    },
+    "scn.appmap.bd6ec5b2735d": {
+      "evidence": [
+        {
+          "id": "scn.appmap.bd6ec5b2735d.unit",
+          "level": "unit",
+          "rationale": "Journey state is a pure join of recorded flows with plan entries and their approvals.",
+          "placement": "internal/stele/app_map_screens_test.go"
+        }
+      ]
+    },
+    "scn.appmap.c2b399a618fc": {
+      "evidence": [
+        {
+          "id": "scn.appmap.c2b399a618fc.unit",
+          "level": "unit",
+          "rationale": "The marks are a pure function of two screen key lists and design digests; the longest-common-subsequence tie rule is proved on exact lists.",
+          "placement": "internal/stele/app_map_overlay_test.go"
+        }
+      ]
+    },
+    "scn.appmap.ca67e36759ef": {
+      "evidence": [
+        {
+          "id": "scn.appmap.ca67e36759ef.unit",
+          "level": "unit",
+          "rationale": "Route, source file, and states are projections of members already composed in process; stored manifests stand in for captures.",
+          "placement": "internal/stele/app_map_screens_test.go"
+        }
+      ]
+    },
+    "scn.appmap.d1fa303c173c": {
+      "evidence": [
+        {
+          "id": "scn.appmap.d1fa303c173c.e2e",
+          "level": "e2e",
+          "rationale": "The exit codes of the installed command and the unchanged output of stele verify are properties of the command line.",
+          "placement": "tests/cli.test.mts"
+        }
+      ]
+    },
+    "scn.appmap.d30afa8f35d7": {
+      "evidence": [
+        {
+          "id": "scn.appmap.d30afa8f35d7.unit",
+          "level": "unit",
+          "rationale": "The digest refusal and the approval record are deterministic over a temporary project, as for plan approvals.",
+          "placement": "internal/stele/app_map_plan_test.go"
+        }
+      ]
+    },
+    "scn.appmap.d4a0a3c73992": {
+      "evidence": [
+        {
+          "id": "scn.appmap.d4a0a3c73992.unit",
+          "level": "unit",
+          "rationale": "The stage switches on stored capture results, which tests supply as manifests as the screen description tests do.",
+          "placement": "internal/stele/app_map_overlay_test.go"
+        }
+      ]
+    },
     "scn.appmap.e61d7ba1a7d6": {
       "evidence": [
         {
@@ -359,6 +629,16 @@
             "revision": "b8a038e009324f787cfe3cbea7bfa6fa2b341871",
             "decision": "sha256:c061f62a1aebd00192f6b30b89533febf0468c107c00e84af659e04c59aef193"
           }
+        }
+      ]
+    },
+    "scn.appmap.ecfa755c1b48": {
+      "evidence": [
+        {
+          "id": "scn.appmap.ecfa755c1b48.unit",
+          "level": "unit",
+          "rationale": "A missing thumbnail is a state of the same join, proved with one inventory member that has no design.",
+          "placement": "internal/stele/app_map_overlay_test.go"
         }
       ]
     },
@@ -398,6 +678,16 @@
         }
       ]
     },
+    "scn.appmap.f76a2b7a5ce4": {
+      "evidence": [
+        {
+          "id": "scn.appmap.f76a2b7a5ce4.unit",
+          "level": "unit",
+          "rationale": "parseUIConfig is the one place every command reads the ui object, and the existing CLI journeys already prove that its error becomes exit code 2.",
+          "placement": "internal/stele/ui_config_test.go, beside the other ui object problems"
+        }
+      ]
+    },
     "scn.appmap.f89309067527": {
       "evidence": [
         {
@@ -413,6 +703,16 @@
             "revision": "b8a038e009324f787cfe3cbea7bfa6fa2b341871",
             "decision": "sha256:c061f62a1aebd00192f6b30b89533febf0468c107c00e84af659e04c59aef193"
           }
+        }
+      ]
+    },
+    "scn.appmap.fe5deb26d884": {
+      "evidence": [
+        {
+          "id": "scn.appmap.fe5deb26d884.unit",
+          "level": "unit",
+          "rationale": "A synthetic runner program, run through the same process helper as UI adapters, stands in for the real flow runner; no device is needed.",
+          "placement": "internal/stele/app_map_replay_test.go"
         }
       ]
     }
