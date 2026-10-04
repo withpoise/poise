@@ -284,6 +284,35 @@ func assertNoCopiedText(t *testing.T, skillName, skill, openSpecName string) {
 	}
 }
 
+// @verifies scn.verificationstrategy.ae3908d7cf45.unit
+func TestPlanningSkillGuidesGenericWording(t *testing.T) {
+	skill := installedSkill(t, "stele-plan")
+	for _, guidance := range []string{
+		"describes the system's behavior generically, with no mock domain data",
+		`"a change C", "screens A and B", "a flow of three steps", "a key K"`,
+		"Keep a concrete value only when its exact value is the behavior: file names, routes, flags, " +
+			"field names, status names, labels, event names, exit codes, and counts that a test asserts.",
+	} {
+		if !strings.Contains(skill, guidance) {
+			t.Fatalf("stele-plan lacks %q:\n%s", guidance, skill)
+		}
+	}
+}
+
+// @verifies scn.verificationstrategy.b730dc74e02a.unit
+func TestPlanningSkillKeepsExampleDataOutOfSpecs(t *testing.T) {
+	skill := installedSkill(t, "stele-plan")
+	assertOrdered(t, skill,
+		"## Identities",
+		"## Specification wording",
+		"Invented example data belongs in test fixtures, tests, and documentation walkthroughs, "+
+			"never in the specification.",
+		"A fixture's domain is test detail: in a specification it adds noise and lets unrelated or "+
+			"private naming leak in.",
+		"## Levels",
+	)
+}
+
 // @verifies scn.verificationstrategy.f60e81cbfa96.unit
 func TestPlanningSkillContainsStrategyGuidance(t *testing.T) {
 	skill := installedSkill(t, "stele-plan")
