@@ -9,6 +9,8 @@ permissions:
   contents: write
   # Publishes to GitHub Packages, and reads the packages' visibility back.
   packages: write
+  # Reads CI's runs to reuse a successful gate on the tagged commit.
+  actions: read
 
 jobs:
   publish:
@@ -50,9 +52,20 @@ jobs:
         with:
           version: v2.13.2
           install-only: true
+      # The tag is on main, so CI already ran the complete gate on this commit
+      # when it was pushed there. A release reuses that result and verifies
+      # again only when CI has no successful run for this exact commit.
+      - name: Reuse CI's result for this commit
+        id: ci
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&branch=main&event=push&status=success" --jq '.total_count')
+          if [ "$runs" -gt 0 ]; then echo 'passed=true' >> "$GITHUB_OUTPUT"; else echo 'passed=false' >> "$GITHUB_OUTPUT"; fi
       # Every build embeds the pinned stele-languages release, which the
       # token must be able to read.
-      - run: npm run verify
+      - if: steps.ci.outputs.passed != 'true'
+        run: npm run verify
         env:
           STELE_RELEASE_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}
       - run: npm run docs:build
