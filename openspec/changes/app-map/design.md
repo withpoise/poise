@@ -200,15 +200,17 @@ The Atlas map is a top-down graph from the app's entry screen with edges labelle
 
 Additive only. Existing inventories, approvals, plans, snapshots, and fixtures keep their bytes and digests. Projects without a UI plan get an empty map. The map has not been released, so replacing the first plan's fields (areas as top-level groups, the bookshop fixture) changes no consumer except the unreleased `stele-ui` branch, which is re-planned in step.
 
-## Open Questions
+## Resolved Questions
 
-1. Should the design catalog be committable (for example `openspec/ui-catalog.json`) so CI and fresh clones show unspecified screens, or stay local like discovered inventories?
-2. Should a project be able to mark a catalog screen as intentionally unspecified (for example a marketing page), so it leaves the gap list?
-3. Is `apps/` the right default root, or should the default be "no structural apps" so a project always chooses? And should a spec folder that is neither under an app nor shared (for example `platform/`) get its own label?
-4. Should a change's flow be able to say which current flow it revises (an explicit `revises` scope ID in the UI plan) instead of the first-linked-behavior rule?
-5. A flow that crosses apps (a rider's request, a driver's accept) belongs to the app of its first linked behavior. Is that enough, or should a flow list every app its screens belong to?
-6. Should `stele ui map check` become part of `stele verify` (and so of the gate), or stay a separate command until explorers are trusted? And should a stale source digest fail only the app map check, or also mark specified screens as unrecorded in review?
-7. Where does a change's record go on archive: replace `openspec/app-map/record.jsonl`, or is the explorer re-run on the merged code? And which explorer and flow runner should the project configure first (Argent flows on this machine are the reference for replay)?
-8. Should `ProjectSnapshotV1` later carry the map's counts and digest, so the browser can badge the sidebar from the outline it already polls?
-9. Is `stele ui map` the right command, or `stele project --map`? The `ui` group keeps all UI verification commands together.
-10. Should entries be per app only, or also per tab or section (a tab bar is several entry points of one app, as the Atlas map fans out per tab)? And is `via` (the first edge's label) the right summary for "A → B via C", or should it list every label?
+Jens accepted these answers when the plan was approved for implementation:
+
+1. The design catalog stays local, ignored state.
+2. Marking a catalog screen as intentionally unspecified is not part of this change.
+3. `apps/` is the default apps root, adjustable with `ui.apps.root`.
+4. A change's flow revises a flow by the first-linked-behavior rule; an explicit `revises` reference stays a later option.
+5. A cross-app flow belongs to the app of its first linked behavior (else of its first step), and lists the apps it crosses into in `crosses`.
+6. `stele ui map check` stays separate from `stele verify`.
+7. On archive the explorer runs again on the merged code rather than copying the change's record.
+8. `ProjectSnapshotV1` does not carry the map's counts in this change.
+9. `stele ui map` is the command.
+10. Entry points are per tab of an app: an app may have several entries. One map per app for v1, with cross-app edges shown as exits.

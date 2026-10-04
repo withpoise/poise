@@ -173,15 +173,17 @@ Each `missing-required` cell is the error `UI_DESIGN_MISSING` in both stages, na
 
 ## The app map
 
-`stele ui map` composes everything above into one picture of the app: every screen and flow your plans present, the requirements and scenarios each screen links, the active changes that are about to alter it, its design and its latest capture, and the designed screens that no specification covers yet. A browser renders it, so nothing in the browser decides what a screen is. See the [app map reference](/reference/app-map) for the document.
+`stele ui map` composes everything above into one picture of the project: the apps it holds (the folders below `openspec/specs/apps/`, or the ones `ui.apps` declares) beside its shared domain, the key journeys through each app, every screen with the requirements and scenarios it presents, how the screens connect, where each active change adds or alters screens, and the designed screens that no specification covers yet. A browser renders it, so nothing in the browser decides what a screen is. See the [app map reference](/reference/app-map) for the document.
 
 ```sh
-npx stele ui map            # counts, one line per area, gaps, and the catalog's state
+npx stele ui map            # counts, one line per app, gaps, the recorded map, and the catalog's state
 npx stele ui map --json     # the canonical ProjectAppMapV1
+npx stele ui map check      # verify the recorded map against the specifications and the code
 ```
 
 - A screen is joined across scopes by its **screen key**. Declare the same `screen` key on a flow checkpoint and a surface-set screen when they show the same screen; without a key, two members whose first design reference is the same locator and selector are one screen, and any other member is a screen of its own.
 - A screen is `specified` when the current specifications present it, `planned` when only active changes do, and `unspecified` when it exists only in the design catalog. The map reports gaps, such as a designed screen no scope presents or a scope without an inventory, as information. A gap is a prompt to write or finish a specification, never a failed check.
+- Nobody writes how the screens connect by hand. An explorer (a program or an agent you choose, which Stele never runs) writes a **record**, `openspec/app-map/record.jsonl`: screens with route and source file, states such as sheets and modals, edges with the action that triggers them, flows, the entry screens of each app, and captures per revision. `stele ui map check` verifies it deterministically, `stele ui map replay` replays recorded flows through your flow runner, and `stele ui map routes` lists the routes your code declares. An agent proposes apps, key journeys, and entries in `openspec/app-map/plan.json`, and `stele ui map approve` records a human's approval. When a change is archived, run the explorer again on the merged code.
 - The map reads saved state only. Run `stele ui discover` and `stele ui capture` to refresh inventories and captures, and `stele ui catalog` to refresh the design catalog.
 
 To list the screens of your design source that no specification covers yet, run:
@@ -348,6 +350,10 @@ To support `stele ui catalog`, answer a request whose `operation` is `catalog`. 
 - The map compares each catalog screen with the screens of the map by key, and by exact design locator and selector; the rest are `unspecified` screens.
 
 `fixtures/ui-adapter/v1/catalog.schema.json` is the schema of the catalog, and `request.schema.json` and `inventory.schema.json` carry the new fields.
+
+### The routes and replay operations
+
+Two more operations use the same request. `routes` asks the adapter for the routes the code declares, found without running the app, and `stele ui map replay` sends a flow runner (`ui.replay.command`) a `replay` request with the recorded flow. Both answer with exit code `3` when unavailable. See the [app map reference](/reference/app-map#replay-and-routes) for the answers, and `routes.schema.json` and `replay.schema.json` for their schemas.
 
 ## Review hosts
 

@@ -180,7 +180,7 @@ The page loads `workspace/stylex.css` and a host-written module that calls `moun
 | `media/<sha256 hex>?change=ID` | A medium the named change (or, with `specs=1`, the current specifications) references, from the workspace or [artifact storage](#media-from-artifact-storage), as for a review host: captures, previews, thumbnails, baselines, design images, and attachments. |
 | `api/media/<sha256 hex>?change=ID` | Where the host serves that medium from, or why it cannot, as for a review host. |
 | `api/project` | The project snapshot, as for a review host. |
-| `api/app-map` | The canonical [`ProjectAppMapV1`](/reference/app-map), the same bytes as `stele ui map --json`: every screen and flow of the project's UI plans, its gaps, and the design catalog's state. |
+| `api/app-map` | The canonical [`ProjectAppMapV1`](/reference/app-map), the same bytes as `stele ui map --json`: the apps of the project with their flows, screens, edges, skeletons, overlays of active changes, and gaps, and the states of the recorded map and the design catalog. |
 | `media/<sha256 hex>?map`, `api/media/<sha256 hex>?map` | A medium the app map references (a thumbnail, a capture image, or a recording), served and described as for a project scope. A digest the map does not reference is `404`. |
 | `api/record`, `api/approve`, `api/run` | The review actions; the body's `scope` and `selection` name the reviewed change or the current specifications. |
 | `api/approvals?change=ID` | The approval audit of a change, or of the current specifications with `specs=1`: the same bytes as `stele approvals --json`. An unknown change or a scope without a version 2 plan is `404` `unavailable`. |
