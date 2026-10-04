@@ -62,7 +62,9 @@ func gitStateFrom(files repoFiles, root string) (string, bool) {
 		return "uncommitted", true
 	}
 	revision, prefix, _ := strings.Cut(string(revisionBytes), "\n")
-	statusBytes, statusOK := repoGit(files, root, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames")
+	statusBytes, statusOK := repoGit(
+		files, root, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames",
+	)
 	return strings.TrimSpace(revision), !statusOK || hasUncommittedPaths(statusBytes, strings.TrimSpace(prefix))
 }
 
