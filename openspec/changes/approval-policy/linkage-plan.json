@@ -225,7 +225,7 @@
         {
           "id": "scn.approvalpolicy.b5c7dcec29fa.unit",
           "level": "unit",
-          "rationale": "The event writer and the request opening run in process over a temporary repository with each flag and the project default; the test reads the event and request files.",
+          "rationale": "The event writer runs in process over a temporary repository with each flag and the project default; the test reads the event files and `api/approve`-level result for `startImplementation` and checks that no other file is written.",
           "placement": "internal/stele/events_decisions_test.go, beside the start intent tests (from agent-events)"
         }
       ]
