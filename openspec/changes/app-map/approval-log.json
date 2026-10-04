@@ -223,6 +223,382 @@
         "scn.appmap.f594c9c4cc79": "Describe a planned screen without captures - **WHEN** an active change C adds a screen that only its own unapproved flow presents, with a present design and a thumbnail - **THEN** the screen is `planned`, its capture summary is `none`, its presence is `design-only`, and its design summary names the thumbnail with the change as its project scope",
         "scn.appmap.f89309067527": "Print the app map - **WHEN** `stele ui map` runs in a project with UI verification plans, then `stele ui map --json`, then `stele ui map --json --output-file map.json` - **THEN** the first prints the counts, one line per area, the gap counts, and the catalog state, the second prints the canonical map, the file contains the same bytes as the second, and all three exit with code `0`"
       }
+    },
+    {
+      "id": "sha256:64834b962969755f3a16898db748d248b290acad85eb55a138f8a5063884b241",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-04",
+      "via": "agent-confirmed",
+      "revision": "1ecd6ec2c55298c747ad0f817483f1be0d236adf",
+      "scope": {
+        "kind": "change",
+        "id": "app-map"
+      },
+      "reviewDigest": "sha256:50c5f6e000aa3d60ffd853df590ec78a175b5b9a8971852bca778e116f1b7c5a",
+      "entries": [
+        {
+          "id": "scn.appmap.02edbebfdc8b.unit",
+          "outcome": "approved",
+          "digest": "sha256:46d655b4859d254004914b2de90f8b97e0586ff07d5a51df74f297bbd38066c2",
+          "scenario": "scn.appmap.02edbebfdc8b",
+          "level": "unit",
+          "rationale": "The footprint is counting over the marks of two apps; no files are involved."
+        },
+        {
+          "id": "scn.appmap.051283ca1dfa.unit",
+          "outcome": "approved",
+          "digest": "sha256:78cda28a6d8b1242adf859934393234edb8ea3d322211ff8677f42487b672478",
+          "scenario": "scn.appmap.051283ca1dfa",
+          "level": "unit",
+          "rationale": "Staleness is the entry digest compared with the recorded decision."
+        },
+        {
+          "id": "scn.appmap.06c3b87f6ecd.unit",
+          "outcome": "approved",
+          "digest": "sha256:5236ff6e60e3a39dd342ca65b94f8ca2405e67fe6a36e728e472dc372ea0cdca",
+          "scenario": "scn.appmap.06c3b87f6ecd",
+          "level": "unit",
+          "rationale": "The comparison is between the member screen keys of a stored plan and the record's screens."
+        },
+        {
+          "id": "scn.appmap.15fc67e6836b.unit",
+          "outcome": "approved",
+          "digest": "sha256:ab33bfd160b9f7e1872a306ee2c3044539810d64aa1ffb83a9b19f017f940e4d",
+          "scenario": "scn.appmap.15fc67e6836b",
+          "level": "unit",
+          "rationale": "Declare, retitle, and exclude are a pure merge of the parsed ui.apps object over the structural apps."
+        },
+        {
+          "id": "scn.appmap.25889b3db694.unit",
+          "outcome": "approved",
+          "digest": "sha256:f7a51e5797590774c7c8ff59a69d68feb0c82b0d459ce9bb394cb1eaf599145e",
+          "scenario": "scn.appmap.25889b3db694",
+          "level": "unit",
+          "rationale": "Source digests are compared with temporary files; no command or adapter runs."
+        },
+        {
+          "id": "scn.appmap.25986214483d.unit",
+          "outcome": "approved",
+          "digest": "sha256:67195c7b2042c25bd17107eeeeb6b08c534af3e0752d10b6852a3e8cb832c40f",
+          "scenario": "scn.appmap.25986214483d",
+          "level": "unit",
+          "rationale": "Assigning the app and listing a screen's flows join values already composed in process."
+        },
+        {
+          "id": "scn.appmap.38a39cc0699a.unit",
+          "outcome": "approved",
+          "digest": "sha256:0a37b6248ce203a84eab40f6e898ca48f60af0f3ffbacc81a4e325271f6c7d8d",
+          "scenario": "scn.appmap.38a39cc0699a",
+          "level": "unit",
+          "rationale": "Composition is a projection of in-process UI reviews and change stages; a temporary project with archived and change UI plans proves counts, statuses, areas, and order without an adapter process."
+        },
+        {
+          "id": "scn.appmap.46d6762be3a7.unit",
+          "outcome": "approved",
+          "digest": "sha256:db2a7521267f300aac9bef2673f5d76b1bc9be6a7ffab4cf812b4a0852e9caaa",
+          "scenario": "scn.appmap.46d6762be3a7",
+          "level": "unit",
+          "rationale": "A synthetic adapter lists routes, as for the catalog operation; storage is a file in a temporary project."
+        },
+        {
+          "id": "scn.appmap.4ef041ee2b90.unit",
+          "outcome": "approved",
+          "digest": "sha256:01bbfc55d274a9ba94791f00798c9d70784c1a3c6dfb99d08bc9a86d8a8d7e8e",
+          "scenario": "scn.appmap.4ef041ee2b90",
+          "level": "unit",
+          "rationale": "Exit code 3 from the synthetic runner leaves the stored result untouched, as the catalog refresh does."
+        },
+        {
+          "id": "scn.appmap.5c6d020c1dea.unit",
+          "outcome": "approved",
+          "digest": "sha256:eada9c4035c125e5966121ff4d61bc2734d0bf6a757cd90a0f519fb2a371f912",
+          "scenario": "scn.appmap.5c6d020c1dea",
+          "level": "unit",
+          "rationale": "Depth, parent, and role are a pure breadth-first search over a parsed record with the canonical edge order; exact small graphs prove the tie rule."
+        },
+        {
+          "id": "scn.appmap.65181dd0c0f2.unit",
+          "outcome": "approved",
+          "digest": "sha256:894fb47510162f72df53880577251bf023b2734605f834110ff29d36a362daee",
+          "scenario": "scn.appmap.65181dd0c0f2",
+          "level": "unit",
+          "rationale": "The finding is a set difference between a stored list and the recorded routes."
+        },
+        {
+          "id": "scn.appmap.6feaec668d7b.unit",
+          "outcome": "approved",
+          "digest": "sha256:b9ac04374ecb1b5069adaad608fd95f40a0dc93bff2f11a20e7bf09ca012888a",
+          "scenario": "scn.appmap.6feaec668d7b",
+          "level": "unit",
+          "rationale": "The design comparison joins design coverage cells and thumbnails already composed for the change and for the specifications; stored manifests stand in for an adapter run."
+        },
+        {
+          "id": "scn.appmap.74050fdc9f1b.unit",
+          "outcome": "approved",
+          "digest": "sha256:d22a87a76d8dc5ea214fbffa10049ad4a8bbe87baac4331ff2d8e14074955f32",
+          "scenario": "scn.appmap.74050fdc9f1b",
+          "level": "unit",
+          "rationale": "A planned app comes from an active change's delta specification paths and its derived stage, both already composed in process."
+        },
+        {
+          "id": "scn.appmap.767ed1a7c5c3.unit",
+          "outcome": "approved",
+          "digest": "sha256:878d71b75dbaddce77e7d2f2aac5cfb680fc66a9b636efa1702e2d1e989483ce",
+          "scenario": "scn.appmap.767ed1a7c5c3",
+          "level": "unit",
+          "rationale": "Edges are pure joins over flow steps and declared member edges already composed in process."
+        },
+        {
+          "id": "scn.appmap.8206913b196f.unit",
+          "outcome": "approved",
+          "digest": "sha256:70dd5c3dd96401a4b15722d225f575c6ea90c8e57f402b11e5082fc3e1c7dc81",
+          "scenario": "scn.appmap.8206913b196f",
+          "level": "unit",
+          "rationale": "Each rejection is a validation branch over parsed lines, named by line number."
+        },
+        {
+          "id": "scn.appmap.8310412f8a71.unit",
+          "outcome": "approved",
+          "digest": "sha256:8ccca7bf8c0a24337251d96738dad06ca480703dd8378ebadc4f519c726cb058",
+          "scenario": "scn.appmap.8310412f8a71",
+          "level": "unit",
+          "rationale": "Approval state of an entry is read from the plan and the approval log in a temporary project, as for other plan entries."
+        },
+        {
+          "id": "scn.appmap.88567e8c6817.unit",
+          "outcome": "approved",
+          "digest": "sha256:65714a6f2ce0db238b188dbe4b05240cdc4c9b2934e80ecb390d6d9f789fa9c1",
+          "scenario": "scn.appmap.88567e8c6817",
+          "level": "unit",
+          "rationale": "The finding is a set difference between entry app ids and the composed apps."
+        },
+        {
+          "id": "scn.appmap.893985a15302.unit",
+          "outcome": "approved",
+          "digest": "sha256:177a18a523dae3a2bb3ebed949de453da9ba3d4154a992cf5728a59e325ce591",
+          "scenario": "scn.appmap.893985a15302",
+          "level": "unit",
+          "rationale": "Listing is read-only over a plan file and the approval log, in process, like the plan approval listing."
+        },
+        {
+          "id": "scn.appmap.90094ac9ee2d.unit",
+          "outcome": "approved",
+          "digest": "sha256:940b115b59369c89e18b01b5de40593e34f6503ac8db96d700fc088a7f6e0dde",
+          "scenario": "scn.appmap.90094ac9ee2d",
+          "level": "unit",
+          "rationale": "Steps, start, end, and the recording reference project the flow's inventory and stored recording result in process."
+        },
+        {
+          "id": "scn.appmap.965c6a0a9fdf.unit",
+          "outcome": "approved",
+          "digest": "sha256:a43b8f614e0fe46a3783d5db6bf79c46663dca831d97293fc16d8588c21e862c",
+          "scenario": "scn.appmap.965c6a0a9fdf",
+          "level": "unit",
+          "rationale": "Folder discovery and the longest-prefix rule are pure over specification folders and linked capability paths; no adapter or project on disk is needed."
+        },
+        {
+          "id": "scn.appmap.98f9e3906fad.unit",
+          "outcome": "approved",
+          "digest": "sha256:5960c5fdfed01c143dbb09c1b6e2f7750e5f7882aa14f10e2fbc1c00fbbf18f5",
+          "scenario": "scn.appmap.98f9e3906fad",
+          "level": "unit",
+          "rationale": "Drift is the first differing step between the observed and recorded screens, from the same synthetic runner."
+        },
+        {
+          "id": "scn.appmap.9cbd2b35ed61.unit",
+          "outcome": "approved",
+          "digest": "sha256:863fe4305796e47c3125cb46002cb5205c2fc1f907c5593bec3865bcd0f08df8",
+          "scenario": "scn.appmap.9cbd2b35ed61",
+          "level": "unit",
+          "rationale": "Consecutive step pairs are checked against the edge list; pure over a parsed record."
+        },
+        {
+          "id": "scn.appmap.9f14bf1b2629.unit",
+          "outcome": "approved",
+          "digest": "sha256:bb1411141ffd933c8e5bd9dfa3beaf7a74e363943ffe30ec2dd8a9400595fae1",
+          "scenario": "scn.appmap.9f14bf1b2629",
+          "level": "unit",
+          "rationale": "Reading a record is parsing a file in process into the composed map."
+        },
+        {
+          "id": "scn.appmap.a5674a4dd0a4.unit",
+          "outcome": "approved",
+          "digest": "sha256:2fc946dca6fe38b85b596a1b7e9ebdaf5be8facaff004f4fdc0263ece670edc8",
+          "scenario": "scn.appmap.a5674a4dd0a4",
+          "level": "unit",
+          "rationale": "Added and removed edges compare the declared edges of two occurrences of one screen; no files are involved."
+        },
+        {
+          "id": "scn.appmap.a91384f41777.unit",
+          "outcome": "approved",
+          "digest": "sha256:2928872eeb4e4d22139f5123bb3b942dceda5c77f97b86d2f043b10ab38d0246",
+          "scenario": "scn.appmap.a91384f41777",
+          "level": "unit",
+          "rationale": "Removed steps and new flows are the same pure comparison with a missing or empty revised flow."
+        },
+        {
+          "id": "scn.appmap.ac538b12a9fd.unit",
+          "outcome": "approved",
+          "digest": "sha256:12890c26f9a7bd5db0135693243b5494814c80c13bd68764c70015250a6b293b",
+          "scenario": "scn.appmap.ac538b12a9fd",
+          "level": "unit",
+          "rationale": "Normalization rewrites a temporary file; running it twice proves the canonical form is stable."
+        },
+        {
+          "id": "scn.appmap.af8962c57c11.unit",
+          "outcome": "approved",
+          "digest": "sha256:739e0ddc13e2079762c18f1b64a7d04bb4877e077ea81ff292427c2cb66e0038",
+          "scenario": "scn.appmap.af8962c57c11",
+          "level": "unit",
+          "rationale": "The overlay marks compare two skeletons computed in process from two parsed records."
+        },
+        {
+          "id": "scn.appmap.bd6ec5b2735d.unit",
+          "outcome": "approved",
+          "digest": "sha256:da0b7a6d0fb56fba32b77ba958e17274507a2509da243cdeea18eda5864142a4",
+          "scenario": "scn.appmap.bd6ec5b2735d",
+          "level": "unit",
+          "rationale": "Journey state is a pure join of recorded flows with plan entries and their approvals."
+        },
+        {
+          "id": "scn.appmap.c2b399a618fc.unit",
+          "outcome": "approved",
+          "digest": "sha256:d297cc45869826d416434a09901fa22fb2368e29f5daaeba08c543203a5e9fbd",
+          "scenario": "scn.appmap.c2b399a618fc",
+          "level": "unit",
+          "rationale": "The marks are a pure function of two screen key lists and design digests; the longest-common-subsequence tie rule is proved on exact lists."
+        },
+        {
+          "id": "scn.appmap.ca67e36759ef.unit",
+          "outcome": "approved",
+          "digest": "sha256:15356aad02893c0e075b9ebccdcfab30f48bc6905a4150711071f1e1b4e1f054",
+          "scenario": "scn.appmap.ca67e36759ef",
+          "level": "unit",
+          "rationale": "Route, source file, and states are projections of members already composed in process; stored manifests stand in for captures."
+        },
+        {
+          "id": "scn.appmap.d1fa303c173c.e2e",
+          "outcome": "approved",
+          "digest": "sha256:adb2eaf55814b0bc6a8944a2b1e52efb95e76195b4f67bb22b1e68880706c609",
+          "scenario": "scn.appmap.d1fa303c173c",
+          "level": "e2e",
+          "rationale": "The exit codes of the installed command and the unchanged output of stele verify are properties of the command line."
+        },
+        {
+          "id": "scn.appmap.d30afa8f35d7.unit",
+          "outcome": "approved",
+          "digest": "sha256:ab38312baea75669f432ec586d8944df01bf002d64ed9a39803ec9533b07f8bd",
+          "scenario": "scn.appmap.d30afa8f35d7",
+          "level": "unit",
+          "rationale": "The digest refusal and the approval record are deterministic over a temporary project, as for plan approvals."
+        },
+        {
+          "id": "scn.appmap.d4a0a3c73992.unit",
+          "outcome": "approved",
+          "digest": "sha256:c60f090ee1a98d1ab7dbb1a180a5d5bca20c96dd3ede1faf1b445165482acc44",
+          "scenario": "scn.appmap.d4a0a3c73992",
+          "level": "unit",
+          "rationale": "The stage switches on stored capture results, which tests supply as manifests as the screen description tests do."
+        },
+        {
+          "id": "scn.appmap.e980c31718e9.unit",
+          "outcome": "approved",
+          "digest": "sha256:1e0bc43e31b9f806cdf2d1c8abb92ef45861109c38afc55aa84919792bdafea0",
+          "scenario": "scn.appmap.e980c31718e9",
+          "level": "unit",
+          "rationale": "Entry resolution is a pure merge of record entries, approved and proposed plan entries, and the inferred default."
+        },
+        {
+          "id": "scn.appmap.ecfa755c1b48.unit",
+          "outcome": "approved",
+          "digest": "sha256:d95bb07685fae5135b9f402e6bce0a725ae988acbb229809a6cd93360a110066",
+          "scenario": "scn.appmap.ecfa755c1b48",
+          "level": "unit",
+          "rationale": "A missing thumbnail is a state of the same join, proved with one inventory member that has no design."
+        },
+        {
+          "id": "scn.appmap.f38e4f87ad67.unit",
+          "outcome": "approved",
+          "digest": "sha256:9d30aa2f0dfd74080a5e1883119b99b38fafc6208526151c5a308cc348a67013",
+          "scenario": "scn.appmap.f38e4f87ad67",
+          "level": "unit",
+          "rationale": "A journey is a projection of a recorded flow and its walked edges; no files are involved."
+        },
+        {
+          "id": "scn.appmap.f4fcc434268f.unit",
+          "outcome": "approved",
+          "digest": "sha256:0ae896e1ebcbb5b75ab182092c9562bfccb00f7b04ad950d438302f7131898e3",
+          "scenario": "scn.appmap.f4fcc434268f",
+          "level": "unit",
+          "rationale": "Exits are a projection of edges without a target and edges into screens of another app."
+        },
+        {
+          "id": "scn.appmap.f76a2b7a5ce4.unit",
+          "outcome": "approved",
+          "digest": "sha256:141bcc00da9485902e21943b3c63e0fe3b00905ab0777fabb08ed6e183c76476",
+          "scenario": "scn.appmap.f76a2b7a5ce4",
+          "level": "unit",
+          "rationale": "parseUIConfig is the one place every command reads the ui object, and the existing CLI journeys already prove that its error becomes exit code 2."
+        },
+        {
+          "id": "scn.appmap.f89309067527.e2e",
+          "outcome": "approved",
+          "digest": "sha256:b55d346490fb3a027011630da6c8ee3c0bffeac54dd828219c3fbe31c7b97ce5",
+          "scenario": "scn.appmap.f89309067527",
+          "level": "e2e",
+          "rationale": "The contract covers the installed command, the human summary, standard output, the output file, and exit codes."
+        },
+        {
+          "id": "scn.appmap.fe5deb26d884.unit",
+          "outcome": "approved",
+          "digest": "sha256:bf668494a194b21fb7aee579c9df7aa8a84b5c6613a23226fd09bfbfd943a20a",
+          "scenario": "scn.appmap.fe5deb26d884",
+          "level": "unit",
+          "rationale": "A synthetic runner program, run through the same process helper as UI adapters, stands in for the real flow runner; no device is needed."
+        }
+      ],
+      "scenarios": {
+        "scn.appmap.02edbebfdc8b": "Touch two apps and leave the third alone - **WHEN** an active change adds a screen presented in the first app and changes the design of a screen of the second app, and a third app has no screen of the change - **THEN** the overlay lists the first and second apps as touched, each with its footprint, and does not list the third",
+        "scn.appmap.051283ca1dfa": "Make an approval stale when an entry changes - **WHEN** an approved `journey` entry's linked behavior changes - **THEN** its approval is stale, `approve --show` lists it, and the map lists the journey as proposed again",
+        "scn.appmap.06c3b87f6ecd": "Report a specified screen the record lacks - **WHEN** a UI scope of the current specifications presents the screen key K and the current record has no screen K - **THEN** the check reports `APP_MAP_SCREEN_UNRECORDED` naming K and the scope, and exits with code `1`",
+        "scn.appmap.15fc67e6836b": "Declare and override apps in the configuration - **WHEN** `ui.apps` declares the folder `ops/console` with the title \"Operations console\", retitles `apps/second`, and excludes `apps/first` - **THEN** the map lists `console` with source `config` and that title, lists `second` with its configured title and source `config`, and lists no app `first`, whose capabilities appear in the shared domain",
+        "scn.appmap.25889b3db694": "Report a recorded source file that changed - **WHEN** a recorded screen names a source file whose current digest differs from the recorded digest - **THEN** the check reports `APP_MAP_SOURCE_STALE` naming the screen and the file, and exits with code `1`",
+        "scn.appmap.25986214483d": "Place a screen in its app and list its flows - **WHEN** screen K is a step of two flows, one with its area in the app `first` and one with its area in the shared domain, and K's primary occurrence has an area below `apps/first` - **THEN** the screen's app is `first`, its flows list both flows with K's step order in each, and its element counts are those of its primary occurrence",
+        "scn.appmap.38a39cc0699a": "Map a project's screens and flows - **WHEN** an app map is composed for a project with two apps and a shared domain capability, whose current specifications have an approved flow over screens A and B in the first app and an approved surface set with screen C in the second app, and whose active change plans a flow in the first app ending in a new screen D - **THEN** the map counts two apps, four screens (three `specified`, one `planned`), and two flows, lists each screen and flow under the app of its linked capability, lists the shared capability apart from both apps, and lists every collection in canonical order",
+        "scn.appmap.46d6762be3a7": "Store the static routes of the code - **WHEN** `stele ui map routes` runs with an adapter that lists four routes - **THEN** the list is stored under `artifacts/ui/map/`, the command exits with code `0`, and the next map lists as unrecorded every route that no recorded screen names",
+        "scn.appmap.4ef041ee2b90": "Keep the previous result when the runner is unavailable - **WHEN** a result is stored and the runner exits with code `3` - **THEN** the stored result is unchanged and the flow reports as unavailable",
+        "scn.appmap.5c6d020c1dea": "Derive depths, parents, and edge roles from the entry screens - **WHEN** the current record has an entry for an app at screen E, the screens E, A, B, C, and D, the edges E to A, E to B, A to C, B to C, and C to E, and no edge reaching D - **THEN** E has depth 0, A and B depth 1, and C depth 2 with the parent A, the edge B to C is `forward`, the edge C to E is `back`, the other edges are `tree`, and D is listed as unreachable",
+        "scn.appmap.65181dd0c0f2": "Report a recorded route that the code does not declare - **WHEN** a list is stored and a recorded screen's route is not in it - **THEN** the check reports `APP_MAP_ROUTE_UNKNOWN` naming the screen and the route",
+        "scn.appmap.6feaec668d7b": "Show proposed designs in a plan review - **WHEN** an active change has a changed screen and an added screen with present designs and thumbnails, and no capture of its scopes has a stored result - **THEN** the overlay's stage is `design`, the changed screen carries its base and proposed thumbnails, each with its design source revision, with the state `changed`, the added screen carries only its proposed thumbnail with the state `added`, and no screen carries a capture comparison",
+        "scn.appmap.74050fdc9f1b": "Show an app that only a change plans - **WHEN** an active change at stage `approved` adds the capability `apps/third/start` while no current specification lies below `apps/third` - **THEN** the map lists the app `third` as planned with that change and its stage, with zero screens and flows until the change's UI plan presents a screen",
+        "scn.appmap.767ed1a7c5c3": "Link screens through recorded edges - **WHEN** the current record has the screens A, B, C, and D, the edges A to B by tap on a label, B to C by swipe, and B to D by tap from a sheet state, and a flow A, B, C - **THEN** the map lists the three edges with their actions and the sheet state of the third, lists the flow's ID on the first two, and A lists B as a screen it leads to and B lists A as a screen it is reached from",
+        "scn.appmap.8206913b196f": "Reject a record that is not canonical or has dangling references - **WHEN** a record has its entries out of order, an edge to a screen id that no entry defines, and a flow step with an unknown state - **THEN** the check reports `APP_MAP_RECORD_INVALID` for each, naming the line, and no map is composed from the record",
+        "scn.appmap.8310412f8a71": "Approve an entry screen - **WHEN** an agent proposes an `entry` for an app that the record gives a different entry, and a person then approves it - **THEN** before the approval the skeleton lists it as proposed and keeps the recorded entry, and after it the skeleton lists the approved entry and no longer the recorded one",
+        "scn.appmap.88567e8c6817": "Report an entry for an unknown app - **WHEN** the current record has an entry for an app id that no structure, configuration, or plan entry makes an app - **THEN** the check reports `APP_MAP_ENTRY_UNKNOWN` naming the entry, and exits with code `1`",
+        "scn.appmap.893985a15302": "List unapproved proposals - **WHEN** a plan file has an `app` entry and a `journey` entry proposed by an agent and one approved `journey` entry - **THEN** `stele ui map approve --show` lists the two unapproved entries with the review digest, writes nothing, and the map lists them as proposed",
+        "scn.appmap.90094ac9ee2d": "Show a flow as a numbered path of screens - **WHEN** a flow's current inventory has the checkpoints A, B, and C in that order, the last with a passed `desktop` recording, and A and B are presented by a current specification while C only by an active change - **THEN** the flow lists three steps numbered 1 to 3 with their screen keys and the status `specified` for A and B and `planned` for C, starts at A, ends at C, has 3 steps, and carries the passed `desktop` recording with its media reference",
+        "scn.appmap.965c6a0a9fdf": "Find apps from the spec folders - **WHEN** a project's specifications hold the capabilities `apps/first/one`, `apps/second/two`, and `shared/rules`, and a screen links behavior in `apps/first/one` and another screen links behavior only in `shared/rules` - **THEN** the map lists the apps `first` and `second` with source `structure`, lists `shared/rules` in the shared domain and not as an app, gives the first screen the app `first`, and gives the second screen no app",
+        "scn.appmap.98f9e3906fad": "Report a drifted flow - **WHEN** the runner observes a different second screen - **THEN** the result is `drift` naming step 2, the command exits with code `1`, and the record is unchanged",
+        "scn.appmap.9cbd2b35ed61": "Report a flow with a missing edge - **WHEN** a recorded flow walks the screens A, B, and C and the record has an edge from A to B but none from B to C - **THEN** the check reports `APP_MAP_FLOW_BROKEN` naming the flow and the step pair B and C",
+        "scn.appmap.9f14bf1b2629": "Read a recorded skeleton - **WHEN** a current record has a header, three screens (one with a route and a source file), a sheet state, two edges, a flow of three steps with the category `booking`, and an entry for an app - **THEN** the map lists the screens with their route and source, the state on its screen, the edges with their actions, the flow with its steps and category, and the app's entry screen, and states the record's revision and explorer",
+        "scn.appmap.a5674a4dd0a4": "Show added and removed edges of a changed record - **WHEN** an active change's record has an edge from B to a new screen N and lacks the edge from B to C that the current record has - **THEN** the overlay lists the edge B to N as `added` and the edge B to C as `removed`, lists N as an added screen, and the footprint counts one added and one removed edge",
+        "scn.appmap.a91384f41777": "List a dropped step and a new flow - **WHEN** an active change plans a flow over A and C that revises the current flow over A, B, and C, and a second flow that links no behavior of any current flow - **THEN** the first flow lists B as a `removed` step after its steps, and the second flow is a new flow with its screens as added screens",
+        "scn.appmap.ac538b12a9fd": "Normalize a record - **WHEN** `stele ui map normalize` runs on a valid record whose lines are in a different order or form, and then runs again - **THEN** the first run writes the canonical order and form and prints what it changed, and the second leaves the file byte-identical",
+        "scn.appmap.af8962c57c11": "Mark added and removed nodes on the skeleton - **WHEN** an active change's record adds a screen N with an edge from the entry, and drops a screen R that the current skeleton has with its edges - **THEN** the overlay's skeleton for the app lists N as `added` with its depth and the edge to it as `added`, keeps R and its edges listed as `removed` with their current depths, and leaves the other screens and edges unmarked",
+        "scn.appmap.bd6ec5b2735d": "Distinguish key, proposed, and recorded journeys - **WHEN** the current record has three flows, one named by an approved `journey` entry, one by an unapproved entry, and one by none - **THEN** the map lists the three flows with the origin `record` and the journeys `key`, `proposed`, and `recorded`, and only the first takes the entry's linked behavior and area as approved",
+        "scn.appmap.c2b399a618fc": "Mark added, moved, and changed steps of a revised flow - **WHEN** the current specifications have a flow over the screens A, B, C, D, and an active change plans a flow that links the same first requirement over the screens A, B, N, D, C, where N is new and the design digest of B differs from the current one - **THEN** the overlay revises the current flow, marks N `added`, D `moved`, and B `changed`, marks A and C with no mark, lists no removed step, and gives the app a footprint of one revised flow, one added screen, one changed screen, and one moved step",
+        "scn.appmap.ca67e36759ef": "Show a screen's route, source file, and states - **WHEN** the current record has a screen with the id K, a route, a source file, and two states with the presentations `sheet` and `modal` - **THEN** the map's screen K carries the route and the source file path, lists the two states with their presentation, says it is recorded, and a screen of the map whose key no recorded screen has says it is not recorded",
+        "scn.appmap.d1fa303c173c": "Pass a consistent record - **WHEN** every source digest matches, every presented screen key is recorded, every flow step pair has an edge, and every flow file is current - **THEN** the check reports nothing, exits with code `0`, and `stele verify` prints the same report as without the record",
+        "scn.appmap.d30afa8f35d7": "Approve with the shown digest only - **WHEN** `stele ui map approve --confirmed-in-chat` runs with the shown digest, and again with that same digest - **THEN** the first records the approvals and the second is refused because the digest changed, and the map lists the approved entries as approved",
+        "scn.appmap.d4a0a3c73992": "Add captures in an implementation review - **WHEN** the same change has stored passed captures for its changed screen - **THEN** the overlay's stage is `capture`, the changed screen carries its design comparison and its capture comparison with the actual image and state `passed`, and the added screen without a capture carries none",
+        "scn.appmap.e980c31718e9": "Infer the entry screen when none is recorded - **WHEN** an app has screens but neither the record nor the approved plan names an entry - **THEN** its first screen in canonical order is its only entry and the skeleton says the entry was inferred, and a proposed plan entry for another screen is listed as proposed without taking effect",
+        "scn.appmap.ecfa755c1b48": "Keep a screen without a proposed design visible - **WHEN** a change's added screen has no stored design thumbnail - **THEN** the screen is listed in the overlay with the design state `no-design` and the reason, and the overlay lists it as added",
+        "scn.appmap.f38e4f87ad67": "Describe a journey for highlighting - **WHEN** a recorded flow with the category `booking` walks the screens E, A, and C along the edges E to A and A to C - **THEN** its journey lists the category, start E, end C, three screens, the `via` label of the action on E to A, and the keys of the two edges in order",
+        "scn.appmap.f4fcc434268f": "Show exits and edges into other apps - **WHEN** a screen has an edge that leaves the app with the exit label \"opens the phone dialer\" and an edge to a screen of another app - **THEN** the skeleton lists the label as an exit of that screen and the other edge as an exit naming the other app, and neither is a tree edge",
+        "scn.appmap.f76a2b7a5ce4": "Reject an invalid apps configuration - **WHEN** `ui.apps` declares two apps with the same id, or an app whose path lies below another app's path - **THEN** every command exits with code `2` naming the entry, and no map is composed",
+        "scn.appmap.f89309067527": "Print the app map - **WHEN** `stele ui map` runs in a project with UI verification plans, then `stele ui map --json`, then `stele ui map --json --output-file map.json` - **THEN** the first prints the counts, one line per app, the gap counts, and the catalog state, the second prints the canonical map, the file contains the same bytes as the second, and all three exit with code `0`",
+        "scn.appmap.fe5deb26d884": "Replay a recorded flow that still matches - **WHEN** a recorded flow of three steps replays through a synthetic runner that observes the same three screens - **THEN** the result is `matched`, the result and captures are stored with the repository revision, and the command exits with code `0`"
+      }
     }
   ]
 }
