@@ -52,24 +52,6 @@
         }
       ]
     },
-    "scn.workspaceperformance.199f51e7915a": {
-      "evidence": [
-        {
-          "id": "scn.workspaceperformance.199f51e7915a.unit",
-          "level": "unit",
-          "rationale": "An unreadable plan in a temporary project is the only trigger; the stage comes from the same function, so no outside tool is needed.",
-          "placement": "internal/stele/review_host_workspace_test.go, beside the existing api/changes tests",
-          "approval": {
-            "approver": "jensvansteen",
-            "date": "2026-10-03",
-            "digest": "sha256:29435efd206dbae8955629b65b8f10f8f768a515393b4ae230e7984715e8bd70",
-            "via": "agent-confirmed",
-            "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
-            "decision": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743"
-          }
-        }
-      ]
-    },
     "scn.workspaceperformance.25a7142d4265": {
       "evidence": [
         {
@@ -81,24 +63,6 @@
             "approver": "jensvansteen",
             "date": "2026-10-03",
             "digest": "sha256:0f4438603ba32a2d24a71dbd6f74717330203a1c1e066adecca10adc635d6377",
-            "via": "agent-confirmed",
-            "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
-            "decision": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743"
-          }
-        }
-      ]
-    },
-    "scn.workspaceperformance.27d12f5c70fd": {
-      "evidence": [
-        {
-          "id": "scn.workspaceperformance.27d12f5c70fd.integration",
-          "level": "integration",
-          "rationale": "The risk is what the real adapter receives and returns. Only the real adapter, through a recording of its request, shows one file is sent and that the anchors equal a full analysis.",
-          "placement": "internal/stele/workspace_performance_test.go, the per-file analysis test; skipped without node",
-          "approval": {
-            "approver": "jensvansteen",
-            "date": "2026-10-03",
-            "digest": "sha256:948b503ce5058e34c5dfcc278b0c3663cb365d00df22f8a58ff178421b102a8c",
             "via": "agent-confirmed",
             "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
             "decision": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743"
@@ -142,24 +106,6 @@
         }
       ]
     },
-    "scn.workspaceperformance.48a80d654688": {
-      "evidence": [
-        {
-          "id": "scn.workspaceperformance.48a80d654688.unit",
-          "level": "unit",
-          "rationale": "A controllable clock and a gate in the compose function make the background composition and the arriving request deterministic; one composition counter proves the join.",
-          "placement": "internal/stele/validated_cache_test.go, beside the background check tests",
-          "approval": {
-            "approver": "jensvansteen",
-            "date": "2026-10-03",
-            "digest": "sha256:881498222c834150dfb6981b614610b455efc398aac32328afbcf8d2f40bda50",
-            "via": "agent-confirmed",
-            "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
-            "decision": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743"
-          }
-        }
-      ]
-    },
     "scn.workspaceperformance.4e15c08122e7": {
       "evidence": [
         {
@@ -171,24 +117,6 @@
             "approver": "jensvansteen",
             "date": "2026-10-03",
             "digest": "sha256:a71df2f8163c7472e4b338ee2454be00d33442f453dc11eedb1bbaab54af6417",
-            "via": "agent-confirmed",
-            "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
-            "decision": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743"
-          }
-        }
-      ]
-    },
-    "scn.workspaceperformance.5b8afaa3f3de": {
-      "evidence": [
-        {
-          "id": "scn.workspaceperformance.5b8afaa3f3de.unit",
-          "level": "unit",
-          "rationale": "A counter on the capability composition and a comparison with the complete snapshot's change fields over temporary projects prove the list is a subset of the same derivation.",
-          "placement": "internal/stele/review_host_workspace_test.go, beside the existing api/changes tests",
-          "approval": {
-            "approver": "jensvansteen",
-            "date": "2026-10-03",
-            "digest": "sha256:b5f726b6479ed657d7ca99cec0cc337aee95d78623ac98d962e59cf6b3a70321",
             "via": "agent-confirmed",
             "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
             "decision": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743"
@@ -250,24 +178,6 @@
         }
       ]
     },
-    "scn.workspaceperformance.91750b074725": {
-      "evidence": [
-        {
-          "id": "scn.workspaceperformance.91750b074725.unit",
-          "level": "unit",
-          "rationale": "A gate counts the changes composing at once and records the maximum; deterministic, independent of load.",
-          "placement": "internal/stele/project_test.go, beside the project snapshot tests",
-          "approval": {
-            "approver": "jensvansteen",
-            "date": "2026-10-03",
-            "digest": "sha256:aaaa681b292ffd29ccab5cdd914f31ff910f1990b0780b94866065841a173fb8",
-            "via": "agent-confirmed",
-            "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
-            "decision": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743"
-          }
-        }
-      ]
-    },
     "scn.workspaceperformance.95970f1c9709": {
       "evidence": [
         {
@@ -322,24 +232,6 @@
         }
       ]
     },
-    "scn.workspaceperformance.b3af20aeef03": {
-      "evidence": [
-        {
-          "id": "scn.workspaceperformance.b3af20aeef03.unit",
-          "level": "unit",
-          "rationale": "The worker count is a parameter of the composition; comparing 1 and 8 workers over temporary projects with many changes proves the result does not depend on it, under `go test -race`.",
-          "placement": "internal/stele/project_test.go, beside the project snapshot tests",
-          "approval": {
-            "approver": "jensvansteen",
-            "date": "2026-10-03",
-            "digest": "sha256:2a7a497b0b63c683264d59186afb181991779a6ab8c925db77a6fb27f3680cd6",
-            "via": "agent-confirmed",
-            "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
-            "decision": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743"
-          }
-        }
-      ]
-    },
     "scn.workspaceperformance.b9784709aa30": {
       "evidence": [
         {
@@ -351,24 +243,6 @@
             "approver": "jensvansteen",
             "date": "2026-10-03",
             "digest": "sha256:8b0ce7ed54ed13a4e3f594aec606e2b4f58e93c6677412e0175e81d638def9b6",
-            "via": "agent-confirmed",
-            "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
-            "decision": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743"
-          }
-        }
-      ]
-    },
-    "scn.workspaceperformance.bca42488f7d4": {
-      "evidence": [
-        {
-          "id": "scn.workspaceperformance.bca42488f7d4.unit",
-          "level": "unit",
-          "rationale": "A stub adapter configuration whose version or input file changes between requests shows every file is analyzed again; the key is pure logic.",
-          "placement": "internal/stele/language_anchors_test.go, beside the per-file cache tests",
-          "approval": {
-            "approver": "jensvansteen",
-            "date": "2026-10-03",
-            "digest": "sha256:58d9612bcac569d4155bfd98cd4ba1a7093712ce87aad7bba899a2ad7ff1551b",
             "via": "agent-confirmed",
             "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
             "decision": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743"
@@ -405,24 +279,6 @@
             "approver": "jensvansteen",
             "date": "2026-10-03",
             "digest": "sha256:0b50525f644bbbc957beca240f7485e4389404e700484c9a4938185662684bf4",
-            "via": "agent-confirmed",
-            "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
-            "decision": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743"
-          }
-        }
-      ]
-    },
-    "scn.workspaceperformance.d99c00081b04": {
-      "evidence": [
-        {
-          "id": "scn.workspaceperformance.d99c00081b04.unit",
-          "level": "unit",
-          "rationale": "A stub adapter that refuses one file shows the strict error survives the per-file cache and no tolerant result is kept; no real adapter is needed to force the refusal.",
-          "placement": "internal/stele/language_anchors_test.go, beside the per-file cache tests",
-          "approval": {
-            "approver": "jensvansteen",
-            "date": "2026-10-03",
-            "digest": "sha256:724f2980f51e328aa81cb619ba7050bba179b949f88fb5817fa1bead0fc528e3",
             "via": "agent-confirmed",
             "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
             "decision": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743"

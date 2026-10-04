@@ -79,17 +79,12 @@ Verification-ID: scn.workspaceperformance.a619dbfe0b23
 
 ### Requirement: Stay correct without file notifications
 Verification-ID: req.workspaceperformance.03838d3ef6ca
-The host SHALL not depend on notifications of file changes for the correctness of a response. When it has no notifications, every response SHALL be checked against the project as the requirement "Never serve state older than the project" says. The host MAY also check the project in the background at a fixed interval while it is serving requests, and compose again when it finds a change, so that the next request finds a current result. A request that arrives during such a composition SHALL be answered from it only when it started after the last change, and otherwise SHALL start or join a composition that did, so that no request is answered from older state.
+The host SHALL not depend on notifications of file changes for the correctness of a response. When it has no notifications, every response SHALL be checked against the project as the requirement "Never serve state older than the project" says.
 
 #### Scenario: Edit a file with no notification
 Verification-ID: scn.workspaceperformance.b9784709aa30
 - **WHEN** a file is edited between two requests and the host has received no notification of the change and has run no background check
 - **THEN** the second request equals the response of a composition from scratch
-
-#### Scenario: Join a background composition
-Verification-ID: scn.workspaceperformance.48a80d654688
-- **WHEN** the background check has found a change and is composing again, and a request arrives
-- **THEN** the request is answered from that composition when it started after the change, and the project is composed once
 
 ### Requirement: Join concurrent requests for the same state
 Verification-ID: req.workspaceperformance.a1682e636779
@@ -109,50 +104,3 @@ Verification-ID: scn.workspaceperformance.cf834e8d59d3
 Verification-ID: scn.workspaceperformance.4e15c08122e7
 - **WHEN** two requests wait for the same computation and the first is cancelled
 - **THEN** the second is answered from the computation
-
-### Requirement: List the changes without composing the book of specifications
-Verification-ID: req.workspaceperformance.ced3d71b4add
-`api/changes` SHALL compose the stage and the task counts of each active change without composing the book of current specifications, the folders, the dependencies between changes, the source coverage, or the attention list, when it has no kept complete snapshot. Its response SHALL equal the response made from the complete snapshot. A change that cannot be composed SHALL stay listed with the stage the complete snapshot gives it.
-
-#### Scenario: List the changes of a project that was not composed
-Verification-ID: scn.workspaceperformance.5b8afaa3f3de
-- **WHEN** `api/changes` is requested on a host with nothing kept, for a project with N active changes
-- **THEN** the response lists each change with the stage and task counts the complete snapshot gives it, and no capability of the book of current specifications is composed
-
-#### Scenario: List a change that cannot be composed
-Verification-ID: scn.workspaceperformance.199f51e7915a
-- **WHEN** one active change has a linkage plan that cannot be read, and `api/changes` is requested on a host with nothing kept
-- **THEN** that change is listed with the stage and task counts the complete snapshot gives it, and the other changes are listed as usual
-
-### Requirement: Analyze only the source files that changed
-Verification-ID: req.workspaceperformance.a99282a99667
-When the host composes again, it SHALL send to a language adapter only the source files whose content, or whose adapter and its other inputs, changed since the analysis it kept, and SHALL reuse the kept analysis of the others. The anchors, and the error for a file an adapter cannot analyze, SHALL equal those of an analysis of every file. A change to an adapter, to its version, or to a file it names as an input SHALL analyze every file it handles again.
-
-#### Scenario: Edit one source file
-Verification-ID: scn.workspaceperformance.27d12f5c70fd
-- **WHEN** one of M source files that carry anchors is edited after a request, and the host composes again
-- **THEN** the adapter receives that file alone, and the anchors equal those of an analysis of all M files
-
-#### Scenario: Fail on a file the adapter cannot analyze
-Verification-ID: scn.workspaceperformance.d99c00081b04
-- **WHEN** a source file the adapter cannot analyze is edited after a request, and the host composes again
-- **THEN** the request fails as an analysis of every file does, and no tolerant result is kept
-
-#### Scenario: Change the adapter
-Verification-ID: scn.workspaceperformance.bca42488f7d4
-- **WHEN** the language adapter configuration changes between two requests
-- **THEN** every file the adapter handles is analyzed again
-
-### Requirement: Compose the changes of a snapshot on parallel workers
-Verification-ID: req.workspaceperformance.4cd3bf599ebe
-The changes of one snapshot SHALL compose on at most a fixed number of workers, and their results SHALL be merged in the order of the change identifiers. The canonical JSON of every page SHALL NOT depend on the number of workers. A failure that affects every scope SHALL fail the snapshot exactly as it does with one worker.
-
-#### Scenario: Compose with one worker and with many
-Verification-ID: scn.workspaceperformance.b3af20aeef03
-- **WHEN** the project snapshot of a project with N active changes is composed with one worker and with eight workers
-- **THEN** every page has identical canonical JSON in both compositions
-
-#### Scenario: Bound the workers
-Verification-ID: scn.workspaceperformance.91750b074725
-- **WHEN** the project snapshot of a project with more active changes than the worker limit is composed
-- **THEN** no more changes than the limit are being composed at any moment

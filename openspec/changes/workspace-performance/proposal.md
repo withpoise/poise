@@ -16,13 +16,12 @@ The measured profile is in `design.md`. A reviewer who opens the workspace waits
 - **Keep the complete snapshot between requests.** The workspace host keeps what it composed, together with what the composition read: the stamp of every file and directory it read, every file or directory it found missing, and the output of every Git query it ran. A request that finds nothing changed gets the kept result without recomputation, without starting a language adapter or OpenSpec, and without reading file contents.
 - **Never serve state older than the files.** Every request first checks the kept read set against the project. An edit, creation, deletion, rename, or Git move that happened before the request starts is never missed, with or without a file watcher. A timestamp too recent to trust is compared by content.
 - **One computation per project state.** Concurrent requests that need the same state wait for one computation. A request that starts after a change never joins a computation that began before it.
-- **A list that shows only what the list shows.** `api/changes` composes the changes' stages and task counts without composing the book of current specifications, folders, dependencies, or the attention list, and returns what the complete snapshot gives for those fields.
-- **Analyze only changed source files.** After an edit to one source file, the language adapter analyzes that file, not every source file of the project, and the anchors stay the ones a full analysis gives.
-- **Compose changes on parallel workers.** The changes of one snapshot compose on a bounded number of workers and merge in change order, so the result does not depend on the number of workers.
 - **Bound what the host keeps.** The kept state has a byte limit. Exceeding it costs speed, never correctness.
 - **Measure counts, not seconds.** Tests assert counts of file reads, Git and adapter launches, recomputations, and shared computations on a fixture project, which do not vary with machine load. The wall-clock figures stay in `design.md` as measurements.
 
 No route, field, schema, or digest changes. `stele project`, `stele review`, and the MCP tools return the same bytes; `stele project` gets the shared-input saving.
+
+Dropped after measurement, with the figures in `design.md` under Results: a change list composed without the book of current specifications, per-file analysis of changed source files, parallel workers for the changes of a snapshot, and a background check that prewarms the kept result. They are possible follow-ups, listed in `design.md`.
 
 Deferred, with the reasons in `design.md`: a persistent on-disk cache of adapter results across processes, per-change reuse inside one snapshot after a partial edit, an operating-system file notification API, and the other workspace routes that compose project state.
 
@@ -30,7 +29,7 @@ Deferred, with the reasons in `design.md`: a persistent on-disk cache of adapter
 
 ### New Capabilities
 
-- `workspace-performance`: How fast and how fresh the browser workspace host answers: shared inputs composed once, a validated cache of the project snapshot and per-change review between requests, one computation per project state, parallel composition, and results identical to an uncached composition.
+- `workspace-performance`: How fast and how fresh the browser workspace host answers: shared inputs composed once, a validated cache of the project snapshot and per-change review between requests, one computation per project state, and results identical to an uncached composition.
 
 ### Modified Capabilities
 
@@ -39,10 +38,10 @@ None. The requirements of `workspace-host` and `project-snapshot` belong to acti
 ## Impact
 
 - **Code:**
-  - `internal/stele/project.go` and `project_stage.go`: the shared-input composition, the change-list path, and the worker pool.
-  - `internal/stele/review_git.go`, `review.go`, `review_implementation.go`, `index.go`, `inputs.go`, `speclinks_changes.go`, `language_anchors.go`: the shared computations of one snapshot, reached through one per-composition holder.
+  - `internal/stele/project.go` and `project_stage.go`: the shared-input composition.
+  - `internal/stele/review_git.go`, `review.go`, `review_implementation.go`, `index.go`, `inputs.go`, `speclinks_changes.go`: the shared computations of one snapshot, reached through one per-composition holder.
   - New `internal/stele/read_tracking.go` (the tracked and memoized `repoFiles`), `internal/stele/validated_cache.go` (stamps, read sets, the single-flight cache), and `internal/stele/stat_unix.go` (inode and change time).
-  - `internal/stele/mcp.go` and `review_host_changes.go`: the disk backend owns the cache, and `api/changes` uses the list path.
+  - `internal/stele/mcp.go` and `review_host_changes.go`: the disk backend owns the cache.
   - `internal/stele/lsp_watch.go` and `lsp_workspace.go`: the stat comparison the poller uses becomes a shared helper.
 - **Behavior:** responses are byte-identical to today's. A warm request takes about the time of a stat of the project's files plus a handful of Git queries.
 - **Dependencies:** none added. The Go standard library and the `git` executable only, as today.

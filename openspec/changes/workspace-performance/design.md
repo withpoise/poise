@@ -70,7 +70,9 @@ Memoized values keyed by function and by exactly the inputs the function reads. 
 
 `reviewChangeSet` does not depend on the change, so it is computed once per composition through the same memo. The result is exactly what each scope computed, because every scope of one composition sees the same repository state. The Git queries are not cached across compositions (Decision 4).
 
-### 3. Make the stage list a subset of the complete composition, not a second derivation
+### 3. Make the stage list a subset of the complete composition, not a second derivation (dropped)
+
+**Dropped after measurement** (task 4.1; see Results). The design below is kept as the record of what a follow-up would build.
 
 A cheaper way to learn a change's stage than composing its review would need its own copy of the stage rules, and the profile shows why that is unsafe: the `reviewed` stage depends on the review digest, which depends on the Git change set and everything else. A second derivation would drift.
 
@@ -104,11 +106,15 @@ The backend owns a `validatedCache`. Its entries are a composed value (the compl
 
 Alternatives: reuse `lspFiles` as the `repoFiles` of the composition (it exists, is tested, and caches content, but it keeps a hand-maintained set of tracked paths, no directory stamps, and no Git, so a new input would be a stale answer by omission); rely on the poller (a 2 s window of stale data breaks the correctness requirement); content-hash every file on every request (always correct, and about the cost of reading the project, which is the cost being removed); watch with `kqueue` or `inotify` (a new platform-specific dependency, and a notification can be lost under load, so a stat would still be needed).
 
-### 5. Check in the background to prewarm, not to be correct
+### 5. Check in the background to prewarm, not to be correct (dropped)
+
+**Dropped after measurement** (task 7.1; see Results). Correctness never depended on it. The design below is kept as the record of what a follow-up would build.
 
 The existing watcher has two modes. Client notifications need a client, and a browser host has none. The poller needs a timer. The host reuses the poller's idea and constant: while it has served a request recently, it validates the kept entries every `lspPollInterval` and, if one is stale, composes it again, so the next request finds a current result instead of waiting for a composition. Correctness does not depend on it (Decision 4 validates on every request), so a host without it, a stopped timer, or a missed tick costs only latency. The stamp comparison of `lspFiles.refresh` becomes a shared helper used by both, so the language server and the host agree on what changed. The background check is the last task and is dropped without loss of correctness if it proves not worth its complexity.
 
-### 6. Analyze only the source files that changed
+### 6. Analyze only the source files that changed (dropped)
+
+**Dropped after measurement** (task 5.1; see Results). The design below is kept as the record of what a follow-up would build.
 
 `languageMemo` is keyed by the whole request and every file's digest, so an edit to one source file analyzes all of them again (two processes and every file's anchors). The language server avoids this with a per-file cache (`cachedRun`), but it also tolerates files that cannot be analyzed (`kept != nil` selects tolerant mode), which the command line and the host must not, or an unreadable file would silently drop out of the anchors.
 
@@ -116,9 +122,11 @@ Separate the two. Give the per-file cache its own switch, so the host keeps the 
 
 ### 7. No persistent adapter or OpenSpec cache
 
-The profile shows two adapter launches per cold process and none per warm one, and no OpenSpec launch on these routes. A disk cache would save about two launches on a cold `stele project`, and add a store that has to be invalidated by adapter version, file digest, and configuration, with permissions and cleanup. If Decision 6 leaves a cold `stele project` slow, a persistent per-file analysis cache is the natural next change, because Decision 6 already has the key.
+The profile shows two adapter launches per cold process and none per warm one, and no OpenSpec launch on these routes. A disk cache would save about two launches on a cold `stele project`, and add a store that has to be invalidated by adapter version, file digest, and configuration, with permissions and cleanup. If a cold `stele project` proves slow, a persistent per-file analysis cache is a possible follow-up, and Decision 6 (dropped) already has the key.
 
-### 8. Compose changes on a bounded worker pool, last
+### 8. Compose changes on a bounded worker pool, last (dropped)
+
+**Dropped after measurement** (task 6.1; see Results). The design below is kept as the record of what a follow-up would build.
 
 After Decisions 1 to 4 a cold composition is mostly per-scope parsing and review composition (about 0.08 s a scope in the profile). Compose the change scopes on `min(GOMAXPROCS, 4)` workers, with the shared verification input and the Git change set loaded first, results written to a slice by index (the sorted change order), and `composition.relying` and the memo guarded by a mutex or built per worker and merged in order. A failure that affects every scope is returned from the first change in order, as today.
 
@@ -133,21 +141,19 @@ Wall-clock budgets fail on a loaded runner, so the performance tests count inste
 - one composition reads each file and lists each directory at most once, for a project with N and 2N changes;
 - the Git processes of one composition are the same for N and 2N changes;
 - a repeat request does zero compositions, zero adapter and OpenSpec launches, and zero content reads, and the Git queries are the constant number;
-- one edit means one recomputation; one edited source file means one file sent to the adapter;
-- eight concurrent requests on a cold host mean one composition;
-- never more workers than the limit.
+- one edit means one recomputation;
+- eight concurrent requests on a cold host mean one composition.
 
 The freshness tests are differential: on a fixture project with a real Git repository and real adapters, apply a sequence of edits (configuration, a current specification, a delta specification, the plan, `tasks.md`, the approval log, the review record, stored evidence, a source file with an anchor, a new change folder, a deleted change folder, a commit, a stash, an untracked file, a same-size overwrite with the modification time restored, an edit during a composition) and after each compare the host's `api/changes`, `api/project`, and `api/snapshot` bytes with those of a fresh backend that has nothing kept. No byte may differ. Every input kind appears at least once, so a missed input fails a test.
 
 ## Risks / Trade-offs
 
 - [A read that bypasses `repoFiles` makes an entry stale without notice] → The audit task, a test that fails on any disk access outside the tracked layer during a recorded composition, and the differential suite over every input kind.
-- [A memo key omits an input and gives a scope another scope's value] → Key by the exact inputs; compare every page with a composition that shares nothing, with 1 and with 8 workers.
+- [A memo key omits an input and gives a scope another scope's value] → Key by the exact inputs; compare every page with a composition that shares nothing.
 - [A coarse timestamp hides an edit] → The change time, the inode, and the racy-window comparison by content, with a test that overwrites a file with the same size and sets the modification time back.
 - [The Git queries on every request are slow on a very large repository] → They are constant, not per change. If one proves slow, a later change can skip them while `.git` and the working tree are quiet; this design does not rely on that.
 - [The kept state is memory the host did not use before] → A byte limit with least-recently-used eviction; the host runs only while a reviewer is looking at it and stops after its idle timeout.
-- [Concurrency makes a composition non-deterministic] → Results are merged by index in change order, the memo is single-flight, and the worker count is a test parameter.
-- [Gains smaller than hoped on this loaded machine] → The first milestone is measured alone on the same project and recorded in the change; later milestones are kept only if their count budgets and their measurements justify them.
+- [Gains smaller than hoped on this loaded machine] → The first milestones were measured on the same project and recorded in the change; the later ones were dropped because the measurement showed they would add little (see Results).
 
 ## Migration Plan
 
@@ -155,11 +161,19 @@ Nothing migrates: no file format, route, or flag changes, and the cache lives in
 
 1. Shared inputs of one composition (Decisions 1 and 2), which already speeds the command line.
 2. The validated cache and single flight (Decision 4), which is what makes a repeat request cheap.
-3. The change list as a subset of the composition (Decision 3).
-4. Per-file analysis reuse (Decision 6).
-5. Parallel workers (Decision 8) and the background check (Decision 5), each only if its measurement justifies it.
+
+Decisions 3, 5, 6, and 8 were planned as further milestones (the change list, per-file analysis reuse, the background check, parallel workers). Measurement after the first two showed they were not needed, and they were dropped from this change; see Possible follow-ups.
 
 Rollback is reverting a milestone: every one is an addition behind the same function signatures.
+
+## Possible follow-ups
+
+Four parts of the original plan were dropped after the measurement under Results, with Jens's agreement. None changes what a response contains, and each can be proposed as its own change if a later measurement shows a need. Their design is in Decisions 3, 5, 6, and 8 above.
+
+- **A change list without the book of specifications** (Decision 3, task 4.1). Worth revisiting if the book of current specifications grows to be a large share of a cold composition; today it is one scope in 40.
+- **Per-file source analysis** (Decision 6, task 5.1). Worth revisiting if the adapter's share of a recomposition after one source edit grows beyond the 0.10 s of 1.5 s measured, or on a project with far more source files. It needs a separate strictness switch, apart from the language server's tolerance.
+- **Parallel workers for the changes of a snapshot** (Decision 8, task 6.1). Worth revisiting if a cold composition grows beyond about 1.5 s of CPU on a machine with idle cores.
+- **A background check that prewarms the kept result** (Decision 5, task 7.1). Worth revisiting if the wait for the first request after an edit (one recomposition, 1.5 s) matters to reviewers. It would cost six `git` processes every two seconds, and correctness does not depend on it.
 
 ## Open Questions
 
@@ -211,11 +225,11 @@ Every response has the same bytes before and after: 6,550 B, 95,453 B, 1,547,859
 
 Both ran at a load average of 56 to 67. The output of each is the same file before and after (SHA-256 `aa0b0669f0bf82c2…` and `9f74ad8e612d0f47…`).
 
-### What the numbers say about the milestones that remain
+### What the numbers say about the milestones that were dropped
 
-- **Task 4.1, the change list.** A cold `api/changes` and a cold complete snapshot cost the same, 1.5 to 1.7 s of CPU, and the book of current specifications is one scope in 40, so the list path would save less than 5%. It was not built.
-- **Task 5.1, source analysis per file.** After an edit to one source file, the adapter that analyzes every file again takes 0.11 s of CPU of the 1.5 s that the recomposition takes. It was not built.
-- **Task 6.1, parallel workers.** A cold composition is 1.5 to 1.7 s of CPU in the host, most of it per-scope index and review work, on a machine whose other work keeps the load at 20 to 60 on 10 cores. It was not built.
-- **Task 7.1, the background check.** A repeated request costs 0.1 s of CPU, nearly all of it the six Git queries that validate, and the first request after an edit costs one recomposition of 1.5 s. A check every two seconds would move that one recomposition earlier and start six `git` processes every two seconds meanwhile. It was not built.
+- **Task 4.1, the change list (dropped).** A cold `api/changes` and a cold complete snapshot cost the same, 1.5 to 1.7 s of CPU, and the book of current specifications is one scope in 40, so the list path would save less than 5%. It was dropped.
+- **Task 5.1, source analysis per file (dropped).** After an edit to one source file, the adapter that analyzes every file again takes 0.11 s of CPU of the 1.5 s that the recomposition takes. It was dropped.
+- **Task 6.1, parallel workers (dropped).** A cold composition is 1.5 to 1.7 s of CPU in the host, most of it per-scope index and review work, on a machine whose other work keeps the load at 20 to 60 on 10 cores. It was dropped.
+- **Task 7.1, the background check (dropped).** A repeated request costs 0.1 s of CPU, nearly all of it the six Git queries that validate, and the first request after an edit costs one recomposition of 1.5 s. A check every two seconds would move that one recomposition earlier and start six `git` processes every two seconds meanwhile. It was dropped.
 
 The files of this change differ from the plan in layout: the stamps are in `file_stamps.go` with `stat_darwin.go` and `stat_linux.go` for the change time and inode, the read set in `read_set.go`, the tracked files in `read_tracking.go`, the kept content in `content_store.go`, the cache in `validated_cache.go`, and the computations a composition shares in `composition_shared.go`.
