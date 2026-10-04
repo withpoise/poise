@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The embedded review renderer is `@stele/review-ui` `0.1.0-rc.13`: the App map (an apps overview and, per app, Map, Screens, Flows and Report views, journeys, and a change overlay) and the workspace sidebar contrast fix.
+
 ## 0.1.0-rc.26 — Release candidate
 
 - **The `stele-plan` skill tells planning agents to write specifications without mock data.** Requirement and scenario text describes behavior generically ("a change C", "screens A and B", "a flow of three steps", "a key K") and keeps a concrete value only when its exact value is the behavior: file names, routes, flags, field names, status names, labels, event names, exit codes, and counts that a test asserts. Invented example data belongs in test fixtures, tests, and documentation walkthroughs. `stele init` installs a skill only when it is missing, so a project that already has `stele-plan` adopts the rule by removing `.agents/skills/stele-plan/SKILL.md` and running `stele init` again.
