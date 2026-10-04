@@ -130,9 +130,11 @@ func checkSelectionNames(loaded approvalDocuments, filters decisionFilters) erro
 	return nil
 }
 
+// stdinIsTerminal reports whether standard input is a terminal a person is
+// typing at. A character device is not enough: /dev/null is one, and an agent
+// could run `stele approve --all --yes < /dev/null` as an "interactive" human.
 func stdinIsTerminal() bool {
-	info, err := os.Stdin.Stat()
-	return err == nil && info.Mode()&os.ModeCharDevice != 0
+	return fileIsTerminal(os.Stdin)
 }
 
 func configuredGitUserName(root string) string {

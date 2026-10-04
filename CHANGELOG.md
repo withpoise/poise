@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Fix: `/dev/null` is no longer an interactive terminal.** `stele approve`, `stele ui approve`, `stele approve --group`, and `stele archive` took any character device on standard input for a terminal, and `/dev/null` is one, so `stele approve --all --yes < /dev/null` was accepted as a human in a project with `"approval": {"agents": false}`. They now ask the kernel whether standard input is a terminal (a terminal-attributes `ioctl` on macOS and Linux), so `/dev/null`, a pipe, and a file are refused with the human-only message and a real terminal is accepted as before.
+
 ## 0.1.0-rc.25 — Release candidate
 
 - The embedded review renderer is `@stele/review-ui` `0.1.0-rc.11`, which self-hosts the Inter variable fonts (SIL Open Font License 1.1). The workspace host serves the fonts its manifest lists, as before. `stele open` and `stele_open_full_review` now serve the assets the `full` renderer entry's `manifest.json` lists, such as the fonts, as `full/assets/<name>` with content type `font/woff2`, under the same guards and content security policy (`font-src 'self'`) as every other response, and nothing else under `full/assets/`; the host checks every listed asset before listening. The MCP Apps document carries Inter inline and adds it from bytes, so it needs no font source from the MCP host. Release builds embed the whole `full` entry (manifest, fonts, and the font license), and the release check refuses a stray file in it.
