@@ -128,7 +128,7 @@ func TestInstalledEmbeddedReviewWorksWithoutNPMOrNetwork(t *testing.T) {
 		}
 		tools[tool.Name] = tool
 	}
-	if len(tools) != 13 || tools["stele_open_review"] == nil || tools["stele_get_project"] == nil ||
+	if len(tools) != 12 || tools["stele_open_review"] == nil || tools["stele_get_project"] == nil ||
 		tools["stele_open_review"].Meta == nil || tools["stele_open_full_review"] == nil {
 		t.Fatalf("installed renderer tool set = %#v", tools)
 	}
