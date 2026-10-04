@@ -17,7 +17,7 @@ stele review [--change ID | --specs] [--phase plan|implementation] [--path SPEC]
 stele project [--outline | --capability ID...] [--root PATH] [--output-file PATH] [--json]
 stele advise --change ID [--phase plan|implementation] [--print-input] [--root PATH] [--json]
 stele advise --record FILE [--change ID] [--phase plan|implementation] [--root PATH] [--json]
-stele approve [--change ID | --specs] [--evidence ID]... [--scenario ID]... [--requirement ID]... [--level LEVEL]... [--capability NAME]... [--target NAME]... [--show [--group KEY] | --group KEY | --all [--yes | --expect-digest DIGEST] [--skip ID]... | --confirmed-in-chat --expect-digest DIGEST [--skip ID]...] [--by NAME] [--root PATH]
+stele approve [--change ID | --specs] [--evidence ID]... [--scenario ID]... [--requirement ID]... [--level LEVEL]... [--capability NAME]... [--target NAME]... [--show [--group KEY] | --group KEY | --all [--yes | --expect-digest DIGEST] [--skip ID]... | --confirmed-in-chat --expect-digest DIGEST [--skip ID]...] [--start | --no-start] [--by NAME] [--root PATH]
 stele approvals [--change ID | --specs] [--root PATH] [--json]
 stele plan migrate [--change ID | --specs] [--root PATH]
 stele ui ids [--change ID] [--check] [--root PATH] [--json]
@@ -27,6 +27,10 @@ stele ui approve [scopes...] [--change ID | --specs] [--show | --all [--yes | --
 stele ui show [selections...] [--change ID | --specs] [--phase plan|implementation] [--color auto|always|never] [--root PATH] [--json]
 stele open [--change ID | --specs] [--phase plan|implementation] [--path SPEC] [--requirement ID | --scenario ID] [--no-browser] [--idle-timeout DURATION] [--port N] [--renderer DIR] [--root PATH]
 stele open --workspace [--port N] [--origin URL] [--renderer DIR] [--no-browser] [--idle-timeout DURATION] [--root PATH]
+stele events [--since ID] [--change ID] [--kind KIND]... [--wait [--timeout DURATION]] [--root PATH] [--json]
+stele annotations [--change ID] [--root PATH] [--json]
+stele annotations clear [--change ID | --id ID...] [--root PATH] [--json]
+stele github publish --from DIR [--base REF] [--dry-run] [--output-file PATH] [--root PATH] [--json]
 stele mcp --root PATH
 stele artifacts push [DIGEST...] [--dry-run] [--evidence-file PATH] [--root PATH] [--json]
 stele artifacts url DIGEST [--expires DURATION] [--evidence-file PATH] [--root PATH] [--json]
@@ -555,11 +559,47 @@ Produces or records an [advisory](/guide/advisory-review): a model-authored over
 
 A failing advisor, a timeout, more than 1 MiB of output, invalid output, a stale record, another advisor running in the project, or an interrupt exits `1`, names the reason, and writes nothing. A missing command, an unknown change, and invalid options exit `2`.
 
+## `stele events`
+
+```bash
+stele events [--since ID] [--change ID] [--kind KIND]... [--json]
+stele events --wait [--since ID] [--timeout DURATION] [--change ID] [--kind KIND]... [--json]
+```
+
+Lists the [agent events](/reference/events) of the project in feed order: plan approvals and rejections, review decisions, UI mapping approvals, and archives, from every active and archived change. `--since ID` lists only the events after that event ID, `--change` one change's events, and `--kind` (repeatable) only those kinds. `--json` prints `{ schemaVersion, events, cursor, timedOut, problems }`; pass `cursor` as the next `--since`. Each `plan.approved` event carries a derived `approvalCurrent`. A file that is not a valid event is left out and named in `problems` (and as a warning in text output); it never changes the exit code.
+
+`--wait` blocks until an event matching the filters is ordered after `--since` (or after the newest stored event), then prints the new events and exits `0`. After `--timeout` (default `10m`, at most `1h`) it prints none, sets `timedOut`, and also exits `0`, so a loop can be `stele events --wait --since "$cursor" --json`. A malformed `--since`, an unknown kind, or a timeout out of range exits `2`. Events never change a verdict.
+
+## `stele annotations`
+
+```bash
+stele annotations [--change ID] [--json]
+stele annotations clear [--change ID | --id ID...]
+```
+
+Lists and clears the [annotations](/reference/events#annotations) of the project: the notes a reviewer left for a coding agent in the browser workspace. They are held outside the project, in the user's state directory, so nothing in the repository changes and no digest, verdict, or exit code reads them; an annotation is context for an agent, never a decision.
+
+The list shows each note oldest first with its anchor, where its text is now (`path:line`), its author, and its note, and marks one whose text moved, changed (the agent then sees the requirement or scenario it falls back to), or is missing. `--change` lists one change's notes. `--json` prints `{ schemaVersion, notice, annotations }`, each annotation with its `current` location and text, the document the workspace host and the MCP tool serve.
+
+`clear` removes a change's notes (`--change`) or the named ones (`--id`, repeatable), exactly one of the two, and says how many it removed; `--json` prints `{ schemaVersion, cleared }`. An unknown ID exits `1`, names it, and removes nothing; an invalid invocation, such as both options or neither, exits `2`. There is no command that creates a note: a person leaves it in the review.
+
+## `stele github publish`
+
+```bash
+stele github publish --from DIR [--base REF] [--dry-run] [--output-file PATH] [--json]
+```
+
+Publishes, from GitHub Actions with the job token in `GITHUB_TOKEN`, one check run per report and summary pair in `DIR`, the mapping of the pull request's review comments to Verification-IDs, the managed `stele:` labels, and, with `github.dispatch`, a `repository_dispatch` per pushed event. `--base` is the pull request's base reference (default `origin/$GITHUB_BASE_REF`). `--dry-run` plans everything offline, needs no token, and prints the publication document; `--json` prints it after publishing and `--output-file` writes it: `{ schemaVersion, repository, pullRequest, headSha, skipped, changes, checkRuns, comments, labels, dispatched, failures }`. Without a token, outside Actions, or for a forked pull request it sends nothing and exits `0`; failed requests exit `2` after the others. See [Check runs, review comments, and labels](/guide/continuous-integration#check-runs-review-comments-and-labels).
+
+| Setting | Meaning |
+|---|---|
+| `"github": { "checkRuns": true, "comments": true, "labels": true, "dispatch": false }` | Which parts publish; the values shown are the defaults. Any other key exits `2`. |
+
 ## `stele mcp`
 
 Runs a local MCP server over standard input and output for one required `--root PATH`. Standard output contains only MCP protocol messages and logs use standard error. The canonical root is fixed for the session; tool arguments cannot choose another project.
 
-The server exposes `stele_list_reviews`, `stele_get_review`, `stele_open_review`, `stele_get_project`, `stele_run_evidence`, `stele_approve_plan`, `stele_record_review`, and `stele_record_advisory`. It returns structured review data without requiring a renderer. Renderer-enabled builds additionally expose the `ui://stele/review/v1` MCP Apps resource and `stele_open_full_review` for a digest-checked loopback full review. Mutations require the phase, explicit IDs or targets, reviewer identity where applicable, and the current review digest. See [MCP review](/guide/mcp-review) for host setup, persistence, and the distinction between plan approval and human sign-off.
+The server exposes `stele_list_reviews`, `stele_get_review`, `stele_open_review`, `stele_get_project`, `stele_run_evidence`, `stele_approve_plan`, `stele_record_review`, `stele_record_advisory`, `stele_list_events`, `stele_list_annotations`, and `stele_clear_annotations`. It returns structured review data without requiring a renderer. Renderer-enabled builds additionally expose the `ui://stele/review/v1` MCP Apps resource and `stele_open_full_review` for a digest-checked loopback full review. Mutations require the phase, explicit IDs or targets, reviewer identity where applicable, and the current review digest. See [MCP review](/guide/mcp-review) for host setup, persistence, and the distinction between plan approval and human sign-off.
 
 ## `stele artifacts`
 
@@ -707,6 +747,7 @@ Records approvals for the pending and stale evidence entries of a version 2 plan
 | `--all --yes` | Approve every selected entry without prompts, with `via: cli`, bound to the plan as it is when the command starts. |
 | `--confirmed-in-chat --expect-digest DIGEST` | Record a confirmation that a human gave in an agent conversation about the summary with that digest, with `via: agent-confirmed`. An agent may pass it only after an explicit yes. Without `--expect-digest` it approves nothing and exits with code `2`. The output names each approved entry. |
 | `--skip ID` | With `--all` or `--confirmed-in-chat`: leave the entry out; the decision records it as skipped. |
+| `--start`, `--no-start` | Record in the `plan.approved` [event](/reference/events) whether an agent may start implementing after this approval. Without either, `agents.onPlanApproved` in `stele.config.json` decides: `"ask"` (the default) or `"start"`. The intent is never part of the approval itself, and it opens nothing. |
 | `--group KEY` | Group by `capability`, `requirement`, `scenario`, `level`, or `target`. With `--show`, print one line per group with its counts and every stale entry in full. Without `--show`, in an interactive terminal, ask once per group (see [Grouped review](#grouped-review)). Not combined with `--all`, `--yes`, `--confirmed-in-chat`, `--expect-digest`, or `--skip`. |
 | `--evidence ID`, `--scenario ID`, `--requirement ID`, `--level LEVEL`, `--capability NAME`, `--target NAME` | Limit the selection; repeat the option or separate values with commas. An entry is selected when it matches one value of every option given. `--capability` also selects the capabilities below it, such as `catalog/search` for `catalog`; `--target` selects the entries planned for that target. A capability or target the scope does not have exits with code `2`. |
 | `--by NAME` | Approver name; defaults to `git config user.name` |

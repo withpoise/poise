@@ -56,6 +56,9 @@ type specFileParser struct {
 	form string
 	// consumed lists the lines read as a Verification-ID or a link.
 	consumed []consumedMetadata
+	// extending is set while non-blank lines extend the open requirement and
+	// scenario blocks: until any other heading.
+	extending bool
 }
 
 func diagnostic(code, severity, message, path string, line int, identity string) Diagnostic {
@@ -206,12 +209,7 @@ func scenarioSteps(body string) []ScenarioStep {
 }
 
 func (parser *specFileParser) parseLine(line string) {
-	if strings.HasPrefix(line, "#") {
-		// Any heading ends the text of the current requirement or scenario.
-		parser.scenarioText = nil
-		parser.requirementText = nil
-		parser.metadata = false
-	}
+	parser.trackBlocks(line)
 	if match := deltaSectionPattern.FindStringSubmatch(line); match != nil {
 		parser.section = strings.ToUpper(match[1])
 		return
@@ -318,6 +316,34 @@ func (parser *specFileParser) parseRemovedLine(line string) {
 	}
 }
 
+// trackBlocks ends the open text and blocks at any heading, and extends the
+// open blocks to a non-blank line.
+func (parser *specFileParser) trackBlocks(line string) {
+	if strings.HasPrefix(line, "#") {
+		// Any heading ends the text of the current requirement or scenario.
+		parser.scenarioText = nil
+		parser.requirementText = nil
+		parser.metadata = false
+		parser.extending = false
+	} else if parser.extending && strings.TrimSpace(line) != "" {
+		parser.extendBlocks()
+	}
+}
+
+// extendBlocks makes the current line the last line of the open
+// requirement and scenario blocks.
+//
+// @implements req.githubintegration.05472d1266f7
+func (parser *specFileParser) extendBlocks() {
+	parser.extending = true
+	if parser.currentRequirement != nil {
+		parser.currentRequirement.endLine = parser.line
+	}
+	if parser.currentScenario != nil {
+		parser.currentScenario.endLine = parser.line
+	}
+}
+
 func (parser *specFileParser) beginRequirement(title string) {
 	parser.requirements = append(parser.requirements, Requirement{
 		Title:     strings.TrimSpace(title),
@@ -329,6 +355,7 @@ func (parser *specFileParser) beginRequirement(title string) {
 	parser.currentScenario = nil
 	parser.target = requirementIdentityTarget
 	parser.metadata = true
+	parser.extendBlocks()
 }
 
 func (parser *specFileParser) beginScenario(title string) {
@@ -346,6 +373,7 @@ func (parser *specFileParser) beginScenario(title string) {
 	parser.scenarioText = &parser.currentScenario.Text
 	parser.target = scenarioIdentityTarget
 	parser.metadata = true
+	parser.extendBlocks()
 }
 
 // parseTargetsLine records a `Targets:` line in a heading's metadata block and

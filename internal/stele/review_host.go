@@ -305,8 +305,8 @@ func (host *reviewHostHandler) ServeHTTP(response http.ResponseWriter, request *
 
 // authorize accepts a request only from a loopback peer, for the exact
 // listening address, under the session token, and not from another site.
-// A state change must also be a same-origin JSON POST. It returns the path
-// below the token.
+// A state change must also be a same-origin JSON POST, or a same-origin
+// DELETE. It returns the path below the token.
 func (host *reviewHostHandler) authorize(request *http.Request) (string, bool) {
 	remote, _, err := net.SplitHostPort(request.RemoteAddr)
 	peer := net.ParseIP(remote)
@@ -322,6 +322,9 @@ func (host *reviewHostHandler) authorize(request *http.Request) (string, bool) {
 	}
 	origin := request.Header.Get("Origin")
 	if origin != "" && origin != host.origin {
+		return "", false
+	}
+	if request.Method == http.MethodDelete && origin != host.origin {
 		return "", false
 	}
 	if request.Method == http.MethodPost {
@@ -460,6 +463,9 @@ type hostActionInput struct {
 	Reject         []string          `json:"reject"`
 	Skip           []string          `json:"skip"`
 	Targets        []ReviewRunTarget `json:"targets"`
+	// StartImplementation asks an agent to start implementing after a plan
+	// approval; absent leaves it to the project default.
+	StartImplementation *bool `json:"startImplementation"`
 }
 
 // action routes a granted action for the host's own scope and selection to
@@ -486,6 +492,7 @@ func (host *reviewHostHandler) action(response http.ResponseWriter, request *htt
 	}
 	backend := host.config.backend
 	var snapshot ReviewSnapshotV1
+	var payload any
 	switch path {
 	case "api/record":
 		snapshot, err = backend.RecordReview(request.Context(), mcpRecordReviewInput{
@@ -494,21 +501,38 @@ func (host *reviewHostHandler) action(response http.ResponseWriter, request *htt
 			ExpectedDigest: input.ExpectedDigest, Via: actor.Via, Login: actor.Login,
 		})
 	case "api/approve":
-		snapshot, err = backend.ApprovePlan(request.Context(), mcpApprovePlanInput{
+		var approved mcpApprovedPlan
+		approved, err = backend.ApprovePlan(request.Context(), mcpApprovePlanInput{
 			Phase: input.Phase, Scope: input.Scope, Selection: input.Selection, EvidenceIDs: input.EvidenceIDs,
 			Reviewer: reviewer, ExpectedDigest: input.ExpectedDigest, Via: actor.Via, Login: actor.Login,
-			Reject: input.Reject, Skip: input.Skip, Note: input.Note,
+			Reject: input.Reject, Skip: input.Skip, Note: input.Note, StartImplementation: input.StartImplementation,
 		})
+		payload = approvalResponse{
+			ReviewSnapshotV1: approved.Snapshot, StartImplementation: approved.StartImplementation,
+		}
 	default:
 		snapshot, err = backend.RunEvidence(request.Context(), mcpRunEvidenceInput{
 			Phase: input.Phase, Scope: input.Scope, Selection: input.Selection,
 			EvidenceIDs: input.EvidenceIDs, Targets: input.Targets, ExpectedDigest: input.ExpectedDigest,
 		}, func(string, float64, float64) {})
 	}
-	host.writeResult(response, snapshot, err)
+	if payload == nil {
+		payload = snapshot
+	}
+	host.writeResult(response, payload, err)
 }
 
-func (host *reviewHostHandler) writeResult(response http.ResponseWriter, snapshot ReviewSnapshotV1, err error) {
+// approvalResponse is the answer of api/approve: the refreshed snapshot, and
+// whether the approval's plan.approved event asks an agent to start
+// implementing.
+//
+// @implements req.agentevents.cff08479c452
+type approvalResponse struct {
+	ReviewSnapshotV1
+	StartImplementation bool `json:"startImplementation"`
+}
+
+func (host *reviewHostHandler) writeResult(response http.ResponseWriter, payload any, err error) {
 	var conflict *ReviewConflict
 	switch {
 	case errors.As(err, &conflict) && host.config.workspace:
@@ -524,7 +548,7 @@ func (host *reviewHostHandler) writeResult(response http.ResponseWriter, snapsho
 	case err != nil:
 		writeHostError(response, http.StatusBadRequest, err.Error())
 	default:
-		writeHostJSON(response, snapshot)
+		writeHostJSON(response, payload)
 	}
 }
 

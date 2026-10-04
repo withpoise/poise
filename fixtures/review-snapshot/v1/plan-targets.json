@@ -69,6 +69,11 @@
           "path": "openspec/changes/share/specs/share/spec.md",
           "line": 4
         },
+        "sourceRange": {
+          "path": "openspec/changes/share/specs/share/spec.md",
+          "startLine": 4,
+          "endLine": 20
+        },
         "scenarios": [
           {
             "id": "scn.share.8b9c0d1e2f3a",
@@ -87,6 +92,11 @@
             "source": {
               "path": "openspec/changes/share/specs/share/spec.md",
               "line": 9
+            },
+            "sourceRange": {
+              "path": "openspec/changes/share/specs/share/spec.md",
+              "startLine": 9,
+              "endLine": 13
             },
             "requirementId": "req.share.7a8b9c0d1e2f",
             "path": "openspec/changes/share/specs/share/spec.md",
@@ -112,6 +122,11 @@
             "source": {
               "path": "openspec/changes/share/specs/share/spec.md",
               "line": 15
+            },
+            "sourceRange": {
+              "path": "openspec/changes/share/specs/share/spec.md",
+              "startLine": 15,
+              "endLine": 20
             },
             "requirementId": "req.share.7a8b9c0d1e2f",
             "path": "openspec/changes/share/specs/share/spec.md",
@@ -141,6 +156,11 @@
           "path": "openspec/changes/share/specs/share/spec.md",
           "line": 9
         },
+        "sourceRange": {
+          "path": "openspec/changes/share/specs/share/spec.md",
+          "startLine": 9,
+          "endLine": 13
+        },
         "requirementId": "req.share.7a8b9c0d1e2f",
         "path": "openspec/changes/share/specs/share/spec.md",
         "evidenceIds": [
@@ -165,6 +185,11 @@
         "source": {
           "path": "openspec/changes/share/specs/share/spec.md",
           "line": 15
+        },
+        "sourceRange": {
+          "path": "openspec/changes/share/specs/share/spec.md",
+          "startLine": 15,
+          "endLine": 20
         },
         "requirementId": "req.share.7a8b9c0d1e2f",
         "path": "openspec/changes/share/specs/share/spec.md",

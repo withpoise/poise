@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -626,5 +627,26 @@ func TestHostsServeTheApprovalAudit(t *testing.T) {
 	if response := hostRecorderRequest(unrooted, http.MethodGet, "api/approvals", ""); response.Code !=
 		http.StatusNotFound {
 		t.Fatalf("unrooted = %d", response.Code)
+	}
+}
+
+// @verifies scn.agentevents.6d27ba9cdda4.unit
+func TestTheSessionReportsTheStartDefault(t *testing.T) {
+	for config, want := range map[string]*workspaceAgents{
+		`{"schemaVersion":1,"adapter":"openspec","agents":{"onPlanApproved":"start"}}`:  {OnPlanApproved: "start"},
+		`{"schemaVersion":1,"adapter":"openspec"}`:                                      {OnPlanApproved: "ask"},
+		`{"schemaVersion":1,"adapter":"openspec","agents":{"onPlanApproved":"always"}}`: nil,
+		`{ not json`: nil,
+	} {
+		root := threeEntryPlan(t)
+		handler := advisoryWorkspaceHandler(t, root)
+		// The host started with a valid configuration; the session reads it again.
+		writeFixture(t, root, "stele.config.json", config)
+		var session workspaceSession
+		response := hostRecorderRequest(handler, http.MethodGet, "api/session", "")
+		if response.Code != http.StatusOK || !decodeJSONString(response.Body.String(), &session) ||
+			!reflect.DeepEqual(session.Agents, want) {
+			t.Errorf("%s: %d %s", config, response.Code, response.Body.String())
+		}
 	}
 }

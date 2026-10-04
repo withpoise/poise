@@ -23,6 +23,7 @@ import (
 var mcpReviewToolNames = []string{
 	"stele_list_reviews", "stele_get_review", "stele_open_review", "stele_get_project",
 	"stele_run_evidence", "stele_approve_plan", "stele_record_review", "stele_record_advisory",
+	"stele_list_events", "stele_list_annotations", "stele_clear_annotations",
 }
 
 const (
@@ -94,6 +95,8 @@ type mcpApprovePlanInput struct {
 	Reject []string `json:"-"`
 	Skip   []string `json:"-"`
 	Note   string   `json:"-"`
+	// StartImplementation is the approval's start-implementation intent.
+	StartImplementation *bool `json:"startImplementation,omitempty"`
 }
 
 type mcpRecordReviewInput struct {
@@ -118,7 +121,7 @@ type mcpReviewBackend interface {
 	GetReview(context.Context, mcpReviewInput) (ReviewSnapshotV1, error)
 	GetProject(context.Context, mcpProjectInput) (ProjectSnapshotV1, error)
 	RunEvidence(context.Context, mcpRunEvidenceInput, func(string, float64, float64)) (ReviewSnapshotV1, error)
-	ApprovePlan(context.Context, mcpApprovePlanInput) (ReviewSnapshotV1, error)
+	ApprovePlan(context.Context, mcpApprovePlanInput) (mcpApprovedPlan, error)
 	RecordReview(context.Context, mcpRecordReviewInput) (ReviewSnapshotV1, error)
 	RecordAdvisory(context.Context, mcpRecordAdvisoryInput) (ReviewAdvisory, error)
 }
@@ -481,27 +484,37 @@ func requireCurrentSnapshot(snapshot ReviewSnapshotV1, expected string) error {
 	return nil
 }
 
+// mcpApprovedPlan is what approving plan entries answers: the refreshed
+// review, and whether the approval asks an agent to start implementing.
+type mcpApprovedPlan struct {
+	Snapshot            ReviewSnapshotV1
+	StartImplementation bool
+}
+
 // ApprovePlan approves the explicitly named entries through the shared
 // approval service with `via: mcp-ui`, or the provenance of the host that
-// asked, and returns the refreshed snapshot.
+// asked, and returns the refreshed snapshot and whether the approval asks an
+// agent to start implementing.
 func (backend *diskMCPReviewBackend) ApprovePlan(
 	ctx context.Context,
 	input mcpApprovePlanInput,
-) (ReviewSnapshotV1, error) {
+) (mcpApprovedPlan, error) {
 	defer backend.dropKept()
 	review := mcpReviewInput{Phase: input.Phase, Scope: input.Scope, Selection: input.Selection}
 	if err := backend.validateReview(ctx, review); err != nil {
-		return ReviewSnapshotV1{}, err
+		return mcpApprovedPlan{}, err
 	}
-	_, err := ApprovePlanEntries(PlanApprovalRequest{
+	result, err := ApprovePlanEntries(PlanApprovalRequest{
 		Root: backend.root, Review: backend.reviewRequest(review), EvidenceIDs: input.EvidenceIDs,
 		Approver: input.Reviewer, Via: choose(input.Via == "", "mcp-ui", input.Via), Login: input.Login,
 		ExpectedDigest: input.ExpectedDigest, Reject: input.Reject, Skip: input.Skip, Note: input.Note,
+		StartImplementation: input.StartImplementation,
 	})
 	if err != nil {
-		return ReviewSnapshotV1{}, err
+		return mcpApprovedPlan{}, err
 	}
-	return backend.GetReview(ctx, review)
+	snapshot, err := backend.GetReview(ctx, review)
+	return mcpApprovedPlan{Snapshot: snapshot, StartImplementation: result.StartImplementation}, err
 }
 
 // RecordReview records an explicit human decision through the shared review
@@ -664,8 +677,8 @@ func addMCPMutationTools(server *mcp.Server, backend mcpReviewBackend, stderr io
 			if err := decodeMCPInput(raw, &input); err != nil {
 				return nil, err
 			}
-			snapshot, err := backend.ApprovePlan(ctx, input)
-			return mcpReviewOutput{Snapshot: snapshot}, err
+			approved, err := backend.ApprovePlan(ctx, input)
+			return mcpReviewOutput{Snapshot: approved.Snapshot}, err
 		}))
 	record := mutationTool("stele_record_review",
 		"Record an explicit human review decision for the displayed phase and scope", recordReviewInputSchema())
@@ -680,6 +693,8 @@ func addMCPMutationTools(server *mcp.Server, backend mcpReviewBackend, stderr io
 			return mcpReviewOutput{Snapshot: snapshot}, err
 		}))
 	addMCPAdvisoryTool(server, backend, stderr)
+	addMCPCoordinationTools(server, backend, stderr)
+	addMCPAnnotationTools(server, backend, stderr)
 }
 
 // mcpRecordAdvisoryInput is the input of stele_record_advisory.

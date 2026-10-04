@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "20261004T104822.598Z-24c8b87c644e",
+  "at": "2026-10-04T10:48:22.598Z",
+  "kind": "plan.approved",
+  "change": "agent-events",
+  "actor": {
+    "via": "agent-confirmed",
+    "name": "jensvansteen"
+  },
+  "digest": "sha256:0c957af2f357727dd6f4caf9ee7a71f1e1948afe946d3949c715cd1730a5d7af",
+  "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+  "data": {
+    "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222",
+    "approved": [
+      "scn.agentevents.1c6a8a30a3da.unit",
+      "scn.agentevents.250fc347775e.unit",
+      "scn.agentevents.4aeea9ab69ca.unit",
+      "scn.agentevents.5001a9189c6c.unit",
+      "scn.agentevents.6d27ba9cdda4.unit",
+      "scn.agentevents.8c6d3c9431ab.unit",
+      "scn.agentevents.a1d9cc3b3a1e.unit",
+      "scn.agentevents.b017d4093b2f.unit",
+      "scn.agentevents.b0cb389b34d6.unit",
+      "scn.agentevents.d023d98632bd.unit",
+      "scn.reviewerannotations.1af282d01644.unit",
+      "scn.reviewerannotations.1d30e412a708.unit",
+      "scn.reviewerannotations.22cae7d14676.unit",
+      "scn.reviewerannotations.2edbd2c01957.unit",
+      "scn.reviewerannotations.367f8602cc92.unit",
+      "scn.reviewerannotations.44cc651fc761.unit",
+      "scn.reviewerannotations.490fa97d793c.unit",
+      "scn.reviewerannotations.495ca8b3ba78.unit",
+      "scn.reviewerannotations.5a585a5efdf3.unit",
+      "scn.reviewerannotations.60ac5e4984fc.unit",
+      "scn.reviewerannotations.8921350d881b.unit",
+      "scn.reviewerannotations.8eac89fff78c.unit",
+      "scn.reviewerannotations.90466ea98869.unit",
+      "scn.reviewerannotations.9183b796842e.unit",
+      "scn.reviewerannotations.968691f8f34e.unit",
+      "scn.reviewerannotations.c090af1c316a.unit",
+      "scn.reviewerannotations.de9b889d7a21.unit",
+      "scn.reviewerannotations.e01101b78bb3.unit",
+      "scn.reviewerannotations.f1a918fbffd9.unit",
+      "scn.reviewerannotations.f89977291f6a.unit",
+      "scn.reviewerannotations.fbf7af32d745.unit"
+    ],
+    "startImplementation": false
+  }
+}

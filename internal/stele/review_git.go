@@ -72,7 +72,7 @@ func computeChangeSet(files repoFiles, root string) reviewChanges {
 	fields := bytes.Split(tracked, []byte{0})
 	for index := 0; index+1 < len(fields); index += 2 {
 		status, path := string(fields[index]), filepath.ToSlash(string(fields[index+1]))
-		if path == "" || isAdvisoryPath(path) {
+		if path == "" || isCoordinationPath(path) {
 			continue
 		}
 		switch status[0] {
@@ -85,7 +85,7 @@ func computeChangeSet(files repoFiles, root string) reviewChanges {
 		}
 	}
 	for value := range bytes.SplitSeq(untracked, []byte{0}) {
-		if path := filepath.ToSlash(string(value)); path != "" && !isAdvisoryPath(path) {
+		if path := filepath.ToSlash(string(value)); path != "" && !isCoordinationPath(path) {
 			changes.statuses[path] = "added"
 			changes.untracked[path] = true
 		}

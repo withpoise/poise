@@ -31,6 +31,11 @@
               "path": "openspec/changes/checkout/specs/checkout/spec.md",
               "line": 4
             },
+            "sourceRange": {
+              "path": "openspec/changes/checkout/specs/checkout/spec.md",
+              "startLine": 4,
+              "endLine": 25
+            },
             "links": [
               {
                 "kind": "design",
@@ -175,6 +180,11 @@
                 "source": {
                   "path": "openspec/changes/checkout/specs/checkout/spec.md",
                   "line": 9
+                },
+                "sourceRange": {
+                  "path": "openspec/changes/checkout/specs/checkout/spec.md",
+                  "startLine": 9,
+                  "endLine": 13
                 },
                 "linkage": "linked",
                 "execution": "failed",
@@ -371,6 +381,11 @@
                   "path": "openspec/changes/checkout/specs/checkout/spec.md",
                   "line": 15
                 },
+                "sourceRange": {
+                  "path": "openspec/changes/checkout/specs/checkout/spec.md",
+                  "startLine": 15,
+                  "endLine": 19
+                },
                 "linkage": "linked",
                 "execution": "stale",
                 "evidence": [
@@ -526,6 +541,11 @@
                   "path": "openspec/changes/checkout/specs/checkout/spec.md",
                   "line": 21
                 },
+                "sourceRange": {
+                  "path": "openspec/changes/checkout/specs/checkout/spec.md",
+                  "startLine": 21,
+                  "endLine": 25
+                },
                 "linkage": "missing",
                 "execution": "not-run",
                 "evidence": [],
@@ -554,6 +574,11 @@
             "source": {
               "path": "openspec/changes/checkout/specs/payment/spec.md",
               "line": 4
+            },
+            "sourceRange": {
+              "path": "openspec/changes/checkout/specs/payment/spec.md",
+              "startLine": 4,
+              "endLine": 13
             },
             "links": [
               {
@@ -604,6 +629,11 @@
                 "source": {
                   "path": "openspec/changes/checkout/specs/payment/spec.md",
                   "line": 9
+                },
+                "sourceRange": {
+                  "path": "openspec/changes/checkout/specs/payment/spec.md",
+                  "startLine": 9,
+                  "endLine": 13
                 },
                 "linkage": "linked",
                 "execution": "not-run",

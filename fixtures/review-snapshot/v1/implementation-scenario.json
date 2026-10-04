@@ -33,6 +33,11 @@
               "path": "openspec/changes/checkout/specs/checkout/spec.md",
               "line": 4
             },
+            "sourceRange": {
+              "path": "openspec/changes/checkout/specs/checkout/spec.md",
+              "startLine": 4,
+              "endLine": 25
+            },
             "links": [
               {
                 "kind": "design",
@@ -177,6 +182,11 @@
                 "source": {
                   "path": "openspec/changes/checkout/specs/checkout/spec.md",
                   "line": 9
+                },
+                "sourceRange": {
+                  "path": "openspec/changes/checkout/specs/checkout/spec.md",
+                  "startLine": 9,
+                  "endLine": 13
                 },
                 "linkage": "linked",
                 "execution": "failed",

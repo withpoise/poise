@@ -52,6 +52,8 @@ type Scenario struct {
 	// Sources lists the scenario's well-formed source lines in line order,
 	// nil without any.
 	Sources []SourceRef
+	// endLine is the last non-blank line of the scenario's block.
+	endLine int
 }
 
 // Requirement is a parsed OpenSpec requirement and its scenarios.
@@ -78,6 +80,9 @@ type Requirement struct {
 	// Sources lists the requirement's well-formed source lines in line order,
 	// nil without any.
 	Sources []SourceRef
+	// endLine is the last non-blank line of the requirement's block, its
+	// scenarios included.
+	endLine int
 }
 
 // ParsedSpecs contains the canonical behaviors and diagnostics read from OpenSpec.
@@ -474,4 +479,8 @@ type Config struct {
 	// behavior without a source reference.
 	Sources        json.RawMessage `json:"sources,omitempty"`
 	RequireSources string          `json:"requireSources,omitempty"`
+	// Agents is the optional agent coordination configuration.
+	Agents json.RawMessage `json:"agents,omitempty"`
+	// GitHub selects what `stele github publish` publishes.
+	GitHub json.RawMessage `json:"github,omitempty"`
 }

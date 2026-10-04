@@ -171,6 +171,16 @@ func RecordReviewDecision(request RecordReviewRequest) (ReviewSnapshotV1, error)
 	if err := store.Write(record); err != nil {
 		return ReviewSnapshotV1{}, err
 	}
+	if err := recordChangeEvent(request.Root, current.Scope, EventV1{
+		Kind: eventReviewRecorded, Actor: EventActor{
+			Via: request.Via, Name: strings.TrimSpace(request.Reviewer),
+			Login: request.Login,
+		},
+		Digest: current.Digest, Revision: current.Revision,
+		Data: EventData{Phase: current.Phase, Outcome: request.Decision, Note: request.Note},
+	}); err != nil {
+		return ReviewSnapshotV1{}, err
+	}
 	return ComposeReviewSnapshot(request.Root, request.Review)
 }
 

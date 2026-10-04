@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:4b7b56d156ae89856d7815c58687567970904f9c1e79b5df4d59ede847d0b779",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-03",
+      "via": "agent-confirmed",
+      "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
+      "scope": {
+        "kind": "change",
+        "id": "github-integration"
+      },
+      "reviewDigest": "sha256:dc73f6762db6e11752e5d95bd6797f63d439352905e893efad012b597f85eea6",
+      "entries": [
+        {
+          "id": "scn.githubintegration.096f7e8490db.unit",
+          "outcome": "approved",
+          "digest": "sha256:a3f56adc0500c9d5ecd2e1a4a99d46c50df74e81f277aebe66cd12fca6d60a62",
+          "scenario": "scn.githubintegration.096f7e8490db",
+          "level": "unit",
+          "rationale": "Every output path goes through one redactor; an httptest stand-in that fails one call and echoes the authorization header, with the planted token, lets the test scan stdout, stderr, the document, and written files in process."
+        },
+        {
+          "id": "scn.githubintegration.096f7e8490db.e2e",
+          "outcome": "approved",
+          "digest": "sha256:afdee798a6354c0b28acbca9be2a90a6d09f692b15874820d890151ba9fd6383",
+          "scenario": "scn.githubintegration.096f7e8490db",
+          "level": "e2e",
+          "rationale": "A distinct risk the unit test cannot cover: the installed executable reading the real environment and printing through its real entry point; the built stele against a Node stand-in API with the planted token proves no output of the packaged binary leaks it."
+        },
+        {
+          "id": "scn.githubintegration.15fbd8a6e887.unit",
+          "outcome": "approved",
+          "digest": "sha256:0e1da6bb9b37db6def8f1d256f0acfec35de6bc0703a1d814b3a154952c97100",
+          "scenario": "scn.githubintegration.15fbd8a6e887",
+          "level": "unit",
+          "rationale": "Reconciliation must only touch managed names; the stand-in starts with a hand-added managed label and another label and records the single removal."
+        },
+        {
+          "id": "scn.githubintegration.17b1ad3977e5.unit",
+          "outcome": "approved",
+          "digest": "sha256:899153b862594565855bf4a3a6809f042e1dd48dc6e5e173b99b7d70f1f7b7ea",
+          "scenario": "scn.githubintegration.17b1ad3977e5",
+          "level": "unit",
+          "rationale": "Determinism of the planned writes is a byte comparison of two in-process dry runs over fixture reports, events, and a saved event payload, with no server."
+        },
+        {
+          "id": "scn.githubintegration.21f5f02fb113.unit",
+          "outcome": "approved",
+          "digest": "sha256:05fccbea25cb182b150c2856431874914bb098f5043e391509d8737cbb447feb",
+          "scenario": "scn.githubintegration.21f5f02fb113",
+          "level": "unit",
+          "rationale": "Ranges come from the specification parser and must stay outside the digest; composing a plan snapshot in process and comparing the digest with ranges stripped proves both."
+        },
+        {
+          "id": "scn.githubintegration.2767fba16799.unit",
+          "outcome": "approved",
+          "digest": "sha256:6a78108d65c169045ff749916608d80a719bddd1fbee56fa96647860813c226c",
+          "scenario": "scn.githubintegration.2767fba16799",
+          "level": "unit",
+          "rationale": "The risk is GitHub state leaking into decisions; a stand-in reporting an approved review and a label, over a temporary project whose files are hashed before and after, proves the failure check, the removal, and unchanged files."
+        },
+        {
+          "id": "scn.githubintegration.4c4d3c79516d.unit",
+          "outcome": "approved",
+          "digest": "sha256:e9f73330615c0d6ab822720e337536d73e5c4193081193666235367762fa2ff6",
+          "scenario": "scn.githubintegration.4c4d3c79516d",
+          "level": "unit",
+          "rationale": "Label derivation reads committed events, approvals, and the merge base; a fixtureGit repository with a start approval and a stand-in labels API proves the added labels and untouched others."
+        },
+        {
+          "id": "scn.githubintegration.5811ac079828.unit",
+          "outcome": "approved",
+          "digest": "sha256:b5de14b4b534340a3ca1704bab4d7507a0f6bec6d5539def98f4e21cb9d4af9e",
+          "scenario": "scn.githubintegration.5811ac079828",
+          "level": "unit",
+          "rationale": "Selecting added event files between two commits and building payloads is deterministic; a fixtureGit repository and a recording stand-in prove the dispatch order and the disabled case."
+        },
+        {
+          "id": "scn.githubintegration.5d7be893b57c.unit",
+          "outcome": "approved",
+          "digest": "sha256:b03c08c760cd15aaf207139baea02d0c17a51e83731d3c2af5db1e3a573d7315",
+          "scenario": "scn.githubintegration.5d7be893b57c",
+          "level": "unit",
+          "rationale": "The derivation's transitions over successive commits are pure given the repository; two publishes over fixtureGit commits prove the label changes."
+        },
+        {
+          "id": "scn.githubintegration.61c9f62241b3.unit",
+          "outcome": "approved",
+          "digest": "sha256:d706e317c2c24a63d8f198ed305531471884dea8353f801017ab790fcad7a3a9",
+          "scenario": "scn.githubintegration.61c9f62241b3",
+          "level": "unit",
+          "rationale": "Batching is arithmetic over the finding list; the stand-in records three requests of at most 50 annotations."
+        },
+        {
+          "id": "scn.githubintegration.8bf93b2caec7.unit",
+          "outcome": "approved",
+          "digest": "sha256:082da1695e4d5d8c060b359956985ddad766a8edeb3672cf71c65cebb3da20fc",
+          "scenario": "scn.githubintegration.8bf93b2caec7",
+          "level": "unit",
+          "rationale": "Outdated detection is a comparison of commit IDs and line presence; the test also scans the document for the planted comment body."
+        },
+        {
+          "id": "scn.githubintegration.93597a4cdabf.unit",
+          "outcome": "approved",
+          "digest": "sha256:2f6b6cda11a9a59b0fb7b39466fd2eca40530d647a17ade1f510475ab0c6d816",
+          "scenario": "scn.githubintegration.93597a4cdabf",
+          "level": "unit",
+          "rationale": "Graceful absence is a branch on environment variables before any request; the in-process command with a cleared environment and an httptest server that fails the test on any request proves no call, the reason, and exit 0."
+        },
+        {
+          "id": "scn.githubintegration.c4bdc5afe255.unit",
+          "outcome": "approved",
+          "digest": "sha256:f9377a47da2b7bc98b50a3fb18f7f6c0e3e4736594d5d71c0c77e7ade62637f6",
+          "scenario": "scn.githubintegration.c4bdc5afe255",
+          "level": "unit",
+          "rationale": "Update instead of create depends on the lookup response; a stateful httptest stand-in holding check runs proves one run after two publishes."
+        },
+        {
+          "id": "scn.githubintegration.ccf04e052934.unit",
+          "outcome": "approved",
+          "digest": "sha256:1b8006356f99a240fb319d401086641f6aedd250506bb02002031ec7c7e5cf29",
+          "scenario": "scn.githubintegration.ccf04e052934",
+          "level": "unit",
+          "rationale": "Conclusion, output text, and annotation mapping are computed from fixture report and summary files; an httptest stand-in records the request bodies so the test compares them exactly."
+        },
+        {
+          "id": "scn.githubintegration.d0dea53fc6ed.unit",
+          "outcome": "approved",
+          "digest": "sha256:384311ea67fb3b2bead93c034c10c286d357109572f77620d608edddd64c0140",
+          "scenario": "scn.githubintegration.d0dea53fc6ed",
+          "level": "unit",
+          "rationale": "Mapping is range lookup over parsed specifications plus reply resolution; a fixture specification and a stand-in comments page prove scenario, requirement, file, and reply mapping in process."
+        },
+        {
+          "id": "scn.githubintegration.fbb71effe9e7.unit",
+          "outcome": "approved",
+          "digest": "sha256:0edf0197de8c6c70a3159b88e38c8bfc1737554422418ce266ee058eb6427b93",
+          "scenario": "scn.githubintegration.fbb71effe9e7",
+          "level": "unit",
+          "rationale": "Strict configuration decoding and per-part gating are in-process branches; the recording stand-in proves no label request and the unknown-key exit code."
+        }
+      ],
+      "scenarios": {
+        "scn.githubintegration.096f7e8490db": "Never reveal the token - **WHEN** publishing runs with a token `ghs_PLANTEDexampleTOKEN000` against a stand-in API that fails one request and echoes the authorization header in its error body - **THEN** standard output, standard error, the output document, and every written file contain `***` and not the token, and the command exits with code `2` after making the other publications",
+        "scn.githubintegration.15fbd8a6e887": "Remove a managed label that no longer holds - **WHEN** the pull request carries `stele:plan-approved`, added by hand, and `needs-design`, while one plan entry of its change is unapproved - **THEN** publishing removes `stele:plan-approved` and keeps `needs-design`",
+        "scn.githubintegration.17b1ad3977e5": "Plan the publications offline - **WHEN** `stele github publish --from artifacts/stele --dry-run --json` runs twice over the same reports, events, and saved event payload, without a token or network - **THEN** both runs print byte-identical documents listing the planned check runs, labels, and dispatches, and no request is sent",
+        "scn.githubintegration.21f5f02fb113": "Locate a requirement and its scenarios - **WHEN** the plan snapshot of a change lists a requirement with two scenarios from its delta specification - **THEN** the requirement's range starts at its heading and ends at its last scenario's last line, each scenario's range covers its heading and `WHEN`/`THEN` lines, and the snapshot digest equals the digest computed without the ranges",
+        "scn.githubintegration.2767fba16799": "Ignore a GitHub approval of an unapproved plan - **WHEN** a pull request is approved on GitHub and carries `stele:plan-approved`, while the plan of its change awaits approval - **THEN** publishing posts a `failure` check run from the gate's report, removes `stele:plan-approved`, and leaves every repository file byte-identical",
+        "scn.githubintegration.4c4d3c79516d": "Label an approval that asks to start - **WHEN** a pull request touches one change whose plan a reviewer approved with the start intent, and the approval and its events are committed - **THEN** after publishing, the pull request carries `stele:plan-approved` and `stele:start-implementation`, and its other labels are unchanged",
+        "scn.githubintegration.5811ac079828": "Dispatch the events of a push - **WHEN** a push adds a `plan.approved` event with the start intent and a `request.created` event, with dispatch on, and the same push is published once with dispatch off - **THEN** the first publish sends `stele.plan.approved` with `startImplementation` `true` and then `stele.request.created`, and the second sends none",
+        "scn.githubintegration.5d7be893b57c": "Follow changes requested and archive - **WHEN** a reviewer records changes requested on the change's implementation, and later approves it and the change is archived in the same pull request - **THEN** after the first publish the pull request carries `stele:changes-requested`, and after the second it carries `stele:archived` and no longer `stele:changes-requested`",
+        "scn.githubintegration.61c9f62241b3": "Send many annotations in batches - **WHEN** a report has 120 findings with sources - **THEN** the annotations are sent in three requests of at most 50, and the check run has all 120",
+        "scn.githubintegration.8bf93b2caec7": "Mark comments on older commits as outdated - **WHEN** a review comment was left at an earlier commit and GitHub reports it outdated - **THEN** it is recorded `outdated` with no Verification-ID and its body appears nowhere in the output",
+        "scn.githubintegration.93597a4cdabf": "Skip publishing without a token - **WHEN** `stele github publish --from artifacts/stele` runs on a developer machine without `GITHUB_ACTIONS` and `GITHUB_TOKEN` - **THEN** it sends no request, writes the reason to standard error, and exits with code `0`",
+        "scn.githubintegration.c4bdc5afe255": "Update the check run on a re-run - **WHEN** publishing runs twice for the same head commit and scope - **THEN** the second run updates the existing check run and the commit has one check run of that name",
+        "scn.githubintegration.ccf04e052934": "Publish a failing change as a failed check with annotations - **WHEN** the report of change `add-fee-types` failed with one error on line 12 of its delta specification and one warning on line 40 of a Go file - **THEN** one check run named `Stele / add-fee-types` with conclusion `failure` is created on the head commit, its output text equals the summary file byte for byte, and it has a `failure` annotation at the specification line and a `warning` annotation at the Go line",
+        "scn.githubintegration.d0dea53fc6ed": "Map comments to a scenario, a requirement, and a file - **WHEN** the head commit's delta specification has review comments on a scenario's `THEN` line, on a requirement's text, and on the `## Purpose` heading, and one reply to the first - **THEN** the first comment and its reply map to the scenario's Verification-ID, the second to the requirement's, and the third is `file` with no Verification-ID",
+        "scn.githubintegration.fbb71effe9e7": "Turn off labels and reject an unknown key - **WHEN** `github.labels` is `false`, and in another project `github.statuses` is set - **THEN** the first publish sends check runs but no label request, and the second exits with code `2` naming `statuses` and sends nothing"
+      }
+    },
+    {
+      "id": "sha256:f170937dfd5116f0092dd930a81df3523c75b3a08892c1186d977c6998435deb",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-03",
+      "via": "agent-confirmed",
+      "revision": "e2cd371976b9167f4541d66a32c7bccbaae1d848",
+      "scope": {
+        "kind": "change",
+        "id": "github-integration"
+      },
+      "reviewDigest": "sha256:84c99f3a90492e43f8dfdd624c0587e64d265144631a988e949dd2c23382298b",
+      "entries": [
+        {
+          "id": "scn.githubintegration.ccf04e052934.unit",
+          "outcome": "approved",
+          "digest": "sha256:30228b99d3f7b25d60220890fb120becc9da451dca7ce169b279a197f424a34c",
+          "scenario": "scn.githubintegration.ccf04e052934",
+          "level": "unit",
+          "rationale": "Conclusion, output text, and annotation mapping are computed from fixture report and summary files; an httptest stand-in records the request bodies so the test compares them exactly."
+        }
+      ],
+      "scenarios": {
+        "scn.githubintegration.ccf04e052934": "Publish a failing change as a failed check with annotations - **WHEN** the report of change `reserve-books` failed with one error on line 12 of its delta specification and one warning on line 40 of a Go file - **THEN** one check run named `Stele / reserve-books` with conclusion `failure` is created on the head commit, its output text equals the summary file byte for byte, and it has a `failure` annotation at the specification line and a `warning` annotation at the Go line"
+      }
+    },
+    {
+      "id": "sha256:b6fb4713cdbcf119eccd79282cf10dad5c0047d41c73cd9f01203ed3501044c4",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-04",
+      "via": "agent-confirmed",
+      "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+      "scope": {
+        "kind": "change",
+        "id": "github-integration"
+      },
+      "reviewDigest": "sha256:c3ca9d616fc6865769a1b3fce8cdb53c6baec0c0fc92a6b006d09c514e57f9f9",
+      "entries": [
+        {
+          "id": "scn.githubintegration.5811ac079828.unit",
+          "outcome": "approved",
+          "digest": "sha256:179ce6f77fa184a88c4133f8108b302a4649293cb639aba1cef548ac43dabdd7",
+          "scenario": "scn.githubintegration.5811ac079828",
+          "level": "unit",
+          "rationale": "Selecting added event files between two commits and building payloads is deterministic; a fixtureGit repository and a recording stand-in prove the dispatch order and the disabled case."
+        }
+      ],
+      "scenarios": {
+        "scn.githubintegration.5811ac079828": "Dispatch the events of a push - **WHEN** a push adds a `plan.approved` event with the start intent and a `review.recorded` event, with dispatch on, and the same push is published once with dispatch off - **THEN** the first publish sends `stele.plan.approved` with `startImplementation` `true` and then `stele.review.recorded`, and the second sends none"
+      }
+    }
+  ]
+}

@@ -62,8 +62,8 @@ func selectApprovalMode(parsed options, command string) (approvalMode, error) {
 		return 0, errors.New("--yes requires --all")
 	case parsed.confirmedInChat && parsed.all:
 		return 0, errors.New("--confirmed-in-chat cannot be combined with --all")
-	case parsed.approvalPolicy.humanOnly() && (parsed.confirmedInChat || !inputIsTerminal()):
-		return 0, errHumanApprovalRequired
+	case (parsed.confirmedInChat || !inputIsTerminal()) && humanOnlyRefusal(parsed) != nil:
+		return 0, humanOnlyRefusal(parsed)
 	case parsed.confirmedInChat && parsed.expectDigest == "":
 		return 0, errConfirmationNeedsDigest(command)
 	case parsed.confirmedInChat:
@@ -113,6 +113,9 @@ func selectPlanApprovalMode(parsed options) (approvalMode, error) {
 // @implements req.planapproval.6a6a86f7f8e4
 // @implements req.planapproval.524b803089d8
 func approveCommand(parsed options, stdout, stderr io.Writer) int {
+	if parsed.start && parsed.noStart {
+		return writeCommandError(stderr, errors.New("--start cannot be combined with --no-start"))
+	}
 	mode, err := selectPlanApprovalMode(parsed)
 	if err != nil {
 		return writeCommandError(stderr, err)
@@ -137,6 +140,7 @@ func approveCommand(parsed options, stdout, stderr io.Writer) int {
 		EvidenceFilter: parsed.evidenceIDs, Capabilities: parsed.capabilities, Targets: parsed.approveTargets,
 		Approver: approver, Date: approvalDate(),
 		Via: choose(mode == approveConfirmedInChat, "agent-confirmed", "cli"), ExpectedDigest: view.snapshot.Digest,
+		StartImplementation: startFlag(parsed),
 	}
 	if !prepareDecision(mode, parsed, view, &request, stdout) {
 		return 0
@@ -156,6 +160,17 @@ func approveCommand(parsed options, stdout, stderr io.Writer) int {
 		}
 	}
 	return 0
+}
+
+// startFlag is the start-implementation intent the command line gives, or
+// nil to leave it to the project default.
+//
+// @implements req.agentevents.cff08479c452
+func startFlag(parsed options) *bool {
+	if !parsed.start && !parsed.noStart {
+		return nil
+	}
+	return &parsed.start
 }
 
 // prepareDecision shows or asks what the mode needs and fills the request.

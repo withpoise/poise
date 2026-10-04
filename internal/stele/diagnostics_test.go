@@ -24,6 +24,9 @@ var notDiagnostics = map[string]bool{
 	"ADVISORY_UNREADABLE": true, "ADVISORY_SCHEMA": true, "ADVISORY_UNKNOWN_FIELD": true, "ADVISORY_LIMIT": true,
 	"ADVISORY_TEXT": true, "ADVISORY_MARKDOWN": true, "ADVISORY_SCOPE": true, "ADVISORY_UNKNOWN_REQUIREMENT": true,
 	"ADVISORY_DUPLICATE_REQUIREMENT": true, "ADVISORY_PATH": true, "ADVISORY_STALE": true,
+	"EVENT_INVALID": true, "XDG_STATE_HOME": true, "GITHUB_TOKEN": true,
+	"GITHUB_API_URL": true, "GITHUB_BASE_REF": true, "GITHUB_SHA": true, "GITHUB_REPOSITORY": true,
+	"GITHUB_EVENT_PATH": true,
 }
 
 // @verifies scn.terminalreport.78fda44eee93.unit

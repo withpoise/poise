@@ -120,7 +120,7 @@ Each run of `check`, `validate`, or `verify` in GitHub Actions appends a Markdow
 
 Stele needs the history back to the merge base, hence `fetch-depth: 0`. With the default shallow checkout, or a base that is not fetched, the summary starts with a line saying the pull request's changes could not be determined and shows every change; the log has a warning, and the exit code is unchanged.
 
-`--summary-file PATH` writes the same summary to a file, which the workflow above posts as one pull request comment and updates on every push; the hidden `<!-- stele-summary -->` marker finds it again. Posting stays in the workflow: Stele never talks to the GitHub API. If you prefer, post the file with `actions/github-script` instead of `gh`.
+`--summary-file PATH` writes the same summary to a file, which the workflow above posts as one pull request comment and updates on every push; the hidden `<!-- stele-summary -->` marker finds it again. Posting the comment stays in the workflow; if you prefer, post the file with `actions/github-script` instead of `gh`. Check runs, review comments, and labels go through [`stele github publish`](#check-runs-review-comments-and-labels), a separate step.
 
 The summary is safe to post and fits GitHub's limits:
 
@@ -130,6 +130,53 @@ The summary is safe to post and fits GitHub's limits:
 - It is byte-identical for identical inputs and has no timings.
 
 Turn the step summary off with `--step-summary=never`. See [Pull request summary](/reference/cli#pull-request-summary) for the details.
+
+### Check runs, review comments, and labels
+
+`stele github publish --from DIR` publishes what the gates wrote to GitHub, in a job of its own that holds only the job token:
+
+```yaml
+  stele-github:
+    needs: stele
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    permissions:
+      checks: write
+      contents: read
+      issues: write
+      packages: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: stele-gate
+          path: ${{ runner.temp }}/stele-gate
+      - run: npx stele github publish --from "$RUNNER_TEMP/stele-gate"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+```
+
+The gate job writes one report and one summary per scope, with the same name, such as `stele check --change NAME --report-file stele-gate/NAME.json --summary-file stele-gate/NAME.md` for each active change, and uploads the folder as the `stele-gate` artifact. Publishing then:
+
+- **Check runs.** One check run per scope on the head commit: conclusion `success` for a passed verdict and `failure` otherwise, the summary as its text, and every finding with a source as an annotation on its specification or code line (50 per request, at most 500). A re-run updates the check run. With check runs you may turn the workflow annotations off with `--annotations=never`.
+- **Review comments.** It reads the pull request's review comments and maps each comment on a specification line to the scenario or requirement whose block holds it, or to the file, or marks it outdated. The mapping is in the publication document (`--json` or `--output-file`); comment bodies are never copied. Review snapshots carry the same blocks as `sourceRange`, so a review UI maps threads the same way.
+- **Labels.** It keeps `stele:plan-approved`, `stele:start-implementation`, `stele:changes-requested`, and `stele:archived` on the pull request in step with the approvals and [agent events](/reference/events) of the changes it touches, and never touches another label. Plan-approved and archived need every touched change; start-implementation and changes-requested need one.
+- **Dispatch.** Labels added with the job token start no other workflow. With `"github": {"dispatch": true}` (and `contents: write`), each event file the push added is also sent as a `repository_dispatch` of type `stele.<kind>`, so a workflow such as a coding agent's can start on `stele.plan.approved`. Deduplicate by the payload's `event`: a re-run dispatches again.
+
+Without `GITHUB_TOKEN`, outside GitHub Actions, or for a pull request from a fork, publishing sends nothing, says why, and exits `0`. `--dry-run` plans everything offline. The token is read only from the environment and replaced with `***` in every message. A failed request does not stop the others; the step then exits `2`. `"github": { "checkRuns", "comments", "labels", "dispatch" }` in `stele.config.json` turns each part on or off.
+
+GitHub state never becomes a Stele decision: a GitHub approval, a label, or a comment approves nothing; labels follow Stele's own approvals and events.
+
+The check run name and title, the label colors and descriptions, and how the comment mapping appears on GitHub are placeholders until the GitHub presentation is designed; the check run text is today's pull request summary.
 
 ## Keeping recordings and screenshots
 

@@ -515,7 +515,7 @@ func (inputs *inputContext) sealReviewed() string {
 	repository := inputs.repositorySet()
 	files := slices.Sorted(maps.Keys(repository.Files))
 	for _, file := range inputs.listTree("openspec", false) {
-		if digestSource(inputs.set)(file) && !isAdvisoryPath(file) {
+		if digestSource(inputs.set)(file) && !isCoordinationPath(file) {
 			files = append(files, file)
 		}
 	}

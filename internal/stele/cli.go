@@ -35,7 +35,8 @@ Usage:
   stele approve [--change ID | --specs] [--evidence ID]... [--scenario ID]... [--requirement ID]... [--level LEVEL]...
                 [--capability NAME]... [--target NAME]...
                 [--show [--group KEY] | --group KEY | --all [--yes | --expect-digest DIGEST] [--skip ID]... |
-                 --confirmed-in-chat --expect-digest DIGEST [--skip ID]...] [--by NAME] [--root PATH]
+                 --confirmed-in-chat --expect-digest DIGEST [--skip ID]...] [--start | --no-start] [--by NAME]
+                [--root PATH]
   stele approvals [--change ID | --specs] [--root PATH] [--json]
   stele archive --change ID [--dry-run | --yes --expect-digest DIGEST |
                 --confirmed-in-chat --expect-digest DIGEST] [--by NAME] [--root PATH] [--json]
@@ -49,6 +50,10 @@ Usage:
   stele project [--outline | --capability ID...] [--root PATH] [--output-file PATH] [--json]
   stele advise --change ID [--phase plan|implementation] [--print-input] [--root PATH] [--json]
   stele advise --record FILE [--change ID] [--phase plan|implementation] [--root PATH] [--json]
+  stele events [--since ID] [--change ID] [--kind KIND]... [--wait [--timeout DURATION]] [--root PATH] [--json]
+  stele annotations [--change ID] [--root PATH] [--json]
+  stele annotations clear [--change ID | --id ID...] [--root PATH] [--json]
+  stele github publish --from DIR [--base REF] [--dry-run] [--output-file PATH] [--root PATH] [--json]
   stele mcp --root PATH
   stele artifacts push [DIGEST...] [--dry-run] [--evidence-file PATH] [--root PATH] [--json]
   stele artifacts url DIGEST [--expires DURATION] [--evidence-file PATH] [--root PATH] [--json]
@@ -112,6 +117,19 @@ stele advise runs the command in advisory.command of stele.config.json with the 
 standard input and stores the model-authored advisory it prints in openspec/changes/ID/advisory/PHASE.json;
 --print-input prints that input instead, and --record stores an advisory produced elsewhere for the current
 review digest. An advisory is guidance for a reviewer and never changes a verdict.
+stele events lists the agent events of the project in order: plan approvals and rejections, review decisions, UI
+approvals, and archives, stored in openspec/changes/ID/events/. --since lists only events after an event ID, and
+--wait waits for the next one, at most --timeout (default 10m, at most 1h). Events never change a verdict.
+stele approve --start records in the plan.approved event that an agent may start implementing after the approval;
+agents.onPlanApproved "start" in stele.config.json makes that the default. stele annotations lists the notes a
+reviewer left for an agent in the browser workspace, held outside the project in the user's state directory, and
+clears them; a note is context for an agent, never a decision, and changes no stage.
+stele github publish runs in GitHub Actions with the job token in GITHUB_TOKEN: it posts one check run per report
+and summary pair in DIR, maps the pull request's review comments on specification lines to Verification-IDs,
+keeps the managed stele: labels in step with the approvals and events of the changes it touches, and, with
+github.dispatch, sends each pushed event as a repository_dispatch. Without a token, outside Actions, or for a
+forked pull request it sends nothing and exits 0; --dry-run plans everything offline. GitHub approvals,
+labels, and comments never become Stele decisions.
 stele lsp runs the language server for editors over standard input and output.
 --report and --evidence are deprecated aliases of --report-file and --evidence-file until 0.2.0.
 
@@ -150,6 +168,8 @@ type options struct {
 	group          string
 	// approvalPolicy is the approval object of stele.config.json.
 	approvalPolicy approvalPolicy
+	// start and noStart are the start-implementation intent of an approval.
+	start, noStart bool
 	// backend is the specification backend selected by the adapter setting.
 	backend        specificationBackend
 	strictVersions bool
@@ -278,7 +298,8 @@ func withVersionCheck(code int, parsed options, stderr io.Writer) int {
 // standaloneCommands parse their own options.
 var standaloneCommands = map[string]func(arguments []string, stdout, stderr io.Writer) int{
 	"lsp": languageServerCommand, "project": projectCommand, "language": languageCommand, "advise": adviseCommand,
-	"sources": sourcesCommand,
+	"sources": sourcesCommand, "events": eventsCommand, "annotations": annotationsCommand,
+	"github": githubCommand,
 }
 
 // @implements req.verify.999a5d082295
@@ -757,6 +778,8 @@ func registerApproveFlags(flags *flag.FlagSet, parsed *options) {
 	flags.Var(listFlag{&parsed.capabilities}, "capability", "capabilities to decide, with the ones below them")
 	flags.Var(listFlag{&parsed.approveTargets}, "target", "targets to decide")
 	flags.StringVar(&parsed.group, "group", "", "decide by capability, requirement, scenario, level, or target")
+	flags.BoolVar(&parsed.start, "start", false, "ask an agent to start implementing after the approval")
+	flags.BoolVar(&parsed.noStart, "no-start", false, "do not ask an agent to start implementing")
 }
 
 // registerUIFlags adds the options of the ui subcommands, and reports

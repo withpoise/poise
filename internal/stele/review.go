@@ -144,16 +144,19 @@ type ReviewEvidence struct {
 
 // ReviewScenario is readable scenario content and the evidence it owns.
 type ReviewScenario struct {
-	ID          string           `json:"id"`
-	Title       string           `json:"title"`
-	Text        string           `json:"text"`
-	Steps       []ScenarioStep   `json:"steps"`
-	Source      Source           `json:"source"`
-	Linkage     string           `json:"linkage"`
-	Execution   string           `json:"execution"`
-	Evidence    []ReviewEvidence `json:"evidence"`
-	HumanReview HumanReviewState `json:"humanReview"`
-	Actions     []ReviewAction   `json:"actions"`
+	ID     string         `json:"id"`
+	Title  string         `json:"title"`
+	Text   string         `json:"text"`
+	Steps  []ScenarioStep `json:"steps"`
+	Source Source         `json:"source"`
+	// SourceRange is where the scenario's block is written; it is left out
+	// of the digest.
+	SourceRange *ReviewSourceRange `json:"sourceRange,omitempty"`
+	Linkage     string             `json:"linkage"`
+	Execution   string             `json:"execution"`
+	Evidence    []ReviewEvidence   `json:"evidence"`
+	HumanReview HumanReviewState   `json:"humanReview"`
+	Actions     []ReviewAction     `json:"actions"`
 	// Sources, Lineage, and Pending are the scenario's provenance; each is
 	// absent when empty.
 	Sources []ReviewSourceRef     `json:"sources,omitempty"`
@@ -164,10 +167,13 @@ type ReviewScenario struct {
 // ReviewRequirement is readable requirement content, the implementation it
 // owns, its ordered implementation flow, and its scenarios.
 type ReviewRequirement struct {
-	ID                 string                   `json:"id"`
-	Title              string                   `json:"title"`
-	Text               string                   `json:"text"`
-	Source             Source                   `json:"source"`
+	ID     string `json:"id"`
+	Title  string `json:"title"`
+	Text   string `json:"text"`
+	Source Source `json:"source"`
+	// SourceRange is where the requirement's block is written; it is left
+	// out of the digest.
+	SourceRange        *ReviewSourceRange       `json:"sourceRange,omitempty"`
 	Links              []ReviewArtifactLink     `json:"links,omitempty"`
 	Linkage            string                   `json:"linkage"`
 	Implementations    []ReviewSource           `json:"implementations"`
@@ -656,7 +662,7 @@ func reviewSnapshotDigest(snapshot ReviewSnapshotV1) string {
 	status := snapshot.Status
 	status.HumanReview = ""
 	// Marshaling strings, integers, booleans, and slices of them cannot fail.
-	plan, implementation := withoutOtherChanges(snapshot)
+	plan, implementation := withoutSourceRanges(withoutOtherChanges(snapshot))
 	content, _ := json.Marshal(reviewDigestInput{
 		SchemaVersion: snapshot.SchemaVersion, Phase: snapshot.Phase, Scope: snapshot.Scope,
 		Selection: snapshot.Selection, InputDigest: snapshot.Repository.InputDigest, Status: status,

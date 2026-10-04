@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 2,
+  "changeId": "github-integration",
+  "scenarios": {
+    "scn.githubintegration.096f7e8490db": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.096f7e8490db.unit",
+          "level": "unit",
+          "rationale": "Every output path goes through one redactor; an httptest stand-in that fails one call and echoes the authorization header, with the planted token, lets the test scan stdout, stderr, the document, and written files in process.",
+          "placement": "internal/stele/github_api_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:a3f56adc0500c9d5ecd2e1a4a99d46c50df74e81f277aebe66cd12fca6d60a62",
+            "via": "agent-confirmed",
+            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
+            "decision": "sha256:4b7b56d156ae89856d7815c58687567970904f9c1e79b5df4d59ede847d0b779"
+          }
+        },
+        {
+          "id": "scn.githubintegration.096f7e8490db.e2e",
+          "level": "e2e",
+          "rationale": "A distinct risk the unit test cannot cover: the installed executable reading the real environment and printing through its real entry point; the built stele against a Node stand-in API with the planted token proves no output of the packaged binary leaks it.",
+          "placement": "tests/cli.test.mts, beside the other installed-CLI tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:afdee798a6354c0b28acbca9be2a90a6d09f692b15874820d890151ba9fd6383",
+            "via": "agent-confirmed",
+            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
+            "decision": "sha256:4b7b56d156ae89856d7815c58687567970904f9c1e79b5df4d59ede847d0b779"
+          }
+        }
+      ]
+    },
+    "scn.githubintegration.15fbd8a6e887": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.15fbd8a6e887.unit",
+          "level": "unit",
+          "rationale": "Reconciliation must only touch managed names; the stand-in starts with a hand-added managed label and another label and records the single removal.",
+          "placement": "internal/stele/github_labels_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:0e1da6bb9b37db6def8f1d256f0acfec35de6bc0703a1d814b3a154952c97100",
+            "via": "agent-confirmed",
+            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
+            "decision": "sha256:4b7b56d156ae89856d7815c58687567970904f9c1e79b5df4d59ede847d0b779"
+          }
+        }
+      ]
+    },
+    "scn.githubintegration.17b1ad3977e5": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.17b1ad3977e5.unit",
+          "level": "unit",
+          "rationale": "Determinism of the planned writes is a byte comparison of two in-process dry runs over fixture reports, events, and a saved event payload, with no server.",
+          "placement": "internal/stele/github_cli_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:899153b862594565855bf4a3a6809f042e1dd48dc6e5e173b99b7d70f1f7b7ea",
+            "via": "agent-confirmed",
+            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
+            "decision": "sha256:4b7b56d156ae89856d7815c58687567970904f9c1e79b5df4d59ede847d0b779"
+          }
+        }
+      ]
+    },
+    "scn.githubintegration.21f5f02fb113": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.21f5f02fb113.unit",
+          "level": "unit",
+          "rationale": "Ranges come from the specification parser and must stay outside the digest; composing a plan snapshot in process and comparing the digest with ranges stripped proves both.",
+          "placement": "internal/stele/review_plan_test.go, beside the plan-phase composer tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:05fccbea25cb182b150c2856431874914bb098f5043e391509d8737cbb447feb",
+            "via": "agent-confirmed",
+            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
+            "decision": "sha256:4b7b56d156ae89856d7815c58687567970904f9c1e79b5df4d59ede847d0b779"
+          }
+        }
+      ]
+    },
+    "scn.githubintegration.2767fba16799": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.2767fba16799.unit",
+          "level": "unit",
+          "rationale": "The risk is GitHub state leaking into decisions; a stand-in reporting an approved review and a label, over a temporary project whose files are hashed before and after, proves the failure check, the removal, and unchanged files.",
+          "placement": "internal/stele/github_labels_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:6a78108d65c169045ff749916608d80a719bddd1fbee56fa96647860813c226c",
+            "via": "agent-confirmed",
+            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
+            "decision": "sha256:4b7b56d156ae89856d7815c58687567970904f9c1e79b5df4d59ede847d0b779"
+          }
+        }
+      ]
+    },
+    "scn.githubintegration.4c4d3c79516d": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.4c4d3c79516d.unit",
+          "level": "unit",
+          "rationale": "Label derivation reads committed events, approvals, and the merge base; a fixtureGit repository with a start approval and a stand-in labels API proves the added labels and untouched others.",
+          "placement": "internal/stele/github_labels_test.go, using fixtureGit",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:e9f73330615c0d6ab822720e337536d73e5c4193081193666235367762fa2ff6",
+            "via": "agent-confirmed",
+            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
+            "decision": "sha256:4b7b56d156ae89856d7815c58687567970904f9c1e79b5df4d59ede847d0b779"
+          }
+        }
+      ]
+    },
+    "scn.githubintegration.5811ac079828": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.5811ac079828.unit",
+          "level": "unit",
+          "rationale": "Selecting added event files between two commits and building payloads is deterministic; a fixtureGit repository and a recording stand-in prove the dispatch order and the disabled case.",
+          "placement": "internal/stele/github_dispatch_test.go, using fixtureGit",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:179ce6f77fa184a88c4133f8108b302a4649293cb639aba1cef548ac43dabdd7",
+            "via": "agent-confirmed",
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:b6fb4713cdbcf119eccd79282cf10dad5c0047d41c73cd9f01203ed3501044c4"
+          }
+        }
+      ]
+    },
+    "scn.githubintegration.5d7be893b57c": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.5d7be893b57c.unit",
+          "level": "unit",
+          "rationale": "The derivation's transitions over successive commits are pure given the repository; two publishes over fixtureGit commits prove the label changes.",
+          "placement": "internal/stele/github_labels_test.go, using fixtureGit",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:b03c08c760cd15aaf207139baea02d0c17a51e83731d3c2af5db1e3a573d7315",
+            "via": "agent-confirmed",
+            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
+            "decision": "sha256:4b7b56d156ae89856d7815c58687567970904f9c1e79b5df4d59ede847d0b779"
+          }
+        }
+      ]
+    },
+    "scn.githubintegration.61c9f62241b3": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.61c9f62241b3.unit",
+          "level": "unit",
+          "rationale": "Batching is arithmetic over the finding list; the stand-in records three requests of at most 50 annotations.",
+          "placement": "internal/stele/github_checks_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:d706e317c2c24a63d8f198ed305531471884dea8353f801017ab790fcad7a3a9",
+            "via": "agent-confirmed",
+            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
+            "decision": "sha256:4b7b56d156ae89856d7815c58687567970904f9c1e79b5df4d59ede847d0b779"
+          }
+        }
+      ]
+    },
+    "scn.githubintegration.8bf93b2caec7": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.8bf93b2caec7.unit",
+          "level": "unit",
+          "rationale": "Outdated detection is a comparison of commit IDs and line presence; the test also scans the document for the planted comment body.",
+          "placement": "internal/stele/github_comments_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:082da1695e4d5d8c060b359956985ddad766a8edeb3672cf71c65cebb3da20fc",
+            "via": "agent-confirmed",
+            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
+            "decision": "sha256:4b7b56d156ae89856d7815c58687567970904f9c1e79b5df4d59ede847d0b779"
+          }
+        }
+      ]
+    },
+    "scn.githubintegration.93597a4cdabf": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.93597a4cdabf.unit",
+          "level": "unit",
+          "rationale": "Graceful absence is a branch on environment variables before any request; the in-process command with a cleared environment and an httptest server that fails the test on any request proves no call, the reason, and exit 0.",
+          "placement": "internal/stele/github_cli_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:2f6b6cda11a9a59b0fb7b39466fd2eca40530d647a17ade1f510475ab0c6d816",
+            "via": "agent-confirmed",
+            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
+            "decision": "sha256:4b7b56d156ae89856d7815c58687567970904f9c1e79b5df4d59ede847d0b779"
+          }
+        }
+      ]
+    },
+    "scn.githubintegration.c4bdc5afe255": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.c4bdc5afe255.unit",
+          "level": "unit",
+          "rationale": "Update instead of create depends on the lookup response; a stateful httptest stand-in holding check runs proves one run after two publishes.",
+          "placement": "internal/stele/github_checks_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:f9377a47da2b7bc98b50a3fb18f7f6c0e3e4736594d5d71c0c77e7ade62637f6",
+            "via": "agent-confirmed",
+            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
+            "decision": "sha256:4b7b56d156ae89856d7815c58687567970904f9c1e79b5df4d59ede847d0b779"
+          }
+        }
+      ]
+    },
+    "scn.githubintegration.ccf04e052934": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.ccf04e052934.unit",
+          "level": "unit",
+          "rationale": "Conclusion, output text, and annotation mapping are computed from fixture report and summary files; an httptest stand-in records the request bodies so the test compares them exactly.",
+          "placement": "internal/stele/github_checks_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:30228b99d3f7b25d60220890fb120becc9da451dca7ce169b279a197f424a34c",
+            "via": "agent-confirmed",
+            "revision": "e2cd371976b9167f4541d66a32c7bccbaae1d848",
+            "decision": "sha256:f170937dfd5116f0092dd930a81df3523c75b3a08892c1186d977c6998435deb"
+          }
+        }
+      ]
+    },
+    "scn.githubintegration.d0dea53fc6ed": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.d0dea53fc6ed.unit",
+          "level": "unit",
+          "rationale": "Mapping is range lookup over parsed specifications plus reply resolution; a fixture specification and a stand-in comments page prove scenario, requirement, file, and reply mapping in process.",
+          "placement": "internal/stele/github_comments_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:384311ea67fb3b2bead93c034c10c286d357109572f77620d608edddd64c0140",
+            "via": "agent-confirmed",
+            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
+            "decision": "sha256:4b7b56d156ae89856d7815c58687567970904f9c1e79b5df4d59ede847d0b779"
+          }
+        }
+      ]
+    },
+    "scn.githubintegration.fbb71effe9e7": {
+      "evidence": [
+        {
+          "id": "scn.githubintegration.fbb71effe9e7.unit",
+          "level": "unit",
+          "rationale": "Strict configuration decoding and per-part gating are in-process branches; the recording stand-in proves no label request and the unknown-key exit code.",
+          "placement": "internal/stele/github_cli_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:0edf0197de8c6c70a3159b88e38c8bfc1737554422418ce266ee058eb6427b93",
+            "via": "agent-confirmed",
+            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
+            "decision": "sha256:4b7b56d156ae89856d7815c58687567970904f9c1e79b5df4d59ede847d0b779"
+          }
+        }
+      ]
+    }
+  }
+}

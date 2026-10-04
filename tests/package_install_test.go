@@ -385,9 +385,9 @@ func requireInstalledMCPReview(t *testing.T, consumerRoot, steleExecutable strin
 		}
 		tools++
 	}
-	wantTools := 8
+	wantTools := 11
 	if os.Getenv("STELE_EMBED_REVIEW_UI") == "1" {
-		wantTools = 9 // stele_open_full_review accompanies the verified renderer.
+		wantTools = 12 // stele_open_full_review accompanies the verified renderer.
 	}
 	if tools != wantTools {
 		t.Fatalf("installed MCP server has %d tools, want %d", tools, wantTools)
