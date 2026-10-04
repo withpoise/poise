@@ -117,8 +117,8 @@ When `github.dispatch` is `true`, publishing SHALL send one `repository_dispatch
 #### Scenario: Dispatch the events of a push
 Verification-ID: scn.githubintegration.5811ac079828
 
-- **WHEN** a push adds a `plan.approved` event with the start intent and a `request.created` event, with dispatch on, and the same push is published once with dispatch off
-- **THEN** the first publish sends `stele.plan.approved` with `startImplementation` `true` and then `stele.request.created`, and the second sends none
+- **WHEN** a push adds a `plan.approved` event with the start intent and a `review.recorded` event, with dispatch on, and the same push is published once with dispatch off
+- **THEN** the first publish sends `stele.plan.approved` with `startImplementation` `true` and then `stele.review.recorded`, and the second sends none
 
 ### Requirement: Keep GitHub state out of Stele decisions
 Verification-ID: req.githubintegration.a312582cf8a9

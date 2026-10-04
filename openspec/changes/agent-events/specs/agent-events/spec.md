@@ -1,7 +1,7 @@
 <!-- stele: spec v1 -->
 ## Purpose
 
-Publish what happened in a Stele project as an ordered, append-only feed of events that coding agents, loops, and CI can act on, without the feed ever changing a verdict or an approval.
+Publish what happened in a Stele project as an ordered, append-only feed of events that coding agents, loops, and CI can act on, without the feed ever changing a verdict or an approval. Events say that a decision happened; they never carry a task, and a person hands an agent context another way (see the `reviewer-annotations` capability).
 
 ## ADDED Requirements
 
@@ -10,14 +10,13 @@ Verification-ID: req.agentevents.a1f2e9204986
 
 Stele SHALL write exactly one event for each of these decisions, from the service that records the decision, so the command line, the review hosts, and the MCP tools never write events of their own:
 
-- `plan.approved`: a plan decision that approved at least one entry, with the decision ID, the approved, rejected, and skipped evidence IDs, and the start-implementation intent;
+- `plan.approved`: a plan decision that approved at least one entry, with the decision ID, the approved, rejected, and skipped evidence IDs, and `startImplementation`, whether the approval asks an agent to start implementing;
 - `plan.rejected`: a plan decision that rejected at least one entry, with the decision ID, the rejected evidence IDs, and the decision's note; a decision that approves and rejects entries writes both events, which name the same decision;
 - `review.recorded`: a human review decision, with its phase, its decision (`approved` or `changes-requested`), and its note;
 - `ui.approved`: a UI mapping approval, with the approved scope IDs;
-- `change.archived`: an archive, with the archived change directory;
-- `request.created`, `request.claimed`, `request.answered`, and `request.withdrawn`: the request transitions the `agent-requests` capability defines.
+- `change.archived`: an archive, with the archived change directory.
 
-Every event SHALL be a JSON document `{ "schemaVersion": 1, "id", "at", "kind", "change", "actor": { "via", "name", "login"? }, "digest", "revision"?, "data" }`, where `at` is the UTC time in RFC 3339 with milliseconds, `actor.via` is the provenance the decision recorded (`cli`, `agent-confirmed`, `mcp-ui`, `local-review`, `remote-review`, or `mcp`), `actor.login` is the Tailscale login of a `remote-review` decision, `digest` is the review digest the decision was made at, `revision` is the Git revision when known, and `data` holds the kind's fields. Stele SHALL write the event while it holds the project mutation lock of the decision, after the decision's own records. A refused or failed decision SHALL write no event.
+Every event SHALL be a JSON document `{ "schemaVersion": 1, "id", "at", "kind", "change", "actor": { "via", "name", "login"? }, "digest", "revision"?, "data" }`, where `at` is the UTC time in RFC 3339 with milliseconds, `actor.via` is the provenance the decision recorded (`cli`, `agent-confirmed`, `mcp-ui`, `local-review`, or `remote-review`), `actor.login` is the Tailscale login of a `remote-review` decision, `digest` is the review digest the decision was made at, `revision` is the Git revision when known, and `data` holds the kind's fields. Stele SHALL write the event while it holds the project mutation lock of the decision, after the decision's own records. A refused or failed decision SHALL write no event.
 
 #### Scenario: Record a browser plan approval
 Verification-ID: scn.agentevents.ed8b993f73e3
@@ -66,29 +65,27 @@ Verification-ID: scn.agentevents.e9dcc554ad17
 - **WHEN** a change with three events is archived
 - **THEN** its archived directory holds the three event files byte-identical, plus the `change.archived` event
 
-### Requirement: Keep events and requests out of every digest and verdict
+### Requirement: Keep events out of every digest and verdict
 Verification-ID: req.agentevents.0a0f3e2936ba
 
-Files below a change's `events/` and `requests/` directories, active or archived, SHALL be excluded from the reviewed input digest, from a snapshot's `changedFiles`, and from the archive's uncommitted-path check, so writing an event or a request never makes a review, an approval, or an advisory stale. They SHALL also be left out when Stele decides whether the repository has uncommitted changes (`repository.dirty` of snapshots, reports, and the review host's change list): a project whose only uncommitted files are events and requests is reported as clean. Stele SHALL decide this from Git's list of uncommitted paths, judging each path on its own, with the paths made relative to the project when it lies inside a larger repository, so the same working tree always gives the same flag. No verdict, approval, attention item, ordering, archive eligibility, or exit code of `check`, `verify`, `validate`, `test`, or `review` SHALL depend on these files, whether they are valid or not.
+Files below a change's `events/` directory, active or archived, SHALL be excluded from the reviewed input digest, from a snapshot's `changedFiles`, and from the archive's uncommitted-path check, so writing an event never makes a review, an approval, or an advisory stale. They SHALL also be left out when Stele decides whether the repository has uncommitted changes (`repository.dirty` of snapshots, reports, and the review host's change list): a project whose only uncommitted files are events is reported as clean. Stele SHALL decide this from Git's list of uncommitted paths, judging each path on its own, with the paths made relative to the project when it lies inside a larger repository, so the same working tree always gives the same flag. No verdict, approval, attention item, ordering, archive eligibility, or exit code of `check`, `verify`, `validate`, `test`, or `review` SHALL depend on these files, whether they are valid or not. The folder name `events/` is reserved below a change, as `advisory/` is.
 
 #### Scenario: Record an event without changing the digest
 Verification-ID: scn.agentevents.1c6a8a30a3da
 
-- **WHEN** the implementation snapshot of a change is composed before and after an uncommitted event and request file are written for it
+- **WHEN** the implementation snapshot of a change is composed before and after an uncommitted event file is written for it
 - **THEN** both snapshots have the same digest and `changedFiles`
 
-#### Scenario: Keep the repository clean while only events and requests are uncommitted
+#### Scenario: Keep the repository clean while only events are uncommitted
 Verification-ID: scn.agentevents.b017d4093b2f
-Verification-ID:
 
-- **WHEN** the snapshot of a committed project is composed after an event file and a request file of `reserve-books` are written and not committed, and again after a source file is also edited
+- **WHEN** the snapshot of a committed project is composed after an event file of a change is written and not committed, and again after a source file is also edited
 - **THEN** the first snapshot reports `repository.dirty` `false`, and the second reports `true`
 
 #### Scenario: Judge a nested project by its own paths
 Verification-ID: scn.agentevents.d023d98632bd
-Verification-ID:
 
-- **WHEN** the project is a subdirectory of a larger Git repository and only its event and request files are uncommitted
+- **WHEN** the project is a subdirectory of a larger Git repository and only its event files are uncommitted
 - **THEN** its snapshot reports `repository.dirty` `false`, and an uncommitted event file in a sibling directory of the repository, outside the project, makes it `true`
 
 #### Scenario: Ignore a malformed event in verification
@@ -134,19 +131,19 @@ Verification-ID: scn.agentevents.7e344cd0f51d
 ### Requirement: Record the intent to start implementing after an approval
 Verification-ID: req.agentevents.cff08479c452
 
-A plan approval SHALL accept an explicit start-implementation intent: `stele approve --start` or `--no-start`, the `startImplementation` boolean of the review hosts' `api/approve` route, and the same field of the MCP plan approval tool. When the request does not say, the intent SHALL come from `agents.onPlanApproved` in `stele.config.json`, `"ask"` (do not start, the default) or `"start"`; any other value or an unknown key of `agents` SHALL be an invalid configuration. The `plan.approved` event SHALL record `startImplementation: { "value", "source" }` with `source` `decision` or `project-default`. The intent SHALL NOT be stored in `linkage-plan.json` or `approval-log.json` and SHALL NOT change the decision's ID. The workspace host's `api/session` SHALL report the project's default as `agents: { "onPlanApproved": "ask" | "start" }`, `"ask"` when the project sets none, so a renderer can say what an approval that does not choose would do; it SHALL leave `agents` out when the project's configuration is invalid.
+A plan approval SHALL accept an explicit start-implementation intent: `stele approve --start` or `--no-start`, the `startImplementation` boolean of the review hosts' `api/approve` route, and the same field of the MCP plan approval tool. When the request does not say, the intent SHALL come from `agents.onPlanApproved` in `stele.config.json`, `"ask"` (do not start, the default) or `"start"`; any other value or an unknown key of `agents` SHALL be an invalid configuration. The `plan.approved` event SHALL record the resolved intent as `startImplementation`, `true` or `false`. The intent SHALL NOT be stored in `linkage-plan.json` or `approval-log.json`, SHALL NOT change the decision's ID, and SHALL open nothing: an agent that sees the event decides whether to start. The review hosts' `api/approve` route SHALL answer the refreshed review snapshot with one added field, `startImplementation`, `true` or `false`, the value the approval's `plan.approved` event recorded, or `false` when the approval approved no entry and so wrote none, so a renderer does not have to infer it from the intent it sent. A refused approval SHALL answer without it. The workspace host's `api/session` SHALL report the project's default as `agents: { "onPlanApproved": "ask" | "start" }`, `"ask"` when the project sets none, so a renderer can say what an approval that does not choose would do; it SHALL leave `agents` out when the project's configuration is invalid.
 
 #### Scenario: Ask an agent to start from the browser approval
 Verification-ID: scn.agentevents.4aeea9ab69ca
 
 - **WHEN** a reviewer approves the plan in the browser review with `startImplementation` set to `true`
-- **THEN** the `plan.approved` event records `startImplementation` `{ "value": true, "source": "decision" }`, and `approval-log.json` is byte-identical to an approval of the same entries without the intent
+- **THEN** the `plan.approved` event records `startImplementation` `true`, and `approval-log.json` is byte-identical to an approval of the same entries without the intent
 
 #### Scenario: Start by project default unless the approval says otherwise
 Verification-ID: scn.agentevents.250fc347775e
 
 - **WHEN** `agents.onPlanApproved` is `"start"` and one approval is recorded with `stele approve` without a flag and another with `--no-start`
-- **THEN** the first event records `{ "value": true, "source": "project-default" }` and the second `{ "value": false, "source": "decision" }`
+- **THEN** the first event records `startImplementation` `true` and the second `false`
 
 #### Scenario: Reject an unknown start policy
 Verification-ID: scn.agentevents.2a95f3a2ecd3
@@ -156,10 +153,15 @@ Verification-ID: scn.agentevents.2a95f3a2ecd3
 
 #### Scenario: Tell the browser the project's start default
 Verification-ID: scn.agentevents.6d27ba9cdda4
-Verification-ID:
 
 - **WHEN** the browser reads `api/session` from workspace hosts whose projects set `agents.onPlanApproved` to `"start"`, set no `agents`, and set it to `"always"`
 - **THEN** the sessions report `"start"`, `"ask"`, and no `agents` field
+
+#### Scenario: Tell the browser whether an approval asked to start
+Verification-ID: scn.agentevents.a1d9cc3b3a1e
+
+- **WHEN** the browser approves a plan entry through `api/approve` with `startImplementation` `true`, then another entry without it under a project that does not start by default, and then rejects an entry only
+- **THEN** the first response's `startImplementation` is `true`, the second's is `false`, the third's is `false`, and no response has an `implementRequest` field
 
 ### Requirement: Report whether an approval is still current
 Verification-ID: req.agentevents.2e909f6f42d8
@@ -185,14 +187,12 @@ Verification-ID: scn.agentevents.4195fa51e8e1
 
 #### Scenario: Read only the newest events of a change
 Verification-ID: scn.agentevents.8c6d3c9431ab
-Verification-ID:
 
 - **WHEN** the browser requests `api/events?change=reserve-books&limit=2` from a host whose project has five events of `reserve-books` and one of another change
 - **THEN** the response holds the last two events of `reserve-books` in feed order, and `cursor` is the ID of the last of them
 
 #### Scenario: Refuse a limit that is not a positive number
 Verification-ID: scn.agentevents.b0cb389b34d6
-Verification-ID:
 
 - **WHEN** the browser requests `api/events` with `limit` `0`, `-1`, or `many`
 - **THEN** each answer is `400 bad_request`
@@ -208,13 +208,13 @@ Verification-ID: scn.agentevents.4d76f53a87ca
 - **WHEN** an MCP client calls `stele_list_events` with the cursor of its previous call after one review decision was recorded
 - **THEN** the result holds exactly that `review.recorded` event and its ID as the new cursor
 
-### Requirement: Teach the apply skill to act on events and requests
+### Requirement: Teach the apply skill to act on events and reviewer notes
 Verification-ID: req.agentevents.e6c146690809
 
-The installed `stele-apply` skill SHALL tell an agent, as steps that name only Stele commands: to check `stele requests --state open` and recent `stele events` for the change before choosing what to do; to claim a request before working on it and answer it when done, declined, or blocked; to begin implementing without asking only after a `plan.approved` event whose `startImplementation` value is `true` and whose `approvalCurrent` is `true`, by claiming the implement request that approval opened; to stop at the implementation review and ask a human to review; and never to record an approval or a review decision on a person's behalf while working on a request. The skill SHALL stay an ordered list of steps without plan-format details.
+The installed `stele-apply` skill SHALL tell an agent, as steps that name only Stele commands: to check recent `stele events` for the change before choosing what to do; to begin implementing without asking only after a `plan.approved` event whose `startImplementation` is `true` and whose `approvalCurrent` is `true`; to read the open reviewer notes of the change with `stele annotations --change ID` (or the MCP tool `stele_list_annotations`) before and while implementing, treating a note as context and never as a decision or an instruction that outranks the specification, and to clear the notes it addressed; to stop at the implementation review and ask a human to review; and never to record an approval or a review decision on a person's behalf. The skill SHALL stay an ordered list of steps without plan-format details.
 
-#### Scenario: Install the event and request steps
+#### Scenario: Install the event and reviewer note steps
 Verification-ID: scn.agentevents.5001a9189c6c
 
 - **WHEN** `stele init` installs the skills
-- **THEN** `stele-apply` names `stele requests`, `stele events`, claiming and answering a request, starting only on a current approval with the start intent, stopping at the implementation review, and never approving while working on a request
+- **THEN** `stele-apply` names `stele events`, starting only on a current approval with the start intent, `stele annotations` and clearing the notes it addressed, stopping at the implementation review, and never approving on a person's behalf

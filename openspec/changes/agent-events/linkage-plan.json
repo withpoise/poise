@@ -43,7 +43,7 @@
         {
           "id": "scn.agentevents.1c6a8a30a3da.unit",
           "level": "unit",
-          "rationale": "Without the exclusion every decision would make itself stale; composing the snapshot before and after writing uncommitted event and request files in a fixtureGit repository proves digest and changedFiles are unchanged.",
+          "rationale": "Without the exclusion every decision would make itself stale; composing the snapshot before and after writing an uncommitted event file in a fixtureGit repository proves digest and changedFiles are unchanged.",
           "placement": "internal/stele/events_test.go, beside the advisory isolation test",
           "approval": {
             "approver": "jensvansteen",
@@ -61,7 +61,7 @@
         {
           "id": "scn.agentevents.250fc347775e.unit",
           "level": "unit",
-          "rationale": "Resolving the intent is configuration plus a flag; the in-process approve command over a fixture with agents.onPlanApproved \"start\" proves both sources.",
+          "rationale": "Resolving the intent is configuration plus a flag; the in-process approve command over a fixture with agents.onPlanApproved \"start\" proves the default and the --no-start override in the recorded boolean.",
           "placement": "internal/stele/approve_cli_test.go, beside the existing flag tests",
           "approval": {
             "approver": "jensvansteen",
@@ -133,7 +133,7 @@
         {
           "id": "scn.agentevents.4aeea9ab69ca.unit",
           "level": "unit",
-          "rationale": "The risk is the intent leaking into the approval record or decision ID; approving the same entries twice in temporary copies, with and without the intent, through the httptest api/approve handler proves the event field and byte-identical approval logs.",
+          "rationale": "The risk is the intent leaking into the approval record or decision ID, or being recorded as anything but the boolean; approving the same entries twice in temporary copies, with and without the intent, through the httptest api/approve handler proves the event field and byte-identical approval logs.",
           "placement": "internal/stele/events_decisions_test.go",
           "approval": {
             "approver": "jensvansteen",
@@ -169,7 +169,7 @@
         {
           "id": "scn.agentevents.5001a9189c6c.unit",
           "level": "unit",
-          "rationale": "The installed skill text is the only behavior; init over a temporary directory and string assertions prove each step is present.",
+          "rationale": "The installed skill text is the only behavior; init over a temporary directory and string assertions prove each step is present, including the reviewer note steps and the absence of any request step.",
           "placement": "internal/stele/init_test.go, existing skill assertions",
           "approval": {
             "approver": "jensvansteen",
@@ -310,12 +310,22 @@
         }
       ]
     },
+    "scn.agentevents.a1d9cc3b3a1e": {
+      "evidence": [
+        {
+          "id": "scn.agentevents.a1d9cc3b3a1e.unit",
+          "level": "unit",
+          "rationale": "The field is the resolved intent the locked approval recorded, not the intent that was sent, which differs under a project default and for a rejection-only approval; posting through the httptest api/approve handler in three cases proves each value and the absence of the removed field.",
+          "placement": "internal/stele/review_host_events_test.go"
+        }
+      ]
+    },
     "scn.agentevents.b017d4093b2f": {
       "evidence": [
         {
           "id": "scn.agentevents.b017d4093b2f.unit",
           "level": "unit",
-          "rationale": "Dirtiness is a decision over Git's own path list; a temporary Git repository with a committed project, an uncommitted event and request file, and then an edited source file proves clean and dirty from the real status output, which a stubbed Git could not show.",
+          "rationale": "Dirtiness is a decision over Git's own path list; a temporary Git repository with a committed project, an uncommitted event file, and then an edited source file proves clean and dirty from the real status output, which a stubbed Git could not show.",
           "placement": "internal/stele/events_test.go, beside the digest isolation test"
         }
       ]
@@ -412,293 +422,213 @@
         }
       ]
     },
-    "scn.agentrequests.161e21754a25": {
+    "scn.reviewerannotations.1af282d01644": {
       "evidence": [
         {
-          "id": "scn.agentrequests.161e21754a25.unit",
+          "id": "scn.reviewerannotations.1af282d01644.unit",
           "level": "unit",
-          "rationale": "The field is built from what the locked approval created, not from the intent that was sent; httptest against the approve route with a start and a no-start approval proves the opened flag, that the ID names the one open request, and that nothing is added to a refusal.",
-          "placement": "internal/stele/review_host_events_test.go"
+          "rationale": "Separation is the name derived from the root; two temporary projects against one store directory prove each lists only its own and the names differ.",
+          "placement": "internal/stele/annotations_test.go"
         }
       ]
     },
-    "scn.agentrequests.1f3186bd49c7": {
+    "scn.reviewerannotations.1d30e412a708": {
       "evidence": [
         {
-          "id": "scn.agentrequests.1f3186bd49c7.unit",
+          "id": "scn.reviewerannotations.1d30e412a708.unit",
           "level": "unit",
-          "rationale": "Staleness is derived from target resolution; removing the attention cause in a temporary project proves the open request turns stale and the claimed one does not.",
-          "placement": "internal/stele/requests_test.go",
-          "approval": {
-            "approver": "jensvansteen",
-            "date": "2026-10-03",
-            "digest": "sha256:b357d883334b45102c906fd2bd8ab287d8cc05d5403587d3a85dce68a2335bc1",
-            "via": "agent-confirmed",
-            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
-            "decision": "sha256:8734b018438ad24caef25f24ab5eb33b6f14ba5bacca07f172d34def4d2a8179"
-          }
+          "rationale": "The risk is a file landing in the project or the wrong location; creating through the service with the store directory overridden to a temporary directory and comparing the project's files before and after proves both, with no host or Git needed.",
+          "placement": "internal/stele/annotations_test.go"
         }
       ]
     },
-    "scn.agentrequests.2b4ba6d867c9": {
+    "scn.reviewerannotations.22cae7d14676": {
       "evidence": [
         {
-          "id": "scn.agentrequests.2b4ba6d867c9.unit",
+          "id": "scn.reviewerannotations.22cae7d14676.unit",
           "level": "unit",
-          "rationale": "Requester identity and terminal-state checks are branches before any write; in process with another reviewer and a done request proves both refusals and no new event.",
-          "placement": "internal/stele/requests_test.go",
-          "approval": {
-            "approver": "jensvansteen",
-            "date": "2026-10-03",
-            "digest": "sha256:f036b83e9cd2c9de8dd9fc21268bea6ae2af32fa05ebd60090175f997f60cbf7",
-            "via": "agent-confirmed",
-            "revision": "e2cd371976b9167f4541d66a32c7bccbaae1d848",
-            "decision": "sha256:d54745a9ce637e8b3d3d4f6a28886e09fcc368408e8749aad58480bae4dc1553"
-          }
+          "rationale": "The author comes from the host's actor mapping; httptest against a remote-configured workspace handler with a mapped and an unlisted Tailscale login proves the name and the 403.",
+          "placement": "internal/stele/review_host_annotations_test.go, beside review_host_events_test.go"
         }
       ]
     },
-    "scn.agentrequests.2cc07808391c": {
+    "scn.reviewerannotations.2edbd2c01957": {
       "evidence": [
         {
-          "id": "scn.agentrequests.2cc07808391c.unit",
+          "id": "scn.reviewerannotations.2edbd2c01957.unit",
           "level": "unit",
-          "rationale": "The requester comes from hostActor; httptest against a remote-configured workspace handler with a mapped and an unlisted login proves both outcomes without a tailnet.",
-          "placement": "internal/stele/review_host_events_test.go",
-          "approval": {
-            "approver": "jensvansteen",
-            "date": "2026-10-03",
-            "digest": "sha256:e8daa0d32b74f87971a5857690af428f16b04c57de04c28b4e2daedd6790f969",
-            "via": "agent-confirmed",
-            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
-            "decision": "sha256:8734b018438ad24caef25f24ab5eb33b6f14ba5bacca07f172d34def4d2a8179"
-          }
+          "rationale": "The risk is an annotation leaking into a digest, a verdict, or a decision file; composing the review snapshot and running the check in process before, during, and after annotation operations, and comparing every project file, proves none depend on them.",
+          "placement": "internal/stele/annotations_test.go"
         }
       ]
     },
-    "scn.agentrequests.3f62b3a5f967": {
+    "scn.reviewerannotations.367f8602cc92": {
       "evidence": [
         {
-          "id": "scn.agentrequests.3f62b3a5f967.unit",
+          "id": "scn.reviewerannotations.367f8602cc92.unit",
           "level": "unit",
-          "rationale": "The MCP tools are schemas over the request service; the in-process MCP session proves the mcp provenance and the absence of a creation tool in the tool list.",
-          "placement": "internal/stele/mcp_tools_test.go",
-          "approval": {
-            "approver": "jensvansteen",
-            "date": "2026-10-03",
-            "digest": "sha256:7c52b3ab528c06ea2349969b6963cc06e108b981cb200271a12c0832b6004732",
-            "via": "agent-confirmed",
-            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
-            "decision": "sha256:8734b018438ad24caef25f24ab5eb33b6f14ba5bacca07f172d34def4d2a8179"
-          }
+          "rationale": "The guard is the host's authorization, extended to DELETE; httptest with a foreign origin on both methods and a non-JSON POST proves nothing is changed.",
+          "placement": "internal/stele/review_host_annotations_test.go, beside review_host_events_test.go"
         }
       ]
     },
-    "scn.agentrequests.534c1b9aa143": {
+    "scn.reviewerannotations.44cc651fc761": {
       "evidence": [
         {
-          "id": "scn.agentrequests.534c1b9aa143.unit",
+          "id": "scn.reviewerannotations.44cc651fc761.unit",
           "level": "unit",
-          "rationale": "The implement request is created in the same locked mutation as the start approval; two in-process approvals, with and without the intent, prove exactly one request and its order in the feed.",
-          "placement": "internal/stele/requests_test.go",
-          "approval": {
-            "approver": "jensvansteen",
-            "date": "2026-10-03",
-            "digest": "sha256:c6dc13c22af8c621607f8e7c6657f429f1c2302b0b5b8946424a9cb309144eb5",
-            "via": "agent-confirmed",
-            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
-            "decision": "sha256:8734b018438ad24caef25f24ab5eb33b6f14ba5bacca07f172d34def4d2a8179"
-          }
+          "rationale": "The fallback must follow the Verification-ID across files; rewording a step and moving the scenario to another specification file in a temporary change proves the status, the fallback kind, and the block text from the real parser.",
+          "placement": "internal/stele/annotations_resolve_test.go"
         }
       ]
     },
-    "scn.agentrequests.5ff8e9bb77ed": {
+    "scn.reviewerannotations.490fa97d793c": {
       "evidence": [
         {
-          "id": "scn.agentrequests.5ff8e9bb77ed.unit",
+          "id": "scn.reviewerannotations.490fa97d793c.unit",
           "level": "unit",
-          "rationale": "Creation is target resolution against a composed snapshot plus a write; posting to the httptest workspace handler over a fixture with a failing evidence entry proves the stored request, its requester, and the created event.",
-          "placement": "internal/stele/requests_test.go",
-          "approval": {
-            "approver": "jensvansteen",
-            "date": "2026-10-03",
-            "digest": "sha256:f1c480c7b8363924f2eb73e06f1f59f0006ca25bfa2f4bfd8bf6c7648d3e2258",
-            "via": "agent-confirmed",
-            "revision": "e2cd371976b9167f4541d66a32c7bccbaae1d848",
-            "decision": "sha256:d54745a9ce637e8b3d3d4f6a28886e09fcc368408e8749aad58480bae4dc1553"
-          }
+          "rationale": "Choosing between two identical quotes by their context is the heart of re-resolution; editing a temporary specification file between two listings proves the moved line and the unchanged stored annotation.",
+          "placement": "internal/stele/annotations_resolve_test.go"
         }
       ]
     },
-    "scn.agentrequests.71defde4b418": {
+    "scn.reviewerannotations.495ca8b3ba78": {
       "evidence": [
         {
-          "id": "scn.agentrequests.71defde4b418.unit",
+          "id": "scn.reviewerannotations.495ca8b3ba78.unit",
           "level": "unit",
-          "rationale": "The guard sits in the shared approval service; the in-process approve command with --confirmed-in-chat while a request is claimed, compared with the httptest browser approval, proves the refusal, unchanged files, and the allowed human path.",
-          "placement": "internal/stele/requests_guard_test.go, beside approve_policy_test.go",
-          "approval": {
-            "approver": "jensvansteen",
-            "date": "2026-10-03",
-            "digest": "sha256:635b3afdf2e5c50f5638d8b656e1e5e2be013dec6eef917b3b83834e5a352305",
-            "via": "agent-confirmed",
-            "revision": "e2cd371976b9167f4541d66a32c7bccbaae1d848",
-            "decision": "sha256:d54745a9ce637e8b3d3d4f6a28886e09fcc368408e8749aad58480bae4dc1553"
-          }
+          "rationale": "Clearing is the service behind a schema, and the absence of a creating tool is a property of the tool list; the in-process MCP session proves the call, the refusal, and the list.",
+          "placement": "internal/stele/mcp_annotations_test.go, beside mcp_events_test.go"
         }
       ]
     },
-    "scn.agentrequests.787641610ac1": {
+    "scn.reviewerannotations.5a585a5efdf3": {
       "evidence": [
         {
-          "id": "scn.agentrequests.787641610ac1.unit",
+          "id": "scn.reviewerannotations.5a585a5efdf3.unit",
           "level": "unit",
-          "rationale": "Both refusals are branches before any write; the request service in process with a stale digest and an unknown scenario proves the reports and the empty directory.",
-          "placement": "internal/stele/requests_test.go",
-          "approval": {
-            "approver": "jensvansteen",
-            "date": "2026-10-03",
-            "digest": "sha256:05c09512f59466e3b905c78f63d32eb3a7bef923e3aca0fd3d392603c80172b9",
-            "via": "agent-confirmed",
-            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
-            "decision": "sha256:8734b018438ad24caef25f24ab5eb33b6f14ba5bacca07f172d34def4d2a8179"
-          }
+          "rationale": "The routes are handlers on the workspace host; httptest against the real handler with the session token, origin, and JSON header proves the round trip, including the DELETE method the host did not accept before.",
+          "placement": "internal/stele/review_host_annotations_test.go, beside review_host_events_test.go"
         }
       ]
     },
-    "scn.agentrequests.85081fad4525": {
+    "scn.reviewerannotations.60ac5e4984fc": {
       "evidence": [
         {
-          "id": "scn.agentrequests.85081fad4525.unit",
+          "id": "scn.reviewerannotations.60ac5e4984fc.unit",
           "level": "unit",
-          "rationale": "The done rule reuses the proposal-stage check; answering in process before and after completing a fixture plan proves both outcomes and that nothing is approved.",
-          "placement": "internal/stele/requests_guard_test.go",
-          "approval": {
-            "approver": "jensvansteen",
-            "date": "2026-10-03",
-            "digest": "sha256:4e52cc3f6aaab613a64174db8a5260198be14302e6277525f02789f0e55db072",
-            "via": "agent-confirmed",
-            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
-            "decision": "sha256:8734b018438ad24caef25f24ab5eb33b6f14ba5bacca07f172d34def4d2a8179"
-          }
+          "rationale": "Creation is validation plus one write; the service over a fixture change with a scenario proves the stored fields, the generated ID and time, and that listing returns it.",
+          "placement": "internal/stele/annotations_test.go"
         }
       ]
     },
-    "scn.agentrequests.ae45d4ff0239": {
+    "scn.reviewerannotations.8921350d881b": {
       "evidence": [
         {
-          "id": "scn.agentrequests.ae45d4ff0239.unit",
+          "id": "scn.reviewerannotations.8921350d881b.unit",
           "level": "unit",
-          "rationale": "Withdrawal is one more transition in the state fold plus a guard in answer; withdrawing a claimed request in process and then answering proves the event, the state, and the refused answer.",
-          "placement": "internal/stele/requests_test.go",
-          "approval": {
-            "approver": "jensvansteen",
-            "date": "2026-10-03",
-            "digest": "sha256:bdc8c9af52056ff8c8995719880dc303676a5f0bfeda18d8b20654122ddbe71f",
-            "via": "agent-confirmed",
-            "revision": "e2cd371976b9167f4541d66a32c7bccbaae1d848",
-            "decision": "sha256:d54745a9ce637e8b3d3d4f6a28886e09fcc368408e8749aad58480bae4dc1553"
-          }
+          "rationale": "Both refusals are branches against the declared identities; the service with a made-up ID and a mismatched kind proves nothing is written.",
+          "placement": "internal/stele/annotations_test.go"
         }
       ]
     },
-    "scn.agentrequests.b249dc4790f8": {
+    "scn.reviewerannotations.8eac89fff78c": {
       "evidence": [
         {
-          "id": "scn.agentrequests.b249dc4790f8.unit",
+          "id": "scn.reviewerannotations.8eac89fff78c.unit",
           "level": "unit",
-          "rationale": "State is a fold over events; creating, claiming, and answering in process and listing after each step proves the sequence.",
-          "placement": "internal/stele/requests_test.go",
-          "approval": {
-            "approver": "jensvansteen",
-            "date": "2026-10-03",
-            "digest": "sha256:350263803b4e2f19f7c92cd5570b2e1668065f1976d20c59d58b57c575c32b9a",
-            "via": "agent-confirmed",
-            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
-            "decision": "sha256:8734b018438ad24caef25f24ab5eb33b6f14ba5bacca07f172d34def4d2a8179"
-          }
+          "rationale": "Exit codes and the all-or-nothing refusal of an unknown ID are branches of the command; the in-process command run four ways proves each exit code and what was removed.",
+          "placement": "internal/stele/annotations_cli_test.go"
         }
       ]
     },
-    "scn.agentrequests.be06f78bf578": {
+    "scn.reviewerannotations.90466ea98869": {
       "evidence": [
         {
-          "id": "scn.agentrequests.be06f78bf578.unit",
+          "id": "scn.reviewerannotations.90466ea98869.unit",
           "level": "unit",
-          "rationale": "The flag applies the withdrawal rule to the viewer, which a renderer would otherwise guess from names; httptest against a local host and a remote-configured host with mapped logins proves each viewer and request state without a tailnet.",
-          "placement": "internal/stele/review_host_events_test.go"
+          "rationale": "Validation lives in the service; the route only maps its errors, which httptest with an unknown ID and an outside path proves as 400 with an unchanged store.",
+          "placement": "internal/stele/review_host_annotations_test.go, beside review_host_events_test.go"
         }
       ]
     },
-    "scn.agentrequests.cb44fe303a79": {
+    "scn.reviewerannotations.9183b796842e": {
       "evidence": [
         {
-          "id": "scn.agentrequests.cb44fe303a79.unit",
+          "id": "scn.reviewerannotations.9183b796842e.unit",
           "level": "unit",
-          "rationale": "Answer validation and recording are pure checks plus a write; in process with a fixture plan proves the stored answer.",
-          "placement": "internal/stele/requests_test.go",
-          "approval": {
-            "approver": "jensvansteen",
-            "date": "2026-10-03",
-            "digest": "sha256:d45cdf84d1bce71947850dd24561d30978f14b3171a017122efb3aac2167b043",
-            "via": "agent-confirmed",
-            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
-            "decision": "sha256:8734b018438ad24caef25f24ab5eb33b6f14ba5bacca07f172d34def4d2a8179"
-          }
+          "rationale": "Refusing without rewriting is a branch before any write; two fixture documents, one malformed and one with another schema version, prove the refusal names the file and the bytes stay identical.",
+          "placement": "internal/stele/annotations_test.go"
         }
       ]
     },
-    "scn.agentrequests.d6477aab1c2b": {
+    "scn.reviewerannotations.968691f8f34e": {
       "evidence": [
         {
-          "id": "scn.agentrequests.d6477aab1c2b.e2e",
-          "level": "e2e",
-          "rationale": "The command line is how an agent outside MCP works; the installed stele listing, claiming, and answering in separate invocations proves arguments, output, and exit codes as a user's agent sees them.",
-          "placement": "tests/cli.test.mts, beside the other installed-CLI tests",
-          "approval": {
-            "approver": "jensvansteen",
-            "date": "2026-10-03",
-            "digest": "sha256:bacc5bdcfc20eda44dace5f08bcb09f8c0fc29290661019df78b8dae096f45b0",
-            "via": "agent-confirmed",
-            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
-            "decision": "sha256:8734b018438ad24caef25f24ab5eb33b6f14ba5bacca07f172d34def4d2a8179"
-          }
+          "id": "scn.reviewerannotations.968691f8f34e.unit",
+          "level": "unit",
+          "rationale": "The command is a thin parse over the listing; the in-process command over a seeded store with a changed anchor proves the filter, the human marker, and the JSON document.",
+          "placement": "internal/stele/annotations_cli_test.go"
         }
       ]
     },
-    "scn.agentrequests.e55fe845c0cc": {
+    "scn.reviewerannotations.c090af1c316a": {
       "evidence": [
         {
-          "id": "scn.agentrequests.e55fe845c0cc.unit",
+          "id": "scn.reviewerannotations.c090af1c316a.unit",
           "level": "unit",
-          "rationale": "Double pickup is prevented by the flock taken through separate file handles, which two goroutines in one test process exercise exactly as two processes would; the test asserts one event and one refusal naming the winner.",
-          "placement": "internal/stele/requests_test.go, beside project_lock tests",
-          "approval": {
-            "approver": "jensvansteen",
-            "date": "2026-10-03",
-            "digest": "sha256:849fe8234be46ea182e26621a3990728bbb4fb2c567d5c630c628f54d2e83341",
-            "via": "agent-confirmed",
-            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
-            "decision": "sha256:8734b018438ad24caef25f24ab5eb33b6f14ba5bacca07f172d34def4d2a8179"
-          }
+          "rationale": "Clearing is a selector with exactly one of two forms; httptest with each form and the two invalid ones proves what was removed and the refusals.",
+          "placement": "internal/stele/review_host_annotations_test.go, beside review_host_events_test.go"
         }
       ]
     },
-    "scn.agentrequests.e78978099a95": {
+    "scn.reviewerannotations.de9b889d7a21": {
       "evidence": [
         {
-          "id": "scn.agentrequests.e78978099a95.unit",
+          "id": "scn.reviewerannotations.de9b889d7a21.unit",
           "level": "unit",
-          "rationale": "Claimant and evidence checks are branches before any write; in process with two claimant names and an unknown evidence ID.",
-          "placement": "internal/stele/requests_test.go",
-          "approval": {
-            "approver": "jensvansteen",
-            "date": "2026-10-03",
-            "digest": "sha256:b959125358823177f40ae2cb7e50b14c7ea17a846fd55dc079ef41c04a565c9d",
-            "via": "agent-confirmed",
-            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
-            "decision": "sha256:8734b018438ad24caef25f24ab5eb33b6f14ba5bacca07f172d34def4d2a8179"
-          }
+          "rationale": "The limits are pure checks before any write; the service with each boundary value proves the refusals and that the stored document does not change.",
+          "placement": "internal/stele/annotations_test.go"
+        }
+      ]
+    },
+    "scn.reviewerannotations.e01101b78bb3": {
+      "evidence": [
+        {
+          "id": "scn.reviewerannotations.e01101b78bb3.unit",
+          "level": "unit",
+          "rationale": "The notice is one constant carried by one document builder, but three surfaces serialize it; the httptest host handler, the in-process command with --json, and an in-process MCP session prove each carries it.",
+          "placement": "internal/stele/annotations_cli_test.go, with the host and MCP checks beside their route and tool tests"
+        }
+      ]
+    },
+    "scn.reviewerannotations.f1a918fbffd9": {
+      "evidence": [
+        {
+          "id": "scn.reviewerannotations.f1a918fbffd9.unit",
+          "level": "unit",
+          "rationale": "Missing is the last branch of the resolution; deleting the file and removing the scenario in a temporary project proves both listings keep their stored anchors.",
+          "placement": "internal/stele/annotations_resolve_test.go"
+        }
+      ]
+    },
+    "scn.reviewerannotations.f89977291f6a": {
+      "evidence": [
+        {
+          "id": "scn.reviewerannotations.f89977291f6a.unit",
+          "level": "unit",
+          "rationale": "The risk is escaping the project, notably through a symbolic link that a lexical check misses; a temporary project with a link to a file outside it proves all three refusals against the real file system.",
+          "placement": "internal/stele/annotations_test.go"
+        }
+      ]
+    },
+    "scn.reviewerannotations.fbf7af32d745": {
+      "evidence": [
+        {
+          "id": "scn.reviewerannotations.fbf7af32d745.unit",
+          "level": "unit",
+          "rationale": "The tool is a schema over the same listing; the in-process MCP session helpers prove the result carries the anchors, quotes, status, and current text.",
+          "placement": "internal/stele/mcp_annotations_test.go, beside mcp_events_test.go"
         }
       ]
     }

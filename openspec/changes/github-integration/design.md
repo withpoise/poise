@@ -3,7 +3,7 @@
 See proposal.md for motivation. What exists:
 
 - `stele check|validate|verify` write a JSON report (`--report-file`), a Markdown pull request summary (`--summary-file`, `--summary-base`, `--step-summary`), and workflow-command annotations (`--annotations github`). `scripts/check-changes.mjs` writes one summary per active change to `artifacts/pr-summary/`, and the `pr-summary` job posts them as one comment with `gh api` and only the job token. Gates run on the self-hosted `stele-mac` runners; forked pull requests never reach them.
-- `agent-events` (this change depends on it) adds the committed event feed below each change, derived `approvalCurrent`, and requests. Events are notifications; authority stays in `linkage-plan.json`/`approval-log.json` and the review record.
+- `agent-events` (this change depends on it) adds the committed event feed below each change, and derived `approvalCurrent`. Events are notifications; authority stays in `linkage-plan.json`/`approval-log.json` and the review record.
 - Core already makes outbound HTTP with the standard library and no SDK (`artifacts_push.go`, SigV4 to S3-compatible storage), with credentials only from the environment.
 - `stele-ui` `github-backed-review` reads threads with the user's `gh` in the review UI host and maps them to requirements "only through snapshot-supplied line ranges"; it raised the missing ranges as a Stele contract gap (its task 1.2), and plans a user-confirmed `stele:plan-approved` label.
 - Jens will design the GitHub-facing presentation (2026-10-03). This change is plumbing and data.
