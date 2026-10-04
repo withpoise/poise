@@ -62,6 +62,19 @@ var languageMemo sync.Map
 // @implements req.languageadapters.42c0184a939c
 // @implements req.verify.43d1d0d9f883
 func analyzeLanguages(repo repoFiles, root string) (languageScan, error) {
+	type analysed struct {
+		scan languageScan
+		err  error
+	}
+	// Every scope of a composition sees the same sources.
+	result := memoized(repo, "analyzeLanguages\x00"+root, func() analysed {
+		scan, err := analyzeLanguagesOnce(repo, root)
+		return analysed{scan: scan, err: err}
+	})
+	return result.scan, result.err
+}
+
+func analyzeLanguagesOnce(repo repoFiles, root string) (languageScan, error) {
 	scan := languageScan{behavioral: []Anchor{}, ui: []Anchor{}, adapters: []EvidenceLanguageAdapter{}}
 	set, err := resolveLanguageAdapters(repo, root)
 	if err != nil {

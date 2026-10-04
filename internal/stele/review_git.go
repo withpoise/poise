@@ -10,8 +10,8 @@ import (
 
 // reviewChangedFiles reports saved-worktree changes relative to the local
 // default-branch merge base. Missing local Git context is not an error.
-func reviewChangedFiles(root string, scope ReviewScope) []ReviewChangedFile {
-	changes := reviewChangeSet(root, scope)
+func reviewChangedFiles(files repoFiles, root string, scope ReviewScope) []ReviewChangedFile {
+	changes := reviewChangeSetFrom(files, root, scope)
 	if changes.statuses == nil {
 		return nil
 	}
@@ -39,22 +39,32 @@ type reviewChanges struct {
 //
 // @implements req.advisoryreview.7c019f15b49a
 func reviewChangeSet(root string, scope ReviewScope) reviewChanges {
+	return reviewChangeSetFrom(diskFiles{}, root, scope)
+}
+
+// reviewChangeSetFrom is reviewChangeSet over the files of a composition,
+// which ask Git once for every change: the answer does not depend on it.
+func reviewChangeSetFrom(files repoFiles, root string, scope ReviewScope) reviewChanges {
 	if scope.Kind != "change" {
 		return reviewChanges{}
 	}
-	base := reviewDefaultBranch(root)
+	return memoized(files, "reviewChangeSet\x00"+root, func() reviewChanges { return computeChangeSet(files, root) })
+}
+
+func computeChangeSet(files repoFiles, root string) reviewChanges {
+	base := reviewDefaultBranchFrom(files, root)
 	if base == "" {
 		return reviewChanges{}
 	}
-	mergeBase, ok := reviewGitOutput(root, "merge-base", "HEAD", base)
+	mergeBase, ok := reviewGitOutputFrom(files, root, "merge-base", "HEAD", base)
 	if !ok || mergeBase == "" {
 		return reviewChanges{}
 	}
-	tracked, ok := reviewGitBytes(root, "diff", "--relative", "--name-status", "-z", "--no-renames", mergeBase, "--")
+	tracked, ok := repoGit(files, root, "diff", "--relative", "--name-status", "-z", "--no-renames", mergeBase, "--")
 	if !ok {
 		return reviewChanges{}
 	}
-	untracked, ok := reviewGitBytes(root, "ls-files", "--others", "--exclude-standard", "-z")
+	untracked, ok := repoGit(files, root, "ls-files", "--others", "--exclude-standard", "-z")
 	if !ok {
 		return reviewChanges{}
 	}
@@ -83,15 +93,19 @@ func reviewChangeSet(root string, scope ReviewScope) reviewChanges {
 	return changes
 }
 
-func reviewDefaultBranch(root string) string {
-	if reference, ok := reviewGitOutput(root, "symbolic-ref", "--quiet", "refs/remotes/origin/HEAD"); ok {
+func reviewDefaultBranchFrom(files repoFiles, root string) string {
+	if reference, ok := reviewGitOutputFrom(files, root, "symbolic-ref", "--quiet", "refs/remotes/origin/HEAD"); ok {
 		return reference
 	}
 	return ""
 }
 
 func reviewGitOutput(root string, arguments ...string) (string, bool) {
-	output, ok := reviewGitBytes(root, arguments...)
+	return reviewGitOutputFrom(diskFiles{}, root, arguments...)
+}
+
+func reviewGitOutputFrom(files repoFiles, root string, arguments ...string) (string, bool) {
+	output, ok := repoGit(files, root, arguments...)
 	return strings.TrimSpace(string(output)), ok
 }
 

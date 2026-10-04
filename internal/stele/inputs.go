@@ -106,6 +106,7 @@ type inputContext struct {
 	module     *goModule
 	everything []string
 	repository *InputSet
+	reviewed   string
 	computed   map[string]computedInputs
 }
 
@@ -503,6 +504,14 @@ func (inputs *inputContext) repositorySet() InputSet {
 //
 // @implements req.advisoryreview.7c019f15b49a
 func (inputs *inputContext) reviewedDigest() string {
+	if inputs.reviewed != "" {
+		return inputs.reviewed
+	}
+	inputs.reviewed = inputs.sealReviewed()
+	return inputs.reviewed
+}
+
+func (inputs *inputContext) sealReviewed() string {
 	repository := inputs.repositorySet()
 	files := slices.Sorted(maps.Keys(repository.Files))
 	for _, file := range inputs.listTree("openspec", false) {

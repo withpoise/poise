@@ -266,7 +266,8 @@ func (adapter *languageAdapter) failure(problem string) error {
 // execLanguageAdapter runs an adapter command once from a directory with the
 // request on standard input, and stops it after timeout when timeout is
 // positive. It returns an error only when the command could not be started.
-func execLanguageAdapter(directory string, command []string, input []byte, timeout time.Duration) (
+// Tests replace it to count the launches at the process boundary.
+var execLanguageAdapter = func(directory string, command []string, input []byte, timeout time.Duration) (
 	languageExchange, error,
 ) {
 	ctx, cancel := context.Background(), context.CancelFunc(func() {})

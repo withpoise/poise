@@ -152,6 +152,9 @@ func startReviewHost(ctx context.Context, config reviewHostConfig) (*reviewHost,
 	}
 	activity := &reviewHostActivity{last: time.Now()}
 	requests, cancelRequests := context.WithCancel(context.WithoutCancel(ctx))
+	if bound, binds := config.backend.(interface{ bindHost(context.Context) }); binds {
+		bound.bindHost(requests)
+	}
 	handler := newReviewHostHandler(config, host.origin, host.token)
 	server := &http.Server{
 		Handler:           activity.track(handler),

@@ -195,7 +195,7 @@ func loadUIModel(input uiLoadInput) (*uiModel, error) {
 		anchors: anchors, scopes: model.scopes, declared: declaredUIIdentities(repo, input.root),
 		known: knownIdentities(input.parsed), behavior: input.declared, targets: input.scope.targets,
 	}
-	model.implementation = append(model.implementation, trackedMediaDiagnostics(input.root, model)...)
+	model.implementation = append(model.implementation, trackedMediaDiagnostics(repo, input.root, model)...)
 	return model, nil
 }
 

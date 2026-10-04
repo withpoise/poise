@@ -56,11 +56,31 @@ func TestProjectCapabilityCountsEveryExecution(t *testing.T) {
 
 // TestProjectSnapshotSurvivesEveryReadFailure fails each read of some
 // files in turn: the snapshot either fails with the read error or is
-// composed, with a change that cannot be read listed as unreadable.
+// composed, with a change that cannot be read listed as unreadable. It does
+// so for a composition that shares its reads, where a file is read once, and
+// for one in which every scope reads on its own, where every read can fail.
 func TestProjectSnapshotSurvivesEveryReadFailure(t *testing.T) {
 	root := ladderFixture(t)
 	writeFixture(t, root, "openspec/specs/alpha/spec.md", projectSpecText("alpha", must(projectIDs("alpha")),
 		scenarioOf(projectIDs("alpha")), true))
+	for _, shared := range []bool{true, false} {
+		shareCompositionInputs = shared
+		failed, unreadable := survivesEveryReadFailure(t, root)
+		shareCompositionInputs = true
+		if failed == 0 || unreadable == 0 {
+			t.Fatalf("shared %v: failed = %d, unreadable = %d", shared, failed, unreadable)
+		}
+	}
+	original := absolutePath
+	t.Cleanup(func() { absolutePath = original })
+	absolutePath = func(string) (string, error) { return "", errors.New("absolute failed") }
+	if _, err := ComposeProjectSnapshot(root, ProjectRequest{}); err == nil {
+		t.Fatal("an unresolvable root was accepted")
+	}
+}
+
+func survivesEveryReadFailure(t *testing.T, root string) (int, int) {
+	t.Helper()
 	failed, unreadable := 0, 0
 	for _, suffix := range []string{"spec.md", ".ts", "linkage-plan.json", "review.json", "stele.config.json"} {
 		reads := new(int)
@@ -86,15 +106,7 @@ func TestProjectSnapshotSurvivesEveryReadFailure(t *testing.T) {
 			}
 		}
 	}
-	if failed == 0 || unreadable == 0 {
-		t.Fatalf("failed = %d, unreadable = %d", failed, unreadable)
-	}
-	original := absolutePath
-	t.Cleanup(func() { absolutePath = original })
-	absolutePath = func(string) (string, error) { return "", errors.New("absolute failed") }
-	if _, err := ComposeProjectSnapshot(root, ProjectRequest{}); err == nil {
-		t.Fatal("an unresolvable root was accepted")
-	}
+	return failed, unreadable
 }
 
 func scenarioOf(_, scenario string) string { return scenario }

@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"sort"
@@ -44,16 +43,18 @@ func matchesPlanned(anchor Anchor, value string) bool {
 }
 
 func gitState(root string) (string, bool) {
-	revisionCommand := exec.Command("git", "rev-parse", "HEAD")
-	revisionCommand.Dir = root
-	revisionBytes, err := revisionCommand.Output()
-	if err != nil {
+	return gitStateFrom(diskFiles{}, root)
+}
+
+// gitStateFrom is gitState over the files of a composition, which ask Git
+// once.
+func gitStateFrom(files repoFiles, root string) (string, bool) {
+	revision, ok := repoGit(files, root, "rev-parse", "HEAD")
+	if !ok {
 		return "uncommitted", true
 	}
-	statusCommand := exec.Command("git", "status", "--porcelain")
-	statusCommand.Dir = root
-	statusBytes, statusErr := statusCommand.Output()
-	return strings.TrimSpace(string(revisionBytes)), statusErr != nil || strings.TrimSpace(string(statusBytes)) != ""
+	status, statusOK := repoGit(files, root, "status", "--porcelain")
+	return strings.TrimSpace(string(revision)), !statusOK || strings.TrimSpace(string(status)) != ""
 }
 
 type linkageValidationInput struct {
@@ -217,7 +218,7 @@ func loadSharedVerifyInput(root string, scope verificationScope, saved repoFiles
 	if err != nil {
 		return sharedVerifyInput{}, err
 	}
-	inputs, err := newInputContext(saved, root)
+	inputs, err := sharedInputContext(saved, root)
 	if err != nil {
 		return sharedVerifyInput{}, err
 	}
@@ -226,11 +227,8 @@ func loadSharedVerifyInput(root string, scope verificationScope, saved repoFiles
 		retired: retired, inputDigest: inputs.repositorySet().Digest, languageErrors: scan.fileErrors,
 		inputs: inputs, nestedPaths: nestedPathDiagnostics(files, root),
 	}
-	var evidence Evidence
-	if readJSONFrom(files, filepath.Join(root, defaultEvidencePath), &evidence) {
-		shared.evidence = &evidence
-	}
-	shared.freshness, err = inputs.judge(shared.evidence)
+	shared.evidence = sharedEvidence(files, root)
+	shared.freshness, err = sharedJudgment(saved, root, inputs, shared.evidence)
 	return shared, err
 }
 

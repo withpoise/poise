@@ -6,6 +6,7 @@ import (
 	"os/exec"
 	"path"
 	"sort"
+	"strings"
 )
 
 // gitTrackedFiles lists which of the paths Git tracks, in one call. It
@@ -33,7 +34,7 @@ func listTrackedFiles(root string, paths []string) ([]string, bool) {
 // no verdict.
 //
 // @implements req.uiverification.90313188b1c7
-func trackedMediaDiagnostics(root string, model *uiModel) []Diagnostic {
+func trackedMediaDiagnostics(repo repoFiles, root string, model *uiModel) []Diagnostic {
 	generated := generatedMedia(model)
 	if len(generated) == 0 {
 		return nil
@@ -43,10 +44,16 @@ func trackedMediaDiagnostics(root string, model *uiModel) []Diagnostic {
 		paths = append(paths, file)
 	}
 	sort.Strings(paths)
-	tracked, repository := gitTrackedFiles(root, paths)
+	// A composition asks Git for the same paths once.
+	answer, repository := repoGitMemo(repo, "ls-files\x00"+root+"\x00"+strings.Join(paths, "\x00"),
+		func() ([]byte, bool) {
+			found, listed := gitTrackedFiles(root, paths)
+			return []byte(strings.Join(found, "\x00")), listed
+		})
 	if !repository {
 		return nil
 	}
+	tracked := strings.FieldsFunc(string(answer), func(r rune) bool { return r == 0 })
 	diagnostics := make([]Diagnostic, 0, len(tracked))
 	for _, file := range tracked {
 		diagnostics = append(diagnostics, diagnostic("UI_GENERATED_MEDIA_TRACKED", "warning",

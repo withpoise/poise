@@ -5,8 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"path/filepath"
+	"slices"
 	"sort"
+	"strings"
 )
 
 // indexSchemaVersion is the version of the link index document.
@@ -681,7 +682,19 @@ func indexAnchors(input IndexInput) []IndexAnchor {
 		}
 		return fmt.Sprintf("%09d:%s:%09d:%s:%s", position, anchor.Path, anchor.Line, anchor.ID, anchor.EvidenceID)
 	}
-	sort.SliceStable(anchors, func(i, j int) bool { return key(anchors[i]) < key(anchors[j]) })
+	// The keys are built once, not on every comparison.
+	type keyedAnchor struct {
+		key    string
+		anchor IndexAnchor
+	}
+	keyed := make([]keyedAnchor, 0, len(anchors))
+	for _, anchor := range anchors {
+		keyed = append(keyed, keyedAnchor{key: key(anchor), anchor: anchor})
+	}
+	slices.SortStableFunc(keyed, func(left, right keyedAnchor) int { return strings.Compare(left.key, right.key) })
+	for position, item := range keyed {
+		anchors[position] = item.anchor
+	}
 	return anchors
 }
 
@@ -740,15 +753,12 @@ func loadIndex(root string, scopes []verificationScope) (Index, error) {
 	if err != nil {
 		return Index{}, err
 	}
-	inputs, err := newInputContext(files, root)
+	inputs, err := sharedInputContext(files, root)
 	if err != nil {
 		return Index{}, err
 	}
-	var evidence Evidence
-	if readJSONFrom(files, filepath.Join(root, defaultEvidencePath), &evidence) {
-		input.Evidence = &evidence
-	}
-	if input.freshness, err = inputs.judge(input.Evidence); err != nil {
+	input.Evidence = sharedEvidence(files, root)
+	if input.freshness, err = sharedJudgment(files, root, inputs, input.Evidence); err != nil {
 		return Index{}, err
 	}
 	index := BuildIndex(input)

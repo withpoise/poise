@@ -87,7 +87,8 @@ func composeImplementationReview(context reviewContext) (ReviewSnapshotV1, error
 		MarkdownVersion: declaredMarkdownVersion(implementationMarkdown(specifications)...),
 		Scope:           context.request.Scope, Repository: ReviewRepository{InputDigest: inputDigest},
 		Implementation: &ReviewImplementation{
-			Specifications: specifications, ChangedFiles: reviewChangedFiles(context.root, context.request.Scope),
+			Specifications: specifications,
+			ChangedFiles:   reviewChangedFiles(context.files, context.root, context.request.Scope),
 			DesignCoverage: coverage,
 		},
 	}, nil
@@ -298,7 +299,7 @@ func testSourcesAtRevision(runs reviewRuns, scenarios []IndexScenario) map[strin
 	for _, revision := range slices.Sorted(maps.Keys(byRevision)) {
 		paths := byRevision[revision]
 		slices.Sort(paths)
-		for path, content := range revisionFiles(runs.root, revision, slices.Compact(paths)) {
+		for path, content := range repoRevisionFiles(runs.files, runs.root, revision, slices.Compact(paths)) {
 			sources[revision+"\x00"+path] = content
 		}
 	}

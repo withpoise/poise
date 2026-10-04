@@ -71,7 +71,7 @@ func TestReviewChangedFilesOmitsUnavailableGitStates(t *testing.T) {
 		return response.output, response.ok
 	}
 	change := ReviewScope{Kind: "change", ID: "example"}
-	if files := reviewChangedFiles(t.TempDir(), change); files != nil {
+	if files := reviewChangedFiles(diskFiles{}, t.TempDir(), change); files != nil {
 		t.Fatalf("merge-base failure = %#v", files)
 	}
 	responses["merge-base"] = struct {
@@ -82,7 +82,7 @@ func TestReviewChangedFilesOmitsUnavailableGitStates(t *testing.T) {
 		output []byte
 		ok     bool
 	}{nil, false}
-	if files := reviewChangedFiles(t.TempDir(), change); files != nil {
+	if files := reviewChangedFiles(diskFiles{}, t.TempDir(), change); files != nil {
 		t.Fatalf("diff failure = %#v", files)
 	}
 	responses["diff"] = struct {
@@ -93,14 +93,14 @@ func TestReviewChangedFilesOmitsUnavailableGitStates(t *testing.T) {
 		output []byte
 		ok     bool
 	}{nil, false}
-	if files := reviewChangedFiles(t.TempDir(), change); files != nil {
+	if files := reviewChangedFiles(diskFiles{}, t.TempDir(), change); files != nil {
 		t.Fatalf("untracked failure = %#v", files)
 	}
 	responses["ls-files"] = struct {
 		output []byte
 		ok     bool
 	}{[]byte{0}, true}
-	if files := reviewChangedFiles(t.TempDir(), change); len(files) != 0 {
+	if files := reviewChangedFiles(diskFiles{}, t.TempDir(), change); len(files) != 0 {
 		t.Fatalf("empty paths = %#v", files)
 	}
 }

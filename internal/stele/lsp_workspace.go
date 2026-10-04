@@ -7,14 +7,12 @@ import (
 	"slices"
 	"sort"
 	"strings"
-	"time"
 )
 
 // lspFileEntry is one saved file of the server's snapshot: its size and
 // modification time, and its content once read.
 type lspFileEntry struct {
-	size    int64
-	modTime time.Time
+	stat    statRecord
 	content []byte
 	loaded  bool
 }
@@ -96,7 +94,7 @@ func scanLSPFiles(root string, sources func(string) bool) map[string]*lspFileEnt
 	add := func(path string) {
 		relative := repositoryPath(root, path)
 		if info, err := os.Stat(path); err == nil && info.Mode().IsRegular() && trackedPath(relative, sources) {
-			entries[relative] = &lspFileEntry{size: info.Size(), modTime: info.ModTime()}
+			entries[relative] = &lspFileEntry{stat: recordOf(info)}
 		}
 	}
 	for _, directory := range presentFolders(diskFiles{}, root, lspTrackedRoots()) {
@@ -156,7 +154,7 @@ func (files *lspFiles) update(relative string) {
 			files.update(repositoryPath(files.root, file))
 		}
 	case err == nil && files.tracks(relative):
-		files.entries[relative] = &lspFileEntry{size: info.Size(), modTime: info.ModTime()}
+		files.entries[relative] = &lspFileEntry{stat: recordOf(info)}
 	default:
 		files.drop(relative)
 	}
@@ -196,7 +194,7 @@ func (files *lspFiles) refresh() bool {
 	changed := len(fresh) != len(files.entries)
 	for key, entry := range fresh {
 		old, listed := files.entries[key]
-		if listed && old.size == entry.size && old.modTime.Equal(entry.modTime) {
+		if listed && old.stat.sameSizeAndTime(entry.stat) {
 			fresh[key] = old
 			continue
 		}

@@ -1,0 +1,308 @@
+{
+  "schemaVersion": 2,
+  "changeId": "workspace-performance",
+  "scenarios": {
+    "scn.workspaceperformance.135ce9004eb3": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.135ce9004eb3.integration",
+          "level": "integration",
+          "rationale": "The risk is the number of real git processes, including the ones started outside the test seams. Only a git wrapper on PATH that counts launches over a real repository sees all of them; a seam would miss any launch that bypasses it.",
+          "placement": "internal/stele/workspace_performance_test.go, with a counting git wrapper on PATH; skipped without git",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:54460b9b47599faf161d6742b0d7111130608c8228740157d7244f2224deb02f",
+            "via": "agent-confirmed",
+            "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
+            "decision": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743"
+          }
+        }
+      ]
+    },
+    "scn.workspaceperformance.144f00ccf064": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.144f00ccf064.integration",
+          "level": "integration",
+          "rationale": "Freshness rests on real file system stamps and real adapters. A differential run over a real Git repository compares the cached host with a backend that has nothing kept, after an edit of every kind of input, which stubs would not exercise.",
+          "placement": "internal/stele/workspace_performance_test.go, the differential freshness test; skipped without git or node",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:fbb1788d27018522ab9a14cfd30b5381451246e755f5947a73365ef4b14f454a",
+            "via": "agent-confirmed",
+            "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
+            "decision": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743"
+          }
+        },
+        {
+          "id": "scn.workspaceperformance.144f00ccf064.e2e",
+          "level": "e2e",
+          "rationale": "Distinct risk the in-process host cannot cover: the installed executable wires the cache into `stele open --workspace` and serves real HTTP. One journey (request, edit, request) shows the shipped host never serves the old answer.",
+          "placement": "tests/cli.test.mts, beside the installed command journeys",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:2fb16529c0b208a9d63ef3c8d8b384fce6b52b034711b3bc6835fcfc392f597b",
+            "via": "agent-confirmed",
+            "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
+            "decision": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743"
+          }
+        }
+      ]
+    },
+    "scn.workspaceperformance.25a7142d4265": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.25a7142d4265.unit",
+          "level": "unit",
+          "rationale": "A byte limit smaller than the project, set through the cache constructor, shows eviction without a large fixture; equality with a cold composition shows the limit costs speed only.",
+          "placement": "internal/stele/validated_cache_test.go, beside the eviction tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:0f4438603ba32a2d24a71dbd6f74717330203a1c1e066adecca10adc635d6377",
+            "via": "agent-confirmed",
+            "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
+            "decision": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743"
+          }
+        }
+      ]
+    },
+    "scn.workspaceperformance.2dec3ca78e05": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.2dec3ca78e05.integration",
+          "level": "integration",
+          "rationale": "Creation and deletion are caught by directory stamps and recorded missing paths, which need a real file system and real adapters for the anchor case; compared against a cold backend.",
+          "placement": "internal/stele/workspace_performance_test.go, the differential freshness test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:8fce7a443e1229c2ad01bc7fd01afdd595778e4da66be6b8469d6fc36cb372e4",
+            "via": "agent-confirmed",
+            "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
+            "decision": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743"
+          }
+        }
+      ]
+    },
+    "scn.workspaceperformance.2ed2a1fa0e19": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.2ed2a1fa0e19.integration",
+          "level": "integration",
+          "rationale": "Commits, stashes, and untracked files need a real repository, and the dependent human review state comes from the real change set; compared against a cold backend.",
+          "placement": "internal/stele/workspace_performance_test.go, the differential freshness test; skipped without git",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:2bc0a4c2d64f22e9552e98a661bd98fb41bee83a6a3bc0bf3e8b9b09d87eabb5",
+            "via": "agent-confirmed",
+            "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
+            "decision": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743"
+          }
+        }
+      ]
+    },
+    "scn.workspaceperformance.4e15c08122e7": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.4e15c08122e7.unit",
+          "level": "unit",
+          "rationale": "Two waiters on a gated composition and a cancelled context show the computation survives; pure in-process behavior.",
+          "placement": "internal/stele/validated_cache_test.go, beside the single flight tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:a71df2f8163c7472e4b338ee2454be00d33442f453dc11eedb1bbaab54af6417",
+            "via": "agent-confirmed",
+            "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
+            "decision": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743"
+          }
+        }
+      ]
+    },
+    "scn.workspaceperformance.65d35b75253f": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.65d35b75253f.integration",
+          "level": "integration",
+          "rationale": "Needs a real file system: the overwrite, same size, with `os.Chtimes` restoring the modification time, only the change time and inode can reveal. A fake file layer would not show that the real stamp does.",
+          "placement": "internal/stele/workspace_performance_test.go, the differential freshness test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:1c285841110d7e1f49e0046cd98556cd2585ae405283b58900930a1285fd9798",
+            "via": "agent-confirmed",
+            "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
+            "decision": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743"
+          }
+        }
+      ]
+    },
+    "scn.workspaceperformance.6b3a3386b1aa": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.6b3a3386b1aa.unit",
+          "level": "unit",
+          "rationale": "One composition counter over the host handler and a stub-free temporary project proves the outline, complete, capability page, and list share one snapshot; no outside tool is needed to count compositions.",
+          "placement": "internal/stele/validated_cache_test.go, beside the cache tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:a1bad9c3a72aafd3c1c5e6101c390487e0281d011568831af9c3a12062e818dd",
+            "via": "agent-confirmed",
+            "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
+            "decision": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743"
+          }
+        }
+      ]
+    },
+    "scn.workspaceperformance.7f45a57b5447": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.7f45a57b5447.unit",
+          "level": "unit",
+          "rationale": "Sharing is pure in-process memoization. Comparing the canonical JSON of every page with a composition that has the memo switched off, over temporary projects, proves no memo key lets one scope read another's value.",
+          "placement": "internal/stele/read_tracking_test.go, beside the memo tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:45fd13f6a4ecafc0325b7a798903deb91d2aac966f41de1c6703d261d142d132",
+            "via": "agent-confirmed",
+            "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
+            "decision": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743"
+          }
+        }
+      ]
+    },
+    "scn.workspaceperformance.95970f1c9709": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.95970f1c9709.unit",
+          "level": "unit",
+          "rationale": "A hook in the tracked file layer edits a file after its read and before the composition ends, deterministically, which a real race would not.",
+          "placement": "internal/stele/validated_cache_test.go, beside the retry tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:f468af6a82b7fa697341005d85e088c7a4d29f4265e0d80b5357dbf228fbcc65",
+            "via": "agent-confirmed",
+            "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
+            "decision": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743"
+          }
+        }
+      ]
+    },
+    "scn.workspaceperformance.a619dbfe0b23": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.a619dbfe0b23.unit",
+          "level": "unit",
+          "rationale": "A repaired file after a failed composition is pure cache logic over temporary files; no outside tool is needed.",
+          "placement": "internal/stele/validated_cache_test.go, beside the failure tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:7686460cef53a0e0ee334481796352776a6b9c7c01e97771bf0a8c0405e13c63",
+            "via": "agent-confirmed",
+            "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
+            "decision": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743"
+          }
+        }
+      ]
+    },
+    "scn.workspaceperformance.aacc916bd4da": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.aacc916bd4da.integration",
+          "level": "integration",
+          "rationale": "The promise is zero adapter and OpenSpec processes and zero content reads on a repeat. It must be shown with the real language adapters and a real repository, through the host's HTTP handler, counting launches at the process boundary.",
+          "placement": "internal/stele/workspace_performance_test.go, host tests over a temporary Git repository; skipped without git or node",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:bd6142111dfab03b5ef6876a8cc373c27969252b7baf81573cd1dd28c0f6325c",
+            "via": "agent-confirmed",
+            "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
+            "decision": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743"
+          }
+        }
+      ]
+    },
+    "scn.workspaceperformance.b9784709aa30": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.b9784709aa30.unit",
+          "level": "unit",
+          "rationale": "The host has no notification source at all; an edit between two requests over a temporary project, with the background check off, shows validation alone is enough.",
+          "placement": "internal/stele/validated_cache_test.go, beside the cache tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:8b0ce7ed54ed13a4e3f594aec606e2b4f58e93c6677412e0175e81d638def9b6",
+            "via": "agent-confirmed",
+            "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
+            "decision": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743"
+          }
+        }
+      ]
+    },
+    "scn.workspaceperformance.c9b2157085a7": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.c9b2157085a7.unit",
+          "level": "unit",
+          "rationale": "Counting every read and listing needs only a recording repoFiles over temporary projects with N and 2N changes; no outside tool is involved, and N versus 2N catches work that still grows with the number of changes.",
+          "placement": "internal/stele/read_tracking_test.go, beside the tracked files tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:70760e8a15c5c932b4b56fb38e7d42af1339e90aa71838bb2b6cf38a39e8f967",
+            "via": "agent-confirmed",
+            "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
+            "decision": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743"
+          }
+        }
+      ]
+    },
+    "scn.workspaceperformance.cf834e8d59d3": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.cf834e8d59d3.unit",
+          "level": "unit",
+          "rationale": "A gate holds a composition after it read a file; the edit and the new request are then ordered by the test, which is deterministic and cannot be done with real timing.",
+          "placement": "internal/stele/validated_cache_test.go, beside the single flight tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:0b50525f644bbbc957beca240f7485e4389404e700484c9a4938185662684bf4",
+            "via": "agent-confirmed",
+            "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
+            "decision": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743"
+          }
+        }
+      ]
+    },
+    "scn.workspaceperformance.e3689cd3c116": {
+      "evidence": [
+        {
+          "id": "scn.workspaceperformance.e3689cd3c116.unit",
+          "level": "unit",
+          "rationale": "Eight goroutines released together over a gated compose function and a composition counter prove single flight without depending on timing.",
+          "placement": "internal/stele/validated_cache_test.go, beside the single flight tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-03",
+            "digest": "sha256:71a89c30ca2934ece3596b47077084b920743fdcda17a94174e0fc77ff4b469e",
+            "via": "agent-confirmed",
+            "revision": "3a5b90d8c224c900a7eee7fe620878b71f533d22",
+            "decision": "sha256:9fa256f79a6dd2a3b08104c4528ac2a944ee21e03568e39d5093248d005f1743"
+          }
+        }
+      ]
+    }
+  }
+}

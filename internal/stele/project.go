@@ -159,14 +159,21 @@ func ComposeProjectSnapshot(root string, request ProjectRequest) (ProjectSnapsho
 	if err != nil {
 		return ProjectSnapshotV1{}, err
 	}
+	snapshot, err := composeCompleteProject(root, request.files)
+	if err != nil {
+		return ProjectSnapshotV1{}, err
+	}
+	return pageProjectSnapshot(snapshot, selection)
+}
+
+// composeCompleteProject composes the complete project snapshot, before any
+// page of it is presented, from the files it reads.
+func composeCompleteProject(root string, source repoFiles) (ProjectSnapshotV1, error) {
 	absolute, err := absolutePath(root)
 	if err != nil {
 		return ProjectSnapshotV1{}, err
 	}
-	files := request.files
-	if files == nil {
-		files = diskFiles{}
-	}
+	files := compositionFiles(source)
 	base, err := reviewVerificationScope(absolute, files, ReviewScope{Kind: "specs", ID: "specs"})
 	if err != nil {
 		return ProjectSnapshotV1{}, err
@@ -180,12 +187,12 @@ func ComposeProjectSnapshot(root string, request ProjectRequest) (ProjectSnapsho
 	if err != nil {
 		return ProjectSnapshotV1{}, err
 	}
-	revision, dirty := gitState(absolute)
+	revision, dirty := gitStateFrom(files, absolute)
 	if revision != "uncommitted" {
 		snapshot.Revision = revision
 	}
 	snapshot.Repository.Dirty = dirty
-	return pageProjectSnapshot(snapshot, selection)
+	return snapshot, nil
 }
 
 func normalizeProjectSelection(request ProjectRequest) (ProjectSelection, error) {

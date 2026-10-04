@@ -1,6 +1,7 @@
 package stele
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"slices"
@@ -63,7 +64,8 @@ func checkSpecSources(root string, scope verificationScope, parsed *ParsedSpecs)
 	}
 	uses := scopeSourceUses(*parsed)
 	checker := sourceChecker{
-		root: root, registry: registry, git: map[string]gitCheck{}, unavailable: map[string]bool{},
+		files: scope.files(), root: root, registry: registry, git: map[string]gitCheck{},
+		unavailable: map[string]bool{},
 	}
 	if slices.ContainsFunc(uses, func(use scopeSourceUse) bool { return registry.inUse(use.reference) }) {
 		lock, err := readSourceLock(scope.files(), root)
@@ -91,6 +93,7 @@ type gitCheck struct {
 // sourceChecker checks references against the registry and the lock,
 // checking each Git entry once.
 type sourceChecker struct {
+	files       repoFiles
 	root        string
 	registry    *sourceRegistry
 	lock        SourceLock
@@ -153,7 +156,7 @@ func (checker sourceChecker) checkGit(source sourceConfig, entry SourceLockEntry
 ) []Diagnostic {
 	result, checked := checker.git[entry.key()]
 	if !checked {
-		result = checkGitEntry(checker.root, source, entry)
+		result = checker.gitEntry(source, entry)
 		checker.git[entry.key()] = result
 	}
 	switch {
@@ -173,6 +176,28 @@ func (checker sourceChecker) checkGit(source sourceConfig, entry SourceLockEntry
 			entry.Version))}
 	}
 	return nil
+}
+
+// gitEntry checks a Git entry once for a composition of many scopes, which
+// all see the same repository, and keeps the check with what the composition
+// read.
+func (checker sourceChecker) gitEntry(source sourceConfig, entry SourceLockEntry) gitCheck {
+	key := "source\x00" + checker.root + "\x00" + source.Name + "\x00" + entry.key()
+	encoded, _ := repoGitMemo(checker.files, key, func() ([]byte, bool) {
+		check := checkGitEntry(checker.root, source, entry)
+		answer, _ := json.Marshal(map[string]any{
+			"unavailable": check.unavailable, "problem": check.problem, "mismatch": check.mismatch,
+		})
+		return answer, true
+	})
+	var check struct {
+		Unavailable bool   `json:"unavailable"`
+		Problem     string `json:"problem"`
+		Mismatch    bool   `json:"mismatch"`
+	}
+	// The answer was marshaled just above, so it always decodes.
+	_ = json.Unmarshal(encoded, &check)
+	return gitCheck{unavailable: check.Unavailable, problem: check.Problem, mismatch: check.Mismatch}
 }
 
 // checkGitEntry reads a Git entry's locator at the entry's version.

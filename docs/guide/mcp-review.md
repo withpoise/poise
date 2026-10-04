@@ -185,6 +185,18 @@ The page loads `workspace/stylex.css` and a host-written module that calls `moun
 
 Workspace errors are JSON `{ "error": { "code", "message" } }`. A change that does not exist, an unsupported phase, or a change without a UI plan is `404` with code `unavailable`; a stale digest is `409` with code `stale` and `currentDigest`; a refused guard is `403` with code `forbidden`. A review host started for one scope keeps its own responses.
 
+### What the workspace host keeps
+
+Composing the project snapshot reads the specifications, plans, anchors, and Git state of every change, so the host does it once and keeps the result. One composition reads each file, lists each directory, and runs each Git query at most once, however many changes the project has; the bytes of every page are exactly those of a composition in which every change reads on its own, and exactly those `stele project --json` writes.
+
+The host keeps the complete project snapshot and the review of each change it composed, together with what the composition read: the size, modification time, change time, and inode of every file and directory it read or looked up, every file it found missing, and the output of every Git query it ran. Before it answers `api/changes`, `api/project`, or `api/snapshot`, it compares that with the project. A project that has not changed is answered from the kept result with no composition, no language adapter process, and no read of file contents, which costs one stat per file and directory it read and a handful of Git queries, the same number for 5 changes and for 50. The outline, the complete snapshot, a capability page, and the change list are all answered from one kept snapshot.
+
+A kept result is never older than the project. An edit, a created, deleted, or renamed file or folder, a commit, a stash, an untracked file, and a changed default branch are all noticed on the next request, whether or not anything told the host. Nothing depends on a file watcher or a timer. An overwrite of the same size with the modification time set back is noticed through the change time and the inode, which no tool can restore. A timestamp that lies within two seconds of the moment it was read cannot prove a file unchanged, so such a file is compared by content, as Git does for its index. A composition during which a file it read changed is composed again, at most three times, and a project that never stands still is answered without keeping the result. A failed composition is never kept.
+
+Requests that need the same result while it is being composed wait for one composition. A request that starts after a change never joins a composition that began reading before it. One request that gives up does not stop the composition for the others. The host keeps at most 128 MiB of file content between compositions, dropping the least recently used file first; a larger project is answered the same way, only more slowly.
+
+Two limits follow from reading the project through its own files. The host does not notice a change to what it asks the machine rather than the project: the Node.js on `PATH` that runs a language adapter, or an adapter's own executable that lies outside the project. Restart the host after such a change. A project that cites sources in a Git repository has those queries run again on every request, because the repository is not part of the project's files.
+
 ## Remote review through Tailscale Serve
 
 To review from another machine of your tailnet, serve the workspace through [Tailscale Serve](https://tailscale.com/kb/1312/serve) on the machine that holds the repository. Map each tailnet login allowed to review to the approver name its decisions record, in `stele.config.json`:
