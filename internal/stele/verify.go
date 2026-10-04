@@ -79,7 +79,7 @@ func hasUncommittedPaths(status []byte, prefix string) bool {
 		if len(entry) > 3 {
 			path = strings.TrimPrefix(filepath.ToSlash(string(entry[3:])), prefix)
 		}
-		if path == "" || !isEventOrRequestPath(path) {
+		if path == "" || !isEventPath(path) {
 			return true
 		}
 	}

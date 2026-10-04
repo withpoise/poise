@@ -51,12 +51,8 @@ Usage:
   stele advise --change ID [--phase plan|implementation] [--print-input] [--root PATH] [--json]
   stele advise --record FILE [--change ID] [--phase plan|implementation] [--root PATH] [--json]
   stele events [--since ID] [--change ID] [--kind KIND]... [--wait [--timeout DURATION]] [--root PATH] [--json]
-  stele requests [--change ID] [--state STATE]... [--root PATH] [--json]
-  stele requests create --change ID --phase plan|implementation --kind KIND --target TARGET --note TEXT
-                        --expect-digest DIGEST [--by NAME] [--root PATH] [--json]
-  stele requests claim|withdraw ID [--by NAME] [--root PATH] [--json]
-  stele requests answer ID --state done|declined|blocked --summary TEXT [--commit SHA]... [--evidence ID]...
-                        [--by NAME] [--root PATH] [--json]
+  stele annotations [--change ID] [--root PATH] [--json]
+  stele annotations clear [--change ID | --id ID...] [--root PATH] [--json]
   stele github publish --from DIR [--base REF] [--dry-run] [--output-file PATH] [--root PATH] [--json]
   stele mcp --root PATH
   stele artifacts push [DIGEST...] [--dry-run] [--evidence-file PATH] [--root PATH] [--json]
@@ -122,12 +118,12 @@ standard input and stores the model-authored advisory it prints in openspec/chan
 --print-input prints that input instead, and --record stores an advisory produced elsewhere for the current
 review digest. An advisory is guidance for a reviewer and never changes a verdict.
 stele events lists the agent events of the project in order: plan approvals and rejections, review decisions, UI
-approvals, archives, and request transitions, stored in openspec/changes/ID/events/. --since lists only events after
-an event ID, and --wait waits for the next one, at most --timeout (default 10m, at most 1h). Events never change a
-verdict. stele requests lists what people asked agents to do; an agent claims a request before working on it and
-answers it done, declined, or blocked; the person who asked may withdraw it. A request never approves anything, and
-while one is claimed only a human decides about its change. stele approve --start records that an agent may start
-implementing after the approval; agents.onPlanApproved "start" in stele.config.json makes that the default.
+approvals, and archives, stored in openspec/changes/ID/events/. --since lists only events after an event ID, and
+--wait waits for the next one, at most --timeout (default 10m, at most 1h). Events never change a verdict.
+stele approve --start records in the plan.approved event that an agent may start implementing after the approval;
+agents.onPlanApproved "start" in stele.config.json makes that the default. stele annotations lists the notes a
+reviewer left for an agent in the browser workspace, held outside the project in the user's state directory, and
+clears them; a note is context for an agent, never a decision, and changes no stage.
 stele github publish runs in GitHub Actions with the job token in GITHUB_TOKEN: it posts one check run per report
 and summary pair in DIR, maps the pull request's review comments on specification lines to Verification-IDs,
 keeps the managed stele: labels in step with the approvals and events of the changes it touches, and, with
@@ -302,7 +298,7 @@ func withVersionCheck(code int, parsed options, stderr io.Writer) int {
 // standaloneCommands parse their own options.
 var standaloneCommands = map[string]func(arguments []string, stdout, stderr io.Writer) int{
 	"lsp": languageServerCommand, "project": projectCommand, "language": languageCommand, "advise": adviseCommand,
-	"sources": sourcesCommand, "events": eventsCommand, "requests": requestsCommand,
+	"sources": sourcesCommand, "events": eventsCommand, "annotations": annotationsCommand,
 	"github": githubCommand,
 }
 

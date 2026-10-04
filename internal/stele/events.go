@@ -17,41 +17,34 @@ import (
 )
 
 // Agent events are an append-only feed of what happened in a project: plan
-// and review decisions, UI approvals, archives, and request transitions.
-// Core's decision services write them while they hold the project mutation
-// lock; agents, the browser, MCP clients, and CI read them. Events are
-// notifications: the decision records stay the authority, and no verdict,
-// approval, or digest reads them.
+// and review decisions, UI approvals, and archives. Core's decision services
+// write them while they hold the project mutation lock; agents, the browser,
+// MCP clients, and CI read them. Events are notifications: the decision
+// records stay the authority, and no verdict, approval, or digest reads them.
 
 const (
 	eventSchemaVersion = 1
 	eventsDirectory    = "events"
-	requestsDirectory  = "requests"
 	eventTimeLayout    = "2006-01-02T15:04:05.000Z"
 	eventIDTimeLayout  = "20060102T150405.000Z"
 )
 
 // Event kinds.
 const (
-	eventPlanApproved     = "plan.approved"
-	eventPlanRejected     = "plan.rejected"
-	eventReviewRecorded   = "review.recorded"
-	eventUIApproved       = "ui.approved"
-	eventChangeArchived   = "change.archived"
-	eventRequestCreated   = "request.created"
-	eventRequestClaimed   = "request.claimed"
-	eventRequestAnswered  = "request.answered"
-	eventRequestWithdrawn = "request.withdrawn"
+	eventPlanApproved   = "plan.approved"
+	eventPlanRejected   = "plan.rejected"
+	eventReviewRecorded = "review.recorded"
+	eventUIApproved     = "ui.approved"
+	eventChangeArchived = "change.archived"
 )
 
 // eventKinds is the closed vocabulary of event kinds.
 var eventKinds = []string{
-	eventChangeArchived, eventPlanApproved, eventPlanRejected, eventRequestAnswered, eventRequestClaimed,
-	eventRequestCreated, eventRequestWithdrawn, eventReviewRecorded, eventUIApproved,
+	eventChangeArchived, eventPlanApproved, eventPlanRejected, eventReviewRecorded, eventUIApproved,
 }
 
-// coordinationIDPattern is the form of an event or request ID: its time and
-// the start of its content digest.
+// coordinationIDPattern is the form of an event ID: its time and the start of
+// its content digest.
 var coordinationIDPattern = regexp.MustCompile(`^\d{8}T\d{6}\.\d{3}Z-[0-9a-f]{12}$`)
 
 // EventActor is who recorded a decision, and how.
@@ -61,31 +54,20 @@ type EventActor struct {
 	Login string `json:"login,omitempty"`
 }
 
-// StartIntent is whether an approval asks an agent to start implementing,
-// and whether the approval or the project default said so.
-type StartIntent struct {
-	Value  bool   `json:"value"`
-	Source string `json:"source"`
-}
-
 // EventData holds the fields of an event's kind.
 type EventData struct {
-	Decision            string       `json:"decision,omitempty"`
-	Approved            []string     `json:"approved,omitempty"`
-	Rejected            []string     `json:"rejected,omitempty"`
-	Skipped             []string     `json:"skipped,omitempty"`
-	StartImplementation *StartIntent `json:"startImplementation,omitempty"`
-	Phase               string       `json:"phase,omitempty"`
-	Outcome             string       `json:"outcome,omitempty"`
-	Note                string       `json:"note,omitempty"`
-	Scopes              []string     `json:"scopes,omitempty"`
-	ArchiveDir          string       `json:"archiveDir,omitempty"`
-	Request             string       `json:"request,omitempty"`
-	RequestKind         string       `json:"requestKind,omitempty"`
-	State               string       `json:"state,omitempty"`
-	Summary             string       `json:"summary,omitempty"`
-	Commits             []string     `json:"commits,omitempty"`
-	Evidence            []string     `json:"evidence,omitempty"`
+	Decision string   `json:"decision,omitempty"`
+	Approved []string `json:"approved,omitempty"`
+	Rejected []string `json:"rejected,omitempty"`
+	Skipped  []string `json:"skipped,omitempty"`
+	// StartImplementation is whether the approval asks an agent to start
+	// implementing; only plan.approved carries it.
+	StartImplementation *bool    `json:"startImplementation,omitempty"`
+	Phase               string   `json:"phase,omitempty"`
+	Outcome             string   `json:"outcome,omitempty"`
+	Note                string   `json:"note,omitempty"`
+	Scopes              []string `json:"scopes,omitempty"`
+	ArchiveDir          string   `json:"archiveDir,omitempty"`
 }
 
 // EventV1 is one stored event.
@@ -108,7 +90,7 @@ type ListedEvent struct {
 	ApprovalCurrent *bool `json:"approvalCurrent,omitempty"`
 }
 
-// CoordinationProblem is an event or request file the feed left out.
+// CoordinationProblem is an event file the feed left out.
 type CoordinationProblem struct {
 	Code    string `json:"code"`
 	Message string `json:"message"`
@@ -137,11 +119,11 @@ type EventQuery struct {
 // eventClock is the time of a new event; tests replace it.
 var eventClock = time.Now
 
-// writeCoordinationFile writes an event or request file; tests replace it.
+// writeCoordinationFile writes an event file; tests replace it.
 var writeCoordinationFile = writeJSON
 
-// coordinationDirectory is one change directory that may hold events and
-// requests: active or archived, with the change it belongs to.
+// coordinationDirectory is one change directory that may hold events: active
+// or archived, with the change it belongs to.
 type coordinationDirectory struct {
 	path     string
 	change   string
@@ -173,22 +155,21 @@ func coordinationDirectories(root string) []coordinationDirectory {
 }
 
 // isCoordinationPath reports whether a slash path is a file below the
-// advisory, events, or requests directory of an active or archived change.
-// Such files are never reviewed inputs.
+// advisory or events directory of an active or archived change. Such files
+// are never reviewed inputs.
 //
 // @implements req.advisoryreview.7c019f15b49a Keep advisory files out of what is reviewed
 // @implements req.agentevents.0a0f3e2936ba
 func isCoordinationPath(file string) bool {
 	folder := coordinationFolder(file)
-	return folder == advisoryDirectory || folder == eventsDirectory || folder == requestsDirectory
+	return folder == advisoryDirectory || folder == eventsDirectory
 }
 
-// isEventOrRequestPath reports whether a slash path is a file below the
-// events or requests directory of an active or archived change, the files
-// that also never make the repository count as having uncommitted changes.
-func isEventOrRequestPath(file string) bool {
-	folder := coordinationFolder(file)
-	return folder == eventsDirectory || folder == requestsDirectory
+// isEventPath reports whether a slash path is a file below the events
+// directory of an active or archived change, the files that also never make
+// the repository count as having uncommitted changes.
+func isEventPath(file string) bool {
+	return coordinationFolder(file) == eventsDirectory
 }
 
 // coordinationFolder is the directory directly below the change that holds
@@ -208,8 +189,8 @@ func coordinationFolder(file string) string {
 	return parts[3]
 }
 
-// coordinationID is the ID of an event or request: its time and the first
-// twelve hexadecimal characters of the digest of its content without the ID.
+// coordinationID is the ID of an event: its time and the first twelve
+// hexadecimal characters of the digest of its content without the ID.
 func coordinationID(at time.Time, content any) string {
 	// Events and requests are strings, numbers, and slices; marshaling cannot fail.
 	encoded, _ := json.Marshal(content)
@@ -268,8 +249,7 @@ func readEventFeed(root string) ([]EventV1, []CoordinationProblem) {
 	return events, problems
 }
 
-// coordinationFiles lists the JSON files of a change's events or requests
-// directory.
+// coordinationFiles lists the JSON files of a change's events directory.
 func coordinationFiles(directory, folder string) []string {
 	matches, _ := filepath.Glob(filepath.Join(directory, folder, "*.json")) // The pattern is well formed.
 	return matches

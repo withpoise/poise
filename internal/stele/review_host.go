@@ -305,8 +305,8 @@ func (host *reviewHostHandler) ServeHTTP(response http.ResponseWriter, request *
 
 // authorize accepts a request only from a loopback peer, for the exact
 // listening address, under the session token, and not from another site.
-// A state change must also be a same-origin JSON POST. It returns the path
-// below the token.
+// A state change must also be a same-origin JSON POST, or a same-origin
+// DELETE. It returns the path below the token.
 func (host *reviewHostHandler) authorize(request *http.Request) (string, bool) {
 	remote, _, err := net.SplitHostPort(request.RemoteAddr)
 	peer := net.ParseIP(remote)
@@ -322,6 +322,9 @@ func (host *reviewHostHandler) authorize(request *http.Request) (string, bool) {
 	}
 	origin := request.Header.Get("Origin")
 	if origin != "" && origin != host.origin {
+		return "", false
+	}
+	if request.Method == http.MethodDelete && origin != host.origin {
 		return "", false
 	}
 	if request.Method == http.MethodPost {
@@ -505,9 +508,7 @@ func (host *reviewHostHandler) action(response http.ResponseWriter, request *htt
 			Reject: input.Reject, Skip: input.Skip, Note: input.Note, StartImplementation: input.StartImplementation,
 		})
 		payload = approvalResponse{
-			ReviewSnapshotV1: approved.Snapshot, ImplementRequest: implementRequestOutcome{
-				Opened: approved.ImplementRequest != "", ID: approved.ImplementRequest,
-			},
+			ReviewSnapshotV1: approved.Snapshot, StartImplementation: approved.StartImplementation,
 		}
 	default:
 		snapshot, err = backend.RunEvidence(request.Context(), mcpRunEvidenceInput{
@@ -522,19 +523,13 @@ func (host *reviewHostHandler) action(response http.ResponseWriter, request *htt
 }
 
 // approvalResponse is the answer of api/approve: the refreshed snapshot, and
-// whether the approval opened an implement request.
+// whether the approval's plan.approved event asks an agent to start
+// implementing.
 //
-// @implements req.agentrequests.bd97175598f3
+// @implements req.agentevents.cff08479c452
 type approvalResponse struct {
 	ReviewSnapshotV1
-	ImplementRequest implementRequestOutcome `json:"implementRequest"`
-}
-
-// implementRequestOutcome says whether an approval opened an implement
-// request, and which.
-type implementRequestOutcome struct {
-	Opened bool   `json:"opened"`
-	ID     string `json:"id,omitempty"`
+	StartImplementation bool `json:"startImplementation"`
 }
 
 func (host *reviewHostHandler) writeResult(response http.ResponseWriter, payload any, err error) {

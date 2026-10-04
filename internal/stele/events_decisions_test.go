@@ -44,8 +44,7 @@ func TestABrowserPlanApprovalRecordsOneEvent(t *testing.T) {
 	event := feed.Events[0]
 	if event.Kind != eventPlanApproved || event.Change != "example" || event.Digest != digest ||
 		event.Actor != (EventActor{Via: "local-review", Name: "Ada"}) || event.Data.Decision != log.Decisions[0].ID ||
-		len(event.Data.Approved) != 3 || event.Data.StartImplementation == nil ||
-		*event.Data.StartImplementation != (StartIntent{Value: false, Source: "project-default"}) {
+		len(event.Data.Approved) != 3 || event.Data.StartImplementation == nil || *event.Data.StartImplementation {
 		t.Fatalf("event = %#v", event)
 	}
 }
@@ -167,10 +166,8 @@ func TestAStartIntentIsRecordedOnlyInTheEvent(t *testing.T) {
 		t.Fatalf("approve: %d %s", response.Code, response.Body.String())
 	}
 	feed := mustEvents(t, withIntent, EventQuery{Kinds: []string{eventPlanApproved}})
-	if len(feed.Events) != 1 || *feed.Events[0].Data.StartImplementation != (StartIntent{
-		Value:  true,
-		Source: "decision",
-	}) {
+	if len(feed.Events) != 1 || feed.Events[0].Data.StartImplementation == nil ||
+		!*feed.Events[0].Data.StartImplementation {
 		t.Fatalf("event = %#v", feed.Events)
 	}
 	left := readTestFile(t, withIntent, changeLogPath)
@@ -183,11 +180,7 @@ func TestAStartIntentIsRecordedOnlyInTheEvent(t *testing.T) {
 // @verifies scn.agentevents.250fc347775e.unit
 func TestTheProjectDefaultStartsUnlessTheApprovalSaysOtherwise(t *testing.T) {
 	withTerminal(t, false, "")
-	for flag, want := range map[string]StartIntent{
-		"":           {Value: true, Source: "project-default"},
-		"--no-start": {Value: false, Source: "decision"},
-		"--start":    {Value: true, Source: "decision"},
-	} {
+	for flag, want := range map[string]bool{"": true, "--no-start": false, "--start": true} {
 		root := threeEntryPlan(t)
 		writeFixture(t, root, "stele.config.json",
 			`{"schemaVersion":1,"adapter":"openspec","agents":{"onPlanApproved":"start"}}`)
@@ -199,7 +192,8 @@ func TestTheProjectDefaultStartsUnlessTheApprovalSaysOtherwise(t *testing.T) {
 			t.Fatalf("approve %s: %d %s %s", flag, code, stdout, stderr)
 		}
 		feed := mustEvents(t, root, EventQuery{Kinds: []string{eventPlanApproved}})
-		if len(feed.Events) != 1 || *feed.Events[0].Data.StartImplementation != want {
+		if len(feed.Events) != 1 || feed.Events[0].Data.StartImplementation == nil ||
+			*feed.Events[0].Data.StartImplementation != want {
 			t.Fatalf("%q: event = %#v", flag, feed.Events)
 		}
 	}

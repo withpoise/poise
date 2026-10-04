@@ -149,9 +149,6 @@ func RecordReviewDecision(request RecordReviewRequest) (ReviewSnapshotV1, error)
 	if request.ExpectedDigest == "" || request.ExpectedDigest != current.Digest {
 		return current, &ReviewConflict{CurrentDigest: current.Digest}
 	}
-	if err := refuseWhileClaimed(request.Root, current.Scope, request.Via); err != nil {
-		return ReviewSnapshotV1{}, err
-	}
 	files := request.Review.files
 	if files == nil {
 		files = diskFiles{}

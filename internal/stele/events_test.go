@@ -129,12 +129,11 @@ func TestArchivingKeepsTheEventsOfTheChange(t *testing.T) {
 }
 
 // @verifies scn.agentevents.1c6a8a30a3da.unit
-func TestEventsAndRequestsLeaveTheDigestUnchanged(t *testing.T) {
+func TestEventsLeaveTheDigestUnchanged(t *testing.T) {
 	root := advisoryFixture(t)
 	before := wholeReview(t, root, reviewPhaseImplementation)
 	writeEventFixture(t, root, "example", EventV1{Kind: eventUIApproved, Digest: "sha256:x"},
 		"2026-10-03T10:00:00.000Z")
-	writeFixture(t, root, "openspec/changes/example/requests/20261003T100000.000Z-000000000000.json", "{}\n")
 	after := wholeReview(t, root, reviewPhaseImplementation)
 	if after.Digest != before.Digest || after.Repository.InputDigest != before.Repository.InputDigest ||
 		!slices.Equal(after.Implementation.ChangedFiles, before.Implementation.ChangedFiles) {
@@ -251,10 +250,10 @@ func TestEventFilesAreValidated(t *testing.T) {
 func TestCoordinationPathsAreRecognized(t *testing.T) {
 	for file, want := range map[string]bool{
 		"openspec/changes/a/events/x.json":                 true,
-		"openspec/changes/a/requests/x.json":               true,
+		"openspec/changes/a/requests/x.json":               false,
 		"openspec/changes/a/advisory/plan.json":            true,
 		"openspec/changes/archive/2026-10-01-a/events/x":   true,
-		"openspec/changes/archive/2026-10-01-a/requests/x": true,
+		"openspec/changes/archive/2026-10-01-a/requests/x": false,
 		"openspec/changes/a/specs/events/spec.md":          false,
 		"openspec/changes/archive/x/events":                false,
 		"openspec/changes/a/proposal.md":                   false,
@@ -366,18 +365,19 @@ func TestAnApprovalIsNoLongerCurrentAfterThePlanChanges(t *testing.T) {
 }
 
 // @verifies scn.agentevents.5001a9189c6c.unit
-func TestApplySkillActsOnEventsAndRequests(t *testing.T) {
+func TestApplySkillActsOnEventsAndReviewerNotes(t *testing.T) {
 	skill := installedSkill(t, "stele-apply")
 	assertOrdered(t, skill,
-		"`stele requests --change <change> --state open`",
 		"`stele events --change <change>`",
-		"`stele requests claim <request> --by <agent>`",
-		"`startImplementation.value` `true` and `approvalCurrent` `true`",
-		"claim the `implement` request",
-		"`stele requests answer <request>",
+		"`startImplementation` `true` and `approvalCurrent` `true`",
+		"`stele annotations --change <change>`",
+		"`stele annotations clear --change <change> --id <id>`",
 		"Stop at the implementation review",
-		"never record an approval or a review decision on a person's behalf",
+		"Never record an approval or a review decision on a person's behalf",
 	)
+	if strings.Contains(skill, "stele requests") || strings.Contains(skill, "claim") {
+		t.Fatalf("the skill still names requests:\n%s", skill)
+	}
 }
 
 // committedReviewFixture is the reviewed example project, committed.
@@ -390,7 +390,7 @@ func committedReviewFixture(t *testing.T) string {
 }
 
 // @verifies scn.agentevents.b017d4093b2f.unit
-func TestEventAndRequestFilesDoNotMakeTheRepositoryDirty(t *testing.T) {
+func TestEventFilesDoNotMakeTheRepositoryDirty(t *testing.T) {
 	root := committedReviewFixture(t)
 	writeFixture(t, root, "openspec/changes/example/events/tracked.json", "{}\n")
 	fixtureGit(t, root, "add", ".")
@@ -401,14 +401,13 @@ func TestEventAndRequestFilesDoNotMakeTheRepositoryDirty(t *testing.T) {
 	writeEventFixture(t, root, "example", EventV1{Kind: eventUIApproved, Digest: "sha256:x"},
 		"2026-10-03T10:00:00.000Z")
 	writeFixture(t, root, "openspec/changes/example/events/tracked.json", "{\"edited\":true}\n")
-	writeFixture(t, root, "openspec/changes/example/requests/20261003T100000.000Z-000000000000.json", "{}\n")
-	writeFixture(t, root, "openspec/changes/archive/2026-01-01-old/requests/20261003T100000.000Z-000000000000.json",
+	writeFixture(t, root, "openspec/changes/archive/2026-01-01-old/events/20261003T100000.000Z-000000000000.json",
 		"{}\n")
 	if _, dirty := gitState(root); dirty {
-		t.Fatal("uncommitted event and request files make the repository dirty")
+		t.Fatal("uncommitted event files make the repository dirty")
 	}
 	if got := wholeReview(t, root, reviewPhaseImplementation); got.Repository.Dirty {
-		t.Fatal("the snapshot calls uncommitted event and request files changes")
+		t.Fatal("the snapshot calls uncommitted event files changes")
 	}
 	writeFixture(t, root, "src/demo.mts", readTestFile(t, root, "src/demo.mts")+"// changed\n")
 	if got := wholeReview(t, root, reviewPhaseImplementation); !got.Repository.Dirty {
@@ -434,9 +433,8 @@ func TestANestedProjectIsJudgedByItsOwnPaths(t *testing.T) {
 		t.Fatalf("committed nested project = %q, %v", revision, dirty)
 	}
 	writeFixture(t, project, "openspec/changes/example/events/20261003T100000.000Z-000000000000.json", "{}\n")
-	writeFixture(t, project, "openspec/changes/example/requests/20261003T100000.000Z-000000000000.json", "{}\n")
 	if _, dirty := gitState(project); dirty {
-		t.Fatal("a nested project's event and request files make it dirty")
+		t.Fatal("a nested project's event files make it dirty")
 	}
 	writeFixture(t, repository, "sibling/openspec/changes/example/events/20261003T100000.000Z-000000000000.json",
 		"{}\n")
@@ -450,8 +448,9 @@ func TestAnUnreadableGitStatusEntryCountsAsUncommitted(t *testing.T) {
 		"":                 false,
 		"ab\x00":           true,
 		"?? src/a.txt\x00": true,
-		"?? openspec/changes/x/events/e.json\x00 M openspec/changes/x/requests/r.json\x00": false,
-		" M openspec/changes/x/specs/a/spec.md\x00":                                        true,
+		"?? openspec/changes/x/events/e.json\x00 M openspec/changes/x/events/f.json\x00": false,
+		" M openspec/changes/x/specs/a/spec.md\x00":                                      true,
+		"?? openspec/changes/x/requests/r.json\x00":                                      true,
 	} {
 		if got := hasUncommittedPaths([]byte(status), ""); got != want {
 			t.Errorf("status %q: uncommitted = %v", status, got)

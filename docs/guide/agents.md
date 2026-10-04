@@ -1,6 +1,6 @@
 # Work with coding agents
 
-Stele is a coordination and verification layer next to coding agents such as Claude Code or Codex, not an agent harness. It publishes what happened in a project as [events](/reference/events), accepts requests that people make of agents, and leaves running the agent to you. Only a person approves a plan or signs off an implementation.
+Stele is a coordination and verification layer next to coding agents such as Claude Code or Codex, not an agent harness. It publishes what happened in a project as [events](/reference/events), holds the notes a reviewer leaves for an agent as [annotations](/reference/events#annotations), and leaves running the agent to you. Only a person approves a plan or signs off an implementation.
 
 ## Be woken by events
 
@@ -15,26 +15,24 @@ while true; do
 done
 ```
 
-`stele events --wait` returns as soon as a new event exists and after at most `--timeout` (default 10 minutes) otherwise. Events are notifications: after every wake-up, read the state you act on, such as `stele requests --state open` or the plan review, because events committed on another machine can arrive with an earlier time than your cursor.
-
-## Ask an agent from the review
-
-In the browser workspace, or with `stele requests create`, a person asks an agent to fix an attention item, implement a requirement, a scenario, or the whole change, address a changes-requested review, or plan a change. The request records the digest the person saw and who asked.
-
-An agent then:
-
-1. pulls, when the project is shared;
-2. claims the request: `stele requests claim <request> --by claude-code`. Exactly one claim succeeds; a refusal names who has it;
-3. does the work, and answers: `stele requests answer <request> --by claude-code --state done --summary "…" --commit <sha> --evidence <id>`, or `declined` or `blocked` with the reason.
-
-The person who asked can withdraw a request until it is answered.
+`stele events --wait` returns as soon as a new event exists and after at most `--timeout` (default 10 minutes) otherwise. Events are notifications: after every wake-up, read the state you act on, such as the plan review or `stele approvals`, because events committed on another machine can arrive with an earlier time than your cursor.
 
 ## Start implementing after approving
 
-When a reviewer approves a plan with "start implementation" (`stele approve --start`, the browser's choice, or `"agents": {"onPlanApproved": "start"}` in `stele.config.json`), the `plan.approved` event says so and Stele opens one `implement` request for the change. A listening agent claims it, checks that the event's `approvalCurrent` is still `true`, implements, and stops at the implementation review for a person.
+When a reviewer approves a plan with "start implementation" (`stele approve --start`, the browser's choice, or `"agents": {"onPlanApproved": "start"}` in `stele.config.json`), the `plan.approved` event says `startImplementation: true`. Nothing else happens: the event opens no task. A listening agent checks that the event's `approvalCurrent` is still `true` and that nobody has started, implements, and stops at the implementation review for a person. If you run several agents on one project, let one of them listen.
+
+## Leave a note for the agent
+
+While reviewing in the browser workspace, a person selects text and leaves a note: on a change, a requirement, a scenario, a step, or any text. It works like the annotators in the Claude and Codex browsers. The note is context the agent picks up while you work with it; it is not a task, not a decision, and not a record in Git.
+
+- Notes are held by the host, per project, in your user state directory (`~/Library/Application Support/Stele/annotations/` on macOS, `$XDG_STATE_HOME/stele/annotations/` on Linux), never inside the project and never committed. They live on the machine whose host you used.
+- A note is anchored to the Verification-ID it belongs to and the quoted text with the text around it, so it follows the text when it moves. When the text changed, the agent is told, and sees the requirement or scenario as it is now.
+- A note changes no digest, verdict, approval, or stage.
+
+An agent reads them with `stele annotations --change <change>` or the MCP tool `stele_list_annotations`, treats each as context for what the person meant, re-reads the specification it points at, and clears the notes it addressed (`stele annotations clear --id <id>`, or `stele_clear_annotations`). A person can clear their notes the same way, or in the browser.
 
 ## Only people decide
 
-A request never approves anything. While a request of a change is claimed, Stele refuses every approval, review decision, UI mapping approval, and archive of that change that an agent records (`--confirmed-in-chat`, the MCP tools, a non-interactive terminal). The person decides in a terminal or in the browser review. For a project where agents never approve, set `"approval": {"agents": false}`; the `agents` object only says what agents may do after an approval.
+An event and a note never approve anything. Agents do not record approvals or review decisions on a person's behalf: `--confirmed-in-chat` is for a human's explicit yes in a conversation, and for a project where agents never approve, set `"approval": {"agents": false}`. The `agents` object only says what an agent may do after an approval.
 
 The `stele-apply` skill follows these steps.

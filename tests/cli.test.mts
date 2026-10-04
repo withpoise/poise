@@ -2476,34 +2476,6 @@ void test("waits for an approval that another process records", async (context: 
   assert.ok(Date.now() - started < 50_000, "the wait ran until its timeout");
 });
 
-// @verifies scn.agentrequests.d6477aab1c2b.e2e
-void test("claims and answers a request from the installed command", async (context: TestContext): Promise<void> => {
-  const root: string = await pendingPlanProject(context, "stele-cli-requests-");
-  const digest: string = shownDigest(cli(["approve", "--root", root, "--change", "todo-basics", "--show"]).stdout);
-  const created: SpawnSyncReturns<string> = cli([
-    "requests", "create", "--root", root, "--change", "todo-basics", "--phase", "plan", "--kind", "plan",
-    "--target", "change", "--note", "Plan the reading list", "--expect-digest", digest, "--by", "Ada", "--json",
-  ]);
-  assert.equal(created.status, 0, created.stderr);
-  const request: unknown = JSON.parse(created.stdout);
-  assert.ok(isRecord(request) && typeof request.id === "string", created.stdout);
-  const id: string = request.id;
-  const open: SpawnSyncReturns<string> = cli(["requests", "--root", root, "--state", "open"]);
-  assert.equal(open.status, 0, open.stderr);
-  assert.match(open.stdout, new RegExp(`${id}  todo-basics  plan  the change  open \\(asked by Ada\\)`, "v"));
-  const claimed: SpawnSyncReturns<string> = cli(["requests", "claim", id, "--root", root, "--by", "claude-code"]);
-  assert.equal(claimed.status, 0, claimed.stderr);
-  const answered: SpawnSyncReturns<string> = cli([
-    "requests", "answer", id, "--root", root, "--by", "claude-code", "--state", "done",
-    "--summary", "Every scenario is planned",
-  ]);
-  assert.equal(answered.status, 0, answered.stderr);
-  const done: SpawnSyncReturns<string> = cli(["requests", "--root", root, "--json"]);
-  assert.equal(done.status, 0, done.stderr);
-  assert.match(done.stdout, /"state": "done"/v);
-  assert.match(done.stdout, /"summary": "Every scenario is planned"/v);
-});
-
 // @verifies scn.githubintegration.096f7e8490db.e2e
 void test("never reveals the GitHub token from the installed command", async (context: TestContext): Promise<void> => {
   const token = "ghs_PLANTEDexampleTOKEN000";

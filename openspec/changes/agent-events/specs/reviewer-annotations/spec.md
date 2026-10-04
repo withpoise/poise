@@ -62,7 +62,7 @@ Verification-ID: scn.reviewerannotations.de9b889d7a21
 ### Requirement: Re-resolve an annotation's anchor against the current text
 Verification-ID: req.reviewerannotations.d9fc0d8a4669
 
-Listing annotations SHALL add to each one `current`: `{ "status", "path", "line", "text", "fallback"? }`, found from the working tree and never written back. The block of a requirement or scenario SHALL be found by its Verification-ID, wherever its specification file is now. With a `quote`, Stele SHALL look for it inside that block, or in the anchor's `path` when the anchor has no Verification-ID, counting only occurrences whose preceding text ends with the `prefix` and whose following text starts with the `suffix` when those are set. An occurrence on the stored `line` (or any occurrence when no line is stored) gives status `matches`; one elsewhere, the nearest to the stored line, gives `moved` with its line; `text` is the quoted line or lines. Without a match, when the Verification-ID resolves, the status SHALL be `changed`, `fallback` the anchor's block kind (`requirement` or `scenario`), `line` the block's heading line, and `text` the block's current text; otherwise, when only the file exists, `changed` with an empty `text`; and when neither exists, `missing`. An anchor without a quote SHALL match while its block or file exists.
+Listing annotations SHALL add to each one `current`: `{ "status", "path", "line", "text", "fallback"? }`, found from the working tree and never written back. The block of a requirement or scenario SHALL be found by its Verification-ID, wherever its specification file is now. With a `quote`, Stele SHALL look for it inside that block, or in the anchor's `path` when the anchor has no Verification-ID, counting only occurrences whose preceding text ends with the `prefix` and whose following text starts with the `suffix` when those are set. An occurrence on the stored `line` (or any occurrence when no line is stored) gives status `matches`; one elsewhere, the nearest to the stored line, gives `moved` with its line; `text` is the quoted line or lines. Without a match, when the Verification-ID resolves, the status SHALL be `changed`, `fallback` the anchor's block kind (`requirement` or `scenario`), `line` the block's heading line, and `text` the block's current text. An anchor whose Verification-ID no longer resolves, or whose file does not exist or lies outside the project, SHALL be `missing`. An anchor without a Verification-ID whose file exists but holds no match SHALL be `changed` with an empty `text`. An anchor without a quote SHALL match while its block or file exists.
 
 #### Scenario: Follow text that moved
 Verification-ID: scn.reviewerannotations.490fa97d793c
@@ -79,7 +79,7 @@ Verification-ID: scn.reviewerannotations.44cc651fc761
 #### Scenario: Flag an anchor whose file and ID are gone
 Verification-ID: scn.reviewerannotations.f1a918fbffd9
 
-- **WHEN** the file of a `text` anchor is deleted, and a scenario anchor's scenario is removed from every specification
+- **WHEN** the file of a `text` anchor is deleted, and a scenario anchor's scenario is removed from every specification while its file remains
 - **THEN** the first is listed with status `missing`, the second with status `missing`, and both keep their stored anchors
 
 ### Requirement: Never let an annotation decide anything

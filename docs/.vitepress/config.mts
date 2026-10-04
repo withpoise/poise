@@ -60,7 +60,7 @@ export default defineConfig({
           { text: "Link index", link: "/reference/link-index" },
           { text: "Project snapshot", link: "/reference/project-snapshot" },
           { text: "Advisory assessment", link: "/reference/advisory" },
-          { text: "Agent events and requests", link: "/reference/events" },
+          { text: "Agent events and annotations", link: "/reference/events" },
           { text: "Language adapters", link: "/reference/language-adapters" },
           { text: "Source adapters", link: "/reference/source-adapters" },
           { text: "Package architecture", link: "/reference/architecture" },

@@ -428,7 +428,7 @@
           "id": "scn.reviewerannotations.1af282d01644.unit",
           "level": "unit",
           "rationale": "Separation is the name derived from the root; two temporary projects against one store directory prove each lists only its own and the names differ.",
-          "placement": "internal/stele/annotations_test.go"
+          "placement": "internal/stele/reviewer_notes_test.go"
         }
       ]
     },
@@ -438,7 +438,7 @@
           "id": "scn.reviewerannotations.1d30e412a708.unit",
           "level": "unit",
           "rationale": "The risk is a file landing in the project or the wrong location; creating through the service with the store directory overridden to a temporary directory and comparing the project's files before and after proves both, with no host or Git needed.",
-          "placement": "internal/stele/annotations_test.go"
+          "placement": "internal/stele/reviewer_notes_test.go"
         }
       ]
     },
@@ -448,7 +448,7 @@
           "id": "scn.reviewerannotations.22cae7d14676.unit",
           "level": "unit",
           "rationale": "The author comes from the host's actor mapping; httptest against a remote-configured workspace handler with a mapped and an unlisted Tailscale login proves the name and the 403.",
-          "placement": "internal/stele/review_host_annotations_test.go, beside review_host_events_test.go"
+          "placement": "internal/stele/review_host_notes_test.go, beside review_host_events_test.go"
         }
       ]
     },
@@ -458,7 +458,7 @@
           "id": "scn.reviewerannotations.2edbd2c01957.unit",
           "level": "unit",
           "rationale": "The risk is an annotation leaking into a digest, a verdict, or a decision file; composing the review snapshot and running the check in process before, during, and after annotation operations, and comparing every project file, proves none depend on them.",
-          "placement": "internal/stele/annotations_test.go"
+          "placement": "internal/stele/reviewer_notes_test.go"
         }
       ]
     },
@@ -468,7 +468,7 @@
           "id": "scn.reviewerannotations.367f8602cc92.unit",
           "level": "unit",
           "rationale": "The guard is the host's authorization, extended to DELETE; httptest with a foreign origin on both methods and a non-JSON POST proves nothing is changed.",
-          "placement": "internal/stele/review_host_annotations_test.go, beside review_host_events_test.go"
+          "placement": "internal/stele/review_host_notes_test.go, beside review_host_events_test.go"
         }
       ]
     },
@@ -478,7 +478,7 @@
           "id": "scn.reviewerannotations.44cc651fc761.unit",
           "level": "unit",
           "rationale": "The fallback must follow the Verification-ID across files; rewording a step and moving the scenario to another specification file in a temporary change proves the status, the fallback kind, and the block text from the real parser.",
-          "placement": "internal/stele/annotations_resolve_test.go"
+          "placement": "internal/stele/reviewer_notes_resolve_test.go"
         }
       ]
     },
@@ -488,7 +488,7 @@
           "id": "scn.reviewerannotations.490fa97d793c.unit",
           "level": "unit",
           "rationale": "Choosing between two identical quotes by their context is the heart of re-resolution; editing a temporary specification file between two listings proves the moved line and the unchanged stored annotation.",
-          "placement": "internal/stele/annotations_resolve_test.go"
+          "placement": "internal/stele/reviewer_notes_resolve_test.go"
         }
       ]
     },
@@ -498,7 +498,7 @@
           "id": "scn.reviewerannotations.495ca8b3ba78.unit",
           "level": "unit",
           "rationale": "Clearing is the service behind a schema, and the absence of a creating tool is a property of the tool list; the in-process MCP session proves the call, the refusal, and the list.",
-          "placement": "internal/stele/mcp_annotations_test.go, beside mcp_events_test.go"
+          "placement": "internal/stele/mcp_notes_test.go, beside mcp_events_test.go"
         }
       ]
     },
@@ -508,7 +508,7 @@
           "id": "scn.reviewerannotations.5a585a5efdf3.unit",
           "level": "unit",
           "rationale": "The routes are handlers on the workspace host; httptest against the real handler with the session token, origin, and JSON header proves the round trip, including the DELETE method the host did not accept before.",
-          "placement": "internal/stele/review_host_annotations_test.go, beside review_host_events_test.go"
+          "placement": "internal/stele/review_host_notes_test.go, beside review_host_events_test.go"
         }
       ]
     },
@@ -518,7 +518,7 @@
           "id": "scn.reviewerannotations.60ac5e4984fc.unit",
           "level": "unit",
           "rationale": "Creation is validation plus one write; the service over a fixture change with a scenario proves the stored fields, the generated ID and time, and that listing returns it.",
-          "placement": "internal/stele/annotations_test.go"
+          "placement": "internal/stele/reviewer_notes_test.go"
         }
       ]
     },
@@ -528,7 +528,7 @@
           "id": "scn.reviewerannotations.8921350d881b.unit",
           "level": "unit",
           "rationale": "Both refusals are branches against the declared identities; the service with a made-up ID and a mismatched kind proves nothing is written.",
-          "placement": "internal/stele/annotations_test.go"
+          "placement": "internal/stele/reviewer_notes_test.go"
         }
       ]
     },
@@ -538,7 +538,7 @@
           "id": "scn.reviewerannotations.8eac89fff78c.unit",
           "level": "unit",
           "rationale": "Exit codes and the all-or-nothing refusal of an unknown ID are branches of the command; the in-process command run four ways proves each exit code and what was removed.",
-          "placement": "internal/stele/annotations_cli_test.go"
+          "placement": "internal/stele/reviewer_notes_cli_test.go"
         }
       ]
     },
@@ -548,7 +548,7 @@
           "id": "scn.reviewerannotations.90466ea98869.unit",
           "level": "unit",
           "rationale": "Validation lives in the service; the route only maps its errors, which httptest with an unknown ID and an outside path proves as 400 with an unchanged store.",
-          "placement": "internal/stele/review_host_annotations_test.go, beside review_host_events_test.go"
+          "placement": "internal/stele/review_host_notes_test.go, beside review_host_events_test.go"
         }
       ]
     },
@@ -558,7 +558,7 @@
           "id": "scn.reviewerannotations.9183b796842e.unit",
           "level": "unit",
           "rationale": "Refusing without rewriting is a branch before any write; two fixture documents, one malformed and one with another schema version, prove the refusal names the file and the bytes stay identical.",
-          "placement": "internal/stele/annotations_test.go"
+          "placement": "internal/stele/reviewer_notes_test.go"
         }
       ]
     },
@@ -568,7 +568,7 @@
           "id": "scn.reviewerannotations.968691f8f34e.unit",
           "level": "unit",
           "rationale": "The command is a thin parse over the listing; the in-process command over a seeded store with a changed anchor proves the filter, the human marker, and the JSON document.",
-          "placement": "internal/stele/annotations_cli_test.go"
+          "placement": "internal/stele/reviewer_notes_cli_test.go"
         }
       ]
     },
@@ -578,7 +578,7 @@
           "id": "scn.reviewerannotations.c090af1c316a.unit",
           "level": "unit",
           "rationale": "Clearing is a selector with exactly one of two forms; httptest with each form and the two invalid ones proves what was removed and the refusals.",
-          "placement": "internal/stele/review_host_annotations_test.go, beside review_host_events_test.go"
+          "placement": "internal/stele/review_host_notes_test.go, beside review_host_events_test.go"
         }
       ]
     },
@@ -588,7 +588,7 @@
           "id": "scn.reviewerannotations.de9b889d7a21.unit",
           "level": "unit",
           "rationale": "The limits are pure checks before any write; the service with each boundary value proves the refusals and that the stored document does not change.",
-          "placement": "internal/stele/annotations_test.go"
+          "placement": "internal/stele/reviewer_notes_test.go"
         }
       ]
     },
@@ -598,7 +598,7 @@
           "id": "scn.reviewerannotations.e01101b78bb3.unit",
           "level": "unit",
           "rationale": "The notice is one constant carried by one document builder, but three surfaces serialize it; the httptest host handler, the in-process command with --json, and an in-process MCP session prove each carries it.",
-          "placement": "internal/stele/annotations_cli_test.go, with the host and MCP checks beside their route and tool tests"
+          "placement": "internal/stele/reviewer_notes_cli_test.go, with the host and MCP checks beside their route and tool tests"
         }
       ]
     },
@@ -608,7 +608,7 @@
           "id": "scn.reviewerannotations.f1a918fbffd9.unit",
           "level": "unit",
           "rationale": "Missing is the last branch of the resolution; deleting the file and removing the scenario in a temporary project proves both listings keep their stored anchors.",
-          "placement": "internal/stele/annotations_resolve_test.go"
+          "placement": "internal/stele/reviewer_notes_resolve_test.go"
         }
       ]
     },
@@ -618,7 +618,7 @@
           "id": "scn.reviewerannotations.f89977291f6a.unit",
           "level": "unit",
           "rationale": "The risk is escaping the project, notably through a symbolic link that a lexical check misses; a temporary project with a link to a file outside it proves all three refusals against the real file system.",
-          "placement": "internal/stele/annotations_test.go"
+          "placement": "internal/stele/reviewer_notes_test.go"
         }
       ]
     },
@@ -628,7 +628,7 @@
           "id": "scn.reviewerannotations.fbf7af32d745.unit",
           "level": "unit",
           "rationale": "The tool is a schema over the same listing; the in-process MCP session helpers prove the result carries the anchors, quotes, status, and current text.",
-          "placement": "internal/stele/mcp_annotations_test.go, beside mcp_events_test.go"
+          "placement": "internal/stele/mcp_notes_test.go, beside mcp_events_test.go"
         }
       ]
     }

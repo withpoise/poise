@@ -113,16 +113,12 @@ func approveUIMappings(request uiApprovalRequest) (approvalResult, error) {
 // claimed, and records the ui.approved event of the approved scopes.
 //
 // @implements req.agentevents.a1f2e9204986
-// @implements req.agentrequests.5bc1972cfc53
 func writeUIDecision(root string, template PlanDecision, files map[string][]byte, approved []string) error {
 	release, err := lockProjectMutations(root)
 	if err != nil {
 		return err
 	}
 	defer release()
-	if err := refuseWhileClaimed(root, template.Scope, template.Via); err != nil {
-		return err
-	}
 	if err := writeFilesTogether(files); err != nil || len(approved) == 0 {
 		return err
 	}

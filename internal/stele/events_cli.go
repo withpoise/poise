@@ -85,7 +85,7 @@ func renderEventFeed(stdout, stderr io.Writer, feed EventFeed) {
 	for _, event := range feed.Events {
 		line := fmt.Sprintf("%s  %-17s  %s  %s via %s", event.ID, event.Kind, event.Change, event.Actor.Name,
 			event.Actor.Via)
-		if intent := event.Data.StartImplementation; intent != nil && intent.Value {
+		if event.Data.StartImplementation != nil && *event.Data.StartImplementation {
 			line += "  start implementation"
 		}
 		if event.ApprovalCurrent != nil {

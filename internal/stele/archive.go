@@ -391,10 +391,6 @@ func ArchiveChange(request ArchiveRequest) (ArchiveResult, error) {
 		return ArchiveResult{}, err
 	}
 	defer release()
-	if err := refuseWhileClaimed(request.Root, ReviewScope{Kind: "change", ID: request.Change},
-		request.Actor.Via); err != nil {
-		return ArchiveResult{}, err
-	}
 	eligibility, err := ComputeArchiveEligibility(request.Root, request.Change)
 	if err != nil {
 		return ArchiveResult{}, err

@@ -544,8 +544,10 @@ func TestLocalReviewHostRejectsUnauthorizedRequestsBeforeReadingProject(t *testi
 func hostRecorderRequest(handler http.Handler, method, path, body string) *httptest.ResponseRecorder {
 	request := httptest.NewRequest(method, "/secret/"+path, strings.NewReader(body))
 	request.Host, request.RemoteAddr = "127.0.0.1:43210", "127.0.0.1:53000"
-	if method == http.MethodPost {
+	if method == http.MethodPost || method == http.MethodDelete {
 		request.Header.Set("Origin", "http://127.0.0.1:43210")
+	}
+	if method == http.MethodPost {
 		request.Header.Set("Content-Type", "application/json; charset=utf-8")
 	}
 	response := httptest.NewRecorder()

@@ -32,9 +32,9 @@ type PlanApprovalResult struct {
 	Rejected  []string
 	Skipped   []string
 	Decisions []PlanDecision
-	// ImplementRequest is the ID of the implement request the approval
-	// opened, or "" when it opened none.
-	ImplementRequest string
+	// StartImplementation is the start intent the approval's plan.approved
+	// event recorded, false when it wrote none.
+	StartImplementation bool
 }
 
 type approvalResult = PlanApprovalResult
@@ -206,9 +206,6 @@ func ApprovePlanEntries(request PlanApprovalRequest) (PlanApprovalResult, error)
 	if request.ExpectedDigest == "" || request.ExpectedDigest != current.Digest {
 		return approvalResult{}, &ReviewConflict{CurrentDigest: current.Digest}
 	}
-	if err := refuseWhileClaimed(request.Root, current.Scope, request.Via); err != nil {
-		return approvalResult{}, err
-	}
 	scope, err := reviewVerificationScope(request.Root, files, current.Scope)
 	if err != nil {
 		return approvalResult{}, err
@@ -241,7 +238,7 @@ func ApprovePlanEntries(request PlanApprovalRequest) (PlanApprovalResult, error)
 	if err != nil || current.Scope.Kind != "change" || len(result.Decisions) == 0 {
 		return result, err
 	}
-	result.ImplementRequest, err = recordPlanEvents(request, current, result)
+	result.StartImplementation, err = recordPlanEvents(request, current, result)
 	return result, err
 }
 

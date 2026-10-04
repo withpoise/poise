@@ -104,7 +104,7 @@ func deriveGitHubLabels(root, reference string) ([]GitHubChangeState, []string, 
 			switch {
 			case event.Kind == eventPlanApproved:
 				intent := event.Data.StartImplementation
-				state.StartImplementation = intent != nil && intent.Value && *event.ApprovalCurrent
+				state.StartImplementation = intent != nil && *intent && *event.ApprovalCurrent
 			case event.Kind == eventReviewRecorded && event.Data.Phase == reviewPhaseImplementation:
 				state.StartImplementation = false
 				state.ChangesRequested = event.Data.Outcome == "changes-requested"
@@ -216,7 +216,7 @@ func planDispatches(root string, payload githubEventPayload, publication GitHubP
 	for _, event := range events {
 		payload := map[string]any{"change": event.Change, "event": event.ID, "kind": event.Kind}
 		if intent := event.Data.StartImplementation; intent != nil {
-			payload["startImplementation"] = intent.Value
+			payload["startImplementation"] = *intent
 		}
 		if publication.PullRequest != nil {
 			payload["pullRequest"] = publication.PullRequest.Number

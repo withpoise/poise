@@ -549,6 +549,7 @@ func TestThePushedEventsAreDispatched(t *testing.T) {
 	start := true
 	root, head := githubRepository(t, func(root string) {
 		approveExample(t, root, &start)
+		recordDecision(t, root, ReviewSelection{}, "changes-requested")
 		writeFixture(t, root, "stele.config.json",
 			`{"schemaVersion":1,"adapter":"openspec","github":{"dispatch":true}}`)
 	})
@@ -565,7 +566,7 @@ func TestThePushedEventsAreDispatched(t *testing.T) {
 		kinds = append(kinds, kind)
 	}
 	payload0, _ := fake.dispatches[0]["client_payload"].(map[string]any)
-	if !slices.Equal(kinds, []string{"stele.plan.approved", "stele.request.created"}) ||
+	if !slices.Equal(kinds, []string{"stele.plan.approved", "stele.review.recorded"}) ||
 		payload0["startImplementation"] != true {
 		t.Fatalf("dispatches = %#v (base %s)", fake.dispatches, base)
 	}

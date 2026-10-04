@@ -23,7 +23,7 @@ import (
 var mcpReviewToolNames = []string{
 	"stele_list_reviews", "stele_get_review", "stele_open_review", "stele_get_project",
 	"stele_run_evidence", "stele_approve_plan", "stele_record_review", "stele_record_advisory",
-	"stele_list_events", "stele_list_requests", "stele_claim_request", "stele_answer_request",
+	"stele_list_events", "stele_list_annotations", "stele_clear_annotations",
 }
 
 const (
@@ -485,16 +485,16 @@ func requireCurrentSnapshot(snapshot ReviewSnapshotV1, expected string) error {
 }
 
 // mcpApprovedPlan is what approving plan entries answers: the refreshed
-// review, and the implement request the approval opened, or "".
+// review, and whether the approval asks an agent to start implementing.
 type mcpApprovedPlan struct {
-	Snapshot         ReviewSnapshotV1
-	ImplementRequest string
+	Snapshot            ReviewSnapshotV1
+	StartImplementation bool
 }
 
 // ApprovePlan approves the explicitly named entries through the shared
 // approval service with `via: mcp-ui`, or the provenance of the host that
-// asked, and returns the refreshed snapshot and the implement request the
-// approval opened.
+// asked, and returns the refreshed snapshot and whether the approval asks an
+// agent to start implementing.
 func (backend *diskMCPReviewBackend) ApprovePlan(
 	ctx context.Context,
 	input mcpApprovePlanInput,
@@ -514,7 +514,7 @@ func (backend *diskMCPReviewBackend) ApprovePlan(
 		return mcpApprovedPlan{}, err
 	}
 	snapshot, err := backend.GetReview(ctx, review)
-	return mcpApprovedPlan{Snapshot: snapshot, ImplementRequest: result.ImplementRequest}, err
+	return mcpApprovedPlan{Snapshot: snapshot, StartImplementation: result.StartImplementation}, err
 }
 
 // RecordReview records an explicit human decision through the shared review
@@ -694,6 +694,7 @@ func addMCPMutationTools(server *mcp.Server, backend mcpReviewBackend, stderr io
 		}))
 	addMCPAdvisoryTool(server, backend, stderr)
 	addMCPCoordinationTools(server, backend, stderr)
+	addMCPAnnotationTools(server, backend, stderr)
 }
 
 // mcpRecordAdvisoryInput is the input of stele_record_advisory.

@@ -99,7 +99,7 @@ The listing carries the quote, which the anchor stores, and `current.text`, so a
 
 ### 12. Anchor placement
 
-Each requirement is implemented by a small number of functions, and no declaration should carry more than six stacked `@implements` anchors. The event writer (`appendEvent`) anchors only the storage and ordering requirement; the decision-point requirement is anchored at each call site's service function. Annotations: the store and its location on `loadAnnotations`/`saveAnnotations`, validation on `CreateAnnotation`, resolution on `resolveAnnotation`, the host routes on their handlers, and the command and tools on theirs.
+Each requirement is implemented by a small number of functions, and no declaration should carry more than six stacked `@implements` anchors. The event writer (`appendEvent`) anchors only the storage and ordering requirement; the decision-point requirement is anchored at each call site's service function. Annotations: the store and its location on `noteDirectoryIn`, `changeNotes`, and `ClearNotes`, validation on `CreateNote`, resolution on `noteProject.resolve`, the exclusion from every digest on `ListNotes`, the host routes on their handlers, and the command and tools on theirs. The Go names say "note" because `annotation` already names the specification annotation (`stele annotate`, `<!-- stele: spec v1 -->`); the routes, commands, tools, and the user's word stay "annotations".
 
 ### 13. Contract additions from the first renderer (4 October 2026)
 
