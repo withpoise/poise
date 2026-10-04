@@ -7,7 +7,7 @@
         {
           "id": "scn.revieweridentity.85657a6f1d26.unit",
           "level": "unit",
-          "rationale": "The three surfaces (local host, remote host, MCP review tool) run in process through their handlers over a temporary repository; reading the written log shows `via: ui`, the name, the login, and the log version, with no outside tool needed.",
+          "rationale": "The three surfaces (local host, remote host, MCP review tool) run in process through their handlers over a temporary repository; reading the written log shows `via: ui`, the name, the email, no Tailscale identity, and the log version, with no outside tool needed.",
           "placement": "internal/stele/review_host_remote_test.go, beside the browser host decision tests"
         }
       ]
