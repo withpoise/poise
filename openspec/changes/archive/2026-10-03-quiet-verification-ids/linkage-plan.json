@@ -403,11 +403,11 @@
           "placement": "internal/stele/lsp_hover_test.go",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-09-30",
-            "digest": "sha256:eba975e0346f131bc0822cdfc2b39b1279dfad54e029c7ac432fdcc602efa485",
+            "date": "2026-10-04",
+            "digest": "sha256:192ff2a9deaea81028ac688f08470214fb5794411c62cdf2b65fc8df3d2133a7",
             "via": "agent-confirmed",
-            "revision": "4ccf33e29cc7c0bc0bf9ddbdd669a93aedb28c5e",
-            "decision": "sha256:1a6a46cc1adee5bd7caff2d2aefb02fd89cf683b27816593e8ee36fe16be76e8"
+            "revision": "2f2e54df727ab3891d51604ebef9f1bb8b6dae69",
+            "decision": "sha256:a2bdd5ebfe6279fd7a8fd95db31850fdba190290b44f8b179e67a5096c605016"
           }
         }
       ]

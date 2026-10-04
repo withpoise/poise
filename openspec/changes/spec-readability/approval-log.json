@@ -324,6 +324,155 @@
         "scn.specsources.e1a99bf7daa8": "Note the sources of a change - **WHEN** a proposal's `## Sources` section holds `- Source: linear ENG-412 — Asked for fee types per organisation.` and `\u003c!-- source: notion BIL-001 https://www.notion.so/acme/BIL-001 — Create fee types without code. --\u003e`, and a plan-phase review of the change is composed - **THEN** OpenSpec strict validation passes, verification reports no source finding, and the review's `changeSources` gives `ENG-412` the note `Asked for fee types per organisation.` and `BIL-001` its link and the note `Create fee types without code.`",
         "scn.specsources.f95f601f1115": "Read notes in both specification formats - **WHEN** the same change is verified once in format version 1 and once in version 2, where a requirement's metadata block holds the references `notion BIL-001 — Create/edit/retire fee types without code.`, `notion BIL-002 https://www.notion.so/acme/BIL-002 — Tax treatment — confirm with the accountant`, `legacy rent split legacy:app/models/rent.rb#L10-L42 -- Rent is split by weight.`, and ``refactor `fee_type` (`schema/billing/fee-config.ts`)``, the version 2 file writes each as a comment with `—` as its separator, and the project snapshot is composed for each - **THEN** both runs read the reference `BIL-001` with the note `Create/edit/retire fee types without code.`, `BIL-002` with the link as its resolve part and the note `Tax treatment — confirm with the accountant`, `rent split` with the locator `app/models/rent.rb#L10-L42` and the note `Rent is split by weight.`, and ``` `fee_type` (`schema/billing/fee-config.ts`) ``` with its backticks and no note, report the same findings and no `SOURCE_REF_MALFORMED`, compute the same requirement text and approval digests as for the change without the notes, and both snapshots give each reference its `note`"
       }
+    },
+    {
+      "id": "sha256:e560ef4ded215b4a021debd22dea561ce1e0ebd4ea61ef61842f8dba40ec5c7a",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-04",
+      "via": "agent-confirmed",
+      "revision": "2f2e54df727ab3891d51604ebef9f1bb8b6dae69",
+      "scope": {
+        "kind": "change",
+        "id": "spec-readability"
+      },
+      "reviewDigest": "sha256:ae4376a39bbe496cab1aa8b569067cc0da8e4d722fe24f88d4b0e179f4e18b0a",
+      "entries": [
+        {
+          "id": "scn.linkindex.3ebb467f1072.unit",
+          "outcome": "approved",
+          "digest": "sha256:e13135eaa5b78aad66ed8e4bf89f9c309827fc3c7bad9e60feea0409b48dc80b",
+          "scenario": "scn.linkindex.3ebb467f1072",
+          "level": "unit",
+          "rationale": "The index and the plan-phase review are in-process components over temporary files; the lists are asserted on their JSON."
+        },
+        {
+          "id": "scn.projectsnapshot.401a4f9c8ca1.unit",
+          "outcome": "approved",
+          "digest": "sha256:ea940e6976583341aa8e7121abe5b84bcdf6dd376039296e559c05c760ee4981",
+          "scenario": "scn.projectsnapshot.401a4f9c8ca1",
+          "level": "unit",
+          "rationale": "Forward and reverse capability links across current specifications and an active change, paging, and the digest are in-process composition over a temporary project."
+        },
+        {
+          "id": "scn.projectsnapshot.996527ecb230.unit",
+          "outcome": "approved",
+          "digest": "sha256:4d19e5a1dab1c83eed1c58e64ca5e3e3aaaa0097aee8798e4caf4babefa9d0b6",
+          "scenario": "scn.projectsnapshot.996527ecb230",
+          "level": "unit",
+          "rationale": "Each skipped block kind is a table case for the pure README reader; the unchanged entries are compared with folders composed without purposes."
+        },
+        {
+          "id": "scn.projectsnapshot.b1480c31f02e.unit",
+          "outcome": "approved",
+          "digest": "sha256:02e63177c2d4dcce7ee9dbf65036f31ede53b477c6475aafc3a29b198462161f",
+          "scenario": "scn.projectsnapshot.b1480c31f02e",
+          "level": "unit",
+          "rationale": "Paragraph selection, paging, and the shared digest are in-process composition over temporary READMEs and specifications."
+        },
+        {
+          "id": "scn.speclinks.6608099936e9.unit",
+          "outcome": "approved",
+          "digest": "sha256:b6a82379babd4eb664f3e6e2451dc8d55f3890ac42a72e0049d3b91658f15913",
+          "scenario": "scn.speclinks.6608099936e9",
+          "level": "unit",
+          "rationale": "Unknown and malformed paths, and naming the other active change, are deterministic over temporary files with exact codes and lines."
+        },
+        {
+          "id": "scn.speclinks.924b635ea18d.unit",
+          "outcome": "approved",
+          "digest": "sha256:e59d0828304306dc90fe56ac4c99ab364bad7045df3b8ae1f329365fce615148",
+          "scenario": "scn.speclinks.924b635ea18d",
+          "level": "unit",
+          "rationale": "The removal guard and impact report are in-process over a temporary change and current specifications, as their existing tests are."
+        },
+        {
+          "id": "scn.speclinks.a0f60436ad64.unit",
+          "outcome": "approved",
+          "digest": "sha256:befa8f6ef5fd54b0a17d02d5c48b86fb69a97d13137a50694ddb62badf15c326",
+          "scenario": "scn.speclinks.a0f60436ad64",
+          "level": "unit",
+          "rationale": "Path parsing in both forms and resolution against current, added, and planned capabilities are in-process over a temporary project."
+        },
+        {
+          "id": "scn.speclinks.a0f60436ad64.integration",
+          "outcome": "approved",
+          "digest": "sha256:f20448266168cd5d6385a518c528ced105eb525bde5b9f195faaed09cedf5b7d",
+          "scenario": "scn.speclinks.a0f60436ad64",
+          "level": "integration",
+          "rationale": "Distinct risk the unit test cannot cover: the real bundled OpenSpec rejecting a Relies on: line or comment that names a path in strict validation."
+        },
+        {
+          "id": "scn.speclinks.e2ae679729c0.unit",
+          "outcome": "approved",
+          "digest": "sha256:4073d4d05eaa57208d58723b027c8a46886afde30f74fac8a87c45b532a2e5e6",
+          "scenario": "scn.speclinks.e2ae679729c0",
+          "level": "unit",
+          "rationale": "Recognizing the line, the rewrite in each form, and unchanged approval digests are pure parsing over spec strings."
+        },
+        {
+          "id": "scn.specsources.8b0c1c93ce65.unit",
+          "outcome": "approved",
+          "digest": "sha256:ffd431c024d4407dabd8cf6a38ad1b45c101ee409f571de7efe34ec2cb41dd9a",
+          "scenario": "scn.specsources.8b0c1c93ce65",
+          "level": "unit",
+          "rationale": "Each malformed form and the repeat comparison are parser cases with an exact code and line."
+        },
+        {
+          "id": "scn.specsources.a2a22fbee1d3.unit",
+          "outcome": "approved",
+          "digest": "sha256:768ef7523605d53fb79cb405f0b7445653d1c7529f2c23aa0a47e2172b139cd6",
+          "scenario": "scn.specsources.a2a22fbee1d3",
+          "level": "unit",
+          "rationale": "Which dashes separate and the code-span count are pure tokenizer logic; a table of values pins each case."
+        },
+        {
+          "id": "scn.specsources.d4fb484b0556.unit",
+          "outcome": "approved",
+          "digest": "sha256:43a54fd7c132b5c21cef3ca7f7f3db340f28c652564a9061c28a6a9ca032abeb",
+          "scenario": "scn.specsources.d4fb484b0556",
+          "level": "unit",
+          "rationale": "Form conversion is a pure rewrite of file content; byte equality of the other lines and the reread reference are asserted on strings."
+        },
+        {
+          "id": "scn.specsources.e1a99bf7daa8.unit",
+          "outcome": "approved",
+          "digest": "sha256:49954096ee93f313bf9b3b6ace55a00b0de47d7832f59639ceff9ad4329982f9",
+          "scenario": "scn.specsources.e1a99bf7daa8",
+          "level": "unit",
+          "rationale": "Reading the proposal's notes in both forms and the review's changeSources are in-process over a temporary change."
+        },
+        {
+          "id": "scn.specsources.e1a99bf7daa8.integration",
+          "outcome": "approved",
+          "digest": "sha256:b974a1e8f8cd5cd81c589255dbe2c91c06d3f6addc37ad3384dd186ce3c7a405",
+          "scenario": "scn.specsources.e1a99bf7daa8",
+          "level": "integration",
+          "rationale": "Distinct risk the unit test cannot cover: the real bundled OpenSpec rejecting a proposal whose Sources lines hold an em dash or a source comment with a note in strict validation."
+        },
+        {
+          "id": "scn.specsources.f95f601f1115.unit",
+          "outcome": "approved",
+          "digest": "sha256:cfc5f0123a91e23f8dfbea232f176596faa1470a7c850cb43308f47b43981bb2",
+          "scenario": "scn.specsources.f95f601f1115",
+          "level": "unit",
+          "rationale": "Splitting the note, the resolve part before it, both metadata forms, unchanged text and approval digests, and the snapshot's note are in-process parsing and composition over a temporary project; no outside tool decides any of it."
+        }
+      ],
+      "scenarios": {
+        "scn.linkindex.3ebb467f1072": "Index and review capability links - **WHEN** `stele index --change \u003cchange\u003e` runs and a plan-phase review is composed for a change whose requirement relies on the current capability `domain/rules`, whose specification has a `## Purpose` section, on the planned folder `group/planned`, whose README has a paragraph, and on the path `domain/unknown`, which nothing declares - **THEN** the requirement's `reliesOnCapabilities` lists `domain/rules` as `linked` with scope `specs` and its purpose, `group/planned` as `linked` and planned with its README purpose, and `domain/unknown` as `unknown` without scope or purpose, the requirement has no `reliesOn` field, and the review snapshot gives the requirement the same list",
+        "scn.projectsnapshot.401a4f9c8ca1": "Navigate between a screen and the capabilities it relies on - **WHEN** a project snapshot is composed for a project where a current requirement of `apps/admin/screen-one` relies on the capability `group/capability-one`, whose specification has a `## Purpose` section, and on the planned folder `group/capability-two`, whose README has a paragraph, and the active change `app-change` adds a requirement that relies on `group/capability-one` - **THEN** the current requirement's `reliesOnCapabilities` lists both paths in line order as `linked`, the first with its `## Purpose` text and the second as planned with its README purpose, the `group/capability-one` capability's `reliedOnBy` lists the current requirement with scope `specs` and then the change's requirement with scope `app-change`, the `group/capability-two` folder's `reliedOnBy` lists the current requirement, neither requirement has a requirement-level `reliesOn` or `reliedOnBy`, and an outline composed from the same state carries both `reliedOnBy` lists and the same digest",
+        "scn.projectsnapshot.996527ecb230": "Find no purpose where a README has no paragraph - **WHEN** the folders of a project have READMEs holding, in turn, only a heading and a list; a fenced code block with a sentence inside and a table; the setext heading `Heading` underlined with `=======`; a sentence indented by four spaces; and an HTML comment over three lines with a sentence inside - **THEN** no folder carries `purpose` or `purposeTruncated`, and every folder entry equals the one composed without this change",
+        "scn.projectsnapshot.b1480c31f02e": "Show a planned folder's summary on every page - **WHEN** the planned folder `group/capability-six` has a README holding the heading `# group/capability-six`, the blockquote `\u003e Placeholder. Not specified yet.`, an HTML comment, a paragraph written over two lines, and a `## Sources` heading with a list, the specified folder `other` has a README with a paragraph and a `spec.md` with a `## Purpose` section, and the complete snapshot, the outline, and a page for `other` are composed - **THEN** all three give `group/capability-six` the paragraph's two lines joined by a line feed as its `purpose` without `purposeTruncated`, give the `other` folder its README paragraph as `purpose` while the `other` capability keeps the text of its `## Purpose` section, and carry the same digest",
+        "scn.speclinks.6608099936e9": "Report unknown and malformed capability links - **WHEN** a requirement of `apps/admin/screen-two` has `Relies on:` lines naming `group/unknown`, `group/capability-five`, which only another active change adds, `openspec/specs/group/capability-one`, `group/`, `../rules`, `Group/Capability`, `apps/admin/screen-two`, `group/capability-one (Title)`, and `domain/rules` twice - **THEN** verification reports `SPEC_LINK_UNKNOWN` for the first two lines, the second naming the change that adds the capability, and `SPEC_LINK_MALFORMED` for the next six lines and the second `domain/rules` line, the message for the prefixed path showing `group/capability-one`, each with its file and line, and fails",
+        "scn.speclinks.924b635ea18d": "Keep capability links out of removal and impact - **WHEN** a current requirement of `apps/web/screen` relies on the capability `domain/rules`, and a change removes one requirement of `domain/rules` and modifies the text of another - **THEN** verification of the change reports neither `SPEC_LINK_REMOVED` nor `SPEC_LINK_UPSTREAM_CHANGED` for the `apps/web/screen` requirement, and its capability link still resolves",
+        "scn.speclinks.a0f60436ad64": "Rely on specified, new, and planned capabilities - **WHEN** the same change is verified once in format version 1 and once in version 2, where a requirement's metadata block holds links to the current capability `group/capability-one`, to the capability `group/capability-three` that the change's delta specs add, to the planned folder `group/capability-two`, which holds only a `README.md`, and to a current requirement ID - **THEN** both runs resolve the four links in line order, the third marked planned and the fourth as a requirement link, the requirement text contains no `Relies on:` line, OpenSpec strict validation passes, and verification reports no link diagnostic",
+        "scn.speclinks.e2ae679729c0": "Suggest links for Depends-On lines - **WHEN** a version 1 requirement's body text is followed by the line `Depends-On: group/capability-one, group/capability-two`, one of its scenarios holds the line `depends on: \u003crequirement-id\u003e`, a version 2 requirement holds the line `Depends-On: group/capability-four`, and a `## Purpose` section holds a `Depends-On:` line - **THEN** verification reports `SPEC_LINK_PROSE` as a warning for each of the three requirement lines with its file and line, the first message showing `Relies on: group/capability-one` and `Relies on: group/capability-two`, the second `Relies on: \u003crequirement-id\u003e`, and the third `\u003c!-- relies-on: group/capability-four --\u003e`, reports nothing for the `## Purpose` line, keeps every line in its text so approval digests do not change, and passes",
+        "scn.specsources.8b0c1c93ce65": "Reject an empty note and a repeated reference - **WHEN** one scenario holds the references `notion REF-001 —`, `notion — A note`, `none --`, `notion REF-002 — first note`, and `notion REF-002 — second note` - **THEN** verification reports `SOURCE_REF_MALFORMED` for the first three lines and the fifth, each with its file and line, and fails",
+        "scn.specsources.a2a22fbee1d3": "Keep other dashes and code spans in the reference - **WHEN** a scenario holds the references `notion REF-003 – an en dash`, `notion REF-004 —joined`, `notion REF-005 - a hyphen`, ``refactor `a -- b` helper``, and ``refactor `x — y` — the helper's rule`` - **THEN** the first four have the references `REF-003 – an en dash`, `REF-004 —joined`, `REF-005 - a hyphen`, and ``` `a -- b` helper ``` and no note, the fifth has the reference ``` `x — y` ``` and the note `the helper's rule`, and verification reports no source finding",
+        "scn.specsources.d4fb484b0556": "Write a note's separator as a comment - **WHEN** `stele ids --migrate` converts a version 1 delta spec whose requirement holds the visible source line with the value `legacy some rule -- A short note.` - **THEN** the line becomes `\u003c!-- source: legacy some rule — A short note. --\u003e` on the same line with its line ending, every other byte is unchanged, and verification reads the same reference and note",
+        "scn.specsources.e1a99bf7daa8": "Note the sources of a change - **WHEN** a proposal's `## Sources` section holds `- Source: linear ENG-412 — Asked for by a team.` and `\u003c!-- source: notion REF-001 https://www.notion.so/acme/REF-001 — A short note about the source. --\u003e`, and a plan-phase review of the change is composed - **THEN** OpenSpec strict validation passes, verification reports no source finding, and the review's `changeSources` gives `ENG-412` the note `Asked for by a team.` and `REF-001` its link and the note `A short note about the source.`",
+        "scn.specsources.f95f601f1115": "Read notes in both specification formats - **WHEN** the same change is verified once in format version 1 and once in version 2, where a requirement's metadata block holds the references `notion REF-001 — A short note about the source.`, `notion REF-002 https://www.notion.so/acme/REF-002 — Second note — with a separator inside`, `legacy some rule legacy:src/a.rb#L10-L42 -- A short note.`, and ``refactor `item_kind` (`schema/kinds.ts`)``, the version 2 file writes each as a comment with `—` as its separator, and the project snapshot is composed for each - **THEN** both runs read the reference `REF-001` with the note `A short note about the source.`, `REF-002` with the link as its resolve part and the note `Second note — with a separator inside`, `some rule` with the locator `src/a.rb#L10-L42` and the note `A short note.`, and ``` `item_kind` (`schema/kinds.ts`) ``` with its backticks and no note, report the same findings and no `SOURCE_REF_MALFORMED`, compute the same requirement text and approval digests as for the change without the notes, and both snapshots give each reference its `note`"
+      }
     }
   ]
 }

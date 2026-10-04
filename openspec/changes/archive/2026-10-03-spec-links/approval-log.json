@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:18dfd13151299481e4f7e5b8d4f7f001f989dbf0ab10701654e86250d50b1478",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-04",
+      "via": "agent-confirmed",
+      "revision": "2f2e54df727ab3891d51604ebef9f1bb8b6dae69",
+      "scope": {
+        "kind": "specs",
+        "id": "specs"
+      },
+      "reviewDigest": "sha256:ef54df42d567d7a5cbbc9c6f7bda256e821e00996d770fa3a25c42be6a09bfc1",
+      "entries": [
+        {
+          "id": "scn.linkindex.b2a2eb482b8f.unit",
+          "outcome": "approved",
+          "digest": "sha256:6710642a7c74b929cf360013edba0aa8aba588e4f3cdd1611367bb7a8ec025bf",
+          "scenario": "scn.linkindex.b2a2eb482b8f",
+          "level": "unit",
+          "rationale": "The index is an in-process component over temporary files; both directions, scopes, and unknown status are asserted on its JSON."
+        },
+        {
+          "id": "scn.reviewservice.587a3db90b0e.unit",
+          "outcome": "approved",
+          "digest": "sha256:584f38b7982669af4371c4e4b75c72eeae3d124c3c69f8f83f4240151b4d9b48",
+          "scenario": "scn.reviewservice.587a3db90b0e",
+          "level": "unit",
+          "rationale": "The plan snapshot is composed in process; the assertion is on its links and entries."
+        },
+        {
+          "id": "scn.reviewservice.eb8639ec8e30.unit",
+          "outcome": "approved",
+          "digest": "sha256:9e7010052f443a5cdfcfdafec70dc03d302fbbfc5599f891add39e0e9f61abb0",
+          "scenario": "scn.reviewservice.eb8639ec8e30",
+          "level": "unit",
+          "rationale": "Snapshot composition, attention order, and the scenario lens are in-process over a temporary repository."
+        },
+        {
+          "id": "scn.speclinks.09272a05a3d6.unit",
+          "outcome": "approved",
+          "digest": "sha256:35603fdf1853c7bfa2d8780e851b7e3f7b5ddc18ba07517f3503a0285dce7dd5",
+          "scenario": "scn.speclinks.09272a05a3d6",
+          "level": "unit",
+          "rationale": "Resolution across nested paths, targets, and a cycle is in-process over temporary files."
+        },
+        {
+          "id": "scn.speclinks.0e0b59ed27fa.unit",
+          "outcome": "approved",
+          "digest": "sha256:e0a7197ef21a2f5bca411d22c8e33d7b0bfecb1419d2af7a010a0bee4eb62050",
+          "scenario": "scn.speclinks.0e0b59ed27fa",
+          "level": "unit",
+          "rationale": "The guard reuses in-process removed-behavior resolution over a temporary change and current specs."
+        },
+        {
+          "id": "scn.speclinks.2a97be971cd2.e2e",
+          "outcome": "approved",
+          "digest": "sha256:cae24fe0c744de67421b6df7b0a08c5e246d5c324013396080880e49d1dd9c5f",
+          "scenario": "scn.speclinks.2a97be971cd2",
+          "level": "e2e",
+          "rationale": "The scenario is about what the installed CLI prints, puts in JSON, and exits with; only the real executable proves the warning does not fail it."
+        },
+        {
+          "id": "scn.speclinks.4d59d0b0d9e8.unit",
+          "outcome": "approved",
+          "digest": "sha256:b6d0b212a950ab36364ad0bac0eaf2b924fecc3ae1aacd937293440f51096465",
+          "scenario": "scn.speclinks.4d59d0b0d9e8",
+          "level": "unit",
+          "rationale": "Title comparison and warning severity are pure logic."
+        }
+      ],
+      "scenarios": {
+        "scn.linkindex.b2a2eb482b8f": "Index links in both directions - **WHEN** `stele index --change \u003cchange\u003e` runs for a change whose `apps/web/screen` requirement relies on a current `domain/rules` requirement and on an ID that no specification declares - **THEN** the change's requirement has a `reliesOn` list with the rules requirement as `linked` with scope `specs`, capability path `domain/rules`, title, and location, followed by the undeclared ID as `unknown` without a location, and the rules requirement has a `reliedOnBy` list naming the change's requirement with the change ID as its scope",
+        "scn.reviewservice.587a3db90b0e": "Show where a relied-on rule is proven - **WHEN** a plan-phase review is composed for a change that adds a `apps/web/screen` requirement relying on a current `domain/rules` requirement whose scenarios have archived evidence - **THEN** the change's requirement lists the rules requirement in `reliesOn` with scope `specs` and capability path `domain/rules`, the plan lists no evidence entry for a rules scenario, and the snapshot has no `upstream-changed` item",
+        "scn.reviewservice.eb8639ec8e30": "Review a change that modifies a relied-on requirement - **WHEN** a plan-phase and an implementation-phase review are composed for a change that modifies a `domain/rules` requirement that requirements of `apps/web/screen` and `apps/admin/screen` rely on - **THEN** in both snapshots the rules requirement lists both relying requirements in `reliedOnBy` and in `impact`, the attention list holds two `upstream-changed` items of class `pending-decision` after every failure, staleness, and missing item, and a scenario-focused review of a rules scenario keeps both items",
+        "scn.speclinks.09272a05a3d6": "Resolve links across capabilities and targets - **WHEN** a requirement of `apps/web/screen`, whose specification declares `targets: web, admin`, relies on a requirement of the untargeted `domain/rules` specification, and two requirements of `domain/state` rely on each other - **THEN** every link resolves to its requirement with the requirement's capability path, and verification reports no link diagnostic",
+        "scn.speclinks.0e0b59ed27fa": "Reject removing a relied-on requirement - **WHEN** a change removes a requirement of `domain/rules` that one requirement of `apps/web/screen` and one of `apps/admin/screen` rely on, and the change touches neither of them - **THEN** verification of the change reports two `SPEC_LINK_REMOVED` errors at the removed name, each naming one relying requirement with its title and capability path, and fails",
+        "scn.speclinks.2a97be971cd2": "Report relying requirements across capabilities - **WHEN** the installed `stele verify --change \u003cchange\u003e` runs for an otherwise passing change that modifies the text of a `domain/rules` requirement that one requirement of `apps/web/screen` and one of `apps/admin/screen` rely on - **THEN** the report lists two `SPEC_LINK_UPSTREAM_CHANGED` warnings, each naming one relying requirement with its title and capability path, the JSON document contains the same two warnings, and the command exits with code `0`",
+        "scn.speclinks.4d59d0b0d9e8": "Warn about a stale link title - **WHEN** a link carries a title that differs from the title of the relied-on requirement - **THEN** verification reports `SPEC_LINK_TITLE_STALE` as a warning naming the current title, and the link still resolves"
+      }
+    }
+  ]
+}

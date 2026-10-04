@@ -146,11 +146,12 @@
           "rationale": "The risk is the real Vitest name filter and report for titles with apostrophes, the pilot's failure; only a real Vitest run proves it.",
           "placement": "internal/stele/quoted_titles_test.go",
           "approval": {
-            "approver": "Claude (agent) — pending Jens review",
-            "date": "2026-09-27",
-            "digest": "sha256:3db3c9189227f97385cdd8586fb84690fb6111e5fbbcc575f4ff18f3af0275be",
-            "via": "cli",
-            "revision": "c68b9dc667465287e778ef12a9cf6564d4841b97"
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:166cd12692ce66b47c92c315a02f7e667645984d75bed3077945281d64a52f01",
+            "via": "agent-confirmed",
+            "revision": "2f2e54df727ab3891d51604ebef9f1bb8b6dae69",
+            "decision": "sha256:42fd5bace7612fe8d2cb8b81889b90d1d4fd5c7922e19cde1bfbbf3f0f1d3590"
           }
         }
       ]
@@ -214,11 +215,12 @@
           "rationale": "The scanner is pure over file text; one fixture covers every quote kind, escapes, wrapped titles, a Vitest title path, and the literals that must stay unresolved.",
           "placement": "internal/stele/quoted_titles_test.go",
           "approval": {
-            "approver": "Claude (agent) — pending Jens review",
-            "date": "2026-09-27",
-            "digest": "sha256:82ce67ae0471869d1d306775311e1ba155507487ee4ba2e6876959432de3d903",
-            "via": "cli",
-            "revision": "c68b9dc667465287e778ef12a9cf6564d4841b97"
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:bb8d43aed8c9a323203067a22dd1186277ab60144c808fb71f9eb795395d6f0d",
+            "via": "agent-confirmed",
+            "revision": "2f2e54df727ab3891d51604ebef9f1bb8b6dae69",
+            "decision": "sha256:42fd5bace7612fe8d2cb8b81889b90d1d4fd5c7922e19cde1bfbbf3f0f1d3590"
           }
         }
       ]
@@ -248,11 +250,12 @@
           "rationale": "The risk is Node's TAP escaping of `#` and quotes in the reported name; only a real `node --test` run proves the selector matches it.",
           "placement": "internal/stele/quoted_titles_test.go",
           "approval": {
-            "approver": "Claude (agent) — pending Jens review",
-            "date": "2026-09-27",
-            "digest": "sha256:44c814b483713123754e313c53c153b23e0e6651e97bff74ff6ee848b200cc2a",
-            "via": "cli",
-            "revision": "c68b9dc667465287e778ef12a9cf6564d4841b97"
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:8e2c48426a5e76bc30020bab9f28bc505c7a0c1659b5d8b0afa2a280b2e25c73",
+            "via": "agent-confirmed",
+            "revision": "2f2e54df727ab3891d51604ebef9f1bb8b6dae69",
+            "decision": "sha256:42fd5bace7612fe8d2cb8b81889b90d1d4fd5c7922e19cde1bfbbf3f0f1d3590"
           }
         }
       ]
