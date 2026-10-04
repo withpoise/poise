@@ -259,7 +259,8 @@ func reviewScope(state *uiScopeState, behavior map[string]reviewBehavior, phase 
 		view.Behavior = append(view.Behavior, UiReviewBehavior{ID: id, Kind: found.kind, Title: found.title})
 	}
 	if approval := scope.Approval; approval != nil {
-		view.Approval.Approver, view.Approval.Date, view.Approval.Via = approval.Approver, approval.Date, approval.Via
+		view.Approval.Approver, view.Approval.Date = approval.Approver, approval.Date
+		view.Approval.Via = presentedProvenance(approval.Via)
 	}
 	inventory := state.current
 	switch {
@@ -450,7 +451,7 @@ func renderReviewScope(out *strings.Builder, scope UiReviewScope, style reportSt
 	line("approval", strings.Join(nonEmpty(scope.Approval.State,
 		choose(scope.Approval.Approver != "", "by "+scope.Approval.Approver, ""),
 		choose(scope.Approval.Date != "", "on "+scope.Approval.Date, ""),
-		choose(scope.Approval.Via != "", "via "+scope.Approval.Via, "")), " "))
+		choose(scope.Approval.Via != "", "via "+presentedProvenance(scope.Approval.Via), "")), " "))
 	line("inventory", inventoryText(scope.Inventory))
 	if refresh := scope.Inventory.Refresh; refresh != nil && refresh.Status != "current" {
 		line("refresh", refresh.Status+" — "+refresh.Reason)

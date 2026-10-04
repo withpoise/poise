@@ -31,9 +31,10 @@ type uiApprovalRequest struct {
 	// phase is the UI review phase the expected digest belongs to, plan
 	// when empty; via, when set, is the provenance of a host approval, and
 	// requires every selection to be pending or stale.
-	phase  string
-	via    string
-	login  string
+	phase string
+	via   string
+	// email is the approver's email where the surface knows it.
+	email  string
 	input  io.Reader
 	output io.Writer
 }
@@ -99,7 +100,7 @@ func approveUIMappings(request uiApprovalRequest) (approvalResult, error) {
 	}
 	template := PlanDecision{
 		Kind: decisionKindUI, Phase: phase, Reviewer: request.approver, Date: request.date,
-		Via: uiApprovalVia(request), Login: request.login, Revision: request.revision,
+		Via: uiApprovalVia(request), Email: request.email, Revision: request.revision,
 		Scope: ReviewScope{Kind: review.Scope.Kind, ID: review.Scope.ID}, ReviewDigest: review.Digest,
 	}
 	if err := addUIDecisions(files, decided, outcomes, template); err != nil {
@@ -120,14 +121,14 @@ func writeUIDecision(root string, template PlanDecision, files map[string][]byte
 		return err
 	}
 	defer release()
-	if err := refuseWhileClaimed(root, template.Scope, template.Via); err != nil {
+	if err := refuseWhileClaimed(root, template.Scope, agentPath(template.Via, false)); err != nil {
 		return err
 	}
 	if err := writeFilesTogether(files); err != nil || len(approved) == 0 {
 		return err
 	}
 	return recordChangeEvent(root, template.Scope, EventV1{
-		Kind: eventUIApproved, Actor: EventActor{Via: template.Via, Name: template.Reviewer, Login: template.Login},
+		Kind: eventUIApproved, Actor: EventActor{Via: template.Via, Name: template.Reviewer},
 		Digest: template.ReviewDigest, Revision: template.Revision, Data: EventData{Scopes: approved},
 	})
 }
@@ -164,8 +165,9 @@ func addUIDecisions(
 		decision := template
 		decision.Entries = byPlan[path]
 		decision.ID = decisionID(decision)
-		log.SchemaVersion = approvalLogUIVersion
+		log.SchemaVersion = max(log.SchemaVersion, approvalLogUIVersion)
 		log.Decisions = append(log.Decisions, decision)
+		stampLogVersion(&log)
 		// A log is strings, slices, and maps of strings; marshaling cannot fail.
 		files[logPath], _ = MarshalDeterministic(log)
 	}
@@ -232,7 +234,7 @@ func approveUIScope(state *uiScopeState, request uiApprovalRequest) {
 			scope.Approval = &UiApproval{
 				Approver: request.approver, Date: request.date, Digest: state.mapping,
 				InventoryDigest: state.current.Digest, Via: uiApprovalVia(request),
-				Revision: request.revision, Login: request.login,
+				Revision: request.revision,
 			}
 		}
 	}
@@ -244,7 +246,7 @@ func uiApprovalVia(request uiApprovalRequest) string {
 	if request.via != "" {
 		return request.via
 	}
-	return choose(request.mode == approveConfirmedInChat, "agent-confirmed", "cli")
+	return choose(request.mode == approveConfirmedInChat, viaAgentConfirmed, viaCLI)
 }
 
 // askUIDecision shows one mapping with its inventory changes and reads
@@ -461,10 +463,7 @@ func uiApproveCommand(parsed options, stdout, stderr io.Writer) int {
 	if err != nil {
 		return writeCommandError(stderr, err)
 	}
-	approver := parsed.approver
-	if approver == "" {
-		approver = gitUserName(parsed.root)
-	}
+	approver, email := gitIdentity(parsed.root, parsed.approver)
 	if approver == "" && mode != approveShow {
 		return writeCommandError(stderr, errors.New("no approver: set git config user.name or pass --by NAME"))
 	}
@@ -479,7 +478,7 @@ func uiApproveCommand(parsed options, stdout, stderr io.Writer) int {
 	revision, _ := gitState(parsed.root)
 	result, err := approveUIMappings(uiApprovalRequest{
 		root: parsed.root, scope: scope, selections: parsed.selections, mode: mode, approver: approver,
-		date: approvalDate(), revision: choose(revision == "uncommitted", "", revision),
+		email: email, date: approvalDate(), revision: choose(revision == "uncommitted", "", revision),
 		expectDigest: parsed.expectDigest, input: standardInput, output: stdout,
 	})
 	if errors.Is(err, errNoUIPlan) {
@@ -492,7 +491,7 @@ func uiApproveCommand(parsed options, stdout, stderr io.Writer) int {
 		_, _ = fmt.Fprintln(stdout, "No pending or stale UI mappings were decided.")
 		return 0
 	}
-	via := choose(mode == approveConfirmedInChat, "agent-confirmed", "cli")
+	via := choose(mode == approveConfirmedInChat, viaAgentConfirmed, viaCLI)
 	for _, id := range result.Approved {
 		_, _ = fmt.Fprintf(stdout, "✓ approved UI mapping %s by %s (via %s)\n", id, approver, via)
 	}

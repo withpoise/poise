@@ -317,7 +317,7 @@ func TestWorkspaceHostReviewsAndActsOnANamedChange(t *testing.T) {
 		t.Fatalf("approve %d %s", status, body)
 	}
 	for _, value := range planEntries(t, root, evidenceScenarioID) {
-		approved := value.Approval != nil && value.Approval.Via == localReviewVia && value.Approval.Approver == "Jens"
+		approved := value.Approval != nil && value.Approval.Via == viaUI && value.Approval.Approver == "Jens"
 		if approved != (value.ID == selected) {
 			t.Fatalf("entry %s approval = %#v", value.ID, value.Approval)
 		}
@@ -537,16 +537,19 @@ func TestWorkspaceRoutesRegisterBehindTheGuards(t *testing.T) {
 		t.Fatalf("unauthorized registered route: %d, %d calls", status, len(received))
 	}
 	local := hostActor{Via: localReviewVia}
-	if reviewer, err := local.reviewerFor("Jens"); err != nil || reviewer != "Jens" {
+	if reviewer, _, err := local.personFor(root, "Jens"); err != nil || reviewer != "Jens" {
 		t.Fatalf("local reviewer %q %v", reviewer, err)
 	}
-	remote := hostActor{Reviewer: "jensvansteen", Login: "jens@example.com", Via: "remote-review"}
+	remote := hostActor{
+		Reviewer: "jensvansteen", Email: "jens@example.com", Login: "jens@example.com", Via: "remote-review",
+	}
 	for _, requested := range []string{"", " jensvansteen "} {
-		if reviewer, err := remote.reviewerFor(requested); err != nil || reviewer != "jensvansteen" {
-			t.Fatalf("remote reviewer for %q: %q %v", requested, reviewer, err)
+		if reviewer, email, err := remote.personFor(root, requested); err != nil || reviewer != "jensvansteen" ||
+			email != "jens@example.com" {
+			t.Fatalf("remote reviewer for %q: %q %q %v", requested, reviewer, email, err)
 		}
 	}
-	if _, err := remote.reviewerFor("someone"); err == nil {
+	if _, _, err := remote.personFor(root, "someone"); err == nil {
 		t.Fatal("a remote request decided as another reviewer")
 	}
 }

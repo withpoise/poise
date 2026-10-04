@@ -649,7 +649,7 @@ func TestReviewHostApprovesPlanEntriesThatVerify(t *testing.T) {
 		t.Fatalf("approval returned %s, %v", body, err)
 	}
 	for _, value := range planEntries(t, root, evidenceScenarioID) {
-		if value.Approval == nil || value.Approval.Via != localReviewVia || value.Approval.Approver != "Jens" ||
+		if value.Approval == nil || value.Approval.Via != viaUI || value.Approval.Approver != "Jens" ||
 			value.Approval.Date == "" || value.Approval.Digest == "" {
 			t.Fatalf("entry %s approval = %#v", value.ID, value.Approval)
 		}
@@ -979,7 +979,7 @@ func TestMCPFullReviewUsesTheSharedHostAndLocalReviewProvenance(t *testing.T) {
 		t.Fatalf("approve status %d: %s", status, body)
 	}
 	if approval := planEntries(t, root, evidenceScenarioID)[0].Approval; approval == nil ||
-		approval.Via != localReviewVia {
+		approval.Via != viaUI {
 		t.Fatalf("approval = %#v", approval)
 	}
 	if _, err := open(context.Background(), backend, input); err == nil {
@@ -1030,7 +1030,7 @@ func TestReviewHostDecidesAGroupExceptOneEntry(t *testing.T) {
 		t.Fatalf("approve = %d %s", response.Code, response.Body.String())
 	}
 	log := readChangeLog(t, root)
-	if len(log.Decisions) != 1 || log.Decisions[0].Via != localReviewVia || log.Decisions[0].Reviewer != "Ada" ||
+	if len(log.Decisions) != 1 || log.Decisions[0].Via != viaUI || log.Decisions[0].Reviewer != "Ada" ||
 		log.Decisions[0].Note != "Search can wait." || len(log.Decisions[0].Entries) != 3 {
 		t.Fatalf("log = %#v", log)
 	}

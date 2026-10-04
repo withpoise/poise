@@ -72,10 +72,13 @@ type ArchiveEligibility struct {
 	scope verificationScope
 }
 
-// ArchiveActor is who archived a change and through which surface. Login is
-// the remote identity of a remote host request.
+// ArchiveActor is who archived a change and how: the person's name and, where
+// known, email, and ui, cli, or agent-confirmed. Login is only read: an
+// earlier remote archive stored a Tailscale login there, which is never
+// presented and never written again.
 type ArchiveActor struct {
 	Reviewer string `json:"reviewer"`
+	Email    string `json:"email,omitempty"`
 	Via      string `json:"via"`
 	Login    string `json:"login,omitempty"`
 }
@@ -383,7 +386,11 @@ func worktreeBlockers(root, change string, snapshot ReviewSnapshotV1) []ArchiveB
 //
 // @implements req.changearchive.c6ddece3b48c
 func ArchiveChange(request ArchiveRequest) (ArchiveResult, error) {
-	if request.Actor.Via == "agent-confirmed" && projectApprovalPolicy(diskFiles{}, request.Root).humanOnly() {
+	if !recordableProvenance(request.Actor.Via) {
+		return ArchiveResult{}, fmt.Errorf("unsupported archive provenance %q; use %s", request.Actor.Via,
+			strings.Join(provenanceNames(), ", "))
+	}
+	if request.Actor.Via == viaAgentConfirmed && projectApprovalPolicy(diskFiles{}, request.Root).humanOnly() {
 		return ArchiveResult{}, errHumanApprovalRequired
 	}
 	release, err := lockProjectMutations(request.Root)
@@ -392,7 +399,7 @@ func ArchiveChange(request ArchiveRequest) (ArchiveResult, error) {
 	}
 	defer release()
 	if err := refuseWhileClaimed(request.Root, ReviewScope{Kind: "change", ID: request.Change},
-		request.Actor.Via); err != nil {
+		agentPath(request.Actor.Via, false)); err != nil {
 		return ArchiveResult{}, err
 	}
 	eligibility, err := ComputeArchiveEligibility(request.Root, request.Change)
@@ -446,7 +453,7 @@ func archiveEligibleChange(request ArchiveRequest, eligibility ArchiveEligibilit
 	}
 	if _, err := appendEvent(root, filepath.Join(history, directory), EventV1{
 		Kind: eventChangeArchived, Change: request.Change,
-		Actor:  EventActor{Via: request.Actor.Via, Name: request.Actor.Reviewer, Login: request.Actor.Login},
+		Actor:  EventActor{Via: request.Actor.Via, Name: request.Actor.Reviewer},
 		Digest: digest, Revision: record.Revision,
 		Data: EventData{ArchiveDir: "openspec/changes/archive/" + directory},
 	}); err != nil {

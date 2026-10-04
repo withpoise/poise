@@ -45,26 +45,39 @@ type workspaceManifest struct {
 	Assets []string `json:"assets"`
 }
 
-// hostActor is who a host request acts for: the reviewer a remote identity
-// maps to and its login, or nobody in particular for a local request, and
-// the provenance a decision records.
+// hostActor is who a host request acts for: the person a remote identity maps
+// to, or nobody in particular for a local request, and the surface the request
+// came through (local-review or remote-review), which names where a request
+// or an advisory came from. Login is the tailnet login the mapping looked up:
+// it identifies the browser, is compared but never recorded or presented, and
+// is empty for a local request. A decision made through a host records `ui`.
 type hostActor struct {
 	Reviewer string
+	Email    string
 	Login    string
 	Via      string
 }
 
-// reviewerFor is the reviewer a decision records: the requested name for a
-// local request, and the mapped approver for a remote one, which refuses a
-// different requested name.
-func (actor hostActor) reviewerFor(requested string) (string, error) {
+// remote reports whether the request came through the remote origin.
+func (actor hostActor) remote() bool {
+	return actor.Login != ""
+}
+
+// personFor is the person a decision records: the mapped person for a remote
+// request, which refuses a different requested name, and for a local request
+// the Git identity of the machine, or the name the browser gives, with Git's
+// email only for Git's own name.
+//
+// @implements req.revieweridentity.a280f1d17867
+func (actor hostActor) personFor(root, requested string) (string, string, error) {
 	if actor.Reviewer == "" {
-		return requested, nil
+		name, email := gitIdentity(root, requested)
+		return name, email, nil
 	}
 	if requested != "" && strings.TrimSpace(requested) != actor.Reviewer {
-		return "", errors.New("a remote reviewer decides only as " + actor.Reviewer)
+		return "", "", errors.New("a remote reviewer decides only as " + actor.Reviewer)
 	}
-	return actor.Reviewer, nil
+	return actor.Reviewer, actor.Email, nil
 }
 
 // hostRouteContext is what a registered workspace route receives after the
@@ -325,10 +338,11 @@ type workspaceAgents struct {
 	OnPlanApproved string `json:"onPlanApproved"`
 }
 
-// workspaceViewer is the identity of a remote request.
+// workspaceViewer is the person a remote request maps to: a name, and an email
+// when the mapping has one. The tailnet identity is never presented.
 type workspaceViewer struct {
 	Reviewer string `json:"reviewer"`
-	Login    string `json:"login"`
+	Email    string `json:"email,omitempty"`
 }
 
 // session reports the host's mode, the request's viewer, the project's
@@ -356,9 +370,9 @@ func (host *reviewHostHandler) session(response http.ResponseWriter, request *ht
 			session.Agents = &workspaceAgents{OnPlanApproved: agents.OnPlanApproved}
 		}
 	}
-	if actor := host.actor(request); actor.Login != "" {
+	if actor := host.actor(request); actor.remote() {
 		session.Remote = true
-		session.Viewer = &workspaceViewer{Reviewer: actor.Reviewer, Login: actor.Login}
+		session.Viewer = &workspaceViewer{Reviewer: actor.Reviewer, Email: actor.Email}
 	}
 	writeHostJSON(response, session)
 }

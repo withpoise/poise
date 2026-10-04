@@ -269,7 +269,7 @@ func TestMCPApprovesOnlySelectedEntriesAndKeepsHumanReviewSeparate(t *testing.T)
 	for _, item := range updated.Plan.Entries {
 		states[item.EvidenceID] = item.Approval
 		if slices.Contains(selected, item.EvidenceID) &&
-			(item.ApprovalRecord == nil || item.ApprovalRecord.Via != "mcp-ui" ||
+			(item.ApprovalRecord == nil || item.ApprovalRecord.Via != viaUI ||
 				item.ApprovalRecord.Approver != "Jens") {
 			t.Fatalf("selected entry = %#v", item)
 		}
@@ -279,7 +279,7 @@ func TestMCPApprovesOnlySelectedEntriesAndKeepsHumanReviewSeparate(t *testing.T)
 		t.Fatalf("entry states = %#v", states)
 	}
 	if entries := planEntries(t, root, otherScenarioID); entries[0].Approval == nil ||
-		entries[0].Approval.Via != "mcp-ui" {
+		entries[0].Approval.Via != viaUI {
 		t.Fatalf("stored approval = %#v", entries)
 	}
 	if updated.Status.HumanReview != "not-reviewed" || updated.HumanReview.Decision != nil ||

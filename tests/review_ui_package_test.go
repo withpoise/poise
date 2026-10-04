@@ -450,7 +450,7 @@ func TestInstalledOpenJourney(t *testing.T) {
 	}
 	readJSONFile(t, filepath.Join(consumer, "openspec/changes/example/linkage-plan.json"), &plan)
 	approval := plan.Scenarios["scn.example.abcdef012345"].Evidence[0].Approval
-	if approval == nil || approval.Via != "local-review" || approval.Approver != "Browser journey" {
+	if approval == nil || approval.Via != "ui" || approval.Approver != "Browser journey" {
 		t.Fatalf("browser approval = %#v", approval)
 	}
 	verify := runCommand(consumer, environment, stele, "verify", "--stage", "proposal", "--change", "example",

@@ -38,6 +38,7 @@ Usage:
                  --confirmed-in-chat --expect-digest DIGEST [--skip ID]...] [--start | --no-start] [--by NAME]
                 [--root PATH]
   stele approvals [--change ID | --specs] [--root PATH] [--json]
+  stele decide --change ID --statement FILE [--root PATH] [--json]
   stele archive --change ID [--dry-run | --yes --expect-digest DIGEST |
                 --confirmed-in-chat --expect-digest DIGEST] [--by NAME] [--root PATH] [--json]
   stele review [--change ID | --specs] [--phase plan|implementation] [--path PATH]
@@ -99,17 +100,25 @@ checked it, and record stores content an agent read through its own tools. Verif
 and Git; it never runs a source adapter.
 stele open serves the full review from the embedded renderer on 127.0.0.1 only, prints its URL, and opens
 it in the system browser unless --no-browser is given. It runs until Ctrl-C, or until no request arrives for
---idle-timeout (default 30m; 0 never stops). Plan approvals made there record via local-review.
+--idle-timeout (default 30m; 0 never stops). Decisions made there record via ui and Git's user.name and user.email.
 stele open --workspace serves the whole project to the browser workspace instead of one review. --port N
 listens on 127.0.0.1:N, and --renderer DIR serves the renderer from a local @stele/review-ui build.
 --origin https://machine.tailnet.ts.net:PORT accepts exactly that origin through Tailscale Serve, for the
-tailnet logins review.remote.people in stele.config.json maps to approvers; decisions record via remote-review.
+tailnet logins review.remote.people in stele.config.json maps to people; decisions record via ui and the person's
+name and email, never the tailnet login.
 stele approve --show prints the pending and stale plan entries with the review digest and writes nothing;
 --all asks once after that summary in a terminal, --expect-digest approves exactly what a summary showed, and
 --skip leaves entries out; --confirmed-in-chat needs the --expect-digest of the summary the human confirmed.
 --capability and --target narrow a decision like --requirement and --level. --group KEY (capability,
 requirement, scenario, level, or target) asks once per group in a terminal, and with --show prints one line
-per group. Each approval is one decision in approval-log.json beside the plan; stele approvals lists them.
+per group. Each approval is one decision in approval-log.json beside the plan; stele approvals lists them with
+who decided (name and email) and how: ui, cli, or agent-confirmed. Earlier local-review, remote-review, and
+mcp-ui records read as ui.
+stele decide records one plan decision with via ui for a person a service names, from a statement file: the
+change, the review digest the person saw, their name and optionally email, a request reference, the entries to
+approve, reject, or skip, and the date. A repeated request reference records nothing. An ed25519 proof by a key
+pinned in decisionKeys in stele.config.json is optional, refused when wrong, and required with
+"approval": {"agents": false}. It needs no terminal and no network.
 stele ui approve --show prints the pending UI mappings with the UI review digest; --all and --expect-digest
 work as for stele approve, and every UI decision is recorded in the same log. With
 "approval": {"agents": false} in stele.config.json, only a human in an interactive terminal or the browser
@@ -218,9 +227,9 @@ type options struct {
 	// mediaSetting the option or setting that chose it.
 	media        string
 	mediaSetting string
-	// remotePeople maps each allowed tailnet login to its approver name,
-	// from review.remote.people of stele.config.json.
-	remotePeople map[string]string
+	// remotePeople maps each allowed tailnet login to its person, from
+	// review.remote.people of stele.config.json.
+	remotePeople map[string]reviewPerson
 	// deprecated lists the deprecated flags that were used.
 	deprecated []deprecatedFlag
 	// every is set while one scope of an --all run executes.
@@ -303,7 +312,7 @@ func withVersionCheck(code int, parsed options, stderr io.Writer) int {
 var standaloneCommands = map[string]func(arguments []string, stdout, stderr io.Writer) int{
 	"lsp": languageServerCommand, "project": projectCommand, "language": languageCommand, "advise": adviseCommand,
 	"sources": sourcesCommand, "events": eventsCommand, "requests": requestsCommand,
-	"github": githubCommand,
+	"github": githubCommand, "decide": decideCommand,
 }
 
 // @implements req.verify.999a5d082295

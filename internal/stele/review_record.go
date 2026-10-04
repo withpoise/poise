@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+	"unicode"
 )
 
 const (
@@ -29,10 +30,23 @@ type ReviewDecision struct {
 	Note      string          `json:"note,omitempty"`
 	Digest    string          `json:"snapshotDigest"`
 	Revision  string          `json:"revision,omitempty"`
-	// Via is the review host a decision was made through, and Login the
-	// remote identity of a remote-review decision.
+	// Email is the reviewer's email where the surface knows it. Via is how
+	// the decision was made, ui, cli, or agent-confirmed; Login is only read:
+	// an earlier remote-review decision stored a Tailscale login there, which
+	// is never presented and never written again.
+	Email string `json:"email,omitempty"`
 	Via   string `json:"via,omitempty"`
 	Login string `json:"login,omitempty"`
+}
+
+// presentedReviewDecision is a stored decision as it is shown: an earlier
+// provenance read as ui, and no Tailscale login. The stored record is not
+// changed.
+//
+// @implements req.revieweridentity.bfc7f72e8708
+func presentedReviewDecision(decision ReviewDecision) ReviewDecision {
+	decision.Via, decision.Login = presentedProvenance(decision.Via), ""
+	return decision
 }
 
 // ReviewRecord is the versioned human-review history stored separately from
@@ -113,8 +127,11 @@ type RecordReviewRequest struct {
 	Note           string
 	ExpectedDigest string
 	Date           string
+	Email          string
 	Via            string
-	Login          string
+	// Agent marks a request made by an MCP tool call, which an agent can make;
+	// an empty Via is one.
+	Agent bool
 }
 
 // ReviewConflict reports the current digest after a stale action.
@@ -134,6 +151,15 @@ func RecordReviewDecision(request RecordReviewRequest) (ReviewSnapshotV1, error)
 	if err := validateReviewer(request.Reviewer); err != nil {
 		return ReviewSnapshotV1{}, err
 	}
+	if request.Via == "" {
+		// A review decision that names no surface is an MCP tool call, which an
+		// agent can make; the review UI of the chat records ui.
+		request.Via, request.Agent = viaUI, true
+	}
+	if !recordableProvenance(request.Via) {
+		return ReviewSnapshotV1{}, fmt.Errorf("unsupported review provenance %q; use %s", request.Via,
+			strings.Join(provenanceNames(), ", "))
+	}
 	if request.Decision != "approved" && request.Decision != "changes-requested" {
 		return ReviewSnapshotV1{}, fmt.Errorf("unknown review decision %q", request.Decision)
 	}
@@ -149,7 +175,7 @@ func RecordReviewDecision(request RecordReviewRequest) (ReviewSnapshotV1, error)
 	if request.ExpectedDigest == "" || request.ExpectedDigest != current.Digest {
 		return current, &ReviewConflict{CurrentDigest: current.Digest}
 	}
-	if err := refuseWhileClaimed(request.Root, current.Scope, request.Via); err != nil {
+	if err := refuseWhileClaimed(request.Root, current.Scope, agentPath(request.Via, request.Agent)); err != nil {
 		return ReviewSnapshotV1{}, err
 	}
 	files := request.Review.files
@@ -167,9 +193,9 @@ func RecordReviewDecision(request RecordReviewRequest) (ReviewSnapshotV1, error)
 	}
 	record.Decisions = append(record.Decisions, ReviewDecision{
 		Phase: current.Phase, Scope: current.Scope, Selection: current.Selection,
-		Reviewer: strings.TrimSpace(request.Reviewer), Date: date, Decision: request.Decision,
-		Note: request.Note, Digest: current.Digest, Revision: current.Revision, Via: request.Via,
-		Login: request.Login,
+		Reviewer: strings.TrimSpace(request.Reviewer), Email: strings.TrimSpace(request.Email), Date: date,
+		Decision: request.Decision, Note: request.Note, Digest: current.Digest, Revision: current.Revision,
+		Via: request.Via,
 	})
 	if err := store.Write(record); err != nil {
 		return ReviewSnapshotV1{}, err
@@ -177,7 +203,6 @@ func RecordReviewDecision(request RecordReviewRequest) (ReviewSnapshotV1, error)
 	if err := recordChangeEvent(request.Root, current.Scope, EventV1{
 		Kind: eventReviewRecorded, Actor: EventActor{
 			Via: request.Via, Name: strings.TrimSpace(request.Reviewer),
-			Login: request.Login,
 		},
 		Digest: current.Digest, Revision: current.Revision,
 		Data: EventData{Phase: current.Phase, Outcome: request.Decision, Note: request.Note},
@@ -202,6 +227,18 @@ func validateReviewer(reviewer string) error {
 	return nil
 }
 
+// validateEmail accepts the one-line email of a person: no whitespace or
+// control character, an @ with text on both sides, and at most 254
+// characters. Stele records what a surface identified and does not verify it.
+func validateEmail(email string) error {
+	local, domain, found := strings.Cut(email, "@")
+	if !found || local == "" || domain == "" || strings.Contains(domain, "@") || len(email) > 254 ||
+		strings.ContainsFunc(email, func(r rune) bool { return unicode.IsSpace(r) || unicode.IsControl(r) }) {
+		return errors.New("email must be one line of at most 254 characters, as name@host")
+	}
+	return nil
+}
+
 // humanReviewFor projects the newest decision for exactly one phase, scope,
 // and selection. It is stale when the decision's digest no longer matches.
 func humanReviewFor(
@@ -214,7 +251,7 @@ func humanReviewFor(
 	state := HumanReviewState{Status: "not-reviewed", History: []ReviewDecision{}}
 	for _, decision := range record.Decisions {
 		if decision.Phase == phase && decision.Scope == scope && decision.Selection == selection {
-			state.History = append(state.History, decision)
+			state.History = append(state.History, presentedReviewDecision(decision))
 		}
 	}
 	if len(state.History) == 0 {

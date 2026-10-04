@@ -97,15 +97,12 @@ func decodeArchiveBody(response http.ResponseWriter, request *http.Request, valu
 // reviewer the browser names, otherwise the project's Git user. A remote
 // request that names someone else is refused.
 func (context archiveRouteContext) actorFor(response http.ResponseWriter, requested string) (ArchiveActor, bool) {
-	reviewer, err := context.actor.reviewerFor(requested)
+	reviewer, email, err := context.actor.personFor(context.root, requested)
 	if err != nil {
 		writeWorkspaceError(response, http.StatusForbidden, "forbidden", err.Error())
 		return ArchiveActor{}, false
 	}
-	if reviewer == "" {
-		reviewer = gitUserName(context.root)
-	}
-	return ArchiveActor{Reviewer: reviewer, Via: context.actor.Via, Login: context.actor.Login}, true
+	return ArchiveActor{Reviewer: reviewer, Email: email, Via: context.actor.Via, Login: context.actor.Login}, true
 }
 
 // archiveInput is the body of an archive request.
@@ -146,6 +143,7 @@ func serveArchive(context archiveRouteContext, response http.ResponseWriter, req
 		if !allowed {
 			return
 		}
+		actor.Via, actor.Login = viaUI, ""
 		result, err := ArchiveChange(ArchiveRequest{
 			Root: context.root, Change: input.Change, ExpectedDigest: input.Digest, Actor: actor,
 		})
@@ -229,7 +227,7 @@ func serveUIApprove(context archiveRouteContext, response http.ResponseWriter, r
 		root: context.root, scope: scope, selections: append([]string{input.UIID}, input.Mappings...),
 		mode: approveAll, approver: actor.Reviewer, date: approvalDate(),
 		revision: choose(revision == "uncommitted", "", revision), expectDigest: input.Digest,
-		phase: input.Phase, via: actor.Via, login: actor.Login, output: io.Discard,
+		phase: input.Phase, via: viaUI, email: actor.Email, output: io.Discard,
 	})
 	if err != nil {
 		writeArchiveFailure(response, err)

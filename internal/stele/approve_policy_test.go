@@ -3,6 +3,7 @@ package stele
 import (
 	"bytes"
 	"errors"
+	"net/http"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -36,11 +37,12 @@ func TestHumanOnlyPolicyRefusesApprovalsRecordedByAnAgent(t *testing.T) {
 		t.Fatal("a refused approval wrote files")
 	}
 	// The service refuses the provenance itself, before the digest check.
-	for _, via := range []string{"agent-confirmed", "mcp-ui"} {
-		if _, err := ApprovePlanEntries(PlanApprovalRequest{
-			Root: root, Review: planReviewRequest, AllShown: true, Approver: "Jens", Via: via,
-		}); !errors.Is(err, errHumanApprovalRequired) {
-			t.Fatalf("%s = %v", via, err)
+	for name, request := range map[string]PlanApprovalRequest{
+		"agent-confirmed": {Via: viaAgentConfirmed}, "MCP tool call": {Via: viaUI, Agent: true},
+	} {
+		request.Root, request.Review, request.AllShown, request.Approver = root, planReviewRequest, true, "Jens"
+		if _, err := ApprovePlanEntries(request); !errors.Is(err, errHumanApprovalRequired) {
+			t.Fatalf("%s = %v", name, err)
 		}
 	}
 }
@@ -94,5 +96,92 @@ func TestApprovalPolicyConfiguration(t *testing.T) {
 	}
 	if projectApprovalPolicy(diskFiles{}, root).humanOnly() {
 		t.Fatal("an invalid configuration made the project human-only")
+	}
+}
+
+// @verifies scn.revieweridentity.5a7c8436b3eb.unit
+func TestHumanOnlyProjectAcceptsUIAndCLIDecisions(t *testing.T) {
+	root := threeEntryPlan(t)
+	writeFixture(t, root, "stele.config.json", humanOnlyConfig)
+	stubApprovalEnvironment(t, true, "")
+	if code, _, stderr := runApprove(t, root, "--change", "example", "--all", "--yes",
+		"--evidence", evidenceScenarioID+".unit"); code != 0 {
+		t.Fatalf("terminal approval = %d, %q", code, stderr)
+	}
+	backend, err := newDiskMCPReviewBackend(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	handler := newReviewHostHandler(reviewHostConfig{backend: backend, workspace: true, root: backend.root},
+		"http://127.0.0.1:43210", "secret")
+	body := `{"phase":"plan","scope":{"kind":"change","id":"example"},"selection":{},"reviewer":"Ada",` +
+		`"evidenceIds":["` + evidenceScenarioID + `.e2e","` + otherScenarioID + `.unit"],"expectedDigest":"` +
+		planDigest(t, root) + `"}`
+	if response := hostRecorderRequest(handler, http.MethodPost, "api/approve", body); response.Code != http.StatusOK {
+		t.Fatalf("browser approval %d %s", response.Code, response.Body.String())
+	}
+	log := readChangeLog(t, root)
+	if len(log.Decisions) != 2 || log.Decisions[0].Via != viaCLI || log.Decisions[1].Via != viaUI {
+		t.Fatalf("log = %#v", log)
+	}
+	report := verifyFixture(t, root, "proposal")
+	for _, code := range []string{"PLAN_APPROVAL_NOT_ALLOWED", "PLAN_UNAPPROVED", "PLAN_EVIDENCE_INVALID"} {
+		if found := diagnosticsWithCode(report.Diagnostics, code); len(found) != 0 {
+			t.Fatalf("%s = %#v", code, found)
+		}
+	}
+}
+
+// @verifies scn.revieweridentity.89243ea14fdd.unit
+func TestHumanOnlyProjectStillRefusesAgentConfirmedAndTheMCPTool(t *testing.T) {
+	root := threeEntryPlan(t)
+	writeFixture(t, root, "stele.config.json", humanOnlyConfig)
+	before := readTestFile(t, root, changePlanPath)
+	stubApprovalEnvironment(t, false, "")
+	code, stdout, stderr := runApprove(t, root, "--change", "example", "--confirmed-in-chat",
+		"--expect-digest", planDigest(t, root))
+	if code != 2 || stdout != "" || !strings.Contains(stderr, "requires a human to approve") {
+		t.Fatalf("--confirmed-in-chat = %d, %q, %q", code, stdout, stderr)
+	}
+	backend, err := newDiskMCPReviewBackend(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tool := mcpApprovePlanInput{
+		Phase: reviewPhasePlan, Scope: ReviewScope{Kind: "change", ID: "example"},
+		EvidenceIDs: []string{evidenceScenarioID + ".unit"}, Reviewer: "Ada", ExpectedDigest: planDigest(t, root),
+	}
+	if _, err := backend.ApprovePlan(t.Context(), tool); !errors.Is(err, errHumanApprovalRequired) {
+		t.Fatalf("MCP approval tool = %v", err)
+	}
+	// The surface decides, not the recorded value: a tool call that records ui is refused too.
+	if _, err := ApprovePlanEntries(PlanApprovalRequest{
+		Root: root, Review: planReviewRequest, AllShown: true, Approver: "Ada", Via: viaUI, Agent: true,
+		ExpectedDigest: planDigest(t, root),
+	}); !errors.Is(err, errHumanApprovalRequired) {
+		t.Fatalf("an agent path recording ui = %v", err)
+	}
+	if readTestFile(t, root, changePlanPath) != before || fileExists(filepath.Join(root, changeLogPath)) {
+		t.Fatal("a refused approval wrote files")
+	}
+	// While a request is claimed the same paths are refused and a person is not.
+	other := threeEntryPlan(t)
+	request := createScenarioRequest(t, other)
+	if _, err := claimAs(other, request.ID, "claude-code"); err != nil {
+		t.Fatal(err)
+	}
+	claimedTool := tool
+	claimedTool.ExpectedDigest = planDigest(t, other)
+	otherBackend, err := newDiskMCPReviewBackend(other)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := otherBackend.ApprovePlan(t.Context(), claimedTool); err == nil ||
+		!strings.Contains(err.Error(), request.ID) {
+		t.Fatalf("MCP approval tool while claimed = %v", err)
+	}
+	claimedTool.Via = viaUI
+	if _, err := otherBackend.ApprovePlan(t.Context(), claimedTool); err != nil {
+		t.Fatalf("a person's browser approval while claimed = %v", err)
 	}
 }

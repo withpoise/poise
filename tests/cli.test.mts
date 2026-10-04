@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync, type SpawnSyncReturns } from "node:child_process";
-import { createHash } from "node:crypto";
+import { createHash, createPrivateKey, createPublicKey, sign, type KeyObject } from "node:crypto";
 import { promises as fs } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -2457,4 +2457,181 @@ void test("never reveals the GitHub token from the installed command", async (co
     assert.ok(!text.includes(token), text);
   }
   assert.match(result.stderr, /Bearer \*\*\*/v);
+});
+
+// A decision key of a service: an ed25519 key derived from a seed, and the
+// public half a project pins in decisionKeys.
+interface ServiceKey {
+  readonly keyId: string;
+  readonly privateKey: KeyObject;
+  readonly publicKey: string;
+}
+
+const PKCS8_ED25519_PREFIX = "302e020100300506032b657004220420";
+
+function serviceKey(keyId: string, seed: Buffer): ServiceKey {
+  const privateKey: KeyObject = createPrivateKey({
+    key: Buffer.concat([Buffer.from(PKCS8_ED25519_PREFIX, "hex"), seed]),
+    format: "der",
+    type: "pkcs8",
+  });
+  const spki: Buffer = createPublicKey(privateKey).export({ format: "der", type: "spki" });
+  return { keyId, privateKey, publicKey: spki.subarray(spki.length - 32).toString("base64") };
+}
+
+// The RFC 8785 canonical form of the values a statement holds: objects with
+// their members in UTF-16 order, lists, strings, and integers.
+function canonicalJSON(value: unknown): string {
+  if (isArray(value)) {
+    return `[${value.map(canonicalJSON).join(",")}]`;
+  }
+  if (isRecord(value)) {
+    return `{${Object.keys(value).sort().map((name: string): string => `${JSON.stringify(name)}:${canonicalJSON(value[name])}`).join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+function proofOf(key: ServiceKey, statement: unknown): { readonly keyId: string; readonly signature: string } {
+  return { keyId: key.keyId, signature: sign(null, Buffer.from(canonicalJSON(statement)), key.privateKey).toString("base64") };
+}
+
+interface SigningVector {
+  readonly seed: string;
+  readonly keyId: string;
+  readonly publicKey: string;
+  readonly statement: unknown;
+  readonly canonical: string;
+  readonly signature: string;
+}
+
+async function signingVector(): Promise<SigningVector> {
+  const parsed: unknown = JSON.parse(await fs.readFile(path.join(ROOT, "fixtures/decide/vector.json"), "utf8"));
+  assert.ok(isRecord(parsed));
+  const { seed, keyId, publicKey, canonical, signature } = parsed;
+  assert.ok(typeof seed === "string" && typeof keyId === "string" && typeof publicKey === "string");
+  assert.ok(typeof canonical === "string" && typeof signature === "string");
+  return { seed, keyId, publicKey, statement: parsed.statement, canonical, signature };
+}
+
+// A consumer of the contract that shares no code with core signs the committed
+// vector: its canonical form and signature are the committed ones.
+void test("an independent signer reproduces the committed decision vector", async (): Promise<void> => {
+  const vector: SigningVector = await signingVector();
+  const key: ServiceKey = serviceKey(vector.keyId, Buffer.from(vector.seed, "hex"));
+  assert.equal(key.publicKey, vector.publicKey);
+  assert.equal(canonicalJSON(vector.statement), vector.canonical);
+  assert.equal(proofOf(key, vector.statement).signature, vector.signature);
+});
+
+// decideStatement decides the plan of pendingPlanProject for a person with no
+// Git account: approves one entry, and with `both` the other too, else
+// rejects it.
+function decideStatement(digest: string, requestRef: string, both: boolean): Record<string, unknown> {
+  const scenario = "scn.todo.abcdef012345";
+  return {
+    schemaVersion: 1,
+    kind: "plan",
+    change: "todo-basics",
+    reviewDigest: digest,
+    reviewer: { name: "maya", email: "maya@example.com" },
+    date: "2026-10-04",
+    requestRef,
+    approve: both ? [`${scenario}.e2e`, `${scenario}.unit`] : [`${scenario}.unit`],
+    reject: both ? [] : [`${scenario}.e2e`],
+    skip: [],
+    note: "Checked with the librarians",
+  };
+}
+
+// serviceCli runs the built executable as a service does: standard input is a
+// pipe, not a terminal (a null device would read as one), no network, and an
+// environment with nothing but PATH.
+function serviceCli(args: readonly string[]): SpawnSyncReturns<string> {
+  return spawnSync(path.join(ROOT, "dist/stele"), args, {
+    cwd: ROOT, encoding: "utf8", env: { PATH: process.env.PATH ?? "" }, input: "",
+  });
+}
+
+// @verifies scn.revieweridentity.5d2815823b8c.e2e
+void test("records a service's decision for a person without a terminal", async (context: TestContext): Promise<void> => {
+  const root: string = await pendingPlanProject(context, "stele-cli-decide-");
+  const scope: readonly string[] = ["--root", root, "--change", "todo-basics"];
+  const digest: string = shownDigest(cli(["approve", ...scope, "--show"]).stdout);
+  const file: string = path.join(root, "statement.json");
+  await fs.writeFile(file, JSON.stringify({ statement: decideStatement(digest, "cloud-req-1", false) }));
+
+  const decided: SpawnSyncReturns<string> = serviceCli(["decide", ...scope, "--statement", file]);
+  assert.equal(decided.status, 0, decided.stdout + decided.stderr);
+  assert.match(decided.stdout, /approved scn\.todo\.abcdef012345\.unit by maya \(via ui\)/v);
+  assert.match(decided.stdout, /Rejected, revise these entries and ask again: scn\.todo\.abcdef012345\.e2e/v);
+  const log: string = await fs.readFile(path.join(root, "openspec/changes/todo-basics/approval-log.json"), "utf8");
+  assert.match(log, /"schemaVersion": 3/v);
+  assert.match(log, /"reviewer": "maya"/v);
+  assert.match(log, /"email": "maya@example\.com"/v);
+  assert.match(log, /"via": "ui"/v);
+  assert.match(log, /"requestRef": "cloud-req-1"/v);
+  assert.match(log, new RegExp(`"reviewDigest": "${digest}"`, "v"));
+  const plan: string = await fs.readFile(path.join(root, "openspec/changes/todo-basics/linkage-plan.json"), "utf8");
+  assert.equal(plan.match(/"approval":/gv)?.length, 1);
+  const next: string = shownDigest(cli(["approve", ...scope, "--show"]).stdout);
+  assert.match(decided.stdout, new RegExp(`Review digest now: ${next}`, "v"));
+
+  const repeated: SpawnSyncReturns<string> = serviceCli(["decide", ...scope, "--statement", file, "--json"]);
+  assert.equal(repeated.status, 0, repeated.stderr);
+  assert.match(repeated.stdout, /"recorded": false/v);
+  assert.match(repeated.stdout, /"requestRef": "cloud-req-1"/v);
+  assert.equal(await fs.readFile(path.join(root, "openspec/changes/todo-basics/approval-log.json"), "utf8"), log);
+  const again: SpawnSyncReturns<string> = serviceCli(["decide", ...scope, "--statement", file]);
+  assert.equal(again.status, 0, "a repeated request is checked before the digest");
+  await fs.writeFile(file, JSON.stringify({ statement: decideStatement(digest, "cloud-req-2", false) }));
+  const refused: SpawnSyncReturns<string> = serviceCli(["decide", ...scope, "--statement", file]);
+  assert.equal(refused.status, 2, refused.stdout);
+  assert.match(refused.stderr, /the current review digest is sha256:[0-9a-f]{64}/v);
+});
+
+// @verifies scn.revieweridentity.00b2bc0bf4c0.e2e
+void test("a human-only project takes a service's decision only with a valid proof", async (context: TestContext): Promise<void> => {
+  const root: string = await pendingPlanProject(context, "stele-cli-decide-human-");
+  const vector: SigningVector = await signingVector();
+  const cloud: ServiceKey = serviceKey(vector.keyId, Buffer.from(vector.seed, "hex"));
+  const impostor: ServiceKey = serviceKey(vector.keyId, Buffer.alloc(32, 7));
+  await writeProjectFile(root, "stele.config.json", [JSON.stringify({
+    schemaVersion: 1,
+    approval: { agents: false },
+    decisionKeys: [{ id: cloud.keyId, publicKey: cloud.publicKey }],
+  }), ""]);
+  const scope: readonly string[] = ["--root", root, "--change", "todo-basics"];
+  const digest: string = shownDigest(cli(["approve", ...scope, "--show"]).stdout);
+
+  for (const refusedFlags of [["--all", "--yes", "--by", "Agent"], ["--confirmed-in-chat", "--expect-digest", digest]]) {
+    const refused: SpawnSyncReturns<string> = serviceCli(["approve", ...scope, ...refusedFlags]);
+    assert.equal(refused.status, 2, refused.stdout);
+    assert.match(refused.stderr, /requires a human to approve/v);
+  }
+  const statement: Record<string, unknown> = decideStatement(digest, "cloud-req-9", true);
+  const file: string = path.join(root, "statement.json");
+  const attempts: readonly (readonly [string, Record<string, unknown>, unknown, RegExp])[] = [
+    ["no proof", {}, undefined, /needs a proof/v],
+    ["another key", {}, proofOf(impostor, statement), /signature does not verify/v],
+    ["altered after signing", { requestRef: "cloud-req-10" }, proofOf(cloud, statement), /signature does not verify/v],
+  ];
+  for (const [name, change, proof, message] of attempts) {
+    await fs.writeFile(file, JSON.stringify({ statement: { ...statement, ...change }, proof }));
+    const refused: SpawnSyncReturns<string> = serviceCli(["decide", ...scope, "--statement", file]);
+    assert.equal(refused.status, 2, `${name}: ${refused.stdout}`);
+    assert.match(refused.stderr, message, name);
+    await assert.rejects(fs.stat(path.join(root, "openspec/changes/todo-basics/approval-log.json")), name);
+  }
+
+  await fs.writeFile(file, JSON.stringify({ statement, proof: proofOf(cloud, statement) }));
+  const decided: SpawnSyncReturns<string> = serviceCli(["decide", ...scope, "--statement", file]);
+  assert.equal(decided.status, 0, decided.stdout + decided.stderr);
+  const log: string = await fs.readFile(path.join(root, "openspec/changes/todo-basics/approval-log.json"), "utf8");
+  assert.match(log, /"via": "ui"/v);
+  assert.match(log, new RegExp(`"keyId": "${cloud.keyId}"`, "v"));
+  const planned: SpawnSyncReturns<string> = cli(["verify", ...scope, "--stage", "proposal", "--json"]);
+  assert.doesNotMatch(planned.stdout, /PLAN_UNAPPROVED|PLAN_APPROVAL_NOT_ALLOWED/v);
+  const audit: SpawnSyncReturns<string> = cli(["approvals", ...scope]);
+  assert.match(audit.stdout, /maya <maya@example\.com>  via ui/v);
+  assert.match(audit.stdout, new RegExp(`Proof: key ${cloud.keyId}, valid`, "v"));
 });

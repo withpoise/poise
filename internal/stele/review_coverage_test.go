@@ -62,7 +62,7 @@ func TestProjectLocksReportEveryFailure(t *testing.T) {
 		},
 		"approve": func() error {
 			_, err := ApprovePlanEntries(PlanApprovalRequest{
-				Root: root, Approver: "Jens", Via: "mcp-ui", EvidenceIDs: []string{"entry"},
+				Root: root, Approver: "Jens", Via: viaUI, EvidenceIDs: []string{"entry"},
 			})
 			return err
 		},

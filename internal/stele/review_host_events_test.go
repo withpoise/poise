@@ -289,7 +289,9 @@ func TestARemoteViewerMayWithdrawOnlyTheRequestsOfItsOwnLogin(t *testing.T) {
 	handler := newReviewHostHandler(reviewHostConfig{
 		backend: backend, workspace: true, root: backend.root, remote: &reviewHostRemote{
 			origin: testRemoteOrigin,
-			people: map[string]string{"sam@example.com": "Sam Lee", "sam@work.example": "Sam Lee"},
+			people: map[string]reviewPerson{
+				"sam@example.com": {Name: "Sam Lee"}, "sam@work.example": {Name: "Sam Lee"},
+			},
 		},
 	}, testRemoteOrigin, "secret")
 	asLogin := func(login string) func(*http.Request) {

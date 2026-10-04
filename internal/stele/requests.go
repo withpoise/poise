@@ -50,9 +50,6 @@ var (
 	}
 	requestAnswerStates  = []string{requestBlocked, requestDeclined, requestDone}
 	requestCommitPattern = regexp.MustCompile(`^(?:[0-9a-f]{40}|[0-9a-f]{64})$`)
-	// agentDecisionVias are the provenances an agent records a decision with;
-	// an MCP review decision records none.
-	agentDecisionVias = []string{"agent-confirmed", "mcp-ui", ""}
 )
 
 // RequestTarget is what a request is about: an attention item, a
@@ -618,11 +615,12 @@ func errClaimedRequest(request string) error {
 }
 
 // refuseWhileClaimed refuses a decision an agent records about a change
-// while one of its requests is claimed.
+// while one of its requests is claimed. A decision is an agent's when it is
+// a confirmation given in conversation or an MCP tool call, by the surface.
 //
 // @implements req.agentrequests.5bc1972cfc53
-func refuseWhileClaimed(root string, scope ReviewScope, via string) error {
-	if scope.Kind != "change" || !slices.Contains(agentDecisionVias, via) {
+func refuseWhileClaimed(root string, scope ReviewScope, agent bool) error {
+	if scope.Kind != "change" || !agent {
 		return nil
 	}
 	if request := claimedRequestOf(root, scope.ID); request != "" {

@@ -397,7 +397,7 @@ func TestPlanReviewPresentsTargetedEvidenceWithoutADesignTable(t *testing.T) {
 	}
 	if _, err := ApprovePlanEntries(PlanApprovalRequest{
 		Root: root, Review: request, EvidenceIDs: []string{iosUnit.ID}, Approver: "Reviewer",
-		Date: "2026-09-30", Via: "local-review", ExpectedDigest: before.Digest,
+		Date: "2026-09-30", Via: viaUI, ExpectedDigest: before.Digest,
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -419,7 +419,7 @@ func TestPlanReviewPresentsTargetedEvidenceWithoutADesignTable(t *testing.T) {
 	if ios.ScenarioID != shareTextID || ios.Target != "ios" || ios.Level != "unit" || ios.Rationale != "Pure logic." ||
 		ios.Placement != "ios/ShareTests" || ios.Approval != "approved" || ios.Suggestion ||
 		ios.ApprovalRecord == nil || ios.ApprovalRecord.Approver != "Reviewer" ||
-		ios.ApprovalRecord.Date != "2026-09-30" || ios.ApprovalRecord.Via != "local-review" {
+		ios.ApprovalRecord.Date != "2026-09-30" || ios.ApprovalRecord.Via != viaUI {
 		t.Fatalf("approved entry = %#v", ios)
 	}
 	if android.ScenarioID != shareTextID || android.Target != "android" || android.Level != "e2e" ||

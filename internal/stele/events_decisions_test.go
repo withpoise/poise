@@ -43,7 +43,7 @@ func TestABrowserPlanApprovalRecordsOneEvent(t *testing.T) {
 	}
 	event := feed.Events[0]
 	if event.Kind != eventPlanApproved || event.Change != "example" || event.Digest != digest ||
-		event.Actor != (EventActor{Via: "local-review", Name: "Ada"}) || event.Data.Decision != log.Decisions[0].ID ||
+		event.Actor != (EventActor{Via: viaUI, Name: "Ada"}) || event.Data.Decision != log.Decisions[0].ID ||
 		len(event.Data.Approved) != 3 || event.Data.StartImplementation == nil ||
 		*event.Data.StartImplementation != (StartIntent{Value: false, Source: "project-default"}) {
 		t.Fatalf("event = %#v", event)
@@ -73,7 +73,7 @@ func TestARemoteReviewRecordsWhoDecided(t *testing.T) {
 	}
 	event := feed.Events[0]
 	if event.Kind != eventReviewRecorded || event.Actor != (EventActor{
-		Via: "remote-review", Name: "jensvansteen", Login: "jens@example.com",
+		Via: viaUI, Name: "jensvansteen",
 	}) || !reflect.DeepEqual(event.Data, EventData{
 		Phase: "implementation", Outcome: "changes-requested", Note: "Split the due-date rule",
 	}) {
@@ -87,7 +87,7 @@ func TestADecisionThatApprovesAndRejectsWritesBothEvents(t *testing.T) {
 	result, err := ApprovePlanEntries(PlanApprovalRequest{
 		Root: root, Review: planReviewRequest, EvidenceIDs: []string{evidenceScenarioID + ".unit"},
 		Reject: []string{otherScenarioID + ".unit"}, Note: "Needs a library example", Approver: "Ada",
-		Via: "local-review", ExpectedDigest: planDigest(t, root),
+		Via: viaUI, ExpectedDigest: planDigest(t, root),
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -142,7 +142,7 @@ func TestUIApprovalsAndArchivesRecordEvents(t *testing.T) {
 func TestARefusedDecisionWritesNoEvent(t *testing.T) {
 	root := threeEntryPlan(t)
 	_, err := ApprovePlanEntries(PlanApprovalRequest{
-		Root: root, Review: planReviewRequest, AllShown: true, Approver: "Ada", Via: "local-review",
+		Root: root, Review: planReviewRequest, AllShown: true, Approver: "Ada", Via: viaUI,
 		ExpectedDigest: "sha256:" + strings.Repeat("0", 64),
 	})
 	var conflict *ReviewConflict
@@ -234,7 +234,7 @@ func TestDecisionEventsReportWriteFailures(t *testing.T) {
 	writeCoordinationFile = func(string, any) error { return failing }
 	root := threeEntryPlan(t)
 	if _, err := ApprovePlanEntries(PlanApprovalRequest{
-		Root: root, Review: planReviewRequest, AllShown: true, Approver: "Ada", Via: "local-review",
+		Root: root, Review: planReviewRequest, AllShown: true, Approver: "Ada", Via: viaUI,
 		ExpectedDigest: planDigest(t, root),
 	}); !errors.Is(err, failing) {
 		t.Fatalf("approval event failure = %v", err)
@@ -246,5 +246,48 @@ func TestDecisionEventsReportWriteFailures(t *testing.T) {
 		Decision: "approved", ExpectedDigest: snapshot.Digest,
 	}); !errors.Is(err, failing) {
 		t.Fatalf("review event failure = %v", err)
+	}
+}
+
+// @verifies scn.revieweridentity.648f9ccc19dd.unit
+func TestAServiceDecisionNamesThePersonAndHowInItsEvent(t *testing.T) {
+	cloud := newDecideSigner("cloud", 1)
+	root := threeEntryPlan(t)
+	pinKeys(t, root, true, cloud.pin(false))
+	statement := serviceStatement(t, root)
+	if code, _, stderr := runDecide(t, root, writeEnvelope(t, statement, cloud.sign(statement))); code != 0 {
+		t.Fatalf("decide = %d, %q", code, stderr)
+	}
+	feed := mustEvents(t, root, EventQuery{Kinds: []string{eventPlanApproved}})
+	log := readChangeLog(t, root)
+	if len(feed.Events) != 1 || feed.Events[0].Actor != (EventActor{Via: viaUI, Name: "maya"}) ||
+		feed.Events[0].Data.Decision != log.Decisions[0].ID || feed.Events[0].Digest != statement.ReviewDigest {
+		t.Fatalf("events = %#v", feed.Events)
+	}
+	content, err := os.ReadFile(filepath.Join(root, "openspec/changes/example/events", feed.Events[0].ID+".json"))
+	if err != nil || strings.Contains(string(content), "maya@example.com") ||
+		strings.Contains(string(content), "login") {
+		t.Fatalf("event file = %s, %v", content, err)
+	}
+	// Events are excluded from every digest and verdict.
+	digest, report := planDigest(t, root), verifyFixture(t, root, "proposal")
+	if err := os.RemoveAll(filepath.Join(root, "openspec/changes/example/events")); err != nil {
+		t.Fatal(err)
+	}
+	if planDigest(t, root) != digest || len(verifyFixture(t, root, "proposal").Diagnostics) != len(report.Diagnostics) {
+		t.Fatal("an event changed a digest or a verdict")
+	}
+}
+
+func TestOnlyDecisionEventsReadEarlierProvenanceAsUI(t *testing.T) {
+	for _, kind := range decisionEventKinds {
+		event := presentedEvent(EventV1{Kind: kind, Actor: EventActor{Via: "remote-review", Name: "Ada", Login: "x"}})
+		if event.Actor != (EventActor{Via: viaUI, Name: "Ada"}) {
+			t.Fatalf("%s actor = %#v", kind, event.Actor)
+		}
+	}
+	request := EventV1{Kind: eventRequestCreated, Actor: EventActor{Via: "remote-review", Name: "Ada", Login: "x"}}
+	if presentedEvent(request).Actor != request.Actor {
+		t.Fatal("a request event was changed")
 	}
 }

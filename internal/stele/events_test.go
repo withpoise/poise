@@ -29,7 +29,7 @@ func approveExample(t *testing.T, root string, start *bool) PlanApprovalResult {
 	t.Helper()
 	result, err := ApprovePlanEntries(PlanApprovalRequest{
 		Root: root, Review: planReviewRequest, AllShown: true, Approver: "Ada", Date: "2026-10-03",
-		Via: "local-review", ExpectedDigest: planDigest(t, root), StartImplementation: start,
+		Via: viaUI, ExpectedDigest: planDigest(t, root), StartImplementation: start,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -79,7 +79,7 @@ func TestEventsWrittenInOneMillisecondKeepTheirOrder(t *testing.T) {
 	digest := planDigest(t, root)
 	if _, err := ApprovePlanEntries(PlanApprovalRequest{
 		Root: root, Review: planReviewRequest, EvidenceIDs: []string{evidenceScenarioID + ".unit"},
-		Approver: "Ada", Via: "local-review", ExpectedDigest: digest,
+		Approver: "Ada", Via: viaUI, ExpectedDigest: digest,
 	}); err != nil {
 		t.Fatal(err)
 	}

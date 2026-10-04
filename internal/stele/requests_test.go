@@ -386,7 +386,7 @@ func TestAnAgentApprovalIsRefusedWhileARequestIsClaimed(t *testing.T) {
 		t.Fatal("the refused approval changed the plan, the log, or the events")
 	}
 	if _, err := ApprovePlanEntries(PlanApprovalRequest{
-		Root: root, Review: planReviewRequest, AllShown: true, Approver: "Ada", Via: "mcp-ui",
+		Root: root, Review: planReviewRequest, AllShown: true, Approver: "Ada", Via: viaUI, Agent: true,
 		ExpectedDigest: planDigest(t, root),
 	}); err == nil || !strings.Contains(err.Error(), "claimed") {
 		t.Fatalf("MCP approval = %v", err)
@@ -438,7 +438,7 @@ func TestAStartApprovalOpensOneImplementRequest(t *testing.T) {
 	start := true
 	if _, err := ApprovePlanEntries(PlanApprovalRequest{
 		Root: root, Review: planReviewRequest, EvidenceIDs: []string{evidenceScenarioID + ".unit"}, Approver: "Ada",
-		Via: "local-review", ExpectedDigest: planDigest(t, root), StartImplementation: &start,
+		Via: viaUI, ExpectedDigest: planDigest(t, root), StartImplementation: &start,
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -447,9 +447,10 @@ func TestAStartApprovalOpensOneImplementRequest(t *testing.T) {
 	feed := mustEvents(t, root, EventQuery{})
 	if len(list.Requests) != 1 || list.Requests[0].Kind != requestImplement ||
 		list.Requests[0].Target.Kind != "change" ||
-		list.Requests[0].Requester != ada || !slices.Equal(eventKindsOf(feed)[:2], []string{
-		eventPlanApproved + " example", eventRequestCreated + " example",
-	}) {
+		list.Requests[0].Requester != (EventActor{Via: viaUI, Name: "Ada"}) ||
+		!slices.Equal(eventKindsOf(feed)[:2], []string{
+			eventPlanApproved + " example", eventRequestCreated + " example",
+		}) {
 		t.Fatalf("requests = %#v, events = %v", list.Requests, eventKindsOf(feed))
 	}
 }

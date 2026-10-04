@@ -61,7 +61,7 @@ func TestHostArchivesAtTheDisplayedDigest(t *testing.T) {
 		t.Fatalf("status %d body %s", response.Code, response.Body.String())
 	}
 	if !result.Archived || !strings.HasSuffix(result.ArchiveDir, "-example") ||
-		result.Actor != (ArchiveActor{Reviewer: "Ada", Via: localReviewVia}) ||
+		result.Actor != (ArchiveActor{Reviewer: "Ada", Via: viaUI}) ||
 		!fileExists(filepath.Join(root, filepath.FromSlash(result.ArchiveDir), archivedByFile)) {
 		t.Fatalf("result = %#v", result)
 	}
@@ -156,7 +156,7 @@ func TestHostApprovesAUIMapping(t *testing.T) {
 			approval = scope.Approval
 		}
 	}
-	if approval == nil || approval.Approver != "Ada" || approval.Via != localReviewVia {
+	if approval == nil || approval.Approver != "Ada" || approval.Via != viaUI {
 		t.Fatalf("approval = %#v", approval)
 	}
 	if !fileExists(filepath.Join(root, "openspec/changes/checkout/ui-inventories", uiFlowScope+".json")) ||
@@ -289,7 +289,7 @@ func TestRemoteArchiveRequestsActAsTheMappedReviewer(t *testing.T) {
 	response = post(`{"change":"example","digest":"` + digest + `"}`)
 	var result ArchiveResult
 	if err := json.Unmarshal(response.Body.Bytes(), &result); err != nil || result.Actor != (ArchiveActor{
-		Reviewer: "jensvansteen", Via: "remote-review", Login: "jens@github",
+		Reviewer: "jensvansteen", Via: viaUI,
 	}) {
 		t.Fatalf("remote archive: %d %s", response.Code, response.Body.String())
 	}
@@ -312,7 +312,7 @@ func TestRemoteUIApprovalRecordsTheMappedReviewer(t *testing.T) {
 	}
 	for _, scope := range readUIPlanFile(t, root).Scopes {
 		if scope.ID == uiFlowScope && (scope.Approval == nil || scope.Approval.Approver != "jensvansteen" ||
-			scope.Approval.Via != remoteReviewVia || scope.Approval.Login != "jens@github") {
+			scope.Approval.Via != viaUI || scope.Approval.Login != "") {
 			t.Fatalf("approval = %#v", scope.Approval)
 		}
 	}
@@ -334,7 +334,7 @@ func TestHostRecordsAUIMappingDecision(t *testing.T) {
 		t.Fatalf("log = %#v", log)
 	}
 	decision := log.Decisions[0]
-	if decision.Kind != decisionKindUI || decision.Via != localReviewVia || decision.Reviewer != "Ada" ||
+	if decision.Kind != decisionKindUI || decision.Via != viaUI || decision.Reviewer != "Ada" ||
 		decision.Phase != reviewPhasePlan || decision.ReviewDigest != digest || len(decision.Entries) != 2 ||
 		decision.Entries[0].ID != uiFlowScope || decision.Entries[1].ID != uiComponentScope {
 		t.Fatalf("decision = %#v", decision)

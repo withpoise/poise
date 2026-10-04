@@ -332,7 +332,7 @@ func ListEvents(root string, query EventQuery) (EventFeed, error) {
 			(len(query.Kinds) > 0 && !slices.Contains(query.Kinds, event.Kind)) {
 			continue
 		}
-		feed.Events = append(feed.Events, ListedEvent{EventV1: event})
+		feed.Events = append(feed.Events, ListedEvent{EventV1: presentedEvent(event)})
 		feed.Cursor = event.ID
 	}
 	if query.Limit > 0 && len(feed.Events) > query.Limit {
@@ -340,6 +340,24 @@ func ListEvents(root string, query EventQuery) (EventFeed, error) {
 	}
 	deriveApprovalCurrency(root, feed.Events)
 	return feed, nil
+}
+
+// presentedEvent is a stored event as it is shown. The actor of a decision
+// event reads an earlier provenance as ui and shows no Tailscale login; the
+// stored file is not changed. The actor of a request event describes where
+// the request came from and is shown as stored.
+//
+// @implements req.revieweridentity.bfc7f72e8708
+func presentedEvent(event EventV1) EventV1 {
+	if slices.Contains(decisionEventKinds, event.Kind) {
+		event.Actor.Via, event.Actor.Login = presentedProvenance(event.Actor.Via), ""
+	}
+	return event
+}
+
+// decisionEventKinds are the events a decision writes.
+var decisionEventKinds = []string{
+	eventPlanApproved, eventPlanRejected, eventReviewRecorded, eventUIApproved, eventChangeArchived,
 }
 
 // deriveApprovalCurrency sets approvalCurrent on each plan approval: true

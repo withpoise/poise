@@ -3,6 +3,7 @@ package stele
 import (
 	"fmt"
 	"io"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -30,8 +31,11 @@ type AuditDecision struct {
 	Phase        string       `json:"phase,omitempty"`
 	Plan         string       `json:"plan"`
 	Reviewer     string       `json:"reviewer"`
+	Email        string       `json:"email,omitempty"`
 	Date         string       `json:"date"`
 	Via          string       `json:"via"`
+	RequestRef   string       `json:"requestRef,omitempty"`
+	Proof        *AuditProof  `json:"proof,omitempty"`
 	Revision     string       `json:"revision,omitempty"`
 	ReviewDigest string       `json:"reviewDigest"`
 	Note         string       `json:"note,omitempty"`
@@ -40,6 +44,15 @@ type AuditDecision struct {
 	Rejected     int          `json:"rejected"`
 	Skipped      int          `json:"skipped"`
 	Entries      []AuditEntry `json:"entries"`
+}
+
+// AuditProof is the proof a decision carries and whether it verifies against
+// the project's current decisionKeys: valid, or invalid with the reason, an
+// unknown key, a retired key, or a signature that does not verify.
+type AuditProof struct {
+	KeyID  string `json:"keyId"`
+	State  string `json:"state"`
+	Reason string `json:"reason,omitempty"`
 }
 
 // AuditEntry is one entry of an audit listing: its outcome in a decision and
@@ -119,8 +132,9 @@ func composeApprovalAudit(root string, scope verificationScope) (ApprovalAuditV1
 			return ApprovalAuditV1{}, err
 		}
 	}
+	keys := projectDecisionKeys(scope.files(), root)
 	for _, item := range decisions {
-		audit.Decisions = append(audit.Decisions, auditDecision(loaded, ui, item))
+		audit.Decisions = append(audit.Decisions, auditDecision(loaded, ui, keys, item))
 	}
 	audit.Unrecorded = unrecordedApprovals(loaded, recorded)
 	return audit, nil
@@ -158,11 +172,12 @@ func readAuditedDecisions(
 }
 
 // auditDecision states each decided entry or UI scope now.
-func auditDecision(loaded approvalDocuments, ui *uiModel, item auditedDecision) AuditDecision {
+func auditDecision(loaded approvalDocuments, ui *uiModel, keys []decisionKey, item auditedDecision) AuditDecision {
 	decision := item.decision
 	result := AuditDecision{
 		ID: decision.ID, Kind: choose(decision.Kind == "", "plan", decision.Kind), Phase: decision.Phase,
-		Plan: item.plan, Reviewer: decision.Reviewer, Date: decision.Date, Via: decision.Via,
+		Plan: item.plan, Reviewer: decision.Reviewer, Email: decision.Email, Date: decision.Date,
+		Via: presentedProvenance(decision.Via), RequestRef: decision.RequestRef, Proof: auditProof(decision, keys),
 		Revision: decision.Revision, ReviewDigest: decision.ReviewDigest, Note: decision.Note,
 		Altered: !decisionIntact(decision), Entries: []AuditEntry{},
 	}
@@ -184,6 +199,45 @@ func auditDecision(loaded approvalDocuments, ui *uiModel, item auditedDecision) 
 		result.Entries = append(result.Entries, AuditEntry{ID: decided.ID, Outcome: decided.Outcome, State: state})
 	}
 	return result
+}
+
+// auditProof states the proof a decision carries against the keys pinned now:
+// it rebuilds the statement the service signed from the decision's own
+// fields, the change, the digest, the person, the date, the request
+// reference, and the outcomes by entry.
+//
+// @implements req.revieweridentity.a733ee109dcd
+func auditProof(decision PlanDecision, keys []decisionKey) *AuditProof {
+	if decision.Proof == nil {
+		return nil
+	}
+	statement := decideStatement{
+		SchemaVersion: decideStatementVersion, Kind: "plan", Change: decision.Scope.ID,
+		ReviewDigest: decision.ReviewDigest, Reviewer: decideReviewer{Name: decision.Reviewer},
+		Date: decision.Date, RequestRef: decision.RequestRef, Approve: []string{}, Reject: []string{}, Skip: []string{},
+	}
+	if decision.Email != "" {
+		statement.Reviewer.Email = &decision.Email
+	}
+	if decision.Note != "" {
+		statement.Note = &decision.Note
+	}
+	lists := map[string]*[]string{
+		outcomeApproved: &statement.Approve, outcomeRejected: &statement.Reject, outcomeSkipped: &statement.Skip,
+	}
+	for _, entry := range decision.Entries {
+		if list := lists[entry.Outcome]; list != nil {
+			*list = append(*list, entry.ID)
+		}
+	}
+	for _, list := range lists {
+		slices.Sort(*list)
+	}
+	proof := &AuditProof{KeyID: decision.Proof.KeyID, State: "valid"}
+	if reason := checkProof(keys, *decision.Proof, canonicalStatement(statement)); reason != "" {
+		proof.State, proof.Reason = "invalid", reason
+	}
+	return proof
 }
 
 // decidedState is the state now of an entry a decision decided.
@@ -298,14 +352,21 @@ func groupUnrecorded(
 		if approval == nil || recorded[approval.Decision] {
 			continue
 		}
-		key := [3]string{approval.Date, approval.Approver, approval.Via}
+		via := presentedProvenance(approval.Via)
+		key := [3]string{approval.Date, approval.Approver, via}
 		if groups[key] == nil {
-			groups[key] = &AuditApprovalGroup{Approver: approval.Approver, Date: approval.Date, Via: approval.Via}
+			groups[key] = &AuditApprovalGroup{Approver: approval.Approver, Date: approval.Date, Via: via}
 		}
 		groups[key].Entries = append(groups[key].Entries, AuditEntry{
 			ID: entry.ID, State: choose(approval.Digest == evidenceDigest(scenario, entry), "current", "stale"),
 		})
 	}
+}
+
+// who is a decision's person as one line: the name, and the email in angle
+// brackets when it is recorded.
+func who(decision AuditDecision) string {
+	return decision.Reviewer + choose(decision.Email != "", " <"+decision.Email+">", "")
 }
 
 // renderApprovalAudit prints the audit for a person.
@@ -322,8 +383,15 @@ func renderApprovalAudit(output io.Writer, audit ApprovalAuditV1) {
 	for _, decision := range audit.Decisions {
 		altered := choose(decision.Altered, "  (altered: it no longer matches its ID)", "")
 		kind := choose(decision.Kind == decisionKindUI, "  UI mappings", "")
-		_, _ = fmt.Fprintf(output, "\n%s  %s  via %s  %s%s%s\n", decision.Date, decision.Reviewer, decision.Via,
+		_, _ = fmt.Fprintf(output, "\n%s  %s  via %s  %s%s%s\n", decision.Date, who(decision), decision.Via,
 			decision.ID, kind, altered)
+		if decision.RequestRef != "" {
+			_, _ = fmt.Fprintf(output, "  Request: %s\n", decision.RequestRef)
+		}
+		if decision.Proof != nil {
+			_, _ = fmt.Fprintf(output, "  Proof: key %s, %s%s\n", decision.Proof.KeyID, decision.Proof.State,
+				choose(decision.Proof.Reason != "", " ("+decision.Proof.Reason+")", ""))
+		}
 		_, _ = fmt.Fprintf(output, "  %d approved, %d rejected, %d skipped · review %s · %s\n", decision.Approved,
 			decision.Rejected, decision.Skipped, decision.ReviewDigest, decision.Plan)
 		if decision.Note != "" {

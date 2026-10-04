@@ -509,7 +509,7 @@ func TestProposalAcceptsEveryRecordedApprovalProvenance(t *testing.T) {
 	})
 	invalid := diagnosticsWithCode(verifyFixture(t, root, "proposal").Diagnostics, "PLAN_EVIDENCE_INVALID")
 	if len(invalid) != 1 || identityOf(invalid[0]) != evidenceScenarioID+".unit" ||
-		!strings.Contains(invalid[0].Message, "local-review") {
+		!strings.Contains(invalid[0].Message, "via ui, cli, or agent-confirmed") {
 		t.Fatalf("PLAN_EVIDENCE_INVALID = %#v", invalid)
 	}
 }

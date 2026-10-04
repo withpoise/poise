@@ -14,6 +14,9 @@ import (
 
 // stubArchiveOpenSpec replaces OpenSpec strict validation with a pass and
 // makes any OpenSpec archive run fail the test.
+// terminalActor is a person archiving at a terminal.
+var terminalActor = ArchiveActor{Reviewer: "Jens", Via: "cli"}
+
 func stubArchiveOpenSpec(t *testing.T) {
 	t.Helper()
 	validate, archive := validateProjectOpenSpec, runArchiveOpenSpec
@@ -325,7 +328,7 @@ func TestArchiveRefusesAStaleDigest(t *testing.T) {
 		readTestFile(t, root, "openspec/changes/example/specs/demo/spec.md"), "stored value", "saved value", 1))
 	fixtureGit(t, root, "commit", "--quiet", "--all", "--message", "reword")
 	before := projectFiles(t, root)
-	_, err := ArchiveChange(ArchiveRequest{Root: root, Change: "example", ExpectedDigest: digest})
+	_, err := ArchiveChange(ArchiveRequest{Root: root, Change: "example", ExpectedDigest: digest, Actor: terminalActor})
 	var conflict *ReviewConflict
 	if !errors.As(err, &conflict) || conflict.CurrentDigest == digest {
 		t.Fatalf("err = %v", err)
@@ -346,7 +349,9 @@ func TestArchiveRefusesABlockedChange(t *testing.T) {
 	fixtureGit(t, root, "commit", "--quiet", "--all", "--message", "unapprove")
 	current := mustEligibility(t, root)
 	before := projectFiles(t, root)
-	_, err := ArchiveChange(ArchiveRequest{Root: root, Change: "example", ExpectedDigest: current.Digest})
+	_, err := ArchiveChange(ArchiveRequest{
+		Root: root, Change: "example", ExpectedDigest: current.Digest, Actor: terminalActor,
+	})
 	var blocked *ArchiveBlockedError
 	if !errors.As(err, &blocked) || !contains(blockerCodes(blocked.Eligibility), "PLAN_UNAPPROVED "+otherScenarioID+
 		".unit") || !strings.Contains(err.Error(), "cannot be archived yet: PLAN_UNAPPROVED") {
@@ -367,7 +372,7 @@ func TestArchiveReportsFailuresWithoutLosingHistory(t *testing.T) {
 		t.Fatalf("missing change: %v", err)
 	}
 	runArchiveOpenSpec = func(string, ...string) (string, error) { return "invalid change", errors.New("exit 1") }
-	request := ArchiveRequest{Root: root, Change: "example", ExpectedDigest: digest}
+	request := ArchiveRequest{Root: root, Change: "example", ExpectedDigest: digest, Actor: terminalActor}
 	if _, err := ArchiveChange(request); err == nil || !strings.Contains(err.Error(), "invalid change") {
 		t.Fatalf("OpenSpec failure: %v", err)
 	}
@@ -475,7 +480,7 @@ func TestArchiveUIBlockersFollowTheCaptureVerdicts(t *testing.T) {
 func TestArchiveReportsRepairAndRecordFailures(t *testing.T) {
 	stubArchiveOpenSpec(t)
 	root, digest := archiveFixture(t)
-	request := ArchiveRequest{Root: root, Change: "example", ExpectedDigest: digest}
+	request := ArchiveRequest{Root: root, Change: "example", ExpectedDigest: digest, Actor: terminalActor}
 	lockDirectory := projectLockDirectory
 	t.Cleanup(func() { projectLockDirectory = lockDirectory })
 	blocked := filepath.Join(t.TempDir(), "file")
@@ -485,7 +490,7 @@ func TestArchiveReportsRepairAndRecordFailures(t *testing.T) {
 		t.Fatalf("lock failure: %v", err)
 	}
 	projectLockDirectory = lockDirectory
-	if _, err := ArchiveChange(ArchiveRequest{Root: root, Change: "missing"}); !errors.Is(err,
+	if _, err := ArchiveChange(ArchiveRequest{Root: root, Change: "missing", Actor: terminalActor}); !errors.Is(err,
 		errArchiveUnknownChange) {
 		t.Fatalf("unknown change: %v", err)
 	}
@@ -513,7 +518,9 @@ func TestArchiveReportsAFailedRepairOrRecord(t *testing.T) {
 				writeArchivedBy = func(string, any) error { return errors.New("write failed") }
 			}
 			runArchiveOpenSpec = movingArchive(func(string) error { return nil })
-			_, err := ArchiveChange(ArchiveRequest{Root: root, Change: "example", ExpectedDigest: digest})
+			_, err := ArchiveChange(ArchiveRequest{
+				Root: root, Change: "example", ExpectedDigest: digest, Actor: terminalActor,
+			})
 			want := choose(failure == "repair", "repair failed", "write failed")
 			if err == nil || !strings.Contains(err.Error(), want) ||
 				(failure == "repair" && !strings.Contains(err.Error(),

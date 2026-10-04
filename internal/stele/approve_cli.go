@@ -120,10 +120,7 @@ func approveCommand(parsed options, stdout, stderr io.Writer) int {
 	if err != nil {
 		return writeCommandError(stderr, err)
 	}
-	approver := parsed.approver
-	if approver == "" {
-		approver = gitUserName(parsed.root)
-	}
+	approver, email := gitIdentity(parsed.root, parsed.approver)
 	if approver == "" && mode != approveShow {
 		return writeCommandError(stderr, errors.New("no approver: set git config user.name or pass --by NAME"))
 	}
@@ -138,8 +135,8 @@ func approveCommand(parsed options, stdout, stderr io.Writer) int {
 		Root: parsed.root, Review: view.review, AllShown: true, Skip: parsed.skipIDs,
 		Levels: parsed.levels, RequirementIDs: parsed.requirementIDs, ScenarioIDs: parsed.scenarioIDs,
 		EvidenceFilter: parsed.evidenceIDs, Capabilities: parsed.capabilities, Targets: parsed.approveTargets,
-		Approver: approver, Date: approvalDate(),
-		Via: choose(mode == approveConfirmedInChat, "agent-confirmed", "cli"), ExpectedDigest: view.snapshot.Digest,
+		Approver: approver, Email: email, Date: approvalDate(),
+		Via: choose(mode == approveConfirmedInChat, viaAgentConfirmed, viaCLI), ExpectedDigest: view.snapshot.Digest,
 		StartImplementation: startFlag(parsed),
 	}
 	if !prepareDecision(mode, parsed, view, &request, stdout) {
