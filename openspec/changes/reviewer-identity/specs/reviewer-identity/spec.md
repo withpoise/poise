@@ -7,12 +7,12 @@ Record who made a decision and how in three human-facing ways, so that a person 
 
 ### Requirement: Record who decided and how with three provenance values
 Verification-ID: req.revieweridentity.a280f1d17867
-Every decision that Stele records, whether a plan decision, a UI mapping decision, an implementation or plan review decision, or an archive, SHALL name the person: `reviewer`, the name as one line of at most 200 characters, and, only where the surface knows them, `email` and `login` (the login the person is known by to the surface that identified them, such as a GitHub or Tailscale login). It SHALL record how with exactly one `via` of `ui`, `cli`, or `agent-confirmed`. `ui` SHALL mean that a person decided in a review UI: the browser review of `stele open` through its local or its Tailscale origin, the MCP review UI, or a service that passes the person's decision to Stele. `cli` SHALL mean a decision at a terminal or by its flags, and `agent-confirmed` that an agent recorded a confirmation a human gave in conversation. The email SHALL be Git's `user.email` for a decision at a terminal or in the local browser review when `--by` or a mapped name does not replace the Git identity, the mapped person's login for a Tailscale request, and what the statement gives for a service; it SHALL be absent when unknown. The values SHALL be defined in one list, and a value outside it SHALL be refused. An approval log that holds a decision with `email`, `requestRef`, or `proof` SHALL have `schemaVersion` `3`.
+Every decision that Stele records, whether a plan decision, a UI mapping decision, an implementation or plan review decision, or an archive, SHALL name the person: `reviewer`, the name as one line of at most 200 characters, and, only where the surface knows them, `email` and `login`, where `login` is a GitHub login and nothing else. It SHALL record how with exactly one `via` of `ui`, `cli`, or `agent-confirmed`. `ui` SHALL mean that a person decided in a review UI: the browser review of `stele open` through its local or its remote origin, the MCP review UI, or a service that passes the person's decision to Stele. `cli` SHALL mean a decision at a terminal or by its flags, and `agent-confirmed` that an agent recorded a confirmation a human gave in conversation. The email SHALL be Git's `user.email` for a decision at a terminal or in the local browser review when `--by` or a mapped name does not replace the Git identity, the mapped person's email for a remote request when `review.remote.people` gives one, and what the statement gives for a service; it SHALL be absent when unknown. A request through the remote origin SHALL be attributed to the person that `review.remote.people` maps its Tailscale identity to, whose value is a name or `{ "name", "email"? }`; the Tailscale identity SHALL be used only for that lookup and SHALL NOT be recorded in any decision, event, or audit output. The values SHALL be defined in one list, and a value outside it SHALL be refused. An approval log that holds a decision with `email`, `requestRef`, or `proof` SHALL have `schemaVersion` `3`.
 
 #### Scenario: Record a decision made in a review UI as ui
 Verification-ID: scn.revieweridentity.85657a6f1d26
-- **WHEN** a person approves plan entries in the local browser review, through the Tailscale origin, and in the MCP review UI
-- **THEN** each decision records `via: ui` and the person's name, the Tailscale decision also records the person's login, none records `local-review`, `remote-review`, or `mcp-ui`, and a log holding an email has `schemaVersion` `3`
+- **WHEN** a person approves plan entries in the local browser review, through the remote origin as a mapped person, and in the MCP review UI
+- **THEN** each decision records `via: ui` and the person's name, the remote decision records the mapped name and email and no Tailscale identity, none records `local-review`, `remote-review`, or `mcp-ui`, and a log holding an email has `schemaVersion` `3`
 
 #### Scenario: Keep recording cli and agent-confirmed as they are
 Verification-ID: scn.revieweridentity.3c35fa57522c
@@ -21,12 +21,12 @@ Verification-ID: scn.revieweridentity.3c35fa57522c
 
 ### Requirement: Read earlier provenance values as ui
 Verification-ID: req.revieweridentity.bfc7f72e8708
-Wherever Stele shows, compares, or decides on a decision's `via`, that is verification, the approvals audit and its JSON, events, review and archive records, the workspace host's answers, and review snapshots, it SHALL read the stored values `local-review`, `remote-review`, and `mcp-ui` as `ui`, and it SHALL keep a remote decision's stored `login`. It SHALL NOT rewrite any stored file for this. A decision's ID SHALL keep covering the content as stored, so an earlier decision is not reported as altered. A review snapshot's approval records SHALL present `ui` for them, and the snapshot digest SHALL cover what the snapshot presents.
+Wherever Stele shows, compares, or decides on a decision's `via`, that is verification, the approvals audit and its JSON, events, review and archive records, the workspace host's answers, and review snapshots, it SHALL read the stored values `local-review`, `remote-review`, and `mcp-ui` as `ui`, and it SHALL NOT present the Tailscale login that an earlier `remote-review` record stored as the person's `login`, or anywhere else. It SHALL NOT rewrite any stored file for this. A decision's ID SHALL keep covering the content as stored, so an earlier decision is not reported as altered. A review snapshot's approval records SHALL present `ui` for them, and the snapshot digest SHALL cover what the snapshot presents.
 
 #### Scenario: Read earlier records as ui without rewriting them
 Verification-ID: scn.revieweridentity.69fcba177d41
 - **WHEN** a plan whose approvals and log were recorded `local-review`, `remote-review`, and `mcp-ui` is verified, audited, and reviewed
-- **THEN** every surface shows `ui`, the files are byte-identical afterwards, and no decision is reported as altered
+- **THEN** every surface shows `ui` and none shows a Tailscale login as a login, the files are byte-identical afterwards, and no decision is reported as altered
 
 #### Scenario: Refuse an unknown provenance as before
 Verification-ID: scn.revieweridentity.159803d3005f
@@ -92,7 +92,7 @@ Verification-ID: scn.revieweridentity.0e01ef4b7d82
 
 ### Requirement: Show who decided, how, and the proof
 Verification-ID: req.revieweridentity.a733ee109dcd
-`stele approvals` and its `--json` document SHALL list each decision with its `reviewer`, `email` and `login` when recorded, its `via` as one of the three values, its request reference when recorded, and, when it has a `proof`, the key ID and whether the proof verifies against the project's current `decisionKeys` (`valid`, or `invalid` with the key unknown, retired, or the signature failing). The event a decision writes SHALL have an actor with the same `via`, the reviewer's name, and the login when recorded. Event files and requests SHALL remain excluded from every digest and verdict.
+`stele approvals` and its `--json` document SHALL list each decision with its `reviewer`, `email` and GitHub `login` when recorded, its `via` as one of the three values, its request reference when recorded, and, when it has a `proof`, the key ID and whether the proof verifies against the project's current `decisionKeys` (`valid`, or `invalid` with the key unknown, retired, or the signature failing). The event a decision writes SHALL have an actor with the same `via`, the reviewer's name, and the GitHub login when recorded. Event files and requests SHALL remain excluded from every digest and verdict.
 
 #### Scenario: List who decided and how with the proof
 Verification-ID: scn.revieweridentity.d8c4b75083a6
@@ -102,4 +102,4 @@ Verification-ID: scn.revieweridentity.d8c4b75083a6
 #### Scenario: Name the person and how in the event
 Verification-ID: scn.revieweridentity.648f9ccc19dd
 - **WHEN** a service's plan approval is recorded
-- **THEN** its `plan.approved` event has the actor `via` `ui`, the reviewer's name, and the login when given, and no digest, verdict, or archive eligibility changes because of the event
+- **THEN** its `plan.approved` event has the actor `via` `ui`, the reviewer's name, and the GitHub login when given, and no digest, verdict, or archive eligibility changes because of the event
