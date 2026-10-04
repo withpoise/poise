@@ -7,7 +7,7 @@
         {
           "id": "scn.approvalpolicy.a2342ecb4b1a.unit",
           "level": "unit",
-          "rationale": "Strict decoding of `approvalPolicy` is a pure function of configuration bytes; table cases (missing bound, duplicate ID, bad ID, unknown field, bad `ui`, bad `never`) check that the message names the rule and the field, the lowest level that proves it.",
+          "rationale": "Strict decoding of `approvalPolicy` is a pure function of configuration bytes; table cases (no version, missing bound, duplicate rule ID, a ratings list without `cli`, a bad classifier command, unknown field) check that the message names the field, the lowest level that proves it.",
           "placement": "internal/stele/approval_rules_test.go, beside the approval configuration tests"
         }
       ]
@@ -17,8 +17,104 @@
         {
           "id": "scn.approvalpolicy.7cd20c07d3c7.unit",
           "level": "unit",
-          "rationale": "Without the key no path changes; a temporary project with a plan shows `--policy` refused with the message and the plan and log bytes untouched, while the existing suite proves the other commands unchanged.",
+          "rationale": "Without the key no path changes; a temporary project shows `--policy` and `stele classify` refused with the message and the plan and log bytes untouched, while the existing suite proves the other commands unchanged.",
           "placement": "internal/stele/approval_rules_test.go"
+        }
+      ]
+    },
+    "scn.approvalpolicy.06b324890dfb": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.06b324890dfb.unit",
+          "level": "unit",
+          "rationale": "The human-only gates and the verification diagnostic are in-process functions; a temporary project with a current `routine` rating and met rules shows both commands refused, nothing written, and the diagnostic for an edited approval.",
+          "placement": "internal/stele/approve_policy_test.go, beside the human-only policy tests"
+        }
+      ]
+    },
+    "scn.approvalpolicy.fa63123a7320": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.fa63123a7320.unit",
+          "level": "unit",
+          "rationale": "The classifier runs as a stand-in script from a temporary project, through the same runner as `stele advise`; the test reads the stored file and the input the script received, so no model is involved.",
+          "placement": "internal/stele/approval_classify_test.go, beside the advisory generation tests"
+        },
+        {
+          "id": "scn.approvalpolicy.fa63123a7320.e2e",
+          "level": "e2e",
+          "rationale": "A distinct risk the unit test cannot cover: the built executable must run the configured command in its own process group with the timeout, read its output, and exit with the documented codes; a project runs exactly this binary.",
+          "placement": "tests/cli.test.mts, beside the installed advise checks"
+        }
+      ]
+    },
+    "scn.approvalpolicy.afb87c87eaa6": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.afb87c87eaa6.unit",
+          "level": "unit",
+          "rationale": "Combining the change rating with requirement ratings is a pure function over the validated document; a table of cases is enough.",
+          "placement": "internal/stele/approval_classify_test.go"
+        }
+      ]
+    },
+    "scn.approvalpolicy.71d15b54dcf6": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.71d15b54dcf6.unit",
+          "level": "unit",
+          "rationale": "Failure, timeout, and invalid output are exercised with stand-in commands in a temporary project, comparing the earlier file's bytes and checking the processes are stopped, as for the advisory command.",
+          "placement": "internal/stele/approval_classify_test.go"
+        }
+      ]
+    },
+    "scn.approvalpolicy.b2148bbe4bcf": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.b2148bbe4bcf.unit",
+          "level": "unit",
+          "rationale": "A temporary Git repository with an edited, uncommitted classifier command shows the refusal and that the command never ran; no remote is involved.",
+          "placement": "internal/stele/approval_classify_test.go"
+        }
+      ]
+    },
+    "scn.approvalpolicy.d060b8ec766b": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.d060b8ec766b.unit",
+          "level": "unit",
+          "rationale": "The plan content digest is a pure function of the change's files; one temporary change shows that a reworded scenario changes it and a ticked task does not.",
+          "placement": "internal/stele/approval_facts_test.go, beside the plan review composition tests"
+        }
+      ]
+    },
+    "scn.approvalpolicy.9870529e274f": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.9870529e274f.unit",
+          "level": "unit",
+          "rationale": "The review and archive eligibility are composed in process before and after writing the file in a temporary repository; digests and blockers are compared.",
+          "placement": "internal/stele/approval_facts_test.go"
+        }
+      ]
+    },
+    "scn.approvalpolicy.079d0e33f6ed": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.079d0e33f6ed.unit",
+          "level": "unit",
+          "rationale": "The override goes through the decision service in process over a temporary repository; the test reads the log, the identity fields, and the effective rating after each step.",
+          "placement": "internal/stele/approval_classify_test.go"
+        }
+      ]
+    },
+    "scn.approvalpolicy.5dce25b7a24f": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.5dce25b7a24f.unit",
+          "level": "unit",
+          "rationale": "Both refusals and the expiry are in-process behavior over a temporary repository, with a snapshot of the files showing nothing written.",
+          "placement": "internal/stele/approval_classify_test.go"
         }
       ]
     },
@@ -28,7 +124,7 @@
           "id": "scn.approvalpolicy.6a5d26d2f0ac.unit",
           "level": "unit",
           "rationale": "Fact derivation is a pure function of delta specification files; one temporary change with added, modified, and removed requirements gives the counts and byte-stable output on a second run.",
-          "placement": "internal/stele/approval_facts_test.go, beside the plan review composition tests"
+          "placement": "internal/stele/approval_facts_test.go"
         }
       ]
     },
@@ -42,58 +138,98 @@
         }
       ]
     },
-    "scn.approvalpolicy.be2fc909782d": {
+    "scn.approvalpolicy.49a7c7cc7b8f": {
       "evidence": [
         {
-          "id": "scn.approvalpolicy.be2fc909782d.unit",
+          "id": "scn.approvalpolicy.49a7c7cc7b8f.unit",
           "level": "unit",
-          "rationale": "Evaluation is a pure function of facts and configuration; a table of three rules shows the order and the failed condition with limit and actual value.",
-          "placement": "internal/stele/approval_rules_test.go"
+          "rationale": "Evaluation is a pure function of rating, facts, and configuration; a table over provenances shows `ui` and `cli` always allowed and the reason text for the agent ones.",
+          "placement": "internal/stele/approval_policy_test.go"
         }
       ]
     },
-    "scn.approvalpolicy.bd0f8275bb76": {
+    "scn.approvalpolicy.8fc404a2f9ea": {
       "evidence": [
         {
-          "id": "scn.approvalpolicy.bd0f8275bb76.unit",
+          "id": "scn.approvalpolicy.8fc404a2f9ea.unit",
           "level": "unit",
-          "rationale": "A pure evaluation case with a nested capability under a `never` path on a segment boundary, and a near-miss path that must not match.",
-          "placement": "internal/stele/approval_rules_test.go"
+          "rationale": "A pure evaluation of two rules and a ratings table shows the first rule met is recorded and the failed condition of the other with its limit and actual value.",
+          "placement": "internal/stele/approval_policy_test.go"
         }
       ]
     },
-    "scn.approvalpolicy.cff183335ed2": {
+    "scn.approvalpolicy.5c01ba4012aa": {
       "evidence": [
         {
-          "id": "scn.approvalpolicy.cff183335ed2.unit",
+          "id": "scn.approvalpolicy.5c01ba4012aa.unit",
+          "level": "unit",
+          "rationale": "A stale and an absent classification in a temporary project give the same `unrated` evaluation; no outside tool is involved.",
+          "placement": "internal/stele/approval_policy_test.go"
+        }
+      ]
+    },
+    "scn.approvalpolicy.87c61f011d09": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.87c61f011d09.unit",
+          "level": "unit",
+          "rationale": "A pure evaluation case with a nested capability under a `never` path on a segment boundary and a near-miss path that must not match.",
+          "placement": "internal/stele/approval_policy_test.go"
+        }
+      ]
+    },
+    "scn.approvalpolicy.02464d796e9d": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.02464d796e9d.unit",
           "level": "unit",
           "rationale": "Pure evaluation of the default and an explicit `requirementChanges`; two rules over one fact set.",
-          "placement": "internal/stele/approval_rules_test.go"
+          "placement": "internal/stele/approval_policy_test.go"
         }
       ]
     },
-    "scn.approvalpolicy.846069e1cc31": {
+    "scn.approvalpolicy.13cf921318ae": {
       "evidence": [
         {
-          "id": "scn.approvalpolicy.846069e1cc31.unit",
+          "id": "scn.approvalpolicy.13cf921318ae.unit",
+          "level": "unit",
+          "rationale": "The agent approval path and the decision service run in process over a temporary repository with a stored `high` classification; the test checks exit `2`, the message, and that no file changes.",
+          "placement": "internal/stele/approve_policy_test.go"
+        }
+      ]
+    },
+    "scn.approvalpolicy.d5eca802bceb": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.d5eca802bceb.unit",
+          "level": "unit",
+          "rationale": "The same path with a `routine` classification writes the decision; the test reads the `policy` object and the decision ID covering it.",
+          "placement": "internal/stele/approve_policy_test.go"
+        }
+      ]
+    },
+    "scn.approvalpolicy.95762d47cfdd": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.95762d47cfdd.unit",
           "level": "unit",
           "rationale": "The decision service, log writing, committed-config read, and event run in process over a temporary Git repository; the test reads the written log, plan, and printed digest and checks they are byte-stable.",
-          "placement": "internal/stele/approve_policy_test.go, beside the human-only policy tests"
+          "placement": "internal/stele/approve_policy_test.go"
         },
         {
-          "id": "scn.approvalpolicy.846069e1cc31.e2e",
+          "id": "scn.approvalpolicy.95762d47cfdd.e2e",
           "level": "e2e",
           "rationale": "A distinct risk the unit test cannot cover: the built executable must read the committed configuration from Git, run with no terminal and no network, write the same files, and exit with the documented codes; a script or skill runs exactly this binary.",
           "placement": "tests/cli.test.mts, beside the installed approve checks"
         }
       ]
     },
-    "scn.approvalpolicy.d70bcc2418e4": {
+    "scn.approvalpolicy.bc74845c5876": {
       "evidence": [
         {
-          "id": "scn.approvalpolicy.d70bcc2418e4.unit",
+          "id": "scn.approvalpolicy.bc74845c5876.unit",
           "level": "unit",
-          "rationale": "The refusal and printed evaluation are in-process command behavior; a temporary repository snapshot before and after shows no file written.",
+          "rationale": "The refusal and printed evaluation are in-process command behavior; a before-and-after snapshot of a temporary repository shows no file written, for the high, unrated, and no-rule cases.",
           "placement": "internal/stele/approve_policy_test.go"
         }
       ]
@@ -103,7 +239,7 @@
         {
           "id": "scn.approvalpolicy.7a188a1ca925.unit",
           "level": "unit",
-          "rationale": "A temporary Git repository with an uncommitted rule edit, and a directory without Git, are enough to show both refusals and that nothing is written; no remote is involved.",
+          "rationale": "A temporary Git repository with an uncommitted rule edit and a directory without Git are enough to show both refusals and that nothing is written.",
           "placement": "internal/stele/approve_policy_test.go"
         }
       ]
@@ -113,107 +249,81 @@
         {
           "id": "scn.approvalpolicy.8cb7946bd7e7.unit",
           "level": "unit",
-          "rationale": "A plan edit between showing and approving, and a scenario without planned evidence, run in process over a temporary repository and use the shared digest and plan diagnostics.",
+          "rationale": "A plan edit between showing and approving, and a scenario without planned evidence, run in process and use the shared digest and plan diagnostics.",
           "placement": "internal/stele/approve_policy_test.go"
         }
       ]
     },
-    "scn.approvalpolicy.b6bde561cbc0": {
+    "scn.approvalpolicy.8ae708b22ac0": {
       "evidence": [
         {
-          "id": "scn.approvalpolicy.b6bde561cbc0.unit",
+          "id": "scn.approvalpolicy.8ae708b22ac0.unit",
           "level": "unit",
-          "rationale": "Verification over a temporary plan and log is a pure function of the files and the configuration; an added modified requirement shows `PLAN_POLICY_NOT_MET` while the old digests still match.",
+          "rationale": "Verification over a temporary plan, log, and classification is a pure function of the files and the configuration; an added modified requirement shows `PLAN_POLICY_NOT_MET` while the old digests still match and a person's approval is unaffected.",
           "placement": "internal/stele/approval_policy_test.go"
         }
       ]
     },
-    "scn.approvalpolicy.43625fcbe918": {
+    "scn.approvalpolicy.e039b6ca33de": {
       "evidence": [
         {
-          "id": "scn.approvalpolicy.43625fcbe918.unit",
+          "id": "scn.approvalpolicy.e039b6ca33de.unit",
           "level": "unit",
-          "rationale": "Verification of an edited `via`, an edited decision, and a missing decision needs only files; one case per edit.",
+          "rationale": "Verification of an edited `via`, an edited or missing decision, and an edited classification needs only files; one case per edit.",
           "placement": "internal/stele/approval_policy_test.go"
         }
       ]
     },
-    "scn.approvalpolicy.1b6b0691189b": {
+    "scn.approvalpolicy.c960dbb50ce7": {
       "evidence": [
         {
-          "id": "scn.approvalpolicy.1b6b0691189b.unit",
+          "id": "scn.approvalpolicy.c960dbb50ce7.unit",
           "level": "unit",
-          "rationale": "Changing a limit and removing a rule between two verification runs over one temporary repository shows the change in verification and that re-approval works.",
+          "rationale": "Lowering a limit, dropping `policy` from a list, and removing the policy between verification runs over one temporary repository shows each result and that re-approval works.",
           "placement": "internal/stele/approval_policy_test.go"
         }
       ]
     },
-    "scn.approvalpolicy.f44c400a7cb9": {
+    "scn.approvalpolicy.c30e4e7e2205": {
       "evidence": [
         {
-          "id": "scn.approvalpolicy.f44c400a7cb9.unit",
+          "id": "scn.approvalpolicy.c30e4e7e2205.unit",
           "level": "unit",
-          "rationale": "The human-only gates and the verification diagnostic are in-process functions; a temporary project shows exit `2`, no write, and the diagnostic for an edited approval.",
-          "placement": "internal/stele/approve_policy_test.go"
-        }
-      ]
-    },
-    "scn.approvalpolicy.43cecd38b603": {
-      "evidence": [
-        {
-          "id": "scn.approvalpolicy.43cecd38b603.unit",
-          "level": "unit",
-          "rationale": "In-process runs over a temporary project show the policy approval recorded and the agent paths still refused with their present messages.",
-          "placement": "internal/stele/approve_policy_test.go"
-        },
-        {
-          "id": "scn.approvalpolicy.43cecd38b603.e2e",
-          "level": "e2e",
-          "rationale": "A distinct risk: the whole path a skill uses through the real executable with no terminal in a human-only project, from the refused agent flags to a clean `stele verify --stage proposal`; only the built binary shows the policy gate and the opt-in agree end to end.",
-          "placement": "tests/cli.test.mts, beside the installed approve checks"
-        }
-      ]
-    },
-    "scn.approvalpolicy.6b943e909811": {
-      "evidence": [
-        {
-          "id": "scn.approvalpolicy.6b943e909811.unit",
-          "level": "unit",
-          "rationale": "The archive and review gates are in-process functions over a temporary repository; the test shows the same diagnostics as for a human-approved plan.",
+          "rationale": "The archive and review gates are in-process functions over a temporary repository; the test shows the same diagnostics as for a plan approved by a person.",
           "placement": "internal/stele/archive_test.go, beside the archive gate tests"
         },
         {
-          "id": "scn.approvalpolicy.6b943e909811.e2e",
+          "id": "scn.approvalpolicy.c30e4e7e2205.e2e",
           "level": "e2e",
           "rationale": "A distinct risk the unit test cannot cover: the whole flow from policy approval through implementation verification to a refused and then accepted `stele archive` with the installed executable, which is the guarantee that the human gates survive the shortcut.",
           "placement": "tests/cli.test.mts, beside the installed archive checks"
         }
       ]
     },
-    "scn.approvalpolicy.a9e1a2f678ea": {
+    "scn.approvalpolicy.051109e9999f": {
       "evidence": [
         {
-          "id": "scn.approvalpolicy.a9e1a2f678ea.unit",
+          "id": "scn.approvalpolicy.051109e9999f.unit",
           "level": "unit",
-          "rationale": "Each writer and each validator is an in-process function; table cases for review record, UI mapping approval, archive, and hand-edited files check refusal and invalidity.",
+          "rationale": "Each writer and validator is an in-process function; table cases for review record, UI mapping approval, rating override, archive, and hand-edited files check refusal and invalidity.",
           "placement": "internal/stele/approve_policy_test.go"
         }
       ]
     },
-    "scn.approvalpolicy.a97f754338a1": {
+    "scn.approvalpolicy.7a5c43057fc8": {
       "evidence": [
         {
-          "id": "scn.approvalpolicy.a97f754338a1.unit",
+          "id": "scn.approvalpolicy.7a5c43057fc8.unit",
           "level": "unit",
-          "rationale": "The audit is a pure function of the log and the configuration; one policy and one `cli` decision, plus a removed rule, show the listing and the `not-met` state.",
+          "rationale": "The audit is a pure function of the log, the classification, and the configuration; one policy decision, one `cli` decision, and one override with an edited plan show the listing and the `not-met` state.",
           "placement": "internal/stele/approvals_test.go, beside the audit tests"
         }
       ]
     },
-    "scn.approvalpolicy.00f57130c3e4": {
+    "scn.approvalpolicy.0903ac65d460": {
       "evidence": [
         {
-          "id": "scn.approvalpolicy.00f57130c3e4.unit",
+          "id": "scn.approvalpolicy.0903ac65d460.unit",
           "level": "unit",
           "rationale": "The summary, the plan review snapshot, and the implementation snapshot are composed in process; digests with and without a policy are compared byte for byte.",
           "placement": "internal/stele/approve_summary_test.go, beside the summary tests, and internal/stele/review_plan_test.go"
@@ -225,7 +335,7 @@
         {
           "id": "scn.approvalpolicy.b5c7dcec29fa.unit",
           "level": "unit",
-          "rationale": "The event writer runs in process over a temporary repository with each flag and the project default; the test reads the event files and `api/approve`-level result for `startImplementation` and checks that no other file is written.",
+          "rationale": "The event writer runs in process over a temporary repository with each flag and the project default; the test reads the event files and the approval result's boolean and checks that no other file is written.",
           "placement": "internal/stele/events_decisions_test.go, beside the start intent tests (from agent-events)"
         }
       ]
@@ -240,13 +350,23 @@
         }
       ]
     },
-    "scn.approvalpolicy.f02f63bf8be3": {
+    "scn.approvalpolicy.4c1c4cb0f007": {
       "evidence": [
         {
-          "id": "scn.approvalpolicy.f02f63bf8be3.unit",
+          "id": "scn.approvalpolicy.4c1c4cb0f007.unit",
+          "level": "unit",
+          "rationale": "A stand-in classifier that writes a marker file is configured in a temporary project and every other command runs in process; the absence of the marker is the proof, with no model involved.",
+          "placement": "internal/stele/approval_classify_test.go"
+        }
+      ]
+    },
+    "scn.approvalpolicy.f713808c973f": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.f713808c973f.unit",
           "level": "unit",
           "rationale": "Evaluating three advisory states over one temporary change in process and comparing results and written bytes needs no model and no outside tool.",
-          "placement": "internal/stele/approval_rules_test.go"
+          "placement": "internal/stele/approval_policy_test.go"
         }
       ]
     },
