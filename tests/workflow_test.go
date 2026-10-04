@@ -482,3 +482,22 @@ func releaseProblems(files releaseFiles) []string {
 	}
 	return problems
 }
+
+// TestReleaseReusesOnlyCIsSuccessOnTheTaggedCommit keeps the release's gate:
+// it may skip npm run verify only when CI succeeded on main for this exact
+// commit, and runs the gate itself otherwise.
+func TestReleaseReusesOnlyCIsSuccessOnTheTaggedCommit(t *testing.T) {
+	workflow := readText(t, filepath.Join(testRepositoryRoot(t), ".github", "workflows", "release.yml"))
+	for _, required := range []string{
+		"actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&branch=main&event=push&status=success",
+		"- if: steps.ci.outputs.passed != 'true'\n        run: npm run verify",
+		"git merge-base --is-ancestor \"$GITHUB_SHA\" origin/main",
+	} {
+		if !strings.Contains(workflow, required) {
+			t.Errorf("release.yml lacks %q", required)
+		}
+	}
+	if runs := strings.Count(workflow, "run: npm run verify\n"); runs != 1 {
+		t.Errorf("release.yml runs npm run verify %d times, want exactly one conditional run", runs)
+	}
+}
