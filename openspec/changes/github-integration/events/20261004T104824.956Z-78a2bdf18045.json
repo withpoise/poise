@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "20261004T104824.956Z-78a2bdf18045",
+  "at": "2026-10-04T10:48:24.956Z",
+  "kind": "plan.approved",
+  "change": "github-integration",
+  "actor": {
+    "via": "agent-confirmed",
+    "name": "jensvansteen"
+  },
+  "digest": "sha256:c3ca9d616fc6865769a1b3fce8cdb53c6baec0c0fc92a6b006d09c514e57f9f9",
+  "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+  "data": {
+    "decision": "sha256:b6fb4713cdbcf119eccd79282cf10dad5c0047d41c73cd9f01203ed3501044c4",
+    "approved": [
+      "scn.githubintegration.5811ac079828.unit"
+    ],
+    "startImplementation": false
+  }
+}

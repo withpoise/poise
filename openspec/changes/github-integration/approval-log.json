@@ -184,6 +184,31 @@
       "scenarios": {
         "scn.githubintegration.ccf04e052934": "Publish a failing change as a failed check with annotations - **WHEN** the report of change `reserve-books` failed with one error on line 12 of its delta specification and one warning on line 40 of a Go file - **THEN** one check run named `Stele / reserve-books` with conclusion `failure` is created on the head commit, its output text equals the summary file byte for byte, and it has a `failure` annotation at the specification line and a `warning` annotation at the Go line"
       }
+    },
+    {
+      "id": "sha256:b6fb4713cdbcf119eccd79282cf10dad5c0047d41c73cd9f01203ed3501044c4",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-04",
+      "via": "agent-confirmed",
+      "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+      "scope": {
+        "kind": "change",
+        "id": "github-integration"
+      },
+      "reviewDigest": "sha256:c3ca9d616fc6865769a1b3fce8cdb53c6baec0c0fc92a6b006d09c514e57f9f9",
+      "entries": [
+        {
+          "id": "scn.githubintegration.5811ac079828.unit",
+          "outcome": "approved",
+          "digest": "sha256:179ce6f77fa184a88c4133f8108b302a4649293cb639aba1cef548ac43dabdd7",
+          "scenario": "scn.githubintegration.5811ac079828",
+          "level": "unit",
+          "rationale": "Selecting added event files between two commits and building payloads is deterministic; a fixtureGit repository and a recording stand-in prove the dispatch order and the disabled case."
+        }
+      ],
+      "scenarios": {
+        "scn.githubintegration.5811ac079828": "Dispatch the events of a push - **WHEN** a push adds a `plan.approved` event with the start intent and a `review.recorded` event, with dispatch on, and the same push is published once with dispatch off - **THEN** the first publish sends `stele.plan.approved` with `startImplementation` `true` and then `stele.review.recorded`, and the second sends none"
+      }
     }
   ]
 }

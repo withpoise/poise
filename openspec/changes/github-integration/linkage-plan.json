@@ -133,11 +133,11 @@
           "placement": "internal/stele/github_dispatch_test.go, using fixtureGit",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-10-03",
-            "digest": "sha256:b5de14b4b534340a3ca1704bab4d7507a0f6bec6d5539def98f4e21cb9d4af9e",
+            "date": "2026-10-04",
+            "digest": "sha256:179ce6f77fa184a88c4133f8108b302a4649293cb639aba1cef548ac43dabdd7",
             "via": "agent-confirmed",
-            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
-            "decision": "sha256:4b7b56d156ae89856d7815c58687567970904f9c1e79b5df4d59ede847d0b779"
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:b6fb4713cdbcf119eccd79282cf10dad5c0047d41c73cd9f01203ed3501044c4"
           }
         }
       ]

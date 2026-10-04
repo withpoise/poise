@@ -47,11 +47,11 @@
           "placement": "internal/stele/events_test.go, beside the advisory isolation test",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-10-03",
-            "digest": "sha256:37cc8f08974562defdbb432b7ecba765497a8446a79eb7b41ac1df2b05a6f091",
+            "date": "2026-10-04",
+            "digest": "sha256:d1c1e17d6b3bdb195f3b7eedad75a97fc21b3dadd3deb3c87bc57d8161f97dae",
             "via": "agent-confirmed",
-            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
-            "decision": "sha256:8734b018438ad24caef25f24ab5eb33b6f14ba5bacca07f172d34def4d2a8179"
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
           }
         }
       ]
@@ -65,11 +65,11 @@
           "placement": "internal/stele/approve_cli_test.go, beside the existing flag tests",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-10-03",
-            "digest": "sha256:47e76524d74b1624742df4d3b80c0d13bbc0645ca7e607f7e9e62aec668d722a",
+            "date": "2026-10-04",
+            "digest": "sha256:7cadfd077f793794a66bce58a7fa3f2e5354f4e77643f5be386e0d4a3422eee2",
             "via": "agent-confirmed",
-            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
-            "decision": "sha256:8734b018438ad24caef25f24ab5eb33b6f14ba5bacca07f172d34def4d2a8179"
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
           }
         }
       ]
@@ -137,11 +137,11 @@
           "placement": "internal/stele/events_decisions_test.go",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-10-03",
-            "digest": "sha256:1b68cf661589e25dee7080bb2eb4c1758d59f59f910e2c082ba255edf321b4fd",
+            "date": "2026-10-04",
+            "digest": "sha256:8e6368eb28441c7dd9fb7f5d0889990b202353a2dcfe9b8d8a22b8662fd0579a",
             "via": "agent-confirmed",
-            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
-            "decision": "sha256:8734b018438ad24caef25f24ab5eb33b6f14ba5bacca07f172d34def4d2a8179"
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
           }
         }
       ]
@@ -173,11 +173,11 @@
           "placement": "internal/stele/init_test.go, existing skill assertions",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-10-03",
-            "digest": "sha256:5cd3eaeef198f4af95c28994dd3ed2cb2b35d6074d73dad345afb6225703bcb7",
+            "date": "2026-10-04",
+            "digest": "sha256:708b7e76594f8c486c3175b8366dd02a64aace889608c055a3b6ad5dc1e861ab",
             "via": "agent-confirmed",
-            "revision": "fb3f380e2a274401caa0cf5d08b2a234eb37ad24",
-            "decision": "sha256:8734b018438ad24caef25f24ab5eb33b6f14ba5bacca07f172d34def4d2a8179"
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
           }
         }
       ]
@@ -206,7 +206,15 @@
           "id": "scn.agentevents.6d27ba9cdda4.unit",
           "level": "unit",
           "rationale": "The default is read from configuration into the session document; the httptest session handler over a start, an absent, an invalid, and an unreadable configuration proves each outcome without a browser.",
-          "placement": "internal/stele/review_host_workspace_test.go, beside the session tests"
+          "placement": "internal/stele/review_host_workspace_test.go, beside the session tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:607ee95b5e958e84c3dc8c313f0f4b3323493b20515f245aa5b287491bd2778c",
+            "via": "agent-confirmed",
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
+          }
         }
       ]
     },
@@ -270,7 +278,15 @@
           "id": "scn.agentevents.8c6d3c9431ab.unit",
           "level": "unit",
           "rationale": "The limit is a slice of the filtered feed taken before approval currency is derived; httptest against the route with a two-change fixture of six events proves which events remain, their order, and the cursor.",
-          "placement": "internal/stele/review_host_events_test.go"
+          "placement": "internal/stele/review_host_events_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:971699b5dbf627b7a07867a50892c79fb55f01212d2883a6bb6a4e0c342ebd97",
+            "via": "agent-confirmed",
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
+          }
         }
       ]
     },
@@ -316,7 +332,15 @@
           "id": "scn.agentevents.a1d9cc3b3a1e.unit",
           "level": "unit",
           "rationale": "The field is the resolved intent the locked approval recorded, not the intent that was sent, which differs under a project default and for a rejection-only approval; posting through the httptest api/approve handler in three cases proves each value and the absence of the removed field.",
-          "placement": "internal/stele/review_host_events_test.go"
+          "placement": "internal/stele/review_host_events_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:6fbd0ee0682d2b8827cda377580d2fa3508e18026883b5fb30cb32bb01f3d5f1",
+            "via": "agent-confirmed",
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
+          }
         }
       ]
     },
@@ -326,7 +350,15 @@
           "id": "scn.agentevents.b017d4093b2f.unit",
           "level": "unit",
           "rationale": "Dirtiness is a decision over Git's own path list; a temporary Git repository with a committed project, an uncommitted event file, and then an edited source file proves clean and dirty from the real status output, which a stubbed Git could not show.",
-          "placement": "internal/stele/events_test.go, beside the digest isolation test"
+          "placement": "internal/stele/events_test.go, beside the digest isolation test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:7dbeba9e286e0d9b9df16fe3a7c1b8b41d12dd9ca777d49561f7be701f51120c",
+            "via": "agent-confirmed",
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
+          }
         }
       ]
     },
@@ -336,7 +368,15 @@
           "id": "scn.agentevents.b0cb389b34d6.unit",
           "level": "unit",
           "rationale": "The refusal is a parse branch before any file is read; httptest with zero, a negative number, and a word proves each answers 400.",
-          "placement": "internal/stele/review_host_events_test.go"
+          "placement": "internal/stele/review_host_events_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:ad85fb7bdf4f61844bad29e910e2ee02318702555d21b26cb6347edc2f9e219a",
+            "via": "agent-confirmed",
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
+          }
         }
       ]
     },
@@ -346,7 +386,15 @@
           "id": "scn.agentevents.d023d98632bd.unit",
           "level": "unit",
           "rationale": "The risk is Git reporting paths relative to the repository, not the project, which would make a nested project's event files look like source changes; a temporary repository with the project in a subdirectory and a sibling event file proves the prefix is stripped and only the project's own files are excluded.",
-          "placement": "internal/stele/events_test.go, beside the digest isolation test"
+          "placement": "internal/stele/events_test.go, beside the digest isolation test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:8667c702c80e63ae82068307e1190b2609f02324360a23381065e586d6f54a42",
+            "via": "agent-confirmed",
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
+          }
         }
       ]
     },
@@ -428,7 +476,15 @@
           "id": "scn.reviewerannotations.1af282d01644.unit",
           "level": "unit",
           "rationale": "Separation is the name derived from the root; two temporary projects against one store directory prove each lists only its own and the names differ.",
-          "placement": "internal/stele/reviewer_notes_test.go"
+          "placement": "internal/stele/reviewer_notes_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:ff96c73bfe39d49194d4b0965cdb051eee87d5624dd25e4905f1b60ab2407ea6",
+            "via": "agent-confirmed",
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
+          }
         }
       ]
     },
@@ -438,7 +494,15 @@
           "id": "scn.reviewerannotations.1d30e412a708.unit",
           "level": "unit",
           "rationale": "The risk is a file landing in the project or the wrong location; creating through the service with the store directory overridden to a temporary directory and comparing the project's files before and after proves both, with no host or Git needed.",
-          "placement": "internal/stele/reviewer_notes_test.go"
+          "placement": "internal/stele/reviewer_notes_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:667a7aea92d8c46478217feedc762a4f63668b5f375d3e9f078cdabcb99f21e4",
+            "via": "agent-confirmed",
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
+          }
         }
       ]
     },
@@ -448,7 +512,15 @@
           "id": "scn.reviewerannotations.22cae7d14676.unit",
           "level": "unit",
           "rationale": "The author comes from the host's actor mapping; httptest against a remote-configured workspace handler with a mapped and an unlisted Tailscale login proves the name and the 403.",
-          "placement": "internal/stele/review_host_notes_test.go, beside review_host_events_test.go"
+          "placement": "internal/stele/review_host_notes_test.go, beside review_host_events_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:f33c6a6a4dc863c27a551a13abce3c96cfc15f9f6e5fb0f07c8374c3cc99d5bf",
+            "via": "agent-confirmed",
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
+          }
         }
       ]
     },
@@ -458,7 +530,15 @@
           "id": "scn.reviewerannotations.2edbd2c01957.unit",
           "level": "unit",
           "rationale": "The risk is an annotation leaking into a digest, a verdict, or a decision file; composing the review snapshot and running the check in process before, during, and after annotation operations, and comparing every project file, proves none depend on them.",
-          "placement": "internal/stele/reviewer_notes_test.go"
+          "placement": "internal/stele/reviewer_notes_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:a624b537c42332241bc5703eb63384e40abfa5d0fdf422208a8c95c5863592ef",
+            "via": "agent-confirmed",
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
+          }
         }
       ]
     },
@@ -468,7 +548,15 @@
           "id": "scn.reviewerannotations.367f8602cc92.unit",
           "level": "unit",
           "rationale": "The guard is the host's authorization, extended to DELETE; httptest with a foreign origin on both methods and a non-JSON POST proves nothing is changed.",
-          "placement": "internal/stele/review_host_notes_test.go, beside review_host_events_test.go"
+          "placement": "internal/stele/review_host_notes_test.go, beside review_host_events_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:ffca24dc9916e4fcf23094f566c1d2a7537d7e8948324196ffe59449f7025dd7",
+            "via": "agent-confirmed",
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
+          }
         }
       ]
     },
@@ -478,7 +566,15 @@
           "id": "scn.reviewerannotations.44cc651fc761.unit",
           "level": "unit",
           "rationale": "The fallback must follow the Verification-ID across files; rewording a step and moving the scenario to another specification file in a temporary change proves the status, the fallback kind, and the block text from the real parser.",
-          "placement": "internal/stele/reviewer_notes_resolve_test.go"
+          "placement": "internal/stele/reviewer_notes_resolve_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:6cc9585388db745cd55187b6d4095e626a88be28218df1c56b1bef0ce037f5fb",
+            "via": "agent-confirmed",
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
+          }
         }
       ]
     },
@@ -488,7 +584,15 @@
           "id": "scn.reviewerannotations.490fa97d793c.unit",
           "level": "unit",
           "rationale": "Choosing between two identical quotes by their context is the heart of re-resolution; editing a temporary specification file between two listings proves the moved line and the unchanged stored annotation.",
-          "placement": "internal/stele/reviewer_notes_resolve_test.go"
+          "placement": "internal/stele/reviewer_notes_resolve_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:46eb9082d3f5199a2decaa8cf4a0805d86511855f5b049ed6efe3d10e5380951",
+            "via": "agent-confirmed",
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
+          }
         }
       ]
     },
@@ -498,7 +602,15 @@
           "id": "scn.reviewerannotations.495ca8b3ba78.unit",
           "level": "unit",
           "rationale": "Clearing is the service behind a schema, and the absence of a creating tool is a property of the tool list; the in-process MCP session proves the call, the refusal, and the list.",
-          "placement": "internal/stele/mcp_notes_test.go, beside mcp_events_test.go"
+          "placement": "internal/stele/mcp_notes_test.go, beside mcp_events_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:236a9c74d4c6873f20995d53a24305057d142d37cf7b4819ceb53a6f4c20be1d",
+            "via": "agent-confirmed",
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
+          }
         }
       ]
     },
@@ -508,7 +620,15 @@
           "id": "scn.reviewerannotations.5a585a5efdf3.unit",
           "level": "unit",
           "rationale": "The routes are handlers on the workspace host; httptest against the real handler with the session token, origin, and JSON header proves the round trip, including the DELETE method the host did not accept before.",
-          "placement": "internal/stele/review_host_notes_test.go, beside review_host_events_test.go"
+          "placement": "internal/stele/review_host_notes_test.go, beside review_host_events_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:ab0242a08d5f36b35483a2135f98692789568fadec492537dfe327f8f2f2a230",
+            "via": "agent-confirmed",
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
+          }
         }
       ]
     },
@@ -518,7 +638,15 @@
           "id": "scn.reviewerannotations.60ac5e4984fc.unit",
           "level": "unit",
           "rationale": "Creation is validation plus one write; the service over a fixture change with a scenario proves the stored fields, the generated ID and time, and that listing returns it.",
-          "placement": "internal/stele/reviewer_notes_test.go"
+          "placement": "internal/stele/reviewer_notes_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:68ca989952d2a05c4b7fc9e4144341d45684e773f1a76d8fd6ab2a28931ba696",
+            "via": "agent-confirmed",
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
+          }
         }
       ]
     },
@@ -528,7 +656,15 @@
           "id": "scn.reviewerannotations.8921350d881b.unit",
           "level": "unit",
           "rationale": "Both refusals are branches against the declared identities; the service with a made-up ID and a mismatched kind proves nothing is written.",
-          "placement": "internal/stele/reviewer_notes_test.go"
+          "placement": "internal/stele/reviewer_notes_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:ec07260ca783376905df31c57206d6d4bf5d9c4647fa2c7828783281742f7196",
+            "via": "agent-confirmed",
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
+          }
         }
       ]
     },
@@ -538,7 +674,15 @@
           "id": "scn.reviewerannotations.8eac89fff78c.unit",
           "level": "unit",
           "rationale": "Exit codes and the all-or-nothing refusal of an unknown ID are branches of the command; the in-process command run four ways proves each exit code and what was removed.",
-          "placement": "internal/stele/reviewer_notes_cli_test.go"
+          "placement": "internal/stele/reviewer_notes_cli_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:927f6b2bda95da3fae33c0df5e219bb34bf12a5f3bc1b87360d2f70ce4731ddc",
+            "via": "agent-confirmed",
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
+          }
         }
       ]
     },
@@ -548,7 +692,15 @@
           "id": "scn.reviewerannotations.90466ea98869.unit",
           "level": "unit",
           "rationale": "Validation lives in the service; the route only maps its errors, which httptest with an unknown ID and an outside path proves as 400 with an unchanged store.",
-          "placement": "internal/stele/review_host_notes_test.go, beside review_host_events_test.go"
+          "placement": "internal/stele/review_host_notes_test.go, beside review_host_events_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:4037387a2f7be8e69fe3550a30107e8628115a95bc18355716d4af782a65ca67",
+            "via": "agent-confirmed",
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
+          }
         }
       ]
     },
@@ -558,7 +710,15 @@
           "id": "scn.reviewerannotations.9183b796842e.unit",
           "level": "unit",
           "rationale": "Refusing without rewriting is a branch before any write; two fixture documents, one malformed and one with another schema version, prove the refusal names the file and the bytes stay identical.",
-          "placement": "internal/stele/reviewer_notes_test.go"
+          "placement": "internal/stele/reviewer_notes_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:e0a8be1b0af01c09e7d39e72acadc958a3576bb839ee140b67f5725eef5d5760",
+            "via": "agent-confirmed",
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
+          }
         }
       ]
     },
@@ -568,7 +728,15 @@
           "id": "scn.reviewerannotations.968691f8f34e.unit",
           "level": "unit",
           "rationale": "The command is a thin parse over the listing; the in-process command over a seeded store with a changed anchor proves the filter, the human marker, and the JSON document.",
-          "placement": "internal/stele/reviewer_notes_cli_test.go"
+          "placement": "internal/stele/reviewer_notes_cli_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:18804861ada5346c77d4c895399b775f982616fab31ac23403581ba66731d35e",
+            "via": "agent-confirmed",
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
+          }
         }
       ]
     },
@@ -578,7 +746,15 @@
           "id": "scn.reviewerannotations.c090af1c316a.unit",
           "level": "unit",
           "rationale": "Clearing is a selector with exactly one of two forms; httptest with each form and the two invalid ones proves what was removed and the refusals.",
-          "placement": "internal/stele/review_host_notes_test.go, beside review_host_events_test.go"
+          "placement": "internal/stele/review_host_notes_test.go, beside review_host_events_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:c7b17b5e0082810423232dbf3260c96fe2aea8b6d03ff6321342eea9f5179956",
+            "via": "agent-confirmed",
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
+          }
         }
       ]
     },
@@ -588,7 +764,15 @@
           "id": "scn.reviewerannotations.de9b889d7a21.unit",
           "level": "unit",
           "rationale": "The limits are pure checks before any write; the service with each boundary value proves the refusals and that the stored document does not change.",
-          "placement": "internal/stele/reviewer_notes_test.go"
+          "placement": "internal/stele/reviewer_notes_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:75d891f80bb088f4daf03a731d8470d502800a7609be736c2b0e130cf9dd461e",
+            "via": "agent-confirmed",
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
+          }
         }
       ]
     },
@@ -598,7 +782,15 @@
           "id": "scn.reviewerannotations.e01101b78bb3.unit",
           "level": "unit",
           "rationale": "The notice is one constant carried by one document builder, but three surfaces serialize it; the httptest host handler, the in-process command with --json, and an in-process MCP session prove each carries it.",
-          "placement": "internal/stele/reviewer_notes_cli_test.go, with the host and MCP checks beside their route and tool tests"
+          "placement": "internal/stele/reviewer_notes_cli_test.go, with the host and MCP checks beside their route and tool tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:6c3127f0a6e67f80fcce2202ef9d5f82551a1541cbdc1640519fd687327afee3",
+            "via": "agent-confirmed",
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
+          }
         }
       ]
     },
@@ -608,7 +800,15 @@
           "id": "scn.reviewerannotations.f1a918fbffd9.unit",
           "level": "unit",
           "rationale": "Missing is the last branch of the resolution; deleting the file and removing the scenario in a temporary project proves both listings keep their stored anchors.",
-          "placement": "internal/stele/reviewer_notes_resolve_test.go"
+          "placement": "internal/stele/reviewer_notes_resolve_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:74d0a48c73cc968b3705d09021a6ac105b42e0cc989c30fa3e8d1fdeeb08ad93",
+            "via": "agent-confirmed",
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
+          }
         }
       ]
     },
@@ -618,7 +818,15 @@
           "id": "scn.reviewerannotations.f89977291f6a.unit",
           "level": "unit",
           "rationale": "The risk is escaping the project, notably through a symbolic link that a lexical check misses; a temporary project with a link to a file outside it proves all three refusals against the real file system.",
-          "placement": "internal/stele/reviewer_notes_test.go"
+          "placement": "internal/stele/reviewer_notes_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:a5b84e96d12b2f316dcb650a36b718399fadaaacb3c67c7bda91bac79a277ae1",
+            "via": "agent-confirmed",
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
+          }
         }
       ]
     },
@@ -628,7 +836,15 @@
           "id": "scn.reviewerannotations.fbf7af32d745.unit",
           "level": "unit",
           "rationale": "The tool is a schema over the same listing; the in-process MCP session helpers prove the result carries the anchors, quotes, status, and current text.",
-          "placement": "internal/stele/mcp_notes_test.go, beside mcp_events_test.go"
+          "placement": "internal/stele/mcp_notes_test.go, beside mcp_events_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:57ec3e23a2719f60b6031590d555015d4d08c0d76557b2cb5ed2de129a263282",
+            "via": "agent-confirmed",
+            "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+            "decision": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222"
+          }
         }
       ]
     }

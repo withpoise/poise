@@ -401,6 +401,301 @@
         "scn.agentrequests.71defde4b418": "Refuse an agent approval while a request is claimed - **WHEN** a request of `reserve-books` is claimed and an agent runs `stele approve --change reserve-books --confirmed-in-chat --expect-digest D` - **THEN** the approval is refused, `linkage-plan.json` and `approval-log.json` are byte-identical, and no event is written, while the same approval from the browser review is recorded",
         "scn.agentrequests.ae45d4ff0239": "Withdraw a claimed request - **WHEN** the reviewer who asked for a request withdraws it after `claude-code` claimed it, and `claude-code` then answers it - **THEN** a `request.withdrawn` event is written, the request is listed `withdrawn`, and the answer is refused and writes nothing"
       }
+    },
+    {
+      "id": "sha256:192fbd7476509e2cf0ea35f67b8cad07543de9dff1e52d220ca782bfaaa87222",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-04",
+      "via": "agent-confirmed",
+      "revision": "76e3700d3e3b94701352f39dc1399234e406518d",
+      "scope": {
+        "kind": "change",
+        "id": "agent-events"
+      },
+      "reviewDigest": "sha256:0c957af2f357727dd6f4caf9ee7a71f1e1948afe946d3949c715cd1730a5d7af",
+      "entries": [
+        {
+          "id": "scn.agentevents.1c6a8a30a3da.unit",
+          "outcome": "approved",
+          "digest": "sha256:d1c1e17d6b3bdb195f3b7eedad75a97fc21b3dadd3deb3c87bc57d8161f97dae",
+          "scenario": "scn.agentevents.1c6a8a30a3da",
+          "level": "unit",
+          "rationale": "Without the exclusion every decision would make itself stale; composing the snapshot before and after writing an uncommitted event file in a fixtureGit repository proves digest and changedFiles are unchanged."
+        },
+        {
+          "id": "scn.agentevents.250fc347775e.unit",
+          "outcome": "approved",
+          "digest": "sha256:7cadfd077f793794a66bce58a7fa3f2e5354f4e77643f5be386e0d4a3422eee2",
+          "scenario": "scn.agentevents.250fc347775e",
+          "level": "unit",
+          "rationale": "Resolving the intent is configuration plus a flag; the in-process approve command over a fixture with agents.onPlanApproved \"start\" proves the default and the --no-start override in the recorded boolean."
+        },
+        {
+          "id": "scn.agentevents.4aeea9ab69ca.unit",
+          "outcome": "approved",
+          "digest": "sha256:8e6368eb28441c7dd9fb7f5d0889990b202353a2dcfe9b8d8a22b8662fd0579a",
+          "scenario": "scn.agentevents.4aeea9ab69ca",
+          "level": "unit",
+          "rationale": "The risk is the intent leaking into the approval record or decision ID, or being recorded as anything but the boolean; approving the same entries twice in temporary copies, with and without the intent, through the httptest api/approve handler proves the event field and byte-identical approval logs."
+        },
+        {
+          "id": "scn.agentevents.5001a9189c6c.unit",
+          "outcome": "approved",
+          "digest": "sha256:708b7e76594f8c486c3175b8366dd02a64aace889608c055a3b6ad5dc1e861ab",
+          "scenario": "scn.agentevents.5001a9189c6c",
+          "level": "unit",
+          "rationale": "The installed skill text is the only behavior; init over a temporary directory and string assertions prove each step is present, including the reviewer note steps and the absence of any request step."
+        },
+        {
+          "id": "scn.agentevents.6d27ba9cdda4.unit",
+          "outcome": "approved",
+          "digest": "sha256:607ee95b5e958e84c3dc8c313f0f4b3323493b20515f245aa5b287491bd2778c",
+          "scenario": "scn.agentevents.6d27ba9cdda4",
+          "level": "unit",
+          "rationale": "The default is read from configuration into the session document; the httptest session handler over a start, an absent, an invalid, and an unreadable configuration proves each outcome without a browser."
+        },
+        {
+          "id": "scn.agentevents.8c6d3c9431ab.unit",
+          "outcome": "approved",
+          "digest": "sha256:971699b5dbf627b7a07867a50892c79fb55f01212d2883a6bb6a4e0c342ebd97",
+          "scenario": "scn.agentevents.8c6d3c9431ab",
+          "level": "unit",
+          "rationale": "The limit is a slice of the filtered feed taken before approval currency is derived; httptest against the route with a two-change fixture of six events proves which events remain, their order, and the cursor."
+        },
+        {
+          "id": "scn.agentevents.a1d9cc3b3a1e.unit",
+          "outcome": "approved",
+          "digest": "sha256:6fbd0ee0682d2b8827cda377580d2fa3508e18026883b5fb30cb32bb01f3d5f1",
+          "scenario": "scn.agentevents.a1d9cc3b3a1e",
+          "level": "unit",
+          "rationale": "The field is the resolved intent the locked approval recorded, not the intent that was sent, which differs under a project default and for a rejection-only approval; posting through the httptest api/approve handler in three cases proves each value and the absence of the removed field."
+        },
+        {
+          "id": "scn.agentevents.b017d4093b2f.unit",
+          "outcome": "approved",
+          "digest": "sha256:7dbeba9e286e0d9b9df16fe3a7c1b8b41d12dd9ca777d49561f7be701f51120c",
+          "scenario": "scn.agentevents.b017d4093b2f",
+          "level": "unit",
+          "rationale": "Dirtiness is a decision over Git's own path list; a temporary Git repository with a committed project, an uncommitted event file, and then an edited source file proves clean and dirty from the real status output, which a stubbed Git could not show."
+        },
+        {
+          "id": "scn.agentevents.b0cb389b34d6.unit",
+          "outcome": "approved",
+          "digest": "sha256:ad85fb7bdf4f61844bad29e910e2ee02318702555d21b26cb6347edc2f9e219a",
+          "scenario": "scn.agentevents.b0cb389b34d6",
+          "level": "unit",
+          "rationale": "The refusal is a parse branch before any file is read; httptest with zero, a negative number, and a word proves each answers 400."
+        },
+        {
+          "id": "scn.agentevents.d023d98632bd.unit",
+          "outcome": "approved",
+          "digest": "sha256:8667c702c80e63ae82068307e1190b2609f02324360a23381065e586d6f54a42",
+          "scenario": "scn.agentevents.d023d98632bd",
+          "level": "unit",
+          "rationale": "The risk is Git reporting paths relative to the repository, not the project, which would make a nested project's event files look like source changes; a temporary repository with the project in a subdirectory and a sibling event file proves the prefix is stripped and only the project's own files are excluded."
+        },
+        {
+          "id": "scn.reviewerannotations.1af282d01644.unit",
+          "outcome": "approved",
+          "digest": "sha256:ff96c73bfe39d49194d4b0965cdb051eee87d5624dd25e4905f1b60ab2407ea6",
+          "scenario": "scn.reviewerannotations.1af282d01644",
+          "level": "unit",
+          "rationale": "Separation is the name derived from the root; two temporary projects against one store directory prove each lists only its own and the names differ."
+        },
+        {
+          "id": "scn.reviewerannotations.1d30e412a708.unit",
+          "outcome": "approved",
+          "digest": "sha256:667a7aea92d8c46478217feedc762a4f63668b5f375d3e9f078cdabcb99f21e4",
+          "scenario": "scn.reviewerannotations.1d30e412a708",
+          "level": "unit",
+          "rationale": "The risk is a file landing in the project or the wrong location; creating through the service with the store directory overridden to a temporary directory and comparing the project's files before and after proves both, with no host or Git needed."
+        },
+        {
+          "id": "scn.reviewerannotations.22cae7d14676.unit",
+          "outcome": "approved",
+          "digest": "sha256:f33c6a6a4dc863c27a551a13abce3c96cfc15f9f6e5fb0f07c8374c3cc99d5bf",
+          "scenario": "scn.reviewerannotations.22cae7d14676",
+          "level": "unit",
+          "rationale": "The author comes from the host's actor mapping; httptest against a remote-configured workspace handler with a mapped and an unlisted Tailscale login proves the name and the 403."
+        },
+        {
+          "id": "scn.reviewerannotations.2edbd2c01957.unit",
+          "outcome": "approved",
+          "digest": "sha256:a624b537c42332241bc5703eb63384e40abfa5d0fdf422208a8c95c5863592ef",
+          "scenario": "scn.reviewerannotations.2edbd2c01957",
+          "level": "unit",
+          "rationale": "The risk is an annotation leaking into a digest, a verdict, or a decision file; composing the review snapshot and running the check in process before, during, and after annotation operations, and comparing every project file, proves none depend on them."
+        },
+        {
+          "id": "scn.reviewerannotations.367f8602cc92.unit",
+          "outcome": "approved",
+          "digest": "sha256:ffca24dc9916e4fcf23094f566c1d2a7537d7e8948324196ffe59449f7025dd7",
+          "scenario": "scn.reviewerannotations.367f8602cc92",
+          "level": "unit",
+          "rationale": "The guard is the host's authorization, extended to DELETE; httptest with a foreign origin on both methods and a non-JSON POST proves nothing is changed."
+        },
+        {
+          "id": "scn.reviewerannotations.44cc651fc761.unit",
+          "outcome": "approved",
+          "digest": "sha256:6cc9585388db745cd55187b6d4095e626a88be28218df1c56b1bef0ce037f5fb",
+          "scenario": "scn.reviewerannotations.44cc651fc761",
+          "level": "unit",
+          "rationale": "The fallback must follow the Verification-ID across files; rewording a step and moving the scenario to another specification file in a temporary change proves the status, the fallback kind, and the block text from the real parser."
+        },
+        {
+          "id": "scn.reviewerannotations.490fa97d793c.unit",
+          "outcome": "approved",
+          "digest": "sha256:46eb9082d3f5199a2decaa8cf4a0805d86511855f5b049ed6efe3d10e5380951",
+          "scenario": "scn.reviewerannotations.490fa97d793c",
+          "level": "unit",
+          "rationale": "Choosing between two identical quotes by their context is the heart of re-resolution; editing a temporary specification file between two listings proves the moved line and the unchanged stored annotation."
+        },
+        {
+          "id": "scn.reviewerannotations.495ca8b3ba78.unit",
+          "outcome": "approved",
+          "digest": "sha256:236a9c74d4c6873f20995d53a24305057d142d37cf7b4819ceb53a6f4c20be1d",
+          "scenario": "scn.reviewerannotations.495ca8b3ba78",
+          "level": "unit",
+          "rationale": "Clearing is the service behind a schema, and the absence of a creating tool is a property of the tool list; the in-process MCP session proves the call, the refusal, and the list."
+        },
+        {
+          "id": "scn.reviewerannotations.5a585a5efdf3.unit",
+          "outcome": "approved",
+          "digest": "sha256:ab0242a08d5f36b35483a2135f98692789568fadec492537dfe327f8f2f2a230",
+          "scenario": "scn.reviewerannotations.5a585a5efdf3",
+          "level": "unit",
+          "rationale": "The routes are handlers on the workspace host; httptest against the real handler with the session token, origin, and JSON header proves the round trip, including the DELETE method the host did not accept before."
+        },
+        {
+          "id": "scn.reviewerannotations.60ac5e4984fc.unit",
+          "outcome": "approved",
+          "digest": "sha256:68ca989952d2a05c4b7fc9e4144341d45684e773f1a76d8fd6ab2a28931ba696",
+          "scenario": "scn.reviewerannotations.60ac5e4984fc",
+          "level": "unit",
+          "rationale": "Creation is validation plus one write; the service over a fixture change with a scenario proves the stored fields, the generated ID and time, and that listing returns it."
+        },
+        {
+          "id": "scn.reviewerannotations.8921350d881b.unit",
+          "outcome": "approved",
+          "digest": "sha256:ec07260ca783376905df31c57206d6d4bf5d9c4647fa2c7828783281742f7196",
+          "scenario": "scn.reviewerannotations.8921350d881b",
+          "level": "unit",
+          "rationale": "Both refusals are branches against the declared identities; the service with a made-up ID and a mismatched kind proves nothing is written."
+        },
+        {
+          "id": "scn.reviewerannotations.8eac89fff78c.unit",
+          "outcome": "approved",
+          "digest": "sha256:927f6b2bda95da3fae33c0df5e219bb34bf12a5f3bc1b87360d2f70ce4731ddc",
+          "scenario": "scn.reviewerannotations.8eac89fff78c",
+          "level": "unit",
+          "rationale": "Exit codes and the all-or-nothing refusal of an unknown ID are branches of the command; the in-process command run four ways proves each exit code and what was removed."
+        },
+        {
+          "id": "scn.reviewerannotations.90466ea98869.unit",
+          "outcome": "approved",
+          "digest": "sha256:4037387a2f7be8e69fe3550a30107e8628115a95bc18355716d4af782a65ca67",
+          "scenario": "scn.reviewerannotations.90466ea98869",
+          "level": "unit",
+          "rationale": "Validation lives in the service; the route only maps its errors, which httptest with an unknown ID and an outside path proves as 400 with an unchanged store."
+        },
+        {
+          "id": "scn.reviewerannotations.9183b796842e.unit",
+          "outcome": "approved",
+          "digest": "sha256:e0a8be1b0af01c09e7d39e72acadc958a3576bb839ee140b67f5725eef5d5760",
+          "scenario": "scn.reviewerannotations.9183b796842e",
+          "level": "unit",
+          "rationale": "Refusing without rewriting is a branch before any write; two fixture documents, one malformed and one with another schema version, prove the refusal names the file and the bytes stay identical."
+        },
+        {
+          "id": "scn.reviewerannotations.968691f8f34e.unit",
+          "outcome": "approved",
+          "digest": "sha256:18804861ada5346c77d4c895399b775f982616fab31ac23403581ba66731d35e",
+          "scenario": "scn.reviewerannotations.968691f8f34e",
+          "level": "unit",
+          "rationale": "The command is a thin parse over the listing; the in-process command over a seeded store with a changed anchor proves the filter, the human marker, and the JSON document."
+        },
+        {
+          "id": "scn.reviewerannotations.c090af1c316a.unit",
+          "outcome": "approved",
+          "digest": "sha256:c7b17b5e0082810423232dbf3260c96fe2aea8b6d03ff6321342eea9f5179956",
+          "scenario": "scn.reviewerannotations.c090af1c316a",
+          "level": "unit",
+          "rationale": "Clearing is a selector with exactly one of two forms; httptest with each form and the two invalid ones proves what was removed and the refusals."
+        },
+        {
+          "id": "scn.reviewerannotations.de9b889d7a21.unit",
+          "outcome": "approved",
+          "digest": "sha256:75d891f80bb088f4daf03a731d8470d502800a7609be736c2b0e130cf9dd461e",
+          "scenario": "scn.reviewerannotations.de9b889d7a21",
+          "level": "unit",
+          "rationale": "The limits are pure checks before any write; the service with each boundary value proves the refusals and that the stored document does not change."
+        },
+        {
+          "id": "scn.reviewerannotations.e01101b78bb3.unit",
+          "outcome": "approved",
+          "digest": "sha256:6c3127f0a6e67f80fcce2202ef9d5f82551a1541cbdc1640519fd687327afee3",
+          "scenario": "scn.reviewerannotations.e01101b78bb3",
+          "level": "unit",
+          "rationale": "The notice is one constant carried by one document builder, but three surfaces serialize it; the httptest host handler, the in-process command with --json, and an in-process MCP session prove each carries it."
+        },
+        {
+          "id": "scn.reviewerannotations.f1a918fbffd9.unit",
+          "outcome": "approved",
+          "digest": "sha256:74d0a48c73cc968b3705d09021a6ac105b42e0cc989c30fa3e8d1fdeeb08ad93",
+          "scenario": "scn.reviewerannotations.f1a918fbffd9",
+          "level": "unit",
+          "rationale": "Missing is the last branch of the resolution; deleting the file and removing the scenario in a temporary project proves both listings keep their stored anchors."
+        },
+        {
+          "id": "scn.reviewerannotations.f89977291f6a.unit",
+          "outcome": "approved",
+          "digest": "sha256:a5b84e96d12b2f316dcb650a36b718399fadaaacb3c67c7bda91bac79a277ae1",
+          "scenario": "scn.reviewerannotations.f89977291f6a",
+          "level": "unit",
+          "rationale": "The risk is escaping the project, notably through a symbolic link that a lexical check misses; a temporary project with a link to a file outside it proves all three refusals against the real file system."
+        },
+        {
+          "id": "scn.reviewerannotations.fbf7af32d745.unit",
+          "outcome": "approved",
+          "digest": "sha256:57ec3e23a2719f60b6031590d555015d4d08c0d76557b2cb5ed2de129a263282",
+          "scenario": "scn.reviewerannotations.fbf7af32d745",
+          "level": "unit",
+          "rationale": "The tool is a schema over the same listing; the in-process MCP session helpers prove the result carries the anchors, quotes, status, and current text."
+        }
+      ],
+      "scenarios": {
+        "scn.agentevents.1c6a8a30a3da": "Record an event without changing the digest - **WHEN** the implementation snapshot of a change is composed before and after an uncommitted event file is written for it - **THEN** both snapshots have the same digest and `changedFiles`",
+        "scn.agentevents.250fc347775e": "Start by project default unless the approval says otherwise - **WHEN** `agents.onPlanApproved` is `\"start\"` and one approval is recorded with `stele approve` without a flag and another with `--no-start` - **THEN** the first event records `startImplementation` `true` and the second `false`",
+        "scn.agentevents.4aeea9ab69ca": "Ask an agent to start from the browser approval - **WHEN** a reviewer approves the plan in the browser review with `startImplementation` set to `true` - **THEN** the `plan.approved` event records `startImplementation` `true`, and `approval-log.json` is byte-identical to an approval of the same entries without the intent",
+        "scn.agentevents.5001a9189c6c": "Install the event and reviewer note steps - **WHEN** `stele init` installs the skills - **THEN** `stele-apply` names `stele events`, starting only on a current approval with the start intent, `stele annotations` and clearing the notes it addressed, stopping at the implementation review, and never approving on a person's behalf",
+        "scn.agentevents.6d27ba9cdda4": "Tell the browser the project's start default - **WHEN** the browser reads `api/session` from workspace hosts whose projects set `agents.onPlanApproved` to `\"start\"`, set no `agents`, and set it to `\"always\"` - **THEN** the sessions report `\"start\"`, `\"ask\"`, and no `agents` field",
+        "scn.agentevents.8c6d3c9431ab": "Read only the newest events of a change - **WHEN** the browser requests `api/events?change=reserve-books\u0026limit=2` from a host whose project has five events of `reserve-books` and one of another change - **THEN** the response holds the last two events of `reserve-books` in feed order, and `cursor` is the ID of the last of them",
+        "scn.agentevents.a1d9cc3b3a1e": "Tell the browser whether an approval asked to start - **WHEN** the browser approves a plan entry through `api/approve` with `startImplementation` `true`, then another entry without it under a project that does not start by default, and then rejects an entry only - **THEN** the first response's `startImplementation` is `true`, the second's is `false`, the third's is `false`, and no response has an `implementRequest` field",
+        "scn.agentevents.b017d4093b2f": "Keep the repository clean while only events are uncommitted - **WHEN** the snapshot of a committed project is composed after an event file of a change is written and not committed, and again after a source file is also edited - **THEN** the first snapshot reports `repository.dirty` `false`, and the second reports `true`",
+        "scn.agentevents.b0cb389b34d6": "Refuse a limit that is not a positive number - **WHEN** the browser requests `api/events` with `limit` `0`, `-1`, or `many` - **THEN** each answer is `400 bad_request`",
+        "scn.agentevents.d023d98632bd": "Judge a nested project by its own paths - **WHEN** the project is a subdirectory of a larger Git repository and only its event files are uncommitted - **THEN** its snapshot reports `repository.dirty` `false`, and an uncommitted event file in a sibling directory of the repository, outside the project, makes it `true`",
+        "scn.reviewerannotations.1af282d01644": "Keep the annotations of two projects apart - **WHEN** an annotation is created in one project and another project's annotations are listed - **THEN** the other project lists none, and each project's document has its own file name",
+        "scn.reviewerannotations.1d30e412a708": "Store an annotation outside the project - **WHEN** an annotation is created for a project whose state directory is a temporary directory - **THEN** the document named for the project's root digest exists in that directory and lists the annotation, and no file below the project's root was created or changed",
+        "scn.reviewerannotations.22cae7d14676": "Record the remote reviewer as the author - **WHEN** the browser posts an annotation through the remote origin with a tailnet login that `review.remote.people` maps to a person, and another with an unlisted login - **THEN** the first annotation's author is the mapped name, and the second is refused with `403` and stores nothing",
+        "scn.reviewerannotations.2edbd2c01957": "Leave digests and verdicts unchanged - **WHEN** annotations are created, listed, and cleared for a change while its review digest and the verdict of `stele check --change` are compared before, during, and after - **THEN** the digest, the verdict, and the exit code are identical every time, and no approval or event file was written",
+        "scn.reviewerannotations.367f8602cc92": "Refuse a request from another site - **WHEN** a `DELETE` and a clearing `POST` arrive with another origin, and a `POST` arrives that is not JSON - **THEN** each is refused and no annotation is removed or created",
+        "scn.reviewerannotations.44cc651fc761": "Fall back to the scenario when the quote changed - **WHEN** an annotated step is reworded so the quote no longer occurs, and the scenario moved to another specification file - **THEN** the annotation is listed with status `changed`, fallback `scenario`, the scenario's current path and heading line, and the scenario's current text",
+        "scn.reviewerannotations.490fa97d793c": "Follow text that moved - **WHEN** lines are added above an annotated step, the step's text occurs twice in the file, and the stored prefix and suffix belong to the second occurrence - **THEN** the annotation is listed with status `moved`, the line of the second occurrence, and that text, and the stored annotation is unchanged",
+        "scn.reviewerannotations.495ca8b3ba78": "Clear the notes an agent addressed - **WHEN** an MCP client clears one annotation by ID, tries to clear an unknown ID, and lists the tools - **THEN** the first call answers the cleared ID, the second is refused naming the ID, and the tool list has no tool that creates an annotation",
+        "scn.reviewerannotations.5a585a5efdf3": "Create, list, and delete an annotation in the workspace - **WHEN** the browser posts an annotation on a requirement of a change, lists the change's annotations, and deletes the annotation by its ID - **THEN** the post answers the annotation, the list holds it with its `current`, the delete answers success, a second delete answers `404`, and a final list is empty",
+        "scn.reviewerannotations.60ac5e4984fc": "Annotate a scenario step - **WHEN** a reviewer annotates a step of a scenario of a change, naming the scenario's Verification-ID, the file, the step's line, the step's text as the quote, and the note \"Say which input is rejected\" - **THEN** the annotation is stored with a new `id`, the time, and the reviewer's name, and listing the change's annotations returns it",
+        "scn.reviewerannotations.8921350d881b": "Refuse an unknown Verification-ID - **WHEN** an annotation names a Verification-ID that no specification or active change declares, and another names a requirement's ID with kind `scenario` - **THEN** both are refused, the first naming the unknown ID, and the store is unchanged",
+        "scn.reviewerannotations.8eac89fff78c": "Clear annotations from the command line - **WHEN** `stele annotations clear` runs with `--id` twice, with an unknown `--id`, with `--change`, and with both options - **THEN** the first removes both named annotations, the second exits with code `1` and removes nothing, the third removes the change's remaining annotations, and the fourth exits with code `2`",
+        "scn.reviewerannotations.90466ea98869": "Refuse an annotation that names nothing real - **WHEN** the browser posts an annotation with an unknown Verification-ID, and another with a path outside the project - **THEN** each answer is `400 bad_request` and the store is unchanged",
+        "scn.reviewerannotations.9183b796842e": "Refuse a store that cannot be read - **WHEN** a project's document holds text that is not JSON, and another's names schema version `2` - **THEN** listing and creating refuse each, name the file, and leave both files byte-identical",
+        "scn.reviewerannotations.968691f8f34e": "List annotations from the command line - **WHEN** `stele annotations --change C` runs, with and without `--json`, in a project with annotations on two changes, one whose text no longer matches - **THEN** both outputs hold only that change's annotations, the human output marks the one that no longer matches, and the JSON output carries the notice and each annotation's `current`",
+        "scn.reviewerannotations.c090af1c316a": "Clear a change's annotations or chosen ones - **WHEN** the browser clears annotations by one annotation's ID, then by a change, and then with both fields and with neither - **THEN** the first two answers list exactly what they removed and leave the other changes' annotations, and the last two are refused with `400 bad_request`",
+        "scn.reviewerannotations.de9b889d7a21": "Refuse a note or text that does not fit - **WHEN** an annotation has an empty note, a note of 4,001 characters, or a quote of 2,001 characters - **THEN** each is refused and nothing is stored",
+        "scn.reviewerannotations.e01101b78bb3": "Say what an annotation is - **WHEN** annotations are listed through the workspace host, `stele annotations --json`, and MCP - **THEN** each document carries the notice that an annotation is context for an agent, never a decision, and changes no stage",
+        "scn.reviewerannotations.f1a918fbffd9": "Flag an anchor whose file and ID are gone - **WHEN** the file of a `text` anchor is deleted, and a scenario anchor's scenario is removed from every specification while its file remains - **THEN** the first is listed with status `missing`, the second with status `missing`, and both keep their stored anchors",
+        "scn.reviewerannotations.f89977291f6a": "Refuse a path outside the project - **WHEN** an annotation names the path `../notes.md`, another an absolute path, and a third a project file that is a symbolic link to a file outside the project - **THEN** all three are refused and nothing is stored",
+        "scn.reviewerannotations.fbf7af32d745": "Read the open notes through MCP - **WHEN** an MCP client calls `stele_list_annotations` for a change with one annotation whose quote still occurs and one whose quote was reworded - **THEN** the result lists both with their anchors and quotes, the first with status `matches` and its current text, the second with status `changed` and the block's current text"
+      }
     }
   ]
 }
