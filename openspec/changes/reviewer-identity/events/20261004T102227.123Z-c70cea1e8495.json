@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "20261004T102227.123Z-c70cea1e8495",
+  "at": "2026-10-04T10:22:27.123Z",
+  "kind": "plan.approved",
+  "change": "reviewer-identity",
+  "actor": {
+    "via": "agent-confirmed",
+    "name": "jensvansteen"
+  },
+  "digest": "sha256:e0400fdff7b18a13413b88039fe56c327a01b5801df804d38e52b87c8e9bbd7e",
+  "revision": "daf9d04e93609b0abdf7d8a955972dbab534bbd4",
+  "data": {
+    "decision": "sha256:3222e3900c6561f9654aa8fe1068fdcd0c8263b7fed852bbbcd69d254377d181",
+    "approved": [
+      "scn.revieweridentity.00b2bc0bf4c0.unit",
+      "scn.revieweridentity.00b2bc0bf4c0.e2e",
+      "scn.revieweridentity.07a49b322a7a.unit",
+      "scn.revieweridentity.0e01ef4b7d82.unit",
+      "scn.revieweridentity.159803d3005f.unit",
+      "scn.revieweridentity.3c35fa57522c.unit",
+      "scn.revieweridentity.5a7c8436b3eb.unit",
+      "scn.revieweridentity.5d2815823b8c.unit",
+      "scn.revieweridentity.5d2815823b8c.e2e",
+      "scn.revieweridentity.648f9ccc19dd.unit",
+      "scn.revieweridentity.69fcba177d41.unit",
+      "scn.revieweridentity.6af7917f3feb.unit",
+      "scn.revieweridentity.85657a6f1d26.unit",
+      "scn.revieweridentity.89243ea14fdd.unit",
+      "scn.revieweridentity.b8b7f1db5bfe.unit",
+      "scn.revieweridentity.d8c4b75083a6.unit",
+      "scn.revieweridentity.eb2033585e3f.unit"
+    ],
+    "startImplementation": {
+      "value": false,
+      "source": "project-default"
+    }
+  }
+}
