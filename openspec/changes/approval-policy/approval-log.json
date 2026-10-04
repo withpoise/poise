@@ -1,0 +1,369 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-04",
+      "via": "agent-confirmed",
+      "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+      "scope": {
+        "kind": "change",
+        "id": "approval-policy"
+      },
+      "reviewDigest": "sha256:9461b93f0eb9010c471b88cfebc066172609f575f7b456b9f10a00476bd276a3",
+      "entries": [
+        {
+          "id": "scn.approvalpolicy.02464d796e9d.unit",
+          "outcome": "approved",
+          "digest": "sha256:11b7f3d218d3ea904257a72515855b147db3faf2c2fac34b1aa47dfe74da06df",
+          "scenario": "scn.approvalpolicy.02464d796e9d",
+          "level": "unit",
+          "rationale": "Pure evaluation of the default and an explicit `requirementChanges`; two rules over one fact set."
+        },
+        {
+          "id": "scn.approvalpolicy.051109e9999f.unit",
+          "outcome": "approved",
+          "digest": "sha256:0129d6f4d91d0d1e50d9d817fa74491a3c06375b71bee256053fb5b0f5f38e30",
+          "scenario": "scn.approvalpolicy.051109e9999f",
+          "level": "unit",
+          "rationale": "Each writer and validator is an in-process function; table cases for review record, UI mapping approval, rating override, archive, and hand-edited files check refusal and invalidity."
+        },
+        {
+          "id": "scn.approvalpolicy.06b324890dfb.unit",
+          "outcome": "approved",
+          "digest": "sha256:f4cc421627b205fedffbfb23faca8429401faaaeabd81b48216fa7a5b11aa677",
+          "scenario": "scn.approvalpolicy.06b324890dfb",
+          "level": "unit",
+          "rationale": "The human-only gates and the verification diagnostic are in-process functions; a temporary project with a current `routine` rating and met rules shows both commands refused, nothing written, and the diagnostic for an edited approval."
+        },
+        {
+          "id": "scn.approvalpolicy.079d0e33f6ed.unit",
+          "outcome": "approved",
+          "digest": "sha256:e4ba0cd630990d874f36a1011f78a4ad4c65d24c3fa6e34a46a4e21915daa8d4",
+          "scenario": "scn.approvalpolicy.079d0e33f6ed",
+          "level": "unit",
+          "rationale": "The override goes through the decision service in process over a temporary repository; the test reads the log, the identity fields, and the effective rating after each step."
+        },
+        {
+          "id": "scn.approvalpolicy.0903ac65d460.unit",
+          "outcome": "approved",
+          "digest": "sha256:3525e4a69f65464c529b73f3ceba39a294b20dbd4ab15bd7a3e5c13d476bb544",
+          "scenario": "scn.approvalpolicy.0903ac65d460",
+          "level": "unit",
+          "rationale": "The summary, the plan review snapshot, and the implementation snapshot are composed in process; digests with and without a policy are compared byte for byte."
+        },
+        {
+          "id": "scn.approvalpolicy.13cf921318ae.unit",
+          "outcome": "approved",
+          "digest": "sha256:49a8ef34b6e6e831096c8d335bfa2d7814344e7451cd01eae4252c9890024ea3",
+          "scenario": "scn.approvalpolicy.13cf921318ae",
+          "level": "unit",
+          "rationale": "The agent approval path and the decision service run in process over a temporary repository with a stored `high` classification; the test checks exit `2`, the message, and that no file changes."
+        },
+        {
+          "id": "scn.approvalpolicy.49a7c7cc7b8f.unit",
+          "outcome": "approved",
+          "digest": "sha256:b8ff46bb014ee9943aa568a6374f02481c70bb2b3029c97d2ce1bc72ea234cb0",
+          "scenario": "scn.approvalpolicy.49a7c7cc7b8f",
+          "level": "unit",
+          "rationale": "Evaluation is a pure function of rating, facts, and configuration; a table over provenances shows `ui` and `cli` always allowed and the reason text for the agent ones."
+        },
+        {
+          "id": "scn.approvalpolicy.4c1c4cb0f007.unit",
+          "outcome": "approved",
+          "digest": "sha256:990b43f004365bea492fea20e13d8a861927e76c18d99369c05a93f30c1fdd31",
+          "scenario": "scn.approvalpolicy.4c1c4cb0f007",
+          "level": "unit",
+          "rationale": "A stand-in classifier that writes a marker file is configured in a temporary project and every other command runs in process; the absence of the marker is the proof, with no model involved."
+        },
+        {
+          "id": "scn.approvalpolicy.5c01ba4012aa.unit",
+          "outcome": "approved",
+          "digest": "sha256:cb4bf3c154afc23022b022aafd2c0afcca3bebf78df76007dec5a17b49e84822",
+          "scenario": "scn.approvalpolicy.5c01ba4012aa",
+          "level": "unit",
+          "rationale": "A stale and an absent classification in a temporary project give the same `unrated` evaluation; no outside tool is involved."
+        },
+        {
+          "id": "scn.approvalpolicy.5dce25b7a24f.unit",
+          "outcome": "approved",
+          "digest": "sha256:99f4d7238faefb33f5ddaf6a4b2f7c65dda85c683e00531222fa4079700845c0",
+          "scenario": "scn.approvalpolicy.5dce25b7a24f",
+          "level": "unit",
+          "rationale": "Both refusals and the expiry are in-process behavior over a temporary repository, with a snapshot of the files showing nothing written."
+        },
+        {
+          "id": "scn.approvalpolicy.6a5d26d2f0ac.unit",
+          "outcome": "approved",
+          "digest": "sha256:0a8f50962ee508e1ef50c045d95f6d3fdd685227e42ef6f970aca9399b286a87",
+          "scenario": "scn.approvalpolicy.6a5d26d2f0ac",
+          "level": "unit",
+          "rationale": "Fact derivation is a pure function of delta specification files; one temporary change with added, modified, and removed requirements gives the counts and byte-stable output on a second run."
+        },
+        {
+          "id": "scn.approvalpolicy.71d15b54dcf6.unit",
+          "outcome": "approved",
+          "digest": "sha256:6f0438c0c9eaa813036c9e7227f530aaf278e2fe91cd6ec0c275208b0a618c08",
+          "scenario": "scn.approvalpolicy.71d15b54dcf6",
+          "level": "unit",
+          "rationale": "Failure, timeout, and invalid output are exercised with stand-in commands in a temporary project, comparing the earlier file's bytes and checking the processes are stopped, as for the advisory command."
+        },
+        {
+          "id": "scn.approvalpolicy.7a188a1ca925.unit",
+          "outcome": "approved",
+          "digest": "sha256:9d4f6c69b993f048ad7e6e715fb09ee19cdcf90e6c44a09e1a935e42f8f58214",
+          "scenario": "scn.approvalpolicy.7a188a1ca925",
+          "level": "unit",
+          "rationale": "A temporary Git repository with an uncommitted rule edit and a directory without Git are enough to show both refusals and that nothing is written."
+        },
+        {
+          "id": "scn.approvalpolicy.7a5c43057fc8.unit",
+          "outcome": "approved",
+          "digest": "sha256:eebdaf542b72924b39f11528380aff47f5fc3e80359175cdc765d5fb504a6f0f",
+          "scenario": "scn.approvalpolicy.7a5c43057fc8",
+          "level": "unit",
+          "rationale": "The audit is a pure function of the log, the classification, and the configuration; one policy decision, one `cli` decision, and one override with an edited plan show the listing and the `not-met` state."
+        },
+        {
+          "id": "scn.approvalpolicy.7cd20c07d3c7.unit",
+          "outcome": "approved",
+          "digest": "sha256:fc8067f514864334dab1a4bb67efcfb95600229c6d3a03ff90b98b999dc8f9cc",
+          "scenario": "scn.approvalpolicy.7cd20c07d3c7",
+          "level": "unit",
+          "rationale": "Without the key no path changes; a temporary project shows `--policy` and `stele classify` refused with the message and the plan and log bytes untouched, while the existing suite proves the other commands unchanged."
+        },
+        {
+          "id": "scn.approvalpolicy.87c61f011d09.unit",
+          "outcome": "approved",
+          "digest": "sha256:f5074fdecf5948df852dc83780b9dfbf29415a09d3d0d5869120e7f6931c14c0",
+          "scenario": "scn.approvalpolicy.87c61f011d09",
+          "level": "unit",
+          "rationale": "A pure evaluation case with a nested capability under a `never` path on a segment boundary and a near-miss path that must not match."
+        },
+        {
+          "id": "scn.approvalpolicy.8ae708b22ac0.unit",
+          "outcome": "approved",
+          "digest": "sha256:3acb8ac95ee1bfb93294a40aa2ee24f5447eb3056d7c023a124ecdf432e8dfb3",
+          "scenario": "scn.approvalpolicy.8ae708b22ac0",
+          "level": "unit",
+          "rationale": "Verification over a temporary plan, log, and classification is a pure function of the files and the configuration; an added modified requirement shows `PLAN_POLICY_NOT_MET` while the old digests still match and a person's approval is unaffected."
+        },
+        {
+          "id": "scn.approvalpolicy.8cb7946bd7e7.unit",
+          "outcome": "approved",
+          "digest": "sha256:794fc3effc3f83b7b842a77f45e3beb46cfe5ab6551c41a79ba48a8c6b9a89e0",
+          "scenario": "scn.approvalpolicy.8cb7946bd7e7",
+          "level": "unit",
+          "rationale": "A plan edit between showing and approving, and a scenario without planned evidence, run in process and use the shared digest and plan diagnostics."
+        },
+        {
+          "id": "scn.approvalpolicy.8fc404a2f9ea.unit",
+          "outcome": "approved",
+          "digest": "sha256:01841cee5432f581b28688df720b9a25714e68cc428030061a5fb71e0c1e3d53",
+          "scenario": "scn.approvalpolicy.8fc404a2f9ea",
+          "level": "unit",
+          "rationale": "A pure evaluation of two rules and a ratings table shows the first rule met is recorded and the failed condition of the other with its limit and actual value."
+        },
+        {
+          "id": "scn.approvalpolicy.95762d47cfdd.unit",
+          "outcome": "approved",
+          "digest": "sha256:a54505a9629afc5fe59c6b549d34aa1d98a76287130d70381f0c1e614ddb49f2",
+          "scenario": "scn.approvalpolicy.95762d47cfdd",
+          "level": "unit",
+          "rationale": "The decision service, log writing, committed-config read, and event run in process over a temporary Git repository; the test reads the written log, plan, and printed digest and checks they are byte-stable."
+        },
+        {
+          "id": "scn.approvalpolicy.95762d47cfdd.e2e",
+          "outcome": "approved",
+          "digest": "sha256:1e71aadf17acb7dfb89407e3308b98cd3e07d4cf403d548901edd21f84a07dcc",
+          "scenario": "scn.approvalpolicy.95762d47cfdd",
+          "level": "e2e",
+          "rationale": "A distinct risk the unit test cannot cover: the built executable must read the committed configuration from Git, run with no terminal and no network, write the same files, and exit with the documented codes; a script or skill runs exactly this binary."
+        },
+        {
+          "id": "scn.approvalpolicy.9870529e274f.unit",
+          "outcome": "approved",
+          "digest": "sha256:3e3d0fa6757183a00f011546938f288f97a7545a1243fb07f8a6ce4dc74c7381",
+          "scenario": "scn.approvalpolicy.9870529e274f",
+          "level": "unit",
+          "rationale": "The review and archive eligibility are composed in process before and after writing the file in a temporary repository; digests and blockers are compared."
+        },
+        {
+          "id": "scn.approvalpolicy.a2342ecb4b1a.unit",
+          "outcome": "approved",
+          "digest": "sha256:fe6b5e09582d5ef61677c764e73cc339eb8dfaca610ac00e20238ce220294d06",
+          "scenario": "scn.approvalpolicy.a2342ecb4b1a",
+          "level": "unit",
+          "rationale": "Strict decoding of `approvalPolicy` is a pure function of configuration bytes; table cases (no version, missing bound, duplicate rule ID, a ratings list without `cli`, a bad classifier command, unknown field) check that the message names the field, the lowest level that proves it."
+        },
+        {
+          "id": "scn.approvalpolicy.afb87c87eaa6.unit",
+          "outcome": "approved",
+          "digest": "sha256:ac31ff2144d4adc0550705dd32a9948a775c582dc551b6d01c8a6cc82ba7b1f5",
+          "scenario": "scn.approvalpolicy.afb87c87eaa6",
+          "level": "unit",
+          "rationale": "Combining the change rating with requirement ratings is a pure function over the validated document; a table of cases is enough."
+        },
+        {
+          "id": "scn.approvalpolicy.b2148bbe4bcf.unit",
+          "outcome": "approved",
+          "digest": "sha256:10ddc1431a9384664a7cfd738ab4bb330b888c324ea023156e4cfd8041fbaeb8",
+          "scenario": "scn.approvalpolicy.b2148bbe4bcf",
+          "level": "unit",
+          "rationale": "A temporary Git repository with an edited, uncommitted classifier command shows the refusal and that the command never ran; no remote is involved."
+        },
+        {
+          "id": "scn.approvalpolicy.b5c7dcec29fa.unit",
+          "outcome": "approved",
+          "digest": "sha256:484f6b04b9ae12b568fd97006faaedfdf24ee0497d5beaf82640405039caaf73",
+          "scenario": "scn.approvalpolicy.b5c7dcec29fa",
+          "level": "unit",
+          "rationale": "The event writer runs in process over a temporary repository with each flag and the project default; the test reads the event files and the approval result's boolean and checks that no other file is written."
+        },
+        {
+          "id": "scn.approvalpolicy.b6f765a2ecd4.unit",
+          "outcome": "approved",
+          "digest": "sha256:0a4710a53595084c7992e6224846b3e340fc237d231e8eef756d9b8ef3849c57",
+          "scenario": "scn.approvalpolicy.b6f765a2ecd4",
+          "level": "unit",
+          "rationale": "The feed computes `approvalCurrent` from verification state in process; an edited plan in a temporary repository shows the flag change and no other effect."
+        },
+        {
+          "id": "scn.approvalpolicy.bc74845c5876.unit",
+          "outcome": "approved",
+          "digest": "sha256:8b55484634349b51fa32fbaeeb2dc52aa259c60ce5af544ba77a3537db55e51e",
+          "scenario": "scn.approvalpolicy.bc74845c5876",
+          "level": "unit",
+          "rationale": "The refusal and printed evaluation are in-process command behavior; a before-and-after snapshot of a temporary repository shows no file written, for the high, unrated, and no-rule cases."
+        },
+        {
+          "id": "scn.approvalpolicy.c30e4e7e2205.unit",
+          "outcome": "approved",
+          "digest": "sha256:d0db842823f0762851eb439fa7cc08627518e52c8cb0ec9652e25bf633655466",
+          "scenario": "scn.approvalpolicy.c30e4e7e2205",
+          "level": "unit",
+          "rationale": "The archive and review gates are in-process functions over a temporary repository; the test shows the same diagnostics as for a plan approved by a person."
+        },
+        {
+          "id": "scn.approvalpolicy.c30e4e7e2205.e2e",
+          "outcome": "approved",
+          "digest": "sha256:d014fe600f90659da44ce4a2527378a047aff57beda682016e646781c052791c",
+          "scenario": "scn.approvalpolicy.c30e4e7e2205",
+          "level": "e2e",
+          "rationale": "A distinct risk the unit test cannot cover: the whole flow from policy approval through implementation verification to a refused and then accepted `stele archive` with the installed executable, which is the guarantee that the human gates survive the shortcut."
+        },
+        {
+          "id": "scn.approvalpolicy.c737d6e13a32.unit",
+          "outcome": "approved",
+          "digest": "sha256:cb6df861429594d9ee2440bcfce6c1289391fec056d3b78f9c7509294dc15236",
+          "scenario": "scn.approvalpolicy.c737d6e13a32",
+          "level": "unit",
+          "rationale": "Reading a plan, a UI plan, and delta folders from a temporary change needs no outside tool; the test checks each fact and its sorted order."
+        },
+        {
+          "id": "scn.approvalpolicy.c960dbb50ce7.unit",
+          "outcome": "approved",
+          "digest": "sha256:91903b20ab6a249560499b37cd97daed46de110b51bd0943bec92938502a1af0",
+          "scenario": "scn.approvalpolicy.c960dbb50ce7",
+          "level": "unit",
+          "rationale": "Lowering a limit, dropping `policy` from a list, and removing the policy between verification runs over one temporary repository shows each result and that re-approval works."
+        },
+        {
+          "id": "scn.approvalpolicy.d060b8ec766b.unit",
+          "outcome": "approved",
+          "digest": "sha256:5435fba65b6e5a94b591eba72af0162a1e56e9c36abf2be6498ec5bea7675c13",
+          "scenario": "scn.approvalpolicy.d060b8ec766b",
+          "level": "unit",
+          "rationale": "The plan content digest is a pure function of the change's files; one temporary change shows that a reworded scenario changes it and a ticked task does not."
+        },
+        {
+          "id": "scn.approvalpolicy.d5eca802bceb.unit",
+          "outcome": "approved",
+          "digest": "sha256:744bacc3373938780262ac5c9444e51140d984ceeff56b873c64e2eb93e57d41",
+          "scenario": "scn.approvalpolicy.d5eca802bceb",
+          "level": "unit",
+          "rationale": "The same path with a `routine` classification writes the decision; the test reads the `policy` object and the decision ID covering it."
+        },
+        {
+          "id": "scn.approvalpolicy.e039b6ca33de.unit",
+          "outcome": "approved",
+          "digest": "sha256:a1a79ba4e139f5f19e78c333407d11798226e0926c6ffe862b37a7894e59d2e0",
+          "scenario": "scn.approvalpolicy.e039b6ca33de",
+          "level": "unit",
+          "rationale": "Verification of an edited `via`, an edited or missing decision, and an edited classification needs only files; one case per edit."
+        },
+        {
+          "id": "scn.approvalpolicy.f6d72fc424dc.unit",
+          "outcome": "approved",
+          "digest": "sha256:4df00f75e0c534a22284dc0c442e57c0e4af4e0bc4f898a6b803fa78c1732e18",
+          "scenario": "scn.approvalpolicy.f6d72fc424dc",
+          "level": "unit",
+          "rationale": "The skill is an embedded template; `stele init` into a temporary project and a text check of the installed file is enough, as for the other skill-step requirements."
+        },
+        {
+          "id": "scn.approvalpolicy.f713808c973f.unit",
+          "outcome": "approved",
+          "digest": "sha256:5f4a725dfe8b5093438a028308b0184dbf4be64e4132d7dbccd4460197c1db1e",
+          "scenario": "scn.approvalpolicy.f713808c973f",
+          "level": "unit",
+          "rationale": "Evaluating three advisory states over one temporary change in process and comparing results and written bytes needs no model and no outside tool."
+        },
+        {
+          "id": "scn.approvalpolicy.fa63123a7320.unit",
+          "outcome": "approved",
+          "digest": "sha256:80d0d5024497699e3d2aeb57f417cad6ffc7f6baca23e6ddde04c56eff5a5bde",
+          "scenario": "scn.approvalpolicy.fa63123a7320",
+          "level": "unit",
+          "rationale": "The classifier runs as a stand-in script from a temporary project, through the same runner as `stele advise`; the test reads the stored file and the input the script received, so no model is involved."
+        },
+        {
+          "id": "scn.approvalpolicy.fa63123a7320.e2e",
+          "outcome": "approved",
+          "digest": "sha256:9166621804075991984af32ce96e43b0e3310d6a3c0a672ce0a1c88b6176a428",
+          "scenario": "scn.approvalpolicy.fa63123a7320",
+          "level": "e2e",
+          "rationale": "A distinct risk the unit test cannot cover: the built executable must run the configured command in its own process group with the timeout, read its output, and exit with the documented codes; a project runs exactly this binary."
+        }
+      ],
+      "scenarios": {
+        "scn.approvalpolicy.02464d796e9d": "Count a modified or removed requirement against a rule that accepts only additions - **WHEN** a change of one added and one modified requirement is evaluated against a rule without `requirementChanges`, and then against a rule that lists `added` and `modified` - **THEN** the first is not met and names the kind `modified`, and the second is met",
+        "scn.approvalpolicy.051109e9999f": "Refuse the policy provenance outside plan approvals - **WHEN** a review record, a UI mapping approval, a rating override, or an archive is written, or edited by hand, with `via: policy` - **THEN** the command refuses a `policy` provenance with exit code `2` and verification reports the record invalid, and a change with a UI scope keeps its UI mappings pending after a policy approval",
+        "scn.approvalpolicy.06b324890dfb": "Refuse policy and agent approvals when agents are not allowed - **WHEN** the project sets `\"approval\": { \"agents\": false }`, a rating of `routine` is recorded and every rule is met, and `stele approve --policy` and `stele approve --confirmed-in-chat` run, and a plan with an edited `via: policy` approval is verified - **THEN** both commands exit with code `2` and write nothing, and verification reports `PLAN_APPROVAL_NOT_ALLOWED` for the edited entry",
+        "scn.approvalpolicy.079d0e33f6ed": "Lower a high rating by a person - **WHEN** a current classification rates a change `high`, and a person overrides it to `routine` with a reason at the terminal, and a person later overrides it back to `high` - **THEN** the log holds two rating decisions with the person's name and email and `via` `cli`, the effective rating is `routine` after the first and `high` after the second, and the stored classification is unchanged",
+        "scn.approvalpolicy.0903ac65d460": "Show the evaluation before deciding - **WHEN** `stele approve --change ID --show` runs for a rated plan, a plan review snapshot is produced, and an implementation review snapshot is produced after an agent-confirmed approval - **THEN** the summary names the rating, its source and currency, and each provenance's verdict, the plan digest is the same with and without the policy, the implementation snapshot carries `planApprovedBy`, and a project without a policy prints and snapshots as before",
+        "scn.approvalpolicy.13cf921318ae": "Refuse an agent's approval of a high-rated change - **WHEN** the policy is set, the change is rated `high`, and an agent runs `stele approve --confirmed-in-chat --expect-digest` with the current digest - **THEN** it exits with code `2`, writes nothing, and names the rating, its reason, and the human ways to approve",
+        "scn.approvalpolicy.49a7c7cc7b8f": "Require a person for a high rating - **WHEN** the effective rating is `high` and the change meets every rule, and `agent-confirmed` and `policy` are evaluated - **THEN** both are refused, the reason names the rating and its reason, and `ui` and `cli` are allowed",
+        "scn.approvalpolicy.4c1c4cb0f007": "Never run the classifier outside stele classify - **WHEN** verification, review composition, `stele approve --show`, `stele approve --policy`, and the event feed run in a project whose classifier command would record a marker file - **THEN** no command runs the classifier and the marker file is never created",
+        "scn.approvalpolicy.5c01ba4012aa": "Treat a missing or stale rating as unrated - **WHEN** a classification exists for an earlier plan content digest, or none exists, and `agent-confirmed` is evaluated - **THEN** the effective rating is `unrated`, `agent-confirmed` is refused with a message that a rating is needed or a person must approve, and `ui` and `cli` are allowed",
+        "scn.approvalpolicy.5dce25b7a24f": "Refuse an override by an agent and expire one with the plan - **WHEN** an agent runs the override with `--confirmed-in-chat`, and separately a person's `routine` override exists and the plan is edited - **THEN** the first is refused with exit code `2` and nothing is written, and after the edit the override counts as missing and the effective rating is `unrated`",
+        "scn.approvalpolicy.6a5d26d2f0ac": "Count requirement changes and scenarios - **WHEN** a change adds two requirements with three scenarios each, modifies one requirement with two scenarios, and removes one requirement - **THEN** the facts report two added, one modified, one removed, and no renamed requirements and eight scenarios, and a second run over the same files prints the same bytes",
+        "scn.approvalpolicy.71d15b54dcf6": "Report a failing classifier without writing - **WHEN** the command exits non-zero, outlives its timeout, or prints a rating that is neither `high` nor `routine` or a requirement the change lacks, while an earlier classification is stored - **THEN** `stele classify` exits `1` naming the failure, the earlier file is byte-identical, and a timed-out command's processes are stopped",
+        "scn.approvalpolicy.7a188a1ca925": "Refuse a policy that is not committed - **WHEN** a rule is loosened in the working tree of `stele.config.json` without being committed, and `stele approve --change ID --policy` runs, and then the same runs outside a Git repository - **THEN** both exit with code `2`, write nothing, and the first tells the human to commit the policy after review",
+        "scn.approvalpolicy.7a5c43057fc8": "List a policy decision and an override - **WHEN** `stele approvals --change ID --json` runs over a log with one decision under the policy, one `cli` decision, and one rating override, and the plan has since been edited - **THEN** the policy decision lists its `policy` object, the override lists its person, how, and reason, the approval is `not-met`, and the override is not current",
+        "scn.approvalpolicy.7cd20c07d3c7": "Keep projects without a policy unchanged - **WHEN** a project has no `approvalPolicy` - **THEN** every command prints the same output and writes the same files as before this requirement, and `stele approve --policy` and `stele classify` exit with code `2` and say that the project sets no approval policy",
+        "scn.approvalpolicy.87c61f011d09": "Refuse everything for a capability on the never list - **WHEN** a change that is rated `routine` and meets a rule also touches a nested capability of `never`, and then one whose path only shares a prefix with it - **THEN** the first allows only `ui` and `cli` and names the capability, and the second is not affected",
+        "scn.approvalpolicy.8ae708b22ac0": "Make agent approvals unapproved when the plan outgrows the policy - **WHEN** a plan approved through `agent-confirmed` and another through `policy` while rated `routine` gets one more modified requirement with its own entry, so its rating is missing and a rule that accepts only additions is no longer met - **THEN** the old entries still match their approval digests, yet verification reports `PLAN_POLICY_NOT_MET` for each, names the rating or the failed condition, and counts them unapproved, while an entry a person approved is unaffected",
+        "scn.approvalpolicy.8cb7946bd7e7": "Refuse a changed plan and an incomplete plan - **WHEN** `--expect-digest` names a digest older than the plan, and separately a scenario of an otherwise allowed plan has no planned evidence - **THEN** each exits with code `2`, writes nothing, and the first names the current digest",
+        "scn.approvalpolicy.8fc404a2f9ea": "Allow a routine rating through the listed provenances - **WHEN** the effective rating is `routine`, `ratings.routine` lists `agent-confirmed` and `policy`, and the change meets the second of two rules but not the first - **THEN** both provenances are allowed, the second rule is the one recorded, and the first rule's report names the failed condition with its limit and the actual value",
+        "scn.approvalpolicy.95762d47cfdd": "Approve a routine plan under the policy - **WHEN** a plan rated `routine` by a current classification meets a rule, `ratings.routine` lists `policy`, and `stele approve --change ID --policy` runs from a script without a terminal, once in process and once with the installed executable - **THEN** every entry has a current approval with `via: policy` and the approver `Stele policy`, the log holds one decision whose `policy` object names the rating, its source, the rule, the policy version and digest, and the facts, the printed digest is the one the next review composes, and proposal verification reports no `PLAN_UNAPPROVED`",
+        "scn.approvalpolicy.9870529e274f": "Keep the digests unchanged by recording a rating - **WHEN** the plan review is composed and the archive eligibility is checked before and after an uncommitted `classification.json` is written - **THEN** the review digest, the plan content digest, and the archive eligibility are identical",
+        "scn.approvalpolicy.a2342ecb4b1a": "Reject an invalid policy configuration - **WHEN** `approvalPolicy` has no `version`, a rule without `maxScenarios`, two rules with one `id`, a `ratings` list for `routine` that omits `cli`, a classifier whose command is not a list of strings, or an unknown field - **THEN** each makes `stele approve` exit with code `2` and the message names the invalid field",
+        "scn.approvalpolicy.afb87c87eaa6": "Rate the change high when one requirement is high - **WHEN** the command rates the change `routine` and one requirement `high` - **THEN** the stored classification's effective change rating is `high`",
+        "scn.approvalpolicy.b2148bbe4bcf": "Refuse an uncommitted classifier - **WHEN** the classifier command in the working tree of `stele.config.json` differs from the committed one - **THEN** `stele classify` exits with code `2`, runs nothing, writes nothing, and tells the human to commit the policy after review",
+        "scn.approvalpolicy.b5c7dcec29fa": "Start implementation when the project default says so - **WHEN** `agents.onPlanApproved` is `\"start\"` and `stele approve --policy` approves a plan, and then another plan is approved with `--no-start` - **THEN** the first `plan.approved` event has the actor `via` `policy` and `startImplementation` `true`, the second records `false`, and no other file is written for the intent",
+        "scn.approvalpolicy.b6f765a2ecd4": "Report a policy approval that is no longer current - **WHEN** a policy-approved plan is edited so that its rating is missing, and the event feed is read - **THEN** the `plan.approved` event of the approval reports `approvalCurrent` `false`, and no event, digest, or verdict changes because of the feed",
+        "scn.approvalpolicy.bc74845c5876": "Refuse a plan the policy does not allow - **WHEN** the plan is rated `high`, or has no current rating, or meets no rule, and `stele approve --change ID --policy` runs - **THEN** it exits with code `2`, writes no file, and prints the evaluation with the reason",
+        "scn.approvalpolicy.c30e4e7e2205": "Require the implementation review after a policy approval - **WHEN** a change approved under the policy is implemented and verified and then archived without a recorded implementation review - **THEN** the archive is refused with the diagnostic that a plan approved by a person gets, and after a person records the implementation review and confirms the archive it succeeds",
+        "scn.approvalpolicy.c737d6e13a32": "Take capabilities, levels, targets, and UI scopes from the change - **WHEN** a change holds delta specifications for two capabilities, one nested, plans unit and integration entries for two targets, and has a UI verification plan with two scopes - **THEN** the facts list both capability paths, the two levels, the two targets, and two UI scopes, each in sorted order",
+        "scn.approvalpolicy.c960dbb50ce7": "Invalidate approvals when the policy changes - **WHEN** the policy that allowed an approval gets a lower limit, drops `policy` from its `ratings`, or is removed - **THEN** its approvals are reported `PLAN_POLICY_NOT_MET`, or, when the policy is removed, are verified as before, and the plan can be approved again by a person",
+        "scn.approvalpolicy.d060b8ec766b": "Make the rating missing when the plan changes - **WHEN** a current `routine` rating exists, and then a scenario of the plan is reworded, and separately only a task is ticked off - **THEN** after the reworded scenario the rating counts as missing and the effective rating is `unrated`, and after the tick the rating is still current",
+        "scn.approvalpolicy.d5eca802bceb": "Record an agent-confirmed approval of a routine change with its rating - **WHEN** the change is rated `routine` by a current classification and an agent runs `stele approve --confirmed-in-chat --expect-digest` after a person's yes - **THEN** the approval records `via: agent-confirmed` and the person's name, and its decision holds a `policy` object with the rating, the classifier's identity, the plan content digest, and the policy version and digest",
+        "scn.approvalpolicy.e039b6ca33de": "Reject a hand-edited policy approval or classification - **WHEN** an approval is edited to `via: policy`, or its decision in the log is edited or missing, or `classification.json` is edited so that its content no longer matches its recorded digest or the committed classifier command - **THEN** verification reports `PLAN_POLICY_NOT_MET` for the entry and counts it unapproved",
+        "scn.approvalpolicy.f6d72fc424dc": "Install the policy steps - **WHEN** `stele init` installs the skills into a temporary project - **THEN** the installed `stele-plan` skill contains the policy steps, names the evaluation, `stele classify`, and `--policy`, and forbids editing the policy, the classifier, or a rating to qualify",
+        "scn.approvalpolicy.f713808c973f": "Ignore the advisory assessment - **WHEN** the policy is evaluated for a change with no advisory, with a current advisory that labels a requirement high impact, and with an invalid advisory file - **THEN** the three evaluations and a policy approval give identical results and written bytes",
+        "scn.approvalpolicy.fa63123a7320": "Record a rating from a configured classifier - **WHEN** `stele classify --change ID` runs a configured command that reads the input and prints a rating `routine` with a reason, with a stale `planDigest` - **THEN** `classification.json` holds the rating, the reason, the generator, the stamped plan content digest of the change, a time, who requested it, and the command digest, and the command received the plan-phase input of the change"
+      }
+    }
+  ]
+}
