@@ -1,0 +1,1179 @@
+{
+  "ui.appsriderbookride.baede2d684db": [
+    {
+      "key": "home",
+      "kind": "checkpoint",
+      "order": 1,
+      "title": "Home",
+      "sourceDigest": "sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f",
+      "variants": {
+        "light": [
+          "render"
+        ],
+        "dark": [
+          "render"
+        ]
+      },
+      "screen": "rider-home",
+      "designs": {
+        "light": {
+          "locator": "design/rider-home-light.png",
+          "digest": "sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f",
+          "thumbnail": true
+        },
+        "dark": {
+          "locator": "design/rider-home-dark.png",
+          "digest": "sha256:11f66b3cd2958a5c0a01f809d6f1a10778f3d92479f288e17ea435a2e44515bc"
+        }
+      },
+      "elements": {
+        "image": 1,
+        "input": 1,
+        "list-item": 2,
+        "icon": 5,
+        "text": 8,
+        "chip": 3
+      }
+    },
+    {
+      "key": "where-to",
+      "kind": "checkpoint",
+      "order": 2,
+      "title": "Where to",
+      "sourceDigest": "sha256:30303dda70959852442047754088b17069f2bfe2db3b4be4e8d48df32ee949f8",
+      "variants": {
+        "light": [
+          "render"
+        ],
+        "dark": [
+          "render"
+        ]
+      },
+      "screen": "rider-where-to",
+      "designs": {
+        "light": {
+          "locator": "design/rider-where-to-light.png",
+          "digest": "sha256:30303dda70959852442047754088b17069f2bfe2db3b4be4e8d48df32ee949f8",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 11,
+        "icon": 5,
+        "input": 2,
+        "list-item": 4,
+        "button": 1
+      }
+    },
+    {
+      "key": "ride-options",
+      "kind": "checkpoint",
+      "order": 3,
+      "title": "Ride options",
+      "sourceDigest": "sha256:5e281a872f1503ccf649585b4d79a2a38aa90b923560cb1a33bbc261dd9af3cf",
+      "variants": {
+        "light": [
+          "render"
+        ],
+        "dark": [
+          "render"
+        ]
+      },
+      "screen": "rider-ride-options",
+      "designs": {
+        "light": {
+          "locator": "design/rider-ride-options-light.png",
+          "digest": "sha256:5e281a872f1503ccf649585b4d79a2a38aa90b923560cb1a33bbc261dd9af3cf",
+          "thumbnail": true
+        },
+        "dark": {
+          "locator": "design/rider-ride-options-dark.png",
+          "digest": "sha256:d4f1bdf836cd5d6fc2668b57c7861bb074570320b1f2c42a91cb199effe0f103"
+        }
+      },
+      "elements": {
+        "text": 8,
+        "icon": 4,
+        "image": 1,
+        "button": 1
+      }
+    },
+    {
+      "key": "confirm-pickup",
+      "kind": "checkpoint",
+      "order": 4,
+      "title": "Confirm pickup",
+      "sourceDigest": "sha256:d1d64df8ee25ef44823cc28d0c3f2d6b7790b9cbf1099ba6ea74ce2cdd9c9fe1",
+      "variants": {
+        "light": [
+          "render"
+        ],
+        "dark": [
+          "render"
+        ]
+      },
+      "screen": "rider-confirm-pickup",
+      "designs": {
+        "light": {
+          "locator": "design/rider-confirm-pickup-light.png",
+          "digest": "sha256:d1d64df8ee25ef44823cc28d0c3f2d6b7790b9cbf1099ba6ea74ce2cdd9c9fe1",
+          "thumbnail": true
+        },
+        "dark": {
+          "locator": "design/rider-confirm-pickup-dark.png",
+          "digest": "sha256:177810572d3d6d29c525490b4f7a6937d6470fd88f1010c4c23f6bd4da64273e"
+        }
+      },
+      "elements": {
+        "text": 4,
+        "icon": 2,
+        "image": 1,
+        "list-item": 1,
+        "button": 2
+      }
+    },
+    {
+      "key": "driver-arriving",
+      "kind": "checkpoint",
+      "order": 5,
+      "title": "Driver arriving",
+      "sourceDigest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024",
+      "variants": {
+        "light": [
+          "render"
+        ],
+        "dark": [
+          "render"
+        ]
+      },
+      "screen": "rider-driver-arriving",
+      "designs": {
+        "light": {
+          "locator": "design/rider-driver-arriving-light.png",
+          "digest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024",
+          "thumbnail": true
+        },
+        "dark": {
+          "locator": "design/rider-driver-arriving-dark.png",
+          "digest": "sha256:d2e75a503684058a695343db06c43f57421b4032baf70a3ff574cf69fe66037e"
+        }
+      },
+      "elements": {
+        "text": 4,
+        "image": 1,
+        "icon": 1,
+        "button": 3
+      }
+    }
+  ],
+  "ui.appsriderratetrip.01c297c65d43": [
+    {
+      "key": "driver-arriving",
+      "kind": "checkpoint",
+      "order": 1,
+      "title": "Driver arriving",
+      "sourceDigest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-driver-arriving",
+      "designs": {
+        "light": {
+          "locator": "design/rider-driver-arriving-light.png",
+          "digest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 4,
+        "image": 1,
+        "icon": 1,
+        "button": 3
+      }
+    },
+    {
+      "key": "trip-complete",
+      "kind": "checkpoint",
+      "order": 2,
+      "title": "Trip complete",
+      "sourceDigest": "sha256:39e1277cf113e8bc71039713bb8c01aef874c17fabba323e619c89b7f273f2ef",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-trip-complete",
+      "designs": {
+        "light": {
+          "locator": "design/rider-trip-complete-light.png",
+          "digest": "sha256:39e1277cf113e8bc71039713bb8c01aef874c17fabba323e619c89b7f273f2ef",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 4,
+        "icon": 1,
+        "image": 1,
+        "button": 2
+      }
+    },
+    {
+      "key": "rate-driver",
+      "kind": "checkpoint",
+      "order": 3,
+      "title": "Rate your driver",
+      "sourceDigest": "sha256:1e54c002f6a0e4f88b4e5438efa390c4cd4b7e250c2e9078ef3d805d105339fb",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-rate-driver",
+      "designs": {
+        "light": {
+          "locator": "design/rider-rate-driver-light.png",
+          "digest": "sha256:1e54c002f6a0e4f88b4e5438efa390c4cd4b7e250c2e9078ef3d805d105339fb",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 3,
+        "icon": 6,
+        "chip": 4,
+        "input": 1,
+        "button": 1
+      }
+    }
+  ],
+  "ui.appsriderfollowtrip.a5d55ff0cc85": [
+    {
+      "key": "driver-arriving",
+      "kind": "checkpoint",
+      "order": 1,
+      "title": "Driver arriving",
+      "sourceDigest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-driver-arriving",
+      "designs": {
+        "light": {
+          "locator": "design/rider-driver-arriving-light.png",
+          "digest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 4,
+        "image": 1,
+        "icon": 1,
+        "button": 3
+      }
+    },
+    {
+      "key": "share-trip",
+      "kind": "checkpoint",
+      "order": 2,
+      "title": "Share live trip",
+      "sourceDigest": "sha256:0db6b34c0c97318f65612e96dac0270640b9096b8326e01e7c4bb8aef407088e",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-share-trip",
+      "designs": {
+        "light": {
+          "locator": "design/rider-share-trip-light.png",
+          "digest": "sha256:0db6b34c0c97318f65612e96dac0270640b9096b8326e01e7c4bb8aef407088e",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 6,
+        "icon": 4,
+        "list-item": 3,
+        "button": 1
+      }
+    }
+  ],
+  "ui.appsridertriphistory.0771cb3e0010": [
+    {
+      "key": "home",
+      "kind": "checkpoint",
+      "order": 1,
+      "title": "Home",
+      "sourceDigest": "sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-home",
+      "designs": {
+        "light": {
+          "locator": "design/rider-home-light.png",
+          "digest": "sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "image": 1,
+        "input": 1,
+        "list-item": 2,
+        "icon": 5,
+        "text": 8,
+        "chip": 3
+      }
+    },
+    {
+      "key": "history",
+      "kind": "checkpoint",
+      "order": 2,
+      "title": "Trip history",
+      "sourceDigest": "sha256:ac707ee3944a5095bc38d535f7acd092eeeb041b5e90ad704e709f0358af2d15",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-history",
+      "designs": {
+        "light": {
+          "locator": "design/rider-history-light.png",
+          "digest": "sha256:ac707ee3944a5095bc38d535f7acd092eeeb041b5e90ad704e709f0358af2d15",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 15,
+        "input": 1,
+        "list-item": 5,
+        "icon": 8
+      }
+    },
+    {
+      "key": "trip-detail",
+      "kind": "checkpoint",
+      "order": 3,
+      "title": "Trip detail",
+      "sourceDigest": "sha256:d1e358a445a139f4d55bff0493856aee8ebdb4a336e2b540f223a04e90c259c4",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-trip-detail",
+      "designs": {
+        "light": {
+          "locator": "design/rider-trip-detail-light.png",
+          "digest": "sha256:d1e358a445a139f4d55bff0493856aee8ebdb4a336e2b540f223a04e90c259c4",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 7,
+        "icon": 4,
+        "image": 1,
+        "list-item": 3,
+        "button": 1
+      }
+    }
+  ],
+  "ui.appsridersafety.6d375352086d": [
+    {
+      "key": "home",
+      "kind": "checkpoint",
+      "order": 1,
+      "title": "Home",
+      "sourceDigest": "sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-home",
+      "designs": {
+        "light": {
+          "locator": "design/rider-home-light.png",
+          "digest": "sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "image": 1,
+        "input": 1,
+        "list-item": 2,
+        "icon": 5,
+        "text": 8,
+        "chip": 3
+      }
+    },
+    {
+      "key": "account",
+      "kind": "checkpoint",
+      "order": 2,
+      "title": "Account",
+      "sourceDigest": "sha256:3fffe8e9a917769db00c7cf080962a5e28a6a1e2f83e8a36ce5daa1259269b61",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-account",
+      "designs": {
+        "light": {
+          "locator": "design/rider-account-light.png",
+          "digest": "sha256:3fffe8e9a917769db00c7cf080962a5e28a6a1e2f83e8a36ce5daa1259269b61",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 14,
+        "icon": 8,
+        "list-item": 4
+      }
+    },
+    {
+      "key": "safety",
+      "kind": "checkpoint",
+      "order": 3,
+      "title": "Safety center",
+      "sourceDigest": "sha256:0dd4010e7ae67ecf4b7a6353561e976857def1d928a53aebf2b93324fdaa588a",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-safety",
+      "designs": {
+        "light": {
+          "locator": "design/rider-safety-light.png",
+          "digest": "sha256:0dd4010e7ae67ecf4b7a6353561e976857def1d928a53aebf2b93324fdaa588a",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 9,
+        "icon": 1,
+        "button": 1
+      }
+    }
+  ],
+  "ui.appsrideraccount.5b0ae66f7967": [
+    {
+      "key": "account",
+      "kind": "screen",
+      "title": "Account",
+      "sourceDigest": "sha256:3fffe8e9a917769db00c7cf080962a5e28a6a1e2f83e8a36ce5daa1259269b61",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-account",
+      "designs": {
+        "light": {
+          "locator": "design/rider-account-light.png",
+          "digest": "sha256:3fffe8e9a917769db00c7cf080962a5e28a6a1e2f83e8a36ce5daa1259269b61",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 14,
+        "icon": 8,
+        "list-item": 4
+      }
+    },
+    {
+      "key": "help",
+      "kind": "screen",
+      "title": "Help",
+      "sourceDigest": "sha256:7758815db85b71fd23deec0ad76691cb97213bff8ed4a5c282076d3005a5313b",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-help",
+      "designs": {
+        "light": {
+          "locator": "design/rider-help-light.png",
+          "digest": "sha256:7758815db85b71fd23deec0ad76691cb97213bff8ed4a5c282076d3005a5313b",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 7,
+        "icon": 5,
+        "input": 1,
+        "list-item": 4,
+        "button": 1
+      }
+    },
+    {
+      "key": "emergency-contacts",
+      "kind": "state",
+      "title": "Emergency contacts",
+      "sourceDigest": "sha256:44623449ea0a1963924e97834f317ff44e554941261214731be158e8c22151d7",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-safety",
+      "state": "emergency-contacts",
+      "designs": {
+        "light": {
+          "locator": "design/rider-safety-emergency-contacts-light.png",
+          "digest": "sha256:44623449ea0a1963924e97834f317ff44e554941261214731be158e8c22151d7",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 8,
+        "icon": 3,
+        "list-item": 2,
+        "button": 1
+      }
+    },
+    {
+      "key": "notifications",
+      "kind": "screen",
+      "title": "Notifications",
+      "sourceDigest": "sha256:23a8b61bb9dadcbc3c2d1f4c58826f0242520dff51a7165269e5be0bbef74a5e",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/rider-notifications-light.png",
+          "digest": "sha256:23a8b61bb9dadcbc3c2d1f4c58826f0242520dff51a7165269e5be0bbef74a5e",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 5,
+        "icon": 4,
+        "list-item": 3
+      }
+    },
+    {
+      "key": "notifications-off",
+      "kind": "state",
+      "title": "Notifications switched off",
+      "sourceDigest": "sha256:23a8b61bb9dadcbc3c2d1f4c58826f0242520dff51a7165269e5be0bbef74a5e",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "state": "all-off",
+      "designs": {
+        "light": {
+          "locator": "design/rider-notifications-light.png",
+          "digest": "sha256:23a8b61bb9dadcbc3c2d1f4c58826f0242520dff51a7165269e5be0bbef74a5e",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 5,
+        "icon": 4,
+        "list-item": 3
+      }
+    }
+  ],
+  "ui.appsriderbookride.284869202004": [
+    {
+      "key": "ride-card",
+      "kind": "component",
+      "title": "Ride card",
+      "sourceDigest": "sha256:4dde8e30335a68550b9a278af00616bf15f7bc2d432835117c4760e83f3cd325",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/ride-card-light.png",
+          "digest": "sha256:4dde8e30335a68550b9a278af00616bf15f7bc2d432835117c4760e83f3cd325",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "icon": 1,
+        "text": 2
+      }
+    },
+    {
+      "key": "trip-row",
+      "kind": "component",
+      "title": "Trip row",
+      "sourceDigest": "sha256:8b9089d7199f7eb9ccb2c89625d94998c368164d1f8267be974abe49a5e63a44",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/trip-row-light.png",
+          "digest": "sha256:8b9089d7199f7eb9ccb2c89625d94998c368164d1f8267be974abe49a5e63a44",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "list-item": 1,
+        "icon": 1,
+        "text": 2
+      }
+    }
+  ],
+  "ui.appsdrivertriprequests.a90ca03b5ffe": [
+    {
+      "key": "offline",
+      "kind": "checkpoint",
+      "order": 1,
+      "title": "Offline home",
+      "sourceDigest": "sha256:5bf4a5bb14ca51f3b1eea758c986d11f0abea48b8f4c4d204d263e7ad5e8657c",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "driver-offline",
+      "designs": {
+        "light": {
+          "locator": "design/driver-offline-light.png",
+          "digest": "sha256:5bf4a5bb14ca51f3b1eea758c986d11f0abea48b8f4c4d204d263e7ad5e8657c",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 4,
+        "image": 1,
+        "button": 1,
+        "icon": 1
+      }
+    },
+    {
+      "key": "request",
+      "kind": "checkpoint",
+      "order": 2,
+      "title": "Trip request",
+      "sourceDigest": "sha256:f042ade2259841bff2f4fb6178826aa360fda69abba11bcacd4d4020af24bcbf",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "driver-request",
+      "designs": {
+        "light": {
+          "locator": "design/driver-request-light.png",
+          "digest": "sha256:f042ade2259841bff2f4fb6178826aa360fda69abba11bcacd4d4020af24bcbf",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 4,
+        "image": 1,
+        "icon": 1,
+        "button": 2
+      }
+    },
+    {
+      "key": "navigate",
+      "kind": "checkpoint",
+      "order": 3,
+      "title": "Navigate to pickup",
+      "sourceDigest": "sha256:8a5383bdb9414d2b3fa8219d51e165a6c5b7d0187fe741825b4c2369d544d98f",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "driver-navigate",
+      "designs": {
+        "light": {
+          "locator": "design/driver-navigate-light.png",
+          "digest": "sha256:8a5383bdb9414d2b3fa8219d51e165a6c5b7d0187fe741825b4c2369d544d98f",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 4,
+        "image": 1,
+        "button": 2
+      }
+    },
+    {
+      "key": "in-trip",
+      "kind": "checkpoint",
+      "order": 4,
+      "title": "Trip in progress",
+      "sourceDigest": "sha256:36629972d526bb7ebb9b117da20f69e081f9f3430ad7e4d8db037cb8b9c98fd7",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "driver-in-trip",
+      "designs": {
+        "light": {
+          "locator": "design/driver-in-trip-light.png",
+          "digest": "sha256:36629972d526bb7ebb9b117da20f69e081f9f3430ad7e4d8db037cb8b9c98fd7",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 4,
+        "image": 1,
+        "button": 2
+      }
+    },
+    {
+      "key": "summary",
+      "kind": "checkpoint",
+      "order": 5,
+      "title": "Trip summary",
+      "sourceDigest": "sha256:1f4ccbb88ccb3c4f2e5dd288bf24332c3dbe852f0191899bd4137b7a03539be0",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "driver-summary",
+      "designs": {
+        "light": {
+          "locator": "design/driver-summary-light.png",
+          "digest": "sha256:1f4ccbb88ccb3c4f2e5dd288bf24332c3dbe852f0191899bd4137b7a03539be0",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 7,
+        "icon": 3,
+        "list-item": 2,
+        "button": 1
+      }
+    }
+  ],
+  "ui.appsdriverdocuments.cdee826a70dc": [
+    {
+      "key": "documents",
+      "kind": "checkpoint",
+      "order": 1,
+      "title": "Upload documents",
+      "sourceDigest": "sha256:889f167116f7967ce427e80516fbd98be3b7a6a9c9af98b9f3f3bdbddc3ee653",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "driver-documents",
+      "designs": {
+        "light": {
+          "locator": "design/driver-documents-light.png",
+          "digest": "sha256:889f167116f7967ce427e80516fbd98be3b7a6a9c9af98b9f3f3bdbddc3ee653",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 9,
+        "list-item": 3,
+        "icon": 3,
+        "button": 2
+      }
+    },
+    {
+      "key": "verification",
+      "kind": "checkpoint",
+      "order": 2,
+      "title": "Verification status",
+      "sourceDigest": "sha256:70f4ee4f21c438f83eb9b5f157eab2c6d07c6c7fb3a02c2484cf7738fd1a859c",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "driver-verification",
+      "designs": {
+        "light": {
+          "locator": "design/driver-verification-light.png",
+          "digest": "sha256:70f4ee4f21c438f83eb9b5f157eab2c6d07c6c7fb3a02c2484cf7738fd1a859c",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 6,
+        "button": 1
+      }
+    }
+  ],
+  "ui.opsadminlivetrips.723d1f5b2981": [
+    {
+      "key": "live-trips",
+      "kind": "checkpoint",
+      "order": 1,
+      "title": "Live trips board",
+      "sourceDigest": "sha256:8a2a824c360a84d38bc8e12cc53410188c8cdb784691f3e8e4dfe8b1e5c17b60",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "admin-live-trips",
+      "designs": {
+        "light": {
+          "locator": "design/admin-live-trips-light.png",
+          "digest": "sha256:8a2a824c360a84d38bc8e12cc53410188c8cdb784691f3e8e4dfe8b1e5c17b60",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 33,
+        "input": 1,
+        "button": 1,
+        "list-item": 6,
+        "image": 1
+      }
+    },
+    {
+      "key": "trip",
+      "kind": "checkpoint",
+      "order": 2,
+      "title": "Trip detail",
+      "sourceDigest": "sha256:fa1b4826b7db6a6a2a05c5dc3d713ee993cb5ffe636d07dc026822fba6934318",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "admin-trip",
+      "designs": {
+        "light": {
+          "locator": "design/admin-trip-light.png",
+          "digest": "sha256:fa1b4826b7db6a6a2a05c5dc3d713ee993cb5ffe636d07dc026822fba6934318",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 13,
+        "button": 2,
+        "list-item": 4,
+        "icon": 4,
+        "image": 1
+      }
+    },
+    {
+      "key": "reassign",
+      "kind": "checkpoint",
+      "order": 3,
+      "title": "Reassign driver",
+      "sourceDigest": "sha256:e51d20ee01e0066e282a1d09985d0b56988e33153d0f70cada57d445ffcd368c",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "admin-reassign",
+      "designs": {
+        "light": {
+          "locator": "design/admin-reassign-light.png",
+          "digest": "sha256:e51d20ee01e0066e282a1d09985d0b56988e33153d0f70cada57d445ffcd368c",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 26,
+        "button": 3,
+        "list-item": 5,
+        "input": 1,
+        "icon": 2
+      }
+    }
+  ],
+  "ui.opsadminapplications.4db660dfcbb0": [
+    {
+      "key": "applications",
+      "kind": "checkpoint",
+      "order": 1,
+      "title": "Applications queue",
+      "sourceDigest": "sha256:b47fa172aff40df05e9cf48ba57b91bfbc72f509b09dd4a4b5cf467180ee9b6a",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "admin-applications",
+      "designs": {
+        "light": {
+          "locator": "design/admin-applications-light.png",
+          "digest": "sha256:b47fa172aff40df05e9cf48ba57b91bfbc72f509b09dd4a4b5cf467180ee9b6a",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 29,
+        "input": 1,
+        "button": 1,
+        "list-item": 5
+      }
+    },
+    {
+      "key": "application",
+      "kind": "checkpoint",
+      "order": 2,
+      "title": "Application detail",
+      "sourceDigest": "sha256:712fb466dd1b16ed98a9dd2afba6b6132441fb987a4aef3bf9e7ce583e565eaa",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "admin-application",
+      "designs": {
+        "light": {
+          "locator": "design/admin-application-light.png",
+          "digest": "sha256:712fb466dd1b16ed98a9dd2afba6b6132441fb987a4aef3bf9e7ce583e565eaa",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 11,
+        "button": 2,
+        "list-item": 3,
+        "icon": 3,
+        "image": 3,
+        "input": 1
+      }
+    }
+  ],
+  "ui.opsadminzones.882a78f3739c": [
+    {
+      "key": "zones",
+      "kind": "screen",
+      "title": "Service zones",
+      "sourceDigest": "sha256:f0c88b0e9291455bd2d7e82aada768525c043c20ef0fba292b5caa39dd5f4186",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "admin-zones",
+      "designs": {
+        "light": {
+          "locator": "design/admin-zones-light.png",
+          "digest": "sha256:f0c88b0e9291455bd2d7e82aada768525c043c20ef0fba292b5caa39dd5f4186",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 11,
+        "button": 1,
+        "list-item": 3,
+        "icon": 3,
+        "image": 1
+      }
+    }
+  ],
+  "ui.appsriderbookride.8038620e7ba3": [
+    {
+      "key": "home",
+      "kind": "checkpoint",
+      "order": 1,
+      "title": "Home",
+      "sourceDigest": "sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-home",
+      "designs": {
+        "light": {
+          "locator": "design/rider-home-light.png",
+          "digest": "sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "image": 1,
+        "input": 1,
+        "list-item": 2,
+        "icon": 5,
+        "text": 8,
+        "chip": 3
+      }
+    },
+    {
+      "key": "where-to",
+      "kind": "checkpoint",
+      "order": 2,
+      "title": "Where to",
+      "sourceDigest": "sha256:30303dda70959852442047754088b17069f2bfe2db3b4be4e8d48df32ee949f8",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-where-to",
+      "designs": {
+        "light": {
+          "locator": "design/rider-where-to-light.png",
+          "digest": "sha256:30303dda70959852442047754088b17069f2bfe2db3b4be4e8d48df32ee949f8",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 11,
+        "icon": 5,
+        "input": 2,
+        "list-item": 4,
+        "button": 1
+      }
+    },
+    {
+      "key": "accessibility-needs",
+      "kind": "checkpoint",
+      "order": 3,
+      "title": "Accessibility needs",
+      "sourceDigest": "sha256:dd07b9feb1f20aaf21ac99cd491b7e39fd74aa69fa3730aebd413f1bff4d1cf0",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-accessibility-needs",
+      "designs": {
+        "light": {
+          "locator": "design/rider-accessibility-needs-light.png",
+          "digest": "sha256:dd07b9feb1f20aaf21ac99cd491b7e39fd74aa69fa3730aebd413f1bff4d1cf0",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 7,
+        "icon": 5,
+        "list-item": 4,
+        "button": 1
+      }
+    },
+    {
+      "key": "confirm-pickup",
+      "kind": "checkpoint",
+      "order": 4,
+      "title": "Confirm pickup",
+      "sourceDigest": "sha256:d1d64df8ee25ef44823cc28d0c3f2d6b7790b9cbf1099ba6ea74ce2cdd9c9fe1",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-confirm-pickup",
+      "designs": {
+        "light": {
+          "locator": "design/rider-confirm-pickup-light.png",
+          "digest": "sha256:d1d64df8ee25ef44823cc28d0c3f2d6b7790b9cbf1099ba6ea74ce2cdd9c9fe1",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 4,
+        "icon": 2,
+        "image": 1,
+        "list-item": 1,
+        "button": 2
+      }
+    },
+    {
+      "key": "ride-options",
+      "kind": "checkpoint",
+      "order": 5,
+      "title": "Ride options",
+      "sourceDigest": "sha256:9acdd2f15a33ee363389d0b8177bcc9d5c9a802ecb785ec8befeab6ee691a6a5",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-ride-options",
+      "designs": {
+        "light": {
+          "locator": "design/rider-ride-options-light-v2.png",
+          "digest": "sha256:9acdd2f15a33ee363389d0b8177bcc9d5c9a802ecb785ec8befeab6ee691a6a5",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 10,
+        "icon": 4,
+        "image": 1,
+        "chip": 3,
+        "button": 1
+      }
+    },
+    {
+      "key": "driver-arriving",
+      "kind": "checkpoint",
+      "order": 6,
+      "title": "Driver arriving",
+      "sourceDigest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-driver-arriving",
+      "designs": {
+        "light": {
+          "locator": "design/rider-driver-arriving-light.png",
+          "digest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 4,
+        "image": 1,
+        "icon": 1,
+        "button": 3
+      }
+    }
+  ],
+  "ui.appsdrivertriprequests.758ba0eaaab0": [
+    {
+      "key": "request",
+      "kind": "screen",
+      "title": "Trip request",
+      "sourceDigest": "sha256:77d5fbc225a7033da60cb2166fdd254733a473d9bd127a696477245c9d61b650",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "driver-request",
+      "designs": {
+        "light": {
+          "locator": "design/driver-request-light-v2.png",
+          "digest": "sha256:77d5fbc225a7033da60cb2166fdd254733a473d9bd127a696477245c9d61b650",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 6,
+        "image": 1,
+        "icon": 1,
+        "chip": 2,
+        "button": 2
+      }
+    }
+  ]
+}

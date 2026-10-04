@@ -8,13 +8,34 @@
   "required": ["schemaVersion", "operation", "revision", "scopes"],
   "properties": {
     "schemaVersion": { "const": 1 },
-    "operation": { "enum": ["discover", "capture", "catalog"] },
+    "operation": { "enum": ["discover", "capture", "catalog", "routes", "replay"] },
     "preview": { "const": true, "description": "Only on a capture of current inventories whose mappings need not be approved." },
     "change": { "type": "string" },
     "currentSpecs": { "const": true },
     "revision": { "type": "string" },
-    "outputDir": { "type": "string", "description": "Capture and catalog: where to write media." },
-    "result": { "type": "string", "description": "Capture: where to write the UiAdapterResultV1. Catalog: where to write the UiDesignCatalogV1." },
+    "outputDir": { "type": "string", "description": "Capture, catalog, routes, and replay: where to write media." },
+    "result": { "type": "string", "description": "Capture: where to write the UiAdapterResultV1. Catalog: where to write the UiDesignCatalogV1. Routes: where to write the route list. Replay: where to write the observed steps." },
+    "flow": {
+      "type": "object",
+      "description": "Replay only: the recorded flow to replay.",
+      "additionalProperties": false,
+      "required": ["id", "title", "file", "digest", "steps"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "file": { "type": "string" },
+        "digest": { "type": "string" },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["screen"],
+            "properties": { "screen": { "type": "string" }, "state": { "type": "string" } }
+          }
+        }
+      }
+    },
     "sources": {
       "type": "array",
       "description": "Catalog only: the distinct design sources of every UI scope.",

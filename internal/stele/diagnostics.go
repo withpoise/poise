@@ -384,6 +384,41 @@ var diagnosticGuides = map[string]diagnosticGuide{
 		stageLinkage, "A file design no longer matches its planned digest.", "changed design file{s}",
 		"review the design change, update design.digest, and approve the mapping again",
 	},
+	"APP_MAP_RECORD_INVALID": {
+		stageUI, "The recorded app map breaks the record format, or names a screen or state it does not define.",
+		"invalid app map record{s}",
+		"run `stele ui map normalize` to repair form and order, and fix the entries it names; " +
+			"an explorer writes the record",
+	},
+	"APP_MAP_SOURCE_STALE": {
+		stageUI, "A recorded screen's source file is missing or changed since it was recorded.",
+		"stale recorded source file{s}", "run the explorer again so the record describes the current code",
+	},
+	"APP_MAP_SCREEN_UNRECORDED": {
+		stageUI, "A screen the specifications present through a `screen` key is not in the current record.",
+		"unrecorded screen{s}", "run the explorer again, or check the `screen` key of the UI inventory member",
+	},
+	"APP_MAP_ENTRY_UNKNOWN": {
+		stageUI, "An entry of the record or of the app map plan names an app that is no app of the project.",
+		"entr{ies} for an unknown app", "name an app by its id, or declare the folder as an app in `ui.apps`",
+	},
+	"APP_MAP_FLOW_BROKEN": {
+		stageUI, "Two consecutive steps of a recorded flow have no recorded edge between them.",
+		"recorded flow{s} with a missing edge", "run the explorer again so the flow's screens are connected by edges",
+	},
+	"APP_MAP_FLOW_FILE_STALE": {
+		stageUI, "A recorded flow's replay file is missing or changed since it was recorded.",
+		"stale flow file{s}", "record the flow again, or restore the flow file",
+	},
+	"APP_MAP_ROUTE_UNKNOWN": {
+		stageUI, "A recorded screen's route is not in the stored list of the routes the code declares.",
+		"unknown recorded route{s}", "run `stele ui map routes` and the explorer again",
+	},
+	"APP_MAP_PLAN_INVALID": {
+		stageUI, "The app map plan breaks its format or links a requirement or scenario that does not exist.",
+		"invalid app map plan entr{ies}",
+		"fix openspec/app-map/plan.json; list what waits with `stele ui map approve --show`",
+	},
 	"UI_SURFACE_MISSING": {
 		stageLinkage, "An approved UI scope has no `@presents` anchor.", "UI scope{s} without a surface",
 		"add `@presents <ui-id>` above the flow, route collection, view, or catalog declaration",

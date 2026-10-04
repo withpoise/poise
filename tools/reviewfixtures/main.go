@@ -8,7 +8,7 @@
 //	go run ./tools/reviewfixtures --materialize DIR  # prepare the first fixture project in DIR
 //	go run ./tools/reviewfixtures --materialize DIR --project checkout-ui
 //	go run ./tools/reviewfixtures --materialize DIR --project bookshop
-//	go run ./tools/reviewfixtures --materialize DIR --project bookshop-ui
+//	go run ./tools/reviewfixtures --materialize DIR --project ride-hail
 package main
 
 import (

@@ -86,6 +86,9 @@ func subcommandOf(group string, rest []string) (string, []string, error) {
 	if len(rest) == 0 || !contains(known, rest[0]) {
 		return "", nil, err
 	}
+	if group == "ui" && rest[0] == "map" && len(rest) > 1 && contains(uiMapSubcommands, rest[1]) {
+		return "ui map " + rest[1], rest[2:], nil
+	}
 	return group + " " + rest[0], rest[1:], nil
 }
 

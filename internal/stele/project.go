@@ -147,6 +147,12 @@ type projectComposition struct {
 	// relying collects the requirements of every composed scope whose
 	// capability links resolve to a current capability or planned folder.
 	relying map[string][]IndexSpecLinkEnd
+	// dependencies lists the links from the requirements of every composed
+	// scope to the capabilities they rely on, for the app map's shared domain.
+	dependencies []appMapDependency
+	// specsReport is the report of the current specifications, kept when the
+	// app map loads its scopes.
+	specsReport *Report
 }
 
 // loadProjectVerifyInput loads what every scope's verification shares.
@@ -294,6 +300,7 @@ func (composition *projectComposition) scopeReview(scope ReviewScope) (ReviewSna
 		composition.relying = make(map[string][]IndexSpecLinkEnd)
 	}
 	projectCapabilityLinks(context.index, composition.relying)
+	composition.dependencies = append(composition.dependencies, projectDependencies(context.index)...)
 	full.SpecChanges = reviewSpecChanges(context)
 	attachReviewSources(&full, context)
 	return finalizeReview(full, ReviewSelection{}, composition.record, nil), context, nil

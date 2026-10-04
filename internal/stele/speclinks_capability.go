@@ -256,6 +256,27 @@ func projectCapabilityLinks(index Index, into map[string][]IndexSpecLinkEnd) {
 	}
 }
 
+// projectDependencies lists, from one scope's index, the links from each
+// requirement's capability to the capability of the requirement or the
+// capability it relies on.
+func projectDependencies(index Index) []appMapDependency {
+	dependencies := make([]appMapDependency, 0)
+	for _, requirement := range index.Requirements {
+		from := capabilityOf(requirement.Source.Path)
+		for _, link := range requirement.ReliesOn {
+			if link.Status == "linked" && link.Capability != "" {
+				dependencies = append(dependencies, appMapDependency{from: from, to: link.Capability})
+			}
+		}
+		for _, link := range requirement.ReliesOnCapabilities {
+			if link.Status == "linked" {
+				dependencies = append(dependencies, appMapDependency{from: from, to: link.Path})
+			}
+		}
+	}
+	return dependencies
+}
+
 // attachCapabilityLinks gives each capability and planned folder the
 // requirements that rely on it, ordered by scope with the current
 // specifications first and then changes by ID, then path, then line, each

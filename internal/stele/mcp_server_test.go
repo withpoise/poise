@@ -575,10 +575,10 @@ func TestMCPClientFetchesTheAppMap(t *testing.T) {
 		t.Fatalf("stele ui map = %d %q", code, stderr.String())
 	}
 	toolJSON, err := CanonicalAppMapJSON(output)
-	if err != nil || string(toolJSON) != stdout.String() || output.Counts.Flows != 2 {
+	if err != nil || string(toolJSON) != stdout.String() || output.Counts.Flows != 20 {
 		t.Fatalf("tool map differs from stele ui map --json: %v\n%s\n%s", err, toolJSON, stdout.String())
 	}
-	rejected := callMCPTool(t, session, "stele_get_app_map", map[string]any{"change": "reading-list"})
+	rejected := callMCPTool(t, session, "stele_get_app_map", map[string]any{"change": "accessible-rides"})
 	if !rejected.IsError || !strings.Contains(mcpResultText(t, rejected), `"change"`) {
 		t.Fatalf("an input field was accepted: %#v", rejected)
 	}

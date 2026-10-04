@@ -24,6 +24,16 @@ func uiCommand(command string, parsed options, stdout, stderr io.Writer) int {
 		return uiShowCommand(parsed, stdout, stderr)
 	case "ui map":
 		return uiMapCommand(parsed, stdout, stderr)
+	case "ui map check":
+		return uiMapCheckCommand(parsed, stdout, stderr)
+	case "ui map replay":
+		return uiMapReplayCommand(parsed, stdout, stderr)
+	case "ui map routes":
+		return uiMapRoutesCommand(parsed, stdout, stderr)
+	case "ui map normalize":
+		return uiMapNormalizeCommand(parsed, stdout, stderr)
+	case "ui map approve":
+		return uiMapApproveCommand(parsed, stdout, stderr)
 	case "ui catalog":
 		return uiCatalogCommand(parsed, stdout, stderr)
 	default:

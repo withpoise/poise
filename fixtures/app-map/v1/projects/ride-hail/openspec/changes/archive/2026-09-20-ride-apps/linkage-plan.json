@@ -1,0 +1,366 @@
+{
+  "schemaVersion": 2,
+  "changeId": "ride-apps",
+  "scenarios": {
+    "scn.appsdriveravailability.84b743a733e3": {
+      "evidence": [
+        {
+          "id": "scn.appsdriveravailability.84b743a733e3.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.appsdriverdocuments.fc0748320bed": {
+      "evidence": [
+        {
+          "id": "scn.appsdriverdocuments.fc0748320bed.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.appsdriverdocuments.e0fa726378a5": {
+      "evidence": [
+        {
+          "id": "scn.appsdriverdocuments.e0fa726378a5.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.appsdrivertriprequests.1d3f3d4c57c4": {
+      "evidence": [
+        {
+          "id": "scn.appsdrivertriprequests.1d3f3d4c57c4.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.appsdrivertriprequests.74bd1a9445f6": {
+      "evidence": [
+        {
+          "id": "scn.appsdrivertriprequests.74bd1a9445f6.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.appsdrivertriprequests.9d380fa329cd": {
+      "evidence": [
+        {
+          "id": "scn.appsdrivertriprequests.9d380fa329cd.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.appsrideraccount.e2dbad8ce9e2": {
+      "evidence": [
+        {
+          "id": "scn.appsrideraccount.e2dbad8ce9e2.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.appsrideraccount.0b7b800539da": {
+      "evidence": [
+        {
+          "id": "scn.appsrideraccount.0b7b800539da.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.appsriderbookride.c4ba084e34fb": {
+      "evidence": [
+        {
+          "id": "scn.appsriderbookride.c4ba084e34fb.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.appsriderbookride.2d5ba663b694": {
+      "evidence": [
+        {
+          "id": "scn.appsriderbookride.2d5ba663b694.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.appsriderbookride.59e0047dd655": {
+      "evidence": [
+        {
+          "id": "scn.appsriderbookride.59e0047dd655.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.appsriderfollowtrip.8ba0a94feacd": {
+      "evidence": [
+        {
+          "id": "scn.appsriderfollowtrip.8ba0a94feacd.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.appsriderfollowtrip.dc6c8b631925": {
+      "evidence": [
+        {
+          "id": "scn.appsriderfollowtrip.dc6c8b631925.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.appsriderfollowtrip.da726fe1db0d": {
+      "evidence": [
+        {
+          "id": "scn.appsriderfollowtrip.da726fe1db0d.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.appsriderratetrip.b7876487765b": {
+      "evidence": [
+        {
+          "id": "scn.appsriderratetrip.b7876487765b.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.appsriderratetrip.aa98a3a2d6a4": {
+      "evidence": [
+        {
+          "id": "scn.appsriderratetrip.aa98a3a2d6a4.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.appsridersafety.922b91c4854c": {
+      "evidence": [
+        {
+          "id": "scn.appsridersafety.922b91c4854c.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.appsridersafety.5ff371d597d0": {
+      "evidence": [
+        {
+          "id": "scn.appsridersafety.5ff371d597d0.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.appsridersupport.2764d80204fa": {
+      "evidence": [
+        {
+          "id": "scn.appsridersupport.2764d80204fa.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.appsridertriphistory.a07ec338d4cb": {
+      "evidence": [
+        {
+          "id": "scn.appsridertriphistory.a07ec338d4cb.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.appsridertriphistory.a8471e84f689": {
+      "evidence": [
+        {
+          "id": "scn.appsridertriphistory.a8471e84f689.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.domaindispatch.6c129660aa7e": {
+      "evidence": [
+        {
+          "id": "scn.domaindispatch.6c129660aa7e.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.domaindispatch.9e1f95337f25": {
+      "evidence": [
+        {
+          "id": "scn.domaindispatch.9e1f95337f25.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.domaindriveronboarding.a1a3b42d774f": {
+      "evidence": [
+        {
+          "id": "scn.domaindriveronboarding.a1a3b42d774f.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.domaindriveronboarding.4f648db0c2f2": {
+      "evidence": [
+        {
+          "id": "scn.domaindriveronboarding.4f648db0c2f2.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.domainratings.538e8301f7b4": {
+      "evidence": [
+        {
+          "id": "scn.domainratings.538e8301f7b4.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.domainratings.3adbbf8a2f4d": {
+      "evidence": [
+        {
+          "id": "scn.domainratings.3adbbf8a2f4d.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.domainsafety.675ad251c2e9": {
+      "evidence": [
+        {
+          "id": "scn.domainsafety.675ad251c2e9.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.domainsafety.4cb376408b41": {
+      "evidence": [
+        {
+          "id": "scn.domainsafety.4cb376408b41.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.domaintrips.9b2b99696356": {
+      "evidence": [
+        {
+          "id": "scn.domaintrips.9b2b99696356.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.domaintrips.491dbaae96ea": {
+      "evidence": [
+        {
+          "id": "scn.domaintrips.491dbaae96ea.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.opsadminapplications.203a80128636": {
+      "evidence": [
+        {
+          "id": "scn.opsadminapplications.203a80128636.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.opsadminapplications.86fa3dded1b0": {
+      "evidence": [
+        {
+          "id": "scn.opsadminapplications.86fa3dded1b0.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.opsadminlivetrips.22ab97fe3434": {
+      "evidence": [
+        {
+          "id": "scn.opsadminlivetrips.22ab97fe3434.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.opsadminlivetrips.f46b4c69e850": {
+      "evidence": [
+        {
+          "id": "scn.opsadminlivetrips.f46b4c69e850.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    },
+    "scn.opsadminzones.be9aa9d0c158": {
+      "evidence": [
+        {
+          "id": "scn.opsadminzones.be9aa9d0c158.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/ride-apps.test.ts"
+        }
+      ]
+    }
+  }
+}

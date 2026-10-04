@@ -21,12 +21,15 @@ func firstLink(behavior []AppMapBehavior) *AppMapBehavior {
 //
 // @implements req.appmap.49d74d102032
 func scopeGaps(project *appMapScope, state *uiScopeState, coverage UiDesignCoverage,
-	behavior []AppMapBehavior,
+	behavior []AppMapBehavior, area string,
 ) []AppMapGap {
 	gaps := make([]AppMapGap, 0)
 	scope, link := project.ref, firstLink(behavior)
 	add := func(kind, target, reason string) {
-		gaps = append(gaps, AppMapGap{Kind: kind, Scope: &scope, Target: target, Link: link, Reason: reason})
+		gaps = append(gaps, AppMapGap{
+			Kind: kind, Scope: &scope, Target: target, Link: link, Reason: reason,
+			area: area,
+		})
 	}
 	if state.current == nil {
 		add(gapInventoryMissing, state.scope.ID,
@@ -59,29 +62,71 @@ func scopeGaps(project *appMapScope, state *uiScopeState, coverage UiDesignCover
 
 // appendUnspecified lists the catalog screens that no screen of the map
 // matches, by key or by exact design locator and selector, as screens with
-// the status unspecified and as gaps. It returns the new screens and the
-// gaps with the new ones added.
+// the status unspecified.
 //
 // @implements req.appmap.49d74d102032
 func appendUnspecified(catalog *UiDesignCatalogV1, collected *appMapCollected, screens []AppMapScreen,
-	gaps []AppMapGap,
-) ([]AppMapScreen, []AppMapGap) {
+) []AppMapScreen {
 	known := make(map[string]bool, len(screens))
 	for _, screen := range screens {
 		known[screen.Key] = true
 	}
 	unspecified := make([]AppMapScreen, 0)
 	for _, entry := range catalog.Screens {
-		if known[entry.Key] || collected.designRefs[appMapDesignName(entry.Design.Locator, entry.Design.Selector)] {
-			continue
+		if !known[entry.Key] && !collected.designRefs[appMapDesignName(entry.Design.Locator, entry.Design.Selector)] {
+			unspecified = append(unspecified, catalogScreen(entry))
 		}
-		unspecified = append(unspecified, catalogScreen(entry))
-		gaps = append(gaps, AppMapGap{
-			Kind: gapUnspecifiedScreen, Target: entry.Key,
-			Reason: fmt.Sprintf("the design catalog lists screen %s, which no UI scope presents", entry.Key),
-		})
 	}
-	return unspecified, gaps
+	return unspecified
+}
+
+// gaps lists every gap of the map in canonical order: the gaps of each UI
+// scope, an unspecified-screen gap for each designed screen no scope
+// presents, the static routes no recorded screen names, and the specified
+// screens the current record lacks. Gaps are information only.
+//
+// @implements req.appmap.49d74d102032
+func (composer *appMapComposer) gaps() []AppMapGap {
+	gaps := slices.Clone(composer.collected.gaps)
+	for index := range gaps {
+		if app := appOfArea(composer.apps, gaps[index].area); app != nil {
+			gaps[index].App = app.id
+		}
+	}
+	for _, screen := range composer.screens {
+		switch {
+		case screen.Status == appMapUnspecified:
+			gaps = append(gaps, AppMapGap{
+				Kind: gapUnspecifiedScreen, Target: screen.Key,
+				Reason: fmt.Sprintf("the design catalog lists screen %s, which no UI scope presents", screen.Key),
+			})
+		case composer.current != nil && screen.Status == appMapSpecified && !screen.Recorded:
+			gaps = append(gaps, AppMapGap{
+				Kind: gapUnrecordedScreen, App: screen.App, Target: screen.Key, Link: firstLink(screen.Behavior),
+				Reason: fmt.Sprintf("the current record has no screen %s, which the specifications present",
+					screen.Key),
+			})
+		}
+	}
+	recorded := make(map[string]bool)
+	if composer.current != nil {
+		for _, screen := range composer.current.screens {
+			recorded[screen.Route] = true
+		}
+	}
+	if composer.input.routes != nil {
+		for _, route := range composer.input.routes.Routes {
+			if !recorded[route.Route] {
+				gaps = append(gaps, AppMapGap{
+					Kind: gapUnrecordedRoute, Target: route.Route,
+					Reason: fmt.Sprintf("the code declares the route %s in %s, which no recorded screen names",
+						route.Route, route.Source.Path),
+				})
+			}
+		}
+	}
+	sortGaps(gaps)
+	return gaps
 }
 
 // catalogScreen is a catalog entry as an unspecified screen: without an area

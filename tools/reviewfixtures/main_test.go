@@ -339,7 +339,7 @@ func TestCommittedAppMapFixtureIsCurrent(t *testing.T) {
 	// A copy in which the map was edited fails the check, naming the file.
 	repository := copyCorpora(t)
 	edited := filepath.Join(repository, filepath.FromSlash(appMapFixtureDirectory), "app-map.json")
-	if err := os.WriteFile(edited, bytes.Replace(committed, []byte(`"screens": 7`), []byte(`"screens": 8`), 1),
+	if err := os.WriteFile(edited, bytes.Replace(committed, []byte(`"screens": 30`), []byte(`"screens": 31`), 1),
 		0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -364,12 +364,15 @@ func mustRead(t *testing.T, path string) []byte {
 
 func TestAppMapFixtureProjectIsMaterializedAndItsScriptIsChecked(t *testing.T) {
 	repository := copyCorpora(t)
-	prepared := filepath.Join(t.TempDir(), "bookshop-ui")
-	if code := run([]string{"--materialize", prepared, "--project", "bookshop-ui"}, repository, io.Discard,
+	prepared := filepath.Join(t.TempDir(), "ride-hail")
+	if code := run([]string{"--materialize", prepared, "--project", "ride-hail"}, repository, io.Discard,
 		io.Discard); code != 0 {
-		t.Fatalf("materialize bookshop-ui = %d", code)
+		t.Fatalf("materialize ride-hail = %d", code)
 	}
-	for _, stored := range []string{"artifacts/ui/results.json", "artifacts/ui/catalog/catalog.json"} {
+	for _, stored := range []string{
+		"artifacts/ui/results.json", "artifacts/ui/catalog/catalog.json", "artifacts/ui/map/routes.json",
+		"artifacts/ui/map/replay/book-a-ride.json", "artifacts/ui/records/4f2a9c1/rider-home.png",
+	} {
 		if _, err := os.Stat(filepath.Join(prepared, filepath.FromSlash(stored))); err != nil {
 			t.Fatalf("the prepared project lacks %s: %v", stored, err)
 		}
@@ -378,7 +381,7 @@ func TestAppMapFixtureProjectIsMaterializedAndItsScriptIsChecked(t *testing.T) {
 	if err := materializeAppMap(directory, "absent", t.TempDir()); !errors.Is(err, errUnknownProject) {
 		t.Fatalf("an unknown project = %v", err)
 	}
-	if err := materializeAppMap(t.TempDir(), "bookshop-ui", t.TempDir()); err == nil {
+	if err := materializeAppMap(t.TempDir(), "ride-hail", t.TempDir()); err == nil {
 		t.Fatal("a missing fixture.json was materialized")
 	}
 	if _, err := generateAppMaps(t.TempDir()); err == nil {

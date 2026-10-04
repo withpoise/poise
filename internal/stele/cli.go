@@ -140,8 +140,12 @@ Exit codes:
 `
 
 type options struct {
-	root          string
-	changeID      string
+	root     string
+	changeID string
+	// mapFlow is the recorded flow `ui map replay --flow` names, and mapChange
+	// the change `ui map normalize --change` names.
+	mapFlow       string
+	mapChange     string
 	stage         string
 	reportPath    string
 	evidencePath  string
@@ -707,7 +711,8 @@ func registerCommandFlags(flags *flag.FlagSet, command string, parsed *options) 
 	case "artifacts push", "artifacts url":
 		registerArtifactFlags(flags, parsed)
 		return
-	case "ui ids", "ui approve", "ui discover", "ui capture", "ui show", "ui map", "ui catalog":
+	case "ui ids", "ui approve", "ui discover", "ui capture", "ui show", "ui map", "ui catalog", "ui map check",
+		"ui map replay", "ui map routes", "ui map normalize", "ui map approve":
 		if registerUIFlags(flags, command, parsed) {
 			return
 		}
@@ -795,7 +800,13 @@ func registerUIFlags(flags *flag.FlagSet, command string, parsed *options) bool 
 	case "ui map":
 		flags.StringVar(&parsed.outputPath, "output-file", "", "app map path")
 		return true
-	case "ui catalog":
+	case "ui catalog", "ui map check", "ui map routes", "ui map normalize":
+		return true
+	case "ui map replay":
+		flags.StringVar(&parsed.mapFlow, "flow", "", "the recorded flow to replay")
+		return true
+	case "ui map approve":
+		registerApproveFlags(flags, parsed)
 		return true
 	case "ui approve":
 		flags.BoolVar(&parsed.all, "all", false, "select every pending UI mapping")

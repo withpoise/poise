@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "scope": "ui.appsridertriphistory.0771cb3e0010",
+  "provider": "file",
+  "providerVersion": "1.0.0",
+  "revision": "design v2",
+  "members": [
+    {
+      "key": "home",
+      "kind": "checkpoint",
+      "order": 1,
+      "title": "Home",
+      "sourceDigest": "sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f",
+      "screen": "rider-home",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/rider-home-light.png",
+          "digest": "sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f"
+        }
+      },
+      "elements": {
+        "chip": 3,
+        "icon": 5,
+        "image": 1,
+        "input": 1,
+        "list-item": 2,
+        "text": 8
+      }
+    },
+    {
+      "key": "history",
+      "kind": "checkpoint",
+      "order": 2,
+      "title": "Trip history",
+      "sourceDigest": "sha256:ac707ee3944a5095bc38d535f7acd092eeeb041b5e90ad704e709f0358af2d15",
+      "screen": "rider-history",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/rider-history-light.png",
+          "digest": "sha256:ac707ee3944a5095bc38d535f7acd092eeeb041b5e90ad704e709f0358af2d15"
+        }
+      },
+      "elements": {
+        "icon": 8,
+        "input": 1,
+        "list-item": 5,
+        "text": 15
+      }
+    },
+    {
+      "key": "trip-detail",
+      "kind": "checkpoint",
+      "order": 3,
+      "title": "Trip detail",
+      "sourceDigest": "sha256:d1e358a445a139f4d55bff0493856aee8ebdb4a336e2b540f223a04e90c259c4",
+      "screen": "rider-trip-detail",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/rider-trip-detail-light.png",
+          "digest": "sha256:d1e358a445a139f4d55bff0493856aee8ebdb4a336e2b540f223a04e90c259c4"
+        }
+      },
+      "elements": {
+        "button": 1,
+        "icon": 4,
+        "image": 1,
+        "list-item": 3,
+        "text": 7
+      }
+    }
+  ],
+  "digest": "sha256:6fa48c56c19cf1ba3095e0e92bb7865e770871dadf735abc92a0806b4117899e"
+}

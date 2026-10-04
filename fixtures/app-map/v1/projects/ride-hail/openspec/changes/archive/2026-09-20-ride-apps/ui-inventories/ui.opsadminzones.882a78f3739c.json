@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "scope": "ui.opsadminzones.882a78f3739c",
+  "provider": "file",
+  "providerVersion": "1.0.0",
+  "revision": "design v2",
+  "members": [
+    {
+      "key": "zones",
+      "kind": "screen",
+      "title": "Service zones",
+      "sourceDigest": "sha256:f0c88b0e9291455bd2d7e82aada768525c043c20ef0fba292b5caa39dd5f4186",
+      "screen": "admin-zones",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/admin-zones-light.png",
+          "digest": "sha256:f0c88b0e9291455bd2d7e82aada768525c043c20ef0fba292b5caa39dd5f4186"
+        }
+      },
+      "elements": {
+        "button": 1,
+        "icon": 3,
+        "image": 1,
+        "list-item": 3,
+        "text": 11
+      }
+    }
+  ],
+  "digest": "sha256:e3270875664d206d3cb6abb91e04446e0890e6cfb63aaf450c4a5df97b9ad9a1"
+}

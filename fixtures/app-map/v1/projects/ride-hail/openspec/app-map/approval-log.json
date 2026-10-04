@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 2,
+  "decisions": [
+    {
+      "id": "sha256:9455c0cbfdce7ff6075d1f9d1388e1a5b03e1a5581f75d6740031ba3feb474b9",
+      "kind": "app-map",
+      "reviewer": "Fixture Reviewer",
+      "date": "2026-10-04",
+      "via": "agent-confirmed",
+      "scope": {
+        "kind": "map",
+        "id": "map"
+      },
+      "reviewDigest": "sha256:49f795c7177e143acca357f282cc0d6d069cf9f1c071908765683a6ac3eb1122",
+      "entries": [
+        {
+          "id": "app:apps/sandbox",
+          "outcome": "approved",
+          "digest": "sha256:3d172674930b1c71ae7103cff88374f00a58d2648a5ff08edccc46fbfb16c837"
+        },
+        {
+          "id": "journey:book-a-ride",
+          "outcome": "approved",
+          "digest": "sha256:3bd03e2225aeb674e67ae6a334f13903dd0936369c0f7e661870b2617540cfce"
+        },
+        {
+          "id": "entry:admin:admin-live-trips",
+          "outcome": "approved",
+          "digest": "sha256:21d8aca0356088d67b5e6f90110ee4d323e39497a35f1afc17778e4dc8914c04"
+        }
+      ]
+    }
+  ]
+}

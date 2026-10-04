@@ -1,0 +1,10 @@
+# Replay script of the flow rate-a-trip (invented fixture).
+name: rate-a-trip
+title: Rate a finished trip
+steps:
+  - screen: rider-driver-arriving
+    do: open the running trip
+  - screen: rider-trip-complete
+    do: wait for the trip to end
+  - screen: rider-rate-driver
+    do: tap Rate

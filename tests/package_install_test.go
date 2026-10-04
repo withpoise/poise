@@ -546,9 +546,10 @@ func TestPublicSourceAndPackageContainNoProductPresentation(t *testing.T) {
 		}
 	}
 	for _, name := range []string{
-		"app-map.json", "fixture.json", "projects/bookshop-ui/stele.config.json",
-		"projects/bookshop-ui/scripts/ui-adapter.mjs", "projects/bookshop-ui/design/shelf-light.png",
-		"projects/bookshop-ui/openspec/changes/reading-list/ui-verification-plan.json",
+		"app-map.json", "fixture.json", "projects/ride-hail/stele.config.json",
+		"projects/ride-hail/scripts/ui-adapter.mjs", "projects/ride-hail/design/rider-home-light.png",
+		"projects/ride-hail/openspec/app-map/record.jsonl",
+		"projects/ride-hail/openspec/changes/accessible-rides/ui-verification-plan.json",
 	} {
 		if !packedPaths["fixtures/app-map/v1/"+name] {
 			t.Errorf("the packed package lacks the app map fixture %s", name)

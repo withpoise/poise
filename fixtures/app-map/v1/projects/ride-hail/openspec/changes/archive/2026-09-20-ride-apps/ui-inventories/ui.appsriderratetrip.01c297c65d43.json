@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "scope": "ui.appsriderratetrip.01c297c65d43",
+  "provider": "file",
+  "providerVersion": "1.0.0",
+  "revision": "design v2",
+  "members": [
+    {
+      "key": "driver-arriving",
+      "kind": "checkpoint",
+      "order": 1,
+      "title": "Driver arriving",
+      "sourceDigest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024",
+      "screen": "rider-driver-arriving",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/rider-driver-arriving-light.png",
+          "digest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024"
+        }
+      },
+      "elements": {
+        "button": 3,
+        "icon": 1,
+        "image": 1,
+        "text": 4
+      }
+    },
+    {
+      "key": "trip-complete",
+      "kind": "checkpoint",
+      "order": 2,
+      "title": "Trip complete",
+      "sourceDigest": "sha256:39e1277cf113e8bc71039713bb8c01aef874c17fabba323e619c89b7f273f2ef",
+      "screen": "rider-trip-complete",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/rider-trip-complete-light.png",
+          "digest": "sha256:39e1277cf113e8bc71039713bb8c01aef874c17fabba323e619c89b7f273f2ef"
+        }
+      },
+      "elements": {
+        "button": 2,
+        "icon": 1,
+        "image": 1,
+        "text": 4
+      }
+    },
+    {
+      "key": "rate-driver",
+      "kind": "checkpoint",
+      "order": 3,
+      "title": "Rate your driver",
+      "sourceDigest": "sha256:1e54c002f6a0e4f88b4e5438efa390c4cd4b7e250c2e9078ef3d805d105339fb",
+      "screen": "rider-rate-driver",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/rider-rate-driver-light.png",
+          "digest": "sha256:1e54c002f6a0e4f88b4e5438efa390c4cd4b7e250c2e9078ef3d805d105339fb"
+        }
+      },
+      "elements": {
+        "button": 1,
+        "chip": 4,
+        "icon": 6,
+        "input": 1,
+        "text": 3
+      }
+    }
+  ],
+  "digest": "sha256:b21e7f6478834df9f1053cad3449e163255f7040b8dc2a5c2305df115bc890ed"
+}

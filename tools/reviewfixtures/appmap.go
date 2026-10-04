@@ -21,7 +21,13 @@ const appMapFixtureDirectory = "fixtures/app-map/v1"
 type appMapScript struct {
 	Project string       `json:"project"`
 	Commit  commitScript `json:"commit"`
-	UI      []struct {
+	// Copy lists the files placed before the commands run, such as the images
+	// a record's captures name under artifacts/ui/.
+	Copy []struct {
+		From string `json:"from"`
+		To   string `json:"to"`
+	} `json:"copy"`
+	UI []struct {
 		Arguments []string `json:"args"`
 		Exit      int      `json:"exit"`
 	} `json:"ui"`
@@ -112,6 +118,19 @@ func prepareAppMap(directory string, fixture appMapScript, root string) error {
 	}
 	if _, err := commit(root, fixture.Commit); err != nil {
 		return err
+	}
+	for _, file := range fixture.Copy {
+		content, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(file.From)))
+		if err != nil {
+			return err
+		}
+		target := filepath.Join(root, filepath.FromSlash(file.To))
+		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+			return err
+		}
+		if err := os.WriteFile(target, content, 0o644); err != nil {
+			return err
+		}
 	}
 	for _, command := range fixture.UI {
 		var output bytes.Buffer

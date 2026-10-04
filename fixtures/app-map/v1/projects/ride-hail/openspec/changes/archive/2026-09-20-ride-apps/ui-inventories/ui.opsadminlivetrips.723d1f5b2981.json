@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "scope": "ui.opsadminlivetrips.723d1f5b2981",
+  "provider": "file",
+  "providerVersion": "1.0.0",
+  "revision": "design v2",
+  "members": [
+    {
+      "key": "live-trips",
+      "kind": "checkpoint",
+      "order": 1,
+      "title": "Live trips board",
+      "sourceDigest": "sha256:8a2a824c360a84d38bc8e12cc53410188c8cdb784691f3e8e4dfe8b1e5c17b60",
+      "screen": "admin-live-trips",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/admin-live-trips-light.png",
+          "digest": "sha256:8a2a824c360a84d38bc8e12cc53410188c8cdb784691f3e8e4dfe8b1e5c17b60"
+        }
+      },
+      "elements": {
+        "button": 1,
+        "image": 1,
+        "input": 1,
+        "list-item": 6,
+        "text": 33
+      }
+    },
+    {
+      "key": "trip",
+      "kind": "checkpoint",
+      "order": 2,
+      "title": "Trip detail",
+      "sourceDigest": "sha256:fa1b4826b7db6a6a2a05c5dc3d713ee993cb5ffe636d07dc026822fba6934318",
+      "screen": "admin-trip",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/admin-trip-light.png",
+          "digest": "sha256:fa1b4826b7db6a6a2a05c5dc3d713ee993cb5ffe636d07dc026822fba6934318"
+        }
+      },
+      "elements": {
+        "button": 2,
+        "icon": 4,
+        "image": 1,
+        "list-item": 4,
+        "text": 13
+      }
+    },
+    {
+      "key": "reassign",
+      "kind": "checkpoint",
+      "order": 3,
+      "title": "Reassign driver",
+      "sourceDigest": "sha256:e51d20ee01e0066e282a1d09985d0b56988e33153d0f70cada57d445ffcd368c",
+      "screen": "admin-reassign",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/admin-reassign-light.png",
+          "digest": "sha256:e51d20ee01e0066e282a1d09985d0b56988e33153d0f70cada57d445ffcd368c"
+        }
+      },
+      "elements": {
+        "button": 3,
+        "icon": 2,
+        "input": 1,
+        "list-item": 5,
+        "text": 26
+      }
+    }
+  ],
+  "digest": "sha256:ecb1dbc589683ed909dfae3bcf589177a764c14f2c1c7eb70efcd7d529156a70"
+}

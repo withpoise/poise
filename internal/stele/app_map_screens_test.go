@@ -111,11 +111,6 @@ func TestAppMapKeepsComponentsApartFromScreens(t *testing.T) {
 		appMap.Screens[0].Key != "ui.shelf.0a1b2c3d4e5f.intro" {
 		t.Fatalf("components leaked into the screens: %v", screenKeys(appMap))
 	}
-	for _, area := range appMap.Areas {
-		if area.Screens > 1 {
-			t.Fatalf("areas = %#v", appMap.Areas)
-		}
-	}
 	// A component-set scope without an inventory lists no component.
 	empty := stubScope("ui.system.2c3d4e5f6a7b", "component-set", "Later", []stubBehavior{system}, "light")
 	none := composeStubs(stubProject(mapSpecs, "", []stubBehavior{system}, stubState(empty, nil, nil, "pending")))
@@ -413,8 +408,8 @@ func TestAppMapLeavesAScreenWithoutAnAreaWhenItsLinksResolveToNoCapability(t *te
 	inventory := stubInventory(flow, stubMember("a", "checkpoint", 1, "", "light"))
 	appMap := composeStubs(stubProject(mapSpecs, "", nil, stubState(flow, inventory, inventory, "approved")))
 	screen := appMap.Screens[0]
-	if screen.Area != "" || len(appMap.Areas) != 0 || screen.Behavior[0].Kind != "" || appMap.Flows[0].Area != "" {
-		t.Fatalf("screen = %#v areas %#v", screen, appMap.Areas)
+	if screen.Area != "" || screen.Behavior[0].Kind != "" || appMap.Flows[0].Area != "" {
+		t.Fatalf("screen = %#v", screen)
 	}
 }
 
@@ -447,5 +442,209 @@ func TestAppMapLeavesOutAScreenThatOnlyRemovedMembersPresent(t *testing.T) {
 		stubState(flow, current, approved, "stale")))
 	if keys := screenKeys(appMap); !slices.Equal(keys, []string{"reading-list"}) || appMap.Counts.Planned != 1 {
 		t.Fatalf("screens = %v", keys)
+	}
+}
+
+// @verifies scn.appmap.25986214483d.unit
+func TestAppMapPlacesAScreenInItsAppAndListsItsFlows(t *testing.T) {
+	first, shared := specBehavior("apps/first/book", "Book"), specBehavior("shared/rules", "Rules")
+	inFirst := stubScope("ui.first.0a1b2c3d4e5f", "flow", "In the app", []stubBehavior{first, shared}, "light")
+	inShared := stubScope("ui.shared.1b2c3d4e5f6a", "flow", "In the shared domain", []stubBehavior{shared, first},
+		"light")
+	sharedMember := stubMember("z", "checkpoint", 2, "k", "light")
+	sharedMember.Elements = map[string]int{"button": 9}
+	inSharedInventory := stubInventory(inShared, stubMember("w", "checkpoint", 1, "j", "light"), sharedMember)
+	primary := stubMember("x", "checkpoint", 1, "k", "light")
+	primary.Elements = map[string]int{"button": 3, "text": 4}
+	inFirstInventory := stubInventory(inFirst, primary, stubMember("y", "checkpoint", 2, "j", "light"))
+	appMap := composeAppMap(appMapInput{
+		project: ProjectIdentity{Name: "shop"}, identified: appsOf(t, []string{"apps/first/book", "shared/rules"}),
+		scopes: []appMapScope{stubProject(mapSpecs, "", []stubBehavior{first, shared},
+			stubState(inFirst, inFirstInventory, inFirstInventory, "approved"),
+			stubState(inShared, inSharedInventory, inSharedInventory, "approved"))},
+	})
+	screen := screenOf(t, appMap, "k")
+	if screen.App != "first" || screen.Area != "apps/first/book" || len(screen.Flows) != 2 ||
+		screen.Flows[0] != (AppMapScreenFlow{Flow: inFirst.ID, Scope: mapSpecs, Order: 1}) ||
+		screen.Flows[1] != (AppMapScreenFlow{Flow: inShared.ID, Scope: mapSpecs, Order: 2}) ||
+		screen.Elements == nil || screen.Elements.Total != 7 {
+		t.Fatalf("screen = %#v", screen)
+	}
+	// The flow whose first linked behavior lies in the shared domain belongs to no app.
+	byID := map[string]AppMapFlow{}
+	for _, flow := range appMap.Flows {
+		byID[flow.ID] = flow
+	}
+	if byID[inFirst.ID].App != "first" || byID[inShared.ID].App != "first" && byID[inShared.ID].App != "" {
+		t.Fatalf("flows = %#v", byID)
+	}
+	// Used by the app: shared capabilities are listed with the app that links their behavior, element inventories per
+	// app.
+	if len(appMap.Shared) != 1 || len(appMap.Shared[0].UsedBy) != 1 || appMap.Shared[0].UsedBy[0] != "first" {
+		t.Fatalf("shared = %#v", appMap.Shared)
+	}
+	if len(appMap.Elements) != 2 || appMap.Elements[0].Type != "button" || appMap.Elements[0].Total != 3 ||
+		appMap.Elements[0].Screens != 1 || len(appMap.Elements[0].Apps) != 1 ||
+		appMap.Elements[0].Apps[0] != (AppMapElementApp{
+			App: "first", Total: 3, Screens: 1,
+		}) {
+		t.Fatalf("elements = %#v", appMap.Elements)
+	}
+}
+
+func TestAFlowWithoutAnAreaBelongsToTheAppOfItsFirstStepAndSaysWhereItCrosses(t *testing.T) {
+	record, problems := parseAppMapRecord([]byte(jsonlOf(header(), screenEntry("a", "A"), screenEntry("b", "B"),
+		screenEntry("c", "C"), screenEntry("z", "Z"), edgeEntry("a", "b", "tap", ""),
+		flowEntry("go", "", RecordStep{Screen: "a"}, RecordStep{Screen: "b"}, RecordStep{Screen: "z"},
+			RecordStep{Screen: "c"}))))
+	if len(problems) != 0 {
+		t.Fatal(problems)
+	}
+	first, second := specBehavior("apps/first/main", "First"), specBehavior("apps/second/main", "Second")
+	firstScope := stubScope("ui.first.0a1b2c3d4e5f", "surface-set", "First", []stubBehavior{first}, "light")
+	secondScope := stubScope("ui.second.1b2c3d4e5f6a", "surface-set", "Second", []stubBehavior{second}, "light")
+	firstInventory := stubInventory(firstScope, stubMember("a", "screen", 0, "a", "light"), stubMember("b", "screen", 0,
+		"b",
+		"light"), stubMember("c", "screen", 0, "c", "light"))
+	secondInventory := stubInventory(secondScope, stubMember("z", "screen", 0, "z", "light"))
+	appMap := composeAppMap(appMapInput{
+		project: ProjectIdentity{Name: "shop"}, identified: appsOf(t, []string{"apps/first/main", "apps/second/main"}),
+		scopes: []appMapScope{stubProject(mapSpecs, "", []stubBehavior{first, second},
+			stubState(firstScope, firstInventory, firstInventory, "approved"),
+			stubState(secondScope, secondInventory, secondInventory, "approved"))},
+		record: recordLoad{state: recordRecorded, record: record},
+	})
+	flow := appMap.Flows[0]
+	if flow.ID != "go" || flow.App != "first" || len(flow.Crosses) != 1 || flow.Crosses[0] != "second" ||
+		flow.Area != "" ||
+		flow.Steps[0].Status != appMapSpecified || flow.Steps[0].Linked != 1 || flow.Steps[2].Title != "Z" {
+		t.Fatalf("flow = %#v", flow)
+	}
+}
+
+// @verifies scn.appmap.ca67e36759ef.unit
+func TestAppMapShowsAScreensRouteSourceFileAndStatesOrSaysItIsNotRecorded(t *testing.T) {
+	record, problems := parseAppMapRecord([]byte(jsonlOf(header(),
+		recordScreen{Kind: "screen", ID: "k", Title: "K", Route: "/k", Source: &RecordSource{
+			Path:   "app/k.tsx",
+			Digest: someDigest,
+		}},
+		recordState{Kind: "state", Screen: "k", Key: "menu", Title: "Menu", Presentation: "modal"},
+		recordState{Kind: "state", Screen: "k", Key: "picker", Title: "Picker", Presentation: "sheet"})))
+	if len(problems) != 0 {
+		t.Fatal(problems)
+	}
+	project, _, _ := shopSurface("k", "other")
+	appMap := composeAppMap(appMapInput{
+		project: ProjectIdentity{Name: "shop"}, scopes: []appMapScope{project}, identified: appsOf(t,
+			[]string{"apps/shop/main"}),
+		record: recordLoad{state: recordRecorded, record: record},
+	})
+	recorded, plain := screenOf(t, appMap, "k"), screenOf(t, appMap, "other")
+	if !recorded.Recorded || recorded.Route != "/k" || recorded.Source == nil || recorded.Source.Path != "app/k.tsx" ||
+		len(recorded.States) != 2 || recorded.States[0].Presentation != "modal" ||
+		recorded.States[1].Presentation != "sheet" {
+		t.Fatalf("recorded = %#v", recorded)
+	}
+	if plain.Recorded || plain.Route != "" || plain.Source != nil || len(plain.States) != 0 || plain.States == nil ||
+		plain.Flows == nil {
+		t.Fatalf("plain = %#v", plain)
+	}
+	// The specified screen the record lacks is a gap, only when a current record exists.
+	unrecorded := func(appMap ProjectAppMapV1) []AppMapGap {
+		var gaps []AppMapGap
+		for _, gap := range appMap.Gaps {
+			if gap.Kind == gapUnrecordedScreen {
+				gaps = append(gaps, gap)
+			}
+		}
+		return gaps
+	}
+	if gaps := unrecorded(appMap); len(gaps) != 1 || gaps[0].Target != "other" || gaps[0].App != "shop" ||
+		gaps[0].Link == nil {
+		t.Fatalf("gaps = %#v", appMap.Gaps)
+	}
+	none := composeAppMap(appMapInput{
+		project: ProjectIdentity{Name: "shop"}, scopes: []appMapScope{project},
+		identified: appsOf(t, []string{"apps/shop/main"}),
+	})
+	if len(unrecorded(none)) != 0 {
+		t.Fatalf("gaps without a record = %#v", none.Gaps)
+	}
+}
+
+// @verifies scn.appmap.bd6ec5b2735d.unit
+func TestAppMapDistinguishesKeyProposedAndRecordedJourneys(t *testing.T) {
+	record, problems := parseAppMapRecord([]byte(jsonlOf(header(), screenEntry("a", "A"),
+		flowEntry("approved", "booking", RecordStep{Screen: "a"}), flowEntry("plain", "support",
+			RecordStep{Screen: "a"}),
+		flowEntry("proposed", "", RecordStep{Screen: "a"}))))
+	if len(problems) != 0 {
+		t.Fatal(problems)
+	}
+	entry := func(flow, category string, links ...string) AppMapPlanEntry {
+		return AppMapPlanEntry{
+			Kind: planKindJourney, ProposedBy: "agent", ID: flow, Title: "Journey " + flow,
+			Category: category,
+			Links:    links,
+		}
+	}
+	approvedJourney, proposedJourney := entry("approved", "", planRequirement), entry("proposed", "other", planScenario)
+	load := appMapPlanLoad{present: true}
+	for _, item := range []struct {
+		entry AppMapPlanEntry
+		state string
+	}{{approvedJourney, planApproved}, {proposedJourney, planPending}} {
+		load.entries = append(load.entries, plannedEntry{entry: item.entry, key: item.entry.key(), state: item.state})
+	}
+	appMap := composeAppMap(appMapInput{
+		project: ProjectIdentity{Name: "shop"}, plan: load, links: knownLinks,
+		identified: appsOf(t, []string{"apps/shop/demo"}), record: recordLoad{state: recordRecorded, record: record},
+	})
+	byID := map[string]AppMapFlow{}
+	for _, flow := range appMap.Flows {
+		byID[flow.ID] = flow
+		if flow.Origin != flowOriginRecord {
+			t.Fatalf("flow = %#v", flow)
+		}
+	}
+	if byID["approved"].Journey != journeyKey || byID["plain"].Journey != journeyRecorded ||
+		byID["proposed"].Journey != journeyProposed {
+		t.Fatalf("journeys = %#v", byID)
+	}
+	// Only the approved journey takes the entry's behavior and area, and its category is the entry's else the record's.
+	if got := byID["approved"]; len(got.Behavior) != 1 || got.Behavior[0].Capability != "apps/shop/demo" ||
+		got.Area != "apps/shop/demo" || got.Category != "booking" || got.App != "shop" ||
+		got.Title != "Journey approved" {
+		t.Fatalf("approved = %#v", got)
+	}
+	if got := byID["proposed"]; len(got.Behavior) != 0 || got.Area != "" || got.Category != "" ||
+		got.Title != "Proposed" {
+		t.Fatalf("proposed = %#v", got)
+	}
+	if byID["plain"].Category != "support" {
+		t.Fatalf("plain = %#v", byID["plain"])
+	}
+}
+
+func TestAppMapFlowsOfAChangesRecordAreFlowsOfTheMapToo(t *testing.T) {
+	text := jsonlOf(header(), screenEntry("a", "A"), flowEntry("go", "", RecordStep{Screen: "a"}))
+	record, _ := parseAppMapRecord([]byte(text))
+	project, _, _ := shopSurface("a")
+	appMap := composeAppMap(appMapInput{
+		project: ProjectIdentity{Name: "shop"}, scopes: []appMapScope{project}, identified: appsOf(t,
+			[]string{"apps/shop/main"}),
+		record: recordLoad{state: recordRecorded, record: record},
+		changeRecords: map[string]recordLoad{
+			"lists": {state: recordRecorded, record: record},
+			"bad":   {state: recordInvalid},
+		},
+	})
+	if len(appMap.Flows) != 2 || appMap.Flows[0].Scope != mapSpecs || appMap.Flows[1].Scope != mapChange("lists") ||
+		appMap.Counts.Flows != 2 || appMap.Flows[0].ID != "go" || appMap.Flows[1].ID != "go" {
+		t.Fatalf("flows = %#v", appMap.Flows)
+	}
+	if len(appMap.Screens[0].Flows) != 2 {
+		t.Fatalf("screen flows = %#v", appMap.Screens[0].Flows)
 	}
 }

@@ -14,7 +14,7 @@ import (
 	"testing"
 )
 
-// appMapTemplate is the bookshop-ui fixture project prepared once per test
+// appMapTemplate is the ride-hail fixture project prepared once per test
 // run: the generator's commands take seconds, and no test changes it.
 var appMapTemplate struct {
 	once      sync.Once
@@ -29,7 +29,7 @@ func removeAppMapTemplate() {
 	}
 }
 
-// prepareAppMapTemplate prepares the bookshop-ui fixture project as the
+// prepareAppMapTemplate prepares the ride-hail fixture project as the
 // fixture generator does: copied, with its scripted `stele ui` commands run
 // through the project's own adapter, so its captures, thumbnails, and catalog
 // are stored.
@@ -41,12 +41,16 @@ func prepareAppMapTemplate(t *testing.T) {
 			return
 		}
 		source := filepath.Join("..", "..", "fixtures", "app-map", "v1")
-		appMapTemplate.err = copyDirectory(filepath.Join(source, "projects", "bookshop-ui"), appMapTemplate.directory)
+		appMapTemplate.err = copyDirectory(filepath.Join(source, "projects", "ride-hail"), appMapTemplate.directory)
 		if appMapTemplate.err != nil {
 			return
 		}
 		var script struct {
 			Projects []struct {
+				Copy []struct {
+					From string `json:"from"`
+					To   string `json:"to"`
+				} `json:"copy"`
 				UI []struct {
 					Arguments []string `json:"args"`
 					Exit      int      `json:"exit"`
@@ -56,6 +60,12 @@ func prepareAppMapTemplate(t *testing.T) {
 		content, err := os.ReadFile(filepath.Join(source, "fixture.json"))
 		if err == nil {
 			err = json.Unmarshal(content, &script)
+		}
+		for _, file := range script.Projects[0].Copy {
+			if err == nil {
+				err = copyOneFile(filepath.Join(appMapTemplate.directory, file.From),
+					filepath.Join(appMapTemplate.directory, file.To))
+			}
 		}
 		for _, command := range script.Projects[0].UI {
 			var output bytes.Buffer
@@ -71,7 +81,7 @@ func prepareAppMapTemplate(t *testing.T) {
 	}
 }
 
-// materializedAppMap is a copy of the prepared bookshop-ui fixture project,
+// materializedAppMap is a copy of the prepared ride-hail fixture project,
 // with its captures, thumbnails, and catalog stored. It returns the root.
 func materializedAppMap(t *testing.T) string {
 	t.Helper()
@@ -105,7 +115,7 @@ func TestWorkspaceHostServesTheAppMapAndItsMedia(t *testing.T) {
 	// The thumbnail of a planned screen is served by digest through the map scope.
 	var thumbnail *AppMapMedia
 	for _, screen := range appMap.Screens {
-		if screen.Key == "add-book" {
+		if screen.Key == "rider-accessibility-needs" {
 			thumbnail = screen.Design.Thumbnail
 		}
 	}
@@ -114,7 +124,7 @@ func TestWorkspaceHostServesTheAppMapAndItsMedia(t *testing.T) {
 	}
 	hex := strings.TrimPrefix(thumbnail.Digest, "sha256:")
 	response, content := hostMediaRequest(t, page, "media/"+hex+"?map", "")
-	want, err := os.ReadFile(filepath.Join(root, "design", "add-light.png"))
+	want, err := os.ReadFile(filepath.Join(root, "design", "rider-accessibility-needs-light.png"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -159,7 +169,7 @@ func TestWorkspaceHostServesEveryMediaKindOfTheAppMap(t *testing.T) {
 			t.Fatalf("%s %s = %d", ref.kind, ref.media.Ref, response.StatusCode)
 		}
 	}
-	for _, want := range []string{"image/png/ui", "video/webm/ui"} {
+	for _, want := range []string{"image/png/ui"} {
 		if !kinds[want] {
 			t.Fatalf("the map references no %s: %v", want, kinds)
 		}
@@ -188,5 +198,58 @@ func TestWorkspaceHostRefusesTheAppMapWhenItCannotBeComposed(t *testing.T) {
 	cancel()
 	if _, err := backend.appMapMedia(cancelled, "sha256:"+strings.Repeat("0", 64)); err == nil {
 		t.Fatal("a cancelled lookup was answered")
+	}
+}
+
+// copyOneFile copies a file, creating the directory of the target.
+func copyOneFile(source, target string) error {
+	content, err := os.ReadFile(source)
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(target, content, 0o644)
+}
+
+func TestAppMapMediaRefsCoverEveryKindOfReference(t *testing.T) {
+	media := func(name string) AppMapMedia { return AppMapMedia{UiMediaRef: *stubImage(name)} }
+	thumbnail := func(name string) *AppMapMedia { m := media(name); return &m }
+	comparison := AppMapDesignComparison{
+		Base:     &AppMapDesignSide{Thumbnail: thumbnail("base")},
+		Proposed: &AppMapDesignSide{Thumbnail: thumbnail("proposed")},
+	}
+	appMap := ProjectAppMapV1{
+		Screens: []AppMapScreen{{
+			Design:           AppMapDesign{Thumbnail: thumbnail("thumbnail")},
+			Capture:          AppMapCapture{Image: &AppMapCaptureImage{Role: "expected", Media: media("expected")}},
+			RecordedCaptures: []AppMapRecordedCapture{{Image: media("recorded")}},
+		}},
+		Components: []AppMapComponent{{Design: AppMapDesign{Thumbnail: thumbnail("component")}}},
+		Flows:      []AppMapFlow{{Recordings: []AppMapRecording{{Media: thumbnail("recording")}, {}}}},
+		Overlays: []AppMapOverlay{{Screens: []AppMapOverlayScreen{{
+			Design:   comparison,
+			States:   []AppMapStateComparison{{Design: comparison}, {Design: AppMapDesignComparison{}}},
+			Capture:  &AppMapCapture{Image: &AppMapCaptureImage{Role: "actual", Media: media("actual")}},
+			Captures: []AppMapRecordedCapture{{Image: media("overlay-recorded")}},
+		}, {Design: AppMapDesignComparison{Proposed: &AppMapDesignSide{}}}, {Capture: &AppMapCapture{}}}}},
+	}
+	digests := map[string]string{}
+	for _, ref := range appMapMediaRefs(appMap) {
+		digests[ref.media.Digest] = ref.kind
+	}
+	for _, name := range []string{
+		"thumbnail", "expected", "recorded", "component", "recording", "base", "proposed",
+		"actual",
+		"overlay-recorded",
+	} {
+		if _, found := digests[stubImage(name).Digest]; !found {
+			t.Fatalf("the refs lack %s: %v", name, digests)
+		}
+	}
+	if digests[stubImage("expected").Digest] != reviewMediaExpected ||
+		digests[stubImage("actual").Digest] != reviewMediaUI {
+		t.Fatalf("kinds = %v", digests)
 	}
 }

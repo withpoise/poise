@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "scope": "ui.appsriderbookride.284869202004",
+  "provider": "file",
+  "providerVersion": "1.0.0",
+  "revision": "design v2",
+  "members": [
+    {
+      "key": "ride-card",
+      "kind": "component",
+      "title": "Ride card",
+      "sourceDigest": "sha256:4dde8e30335a68550b9a278af00616bf15f7bc2d432835117c4760e83f3cd325",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/ride-card-light.png",
+          "digest": "sha256:4dde8e30335a68550b9a278af00616bf15f7bc2d432835117c4760e83f3cd325"
+        }
+      },
+      "elements": {
+        "icon": 1,
+        "text": 2
+      }
+    },
+    {
+      "key": "trip-row",
+      "kind": "component",
+      "title": "Trip row",
+      "sourceDigest": "sha256:8b9089d7199f7eb9ccb2c89625d94998c368164d1f8267be974abe49a5e63a44",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/trip-row-light.png",
+          "digest": "sha256:8b9089d7199f7eb9ccb2c89625d94998c368164d1f8267be974abe49a5e63a44"
+        }
+      },
+      "elements": {
+        "icon": 1,
+        "list-item": 1,
+        "text": 2
+      }
+    }
+  ],
+  "digest": "sha256:4d595a4617993db044895b9eb26153a68352880ef97dcd0e8a0c700730313463"
+}

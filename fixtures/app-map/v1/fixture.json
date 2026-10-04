@@ -1,17 +1,79 @@
 {
   "projects": [
     {
-      "project": "projects/bookshop-ui",
+      "project": "projects/ride-hail",
       "commit": {
         "author": "Stele Fixtures <fixtures@stele.invalid>",
         "date": "2026-10-01T12:00:00Z",
-        "message": "Bookshop UI fixture"
+        "message": "Ride-hail UI fixture"
       },
+      "copy": [
+        {
+          "from": "design/rider-home-light.png",
+          "to": "artifacts/ui/records/4f2a9c1/rider-home.png"
+        },
+        {
+          "from": "design/rider-where-to-light.png",
+          "to": "artifacts/ui/records/4f2a9c1/rider-where-to.png"
+        },
+        {
+          "from": "design/rider-where-to-light.png",
+          "to": "artifacts/ui/records/4f2a9c1/book-a-ride.step-2.png"
+        },
+        {
+          "from": "design/rider-ride-options-light.png",
+          "to": "artifacts/ui/records/4f2a9c1/rider-ride-options.png"
+        },
+        {
+          "from": "design/rider-confirm-pickup-light.png",
+          "to": "artifacts/ui/records/4f2a9c1/rider-confirm-pickup.png"
+        },
+        {
+          "from": "design/rider-driver-arriving-light.png",
+          "to": "artifacts/ui/records/4f2a9c1/rider-driver-arriving.png"
+        },
+        {
+          "from": "design/rider-safety-emergency-contacts-light.png",
+          "to": "artifacts/ui/records/4f2a9c1/rider-safety.emergency-contacts.png"
+        },
+        {
+          "from": "design/driver-request-light.png",
+          "to": "artifacts/ui/records/4f2a9c1/driver-request.png"
+        },
+        {
+          "from": "design/driver-navigate-light.png",
+          "to": "artifacts/ui/records/4f2a9c1/driver-navigate.png"
+        },
+        {
+          "from": "design/admin-live-trips-light.png",
+          "to": "artifacts/ui/records/4f2a9c1/admin-live-trips.png"
+        },
+        {
+          "from": "design/driver-navigate-light.mismatch.png",
+          "to": "artifacts/ui/records/91d03be/driver-navigate.png"
+        },
+        {
+          "from": "design/rider-ride-options-light.png",
+          "to": "artifacts/ui/records/91d03be/rider-ride-options.png"
+        }
+      ],
       "ui": [
         {
           "args": [
             "discover",
-            "--specs"
+            "--specs",
+            "ui.appsdriverdocuments.cdee826a70dc",
+            "ui.appsdrivertriprequests.a90ca03b5ffe",
+            "ui.appsrideraccount.5b0ae66f7967",
+            "ui.appsriderbookride.284869202004",
+            "ui.appsriderbookride.baede2d684db",
+            "ui.appsriderfollowtrip.a5d55ff0cc85",
+            "ui.appsriderratetrip.01c297c65d43",
+            "ui.appsridersafety.6d375352086d",
+            "ui.appsridertriphistory.0771cb3e0010",
+            "ui.opsadminapplications.4db660dfcbb0",
+            "ui.opsadminlivetrips.723d1f5b2981",
+            "ui.opsadminzones.882a78f3739c"
           ],
           "exit": 0
         },
@@ -19,9 +81,15 @@
           "args": [
             "capture",
             "--specs",
-            "ui.browse.7f3a9c1d2e4b",
-            "ui.components.9b5c1e3f4a6d",
-            "ui.details.8a4b0d2e3f5c.book-page"
+            "ui.appsdrivertriprequests.a90ca03b5ffe",
+            "ui.appsrideraccount.5b0ae66f7967",
+            "ui.appsriderbookride.284869202004",
+            "ui.appsriderbookride.baede2d684db",
+            "ui.appsriderratetrip.01c297c65d43",
+            "ui.appsridersafety.6d375352086d",
+            "ui.appsridertriphistory.0771cb3e0010",
+            "ui.opsadminlivetrips.723d1f5b2981",
+            "ui.opsadminzones.882a78f3739c"
           ],
           "exit": 1
         },
@@ -29,8 +97,9 @@
           "args": [
             "discover",
             "--change",
-            "reading-list",
-            "ui.readinglist.a0c6d2f4b5e7"
+            "accessible-rides",
+            "ui.appsdrivertriprequests.758ba0eaaab0",
+            "ui.appsriderbookride.8038620e7ba3"
           ],
           "exit": 0
         },
@@ -39,6 +108,20 @@
             "catalog"
           ],
           "exit": 0
+        },
+        {
+          "args": [
+            "map",
+            "routes"
+          ],
+          "exit": 0
+        },
+        {
+          "args": [
+            "map",
+            "replay"
+          ],
+          "exit": 1
         }
       ],
       "maps": [

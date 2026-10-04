@@ -180,16 +180,30 @@ func screenKeys(appMap ProjectAppMapV1) []string {
 	return keys
 }
 
+// appsOf identifies the apps of a stub project from capability paths.
+func appsOf(t *testing.T, specs []string, changes ...appMapChange) appMapIdentified {
+	t.Helper()
+	identified, err := identifyApps(appMapAppsInput{
+		readmes: map[string]string{}, specs: specs, purposes: map[string]string{"shared/rules": "Shared rules."},
+		changes: changes,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return identified
+}
+
 // @verifies scn.appmap.38a39cc0699a.unit
 func TestAppMapCountsAndOrdersAProjectsScreensAndFlows(t *testing.T) {
-	shelf, pages, lists := specBehavior("shelf", "Browse the shelf"), specBehavior("pages", "Show a page"),
-		changeBehavior("lists", "lists", "Keep a list")
-	flow := stubScope("ui.shelf.0a1b2c3d4e5f", "flow", "Shelf flow", []stubBehavior{shelf}, "light")
+	shelf, pages, lists := specBehavior("apps/first/shelf", "Browse the shelf"),
+		specBehavior("apps/second/pages", "Show a page"), changeBehavior("lists", "apps/first/lists", "Keep a list")
+	rules := specBehavior("shared/rules", "Apply the rules")
+	flow := stubScope("ui.shelf.0a1b2c3d4e5f", "flow", "Shelf flow", []stubBehavior{shelf, rules}, "light")
 	surface := stubScope("ui.pages.1b2c3d4e5f6a", "surface-set", "Pages", []stubBehavior{pages}, "light")
 	flowInventory := stubInventory(flow, stubMember("a", "checkpoint", 1, "screen-a", "light"),
 		stubMember("b", "checkpoint", 2, "screen-b", "light"))
 	surfaceInventory := stubInventory(surface, stubMember("c", "screen", 0, "screen-c", "light"))
-	specs := stubProject(mapSpecs, "", []stubBehavior{shelf, pages},
+	specs := stubProject(mapSpecs, "", []stubBehavior{shelf, pages, rules},
 		stubState(flow, flowInventory, flowInventory, "approved"),
 		stubState(surface, surfaceInventory, surfaceInventory, "approved"))
 	planned := stubScope("ui.lists.2c3d4e5f6a7b", "flow", "List flow", []stubBehavior{lists}, "light")
@@ -199,22 +213,39 @@ func TestAppMapCountsAndOrdersAProjectsScreensAndFlows(t *testing.T) {
 		stubState(planned, plannedInventory, nil, "pending"))
 	appMap := composeAppMap(appMapInput{
 		project: ProjectIdentity{Name: "shop"}, scopes: []appMapScope{specs, change},
-		purposes: map[string]string{"shelf": "Browse the shelf.", "pages": "Show pages."},
+		purposes: map[string]string{"apps/first/shelf": "Browse the shelf.", "apps/second/pages": "Show pages."},
+		identified: appsOf(t, []string{"apps/first/shelf", "apps/second/pages", "shared/rules"},
+			appMapChange{id: "lists", stage: stageApproved, capabilities: []string{"apps/first/lists"}}),
 	})
 	counts := appMap.Counts
-	if counts.Screens != 4 || counts.Specified != 3 || counts.Planned != 1 || counts.Unspecified != 0 ||
-		counts.Flows != 2 || counts.Components != 0 || appMap.Totals.Screens != 4 || appMap.Totals.Flows != 2 {
+	if counts.Apps != 2 || counts.Screens != 4 || counts.Specified != 3 || counts.Planned != 1 ||
+		counts.Unspecified != 0 || counts.Flows != 2 || counts.Components != 0 || appMap.Totals.Screens != 4 ||
+		appMap.Totals.Flows != 2 || appMap.Totals.Apps != 2 {
 		t.Fatalf("counts = %#v totals = %#v", counts, appMap.Totals)
 	}
-	if got := screenKeys(appMap); !slices.Equal(got, []string{"screen-d", "screen-c", "screen-a", "screen-b"}) {
+	if got := screenKeys(appMap); !slices.Equal(got, []string{"screen-d", "screen-a", "screen-b", "screen-c"}) {
 		t.Fatalf("screens = %v", got)
 	}
-	if areas := appMap.Areas; len(areas) != 3 || areas[0] != (AppMapArea{Path: "lists", Screens: 1, Flows: 1}) ||
-		areas[1] != (AppMapArea{Path: "pages", Purpose: "Show pages.", Screens: 1}) ||
-		areas[2] != (AppMapArea{Path: "shelf", Purpose: "Browse the shelf.", Screens: 2, Flows: 1}) {
+	first, second := appMap.Apps[0], appMap.Apps[1]
+	if first.ID != "first" || second.ID != "second" || first.Counts.Screens != 3 || first.Counts.Flows != 2 ||
+		second.Counts.Screens != 1 || second.Counts.Flows != 0 || !first.FrontEnd ||
+		second.Counts.Elements.ByType == nil {
+		t.Fatalf("apps = %#v", appMap.Apps)
+	}
+	if areas := first.Areas; len(areas) != 2 || areas[0] != (AppMapArea{
+		Path: "apps/first/lists", Screens: 1,
+		Flows: 1,
+	}) ||
+		areas[1] != (AppMapArea{Path: "apps/first/shelf", Purpose: "Browse the shelf.", Screens: 2, Flows: 1}) {
 		t.Fatalf("areas = %#v", areas)
 	}
-	if len(appMap.Flows) != 2 || appMap.Flows[0].UiScope != planned.ID || appMap.Flows[1].UiScope != flow.ID {
+	if len(appMap.Shared) != 1 || appMap.Shared[0].Path != "shared/rules" ||
+		appMap.Shared[0].Purpose != "Shared rules." ||
+		!slices.Equal(appMap.Shared[0].UsedBy, []string{"first"}) {
+		t.Fatalf("shared = %#v", appMap.Shared)
+	}
+	if len(appMap.Flows) != 2 || appMap.Flows[0].UiScope != planned.ID || appMap.Flows[1].UiScope != flow.ID ||
+		appMap.Flows[0].App != "first" || appMap.Flows[1].App != "first" {
 		t.Fatalf("flows = %#v", appMap.Flows)
 	}
 	if status := screenOf(t, appMap, "screen-d").Status; status != appMapPlanned {
@@ -224,7 +255,7 @@ func TestAppMapCountsAndOrdersAProjectsScreensAndFlows(t *testing.T) {
 		t.Fatalf("screen A is %s", status)
 	}
 	if appMap.Project.Name != "shop" || appMap.SchemaVersion != 1 || !strings.HasPrefix(appMap.Digest, "sha256:") ||
-		appMap.Catalog.State != "absent" {
+		appMap.Catalog.State != "absent" || appMap.Record.State != "absent" {
 		t.Fatalf("map = %#v", appMap)
 	}
 }
@@ -267,16 +298,15 @@ func copyDirectory(source, target string) error {
 	})
 }
 
-// copyAppMapFixture copies the committed bookshop-ui fixture project into a
-// new directory without an adapter, so only its committed state is saved.
+// copyAppMapFixture copies the committed ride-hail fixture project into a
+// new directory, so only its committed state is saved.
 func copyAppMapFixture(t *testing.T) string {
 	t.Helper()
 	root := t.TempDir()
-	source := filepath.Join("..", "..", "fixtures", "app-map", "v1", "projects", "bookshop-ui")
+	source := filepath.Join("..", "..", "fixtures", "app-map", "v1", "projects", "ride-hail")
 	if err := copyDirectory(source, root); err != nil {
 		t.Fatal(err)
 	}
-	writeFixture(t, root, "stele.config.json", "{}\n")
 	return root
 }
 
@@ -317,7 +347,7 @@ func TestAppMapIsDeterministicAndOffline(t *testing.T) {
 			t.Fatalf("the map carries a volatile field %s", volatile)
 		}
 	}
-	if first.Counts.Screens == 0 || first.Counts.Flows != 2 {
+	if first.Counts.Screens == 0 || first.Counts.Flows != 20 {
 		t.Fatalf("the committed state composed an empty map: %#v", first.Counts)
 	}
 	if after := appMapTreeDigest(t, root); after != before {

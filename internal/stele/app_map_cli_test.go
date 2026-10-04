@@ -2,6 +2,7 @@ package stele
 
 import (
 	"errors"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -19,12 +20,15 @@ func TestUIMapPrintsASummaryOfTheMap(t *testing.T) {
 		t.Fatalf("ui map = %d\n%s%s", code, stdout, stderr)
 	}
 	for _, want := range []string{
-		"· ui map · ", "7 screens (4 specified, 2 planned, 1 unspecified) · 2 flows · 2 components · ",
-		" elements\n", "  browse                    3 screens · 1 flow\n",
-		"  details                   1 screen · 0 flows\n",
-		"  readinglist               2 screens · 1 flow\n",
-		"Gaps: 1 unspecified-screen · 1 inventory-missing · 2 design-missing · 1 capture-missing\n",
-		"Catalog: stored · file 1.0.0 · 5 screens · last refresh current\n",
+		"· ui map · ", "3 apps · 30 screens (27 specified, 1 planned, 2 unspecified) · 20 flows · 2 components · ",
+		" elements\n", "  driver              7 screens · 4 flows · changes: accessible-rides (approved)\n",
+		"  rider               15 screens · 12 flows · changes: accessible-rides (approved)\n",
+		"  admin               6 screens · 4 flows\n", "  partner             0 screens · 0 flows · proposed\n",
+		"Shared: 6 capabilities · Overlays: 1 change overlay\n",
+		"Gaps: 2 unspecified-screen · 1 inventory-missing · 1 design-missing · 13 capture-missing · " +
+			"2 unrecorded-route · 1 unrecorded-screen\n",
+		"Record: recorded at 4f2a9c1 by route analysis + agent exploration 1.0 · 26 screens · 42 edges · 9 flows\n",
+		"Catalog: stored · file 1.0.0 · 30 screens · last refresh current\n",
 	} {
 		if !strings.Contains(stdout, want) {
 			t.Fatalf("summary lacks %q:\n%s", want, stdout)
@@ -68,7 +72,7 @@ func TestUIMapOfAProjectWithoutUIVerificationIsEmpty(t *testing.T) {
 	root := evidenceFixture(t)
 	code, stdout, _ := runMap(t, root)
 	if code != 0 || !strings.Contains(stdout,
-		"0 screens (0 specified, 0 planned, 0 unspecified) · 0 flows · 0 components · 0 elements\n") ||
+		"0 apps · 0 screens (0 specified, 0 planned, 0 unspecified) · 0 flows · 0 components · 0 elements\n") ||
 		!strings.Contains(stdout,
 			"The app map is empty: the project has no UI verification plan and no stored design catalog.") ||
 		!strings.Contains(stdout, "Catalog: absent\n") {
@@ -96,9 +100,9 @@ func TestUIMapRefusesAScopedRequest(t *testing.T) {
 		arguments []string
 		want      string
 	}{
-		{[]string{"--change", "reading-list"}, "--change selects one scope"},
+		{[]string{"--change", "accessible-rides"}, "--change selects one scope"},
 		{[]string{"--change", ""}, "--change selects one scope"},
-		{[]string{"ui.readinglist.a0c6d2f4b5e7"}, "covers the whole project: ui.readinglist.a0c6d2f4b5e7"},
+		{[]string{"ui.appsriderbookride.8038620e7ba3"}, "covers the whole project: ui.appsriderbookride.8038620e7ba3"},
 		{[]string{"--specs"}, "flag provided but not defined: -specs"},
 		{[]string{"--all"}, "flag provided but not defined: -all"},
 		{[]string{"--phase", "plan"}, "flag provided but not defined: -phase"},
@@ -132,5 +136,59 @@ func TestUIMapFailsWhenTheMapCannotBeComposed(t *testing.T) {
 	if code, stdout, stderr := runMap(t, root); code != 2 || stdout != "" || !strings.Contains(stderr,
 		"marshal failed") {
 		t.Fatalf("unserializable map = %d %q %q", code, stdout, stderr)
+	}
+}
+
+func TestUIMapNormalizeRewritesARecordAndExplainsWhatItCannotRepair(t *testing.T) {
+	root := t.TempDir()
+	writeFixture(t, root, "stele.config.json", "{}\n")
+	run := func(arguments ...string) (int, string, string) {
+		return runUI(t, root, append([]string{"map", "normalize"}, arguments...)...)
+	}
+	if code, _, stderr := run(); code != 2 || !strings.Contains(stderr, "there is no record at "+appMapRecordFile) {
+		t.Fatalf("no record = %d %s", code, stderr)
+	}
+	scrambled := strings.Join([]string{
+		`{"kind":"screen","id":"b","title":"B"}`,
+		`{"kind":"header","schemaVersion":1,"revision":"r","explorer":"e"}`,
+		`{"kind":"screen","id":"a","title":"A"}`,
+	}, "\n") + "\n"
+	writeFixture(t, root, appMapRecordFile, scrambled)
+	if code, stdout, _ := run(); code != 0 || !strings.Contains(stdout,
+		"Normalized "+appMapRecordFile+": 3 lines rewritten.") {
+		t.Fatalf("normalize = %d %s", code, stdout)
+	}
+	if code, stdout, _ := run(); code != 0 || !strings.Contains(stdout, "is already canonical.") {
+		t.Fatalf("again = %d %s", code, stdout)
+	}
+	// The record of a change is named with --change.
+	changeRecord := "openspec/changes/lists/" + appMapRecordTail
+	writeFixture(t, root, changeRecord, scrambled)
+	if code, stdout, _ := run("--change", "lists"); code != 0 || !strings.Contains(stdout, "Normalized "+changeRecord) {
+		t.Fatalf("change = %d %s", code, stdout)
+	}
+	// An invalid record is reported and left alone, and the map shows the problem.
+	writeFixture(t, root, appMapRecordFile, "nonsense\n")
+	if code, stdout, _ := run(); code != 1 || !strings.Contains(stdout, "cannot be normalized: line 1:") {
+		t.Fatalf("invalid = %d %s", code, stdout)
+	}
+	if _, stdout, _ := runMap(t, root); !strings.Contains(stdout, "Record: invalid · line 1:") {
+		t.Fatalf("summary:\n%s", stdout)
+	}
+	// An unreadable record is an error, and a selection or another subcommand's flag is refused.
+	if code, _, stderr := runUI(t, root, "map", "normalize", "extra"); code != 2 || !strings.Contains(stderr,
+		"covers the whole project") {
+		t.Fatalf("selection = %d %s", code, stderr)
+	}
+	if code, _, stderr := runUI(t, root, "map", "check", "--change", "lists"); code != 2 || !strings.Contains(stderr,
+		"--change selects one scope") {
+		t.Fatalf("change = %d %s", code, stderr)
+	}
+	if err := os.Remove(filepath.Join(root, appMapRecordFile)); err != nil || os.Mkdir(filepath.Join(root,
+		appMapRecordFile), 0o755) != nil {
+		t.Fatal(err)
+	}
+	if code, _, stderr := run(); code != 2 || stderr == "" {
+		t.Fatalf("directory = %d %s", code, stderr)
 	}
 }

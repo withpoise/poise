@@ -1617,24 +1617,60 @@ void test("prints the app map and writes it to a file", async (context: TestCont
   const summary: SpawnSyncReturns<string> = run(["ui", "map"]);
   assert.equal(summary.status, 0, summary.stdout + summary.stderr);
   assert.match(summary.stdout, /· ui map · /v);
-  assert.match(summary.stdout, /2 screens \(0 specified, 2 planned, 0 unspecified\) · 1 flow · 0 components · 0 elements\n/v);
-  assert.match(summary.stdout, /\n {2}checkout {18}2 screens · 1 flow\n/v);
-  assert.match(summary.stdout, /\nGaps: 0 unspecified-screen · 0 inventory-missing · 4 design-missing · 0 capture-missing\nCatalog: absent\n/v);
+  assert.match(summary.stdout, /0 apps · 2 screens \(0 specified, 2 planned, 0 unspecified\) · 1 flow · 0 components · 0 elements\n/v);
+  assert.match(summary.stdout, /\nShared: 1 capability · Overlays: 1 change overlay\n/v);
+  assert.match(summary.stdout, /\nGaps: 0 unspecified-screen · 0 inventory-missing · 4 design-missing · 0 capture-missing · 0 unrecorded-route · 0 unrecorded-screen\nRecord: none\nCatalog: absent\n/v);
 
   const json: SpawnSyncReturns<string> = run(["ui", "map", "--json"]);
   assert.equal(json.status, 0, json.stdout + json.stderr);
   const map: unknown = JSON.parse(json.stdout);
-  assert.ok(isRecord(map) && isArray(map.screens) && isArray(map.flows));
+  assert.ok(isRecord(map) && isArray(map.screens) && isArray(map.flows) && isArray(map.apps) && isArray(map.overlays));
   assert.equal(map.schemaVersion, 1);
   assert.equal(map.screens.length, 2);
   const flow: unknown = map.flows[0];
   assert.ok(isRecord(flow));
   assert.equal(flow.uiScope, scope);
+  assert.equal(flow.origin, "scope");
 
   const written: SpawnSyncReturns<string> = run(["ui", "map", "--json", "--output-file", "map.json"]);
   assert.equal(written.status, 0, written.stdout + written.stderr);
   assert.equal(written.stdout, json.stdout);
   assert.equal(await fs.readFile(path.join(root, "map.json"), "utf8"), json.stdout);
+});
+
+// @verifies scn.appmap.d1fa303c173c.e2e
+void test("passes a consistent record and leaves verify alone", async (context: TestContext): Promise<void> => {
+  const { root, run }: PlannedUIJourney = await discoveredUIJourney(context, "stele-cli-ui-map-check-");
+  const without: SpawnSyncReturns<string> = run(["verify"]);
+  const empty: SpawnSyncReturns<string> = run(["ui", "map", "check"]);
+  assert.equal(empty.status, 0, empty.stdout + empty.stderr);
+  assert.match(empty.stdout, /There is no recorded app map to check\./v);
+
+  const source = "export const cart = 1;\n";
+  await writeProjectFile(root, "src/cart.ts", [source]);
+  const digest: string = "sha256:" + createHash("sha256").update(source).digest("hex");
+  const entries: readonly Record<string, unknown>[] = [
+    { kind: "header", schemaVersion: 1, revision: "4f2a9c1", explorer: "e2e explorer 1" },
+    { kind: "screen", id: "cart", title: "Cart", route: "/cart", source: { path: "src/cart.ts", digest } },
+    { kind: "screen", id: "payment", title: "Payment" },
+    { kind: "edge", from: "cart", to: "payment", action: { kind: "tap", label: "Pay" } },
+    { kind: "flow", id: "checkout", title: "Checkout", steps: [{ screen: "cart" }, { screen: "payment" }] },
+  ];
+  await writeProjectFile(root, "openspec/app-map/record.jsonl", entries.map((entry: Record<string, unknown>): string => JSON.stringify(entry)).concat([""]));
+
+  const checked: SpawnSyncReturns<string> = run(["ui", "map", "check"]);
+  assert.equal(checked.status, 0, checked.stdout + checked.stderr);
+  assert.match(checked.stdout, /consistent with the specifications/v);
+  const normalized: SpawnSyncReturns<string> = run(["ui", "map", "normalize"]);
+  assert.equal(normalized.status, 0, normalized.stdout + normalized.stderr);
+  assert.match(normalized.stdout, /already canonical/v);
+  assert.equal(run(["verify"]).stdout, without.stdout);
+
+  await writeProjectFile(root, "src/cart.ts", ["export const cart = 2;\n"]);
+  const stale: SpawnSyncReturns<string> = run(["ui", "map", "check"]);
+  assert.equal(stale.status, 1, stale.stdout + stale.stderr);
+  assert.match(stale.stdout, /APP_MAP_SOURCE_STALE/v);
+  assert.equal(run(["verify"]).stdout, without.stdout);
 });
 
 // @verifies scn.appmap.21d616f25fd9.e2e

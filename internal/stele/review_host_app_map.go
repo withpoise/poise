@@ -67,30 +67,70 @@ func (backend *diskMCPReviewBackend) appMapMedia(ctx context.Context, digest str
 }
 
 // appMapMediaRefs lists every media reference of an app map: the thumbnails
-// of screens and components, the latest capture image of each screen, and
-// the recordings of flows.
+// of screens and components, the latest capture image of each screen, the
+// captures of the record, the recordings of flows, and the designs and
+// captures an overlay compares.
 func appMapMediaRefs(appMap ProjectAppMapV1) []reviewMediaRef {
 	refs := make([]reviewMediaRef, 0)
-	thumbnail := func(media *AppMapMedia) {
-		if media != nil {
-			refs = append(refs, reviewMediaRef{kind: reviewMediaUI, media: media.UiMediaRef, thumbnail: true})
-		}
-	}
 	for _, screen := range appMap.Screens {
-		thumbnail(screen.Design.Thumbnail)
-		if image := screen.Capture.Image; image != nil {
-			kind := choose(image.Role == "expected", reviewMediaExpected, reviewMediaUI)
-			refs = append(refs, reviewMediaRef{kind: kind, media: image.Media.UiMediaRef})
+		refs = appendThumbnail(refs, screen.Design.Thumbnail)
+		refs = appendCaptureImage(refs, &screen.Capture)
+		for _, capture := range screen.RecordedCaptures {
+			refs = appendImage(refs, capture.Image)
 		}
 	}
 	for _, component := range appMap.Components {
-		thumbnail(component.Design.Thumbnail)
+		refs = appendThumbnail(refs, component.Design.Thumbnail)
 	}
 	for _, flow := range appMap.Flows {
 		for _, recording := range flow.Recordings {
 			if recording.Media != nil {
-				refs = append(refs, reviewMediaRef{kind: reviewMediaUI, media: recording.Media.UiMediaRef})
+				refs = appendImage(refs, *recording.Media)
 			}
+		}
+	}
+	for _, overlay := range appMap.Overlays {
+		for _, screen := range overlay.Screens {
+			refs = appendComparison(refs, screen.Design)
+			for _, state := range screen.States {
+				refs = appendComparison(refs, state.Design)
+			}
+			refs = appendCaptureImage(refs, screen.Capture)
+			for _, capture := range screen.Captures {
+				refs = appendImage(refs, capture.Image)
+			}
+		}
+	}
+	return refs
+}
+
+// appendThumbnail adds a design thumbnail reference.
+func appendThumbnail(refs []reviewMediaRef, media *AppMapMedia) []reviewMediaRef {
+	if media == nil {
+		return refs
+	}
+	return append(refs, reviewMediaRef{kind: reviewMediaUI, media: media.UiMediaRef, thumbnail: true})
+}
+
+// appendImage adds a capture image or recording reference.
+func appendImage(refs []reviewMediaRef, media AppMapMedia) []reviewMediaRef {
+	return append(refs, reviewMediaRef{kind: reviewMediaUI, media: media.UiMediaRef})
+}
+
+// appendCaptureImage adds the image a capture summary names.
+func appendCaptureImage(refs []reviewMediaRef, capture *AppMapCapture) []reviewMediaRef {
+	if capture == nil || capture.Image == nil {
+		return refs
+	}
+	kind := choose(capture.Image.Role == "expected", reviewMediaExpected, reviewMediaUI)
+	return append(refs, reviewMediaRef{kind: kind, media: capture.Image.Media.UiMediaRef})
+}
+
+// appendComparison adds the thumbnails of both sides of a design comparison.
+func appendComparison(refs []reviewMediaRef, design AppMapDesignComparison) []reviewMediaRef {
+	for _, side := range []*AppMapDesignSide{design.Base, design.Proposed} {
+		if side != nil {
+			refs = appendThumbnail(refs, side.Thumbnail)
 		}
 	}
 	return refs

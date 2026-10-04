@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "scope": "ui.appsriderbookride.baede2d684db",
+  "provider": "file",
+  "providerVersion": "1.0.0",
+  "revision": "design v2",
+  "members": [
+    {
+      "key": "home",
+      "kind": "checkpoint",
+      "order": 1,
+      "title": "Home",
+      "sourceDigest": "sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f",
+      "screen": "rider-home",
+      "variants": {
+        "dark": [
+          "render"
+        ],
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "dark": {
+          "locator": "design/rider-home-dark.png",
+          "digest": "sha256:11f66b3cd2958a5c0a01f809d6f1a10778f3d92479f288e17ea435a2e44515bc"
+        },
+        "light": {
+          "locator": "design/rider-home-light.png",
+          "digest": "sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f"
+        }
+      },
+      "elements": {
+        "chip": 3,
+        "icon": 5,
+        "image": 1,
+        "input": 1,
+        "list-item": 2,
+        "text": 8
+      }
+    },
+    {
+      "key": "where-to",
+      "kind": "checkpoint",
+      "order": 2,
+      "title": "Where to",
+      "sourceDigest": "sha256:30303dda70959852442047754088b17069f2bfe2db3b4be4e8d48df32ee949f8",
+      "screen": "rider-where-to",
+      "variants": {
+        "dark": [
+          "render"
+        ],
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/rider-where-to-light.png",
+          "digest": "sha256:30303dda70959852442047754088b17069f2bfe2db3b4be4e8d48df32ee949f8"
+        }
+      },
+      "elements": {
+        "button": 1,
+        "icon": 5,
+        "input": 2,
+        "list-item": 4,
+        "text": 11
+      }
+    },
+    {
+      "key": "ride-options",
+      "kind": "checkpoint",
+      "order": 3,
+      "title": "Ride options",
+      "sourceDigest": "sha256:5e281a872f1503ccf649585b4d79a2a38aa90b923560cb1a33bbc261dd9af3cf",
+      "screen": "rider-ride-options",
+      "variants": {
+        "dark": [
+          "render"
+        ],
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "dark": {
+          "locator": "design/rider-ride-options-dark.png",
+          "digest": "sha256:d4f1bdf836cd5d6fc2668b57c7861bb074570320b1f2c42a91cb199effe0f103"
+        },
+        "light": {
+          "locator": "design/rider-ride-options-light.png",
+          "digest": "sha256:5e281a872f1503ccf649585b4d79a2a38aa90b923560cb1a33bbc261dd9af3cf"
+        }
+      },
+      "elements": {
+        "button": 1,
+        "icon": 4,
+        "image": 1,
+        "text": 8
+      }
+    },
+    {
+      "key": "confirm-pickup",
+      "kind": "checkpoint",
+      "order": 4,
+      "title": "Confirm pickup",
+      "sourceDigest": "sha256:d1d64df8ee25ef44823cc28d0c3f2d6b7790b9cbf1099ba6ea74ce2cdd9c9fe1",
+      "screen": "rider-confirm-pickup",
+      "variants": {
+        "dark": [
+          "render"
+        ],
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "dark": {
+          "locator": "design/rider-confirm-pickup-dark.png",
+          "digest": "sha256:177810572d3d6d29c525490b4f7a6937d6470fd88f1010c4c23f6bd4da64273e"
+        },
+        "light": {
+          "locator": "design/rider-confirm-pickup-light.png",
+          "digest": "sha256:d1d64df8ee25ef44823cc28d0c3f2d6b7790b9cbf1099ba6ea74ce2cdd9c9fe1"
+        }
+      },
+      "elements": {
+        "button": 2,
+        "icon": 2,
+        "image": 1,
+        "list-item": 1,
+        "text": 4
+      }
+    },
+    {
+      "key": "driver-arriving",
+      "kind": "checkpoint",
+      "order": 5,
+      "title": "Driver arriving",
+      "sourceDigest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024",
+      "screen": "rider-driver-arriving",
+      "variants": {
+        "dark": [
+          "render"
+        ],
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "dark": {
+          "locator": "design/rider-driver-arriving-dark.png",
+          "digest": "sha256:d2e75a503684058a695343db06c43f57421b4032baf70a3ff574cf69fe66037e"
+        },
+        "light": {
+          "locator": "design/rider-driver-arriving-light.png",
+          "digest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024"
+        }
+      },
+      "elements": {
+        "button": 3,
+        "icon": 1,
+        "image": 1,
+        "text": 4
+      }
+    }
+  ],
+  "digest": "sha256:dfbe9a1cb739bb00738e3df8e6516df64fdea0d12b3523440bcd4ec19e3c9d72"
+}

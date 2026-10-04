@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "scope": "ui.appsdrivertriprequests.758ba0eaaab0",
+  "provider": "file",
+  "providerVersion": "1.0.0",
+  "revision": "design v3",
+  "members": [
+    {
+      "key": "request",
+      "kind": "screen",
+      "title": "Trip request",
+      "sourceDigest": "sha256:77d5fbc225a7033da60cb2166fdd254733a473d9bd127a696477245c9d61b650",
+      "screen": "driver-request",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/driver-request-light-v2.png",
+          "digest": "sha256:77d5fbc225a7033da60cb2166fdd254733a473d9bd127a696477245c9d61b650"
+        }
+      },
+      "elements": {
+        "button": 2,
+        "chip": 2,
+        "icon": 1,
+        "image": 1,
+        "text": 6
+      }
+    }
+  ],
+  "digest": "sha256:808a742b2b1505b4716924d62f73ca406265d8d0d45470a2350a0ae5cb9ef6ca"
+}

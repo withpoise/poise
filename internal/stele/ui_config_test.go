@@ -58,3 +58,47 @@ func TestUIConfigRejectsAnInvalidDesignCoveragePolicy(t *testing.T) {
 		}
 	}
 }
+
+// @verifies scn.appmap.f76a2b7a5ce4.unit
+func TestUIConfigRejectsAnInvalidAppsConfiguration(t *testing.T) {
+	root := discoveredFixture(t)
+	for _, test := range [][2]string{
+		{
+			`{"apps": {"declare": [{"path": "ops/admin"}, {"path": "tools/admin"}]}}`,
+			`ui.apps.declare[1]: the app id "admin" is already used by ops/admin`,
+		},
+		{
+			`{"apps": {"declare": [{"path": "ops"}, {"path": "ops/admin"}]}}`,
+			"ui.apps.declare[1]: the path ops/admin lies at or below the app at ops",
+		},
+		{`{"apps": {"declare": [{"path": "/ops/admin"}]}}`, "ui.apps.declare[0]: the path must be relative"},
+		{`{"apps": {"declare": [{"path": "ops/admin", "colour": "red"}]}}`, `unknown field "colour"`},
+		{`{"replay": {"command": []}}`, "replay.command must list the program and its arguments"},
+	} {
+		config, want := test[0], test[1]
+		writeFixture(t, root, "stele.config.json", `{"schemaVersion": 1, "adapter": "openspec", "change": "checkout", `+
+			`"ui": `+config+`}`)
+		for _, command := range [][]string{{"verify"}, {"ui", "show"}, {"index"}, {"ui", "map"}, {
+			"ui", "map",
+			"check",
+		}} {
+			var stdout, stderr bytes.Buffer
+			code := Run(append(command, "--change", "checkout", "--root", root), &stdout, &stderr)
+			if command[0] == "ui" && len(command) > 1 && command[1] == "map" {
+				code = Run(append(command, "--root", root), &stdout, &stderr)
+			}
+			if code != 2 || !strings.Contains(stderr.String(), want) || strings.Contains(stdout.String(), "ui map") {
+				t.Fatalf("%v with %s = %d\n%s%s", command, config, code, stdout.String(), stderr.String())
+			}
+		}
+	}
+	if config := (*UiConfig)(nil); config.appsConfig() != nil || config.replayCommand() != nil {
+		t.Fatal("a missing configuration has apps or a runner")
+	}
+	if config := (&UiConfig{Replay: &UiReplayConfig{Command: []string{
+		"runner",
+		"x",
+	}}}); len(config.replayCommand()) != 2 {
+		t.Fatal("the runner command is lost")
+	}
+}

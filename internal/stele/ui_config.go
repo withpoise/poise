@@ -41,12 +41,20 @@ type UiDesignCoverageConfig struct {
 	Missing string `json:"missing,omitempty"`
 }
 
+// UiReplayConfig names the flow runner that `stele ui map replay` runs, as an
+// argument list run without a shell.
+type UiReplayConfig struct {
+	Command []string `json:"command"`
+}
+
 // UiConfig is the optional ui object of stele.config.json.
 type UiConfig struct {
 	Providers      map[string]UiProviderConfig `json:"providers,omitempty"`
 	Adapter        *UiAdapterConfig            `json:"adapter,omitempty"`
 	Limits         *UiLimits                   `json:"limits,omitempty"`
 	DesignCoverage *UiDesignCoverageConfig     `json:"designCoverage,omitempty"`
+	Apps           *UiAppsConfig               `json:"apps,omitempty"`
+	Replay         *UiReplayConfig             `json:"replay,omitempty"`
 }
 
 // uiCoveragePolicies are the design coverage policy values.
@@ -111,6 +119,15 @@ func uiConfigProblem(config UiConfig) string {
 	if coverage := config.DesignCoverage; coverage != nil && coverage.Missing != "" &&
 		!contains(uiCoveragePolicies, coverage.Missing) {
 		return fmt.Sprintf("ui.designCoverage.missing must be required or optional, not %q", coverage.Missing)
+	}
+	if replay := config.Replay; replay != nil && (len(replay.Command) == 0 ||
+		strings.TrimSpace(replay.Command[0]) == "") {
+		return "replay.command must list the program and its arguments"
+	}
+	if config.Apps != nil {
+		if problem := appsConfigProblem(*config.Apps); problem != "" {
+			return problem
+		}
 	}
 	if config.Limits != nil {
 		return uiLimitsProblem(*config.Limits)
@@ -186,6 +203,22 @@ func (config *UiConfig) command() []string {
 		return nil
 	}
 	return config.Adapter.Command
+}
+
+// appsConfig returns the ui.apps object, or nil.
+func (config *UiConfig) appsConfig() *UiAppsConfig {
+	if config == nil {
+		return nil
+	}
+	return config.Apps
+}
+
+// replayCommand returns the configured flow runner command, or nil.
+func (config *UiConfig) replayCommand() []string {
+	if config == nil || config.Replay == nil {
+		return nil
+	}
+	return config.Replay.Command
 }
 
 // provider returns a declared provider.

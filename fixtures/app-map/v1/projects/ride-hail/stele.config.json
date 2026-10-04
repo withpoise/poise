@@ -1,0 +1,25 @@
+{
+  "ui": {
+    "apps": {
+      "declare": [
+        {
+          "path": "ops/admin",
+          "id": "admin",
+          "title": "Operations admin"
+        }
+      ]
+    },
+    "adapter": {
+      "command": [
+        "node",
+        "scripts/ui-adapter.mjs"
+      ]
+    },
+    "replay": {
+      "command": [
+        "node",
+        "scripts/flow-runner.mjs"
+      ]
+    }
+  }
+}

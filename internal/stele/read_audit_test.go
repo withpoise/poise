@@ -49,7 +49,12 @@ var outsideCompositions = map[string]string{
 // repository files of a composition, or that read what lies outside them and
 // is part of what a composition depends on.
 var throughTheLayer = map[string]string{
-	"files.go diskFiles.readFile": "the disk files", "files.go fileExists": "the disk files",
+	"app_map_catalog.go judgeCatalog": "command", "app_map_catalog.go runUICatalog": "command",
+	"app_map_check.go uiMapCheckCommand": "command", "app_map_plan.go uiMapApproveCommand": "command",
+	"app_map_record.go normalizeAppMapRecord": "command", "app_map_replay.go readReplayResult": "evidence run",
+	"app_map_replay.go runUIMapReplay": "evidence run", "app_map_routes.go judgeRoutes": "command",
+	"app_map_routes.go runUIMapRoutes": "command",
+	"files.go diskFiles.readFile":      "the disk files", "files.go fileExists": "the disk files",
 	"files.go newRootedDiskFiles": "the disk files", "files.go readDirEntries": "the disk files",
 	"files.go rootedDiskFiles.childTree": "the disk files", "files.go rootedDiskFiles.readFile": "the disk files",
 	"files.go rootedDiskFiles.resolve": "the disk files", "files.go scanTree": "the disk files",

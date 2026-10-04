@@ -10,41 +10,20 @@ import (
 	"testing"
 )
 
-// readsOf counts how often a project snapshot of the fixture reads files with
-// a suffix.
-func readsOf(t *testing.T, root, suffix string) int {
-	t.Helper()
-	reads := new(int)
-	files := failingFiles{repoFiles: diskFiles{}, suffix: suffix, after: 1 << 30, reads: reads}
-	if _, err := ComposeProjectSnapshot(root, ProjectRequest{files: files}); err != nil {
-		t.Fatal(err)
-	}
-	return *reads
-}
-
-// TestAppMapNeedsTheFilesOfItsScopes fails the read of one specification after
-// the project snapshot has read it, so only the map's own pass fails: a
-// specification of the current specifications fails the map, and one of a
-// change only leaves that change out, as the project snapshot lists it
-// unreadable.
+// TestAppMapNeedsTheFilesOfItsScopes fails the read of one specification: the
+// project snapshot the map starts from cannot compose without it, and so
+// neither can the map.
 func TestAppMapNeedsTheFilesOfItsScopes(t *testing.T) {
 	root := copyAppMapFixture(t)
-	archived := "openspec/specs/browse/spec.md"
-	changed := "changes/reading-list/specs/readinglist/spec.md"
-	whole, err := ComposeAppMap(root, AppMapRequest{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	compose := func(suffix string) (ProjectAppMapV1, error) {
-		files := failingFiles{repoFiles: diskFiles{}, suffix: suffix, after: readsOf(t, root, suffix), reads: new(int)}
-		return ComposeAppMap(root, AppMapRequest{files: files})
-	}
-	if _, err := compose(archived); err == nil || !strings.Contains(err.Error(), "read failed") {
-		t.Fatalf("an unreadable specification = %v", err)
-	}
-	appMap, err := compose(changed)
-	if err != nil || len(appMap.Flows) != 1 || appMap.Counts.Flows != 1 || whole.Counts.Flows != 2 {
-		t.Fatalf("an unreadable change: %v, flows %d of %d", err, len(appMap.Flows), whole.Counts.Flows)
+	for _, suffix := range []string{
+		"openspec/specs/apps/rider/book-ride/spec.md",
+		"changes/accessible-rides/specs/apps/rider/book-ride/spec.md",
+	} {
+		files := failingFiles{repoFiles: diskFiles{}, suffix: suffix, reads: new(int)}
+		if _, err := ComposeAppMap(root, AppMapRequest{files: files}); err == nil || !strings.Contains(err.Error(),
+			"read failed") {
+			t.Fatalf("an unreadable %s = %v", suffix, err)
+		}
 	}
 	for _, suffix := range []string{"stele.config.json", "review.json"} {
 		files := failingFiles{repoFiles: diskFiles{}, suffix: suffix, reads: new(int)}
@@ -197,7 +176,7 @@ func TestUIMapSummarizesTheCatalogRevisionAndAFailedRefresh(t *testing.T) {
 	writeFixture(t, root, uiCatalogPath, string(content))
 	writeFixture(t, root, uiCatalogRefresh, `{"schemaVersion":1,"status":"unavailable","reason":"offline"}`)
 	_, stdout, _ := runMap(t, root)
-	if !strings.Contains(stdout, "Catalog: stored · file 1.0.0 · 5 screens · revision etag-7 · "+
+	if !strings.Contains(stdout, "Catalog: stored · file 1.0.0 · 30 screens · revision etag-7 · "+
 		"last refresh unavailable — offline\n") {
 		t.Fatalf("summary:\n%s", stdout)
 	}
@@ -218,7 +197,7 @@ func TestUIMapSummarizesTheCatalogRevisionAndAFailedRefresh(t *testing.T) {
 
 func TestWorkspaceHostNamesTheCommittedBaselinesOfTheMapsPlans(t *testing.T) {
 	root := materializedAppMap(t)
-	plan := "openspec/changes/archive/2026-09-01-storefront/ui-verification-plan.json"
+	plan := "openspec/changes/archive/2026-09-20-ride-apps/ui-verification-plan.json"
 	var document map[string]any
 	mustJSONUnmarshal(t, readTestFile(t, root, plan), &document)
 	document["baselines"], document["baselineDir"] = "committed", "design"
@@ -246,13 +225,100 @@ func TestAppMapSkipsChangesWithoutSpecificationsOrWithAnUnreadablePlan(t *testin
 		t.Fatal(err)
 	}
 	writeFixture(t, root, "openspec/changes/notes/proposal.md", "## Why\n\nNotes only.\n")
-	writeFixture(t, root, "openspec/changes/broken/specs/readinglist/spec.md",
-		readTestFile(t, root, "openspec/changes/reading-list/specs/readinglist/spec.md"))
+	writeFixture(t, root, "openspec/changes/broken/specs/domain/trips/spec.md",
+		readTestFile(t, root, "openspec/changes/accessible-rides/specs/apps/rider/book-ride/spec.md"))
 	writeFixture(t, root, "openspec/changes/broken/linkage-plan.json", "{")
 	writeFixture(t, root, "openspec/changes/broken/ui-verification-plan.json",
-		readTestFile(t, root, "openspec/changes/reading-list/ui-verification-plan.json"))
+		readTestFile(t, root, "openspec/changes/accessible-rides/ui-verification-plan.json"))
 	appMap, err := ComposeAppMap(root, AppMapRequest{})
 	if err != nil || appMap.Digest != whole.Digest {
 		t.Fatalf("map = %v, digest %s, want %s", err, appMap.Digest, whole.Digest)
+	}
+}
+
+func TestAppMapReportsAScopeThatCannotBeLoaded(t *testing.T) {
+	root := copyAppMapFixture(t)
+	original := scopeInputLoader
+	t.Cleanup(func() { scopeInputLoader = original })
+	failFor := func(change string, fatal bool) {
+		scopeInputLoader = func(composition *projectComposition, scope verificationScope) (verifyInput, bool, error) {
+			if scope.changeID == change {
+				return verifyInput{}, fatal, errors.New("scope failed")
+			}
+			return original(composition, scope)
+		}
+	}
+	// The current specifications cannot be left out.
+	failFor("", true)
+	if _, err := ComposeAppMap(root, AppMapRequest{}); err == nil || !strings.Contains(err.Error(), "scope failed") {
+		t.Fatalf("specs = %v", err)
+	}
+	// A change whose load fails fatally fails the map, and one that only it cannot read is left out.
+	failFor("accessible-rides", true)
+	if _, err := ComposeAppMap(root, AppMapRequest{}); err == nil || !strings.Contains(err.Error(), "scope failed") {
+		t.Fatalf("fatal change = %v", err)
+	}
+	failFor("accessible-rides", false)
+	appMap, err := ComposeAppMap(root, AppMapRequest{})
+	if err != nil || len(appMap.Overlays) != 0 {
+		t.Fatalf("unreadable change: %v %d overlays", err, len(appMap.Overlays))
+	}
+	// The links the plan approval needs come from the same load.
+	failFor("", true)
+	if _, err := specsLinks(root, nil); err == nil || !strings.Contains(err.Error(), "scope failed") {
+		t.Fatalf("links = %v", err)
+	}
+	if code, _, stderr := runCommand(t, "ui", "map", "approve", "--show", "--root", root); code != 2 ||
+		!strings.Contains(stderr, "scope failed") {
+		t.Fatalf("approve = %d %s", code, stderr)
+	}
+	if _, err := specsLinks(filepath.Join(root, "missing"), failingFiles{
+		repoFiles: diskFiles{},
+		suffix:    "stele.config.json",
+		reads:     new(int),
+	}); err == nil {
+		t.Fatal("an unreadable configuration was ignored")
+	}
+}
+
+func TestSharedCapabilitiesAreUsedThroughAFlowOrALink(t *testing.T) {
+	record, _ := parseAppMapRecord([]byte(jsonlOf(header(), screenEntry("a", "A"),
+		flowEntry("book", "", RecordStep{Screen: "a"}))))
+	rules := stubBehavior{
+		id: planRequirement, kind: "requirement", title: "Rules",
+		path: "openspec/specs/shared/rules/spec.md",
+	}
+	load := appMapPlanLoad{present: true}
+	entry := proposeJourney("book", planRequirement)
+	load.entries = append(load.entries, plannedEntry{
+		entry: entry, key: entry.key(), digest: entry.digest(),
+		state: planApproved,
+	})
+	project, _, _ := shopSurface("a")
+	identified := appsOf(t, []string{"apps/shop/main", "apps/other/main", "shared/rules", "shared/unused"})
+	appMap := composeAppMap(appMapInput{
+		project: ProjectIdentity{Name: "shop"}, scopes: []appMapScope{project}, identified: identified, plan: load,
+		links:  map[string]appMapLink{rules.id: {kind: "requirement", title: "Rules", area: "shared/rules"}},
+		record: recordLoad{state: recordRecorded, record: record},
+		// A requirement of the other app relies on the shared capability.
+		dependencies: []appMapDependency{{from: "apps/other/main", to: "shared/unused"}},
+	})
+	// The recorded flow of the shop links shared behavior that none of its screens link.
+	used := map[string][]string{}
+	for _, shared := range appMap.Shared {
+		used[shared.Path] = shared.UsedBy
+	}
+	if !slices.Equal(used["shared/rules"], []string{"shop"}) || !slices.Equal(used["shared/unused"],
+		[]string{"other"}) {
+		t.Fatalf("shared = %#v", appMap.Shared)
+	}
+}
+
+func TestAnAppWithSeveralChangesListsThemByChange(t *testing.T) {
+	identified, err := identifyApps(appsInput([]string{"apps/first/one"}, nil,
+		appMapChange{id: "zeta", stage: stagePlanned, capabilities: []string{"apps/first/z"}},
+		appMapChange{id: "alpha", stage: stageApproved, capabilities: []string{"apps/first/a"}}))
+	if err != nil || len(identified.apps[0].changes) != 2 || identified.apps[0].changes[0].Change != "alpha" {
+		t.Fatalf("changes = %#v %v", identified.apps, err)
 	}
 }

@@ -127,7 +127,9 @@ func behaviorOf(project *appMapScope, state *uiScopeState, links map[string]appM
 	behavior := make([]AppMapBehavior, 0)
 	for _, id := range state.scope.linkedBehavior() {
 		found := links[id]
-		behavior = append(behavior, AppMapBehavior{ID: id, Kind: found.kind, Title: found.title, Scope: project.ref})
+		behavior = append(behavior, AppMapBehavior{
+			ID: id, Kind: found.kind, Title: found.title, Capability: found.area, Scope: project.ref,
+		})
 	}
 	return behavior
 }
@@ -138,12 +140,12 @@ func (collected *appMapCollected) collectScope(project *appMapScope, state *uiSc
 ) {
 	behavior := behaviorOf(project, state, links)
 	coverage := designCoverage(state, project.model.config, reviewPhasePlan, nil)
-	collected.gaps = append(collected.gaps, scopeGaps(project, state, coverage, behavior)...)
+	area := areaOf(state, links)
+	collected.gaps = append(collected.gaps, scopeGaps(project, state, coverage, behavior, area)...)
 	if state.scope.Kind == "component-set" {
 		collected.components = append(collected.components, scopeComponents(project, state, coverage)...)
 		return
 	}
-	area := areaOf(state, links)
 	if state.current != nil {
 		for index, member := range state.current.Members {
 			collected.occurrence(project, state, member, &coverage.Rows[index], area, behavior)
@@ -232,14 +234,20 @@ func designSummary(scope ReviewScope, rows []*UiCoverageRow, primary *UiCoverage
 	return design
 }
 
-// scopeFlow presents a flow scope as an ordered path of screens.
+// scopeFlow presents a flow scope as an ordered path of screens. The status
+// and linked behavior of each step come once the screens are described. A
+// flow scope is a key journey when its UI mapping is approved.
 //
 // @implements req.appmap.d8386d6d4515
 func scopeFlow(project *appMapScope, state *uiScopeState, area string, behavior []AppMapBehavior) AppMapFlow {
 	flow := AppMapFlow{
-		UiScope: state.scope.ID, Scope: project.ref, Title: state.scope.Title, Area: area, Behavior: behavior,
-		Approval: state.approval, Verdict: state.verdict(), Steps: []AppMapStep{}, Removed: []AppMapRemovedStep{},
+		ID: state.scope.ID, Origin: flowOriginScope, UiScope: state.scope.ID, Scope: project.ref,
+		Title: state.scope.Title, Area: area, Behavior: behavior, Approval: state.approval, Verdict: state.verdict(),
+		Crosses: []string{}, Steps: []AppMapStep{}, Removed: []AppMapRemovedStep{},
 		Recordings: flowRecordings(project.ref, state),
+	}
+	if state.approval == "approved" {
+		flow.Journey = journeyKey
 	}
 	if state.current == nil {
 		flow.Unavailable = uiCoverageUnavailable
