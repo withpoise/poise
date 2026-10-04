@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-rc.27 — Release candidate
 
 - The embedded review renderer is `@stele/review-ui` `0.1.0-rc.13`: the App map (an apps overview and, per app, Map, Screens, Flows and Report views, journeys, and a change overlay) and the workspace sidebar contrast fix.
 
