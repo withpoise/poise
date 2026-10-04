@@ -377,7 +377,7 @@ func (context overlayContext) overlay(project *appMapScope) AppMapOverlay {
 		if footprint := footprints[app.id]; footprint != nil && footprint.touched() {
 			entry := AppMapOverlayApp{App: app.id, Footprint: *footprint}
 			if record := load.usable(); record != nil {
-				entry.Skeleton = context.changeSkeleton(app.id, id, record)
+				entry.Skeleton = context.changeSkeleton(app.id, id, record, overlay.Screens)
 			}
 			overlay.Apps = append(overlay.Apps, entry)
 		}
@@ -725,11 +725,20 @@ func recordedCaptures(record *appMapRecord, screen string, source ReviewScope) [
 
 // changeSkeleton composes the skeleton of an app as a change's record leaves
 // it, with every screen and edge marked added, removed, changed, or
-// unchanged against the current skeleton and the removed ones kept.
+// unchanged against the current skeleton and the removed ones kept. A screen
+// the record leaves as it is takes the mark of the overlay's screens, so a
+// change of design shows on the map as a change of record does.
 //
 // @implements req.appmap.154c2825388a
-func (context overlayContext) changeSkeleton(app, change string, record *appMapRecord) *AppMapSkeleton {
+func (context overlayContext) changeSkeleton(app, change string, record *appMapRecord,
+	overlayScreens []AppMapOverlayScreen,
+) *AppMapSkeleton {
 	marks := context.recordMarks(record)
+	for _, screen := range overlayScreens {
+		if _, marked := marks[screen.Key]; !marked {
+			marks[screen.Key] = screen.Marks[0]
+		}
+	}
 	base := context.skeletons[app]
 	screens := make([]string, 0)
 	for _, screen := range context.screens {
@@ -806,7 +815,7 @@ func (context overlayContext) markSkeletonEdges(skeleton, base *AppMapSkeleton,
 	removed := make([]AppMapSkeletonEdge, 0)
 	for _, key := range sortedKeys(current) {
 		if edge := current[key]; !kept[key] {
-			edge.Mark = markRemoved
+			edge.Mark, edge.Role = markRemoved, ""
 			removed = append(removed, edge)
 		}
 	}

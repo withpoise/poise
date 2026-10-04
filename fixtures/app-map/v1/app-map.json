@@ -7,7 +7,7 @@
   "repository": {
     "dirty": false
   },
-  "digest": "sha256:cac2aae4ed0ae791647cb5fae22fddd9501c2920e2175f6069b54cc1b1233234",
+  "digest": "sha256:47fd7f6ed0fa89db48ccb1987dade0d30baae5964debbb16e4b5592224113adf",
   "counts": {
     "apps": 3,
     "components": 2,
@@ -7907,55 +7907,90 @@
           "key": "driver-documents \u003e driver-verification : tap Submit for review",
           "from": "driver-documents",
           "to": "driver-verification",
-          "role": "tree"
+          "role": "tree",
+          "action": {
+            "kind": "tap",
+            "label": "Submit for review"
+          }
         },
         {
           "key": "driver-in-trip \u003e driver-summary : tap Complete trip",
           "from": "driver-in-trip",
           "to": "driver-summary",
-          "role": "tree"
+          "role": "tree",
+          "action": {
+            "kind": "tap",
+            "label": "Complete trip"
+          }
         },
         {
           "key": "driver-navigate \u003e driver-in-trip : tap Arrived",
           "from": "driver-navigate",
           "to": "driver-in-trip",
-          "role": "tree"
+          "role": "tree",
+          "action": {
+            "kind": "tap",
+            "label": "Arrived"
+          }
         },
         {
           "key": "driver-offline \u003e driver-documents : tap Documents",
           "from": "driver-offline",
           "to": "driver-documents",
-          "role": "tree"
+          "role": "tree",
+          "action": {
+            "kind": "tap",
+            "label": "Documents"
+          }
         },
         {
           "key": "driver-offline \u003e driver-request : system a request arrives",
           "from": "driver-offline",
           "to": "driver-request",
-          "role": "tree"
+          "role": "tree",
+          "action": {
+            "kind": "system",
+            "label": "a request arrives"
+          }
         },
         {
           "key": "driver-request \u003e driver-navigate : tap Accept",
           "from": "driver-request",
           "to": "driver-navigate",
-          "role": "tree"
+          "role": "tree",
+          "action": {
+            "kind": "tap",
+            "label": "Accept"
+          }
         },
         {
           "key": "driver-request \u003e driver-offline @decline-reasons : tap Decline",
           "from": "driver-request",
           "to": "driver-offline",
-          "role": "back"
+          "role": "back",
+          "action": {
+            "kind": "tap",
+            "label": "Decline"
+          }
         },
         {
           "key": "driver-summary \u003e driver-offline : tap Back online",
           "from": "driver-summary",
           "to": "driver-offline",
-          "role": "back"
+          "role": "back",
+          "action": {
+            "kind": "tap",
+            "label": "Back online"
+          }
         },
         {
           "key": "driver-verification \u003e driver-documents : back",
           "from": "driver-verification",
           "to": "driver-documents",
-          "role": "back"
+          "role": "back",
+          "action": {
+            "kind": "back"
+          }
         }
       ],
       "unreachable": [],
@@ -8159,115 +8194,187 @@
           "key": "rider-account \u003e rider-help : tap Help",
           "from": "rider-account",
           "to": "rider-help",
-          "role": "tree"
+          "role": "tree",
+          "action": {
+            "kind": "tap",
+            "label": "Help"
+          }
         },
         {
           "key": "rider-account \u003e rider-safety : tap Safety",
           "from": "rider-account",
           "to": "rider-safety",
-          "role": "tree"
+          "role": "tree",
+          "action": {
+            "kind": "tap",
+            "label": "Safety"
+          }
         },
         {
           "key": "rider-confirm-pickup \u003e rider-driver-arriving : tap Confirm",
           "from": "rider-confirm-pickup",
           "to": "rider-driver-arriving",
-          "role": "tree"
+          "role": "tree",
+          "action": {
+            "kind": "tap",
+            "label": "Confirm"
+          }
         },
         {
           "key": "rider-confirm-pickup \u003e rider-home @cancel-confirmation : tap Yes, cancel",
           "from": "rider-confirm-pickup",
           "to": "rider-home",
-          "role": "back"
+          "role": "back",
+          "action": {
+            "kind": "tap",
+            "label": "Yes, cancel"
+          }
         },
         {
           "key": "rider-driver-arriving \u003e rider-share-trip : tap Share",
           "from": "rider-driver-arriving",
           "to": "rider-share-trip",
-          "role": "tree"
+          "role": "tree",
+          "action": {
+            "kind": "tap",
+            "label": "Share"
+          }
         },
         {
           "key": "rider-driver-arriving \u003e rider-trip-complete : system trip ends",
           "from": "rider-driver-arriving",
           "to": "rider-trip-complete",
-          "role": "tree"
+          "role": "tree",
+          "action": {
+            "kind": "system",
+            "label": "trip ends"
+          }
         },
         {
           "key": "rider-help \u003e rider-account : back",
           "from": "rider-help",
           "to": "rider-account",
-          "role": "back"
+          "role": "back",
+          "action": {
+            "kind": "back"
+          }
         },
         {
           "key": "rider-history \u003e rider-trip-detail : tap a trip",
           "from": "rider-history",
           "to": "rider-trip-detail",
-          "role": "tree"
+          "role": "tree",
+          "action": {
+            "kind": "tap",
+            "label": "a trip"
+          }
         },
         {
           "key": "rider-home \u003e rider-account : tap Account tab",
           "from": "rider-home",
           "to": "rider-account",
-          "role": "lateral"
+          "role": "lateral",
+          "action": {
+            "kind": "tap",
+            "label": "Account tab"
+          }
         },
         {
           "key": "rider-home \u003e rider-history : tap History tab",
           "from": "rider-home",
           "to": "rider-history",
-          "role": "lateral"
+          "role": "lateral",
+          "action": {
+            "kind": "tap",
+            "label": "History tab"
+          }
         },
         {
           "key": "rider-home \u003e rider-where-to : tap Where to?",
           "from": "rider-home",
           "to": "rider-where-to",
-          "role": "tree"
+          "role": "tree",
+          "action": {
+            "kind": "tap",
+            "label": "Where to?"
+          }
         },
         {
           "key": "rider-rate-driver \u003e rider-home : tap Done",
           "from": "rider-rate-driver",
           "to": "rider-home",
-          "role": "back"
+          "role": "back",
+          "action": {
+            "kind": "tap",
+            "label": "Done"
+          }
         },
         {
           "key": "rider-ride-options \u003e rider-confirm-pickup : tap Choose a ride",
           "from": "rider-ride-options",
           "to": "rider-confirm-pickup",
-          "role": "tree"
+          "role": "tree",
+          "action": {
+            "kind": "tap",
+            "label": "Choose a ride"
+          }
         },
         {
           "key": "rider-ride-options \u003e rider-where-to : back",
           "from": "rider-ride-options",
           "to": "rider-where-to",
-          "role": "back"
+          "role": "back",
+          "action": {
+            "kind": "back"
+          }
         },
         {
           "key": "rider-safety \u003e rider-account : back",
           "from": "rider-safety",
           "to": "rider-account",
-          "role": "back"
+          "role": "back",
+          "action": {
+            "kind": "back"
+          }
         },
         {
           "key": "rider-share-trip \u003e rider-driver-arriving : back",
           "from": "rider-share-trip",
           "to": "rider-driver-arriving",
-          "role": "back"
+          "role": "back",
+          "action": {
+            "kind": "back"
+          }
         },
         {
           "key": "rider-trip-complete \u003e rider-rate-driver : tap Rate",
           "from": "rider-trip-complete",
           "to": "rider-rate-driver",
-          "role": "tree"
+          "role": "tree",
+          "action": {
+            "kind": "tap",
+            "label": "Rate"
+          }
         },
         {
           "key": "rider-trip-detail \u003e rider-history : swipe from the left edge",
           "from": "rider-trip-detail",
           "to": "rider-history",
-          "role": "back"
+          "role": "back",
+          "action": {
+            "kind": "swipe",
+            "label": "from the left edge"
+          }
         },
         {
           "key": "rider-where-to \u003e rider-ride-options : tap a destination",
           "from": "rider-where-to",
           "to": "rider-ride-options",
-          "role": "tree"
+          "role": "tree",
+          "action": {
+            "kind": "tap",
+            "label": "a destination"
+          }
         }
       ],
       "unreachable": [
@@ -8494,61 +8601,99 @@
           "key": "admin-application \u003e admin-applications : back",
           "from": "admin-application",
           "to": "admin-applications",
-          "role": "back"
+          "role": "back",
+          "action": {
+            "kind": "back"
+          }
         },
         {
           "key": "admin-applications \u003e admin-application : tap an application",
           "from": "admin-applications",
           "to": "admin-application",
-          "role": "tree"
+          "role": "tree",
+          "action": {
+            "kind": "tap",
+            "label": "an application"
+          }
         },
         {
           "key": "admin-applications \u003e admin-live-trips : tap Live trips",
           "from": "admin-applications",
           "to": "admin-live-trips",
-          "role": "back"
+          "role": "back",
+          "action": {
+            "kind": "tap",
+            "label": "Live trips"
+          }
         },
         {
           "key": "admin-live-trips \u003e admin-applications : tap Applications",
           "from": "admin-live-trips",
           "to": "admin-applications",
-          "role": "tree"
+          "role": "tree",
+          "action": {
+            "kind": "tap",
+            "label": "Applications"
+          }
         },
         {
           "key": "admin-live-trips \u003e admin-trip : tap a trip row",
           "from": "admin-live-trips",
           "to": "admin-trip",
-          "role": "tree"
+          "role": "tree",
+          "action": {
+            "kind": "tap",
+            "label": "a trip row"
+          }
         },
         {
           "key": "admin-live-trips \u003e admin-zones : tap Zones",
           "from": "admin-live-trips",
           "to": "admin-zones",
-          "role": "tree"
+          "role": "tree",
+          "action": {
+            "kind": "tap",
+            "label": "Zones"
+          }
         },
         {
           "key": "admin-reassign \u003e admin-live-trips : tap Reassign",
           "from": "admin-reassign",
           "to": "admin-live-trips",
-          "role": "back"
+          "role": "back",
+          "action": {
+            "kind": "tap",
+            "label": "Reassign"
+          }
         },
         {
           "key": "admin-trip \u003e admin-live-trips : back",
           "from": "admin-trip",
           "to": "admin-live-trips",
-          "role": "back"
+          "role": "back",
+          "action": {
+            "kind": "back"
+          }
         },
         {
           "key": "admin-trip \u003e admin-reassign : tap Reassign",
           "from": "admin-trip",
           "to": "admin-reassign",
-          "role": "tree"
+          "role": "tree",
+          "action": {
+            "kind": "tap",
+            "label": "Reassign"
+          }
         },
         {
           "key": "admin-zones \u003e admin-live-trips : tap Live trips",
           "from": "admin-zones",
           "to": "admin-live-trips",
-          "role": "back"
+          "role": "back",
+          "action": {
+            "kind": "tap",
+            "label": "Live trips"
+          }
         }
       ],
       "unreachable": [],
@@ -8890,7 +9035,8 @@
                 "key": "driver-request",
                 "depth": 1,
                 "parent": "driver-offline",
-                "exits": []
+                "exits": [],
+                "mark": "changed"
               },
               {
                 "key": "driver-summary",
@@ -8904,55 +9050,90 @@
                 "key": "driver-documents \u003e driver-verification : tap Submit for review",
                 "from": "driver-documents",
                 "to": "driver-verification",
-                "role": "tree"
+                "role": "tree",
+                "action": {
+                  "kind": "tap",
+                  "label": "Submit for review"
+                }
               },
               {
                 "key": "driver-in-trip \u003e driver-summary : tap Complete trip",
                 "from": "driver-in-trip",
                 "to": "driver-summary",
-                "role": "tree"
+                "role": "tree",
+                "action": {
+                  "kind": "tap",
+                  "label": "Complete trip"
+                }
               },
               {
                 "key": "driver-navigate \u003e driver-in-trip : tap Arrived",
                 "from": "driver-navigate",
                 "to": "driver-in-trip",
-                "role": "tree"
+                "role": "tree",
+                "action": {
+                  "kind": "tap",
+                  "label": "Arrived"
+                }
               },
               {
                 "key": "driver-offline \u003e driver-documents : tap Documents",
                 "from": "driver-offline",
                 "to": "driver-documents",
-                "role": "tree"
+                "role": "tree",
+                "action": {
+                  "kind": "tap",
+                  "label": "Documents"
+                }
               },
               {
                 "key": "driver-offline \u003e driver-request : system a request arrives",
                 "from": "driver-offline",
                 "to": "driver-request",
-                "role": "tree"
+                "role": "tree",
+                "action": {
+                  "kind": "system",
+                  "label": "a request arrives"
+                }
               },
               {
                 "key": "driver-request \u003e driver-navigate : tap Accept",
                 "from": "driver-request",
                 "to": "driver-navigate",
-                "role": "tree"
+                "role": "tree",
+                "action": {
+                  "kind": "tap",
+                  "label": "Accept"
+                }
               },
               {
                 "key": "driver-request \u003e driver-offline @decline-reasons : tap Decline",
                 "from": "driver-request",
                 "to": "driver-offline",
-                "role": "back"
+                "role": "back",
+                "action": {
+                  "kind": "tap",
+                  "label": "Decline"
+                }
               },
               {
                 "key": "driver-summary \u003e driver-offline : tap Back online",
                 "from": "driver-summary",
                 "to": "driver-offline",
-                "role": "back"
+                "role": "back",
+                "action": {
+                  "kind": "tap",
+                  "label": "Back online"
+                }
               },
               {
                 "key": "driver-verification \u003e driver-documents : back",
                 "from": "driver-verification",
                 "to": "driver-documents",
-                "role": "back"
+                "role": "back",
+                "action": {
+                  "kind": "back"
+                }
               }
             ],
             "unreachable": [],
@@ -9060,7 +9241,8 @@
                 "key": "rider-ride-options",
                 "depth": 4,
                 "parent": "rider-confirm-pickup",
-                "exits": []
+                "exits": [],
+                "mark": "changed"
               },
               {
                 "key": "rider-where-to",
@@ -9104,144 +9286,229 @@
                 "from": "rider-accessibility-needs",
                 "to": "rider-confirm-pickup",
                 "role": "tree",
+                "action": {
+                  "kind": "tap",
+                  "label": "Continue"
+                },
                 "mark": "added"
               },
               {
                 "key": "rider-account \u003e rider-help : tap Help",
                 "from": "rider-account",
                 "to": "rider-help",
-                "role": "tree"
+                "role": "tree",
+                "action": {
+                  "kind": "tap",
+                  "label": "Help"
+                }
               },
               {
                 "key": "rider-account \u003e rider-safety : tap Safety",
                 "from": "rider-account",
                 "to": "rider-safety",
-                "role": "tree"
+                "role": "tree",
+                "action": {
+                  "kind": "tap",
+                  "label": "Safety"
+                }
               },
               {
                 "key": "rider-confirm-pickup \u003e rider-home @cancel-confirmation : tap Yes, cancel",
                 "from": "rider-confirm-pickup",
                 "to": "rider-home",
-                "role": "back"
+                "role": "back",
+                "action": {
+                  "kind": "tap",
+                  "label": "Yes, cancel"
+                }
               },
               {
                 "key": "rider-confirm-pickup \u003e rider-ride-options : tap Choose a ride",
                 "from": "rider-confirm-pickup",
                 "to": "rider-ride-options",
                 "role": "tree",
+                "action": {
+                  "kind": "tap",
+                  "label": "Choose a ride"
+                },
                 "mark": "added"
               },
               {
                 "key": "rider-driver-arriving \u003e rider-share-trip : tap Share",
                 "from": "rider-driver-arriving",
                 "to": "rider-share-trip",
-                "role": "tree"
+                "role": "tree",
+                "action": {
+                  "kind": "tap",
+                  "label": "Share"
+                }
               },
               {
                 "key": "rider-driver-arriving \u003e rider-trip-complete : system trip ends",
                 "from": "rider-driver-arriving",
                 "to": "rider-trip-complete",
-                "role": "tree"
+                "role": "tree",
+                "action": {
+                  "kind": "system",
+                  "label": "trip ends"
+                }
               },
               {
                 "key": "rider-help \u003e rider-account : back",
                 "from": "rider-help",
                 "to": "rider-account",
-                "role": "back"
+                "role": "back",
+                "action": {
+                  "kind": "back"
+                }
               },
               {
                 "key": "rider-history \u003e rider-trip-detail : tap a trip",
                 "from": "rider-history",
                 "to": "rider-trip-detail",
-                "role": "tree"
+                "role": "tree",
+                "action": {
+                  "kind": "tap",
+                  "label": "a trip"
+                }
               },
               {
                 "key": "rider-home \u003e rider-account : tap Account tab",
                 "from": "rider-home",
                 "to": "rider-account",
-                "role": "lateral"
+                "role": "lateral",
+                "action": {
+                  "kind": "tap",
+                  "label": "Account tab"
+                }
               },
               {
                 "key": "rider-home \u003e rider-history : tap History tab",
                 "from": "rider-home",
                 "to": "rider-history",
-                "role": "lateral"
+                "role": "lateral",
+                "action": {
+                  "kind": "tap",
+                  "label": "History tab"
+                }
               },
               {
                 "key": "rider-home \u003e rider-where-to : tap Where to?",
                 "from": "rider-home",
                 "to": "rider-where-to",
-                "role": "tree"
+                "role": "tree",
+                "action": {
+                  "kind": "tap",
+                  "label": "Where to?"
+                }
               },
               {
                 "key": "rider-rate-driver \u003e rider-home : tap Done",
                 "from": "rider-rate-driver",
                 "to": "rider-home",
-                "role": "back"
+                "role": "back",
+                "action": {
+                  "kind": "tap",
+                  "label": "Done"
+                }
               },
               {
                 "key": "rider-ride-options \u003e rider-driver-arriving : tap Confirm",
                 "from": "rider-ride-options",
                 "to": "rider-driver-arriving",
                 "role": "tree",
+                "action": {
+                  "kind": "tap",
+                  "label": "Confirm"
+                },
                 "mark": "added"
               },
               {
                 "key": "rider-ride-options \u003e rider-where-to : back",
                 "from": "rider-ride-options",
                 "to": "rider-where-to",
-                "role": "back"
+                "role": "back",
+                "action": {
+                  "kind": "back"
+                }
               },
               {
                 "key": "rider-safety \u003e rider-account : back",
                 "from": "rider-safety",
                 "to": "rider-account",
-                "role": "back"
+                "role": "back",
+                "action": {
+                  "kind": "back"
+                }
               },
               {
                 "key": "rider-share-trip \u003e rider-driver-arriving : back",
                 "from": "rider-share-trip",
                 "to": "rider-driver-arriving",
-                "role": "back"
+                "role": "back",
+                "action": {
+                  "kind": "back"
+                }
               },
               {
                 "key": "rider-trip-complete \u003e rider-rate-driver : tap Rate",
                 "from": "rider-trip-complete",
                 "to": "rider-rate-driver",
-                "role": "tree"
+                "role": "tree",
+                "action": {
+                  "kind": "tap",
+                  "label": "Rate"
+                }
               },
               {
                 "key": "rider-trip-detail \u003e rider-history : swipe from the left edge",
                 "from": "rider-trip-detail",
                 "to": "rider-history",
-                "role": "back"
+                "role": "back",
+                "action": {
+                  "kind": "swipe",
+                  "label": "from the left edge"
+                }
               },
               {
                 "key": "rider-where-to \u003e rider-accessibility-needs : tap a destination",
                 "from": "rider-where-to",
                 "to": "rider-accessibility-needs",
                 "role": "tree",
+                "action": {
+                  "kind": "tap",
+                  "label": "a destination"
+                },
                 "mark": "added"
               },
               {
                 "key": "rider-confirm-pickup \u003e rider-driver-arriving : tap Confirm",
                 "from": "rider-confirm-pickup",
                 "to": "rider-driver-arriving",
-                "role": "tree",
+                "action": {
+                  "kind": "tap",
+                  "label": "Confirm"
+                },
                 "mark": "removed"
               },
               {
                 "key": "rider-ride-options \u003e rider-confirm-pickup : tap Choose a ride",
                 "from": "rider-ride-options",
                 "to": "rider-confirm-pickup",
-                "role": "tree",
+                "action": {
+                  "kind": "tap",
+                  "label": "Choose a ride"
+                },
                 "mark": "removed"
               },
               {
                 "key": "rider-where-to \u003e rider-ride-options : tap a destination",
                 "from": "rider-where-to",
                 "to": "rider-ride-options",
-                "role": "tree",
+                "action": {
+                  "kind": "tap",
+                  "label": "a destination"
+                },
                 "mark": "removed"
               }
             ],

@@ -361,6 +361,48 @@ func TestOverlayMarksAddedAndRemovedNodesOnTheSkeleton(t *testing.T) {
 	if screens["n"] != markAdded || screens["r"] != markRemoved {
 		t.Fatalf("overlay screens = %v", screens)
 	}
+	// Edges carry the action that triggers them; a removed edge keeps it but has no role, because the
+	// current skeleton's role says nothing about the graph the change leaves.
+	added, removed := skeletonEdge(t, skeleton, "e", "n"), skeletonEdge(t, skeleton, "e", "r")
+	if added.Action.Label != "to N" || added.Role != edgeRoleTree || removed.Action.Label != "to R" ||
+		removed.Role != "" {
+		t.Fatalf("added = %#v, removed = %#v", added, removed)
+	}
+}
+
+// A screen whose record entry is the same but whose design the change replaces is marked changed on the
+// skeleton, as the overlay's screens mark it.
+func TestOverlayMarksAScreenWhoseDesignChangedOnTheSkeleton(t *testing.T) {
+	text := jsonlOf(header(), screenEntry("e", "E"), screenEntry("x", "X"), edgeEntry("e", "x", "tap", "to X"),
+		recordEntry{Kind: "entry", App: "shop", Screen: "e"})
+	requirement := currentRequirement("apps/shop/main")
+	current := overlayFlow{
+		id: currentFlowID, title: "Shop flow", behavior: []stubBehavior{requirement}, keys: []string{"e", "x"},
+		designs: map[string]string{"x": "design/x-1.png"}, revision: "design-v1",
+	}
+	proposed := overlayFlow{
+		id: proposedFlowID, title: "Shop flow", behavior: []stubBehavior{changeRequirement("lists", requirement)},
+		keys: []string{"e", "x"}, designs: map[string]string{"x": "design/x-2.png"}, revision: "design-v2",
+	}
+	appMap := shopOverlay(t, current, proposed, func(input *appMapInput) {
+		record, problems := parseAppMapRecord([]byte(text))
+		if len(problems) != 0 {
+			t.Fatalf("record problems = %v", problems)
+		}
+		input.record = recordLoad{state: recordRecorded, record: record}
+		input.changeRecords = map[string]recordLoad{"lists": {state: recordRecorded, record: record}}
+	})
+	overlay := overlayOf(t, appMap, "lists")
+	if len(overlay.Apps) != 1 || overlay.Apps[0].Skeleton == nil {
+		t.Fatalf("overlay = %#v", overlay)
+	}
+	skeleton := *overlay.Apps[0].Skeleton
+	if got := skeletonScreen(t, skeleton, "x").Mark; got != markChanged {
+		t.Fatalf("x is marked %q", got)
+	}
+	if got := skeletonScreen(t, skeleton, "e").Mark; got != "" {
+		t.Fatalf("e is marked %q", got)
+	}
 }
 
 // @verifies scn.appmap.a5674a4dd0a4.unit

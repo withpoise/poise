@@ -67,6 +67,9 @@ func TestSkeletonDerivesDepthsParentsAndRolesFromTheEntries(t *testing.T) {
 			t.Fatalf("edge %s to %s is %q, not %q", edge.from, edge.to, got, edge.role)
 		}
 	}
+	if back := skeletonEdge(t, skeleton, "c", "e").Action; back.Kind != "back" || back.Label != "" {
+		t.Fatalf("the edge from c to e carries the action %#v", back)
+	}
 	d := skeletonScreen(t, skeleton, "d")
 	if !d.Unreachable || d.Depth != nil || !slices.Equal(skeleton.Unreachable, []string{"d"}) ||
 		skeleton.EntryInferred {

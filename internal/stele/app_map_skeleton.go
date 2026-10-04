@@ -101,7 +101,7 @@ func composeSkeleton(input skeletonInput) *AppMapSkeleton {
 	}
 	for _, edge := range internal {
 		skeleton.Edges = append(skeleton.Edges, AppMapSkeletonEdge{
-			Key: edge.Key, From: edge.From, To: edge.To, Role: edgeRole(edge, depth, parentEdge),
+			Key: edge.Key, From: edge.From, To: edge.To, Role: edgeRole(edge, depth, parentEdge), Action: edge.Action,
 		})
 	}
 	skeleton.Journeys = composeJourneys(input)

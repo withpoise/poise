@@ -451,14 +451,16 @@ type AppMapSkeletonScreen struct {
 	Mark        string       `json:"mark,omitempty"`
 }
 
-// AppMapSkeletonEdge is an edge between two screens of an app, with its role.
-// Mark is only set in the skeleton of an overlay.
+// AppMapSkeletonEdge is an edge between two screens of an app, with its role
+// and the action that triggers it, so a renderer labels it with no join. Mark
+// is only set in the skeleton of an overlay, where a removed edge has no role.
 type AppMapSkeletonEdge struct {
-	Key  string `json:"key"`
-	From string `json:"from"`
-	To   string `json:"to"`
-	Role string `json:"role,omitempty"`
-	Mark string `json:"mark,omitempty"`
+	Key    string       `json:"key"`
+	From   string       `json:"from"`
+	To     string       `json:"to"`
+	Role   string       `json:"role,omitempty"`
+	Action AppMapAction `json:"action"`
+	Mark   string       `json:"mark,omitempty"`
 }
 
 // AppMapJourney is a flow of an app prepared for highlighting: its category,
