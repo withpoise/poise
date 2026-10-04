@@ -530,3 +530,56 @@ func TestArchiveReportsAFailedRepairOrRecord(t *testing.T) {
 		})
 	}
 }
+
+// @verifies scn.approvalpolicy.c30e4e7e2205.unit
+func TestAPolicyApprovalDoesNotWaiveTheImplementationReviewOrTheArchive(t *testing.T) {
+	root := reviewFixture(t)
+	if err := os.Remove(filepath.Join(root, "tests", "e2e", "value.test.mts")); err != nil {
+		t.Fatal(err)
+	}
+	writeEvidencePlan(t, root, map[string][]EvidenceEntry{
+		evidenceScenarioID: {entry(evidenceScenarioID, "unit", "Pure logic.")},
+		otherScenarioID:    {entry(otherScenarioID, "unit", "Pure logic.")},
+	})
+	writeFixture(t, root, "tests/value.test.mts", "import test from \"node:test\";\n"+
+		"// @verifies "+evidenceScenarioID+".unit\nvoid test(\"returns the value\", () => {});\n"+
+		"// @verifies "+otherScenarioID+".unit\nvoid test(\"reports the missing value\", () => {});\n")
+	writeFixture(t, root, ".gitignore", "artifacts/\nnode_modules/\n")
+	writeFixture(t, root, "openspec/config.yaml", "schema: spec-driven\n")
+	writeFixture(t, root, "openspec/changes/example/tasks.md", "## 1. Build\n\n- [x] 1.1 Return the value\n")
+	writeFixture(t, root, "classify.mjs", "// the classifier\n")
+	writeFixture(t, root, "stele.config.json", policyConfigFile(policyJSON))
+	gitCommit(t, root)
+	stubClassifier(t, classifierRoutine, nil)
+	classifyProject(t, root)
+	if code, _, stderr := approveByPolicy(t, root); code != 0 {
+		t.Fatalf("approve --policy = %d, %q", code, stderr)
+	}
+	revision := gitCommit(t, root)
+	digest := mustChangeReview(t, root, ReviewSelection{}).Repository.InputDigest
+	writeStoredRuns(t, root, digest, revision,
+		storedRun("tests/value.test.mts", "returns the value", "passed", digest),
+		storedRun("tests/value.test.mts", "reports the missing value", "passed", digest))
+	// Implemented and verified, but no person has reviewed the implementation.
+	stubArchiveOpenSpec(t)
+	eligibility := mustEligibility(t, root)
+	codes := blockerCodes(eligibility)
+	if eligibility.Eligible || !contains(codes, "REVIEW_MISSING example") || len(codes) != 1 {
+		t.Fatalf("blockers = %v", codes)
+	}
+	if _, err := ArchiveChange(ArchiveRequest{
+		Root: root, Change: "example", ExpectedDigest: eligibility.Digest, Actor: terminalActor,
+	}); err == nil {
+		t.Fatal("a change without an implementation review was archived")
+	}
+	if _, err := ArchiveChange(ArchiveRequest{
+		Root: root, Change: "example", ExpectedDigest: eligibility.Digest,
+		Actor: ArchiveActor{Reviewer: policyReviewer, Via: viaPolicy},
+	}); err == nil || !strings.Contains(err.Error(), "unsupported archive provenance") {
+		t.Fatalf("a policy archive = %v", err)
+	}
+	recorded := recordDecision(t, root, ReviewSelection{}, "approved")
+	if eligible := mustEligibility(t, root); !eligible.Eligible || eligible.Digest != recorded.Digest {
+		t.Fatalf("after a person reviewed: %#v", eligible)
+	}
+}

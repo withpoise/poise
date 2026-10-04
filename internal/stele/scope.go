@@ -147,6 +147,7 @@ func loadChangePlan(root string, scope verificationScope) (LinkagePlan, []Diagno
 	if projectApprovalPolicy(scope.files(), root).humanOnly() {
 		refuseAgentApprovals(plan.Evidence)
 	}
+	markPolicyNotMet(root, scope, plan.Evidence)
 	return plan, nil
 }
 

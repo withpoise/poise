@@ -49,6 +49,10 @@ type uiApprovalRequest struct {
 // @implements req.designcoverage.613b1f4c22b9
 func approveUIMappings(request uiApprovalRequest) (approvalResult, error) {
 	result := approvalResult{Approved: []string{}, Rejected: []string{}}
+	if via := uiApprovalVia(request); !recordableOutsidePlan(via) {
+		return result, fmt.Errorf("unsupported UI approval provenance %q; use %s", via,
+			strings.Join(provenanceNames(true), ", "))
+	}
 	report, model, err := loadApprovableUI(request.root, request.scope)
 	if err != nil {
 		return result, err

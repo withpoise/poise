@@ -36,7 +36,9 @@ const archivedByFile = "archived-by.json"
 
 // planCoveredCodes are verification findings that the plan and evidence
 // blockers already report from the review snapshot.
-var planCoveredCodes = []string{"PLAN_UNAPPROVED", "PLAN_APPROVAL_STALE", "PLAN_APPROVAL_NOT_ALLOWED"}
+var planCoveredCodes = []string{
+	"PLAN_UNAPPROVED", "PLAN_APPROVAL_STALE", "PLAN_APPROVAL_NOT_ALLOWED", "PLAN_POLICY_NOT_MET",
+}
 
 // Seams of the archive service that tests replace: the bundled OpenSpec
 // run, implementation verification, the annotation repair, and the record
@@ -386,9 +388,9 @@ func worktreeBlockers(root, change string, snapshot ReviewSnapshotV1) []ArchiveB
 //
 // @implements req.changearchive.c6ddece3b48c
 func ArchiveChange(request ArchiveRequest) (ArchiveResult, error) {
-	if !recordableProvenance(request.Actor.Via) {
+	if !recordableOutsidePlan(request.Actor.Via) {
 		return ArchiveResult{}, fmt.Errorf("unsupported archive provenance %q; use %s", request.Actor.Via,
-			strings.Join(provenanceNames(), ", "))
+			strings.Join(provenanceNames(true), ", "))
 	}
 	if request.Actor.Via == viaAgentConfirmed && projectApprovalPolicy(diskFiles{}, request.Root).humanOnly() {
 		return ArchiveResult{}, errHumanApprovalRequired

@@ -37,6 +37,7 @@ Usage:
                 [--show [--group KEY] | --group KEY | --all [--yes | --expect-digest DIGEST] [--skip ID]... |
                  --confirmed-in-chat --expect-digest DIGEST [--skip ID]...] [--start | --no-start] [--by NAME]
                 [--root PATH]
+  stele approve --change ID --policy [--expect-digest DIGEST] [--start | --no-start] [--root PATH]
   stele approvals [--change ID | --specs] [--root PATH] [--json]
   stele decide --change ID --statement FILE [--root PATH] [--json]
   stele archive --change ID [--dry-run | --yes --expect-digest DIGEST |
@@ -51,6 +52,8 @@ Usage:
   stele project [--outline | --capability ID...] [--root PATH] [--output-file PATH] [--json]
   stele advise --change ID [--phase plan|implementation] [--print-input] [--root PATH] [--json]
   stele advise --record FILE [--change ID] [--phase plan|implementation] [--root PATH] [--json]
+  stele classify --change ID [--print-input] [--root PATH] [--json]
+  stele classify --change ID --override high|routine --reason TEXT [--by NAME] [--root PATH] [--json]
   stele events [--since ID] [--change ID] [--kind KIND]... [--wait [--timeout DURATION]] [--root PATH] [--json]
   stele annotations [--change ID] [--root PATH] [--json]
   stele annotations clear [--change ID | --id ID...] [--root PATH] [--json]
@@ -115,6 +118,13 @@ change, the review digest the person saw, their name and optionally email, a req
 approve, reject, or skip, and the date. A repeated request reference records nothing. An ed25519 proof by a key
 pinned in decisionKeys in stele.config.json is optional, refused when wrong, and required with
 "approval": {"agents": false}. It needs no terminal and no network.
+stele classify runs the classifier in approvalPolicy.classifier of stele.config.json with the plan's review on
+standard input, as stele advise does, and stores the rating it prints in openspec/changes/ID/classification.json,
+bound to the plan content it saw; only stele classify runs it. The approval policy decides from that rating and
+its rules who may approve a plan: stele approve --policy records one decision with via policy, reviewer
+"Stele policy", when it allows it, and verification reports PLAN_POLICY_NOT_MET for an agent or policy approval
+the plan has outgrown. stele classify --override records a person's rating, at an interactive terminal only.
+The implementation review and the archive stay a person's.
 stele ui approve --show prints the pending UI mappings with the UI review digest; --all and --expect-digest
 work as for stele approve, and every UI decision is recorded in the same log. With
 "approval": {"agents": false} in stele.config.json, only a human in an interactive terminal or the browser
@@ -177,8 +187,9 @@ type options struct {
 	group          string
 	// approvalPolicy is the approval object of stele.config.json.
 	approvalPolicy approvalPolicy
-	// start and noStart are the start-implementation intent of an approval.
-	start, noStart bool
+	// start and noStart are the start-implementation intent of an approval,
+	// and policy selects an approval by the approval policy.
+	start, noStart, policy bool
 	// backend is the specification backend selected by the adapter setting.
 	backend        specificationBackend
 	strictVersions bool
@@ -308,7 +319,7 @@ func withVersionCheck(code int, parsed options, stderr io.Writer) int {
 var standaloneCommands = map[string]func(arguments []string, stdout, stderr io.Writer) int{
 	"lsp": languageServerCommand, "project": projectCommand, "language": languageCommand, "advise": adviseCommand,
 	"sources": sourcesCommand, "events": eventsCommand, "annotations": annotationsCommand,
-	"github": githubCommand, "decide": decideCommand,
+	"github": githubCommand, "decide": decideCommand, "classify": classifyCommand,
 }
 
 // @implements req.verify.999a5d082295
@@ -789,6 +800,7 @@ func registerApproveFlags(flags *flag.FlagSet, parsed *options) {
 	flags.StringVar(&parsed.group, "group", "", "decide by capability, requirement, scenario, level, or target")
 	flags.BoolVar(&parsed.start, "start", false, "ask an agent to start implementing after the approval")
 	flags.BoolVar(&parsed.noStart, "no-start", false, "do not ask an agent to start implementing")
+	flags.BoolVar(&parsed.policy, "policy", false, "approve the plan by the approval policy, when it allows it")
 }
 
 // registerUIFlags adds the options of the ui subcommands, and reports

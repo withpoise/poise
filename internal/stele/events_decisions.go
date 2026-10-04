@@ -53,6 +53,7 @@ func changeEventDirectory(root, change string) string {
 //
 // @implements req.agentevents.a1f2e9204986
 // @implements req.agentevents.cff08479c452
+// @implements req.approvalpolicy.d73b2ece8994
 func recordPlanEvents(request PlanApprovalRequest, current ReviewSnapshotV1, result PlanApprovalResult) (bool, error) {
 	change := current.Scope.ID
 	directory := changeEventDirectory(request.Root, change)
@@ -72,7 +73,7 @@ func recordPlanEvents(request PlanApprovalRequest, current ReviewSnapshotV1, res
 			event := base
 			event.Kind, event.Data = eventPlanApproved, EventData{
 				Decision: decision.ID, Approved: approved, Rejected: decided[outcomeRejected],
-				Skipped: decided[outcomeSkipped], StartImplementation: &intent,
+				Skipped: decided[outcomeSkipped], StartImplementation: &intent, Policy: decision.Policy,
 			}
 			events = append(events, event)
 			started = started || intent

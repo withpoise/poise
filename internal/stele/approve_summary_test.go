@@ -3,6 +3,7 @@ package stele
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -203,5 +204,94 @@ func TestWordDiffMarksRemovedAndAddedWords(t *testing.T) {
 		if got := wordDiff(test.before, test.after); got != test.want {
 			t.Fatalf("wordDiff(%q, %q) = %q, want %q", test.before, test.after, got, test.want)
 		}
+	}
+}
+
+// @verifies scn.approvalpolicy.0903ac65d460.unit
+func TestShowPrintsTheRatingAndTheVerdictOfEveryProvenance(t *testing.T) {
+	policy := `{"version":4,"classifier":{"command":["node","classify.mjs"]},` +
+		`"ratings":{"routine":["ui","cli","agent-confirmed","policy"]},"rules":[{"id":"small","maxScenarios":9}]}`
+	root := ratedProject(t, policy, classifierRoutine)
+	stubApprovalEnvironment(t, true, "")
+	code, stdout, stderr := runApprove(t, root, "--change", "example", "--show")
+	if code != 0 {
+		t.Fatalf("show = %d, %q", code, stderr)
+	}
+	digest := planDigest(t, root)
+	for _, want := range []string{
+		"Approval policy (version 4)", "Rating: routine by the classifier: A small addition.",
+		"Rating source: classifier, current for this plan", `"scenarios": 2`,
+		"ui: always allowed, a person decides", "cli: always allowed, a person decides",
+		"agent-confirmed: allowed by rule small", "policy: allowed by rule small",
+		"✓ rating routine (limit policy listed in ratings.routine",
+		"Records: stele approve --change example --policy --expect-digest " + digest,
+		"Records: stele approve --change example --all --confirmed-in-chat --expect-digest " + digest,
+	} {
+		if !strings.Contains(stdout, want) {
+			t.Fatalf("show lacks %q:\n%s", want, stdout)
+		}
+	}
+	// A refused provenance says why, and offers no command.
+	high := ratedProject(t, `{"version":1,"classifier":{"command":["node","classify.mjs"]}}`, classifierHigh)
+	_, stdout, _ = runApprove(t, high, "--change", "example", "--show")
+	if !strings.Contains(stdout, "policy: not allowed") || !strings.Contains(stdout, "✗ rating high") ||
+		strings.Contains(stdout, "--policy") {
+		t.Fatalf("show of a high plan:\n%s", stdout)
+	}
+	// The plan review digest is the same with and without the policy, and a policy never reaches the digest.
+	without := policyProject(t, policy)
+	writeFixture(t, without, "stele.config.json", `{"schemaVersion":1,"adapter":"openspec"}`+"\n")
+	if planDigest(t, without) != planDigest(t, policyProject(t, policy)) {
+		t.Fatal("a policy changed the plan review digest")
+	}
+	plan, err := ComposeReviewSnapshot(root, planReviewRequest)
+	if err != nil || plan.Policy == nil || plan.Policy.Version != 4 || plan.Policy.Rating.Rating != ratingRoutine ||
+		!slices.Equal(plan.Policy.Allowed, []string{"ui", "cli", "agent-confirmed", "policy"}) ||
+		plan.Policy.Facts.Scenarios != 2 || plan.Policy.Digest == "" || plan.PlanApprovedBy != nil {
+		t.Fatalf("plan policy = %#v, %v", plan.Policy, err)
+	}
+	if focused, err := ComposeReviewSnapshot(root, ReviewRequest{
+		Phase: reviewPhasePlan, Scope: ReviewScope{Kind: "change", ID: "example"},
+		Selection: ReviewSelection{RequirementID: "req.demo.aaaaaaaaaaaa"},
+	}); err != nil || focused.Policy == nil {
+		t.Fatalf("focused policy = %#v, %v", focused.Policy, err)
+	}
+	// The implementation review says how the plan was approved.
+	stubApprovalEnvironment(t, false, "")
+	if code, _, stderr := runApprove(t, root, "--change", "example", "--confirmed-in-chat", "--evidence",
+		evidenceScenarioID+".e2e", "--expect-digest", planDigest(t, root)); code != 0 {
+		t.Fatalf("confirmed = %d, %q", code, stderr)
+	}
+	if code, _, stderr := runApprove(t, root, "--change", "example", "--policy"); code != 0 {
+		t.Fatalf("policy = %d, %q", code, stderr)
+	}
+	implementation, err := ComposeReviewSnapshot(root, ReviewRequest{
+		Phase: reviewPhaseImplementation, Scope: ReviewScope{Kind: "change", ID: "example"},
+	})
+	want := []ReviewPlanApprover{
+		{Via: viaAgentConfirmed, PolicyVersion: 4, Entries: 1}, {Via: viaPolicy, PolicyVersion: 4, Entries: 2},
+	}
+	if err != nil || !slices.Equal(implementation.PlanApprovedBy, want) || implementation.Policy != nil {
+		t.Fatalf("planApprovedBy = %#v, %v", implementation.PlanApprovedBy, err)
+	}
+	// The digest of an implementation review does not hold the field either.
+	stripped := implementation
+	stripped.PlanApprovedBy = nil
+	if reviewSnapshotDigest(stripped) != reviewSnapshotDigest(implementation) {
+		t.Fatal("planApprovedBy is part of the digest")
+	}
+	// A project without a policy snapshots as before.
+	writeFixture(t, root, "stele.config.json", `{"schemaVersion":1,"adapter":"openspec"}`+"\n")
+	bare, err := ComposeReviewSnapshot(root, ReviewRequest{
+		Phase: reviewPhaseImplementation, Scope: ReviewScope{Kind: "change", ID: "example"},
+	})
+	if err != nil || bare.PlanApprovedBy != nil || bare.Policy != nil {
+		t.Fatalf("snapshot without a policy = %#v, %v", bare.PlanApprovedBy, err)
+	}
+	// The specifications have no policy assessment.
+	if specs, err := ComposeReviewSnapshot(root, ReviewRequest{
+		Phase: reviewPhaseImplementation, Scope: ReviewScope{Kind: "specs", ID: "specs"},
+	}); err == nil && specs.PlanApprovedBy != nil {
+		t.Fatalf("specs = %#v", specs.PlanApprovedBy)
 	}
 }

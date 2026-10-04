@@ -242,6 +242,13 @@ var diagnosticGuides = map[string]diagnosticGuide{
 		"ask a human to review the entry and approve it in an interactive terminal with `stele approve {scope}`, " +
 			"or in the browser review with `stele open {scope} --phase plan`",
 	},
+	"PLAN_POLICY_NOT_MET": {
+		stagePlan, "An approval recorded by an agent or by the policy no longer satisfies the approval policy.",
+		"policy approval{s} not met",
+		"ask a human to review the entry and approve it in an interactive terminal with `stele approve {scope}`, " +
+			"or in the browser review with `stele open {scope} --phase plan`; `stele approve {scope} --show` " +
+			"prints the rating and what the policy checks",
+	},
 	"PLAN_EVIDENCE_MISSING": {
 		stagePlan, "A scenario has no planned evidence.", "unplanned scenario{s}",
 		"add an evidence entry for the scenario to linkage-plan.json, as the stele-plan skill describes",

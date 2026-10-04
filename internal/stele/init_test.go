@@ -450,3 +450,32 @@ func TestInitializeKeepsProjectSkills(t *testing.T) {
 		t.Fatal("Initialize changed existing skills")
 	}
 }
+
+// @verifies scn.approvalpolicy.f6d72fc424dc.unit
+func TestPlanningSkillGuidesTheApprovalPolicy(t *testing.T) {
+	skill := installedSkill(t, "stele-plan")
+	for _, guidance := range []string{
+		"## Approval policy",
+		"Skip this section unless `stele.config.json` sets `approvalPolicy`.",
+		"run `stele approve --change <change> --show` and read its \"Approval policy\" part",
+		"run `stele classify --change <change>`",
+		"If the evaluation allows `policy`, run `stele approve --change <change> --policy --expect-digest <digest>`",
+		"If the evaluation allows only `agent-confirmed`, use the conversational approval",
+		"If only `ui` and `cli` are allowed, hand the approval to the human",
+		"tell the human which rule or rating allowed it, and that the implementation review and the archive stay " +
+			"with a person",
+		"Never edit `approvalPolicy`, the classifier command, or a classification, never override a rating, " +
+			"and never loosen a rule",
+	} {
+		if !strings.Contains(skill, guidance) {
+			t.Fatalf("stele-plan lacks %q:\n%s", guidance, skill)
+		}
+	}
+	assertOrdered(t, skill, "## Approval\n", "## Approval policy", "## UI verification")
+	section := skill[strings.Index(skill, "## Approval policy"):strings.Index(skill, "## UI verification")]
+	for _, forbidden := range []string{"schemaVersion", "linkage-plan.json", "rationale"} {
+		if strings.Contains(section, forbidden) {
+			t.Fatalf("the policy steps carry plan-format details (%q):\n%s", forbidden, section)
+		}
+	}
+}

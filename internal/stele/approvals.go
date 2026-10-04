@@ -26,24 +26,32 @@ type ApprovalAuditV1 struct {
 // AuditDecision is one recorded decision and the current state of each entry
 // or UI scope it decided. Kind is plan or ui-mapping.
 type AuditDecision struct {
-	ID           string       `json:"id"`
-	Kind         string       `json:"kind"`
-	Phase        string       `json:"phase,omitempty"`
-	Plan         string       `json:"plan"`
-	Reviewer     string       `json:"reviewer"`
-	Email        string       `json:"email,omitempty"`
-	Date         string       `json:"date"`
-	Via          string       `json:"via"`
-	RequestRef   string       `json:"requestRef,omitempty"`
-	Proof        *AuditProof  `json:"proof,omitempty"`
-	Revision     string       `json:"revision,omitempty"`
-	ReviewDigest string       `json:"reviewDigest"`
-	Note         string       `json:"note,omitempty"`
-	Altered      bool         `json:"altered"`
-	Approved     int          `json:"approved"`
-	Rejected     int          `json:"rejected"`
-	Skipped      int          `json:"skipped"`
-	Entries      []AuditEntry `json:"entries"`
+	ID           string      `json:"id"`
+	Kind         string      `json:"kind"`
+	Phase        string      `json:"phase,omitempty"`
+	Plan         string      `json:"plan"`
+	Reviewer     string      `json:"reviewer"`
+	Email        string      `json:"email,omitempty"`
+	Date         string      `json:"date"`
+	Via          string      `json:"via"`
+	RequestRef   string      `json:"requestRef,omitempty"`
+	Proof        *AuditProof `json:"proof,omitempty"`
+	Revision     string      `json:"revision,omitempty"`
+	ReviewDigest string      `json:"reviewDigest"`
+	Note         string      `json:"note,omitempty"`
+	// Policy is what allowed an approval by an agent or the policy. Rating,
+	// Reason, and PlanDigest are a rating override's, and Current whether
+	// that override still applies to the plan as it is now.
+	Policy     *DecisionPolicy `json:"policy,omitempty"`
+	Rating     string          `json:"rating,omitempty"`
+	Reason     string          `json:"reason,omitempty"`
+	PlanDigest string          `json:"planDigest,omitempty"`
+	Current    *bool           `json:"current,omitempty"`
+	Altered    bool            `json:"altered"`
+	Approved   int             `json:"approved"`
+	Rejected   int             `json:"rejected"`
+	Skipped    int             `json:"skipped"`
+	Entries    []AuditEntry    `json:"entries"`
 }
 
 // AuditProof is the proof a decision carries and whether it verifies against
@@ -133,8 +141,9 @@ func composeApprovalAudit(root string, scope verificationScope) (ApprovalAuditV1
 		}
 	}
 	keys := projectDecisionKeys(scope.files(), root)
+	planDigest := currentPlanDigest(root, scope, loaded, decisions)
 	for _, item := range decisions {
-		audit.Decisions = append(audit.Decisions, auditDecision(loaded, ui, keys, item))
+		audit.Decisions = append(audit.Decisions, auditDecision(loaded, ui, keys, planDigest, item))
 	}
 	audit.Unrecorded = unrecordedApprovals(loaded, recorded)
 	return audit, nil
@@ -172,14 +181,25 @@ func readAuditedDecisions(
 }
 
 // auditDecision states each decided entry or UI scope now.
-func auditDecision(loaded approvalDocuments, ui *uiModel, keys []decisionKey, item auditedDecision) AuditDecision {
+func auditDecision(
+	loaded approvalDocuments,
+	ui *uiModel,
+	keys []decisionKey,
+	planDigest string,
+	item auditedDecision,
+) AuditDecision {
 	decision := item.decision
 	result := AuditDecision{
 		ID: decision.ID, Kind: choose(decision.Kind == "", "plan", decision.Kind), Phase: decision.Phase,
 		Plan: item.plan, Reviewer: decision.Reviewer, Email: decision.Email, Date: decision.Date,
 		Via: presentedProvenance(decision.Via), RequestRef: decision.RequestRef, Proof: auditProof(decision, keys),
 		Revision: decision.Revision, ReviewDigest: decision.ReviewDigest, Note: decision.Note,
+		Policy: decision.Policy, Rating: decision.Rating, Reason: decision.Reason, PlanDigest: decision.PlanDigest,
 		Altered: !decisionIntact(decision), Entries: []AuditEntry{},
+	}
+	if decision.Kind == decisionKindRating {
+		current := decision.PlanDigest == planDigest
+		result.Current = &current
 	}
 	for _, decided := range decision.Entries {
 		switch decided.Outcome {
@@ -247,7 +267,7 @@ func decidedState(loaded approvalDocuments, decision PlanDecision, decided Decid
 	case !found:
 		return "removed"
 	case decided.Outcome == outcomeApproved && entry.Approval != nil && entry.Approval.Decision == decision.ID:
-		return choose(entry.Approval.Digest == evidenceDigest(scenario, entry), "current", "stale")
+		return approvalCurrency(scenario, entry)
 	case later[decided.ID] || (entry.Approval != nil && entry.Approval.Decision != decision.ID):
 		return "superseded"
 	case decided.Outcome == outcomeApproved:
@@ -288,6 +308,40 @@ func decidedUIState(ui *uiModel, decision PlanDecision, decided DecidedEntry, la
 		return "not-applied"
 	}
 	return choose(decided.Digest == state.mapping, "current", "stale")
+}
+
+// approvalCurrency is the state of an entry's approval now: current, stale
+// when the entry changed after it, or not-met when the approval policy no
+// longer allows an approval by an agent or the policy.
+//
+// @implements req.approvalpolicy.3b7dfa683de5
+func approvalCurrency(scenario Scenario, entry EvidenceEntry) string {
+	switch {
+	case entry.Approval.Digest != evidenceDigest(scenario, entry):
+		return "stale"
+	case entry.policyNotMet != "":
+		return "not-met"
+	}
+	return "current"
+}
+
+// currentPlanDigest is the plan content digest of a change now, when a rating
+// decision needs it to say whether it is current, and empty otherwise.
+func currentPlanDigest(root string, scope verificationScope, loaded approvalDocuments,
+	decisions []auditedDecision,
+) string {
+	if scope.currentSpecs || !slices.ContainsFunc(decisions, func(item auditedDecision) bool {
+		return item.decision.Kind == decisionKindRating
+	}) {
+		return ""
+	}
+	evidence := map[string][]EvidenceEntry{}
+	for _, document := range loaded.documents {
+		for id, planned := range document.file.Scenarios {
+			evidence[id] = planned.Evidence
+		}
+	}
+	return planContentDigest(root, scope, evidence)
 }
 
 // findPlanEntry finds an entry of the scope's plans by evidence ID.
@@ -358,7 +412,8 @@ func groupUnrecorded(
 			groups[key] = &AuditApprovalGroup{Approver: approval.Approver, Date: approval.Date, Via: via}
 		}
 		groups[key].Entries = append(groups[key].Entries, AuditEntry{
-			ID: entry.ID, State: choose(approval.Digest == evidenceDigest(scenario, entry), "current", "stale"),
+			ID:    entry.ID,
+			State: approvalCurrency(scenario, entry),
 		})
 	}
 }
@@ -383,6 +438,7 @@ func renderApprovalAudit(output io.Writer, audit ApprovalAuditV1) {
 	for _, decision := range audit.Decisions {
 		altered := choose(decision.Altered, "  (altered: it no longer matches its ID)", "")
 		kind := choose(decision.Kind == decisionKindUI, "  UI mappings", "")
+		kind = choose(decision.Kind == decisionKindRating, "  rating override", kind)
 		_, _ = fmt.Fprintf(output, "\n%s  %s  via %s  %s%s%s\n", decision.Date, who(decision), decision.Via,
 			decision.ID, kind, altered)
 		if decision.RequestRef != "" {
@@ -391,6 +447,12 @@ func renderApprovalAudit(output io.Writer, audit ApprovalAuditV1) {
 		if decision.Proof != nil {
 			_, _ = fmt.Fprintf(output, "  Proof: key %s, %s%s\n", decision.Proof.KeyID, decision.Proof.State,
 				choose(decision.Proof.Reason != "", " ("+decision.Proof.Reason+")", ""))
+		}
+		renderPolicyRecord(output, decision)
+		if decision.Kind == decisionKindRating {
+			_, _ = fmt.Fprintf(output, "  Rating: %s, %s (%s) · %s\n", decision.Rating, decision.Reason,
+				choose(decision.Current != nil && *decision.Current, "current", "not current"), decision.Plan)
+			continue
 		}
 		_, _ = fmt.Fprintf(output, "  %d approved, %d rejected, %d skipped · review %s · %s\n", decision.Approved,
 			decision.Rejected, decision.Skipped, decision.ReviewDigest, decision.Plan)
@@ -412,4 +474,19 @@ func renderApprovalAudit(output io.Writer, audit ApprovalAuditV1) {
 		_, _ = fmt.Fprintf(output, "%s  %s  via %s\n  %s\n", group.Date, group.Approver, group.Via,
 			strings.Join(ids, "\n  "))
 	}
+}
+
+// renderPolicyRecord prints what allowed an approval by an agent or the
+// policy: the rating and its source, the rule, and the policy version.
+func renderPolicyRecord(output io.Writer, decision AuditDecision) {
+	if decision.Policy == nil {
+		return
+	}
+	policy := decision.Policy
+	source := policy.Source.Kind
+	if policy.Source.Generator != nil {
+		source += " " + policy.Source.Generator.Name + " " + policy.Source.Generator.Model
+	}
+	_, _ = fmt.Fprintf(output, "  Policy: version %d, rating %s from %s%s\n", policy.Version, policy.Rating, source,
+		choose(policy.Rule != "", ", rule "+policy.Rule, ""))
 }

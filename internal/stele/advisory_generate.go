@@ -57,22 +57,31 @@ func (config advisoryConfig) timeout() time.Duration {
 //
 // @implements req.advisoryreview.bbbd3f84f4c3 Configure the advisory command
 func parseAdvisoryConfig(raw json.RawMessage) (advisoryConfig, error) {
-	var config advisoryConfig
 	if len(raw) == 0 {
-		return config, nil
+		return advisoryConfig{}, nil
 	}
+	config, err := parseCommandConfig(raw)
+	if err != nil {
+		return advisoryConfig{}, fmt.Errorf("invalid advisory in stele.config.json: %w", err)
+	}
+	return config, nil
+}
+
+// parseCommandConfig strictly decodes a configured command: an argument
+// vector and an optional timeout in seconds. The advisory and the approval
+// classifier share it.
+func parseCommandConfig(raw json.RawMessage) (advisoryConfig, error) {
+	var config advisoryConfig
 	decoder := json.NewDecoder(bytes.NewReader(raw))
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(&config); err != nil {
-		return advisoryConfig{}, fmt.Errorf("invalid advisory in stele.config.json: %w", err)
+		return advisoryConfig{}, err
 	}
 	if len(config.Command) == 0 || slicesContainsEmpty(config.Command) {
-		return advisoryConfig{}, errors.New(
-			"invalid advisory in stele.config.json: command must be a non-empty list of non-empty arguments")
+		return advisoryConfig{}, errors.New("command must be a non-empty list of non-empty arguments")
 	}
 	if config.TimeoutSeconds != nil && (*config.TimeoutSeconds < 1 || *config.TimeoutSeconds > advisoryMaxTimeout) {
-		return advisoryConfig{}, fmt.Errorf(
-			"invalid advisory in stele.config.json: timeoutSeconds must be between 1 and %d", advisoryMaxTimeout)
+		return advisoryConfig{}, fmt.Errorf("timeoutSeconds must be between 1 and %d", advisoryMaxTimeout)
 	}
 	return config, nil
 }

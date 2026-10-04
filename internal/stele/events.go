@@ -62,12 +62,14 @@ type EventData struct {
 	Skipped  []string `json:"skipped,omitempty"`
 	// StartImplementation is whether the approval asks an agent to start
 	// implementing; only plan.approved carries it.
-	StartImplementation *bool    `json:"startImplementation,omitempty"`
-	Phase               string   `json:"phase,omitempty"`
-	Outcome             string   `json:"outcome,omitempty"`
-	Note                string   `json:"note,omitempty"`
-	Scopes              []string `json:"scopes,omitempty"`
-	ArchiveDir          string   `json:"archiveDir,omitempty"`
+	StartImplementation *bool `json:"startImplementation,omitempty"`
+	// Policy is what allowed an approval an agent or the policy recorded.
+	Policy     *DecisionPolicy `json:"policy,omitempty"`
+	Phase      string          `json:"phase,omitempty"`
+	Outcome    string          `json:"outcome,omitempty"`
+	Note       string          `json:"note,omitempty"`
+	Scopes     []string        `json:"scopes,omitempty"`
+	ArchiveDir string          `json:"archiveDir,omitempty"`
 }
 
 // EventV1 is one stored event.
@@ -155,14 +157,25 @@ func coordinationDirectories(root string) []coordinationDirectory {
 }
 
 // isCoordinationPath reports whether a slash path is a file below the
-// advisory or events directory of an active or archived change. Such files
-// are never reviewed inputs.
+// advisory or events directory of an active or archived change, or the
+// classification of one. Such files are never reviewed inputs.
 //
 // @implements req.advisoryreview.7c019f15b49a Keep advisory files out of what is reviewed
 // @implements req.agentevents.0a0f3e2936ba
+// @implements req.approvalpolicy.5f64e194c814
 func isCoordinationPath(file string) bool {
 	folder := coordinationFolder(file)
-	return folder == advisoryDirectory || folder == eventsDirectory
+	return folder == advisoryDirectory || folder == eventsDirectory || isClassificationPath(file)
+}
+
+// isClassificationPath reports whether a slash path is the classification of
+// an active or archived change.
+func isClassificationPath(file string) bool {
+	parts := strings.Split(file, "/")
+	if len(parts) < 4 || parts[0] != "openspec" || parts[1] != "changes" || parts[len(parts)-1] != classificationFile {
+		return false
+	}
+	return (len(parts) == 4 && parts[2] != "archive") || (parts[2] == "archive" && len(parts) == 5)
 }
 
 // isEventPath reports whether a slash path is a file below the events

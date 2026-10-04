@@ -281,6 +281,12 @@ type ReviewSnapshotV1 struct {
 	// Advisory is the stored model-authored assessment of a change's phase,
 	// judged against the whole-change digest and excluded from the digest.
 	Advisory *ReviewAdvisory `json:"advisory,omitempty"`
+	// Policy is the approval policy's assessment of a plan review, and
+	// PlanApprovedBy the agent and policy approvers of the plan in an
+	// implementation review; both are present only in a project that sets an
+	// approval policy and are not part of the digest.
+	Policy         *ReviewPolicy        `json:"policy,omitempty"`
+	PlanApprovedBy []ReviewPlanApprover `json:"planApprovedBy,omitempty"`
 }
 
 // reviewContext is the validated saved state a snapshot is composed from.
@@ -311,6 +317,7 @@ func ComposeReviewSnapshot(root string, request ReviewRequest) (ReviewSnapshotV1
 	}
 	full.SpecChanges = reviewSpecChanges(context)
 	attachReviewSources(&full, context)
+	attachPolicyReview(&full, context)
 	revision, dirty := gitStateFrom(context.files, context.root)
 	if revision != "uncommitted" {
 		full.Revision = revision

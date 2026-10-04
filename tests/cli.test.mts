@@ -2685,3 +2685,166 @@ void test("a human-only project takes a service's decision only with a valid pro
   assert.match(audit.stdout, /maya <maya@example\.com>  via ui/v);
   assert.match(audit.stdout, new RegExp(`Proof: key ${cloud.keyId}, valid`, "v"));
 });
+
+const POLICY_REQUIREMENT = "req.holds.0123456789ab";
+const POLICY_SCENARIO = "scn.holds.abcdef012345";
+
+/**
+ * Builds a committed project whose change `split` an approval policy governs: one scenario with a unit entry, its
+ * code and test, and a stand-in classifier that prints a routine rating and keeps what it read.
+ */
+async function policyProject(context: TestContext, policy: Readonly<Record<string, unknown>>): Promise<string> {
+  const root: string = await fs.mkdtemp(path.join(os.tmpdir(), "stele-cli-policy-"));
+  context.after((): Promise<void> => fs.rm(root, { recursive: true }));
+  await writeProjectFile(root, "package.json", ['{ "type": "module" }', ""]);
+  await writeProjectFile(root, ".gitignore", ["artifacts/", ".stele/", ""]);
+  await writeProjectFile(root, "openspec/config.yaml", ["schema: spec-driven", ""]);
+  await writeProjectFile(root, "openspec/specs/holds/spec.md", [
+    "<!-" + "- stele: spec v2 -->", "# holds Specification", "", "## Purpose", "",
+    "Hold books for the customers who reserved them.", "", "## Requirements", "",
+  ]);
+  const change = "openspec/changes/split";
+  await writeProjectFile(root, `${change}/proposal.md`, [
+    "## Why", "", "Customers reserve books and collect them in the shop.", "", "## What Changes", "", "- Reserve books.", "",
+  ]);
+  await writeProjectFile(root, `${change}/tasks.md`, ["## 1. Work", "", "- [x] 1.1 Reserve books", ""]);
+  await writeProjectFile(root, `${change}/specs/holds/spec.md`, [
+    "<!-" + "- stele: spec v2 -->", "## ADDED Requirements", "", "### Requirement: Reserve books",
+    `<!-- id: ${POLICY_REQUIREMENT} -->`, "The system SHALL reserve books for customers.", "",
+    "#### Scenario: Reserve two books", `<!-- id: ${POLICY_SCENARIO} -->`,
+    "- **WHEN** two books are reserved", "- **THEN** both are held", "",
+  ]);
+  await writeProjectFile(root, `${change}/linkage-plan.json`, [JSON.stringify({
+    schemaVersion: 2, changeId: "split",
+    scenarios: { [POLICY_SCENARIO]: { evidence: [{ id: `${POLICY_SCENARIO}.unit`, level: "unit", rationale: "Pure logic." }] } },
+  }, null, 2), ""]);
+  await writeProjectFile(root, "src/holds.mts", [
+    "// @" + `implements ${POLICY_REQUIREMENT}`, "export function reserve(copies: number): number { return copies - 1; }", "",
+  ]);
+  await writeProjectFile(root, "tests/holds.test.mts", [
+    'import assert from "node:assert/strict";', 'import test from "node:test";', 'import { reserve } from "../src/holds.mts";',
+    "// @" + `verifies ${POLICY_SCENARIO}.unit`, 'void test("reserves books", (): void => { assert.equal(reserve(3), 2); });', "",
+  ]);
+  await writeProjectFile(root, "classify.mjs", [
+    'import { mkdirSync, writeFileSync } from "node:fs";',
+    'const chunks = [];',
+    'process.stdin.on("data", (chunk) => chunks.push(chunk));',
+    'process.stdin.on("end", () => {',
+    '  mkdirSync("artifacts", { recursive: true });',
+    '  writeFileSync("artifacts/classifier-input.json", Buffer.concat(chunks));',
+    '  console.log(JSON.stringify({ schemaVersion: 1, rating: "routine", reason: "Adds one small rule.",',
+    '    generator: { name: "stand-in", model: "stand-in-1" } }));',
+    "});", "",
+  ]);
+  await writeProjectFile(root, "stele.config.json", [JSON.stringify({
+    schemaVersion: 1, adapter: "openspec", approvalPolicy: policy,
+  }, null, 2), ""]);
+  fixtureGitRun(root, ["init", "--quiet"]);
+  fixtureGitRun(root, ["add", "."]);
+  fixtureGitRun(root, ["commit", "--quiet", "--no-gpg-sign", "-m", "plan"]);
+  return root;
+}
+
+const ROUTINE_POLICY: Readonly<Record<string, unknown>> = {
+  version: 1, classifier: { command: ["node", "classify.mjs"], timeoutSeconds: 60 },
+  ratings: { routine: ["ui", "cli", "policy"] }, rules: [{ id: "small", maxScenarios: 3 }],
+};
+
+// @verifies scn.approvalpolicy.fa63123a7320.e2e
+// @verifies scn.approvalpolicy.95762d47cfdd.e2e
+void test("rates a change with the classifier and approves it by policy without a terminal", async (
+  context: TestContext,
+): Promise<void> => {
+  const root: string = await policyProject(context, ROUTINE_POLICY);
+  const scope: readonly string[] = ["--root", root, "--change", "split"];
+  const unrated: SpawnSyncReturns<string> = cli(["approve", ...scope, "--policy"]);
+  assert.equal(unrated.status, 2, unrated.stdout);
+  assert.match(unrated.stderr, /does not allow policy to approve this plan/v);
+  assert.match(unrated.stderr, /unrated/v);
+
+  const classified: SpawnSyncReturns<string> = cli(["classify", ...scope, "--json"]);
+  assert.equal(classified.status, 0, classified.stderr);
+  const classification: unknown = JSON.parse(classified.stdout);
+  assert.ok(isRecord(classification) && isRecord(classification.generator));
+  assert.equal(classification.rating, "routine");
+  assert.equal(classification.change, "split");
+  assert.match(String(classification.planDigest), /^sha256:[0-9a-f]{64}$/v);
+  assert.match(String(classification.commandDigest), /^sha256:[0-9a-f]{64}$/v);
+  assert.equal(classification.generator.name, "stand-in");
+  const input: unknown = JSON.parse(await fs.readFile(path.join(root, "artifacts/classifier-input.json"), "utf8"));
+  assert.ok(isRecord(input));
+  assert.equal(input.phase, "plan");
+  assert.equal(input.change, "split");
+  const stored: unknown = JSON.parse(
+    await fs.readFile(path.join(root, "openspec/changes/split/classification.json"), "utf8"));
+  assert.ok(isRecord(stored));
+  assert.equal(stored.digest, classification.digest);
+
+  const shown: SpawnSyncReturns<string> = cli(["approve", ...scope, "--show"]);
+  assert.match(shown.stdout, /Approval policy \(version 1\)/v);
+  assert.match(shown.stdout, /policy: allowed by rule small/v);
+  const approved: SpawnSyncReturns<string> = cli(["approve", ...scope, "--policy"]);
+  assert.equal(approved.status, 0, approved.stdout + approved.stderr);
+  assert.match(approved.stdout, new RegExp(`approved ${POLICY_SCENARIO}\\.unit by Stele policy \\(via policy\\)`, "v"));
+  const planned: SpawnSyncReturns<string> = cli(["verify", ...scope, "--stage", "proposal", "--json"]);
+  assert.doesNotMatch(planned.stdout, /PLAN_UNAPPROVED|PLAN_POLICY_NOT_MET/v);
+  const audit: SpawnSyncReturns<string> = cli(["approvals", ...scope, "--json"]);
+  const decisions: unknown = JSON.parse(audit.stdout);
+  assert.ok(isRecord(decisions) && isArray(decisions.decisions));
+  const decision: unknown = decisions.decisions[0];
+  assert.ok(isRecord(decision) && isRecord(decision.policy));
+  assert.equal(decision.via, "policy");
+  assert.equal(decision.reviewer, "Stele policy");
+  assert.equal(decision.policy.rule, "small");
+  assert.equal(decision.policy.rating, "routine");
+
+  // A rule loosened without being committed approves nothing and classifies nothing.
+  const loose: string = await policyProject(context, ROUTINE_POLICY);
+  const config: string = path.join(loose, "stele.config.json");
+  await fs.writeFile(config, (await fs.readFile(config, "utf8")).replace('"maxScenarios": 3', '"maxScenarios": 30'));
+  const refused: SpawnSyncReturns<string> = cli(["classify", "--root", loose, "--change", "split"]);
+  assert.equal(refused.status, 2, refused.stdout);
+  assert.match(refused.stderr, /commits it/v);
+  await assert.rejects(fs.stat(path.join(loose, "openspec/changes/split/classification.json")));
+});
+
+// @verifies scn.approvalpolicy.c30e4e7e2205.e2e
+void test("still needs a person's implementation review and archive after an approval by policy", async (
+  context: TestContext,
+): Promise<void> => {
+  const root: string = await policyProject(context, ROUTINE_POLICY);
+  const scope: readonly string[] = ["--root", root, "--change", "split"];
+  assert.equal(cli(["classify", ...scope]).status, 0);
+  const approved: SpawnSyncReturns<string> = cli(["approve", ...scope, "--policy"]);
+  assert.equal(approved.status, 0, approved.stdout + approved.stderr);
+  fixtureGitRun(root, ["add", "."]);
+  fixtureGitRun(root, ["commit", "--quiet", "--no-gpg-sign", "-m", "approve"]);
+  const tested: SpawnSyncReturns<string> = cli(["test", ...scope]);
+  assert.equal(tested.status, 0, tested.stdout + tested.stderr);
+
+  const blocked: SpawnSyncReturns<string> = cli(["archive", ...scope, "--dry-run", "--json"]);
+  assert.equal(blocked.status, 1, blocked.stdout + blocked.stderr);
+  const eligibility: unknown = JSON.parse(blocked.stdout);
+  assert.ok(isRecord(eligibility) && isArray(eligibility.blockers));
+  const codes: string[] = eligibility.blockers.map((blocker: unknown): string => {
+    assert.ok(isRecord(blocker));
+    return String(blocker.code);
+  });
+  assert.deepEqual(codes, ["REVIEW_MISSING"]);
+  const refused: SpawnSyncReturns<string> = cli([
+    "archive", ...scope, "--confirmed-in-chat", "--expect-digest", String(eligibility.digest), "--by", "Tester",
+  ]);
+  assert.equal(refused.status, 1, refused.stdout);
+
+  await writeProjectFile(root, "artifacts/review.json", [JSON.stringify({
+    schemaVersion: 1,
+    decisions: [{
+      phase: "implementation", scope: { kind: "change", id: "split" }, reviewer: "Tester", date: "2026-10-01T10:00:00Z",
+      decision: "approved", snapshotDigest: eligibility.digest,
+    }],
+  }, null, 2), ""]);
+  const archived: SpawnSyncReturns<string> = cli([
+    "archive", ...scope, "--confirmed-in-chat", "--expect-digest", String(eligibility.digest), "--by", "Tester",
+  ]);
+  assert.equal(archived.status, 0, archived.stdout + archived.stderr);
+});
