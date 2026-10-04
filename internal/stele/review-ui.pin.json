@@ -1,13 +1,13 @@
 {
   "repository": "jensvansteen/stele-ui",
-  "tag": "review-ui-v0.1.0-rc.11",
-  "asset": "stele-review-ui-0.1.0-rc.11.tgz",
-  "assetSha256": "49f632d06f79fbdbecebf25f15734cec5ef9f5a9e9ed5a8c15058f70e416bb24",
+  "tag": "review-ui-v0.1.0-rc.12",
+  "asset": "stele-review-ui-0.1.0-rc.12.tgz",
+  "assetSha256": "d8423752772225fbc12576c0f4779c844b956635d63f4cae7852ad8966dce202",
   "manifest": {
     "schemaVersion": 1,
     "package": "@stele/review-ui",
-    "version": "0.1.0-rc.11",
-    "buildRevision": "0f08f589aa40f11abb9011f1d89465d3f7319fec",
+    "version": "0.1.0-rc.12",
+    "buildRevision": "42e64628da374916d57338ccb2e00f499d8bed0a",
     "supportedReviewSnapshotVersions": [
       1
     ],
@@ -336,7 +336,7 @@
         "files": [
           {
             "path": "dist/mcp/index.html",
-            "sha256": "f84127aad61ec03af42da65ccc9ca489df99f687833a390bdd5a228db7d3f463"
+            "sha256": "49c799e1e78d9daed78b0ce119a285fcfb311ecc0bed38751df491a2c9485a54"
           }
         ]
       },
@@ -344,11 +344,11 @@
         "files": [
           {
             "path": "dist/workspace/index.js",
-            "sha256": "031ff3eab6e658fbcfd4cc17ec6387f30fa7033668ff615cf9a125f208773cea"
+            "sha256": "9c6a5286d04a7b52e5a6f2d9b68595cc8ab18eb35ef1e23b2e1cb4cd55402448"
           },
           {
             "path": "dist/workspace/stylex.css",
-            "sha256": "a99f744ce853e20fbe1dadbbadeeb4c6e9a23588fb249e7b83ec84338ac0db97"
+            "sha256": "75075e17da72db98728dd8a6ae77ff2e6df0e83b1ec3c1f1f9e65039b0664a58"
           },
           {
             "path": "dist/workspace/manifest.json",

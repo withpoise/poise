@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The embedded review renderer is `@stele/review-ui` `0.1.0-rc.12`: the notes tray for agents (a reviewer's notes, sent from the page), spec locations shown in the page, a change opening on its Proposal tab, and generic specification wording.
 - **Fix: `/dev/null` is no longer an interactive terminal.** `stele approve`, `stele ui approve`, `stele approve --group`, and `stele archive` took any character device on standard input for a terminal, and `/dev/null` is one, so `stele approve --all --yes < /dev/null` was accepted as a human in a project with `"approval": {"agents": false}`. They now ask the kernel whether standard input is a terminal (a terminal-attributes `ioctl` on macOS and Linux), so `/dev/null`, a pipe, and a file are refused with the human-only message and a real terminal is accepted as before.
 
 ## 0.1.0-rc.25 — Release candidate
