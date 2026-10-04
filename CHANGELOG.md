@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-rc.26 — Release candidate
 
 - **The `stele-plan` skill tells planning agents to write specifications without mock data.** Requirement and scenario text describes behavior generically ("a change C", "screens A and B", "a flow of three steps", "a key K") and keeps a concrete value only when its exact value is the behavior: file names, routes, flags, field names, status names, labels, event names, exit codes, and counts that a test asserts. Invented example data belongs in test fixtures, tests, and documentation walkthroughs. `stele init` installs a skill only when it is missing, so a project that already has `stele-plan` adopts the rule by removing `.agents/skills/stele-plan/SKILL.md` and running `stele init` again.
 - The embedded review renderer is `@stele/review-ui` `0.1.0-rc.12`: the notes tray for agents (a reviewer's notes, sent from the page), spec locations shown in the page, a change opening on its Proposal tab, and generic specification wording.
