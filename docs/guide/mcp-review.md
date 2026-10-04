@@ -21,7 +21,7 @@ Stele has no hosted MCP transport. The server runs next to the repository; inter
 | `stele_open_review` | Returns the same canonical snapshot. Renderer-enabled builds attach the `ui://stele/review/v1` MCP Apps resource. |
 | `stele_get_project` | Read-only: returns the [project snapshot](/reference/project-snapshot) of the whole project, optionally as an outline or for selected capabilities. |
 | `stele_run_evidence` | Runs exactly one run action the snapshot offers, reports progress, and returns the refreshed snapshot. |
-| `stele_approve_plan` | Approves explicitly named verification-plan entries with `via: mcp-ui`, as one [recorded decision](/reference/cli#decisions-and-the-approval-log). Verification accepts these approvals. A project with `"approval": {"agents": false}` refuses this tool; approve in the browser review or a terminal instead. |
+| `stele_approve_plan` | Approves explicitly named verification-plan entries with `via: ui`, as one [recorded decision](/reference/cli#decisions-and-the-approval-log). Verification accepts these approvals. A project with `"approval": {"agents": false}` refuses this tool; approve in the browser review or a terminal instead. |
 | `stele_record_review` | Records a human `approved` or `changes-requested` decision for the displayed phase and scope. |
 | `stele_record_advisory` | Records an agent's model-authored [advisory](/guide/advisory-review) of a change's phase for the displayed `digest`; it never changes a verdict. |
 | `stele_list_events` | Read-only: lists the project's [agent events](/reference/events) after an optional `since` cursor, of an optional `change` and `kinds`, without waiting. |
@@ -91,7 +91,7 @@ Every mutation names the digest it was shown. Stele recomposes the snapshot unde
 
 Published RC.8 and ordinary contributor builds have no renderer, `ui://` resource, or full-review URL; their eight structured tools remain available. A release build with `STELE_EMBED_REVIEW_UI=1` fetches one pinned private `@stele/review-ui` asset using `STELE_RELEASE_TOKEN`, verifies its tag, manifest, asset digest, and file digests, then embeds it in the native executables. The token and extracted files are build-time inputs only. Installed users need neither the token nor npm/network access to open the review.
 
-In an MCP Apps-capable host, register the installed native executable as a local stdio MCP server with arguments `mcp --root /absolute/path/to/project`, then call `stele_open_review` for a change scope and `plan` or `implementation` phase. The compact surface uses the returned snapshot and calls Stele's declared tools for evidence, plan approval, and review decisions. Its Open full review control asks the server for a fresh digest-checked target; the browser URL is loopback-only and contains an unguessable process token. The full review runs on the same local review host as [`stele open`](#review-in-the-browser), so plan approvals made there record `via: local-review`. Restart the host's MCP connection after replacing the executable so it advertises the conditional resource and tool set again.
+In an MCP Apps-capable host, register the installed native executable as a local stdio MCP server with arguments `mcp --root /absolute/path/to/project`, then call `stele_open_review` for a change scope and `plan` or `implementation` phase. The compact surface uses the returned snapshot and calls Stele's declared tools for evidence, plan approval, and review decisions. Its Open full review control asks the server for a fresh digest-checked target; the browser URL is loopback-only and contains an unguessable process token. The full review runs on the same local review host as [`stele open`](#review-in-the-browser), so plan approvals made there record `via: ui`. Restart the host's MCP connection after replacing the executable so it advertises the conditional resource and tool set again.
 
 ## Review in the browser
 
@@ -109,7 +109,7 @@ The host is one process-local server, whether `stele open` or `stele_open_full_r
 - It listens on `127.0.0.1` only, at a port the operating system chooses, and answers only loopback peers whose `Host` is exactly that address, so a DNS-rebound name is refused.
 - Every path starts with a 256-bit session token. A request with an `Origin` must come from the host itself; a state change must be a same-origin `POST` with a JSON body of at most 64 KiB, or a same-origin `DELETE`. A cross-site fetch or form is refused before any project data is read.
 - Responses forbid caching, content sniffing, referrers, and framing, and a content security policy allows scripts, styles, images, media, and connections only from the host.
-- The renderer can navigate phases, refresh, run an offered run action, approve chosen plan entries, and record a decision. Each action names the displayed digest and goes through the shared services; plan approvals record `via: local-review` with the reviewer's name. The host grants nothing else, such as UI discovery or capture.
+- The renderer can navigate phases, refresh, run an offered run action, approve chosen plan entries, and record a decision. Each action names the displayed digest and goes through the shared services; decisions made there record `via: ui` with the reviewer's name and, when it is Git's own `user.name`, Git's `user.email`. The host grants nothing else, such as UI discovery or capture.
 - `POST api/approve` takes `{ "phase", "scope", "selection", "expectedDigest", "reviewer", "evidenceIds", "reject", "skip", "note" }`: the entries to approve, and optionally to reject or skip, as one [decision](/reference/cli#decisions-and-the-approval-log) with the note. A renderer decides a group, such as a requirement's entries, by sending the IDs of the group it shows, minus the ones the reviewer left out in `skip`. An ID named twice or in two lists, or one that is not pending or stale in the displayed review, is refused with nothing written, and so is a stale digest. It answers the refreshed snapshot with `startImplementation`, `true` or `false`: whether the approval's `plan.approved` [event](/reference/events#start-implementation-after-approving) asks an agent to start implementing.
 
 Besides the page, the renderer files, and the review actions, the host serves read-only data for renderers:
@@ -149,8 +149,8 @@ To review what the bucket holds rather than what lies in your workspace, start t
 
 Two more actions go through core services with the displayed digest, on a review host for its own change and on the [workspace host](#the-browser-workspace) for every active change. Each answers errors as `{ "error": { "code", "message" } }`, and a change the host does not serve as `404` with code `unavailable`:
 
-- `POST api/archive` with `{ "change", "digest", "reviewer" }` archives the change as [`stele archive`](/reference/cli#stele-archive) does, only at that digest, and answers the archive result: its archive directory, the current specifications it updated, the digest, and who archived it (`via: local-review`, or `remote-review` for a remote request). A stale digest is `409` with code `stale` and `currentDigest`; a change with blockers is `422` with code `blocked` and its `blockers`. An archive in the browser is a human action, so a project with `"approval": { "agents": false }` accepts it.
-- `POST api/ui-approve` with `{ "change", "phase", "uiId", "mappings", "digest", "reviewer" }` approves the UI scope `uiId`, and the further UI scopes in `mappings`, through the service behind `stele ui approve`, only when `digest` is the `UiReviewV1` digest of that phase, and answers the refreshed `UiReviewV1`. The approval records the reviewer, the date, the revision, and `via: local-review`, or `via: remote-review` with the mapped approver and the request's `login`, and the request is recorded as one [UI mapping decision](/reference/cli#ui-mapping-decisions) in `approval-log.json`. A stale digest is `409` `stale`; a scope that is not pending or stale is `400` `invalid`, a malformed request `400` `bad_request`, a remote request that names another reviewer `403` `forbidden`, and a change without a UI plan `404` `unavailable`. It never approves plan entries or records a review decision.
+- `POST api/archive` with `{ "change", "digest", "reviewer" }` archives the change as [`stele archive`](/reference/cli#stele-archive) does, only at that digest, and answers the archive result: its archive directory, the current specifications it updated, the digest, and who archived it (`via: ui` and the person's name and email). A stale digest is `409` with code `stale` and `currentDigest`; a change with blockers is `422` with code `blocked` and its `blockers`. An archive in the browser is a human action, so a project with `"approval": { "agents": false }` accepts it.
+- `POST api/ui-approve` with `{ "change", "phase", "uiId", "mappings", "digest", "reviewer" }` approves the UI scope `uiId`, and the further UI scopes in `mappings`, through the service behind `stele ui approve`, only when `digest` is the `UiReviewV1` digest of that phase, and answers the refreshed `UiReviewV1`. The approval records the reviewer, the date, the revision, and `via: ui`, with the mapped person's name for a remote request and never the tailnet login, and the request is recorded as one [UI mapping decision](/reference/cli#ui-mapping-decisions) in `approval-log.json`. A stale digest is `409` `stale`; a scope that is not pending or stale is `400` `invalid`, a malformed request `400` `bad_request`, a remote request that names another reviewer `403` `forbidden`, and a change without a UI plan `404` `unavailable`. It never approves plan entries or records a review decision.
 
 ## The browser workspace
 
@@ -172,7 +172,7 @@ The page loads `workspace/stylex.css` and a host-written module that calls `moun
 
 | Route | Result |
 |---|---|
-| `api/session` | `{ schemaVersion: 1, mode: "workspace", remote, viewer?, agents?, routes }`: whether the request came through [Tailscale Serve](#remote-review-through-tailscale-serve), its viewer's `reviewer` and `login`, the project's `agents.onPlanApproved` default (`agents`, left out when the configuration is invalid), and every route the host grants, so a renderer shows an honest unavailable state for a missing one. |
+| `api/session` | `{ schemaVersion: 1, mode: "workspace", remote, viewer?, agents?, routes }`: whether the request came through [Tailscale Serve](#remote-review-through-tailscale-serve), its viewer's `reviewer` and `email` when the mapping has one (never the tailnet login), the project's `agents.onPlanApproved` default (`agents`, left out when the configuration is invalid), and every route the host grants, so a renderer shows an honest unavailable state for a missing one. |
 | `api/changes` | `{ revision, dirty, changes: [{ id, stage, tasks: { done, total }, archived: false }], archived: [{ id, archivedAs, date, capabilities }] }`: the active changes of the project snapshot by identity and the folders under `openspec/changes/archive/`, newest first. |
 | `api/snapshot?change=ID&phase=` | The `ReviewSnapshotV1` of a change, or of the current specifications with `specs=1`, with optional `path`, `requirement`, or `scenario`. `path` is a specification file, or a capability folder such as `domain/deals`, which selects every specification of the scope at or below it on a segment boundary. |
 | `api/ui?change=ID&phase=` | The change's `UiReviewV1`. |
@@ -206,10 +206,10 @@ Two limits follow from reading the project through its own files. The host does 
 
 ## Remote review through Tailscale Serve
 
-To review from another machine of your tailnet, serve the workspace through [Tailscale Serve](https://tailscale.com/kb/1312/serve) on the machine that holds the repository. Map each tailnet login allowed to review to the approver name its decisions record, in `stele.config.json`:
+To review from another machine of your tailnet, serve the workspace through [Tailscale Serve](https://tailscale.com/kb/1312/serve) on the machine that holds the repository. Map each tailnet login allowed to review to the person its decisions record, in `stele.config.json`: a name, or `{ "name", "email"? }`. The tailnet login is only the key of that lookup; a decision, an event, and the audit never record it.
 
 ```json
-{ "review": { "remote": { "people": { "jens@example.com": "jensvansteen" } } } }
+{ "review": { "remote": { "people": { "jens@example.com": "jensvansteen", "maya@example.com": { "name": "Maya Lee", "email": "maya@example.com" } } } } }
 ```
 
 Then start the host with the public origin Tailscale Serve will use, and point Tailscale Serve at the loopback port:
@@ -224,9 +224,9 @@ Open the printed URL, which starts with the origin, on the other machine. Tailsc
 - still listens on `127.0.0.1` only, requires a loopback peer and the session token, and keeps its content security policy and same-origin JSON `POST` rule, with no CORS;
 - accepts exactly the origin's `Host` and `Origin`, and refuses `127.0.0.1:<port>`, so one host has one origin;
 - requires exactly one `Tailscale-User-Login` that `review.remote.people` lists, and refuses anything else with `403` before reading project data;
-- records plan approvals and review decisions with the mapped approver, `via: remote-review`, and the login; a request that names another reviewer is refused. `api/session` reports `remote: true` and the viewer.
+- records plan approvals, review decisions, and archives with `via: ui` and the mapped person's name and email, never the login; a request that names another reviewer is refused. `api/session` reports `remote: true` and the viewer.
 
-Without `--origin`, identity headers are ignored and decisions record `via: local-review`. `--origin` without `--workspace`, an origin that is not `https` or has a path, query, fragment, or credentials, or a project without `review.remote.people` exits with code `2`.
+Without `--origin`, identity headers are ignored and decisions record `via: ui` and Git's `user.name` and `user.email`. `--origin` without `--workspace`, an origin that is not `https` or has a path, query, fragment, or credentials, or a project without `review.remote.people` exits with code `2`.
 
 ## Canonical fixtures
 
