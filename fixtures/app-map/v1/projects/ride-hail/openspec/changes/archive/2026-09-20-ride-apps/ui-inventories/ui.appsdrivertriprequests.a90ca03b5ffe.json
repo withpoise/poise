@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "scope": "ui.appsdrivertriprequests.a90ca03b5ffe",
+  "provider": "file",
+  "providerVersion": "1.0.0",
+  "revision": "design v2",
+  "members": [
+    {
+      "key": "offline",
+      "kind": "checkpoint",
+      "order": 1,
+      "title": "Offline home",
+      "sourceDigest": "sha256:5bf4a5bb14ca51f3b1eea758c986d11f0abea48b8f4c4d204d263e7ad5e8657c",
+      "screen": "driver-offline",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/driver-offline-light.png",
+          "digest": "sha256:5bf4a5bb14ca51f3b1eea758c986d11f0abea48b8f4c4d204d263e7ad5e8657c"
+        }
+      },
+      "elements": {
+        "button": 1,
+        "icon": 1,
+        "image": 1,
+        "text": 4
+      }
+    },
+    {
+      "key": "request",
+      "kind": "checkpoint",
+      "order": 2,
+      "title": "Trip request",
+      "sourceDigest": "sha256:f042ade2259841bff2f4fb6178826aa360fda69abba11bcacd4d4020af24bcbf",
+      "screen": "driver-request",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/driver-request-light.png",
+          "digest": "sha256:f042ade2259841bff2f4fb6178826aa360fda69abba11bcacd4d4020af24bcbf"
+        }
+      },
+      "elements": {
+        "button": 2,
+        "icon": 1,
+        "image": 1,
+        "text": 4
+      }
+    },
+    {
+      "key": "navigate",
+      "kind": "checkpoint",
+      "order": 3,
+      "title": "Navigate to pickup",
+      "sourceDigest": "sha256:8a5383bdb9414d2b3fa8219d51e165a6c5b7d0187fe741825b4c2369d544d98f",
+      "screen": "driver-navigate",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/driver-navigate-light.png",
+          "digest": "sha256:8a5383bdb9414d2b3fa8219d51e165a6c5b7d0187fe741825b4c2369d544d98f"
+        }
+      },
+      "elements": {
+        "button": 2,
+        "image": 1,
+        "text": 4
+      }
+    },
+    {
+      "key": "in-trip",
+      "kind": "checkpoint",
+      "order": 4,
+      "title": "Trip in progress",
+      "sourceDigest": "sha256:36629972d526bb7ebb9b117da20f69e081f9f3430ad7e4d8db037cb8b9c98fd7",
+      "screen": "driver-in-trip",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/driver-in-trip-light.png",
+          "digest": "sha256:36629972d526bb7ebb9b117da20f69e081f9f3430ad7e4d8db037cb8b9c98fd7"
+        }
+      },
+      "elements": {
+        "button": 2,
+        "image": 1,
+        "text": 4
+      }
+    },
+    {
+      "key": "summary",
+      "kind": "checkpoint",
+      "order": 5,
+      "title": "Trip summary",
+      "sourceDigest": "sha256:1f4ccbb88ccb3c4f2e5dd288bf24332c3dbe852f0191899bd4137b7a03539be0",
+      "screen": "driver-summary",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/driver-summary-light.png",
+          "digest": "sha256:1f4ccbb88ccb3c4f2e5dd288bf24332c3dbe852f0191899bd4137b7a03539be0"
+        }
+      },
+      "elements": {
+        "button": 1,
+        "icon": 3,
+        "list-item": 2,
+        "text": 7
+      }
+    }
+  ],
+  "digest": "sha256:acf9c405051c8c9fc8f41762595e8e32235d05f904b5e24656a188ee2aa930ae"
+}

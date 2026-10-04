@@ -1,0 +1,14 @@
+# Replay script of the flow book-a-ride (invented fixture).
+name: book-a-ride
+title: Book a ride
+steps:
+  - screen: rider-home
+    do: open the app
+  - screen: rider-where-to
+    do: tap Where to?
+  - screen: rider-ride-options
+    do: tap a destination
+  - screen: rider-confirm-pickup
+    do: tap Choose a ride
+  - screen: rider-driver-arriving
+    do: tap Confirm

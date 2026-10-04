@@ -49,6 +49,13 @@ func (backend *fakeMCPBackend) GetProject(context.Context, mcpProjectInput) (Pro
 	return ProjectSnapshotV1{SchemaVersion: 1, Digest: backend.snapshot.Digest}, nil
 }
 
+func (backend *fakeMCPBackend) GetAppMap(context.Context) (ProjectAppMapV1, error) {
+	if backend.err != nil {
+		return ProjectAppMapV1{}, backend.err
+	}
+	return ProjectAppMapV1{SchemaVersion: 1, Digest: backend.snapshot.Digest}, nil
+}
+
 func (backend *fakeMCPBackend) RunEvidence(_ context.Context, _ mcpRunEvidenceInput,
 	progress func(string, float64, float64),
 ) (ReviewSnapshotV1, error) {
@@ -545,5 +552,46 @@ func TestMCPClientFetchesTheProjectSnapshot(t *testing.T) {
 	cancel()
 	if _, err := backend.GetProject(cancelled, mcpProjectInput{}); !errors.Is(err, context.Canceled) {
 		t.Fatalf("cancelled project = %v", err)
+	}
+}
+
+// @verifies scn.appmap.2e9bf39eaf9c.integration
+func TestMCPClientFetchesTheAppMap(t *testing.T) {
+	root := copyAppMapFixture(t)
+	before := appMapTreeDigest(t, root)
+	backend, err := newDiskMCPReviewBackend(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	session := connectMCPOverPipes(t, backend, io.Discard)
+	tool, listed := listMCPTools(t, session)["stele_get_app_map"]
+	if !listed || tool.Annotations == nil || !tool.Annotations.ReadOnlyHint {
+		t.Fatalf("app map tool = %#v", tool)
+	}
+	var output ProjectAppMapV1
+	mcpStructured(t, callMCPTool(t, session, "stele_get_app_map", map[string]any{}), &output)
+	var stdout, stderr bytes.Buffer
+	if code := Run([]string{"ui", "map", "--json", "--root", root}, &stdout, &stderr); code != 0 {
+		t.Fatalf("stele ui map = %d %q", code, stderr.String())
+	}
+	toolJSON, err := CanonicalAppMapJSON(output)
+	if err != nil || string(toolJSON) != stdout.String() || output.Counts.Flows != 20 {
+		t.Fatalf("tool map differs from stele ui map --json: %v\n%s\n%s", err, toolJSON, stdout.String())
+	}
+	rejected := callMCPTool(t, session, "stele_get_app_map", map[string]any{"change": "accessible-rides"})
+	if !rejected.IsError || !strings.Contains(mcpResultText(t, rejected), `"change"`) {
+		t.Fatalf("an input field was accepted: %#v", rejected)
+	}
+	if after := appMapTreeDigest(t, root); after != before {
+		t.Fatal("the read-only tool changed a file of the project")
+	}
+	cancelled, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := backend.GetAppMap(cancelled); !errors.Is(err, context.Canceled) {
+		t.Fatalf("cancelled app map = %v", err)
+	}
+	failing := connectMCPOverPipes(t, &fakeMCPBackend{err: errors.New("no map")}, io.Discard)
+	if result := callMCPTool(t, failing, "stele_get_app_map", map[string]any{}); !result.IsError {
+		t.Fatalf("a failing backend answered %#v", result)
 	}
 }

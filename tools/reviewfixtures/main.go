@@ -1,12 +1,14 @@
-// Command reviewfixtures regenerates the canonical ReviewSnapshotV1 and
-// ProjectSnapshotV1 fixtures from their committed fixture projects with the
-// real composers, or checks that the committed snapshots are current.
+// Command reviewfixtures regenerates the canonical ReviewSnapshotV1,
+// ProjectSnapshotV1, and ProjectAppMapV1 fixtures from their committed
+// fixture projects with the real composers, or checks that the committed
+// snapshots are current.
 //
-//	go run ./tools/reviewfixtures                    # write fixtures/{review,project}-snapshot/v1/*.json
+//	go run ./tools/reviewfixtures                    # write fixtures/{review,project}-snapshot/v1/*.json, app-map/v1
 //	go run ./tools/reviewfixtures --check            # fail when a committed snapshot differs
 //	go run ./tools/reviewfixtures --materialize DIR  # prepare the first fixture project in DIR
 //	go run ./tools/reviewfixtures --materialize DIR --project checkout-ui
 //	go run ./tools/reviewfixtures --materialize DIR --project bookshop
+//	go run ./tools/reviewfixtures --materialize DIR --project ride-hail
 package main
 
 import (
@@ -187,10 +189,12 @@ type fixtureCorpus struct {
 var fixtureCorpora = []fixtureCorpus{
 	{directory: fixtureDirectory, generate: generate},
 	{directory: projectFixtureDirectory, generate: generateProjectSnapshots},
+	{directory: appMapFixtureDirectory, generate: generateAppMaps},
 }
 
 // materializeAny prepares a named project of the review corpus, or else of
-// the project corpus; without a name, the first review fixture project.
+// the project corpus, or else of the app map corpus; without a name, the
+// first review fixture project.
 func materializeAny(repository, name, root string) error {
 	_, err := materialize(filepath.Join(repository, filepath.FromSlash(fixtureDirectory)), name, root)
 	if err == nil || name == "" {
@@ -200,6 +204,11 @@ func materializeAny(repository, name, root string) error {
 		filepath.Join(repository, filepath.FromSlash(projectFixtureDirectory)), name, root,
 	); projectErr == nil || !errors.Is(projectErr, errUnknownProject) {
 		return projectErr
+	}
+	if mapErr := materializeAppMap(
+		filepath.Join(repository, filepath.FromSlash(appMapFixtureDirectory)), name, root,
+	); mapErr == nil || !errors.Is(mapErr, errUnknownProject) {
+		return mapErr
 	}
 	return err
 }

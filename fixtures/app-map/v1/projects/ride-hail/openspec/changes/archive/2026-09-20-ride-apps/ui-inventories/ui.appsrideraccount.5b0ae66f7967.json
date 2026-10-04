@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "scope": "ui.appsrideraccount.5b0ae66f7967",
+  "provider": "file",
+  "providerVersion": "1.0.0",
+  "revision": "design v2",
+  "members": [
+    {
+      "key": "account",
+      "kind": "screen",
+      "title": "Account",
+      "sourceDigest": "sha256:3fffe8e9a917769db00c7cf080962a5e28a6a1e2f83e8a36ce5daa1259269b61",
+      "screen": "rider-account",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/rider-account-light.png",
+          "digest": "sha256:3fffe8e9a917769db00c7cf080962a5e28a6a1e2f83e8a36ce5daa1259269b61"
+        }
+      },
+      "elements": {
+        "icon": 8,
+        "list-item": 4,
+        "text": 14
+      }
+    },
+    {
+      "key": "emergency-contacts",
+      "kind": "state",
+      "title": "Emergency contacts",
+      "sourceDigest": "sha256:44623449ea0a1963924e97834f317ff44e554941261214731be158e8c22151d7",
+      "state": "emergency-contacts",
+      "screen": "rider-safety",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/rider-safety-emergency-contacts-light.png",
+          "digest": "sha256:44623449ea0a1963924e97834f317ff44e554941261214731be158e8c22151d7"
+        }
+      },
+      "elements": {
+        "button": 1,
+        "icon": 3,
+        "list-item": 2,
+        "text": 8
+      }
+    },
+    {
+      "key": "help",
+      "kind": "screen",
+      "title": "Help",
+      "sourceDigest": "sha256:7758815db85b71fd23deec0ad76691cb97213bff8ed4a5c282076d3005a5313b",
+      "screen": "rider-help",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/rider-help-light.png",
+          "digest": "sha256:7758815db85b71fd23deec0ad76691cb97213bff8ed4a5c282076d3005a5313b"
+        }
+      },
+      "elements": {
+        "button": 1,
+        "icon": 5,
+        "input": 1,
+        "list-item": 4,
+        "text": 7
+      }
+    },
+    {
+      "key": "notifications",
+      "kind": "screen",
+      "title": "Notifications",
+      "sourceDigest": "sha256:23a8b61bb9dadcbc3c2d1f4c58826f0242520dff51a7165269e5be0bbef74a5e",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/rider-notifications-light.png",
+          "digest": "sha256:23a8b61bb9dadcbc3c2d1f4c58826f0242520dff51a7165269e5be0bbef74a5e"
+        }
+      },
+      "elements": {
+        "icon": 4,
+        "list-item": 3,
+        "text": 5
+      }
+    },
+    {
+      "key": "notifications-off",
+      "kind": "state",
+      "title": "Notifications switched off",
+      "sourceDigest": "sha256:23a8b61bb9dadcbc3c2d1f4c58826f0242520dff51a7165269e5be0bbef74a5e",
+      "state": "all-off",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/rider-notifications-light.png",
+          "digest": "sha256:23a8b61bb9dadcbc3c2d1f4c58826f0242520dff51a7165269e5be0bbef74a5e"
+        }
+      },
+      "elements": {
+        "icon": 4,
+        "list-item": 3,
+        "text": 5
+      }
+    }
+  ],
+  "digest": "sha256:f44b30a783b6464d03b2198bd5387b590b5010316da209c37f6a315ae23be6b8"
+}

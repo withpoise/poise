@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "scope": "ui.appsriderfollowtrip.a5d55ff0cc85",
+  "provider": "file",
+  "providerVersion": "1.0.0",
+  "revision": "design v2",
+  "members": [
+    {
+      "key": "driver-arriving",
+      "kind": "checkpoint",
+      "order": 1,
+      "title": "Driver arriving",
+      "sourceDigest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024",
+      "screen": "rider-driver-arriving",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/rider-driver-arriving-light.png",
+          "digest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024"
+        }
+      },
+      "elements": {
+        "button": 3,
+        "icon": 1,
+        "image": 1,
+        "text": 4
+      }
+    },
+    {
+      "key": "share-trip",
+      "kind": "checkpoint",
+      "order": 2,
+      "title": "Share live trip",
+      "sourceDigest": "sha256:0db6b34c0c97318f65612e96dac0270640b9096b8326e01e7c4bb8aef407088e",
+      "screen": "rider-share-trip",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/rider-share-trip-light.png",
+          "digest": "sha256:0db6b34c0c97318f65612e96dac0270640b9096b8326e01e7c4bb8aef407088e"
+        }
+      },
+      "elements": {
+        "button": 1,
+        "icon": 4,
+        "list-item": 3,
+        "text": 6
+      }
+    }
+  ],
+  "digest": "sha256:159f54cf7bf761158d9a7f5fcc15ad33312a36a5f24109afbfca2753523b3a00"
+}

@@ -385,9 +385,9 @@ func requireInstalledMCPReview(t *testing.T, consumerRoot, steleExecutable strin
 		}
 		tools++
 	}
-	wantTools := 11
+	wantTools := 12
 	if os.Getenv("STELE_EMBED_REVIEW_UI") == "1" {
-		wantTools = 12 // stele_open_full_review accompanies the verified renderer.
+		wantTools = 13 // stele_open_full_review accompanies the verified renderer.
 	}
 	if tools != wantTools {
 		t.Fatalf("installed MCP server has %d tools, want %d", tools, wantTools)
@@ -483,6 +483,7 @@ func presentationFile(path string) string {
 // @verifies scn.mcpreview.b7f336f20b8c.integration
 // @verifies scn.projectsnapshot.a54b6676bb57.integration
 // @verifies scn.specsources.9b78d4f67c10.integration
+// @verifies scn.appmap.e61d7ba1a7d6.integration
 func TestPublicSourceAndPackageContainNoProductPresentation(t *testing.T) {
 	repositoryRoot := testRepositoryRoot(t)
 	source := runCommand(repositoryRoot, testEnvironment(), "git", "ls-files", "--cached", "--others",
@@ -506,7 +507,8 @@ func TestPublicSourceAndPackageContainNoProductPresentation(t *testing.T) {
 		"internal/stele/review.go", "tools/reviewfixtures/main.go",
 		"fixtures/review-snapshot/v1/plan-change.json", "fixtures/review-snapshot/v1/implementation-change.json",
 		"fixtures/review-snapshot/v1/plan-targets.json", "internal/stele/project.go", "tools/reviewfixtures/project.go",
-		"fixtures/project-snapshot/v1/project.json",
+		"fixtures/project-snapshot/v1/project.json", "fixtures/app-map/v1/app-map.json",
+		"tools/reviewfixtures/appmap.go",
 	} {
 		if !sourcePaths[path] {
 			t.Errorf("the public source tree lacks the contract or boundary file %s", path)
@@ -541,6 +543,16 @@ func TestPublicSourceAndPackageContainNoProductPresentation(t *testing.T) {
 	for _, name := range []string{"project.json", "project-outline.json", "project-capability.json", "fixture.json"} {
 		if !packedPaths["fixtures/project-snapshot/v1/"+name] {
 			t.Errorf("the packed package lacks the project snapshot fixture %s", name)
+		}
+	}
+	for _, name := range []string{
+		"app-map.json", "fixture.json", "projects/ride-hail/stele.config.json",
+		"projects/ride-hail/scripts/ui-adapter.mjs", "projects/ride-hail/design/rider-home-light.png",
+		"projects/ride-hail/openspec/app-map/record.jsonl",
+		"projects/ride-hail/openspec/changes/accessible-rides/ui-verification-plan.json",
+	} {
+		if !packedPaths["fixtures/app-map/v1/"+name] {
+			t.Errorf("the packed package lacks the app map fixture %s", name)
 		}
 	}
 	sourceCases, err := filepath.Glob(filepath.Join(repositoryRoot, "fixtures", "source-adapter", "v1", "cases", "*",

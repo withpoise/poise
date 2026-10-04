@@ -1,0 +1,576 @@
+{
+  "schemaVersion": 1,
+  "changeId": "ride-apps",
+  "scopes": [
+    {
+      "id": "ui.appsdriverdocuments.cdee826a70dc",
+      "kind": "flow",
+      "links": {
+        "requirements": [
+          "req.appsdriverdocuments.19f61d100396",
+          "req.appsdriverdocuments.48caa0e3745d",
+          "req.domaindriveronboarding.b5ff3df8cba9"
+        ],
+        "scenarios": [
+          "scn.appsdriverdocuments.fc0748320bed"
+        ]
+      },
+      "title": "Submit driver documents",
+      "design": {
+        "provider": "file",
+        "locator": "design/driver-documents-light.png",
+        "digest": "sha256:889f167116f7967ce427e80516fbd98be3b7a6a9c9af98b9f3f3bdbddc3ee653"
+      },
+      "entrypoint": {
+        "kind": "mobile-flow",
+        "ref": "driver/submit-documents"
+      },
+      "defaults": {
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "locale": "en-US"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "theme": "light"
+        }
+      ],
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-10-04",
+        "digest": "sha256:2b9a80b637fcf14ca8dbf73f45b157b25fc955cbe63ace5570920eec1f6d1f6a",
+        "inventoryDigest": "sha256:e88bf884bfd53a771cf0a0eeb46c0745048322ec37985ddccd3fcb1a4d2ffad0",
+        "via": "cli"
+      }
+    },
+    {
+      "id": "ui.appsdrivertriprequests.a90ca03b5ffe",
+      "kind": "flow",
+      "links": {
+        "requirements": [
+          "req.appsdrivertriprequests.6a3ba479ad06",
+          "req.appsdrivertriprequests.ec7722a08870",
+          "req.domaindispatch.cb916af18e38"
+        ],
+        "scenarios": [
+          "scn.appsdrivertriprequests.1d3f3d4c57c4",
+          "scn.appsdrivertriprequests.9d380fa329cd"
+        ]
+      },
+      "title": "Accept and complete a trip",
+      "design": {
+        "provider": "file",
+        "locator": "design/driver-offline-light.png",
+        "digest": "sha256:5bf4a5bb14ca51f3b1eea758c986d11f0abea48b8f4c4d204d263e7ad5e8657c"
+      },
+      "entrypoint": {
+        "kind": "mobile-flow",
+        "ref": "driver/accept-a-trip"
+      },
+      "defaults": {
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "locale": "en-US"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "theme": "light"
+        }
+      ],
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-10-04",
+        "digest": "sha256:37b13bd966d2e53b4bb6765962eb958ed418a6da35a3b96c8e7446032f0ed680",
+        "inventoryDigest": "sha256:acf9c405051c8c9fc8f41762595e8e32235d05f904b5e24656a188ee2aa930ae",
+        "via": "cli"
+      }
+    },
+    {
+      "id": "ui.appsrideraccount.5b0ae66f7967",
+      "kind": "surface-set",
+      "links": {
+        "requirements": [
+          "req.appsrideraccount.814929439879",
+          "req.appsridersupport.311eea2068ff"
+        ],
+        "scenarios": [
+          "scn.appsrideraccount.e2dbad8ce9e2",
+          "scn.appsridersupport.2764d80204fa"
+        ]
+      },
+      "title": "Account and support",
+      "design": {
+        "provider": "file",
+        "locator": "design/rider-account-light.png",
+        "digest": "sha256:3fffe8e9a917769db00c7cf080962a5e28a6a1e2f83e8a36ce5daa1259269b61"
+      },
+      "entrypoint": {
+        "kind": "mobile",
+        "ref": "rider/account"
+      },
+      "defaults": {
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "locale": "en-US"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "theme": "light"
+        }
+      ],
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-10-04",
+        "digest": "sha256:e718d16beaf0ee16145cdea642396eafbd13ebbe30abbef0b32c5c3bbf184384",
+        "inventoryDigest": "sha256:f44b30a783b6464d03b2198bd5387b590b5010316da209c37f6a315ae23be6b8",
+        "via": "cli"
+      }
+    },
+    {
+      "id": "ui.appsriderbookride.284869202004",
+      "kind": "component-set",
+      "links": {
+        "requirements": [
+          "req.appsriderbookride.8fd1998affad"
+        ]
+      },
+      "title": "Ride components",
+      "design": {
+        "provider": "file",
+        "locator": "design/ride-card-light.png",
+        "digest": "sha256:4dde8e30335a68550b9a278af00616bf15f7bc2d432835117c4760e83f3cd325"
+      },
+      "entrypoint": {
+        "kind": "catalog",
+        "ref": "rider/components"
+      },
+      "defaults": {
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "locale": "en-US"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "theme": "light"
+        }
+      ],
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-10-04",
+        "digest": "sha256:a84be98e41bee7271181653e5dc9caeff8893c162cada3a3c6c9445633878ba7",
+        "inventoryDigest": "sha256:4d595a4617993db044895b9eb26153a68352880ef97dcd0e8a0c700730313463",
+        "via": "cli"
+      }
+    },
+    {
+      "id": "ui.appsriderbookride.baede2d684db",
+      "kind": "flow",
+      "links": {
+        "requirements": [
+          "req.appsriderbookride.8fd1998affad",
+          "req.domaintrips.42e4bd987426"
+        ],
+        "scenarios": [
+          "scn.appsriderbookride.c4ba084e34fb",
+          "scn.appsriderbookride.2d5ba663b694"
+        ]
+      },
+      "title": "Book a ride",
+      "design": {
+        "provider": "file",
+        "locator": "design/rider-home-light.png",
+        "digest": "sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f"
+      },
+      "entrypoint": {
+        "kind": "mobile-flow",
+        "ref": "rider/book-a-ride"
+      },
+      "defaults": {
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "locale": "en-US"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "theme": "light"
+        },
+        {
+          "key": "dark",
+          "theme": "dark"
+        }
+      ],
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-10-04",
+        "digest": "sha256:77af0e82d329a2d9de0832c0cd87aa485951363ee13658f72bb61bc8f7998314",
+        "inventoryDigest": "sha256:dfbe9a1cb739bb00738e3df8e6516df64fdea0d12b3523440bcd4ec19e3c9d72",
+        "via": "cli"
+      }
+    },
+    {
+      "id": "ui.appsriderfollowtrip.a5d55ff0cc85",
+      "kind": "flow",
+      "links": {
+        "requirements": [
+          "req.appsriderfollowtrip.fad1a7a39d1c",
+          "req.domainsafety.bf08d17a3246"
+        ],
+        "scenarios": [
+          "scn.appsriderfollowtrip.da726fe1db0d"
+        ]
+      },
+      "title": "Share a live trip",
+      "design": {
+        "provider": "file",
+        "locator": "design/rider-driver-arriving-light.png",
+        "digest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024"
+      },
+      "entrypoint": {
+        "kind": "mobile-flow",
+        "ref": "rider/share-a-trip"
+      },
+      "defaults": {
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "locale": "en-US"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "theme": "light"
+        }
+      ],
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-10-04",
+        "digest": "sha256:f3bba27ca3a75d33f51f9a3f47de44c14a3b82e8713e4f522e6b7d5c04396428",
+        "inventoryDigest": "sha256:159f54cf7bf761158d9a7f5fcc15ad33312a36a5f24109afbfca2753523b3a00",
+        "via": "cli"
+      }
+    },
+    {
+      "id": "ui.appsriderratetrip.01c297c65d43",
+      "kind": "flow",
+      "links": {
+        "requirements": [
+          "req.appsriderratetrip.1e44faf04ebb",
+          "req.domainratings.b3259ad7f9b2"
+        ],
+        "scenarios": [
+          "scn.appsriderratetrip.b7876487765b",
+          "scn.appsriderratetrip.aa98a3a2d6a4"
+        ]
+      },
+      "title": "Rate a finished trip",
+      "design": {
+        "provider": "file",
+        "locator": "design/rider-driver-arriving-light.png",
+        "digest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024"
+      },
+      "entrypoint": {
+        "kind": "mobile-flow",
+        "ref": "rider/rate-a-trip"
+      },
+      "defaults": {
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "locale": "en-US"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "theme": "light"
+        }
+      ],
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-10-04",
+        "digest": "sha256:2bc9d3eb11f00609a69957402ec139ef01acb1150c35b984e4c323844cf40759",
+        "inventoryDigest": "sha256:b21e7f6478834df9f1053cad3449e163255f7040b8dc2a5c2305df115bc890ed",
+        "via": "cli"
+      }
+    },
+    {
+      "id": "ui.appsridersafety.6d375352086d",
+      "kind": "flow",
+      "links": {
+        "requirements": [
+          "req.appsridersafety.8efe5abd338a"
+        ],
+        "scenarios": [
+          "scn.appsridersafety.922b91c4854c",
+          "scn.appsridersafety.5ff371d597d0"
+        ]
+      },
+      "title": "Reach safety help",
+      "design": {
+        "provider": "file",
+        "locator": "design/rider-home-light.png",
+        "digest": "sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f"
+      },
+      "entrypoint": {
+        "kind": "mobile-flow",
+        "ref": "rider/safety-help"
+      },
+      "defaults": {
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "locale": "en-US"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "theme": "light"
+        }
+      ],
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-10-04",
+        "digest": "sha256:c9e56fab3b2d6dd9c9cecc2a9eedbf2d8e978907ff757df883dd3dd75ef419d7",
+        "inventoryDigest": "sha256:622fc334871f0b9228df20dc5b44a92cd82b9981d1a347683467eef00b740e59",
+        "via": "cli"
+      }
+    },
+    {
+      "id": "ui.appsridertriphistory.0771cb3e0010",
+      "kind": "flow",
+      "links": {
+        "requirements": [
+          "req.appsridertriphistory.3dcf19a4a397",
+          "req.appsridertriphistory.73077f60af63"
+        ],
+        "scenarios": [
+          "scn.appsridertriphistory.a07ec338d4cb",
+          "scn.appsridertriphistory.a8471e84f689"
+        ]
+      },
+      "title": "Look back at a trip",
+      "design": {
+        "provider": "file",
+        "locator": "design/rider-home-light.png",
+        "digest": "sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f"
+      },
+      "entrypoint": {
+        "kind": "mobile-flow",
+        "ref": "rider/look-back"
+      },
+      "defaults": {
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "locale": "en-US"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "theme": "light"
+        }
+      ],
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-10-04",
+        "digest": "sha256:a8bd713aa4e43d6360deed09dd90424bac2c06afbf2da9247c677f2f85d6328f",
+        "inventoryDigest": "sha256:6fa48c56c19cf1ba3095e0e92bb7865e770871dadf735abc92a0806b4117899e",
+        "via": "cli"
+      }
+    },
+    {
+      "id": "ui.opsadminapplications.4db660dfcbb0",
+      "kind": "flow",
+      "links": {
+        "requirements": [
+          "req.opsadminapplications.fd16ad064d57",
+          "req.opsadminapplications.a1c93a1db6de",
+          "req.domaindriveronboarding.a686d0553e0e"
+        ],
+        "scenarios": [
+          "scn.opsadminapplications.86fa3dded1b0"
+        ]
+      },
+      "title": "Review a driver application",
+      "design": {
+        "provider": "file",
+        "locator": "design/admin-applications-light.png",
+        "digest": "sha256:b47fa172aff40df05e9cf48ba57b91bfbc72f509b09dd4a4b5cf467180ee9b6a"
+      },
+      "entrypoint": {
+        "kind": "web-flow",
+        "ref": "admin/review-application"
+      },
+      "defaults": {
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "scale": 1
+        },
+        "locale": "en-US"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "theme": "light"
+        }
+      ],
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-10-04",
+        "digest": "sha256:03817c219b4a67b341d7706245edcd7ed741c6b2e35e7a7c94ee5db9472b7fd1",
+        "inventoryDigest": "sha256:a72ade0b1ec0d179f51a9e746bbe32e1c13695d020824d6ab0dc32860c4cab5a",
+        "via": "cli"
+      }
+    },
+    {
+      "id": "ui.opsadminlivetrips.723d1f5b2981",
+      "kind": "flow",
+      "links": {
+        "requirements": [
+          "req.opsadminlivetrips.c6a73e6e5df7",
+          "req.opsadminlivetrips.99b96e0522be",
+          "req.domaindispatch.718b3d243c74"
+        ],
+        "scenarios": [
+          "scn.opsadminlivetrips.f46b4c69e850",
+          "scn.opsadminlivetrips.22ab97fe3434"
+        ]
+      },
+      "title": "Reassign a stuck trip",
+      "design": {
+        "provider": "file",
+        "locator": "design/admin-live-trips-light.png",
+        "digest": "sha256:8a2a824c360a84d38bc8e12cc53410188c8cdb784691f3e8e4dfe8b1e5c17b60"
+      },
+      "entrypoint": {
+        "kind": "web-flow",
+        "ref": "admin/reassign-a-trip"
+      },
+      "defaults": {
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "scale": 1
+        },
+        "locale": "en-US"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "theme": "light"
+        }
+      ],
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-10-04",
+        "digest": "sha256:b2e23f477a642776c1f92693f6791b5baf951937dd45d66d59af8681b0bb509f",
+        "inventoryDigest": "sha256:ecb1dbc589683ed909dfae3bcf589177a764c14f2c1c7eb70efcd7d529156a70",
+        "via": "cli"
+      }
+    },
+    {
+      "id": "ui.opsadminlivetrips.cd48f90c06ab",
+      "kind": "surface-set",
+      "links": {
+        "scenarios": [
+          "scn.opsadminlivetrips.22ab97fe3434"
+        ]
+      },
+      "title": "Trip audit screens",
+      "design": {
+        "provider": "file",
+        "locator": "design/admin-trip-light.png",
+        "digest": "sha256:fa1b4826b7db6a6a2a05c5dc3d713ee993cb5ffe636d07dc026822fba6934318"
+      },
+      "entrypoint": {
+        "kind": "web",
+        "ref": "admin/audit"
+      },
+      "defaults": {
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "scale": 1
+        },
+        "locale": "en-US"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "theme": "light"
+        }
+      ]
+    },
+    {
+      "id": "ui.opsadminzones.882a78f3739c",
+      "kind": "surface-set",
+      "links": {
+        "requirements": [
+          "req.opsadminzones.3abf3a04f432"
+        ],
+        "scenarios": [
+          "scn.opsadminzones.be9aa9d0c158"
+        ]
+      },
+      "title": "Service zones",
+      "design": {
+        "provider": "file",
+        "locator": "design/admin-zones-light.png",
+        "digest": "sha256:f0c88b0e9291455bd2d7e82aada768525c043c20ef0fba292b5caa39dd5f4186"
+      },
+      "entrypoint": {
+        "kind": "web",
+        "ref": "admin/zones"
+      },
+      "defaults": {
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "scale": 1
+        },
+        "locale": "en-US"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "theme": "light"
+        }
+      ],
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-10-04",
+        "digest": "sha256:618e86e68796a3f4eef2410edd6dec1482dfa567250032b1af4636f8773ee284",
+        "inventoryDigest": "sha256:e3270875664d206d3cb6abb91e04446e0890e6cfb63aaf450c4a5df97b9ad9a1",
+        "via": "cli"
+      }
+    }
+  ]
+}

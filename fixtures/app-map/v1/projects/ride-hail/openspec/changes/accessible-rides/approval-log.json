@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 2,
+  "decisions": [
+    {
+      "id": "sha256:4b55a8cc47cba21cda92d0ec2d4eb88bcc9eafb985ca4d98630d6eed6392b04b",
+      "kind": "ui-mapping",
+      "phase": "plan",
+      "reviewer": "Fixture Reviewer",
+      "date": "2026-10-04",
+      "via": "cli",
+      "scope": {
+        "kind": "change",
+        "id": "accessible-rides"
+      },
+      "reviewDigest": "sha256:174ed90c121629d4c865dedc2c32c1f2873877b509502720e77953e1bbc8029a",
+      "entries": [
+        {
+          "id": "ui.appsdrivertriprequests.758ba0eaaab0",
+          "outcome": "approved",
+          "digest": "sha256:8f88eb620bdfbd87961e3595744b8a60265f3c878ac704bb8e5a4f61dc17d63d",
+          "inventoryDigest": "sha256:808a742b2b1505b4716924d62f73ca406265d8d0d45470a2350a0ae5cb9ef6ca"
+        },
+        {
+          "id": "ui.appsriderbookride.8038620e7ba3",
+          "outcome": "approved",
+          "digest": "sha256:cc0ae53045a16b6df1862127d2ec13d6d754d84fddc5fe82fc7af6e7049f00f7",
+          "inventoryDigest": "sha256:5d4a28e7a7a8919b07def5603120f801c1742abda4b70565de5d419c33c68eac"
+        }
+      ]
+    },
+    {
+      "id": "sha256:4c2aeb7207b5714ff81fa60d7677d8142928448e94e53e8339ddb5d268a220b8",
+      "reviewer": "Fixture Reviewer",
+      "date": "2026-10-04",
+      "via": "cli",
+      "scope": {
+        "kind": "change",
+        "id": "accessible-rides"
+      },
+      "reviewDigest": "sha256:306fcab537354e27d61e205a4208b4f3d17eb42e06a24a84364112e86afdf100",
+      "entries": [
+        {
+          "id": "scn.appsdrivertriprequests.1d3f3d4c57c4.unit",
+          "outcome": "approved",
+          "digest": "sha256:4f75389565e295c6fbee99fb43d6fb2a4893489e9d2873d99fda0571285c1835",
+          "scenario": "scn.appsdrivertriprequests.1d3f3d4c57c4",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic."
+        },
+        {
+          "id": "scn.appsdrivertriprequests.74bd1a9445f6.unit",
+          "outcome": "approved",
+          "digest": "sha256:406dd2317204ab28749fbab66984dc6ea0943f139c6f70dc6ab341ca229e36d3",
+          "scenario": "scn.appsdrivertriprequests.74bd1a9445f6",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic."
+        },
+        {
+          "id": "scn.appsriderbookride.0773412f85ab.unit",
+          "outcome": "approved",
+          "digest": "sha256:f875521c6e22677de2b5961dd4d8aefd6673bbedb3b1117b5be52f07675f45b8",
+          "scenario": "scn.appsriderbookride.0773412f85ab",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic."
+        },
+        {
+          "id": "scn.appsriderbookride.2d5ba663b694.unit",
+          "outcome": "approved",
+          "digest": "sha256:5821e4161852d43c72f944808b8c754fbf445e3fd599939ccf50a888cd37720c",
+          "scenario": "scn.appsriderbookride.2d5ba663b694",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic."
+        },
+        {
+          "id": "scn.appsriderbookride.c4ba084e34fb.unit",
+          "outcome": "approved",
+          "digest": "sha256:a130b0e8465463bb685e97fdb90d3bd94e6adc079c716e2a444a911b4d7f8dbb",
+          "scenario": "scn.appsriderbookride.c4ba084e34fb",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic."
+        }
+      ],
+      "scenarios": {
+        "scn.appsdrivertriprequests.1d3f3d4c57c4": "Accept a request - **WHEN** a driver accepts a trip request that states the need A - **THEN** the app navigates to the pickup point and keeps the need A visible",
+        "scn.appsdrivertriprequests.74bd1a9445f6": "Decline a request - **WHEN** a driver declines a trip request - **THEN** the request goes to another driver",
+        "scn.appsriderbookride.0773412f85ab": "State accessibility needs - **WHEN** a rider selects the need A and continues - **THEN** the trip request carries the need A and only fitting ride options are offered",
+        "scn.appsriderbookride.2d5ba663b694": "Confirm the pickup - **WHEN** a rider confirms the pickup point - **THEN** the ride options that fit the stated needs are shown, and a chosen option asks for a nearby driver",
+        "scn.appsriderbookride.c4ba084e34fb": "Choose a destination - **WHEN** a rider enters a destination A - **THEN** the app asks for the accessibility needs of the trip before it shows the pickup point"
+      }
+    }
+  ]
+}

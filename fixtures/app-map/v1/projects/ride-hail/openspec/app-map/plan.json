@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "kind": "app",
+      "proposedBy": "agent",
+      "path": "apps/sandbox",
+      "action": "exclude",
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-10-04",
+        "digest": "sha256:3d172674930b1c71ae7103cff88374f00a58d2648a5ff08edccc46fbfb16c837",
+        "via": "agent-confirmed",
+        "decision": "sha256:9455c0cbfdce7ff6075d1f9d1388e1a5b03e1a5581f75d6740031ba3feb474b9"
+      }
+    },
+    {
+      "kind": "app",
+      "proposedBy": "agent",
+      "path": "ops/partner",
+      "id": "partner",
+      "title": "Partner portal",
+      "action": "declare"
+    },
+    {
+      "kind": "journey",
+      "proposedBy": "agent",
+      "id": "book-a-ride",
+      "title": "Book a ride",
+      "category": "booking",
+      "links": [
+        "req.appsriderbookride.8fd1998affad",
+        "scn.appsriderbookride.c4ba084e34fb"
+      ],
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-10-04",
+        "digest": "sha256:3bd03e2225aeb674e67ae6a334f13903dd0936369c0f7e661870b2617540cfce",
+        "via": "agent-confirmed",
+        "decision": "sha256:9455c0cbfdce7ff6075d1f9d1388e1a5b03e1a5581f75d6740031ba3feb474b9"
+      }
+    },
+    {
+      "kind": "journey",
+      "proposedBy": "agent",
+      "id": "share-a-trip",
+      "title": "Share a live trip",
+      "category": "safety",
+      "links": [
+        "req.appsriderfollowtrip.fad1a7a39d1c",
+        "scn.appsriderfollowtrip.da726fe1db0d"
+      ]
+    },
+    {
+      "kind": "entry",
+      "proposedBy": "agent",
+      "app": "admin",
+      "screen": "admin-live-trips",
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-10-04",
+        "digest": "sha256:21d8aca0356088d67b5e6f90110ee4d323e39497a35f1afc17778e4dc8914c04",
+        "via": "agent-confirmed",
+        "decision": "sha256:9455c0cbfdce7ff6075d1f9d1388e1a5b03e1a5581f75d6740031ba3feb474b9"
+      }
+    },
+    {
+      "kind": "entry",
+      "proposedBy": "agent",
+      "app": "rider",
+      "screen": "rider-where-to"
+    }
+  ]
+}

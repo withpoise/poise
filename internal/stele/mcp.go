@@ -21,7 +21,7 @@ import (
 
 // mcpReviewToolNames is the exact structured tool set, in registration order.
 var mcpReviewToolNames = []string{
-	"stele_list_reviews", "stele_get_review", "stele_open_review", "stele_get_project",
+	"stele_list_reviews", "stele_get_review", "stele_open_review", "stele_get_project", "stele_get_app_map",
 	"stele_run_evidence", "stele_approve_plan", "stele_record_review", "stele_record_advisory",
 	"stele_list_events", "stele_list_annotations", "stele_clear_annotations",
 }
@@ -122,6 +122,7 @@ type mcpReviewBackend interface {
 	ListReviews(context.Context) ([]mcpReviewSummary, error)
 	GetReview(context.Context, mcpReviewInput) (ReviewSnapshotV1, error)
 	GetProject(context.Context, mcpProjectInput) (ProjectSnapshotV1, error)
+	GetAppMap(context.Context) (ProjectAppMapV1, error)
 	RunEvidence(context.Context, mcpRunEvidenceInput, func(string, float64, float64)) (ReviewSnapshotV1, error)
 	ApprovePlan(context.Context, mcpApprovePlanInput) (mcpApprovedPlan, error)
 	RecordReview(context.Context, mcpRecordReviewInput) (ReviewSnapshotV1, error)
@@ -301,6 +302,17 @@ func (backend *diskMCPReviewBackend) composeProject(ctx context.Context, request
 	}
 	complete, _ := value.(ProjectSnapshotV1)
 	return pageProjectSnapshot(complete, selection)
+}
+
+// GetAppMap composes the app map of the configured root. It reads only and
+// never writes, runs an adapter, or runs a test.
+//
+// @implements req.appmap.c966f58754f2
+func (backend *diskMCPReviewBackend) GetAppMap(ctx context.Context) (ProjectAppMapV1, error) {
+	if err := ctx.Err(); err != nil {
+		return ProjectAppMapV1{}, err
+	}
+	return ComposeAppMap(backend.root, AppMapRequest{files: backend.files})
 }
 
 func (backend *diskMCPReviewBackend) reviewRequest(input mcpReviewInput) ReviewRequest {
@@ -631,6 +643,25 @@ func addMCPReadTools(server *mcp.Server, backend mcpReviewBackend, stderr io.Wri
 	}
 	server.AddTool(open, mcpToolHandler(stderr, meta, getReview))
 	addMCPProjectTool(server, backend, stderr)
+	addMCPAppMapTool(server, backend, stderr)
+}
+
+// addMCPAppMapTool registers the read-only app map tool, which takes no
+// input.
+//
+// @implements req.appmap.c966f58754f2
+func addMCPAppMapTool(server *mcp.Server, backend mcpReviewBackend, stderr io.Writer) {
+	appMap := readTool("stele_get_app_map",
+		"Get the canonical Stele app map: the screens, flows, components, and gaps of the whole app",
+		emptyObjectSchema())
+	appMap.OutputSchema = appMapOutputSchema()
+	server.AddTool(appMap, mcpToolHandler(stderr, nil,
+		func(ctx context.Context, _ *mcp.CallToolRequest, raw json.RawMessage) (any, error) {
+			if err := decodeMCPInput(raw, &struct{}{}); err != nil {
+				return nil, err
+			}
+			return backend.GetAppMap(ctx)
+		}))
 }
 
 // addMCPProjectTool registers the read-only project snapshot tool.

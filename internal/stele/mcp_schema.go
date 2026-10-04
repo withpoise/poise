@@ -211,6 +211,33 @@ func projectInputSchema() map[string]any {
 	}
 }
 
+// appMapOutputSchema describes the canonical app map. It stays open: version
+// 1 grows by additive fields.
+func appMapOutputSchema() map[string]any {
+	return map[string]any{
+		"type": "object",
+		"required": []string{
+			"schemaVersion", "project", "repository", "digest", "counts", "totals", "catalog", "areas", "screens",
+			"flows", "components", "gaps",
+		},
+		"properties": map[string]any{
+			"schemaVersion": map[string]any{"type": "integer", "const": appMapSchemaVersion},
+			"project":       map[string]any{"type": "object"},
+			"revision":      map[string]any{"type": "string"},
+			"repository":    map[string]any{"type": "object"},
+			"digest":        digestSchema(),
+			"counts":        map[string]any{"type": "object"},
+			"totals":        map[string]any{"type": "object"},
+			"catalog":       map[string]any{"type": "object"},
+			"areas":         map[string]any{"type": "array"},
+			"screens":       map[string]any{"type": "array"},
+			"flows":         map[string]any{"type": "array"},
+			"components":    map[string]any{"type": "array"},
+			"gaps":          map[string]any{"type": "array"},
+		},
+	}
+}
+
 func projectOutputSchema() map[string]any {
 	return map[string]any{
 		"type": "object", "additionalProperties": false, "required": []string{"snapshot"},

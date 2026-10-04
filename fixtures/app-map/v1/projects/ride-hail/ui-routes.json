@@ -1,0 +1,114 @@
+[
+  {
+    "route": "/",
+    "source": "app/(tabs)/index.ts"
+  },
+  {
+    "route": "/where-to",
+    "source": "app/where-to.ts"
+  },
+  {
+    "route": "/ride-options",
+    "source": "app/ride-options.ts"
+  },
+  {
+    "route": "/confirm-pickup",
+    "source": "app/confirm-pickup.ts"
+  },
+  {
+    "route": "/trip/[id]",
+    "source": "app/trip/[id]/index.ts"
+  },
+  {
+    "route": "/trip/[id]/done",
+    "source": "app/trip/[id]/done.ts"
+  },
+  {
+    "route": "/trip/[id]/rate",
+    "source": "app/trip/[id]/rate.ts"
+  },
+  {
+    "route": "/trip/[id]/share",
+    "source": "app/trip/[id]/share.ts"
+  },
+  {
+    "route": "/history",
+    "source": "app/(tabs)/history.ts"
+  },
+  {
+    "route": "/history/[id]",
+    "source": "app/history/[id].ts"
+  },
+  {
+    "route": "/account",
+    "source": "app/(tabs)/account.ts"
+  },
+  {
+    "route": "/safety",
+    "source": "app/safety.ts"
+  },
+  {
+    "route": "/help",
+    "source": "app/help.ts"
+  },
+  {
+    "route": "/offline",
+    "source": "driver/app/offline.ts"
+  },
+  {
+    "route": "/request",
+    "source": "driver/app/request.ts"
+  },
+  {
+    "route": "/navigate",
+    "source": "driver/app/navigate.ts"
+  },
+  {
+    "route": "/in-trip",
+    "source": "driver/app/in-trip.ts"
+  },
+  {
+    "route": "/summary",
+    "source": "driver/app/summary.ts"
+  },
+  {
+    "route": "/documents",
+    "source": "driver/app/documents.ts"
+  },
+  {
+    "route": "/verification",
+    "source": "driver/app/verification.ts"
+  },
+  {
+    "route": "/live-trips",
+    "source": "admin/src/pages/LiveTrips.ts"
+  },
+  {
+    "route": "/live-trips/[id]",
+    "source": "admin/src/pages/Trip.ts"
+  },
+  {
+    "route": "/live-trips/[id]/reassign",
+    "source": "admin/src/pages/Reassign.ts"
+  },
+  {
+    "route": "/applications",
+    "source": "admin/src/pages/Applications.ts"
+  },
+  {
+    "route": "/applications/[id]",
+    "source": "admin/src/pages/Application.ts"
+  },
+  {
+    "route": "/zones",
+    "source": "admin/src/pages/Zones.ts"
+  },
+  {
+    "route": "/settings",
+    "source": "app/settings.ts"
+  },
+  {
+    "route": "/accessibility",
+    "source": "app/accessibility.ts"
+  }
+]

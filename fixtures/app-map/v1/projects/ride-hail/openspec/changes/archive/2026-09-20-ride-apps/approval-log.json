@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 2,
+  "decisions": [
+    {
+      "id": "sha256:b2c9711ce357c1d5729ffe219ceff58a96c0e84af03dea79fab0275c312e1e2e",
+      "kind": "ui-mapping",
+      "phase": "plan",
+      "reviewer": "Fixture Reviewer",
+      "date": "2026-10-04",
+      "via": "cli",
+      "scope": {
+        "kind": "specs",
+        "id": "specs"
+      },
+      "reviewDigest": "sha256:fdfc4478943b6c1c6e97e7ce84d8adac70defe9a679fdeaf27e4b439d2dc3463",
+      "entries": [
+        {
+          "id": "ui.appsdriverdocuments.cdee826a70dc",
+          "outcome": "approved",
+          "digest": "sha256:2b9a80b637fcf14ca8dbf73f45b157b25fc955cbe63ace5570920eec1f6d1f6a",
+          "inventoryDigest": "sha256:e88bf884bfd53a771cf0a0eeb46c0745048322ec37985ddccd3fcb1a4d2ffad0"
+        },
+        {
+          "id": "ui.appsdrivertriprequests.a90ca03b5ffe",
+          "outcome": "approved",
+          "digest": "sha256:37b13bd966d2e53b4bb6765962eb958ed418a6da35a3b96c8e7446032f0ed680",
+          "inventoryDigest": "sha256:acf9c405051c8c9fc8f41762595e8e32235d05f904b5e24656a188ee2aa930ae"
+        },
+        {
+          "id": "ui.appsrideraccount.5b0ae66f7967",
+          "outcome": "approved",
+          "digest": "sha256:e718d16beaf0ee16145cdea642396eafbd13ebbe30abbef0b32c5c3bbf184384",
+          "inventoryDigest": "sha256:f44b30a783b6464d03b2198bd5387b590b5010316da209c37f6a315ae23be6b8"
+        },
+        {
+          "id": "ui.appsriderbookride.284869202004",
+          "outcome": "approved",
+          "digest": "sha256:a84be98e41bee7271181653e5dc9caeff8893c162cada3a3c6c9445633878ba7",
+          "inventoryDigest": "sha256:4d595a4617993db044895b9eb26153a68352880ef97dcd0e8a0c700730313463"
+        },
+        {
+          "id": "ui.appsriderbookride.baede2d684db",
+          "outcome": "approved",
+          "digest": "sha256:77af0e82d329a2d9de0832c0cd87aa485951363ee13658f72bb61bc8f7998314",
+          "inventoryDigest": "sha256:dfbe9a1cb739bb00738e3df8e6516df64fdea0d12b3523440bcd4ec19e3c9d72"
+        },
+        {
+          "id": "ui.appsriderfollowtrip.a5d55ff0cc85",
+          "outcome": "approved",
+          "digest": "sha256:f3bba27ca3a75d33f51f9a3f47de44c14a3b82e8713e4f522e6b7d5c04396428",
+          "inventoryDigest": "sha256:159f54cf7bf761158d9a7f5fcc15ad33312a36a5f24109afbfca2753523b3a00"
+        },
+        {
+          "id": "ui.appsriderratetrip.01c297c65d43",
+          "outcome": "approved",
+          "digest": "sha256:2bc9d3eb11f00609a69957402ec139ef01acb1150c35b984e4c323844cf40759",
+          "inventoryDigest": "sha256:b21e7f6478834df9f1053cad3449e163255f7040b8dc2a5c2305df115bc890ed"
+        },
+        {
+          "id": "ui.appsridersafety.6d375352086d",
+          "outcome": "approved",
+          "digest": "sha256:c9e56fab3b2d6dd9c9cecc2a9eedbf2d8e978907ff757df883dd3dd75ef419d7",
+          "inventoryDigest": "sha256:622fc334871f0b9228df20dc5b44a92cd82b9981d1a347683467eef00b740e59"
+        },
+        {
+          "id": "ui.appsridertriphistory.0771cb3e0010",
+          "outcome": "approved",
+          "digest": "sha256:a8bd713aa4e43d6360deed09dd90424bac2c06afbf2da9247c677f2f85d6328f",
+          "inventoryDigest": "sha256:6fa48c56c19cf1ba3095e0e92bb7865e770871dadf735abc92a0806b4117899e"
+        },
+        {
+          "id": "ui.opsadminapplications.4db660dfcbb0",
+          "outcome": "approved",
+          "digest": "sha256:03817c219b4a67b341d7706245edcd7ed741c6b2e35e7a7c94ee5db9472b7fd1",
+          "inventoryDigest": "sha256:a72ade0b1ec0d179f51a9e746bbe32e1c13695d020824d6ab0dc32860c4cab5a"
+        },
+        {
+          "id": "ui.opsadminlivetrips.723d1f5b2981",
+          "outcome": "approved",
+          "digest": "sha256:b2e23f477a642776c1f92693f6791b5baf951937dd45d66d59af8681b0bb509f",
+          "inventoryDigest": "sha256:ecb1dbc589683ed909dfae3bcf589177a764c14f2c1c7eb70efcd7d529156a70"
+        },
+        {
+          "id": "ui.opsadminzones.882a78f3739c",
+          "outcome": "approved",
+          "digest": "sha256:618e86e68796a3f4eef2410edd6dec1482dfa567250032b1af4636f8773ee284",
+          "inventoryDigest": "sha256:e3270875664d206d3cb6abb91e04446e0890e6cfb63aaf450c4a5df97b9ad9a1"
+        }
+      ]
+    }
+  ]
+}

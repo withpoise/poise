@@ -1,6 +1,7 @@
 package stele
 
 import (
+	"fmt"
 	"reflect"
 	"strings"
 	"testing"
@@ -281,5 +282,166 @@ func TestUIInventoryRejectsMalformedDesignDeclarations(t *testing.T) {
 	if _, problem := parseUIInventory(content, scope); problem != `member address: designs.dark-compact `+
 		`declares a design for variant "dark-compact", which the member does not list` {
 		t.Fatalf("unlisted variant = %q", problem)
+	}
+}
+
+// designedFlowDigest is the digest the release before the app map computed
+// for the fixture's flow with a design and thumbnail, a member-wide design,
+// and a not-applicable variant.
+const designedFlowDigest = "sha256:e0fc3732332c4075a5c299c6a93732114512f11f0b4b2bf1ff0c1f508bbed13a"
+
+// designedFlowMembers are the fixture's checkpoints with every kind of design
+// declaration, and neither a screen key nor element counts.
+func designedFlowMembers() []UiInventoryMember {
+	members := flowMembers()
+	members[0].Designs = map[string]UiDesignCell{"light-wide": {
+		Locator: "design/cart.png", Selector: "cart", Digest: digestOf("cart design"),
+		Thumbnail: &UiMediaRef{
+			Ref: "artifacts/ui/thumbnails/cart.png", Digest: digestOf("thumb"), MediaType: "image/png", Bytes: 33,
+			Width: 390, Height: 844,
+		},
+	}}
+	members[1].Design = &UiReference{Ref: "design/address.png", Digest: digestOf("address design")}
+	members[2].Designs = map[string]UiDesignCell{"dark-compact": {NotApplicable: "no dark payment"}}
+	return members
+}
+
+// @verifies scn.appmap.54415c252cd8.unit
+func TestUIInventoryWithoutScreenKeysOrElementsKeepsItsDigest(t *testing.T) {
+	for _, test := range []struct {
+		name    string
+		members []UiInventoryMember
+		want    string
+	}{
+		{"plain", flowMembers(), preDesignFlowDigest},
+		{"designed", designedFlowMembers(), designedFlowDigest},
+	} {
+		inventory := canonicalInventory(inventoryOf(uiFlowScope, "file", test.members))
+		content, err := MarshalDeterministic(inventory)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if inventory.Digest != test.want || strings.Contains(string(content), `"screen"`) ||
+			strings.Contains(string(content), `"elements"`) {
+			t.Fatalf("%s: digest = %s\n%s", test.name, inventory.Digest, content)
+		}
+		parsed, problem := parseUIInventory(content, flowScope(uiFixture(t)))
+		if problem != "" || parsed.Digest != test.want {
+			t.Fatalf("%s: parsed = %q %s", test.name, problem, parsed.Digest)
+		}
+	}
+	// An approval of an inventory without them stays current.
+	root := discoveredFixture(t)
+	_, model := uiContext(t, root)
+	if state := model.scopes[uiFlowScope]; state.approval != "approved" ||
+		state.scope.Approval.InventoryDigest != preDesignFlowDigest {
+		t.Fatalf("approval = %s %#v", state.approval, state.scope.Approval)
+	}
+}
+
+// @verifies scn.appmap.58ce571861e5.unit
+func TestUIInventoryRejectsMalformedScreenKeysAndElementCounts(t *testing.T) {
+	root := uiFixture(t)
+	flow, components := flowScope(root), componentScope(root)
+	manyTypes := make(map[string]int)
+	for index := range 51 {
+		manyTypes[fmt.Sprintf("type-%d", index)] = 1
+	}
+	component := UiInventoryMember{
+		Key: "button", Kind: "component", Title: "Button", SourceDigest: digestOf("button"),
+		Variants: map[string][]string{"light": {"render"}},
+	}
+	for _, test := range []struct {
+		name   string
+		scope  UiScope
+		member UiInventoryMember
+		edit   func(*UiInventoryMember)
+		want   string
+	}{
+		{
+			"component with a screen key", components, component,
+			func(member *UiInventoryMember) { member.Screen = "button" },
+			"member button: field screen does not apply to a component",
+		},
+		{
+			"malformed screen key", flow, flowMembers()[0],
+			func(member *UiInventoryMember) { member.Screen = "Cart Page" },
+			"member cart: field screen must use lowercase letters, digits, and hyphens",
+		},
+		{
+			"negative count", flow, flowMembers()[0],
+			func(member *UiInventoryMember) { member.Elements = map[string]int{"button": -1} },
+			"member cart: field elements counts -1 button, which must lie between 0 and 100000",
+		},
+		{
+			"count above the limit", flow, flowMembers()[0],
+			func(member *UiInventoryMember) { member.Elements = map[string]int{"button": 100001} },
+			"member cart: field elements counts 100001 button",
+		},
+		{
+			"fifty-one types", flow, flowMembers()[0],
+			func(member *UiInventoryMember) { member.Elements = manyTypes },
+			"member cart: field elements names 51 element types, at most 50 are allowed",
+		},
+		{
+			"malformed type", flow, flowMembers()[0],
+			func(member *UiInventoryMember) { member.Elements = map[string]int{"Big Button": 2} },
+			`member cart: field elements has the type "Big Button"`,
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			member := test.member
+			test.edit(&member)
+			content, _ := MarshalDeterministic(inventoryOf(test.scope.ID, "file", []UiInventoryMember{member}))
+			if _, problem := parseUIInventory(content, test.scope); !strings.Contains(problem, test.want) {
+				t.Fatalf("problem = %q, want %q", problem, test.want)
+			}
+		})
+	}
+	// The edge counts are valid, and a screen key fits a checkpoint, a screen, and a state.
+	valid := flowMembers()[0]
+	valid.Screen, valid.Elements = "cart", map[string]int{"button": 0, "text": 100000}
+	content, _ := MarshalDeterministic(inventoryOf(uiFlowScope, "file", []UiInventoryMember{valid}))
+	if _, problem := parseUIInventory(content, flow); problem != "" {
+		t.Fatalf("valid fields = %q", problem)
+	}
+	for _, kind := range []string{"screen", "state"} {
+		surface := UiScope{
+			ID: "ui.checkout.2c3d4e5f6a7b", Kind: "surface-set", Design: flow.Design,
+			Variants: flow.Variants,
+		}
+		member := UiInventoryMember{
+			Key: "receipt", Kind: kind, Title: "Receipt", SourceDigest: digestOf("receipt"), Screen: "receipt",
+			Variants: map[string][]string{"light-wide": {"render"}},
+		}
+		content, _ := MarshalDeterministic(inventoryOf(surface.ID, "file", []UiInventoryMember{member}))
+		if _, problem := parseUIInventory(content, surface); problem != "" {
+			t.Fatalf("%s with a screen key = %q", kind, problem)
+		}
+	}
+
+	// Discovery names the member and field, keeps the previous inventories,
+	// and records the failed refresh.
+	flowRoot := discoveredFixture(t)
+	withSyntheticAdapter(t, flowRoot, "")
+	current := readTestFile(t, flowRoot, uiInventoryArtifacts+"/"+uiFlowScope+".json")
+	approved := readTestFile(t, flowRoot, "openspec/changes/checkout/"+uiInventoriesDir+"/"+uiFlowScope+".json")
+	members := flowMembers()
+	members[1].Elements = map[string]int{"button": -1}
+	writeAdapterInventory(t, flowRoot, map[string][]UiInventoryMember{uiFlowScope: members})
+	code, stdout, _ := runUI(t, flowRoot, "discover", "--change", "checkout")
+	want := "invalid      " + uiFlowScope + " — the inventory is invalid: member address: " +
+		"field elements counts -1 button"
+	if code != 1 || !strings.Contains(stdout, want) {
+		t.Fatalf("discover = %d\n%s", code, stdout)
+	}
+	if readTestFile(t, flowRoot, uiInventoryArtifacts+"/"+uiFlowScope+".json") != current ||
+		readTestFile(t, flowRoot, "openspec/changes/checkout/"+uiInventoriesDir+"/"+uiFlowScope+".json") != approved {
+		t.Fatal("a failed refresh replaced an inventory")
+	}
+	var discovery UiDiscoveryFile
+	mustJSONUnmarshal(t, readTestFile(t, flowRoot, uiDiscoveryPath), &discovery)
+	if discovery.Scopes[0].Status != "invalid" || !strings.Contains(discovery.Scopes[0].Reason, "member address") {
+		t.Fatalf("refresh record = %#v", discovery.Scopes[0])
 	}
 }

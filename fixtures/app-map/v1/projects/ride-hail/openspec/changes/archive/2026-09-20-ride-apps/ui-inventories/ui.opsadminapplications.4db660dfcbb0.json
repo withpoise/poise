@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "scope": "ui.opsadminapplications.4db660dfcbb0",
+  "provider": "file",
+  "providerVersion": "1.0.0",
+  "revision": "design v2",
+  "members": [
+    {
+      "key": "applications",
+      "kind": "checkpoint",
+      "order": 1,
+      "title": "Applications queue",
+      "sourceDigest": "sha256:b47fa172aff40df05e9cf48ba57b91bfbc72f509b09dd4a4b5cf467180ee9b6a",
+      "screen": "admin-applications",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/admin-applications-light.png",
+          "digest": "sha256:b47fa172aff40df05e9cf48ba57b91bfbc72f509b09dd4a4b5cf467180ee9b6a"
+        }
+      },
+      "elements": {
+        "button": 1,
+        "input": 1,
+        "list-item": 5,
+        "text": 29
+      }
+    },
+    {
+      "key": "application",
+      "kind": "checkpoint",
+      "order": 2,
+      "title": "Application detail",
+      "sourceDigest": "sha256:712fb466dd1b16ed98a9dd2afba6b6132441fb987a4aef3bf9e7ce583e565eaa",
+      "screen": "admin-application",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/admin-application-light.png",
+          "digest": "sha256:712fb466dd1b16ed98a9dd2afba6b6132441fb987a4aef3bf9e7ce583e565eaa"
+        }
+      },
+      "elements": {
+        "button": 2,
+        "icon": 3,
+        "image": 3,
+        "input": 1,
+        "list-item": 3,
+        "text": 11
+      }
+    }
+  ],
+  "digest": "sha256:a72ade0b1ec0d179f51a9e746bbe32e1c13695d020824d6ab0dc32860c4cab5a"
+}

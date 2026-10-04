@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "scope": "ui.appsdriverdocuments.cdee826a70dc",
+  "provider": "file",
+  "providerVersion": "1.0.0",
+  "revision": "design v2",
+  "members": [
+    {
+      "key": "documents",
+      "kind": "checkpoint",
+      "order": 1,
+      "title": "Upload documents",
+      "sourceDigest": "sha256:889f167116f7967ce427e80516fbd98be3b7a6a9c9af98b9f3f3bdbddc3ee653",
+      "screen": "driver-documents",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/driver-documents-light.png",
+          "digest": "sha256:889f167116f7967ce427e80516fbd98be3b7a6a9c9af98b9f3f3bdbddc3ee653"
+        }
+      },
+      "elements": {
+        "button": 2,
+        "icon": 3,
+        "list-item": 3,
+        "text": 9
+      }
+    },
+    {
+      "key": "verification",
+      "kind": "checkpoint",
+      "order": 2,
+      "title": "Verification status",
+      "sourceDigest": "sha256:70f4ee4f21c438f83eb9b5f157eab2c6d07c6c7fb3a02c2484cf7738fd1a859c",
+      "screen": "driver-verification",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/driver-verification-light.png",
+          "digest": "sha256:70f4ee4f21c438f83eb9b5f157eab2c6d07c6c7fb3a02c2484cf7738fd1a859c"
+        }
+      },
+      "elements": {
+        "button": 1,
+        "text": 6
+      }
+    }
+  ],
+  "digest": "sha256:e88bf884bfd53a771cf0a0eeb46c0745048322ec37985ddccd3fcb1a4d2ffad0"
+}

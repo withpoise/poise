@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "scope": "ui.appsridersafety.6d375352086d",
+  "provider": "file",
+  "providerVersion": "1.0.0",
+  "revision": "design v2",
+  "members": [
+    {
+      "key": "home",
+      "kind": "checkpoint",
+      "order": 1,
+      "title": "Home",
+      "sourceDigest": "sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f",
+      "screen": "rider-home",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/rider-home-light.png",
+          "digest": "sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f"
+        }
+      },
+      "elements": {
+        "chip": 3,
+        "icon": 5,
+        "image": 1,
+        "input": 1,
+        "list-item": 2,
+        "text": 8
+      }
+    },
+    {
+      "key": "account",
+      "kind": "checkpoint",
+      "order": 2,
+      "title": "Account",
+      "sourceDigest": "sha256:3fffe8e9a917769db00c7cf080962a5e28a6a1e2f83e8a36ce5daa1259269b61",
+      "screen": "rider-account",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/rider-account-light.png",
+          "digest": "sha256:3fffe8e9a917769db00c7cf080962a5e28a6a1e2f83e8a36ce5daa1259269b61"
+        }
+      },
+      "elements": {
+        "icon": 8,
+        "list-item": 4,
+        "text": 14
+      }
+    },
+    {
+      "key": "safety",
+      "kind": "checkpoint",
+      "order": 3,
+      "title": "Safety center",
+      "sourceDigest": "sha256:0dd4010e7ae67ecf4b7a6353561e976857def1d928a53aebf2b93324fdaa588a",
+      "screen": "rider-safety",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/rider-safety-light.png",
+          "digest": "sha256:0dd4010e7ae67ecf4b7a6353561e976857def1d928a53aebf2b93324fdaa588a"
+        }
+      },
+      "elements": {
+        "button": 1,
+        "icon": 1,
+        "text": 9
+      }
+    }
+  ],
+  "digest": "sha256:622fc334871f0b9228df20dc5b44a92cd82b9981d1a347683467eef00b740e59"
+}

@@ -59,10 +59,22 @@ type UiRequestCapture struct {
 	InputDigest     string        `json:"inputDigest"`
 }
 
+// UiRequestFlow is the recorded flow a replay request asks a runner to walk:
+// its id, title, flow file with its digest, and its steps.
+type UiRequestFlow struct {
+	ID     string       `json:"id"`
+	Title  string       `json:"title"`
+	File   string       `json:"file"`
+	Digest string       `json:"digest"`
+	Steps  []RecordStep `json:"steps"`
+}
+
 // UiAdapterRequestV1 is the request Stele writes for an external adapter: a
-// discovery of selected scopes or a capture of selected captures, with the
-// safe output locations under artifacts/ui/. Preview is set only for a
-// capture of current inventories whose mappings need not be approved.
+// discovery of selected scopes, a capture of selected captures, a catalog of
+// the project's designed screens, the static routes of the code, or the
+// replay of one recorded flow, with the safe output locations under
+// artifacts/ui/. Preview is set only for a capture of current inventories
+// whose mappings need not be approved.
 type UiAdapterRequestV1 struct {
 	SchemaVersion int                `json:"schemaVersion"`
 	Operation     string             `json:"operation"`
@@ -74,6 +86,11 @@ type UiAdapterRequestV1 struct {
 	Result        string             `json:"result,omitempty"`
 	Scopes        []UiRequestScope   `json:"scopes"`
 	Captures      []UiRequestCapture `json:"captures,omitempty"`
+	// Sources are the distinct design sources of every UI scope, only in a
+	// catalog request.
+	Sources []UiCatalogSource `json:"sources,omitempty"`
+	// Flow is the recorded flow to replay, only in a replay request.
+	Flow *UiRequestFlow `json:"flow,omitempty"`
 }
 
 // uiProcess is one adapter invocation.
@@ -428,6 +445,14 @@ func writeAdapterRequest(root string, request *UiAdapterRequestV1) (string, erro
 	if request.Operation == "capture" {
 		request.OutputDir = media + "/" + name
 		request.Result = results + "/" + name + ".json"
+	}
+	if request.Operation == "catalog" {
+		request.OutputDir = uiCatalogMediaDir + "/" + name
+		request.Result = uiCatalogResults + "/" + name + ".json"
+	}
+	if request.Operation == "routes" || request.Operation == "replay" {
+		request.OutputDir = uiMapMediaDir + "/" + name
+		request.Result = uiMapResultsDir + "/" + request.Operation + "-" + name + ".json"
 	}
 	for index := range request.Scopes {
 		if request.Operation == "discover" {

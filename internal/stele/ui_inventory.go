@@ -39,7 +39,8 @@ type UiDesignCell struct {
 // UiInventoryMember is one detailed member of a scope: a flow checkpoint, a
 // screen or state, or a component, story, or component state. Variants maps
 // each applicable variant to its capture kinds, and Designs each listed
-// variant to its design declaration.
+// variant to its design declaration. Screen is the optional project-wide key
+// of the screen a checkpoint, screen, or state shows.
 type UiInventoryMember struct {
 	Key            string                  `json:"key"`
 	Kind           string                  `json:"kind"`
@@ -47,10 +48,14 @@ type UiInventoryMember struct {
 	Title          string                  `json:"title"`
 	SourceDigest   string                  `json:"sourceDigest"`
 	State          string                  `json:"state,omitempty"`
+	Screen         string                  `json:"screen,omitempty"`
 	Design         *UiReference            `json:"design,omitempty"`
 	Implementation *UiReference            `json:"implementation,omitempty"`
 	Variants       map[string][]string     `json:"variants"`
 	Designs        map[string]UiDesignCell `json:"designs,omitempty"`
+	// Elements counts the design elements of the member by type. It is
+	// display-only: outside the inventory digest and the member comparison.
+	Elements map[string]int `json:"elements,omitempty"`
 }
 
 // UiAdapterInventoryV1 is the detailed inventory an adapter discovers for
@@ -143,7 +148,13 @@ func inventoryReferenceProblem(root string, config *UiConfig, scope UiScope, inv
 func designCellReferenceProblem(root string, config *UiConfig, scope UiScope, variant string,
 	cell UiDesignCell,
 ) string {
-	field := "designs." + variant
+	return designReferenceProblem(root, config, scope.Design.Provider, "designs."+variant, cell)
+}
+
+// designReferenceProblem checks a design declaration's locator, by the rules
+// of its provider, and its thumbnail. The returned problem names the member
+// as {member}, and the declaration as field.
+func designReferenceProblem(root string, config *UiConfig, provider, field string, cell UiDesignCell) string {
 	unsafe := func(name, reference, problem string) string {
 		return fmt.Sprintf("UI_REFERENCE_UNSAFE: {member}: %s.%s %s is unsafe: %s", field, name, reference, problem)
 	}
@@ -152,7 +163,7 @@ func designCellReferenceProblem(root string, config *UiConfig, scope UiScope, va
 		return fmt.Sprintf("{member}: %s.thumbnail carries remote, which only Stele writes", field)
 	}
 	if cell.Locator != "" {
-		if scope.Design.Provider == uiFileProvider {
+		if provider == uiFileProvider {
 			content, problem, err := readContained(root, cell.Locator, config.limits().ImageBytes)
 			switch {
 			case problem != "":
@@ -162,7 +173,7 @@ func designCellReferenceProblem(root string, config *UiConfig, scope UiScope, va
 			case uiContentDigest(content) != cell.Digest:
 				return fmt.Sprintf("{member}: %s.locator %s does not match its digest", field, cell.Locator)
 			}
-		} else if problem, redacted := remoteLocatorProblem(config, scope.Design.Provider,
+		} else if problem, redacted := remoteLocatorProblem(config, provider,
 			cell.Locator); problem != "" {
 			return unsafe("locator", redacted, problem)
 		}
@@ -229,6 +240,9 @@ func uiMemberProblem(member UiInventoryMember, scope UiScope, seen map[string]bo
 	case len(member.Variants) == 0:
 		return "variants must list at least one planned variant"
 	}
+	if problem := uiScreenFieldsProblem(member); problem != "" {
+		return problem
+	}
 	for _, reference := range []*UiReference{member.Design, member.Implementation} {
 		if reference != nil && !uiDigestPattern.MatchString(reference.Digest) {
 			return "a design or implementation reference needs a sha256 digest"
@@ -245,6 +259,48 @@ func uiMemberProblem(member UiInventoryMember, scope UiScope, seen map[string]bo
 	for _, variant := range sortedKeys(member.Designs) {
 		if problem := designCellProblem(member, variant, member.Designs[variant]); problem != "" {
 			return problem
+		}
+	}
+	return ""
+}
+
+// uiMaxElementTypes and uiMaxElementCount bound a member's element counts.
+const (
+	uiMaxElementTypes = 50
+	uiMaxElementCount = 100000
+)
+
+// uiScreenFieldsProblem checks a member's optional screen key, which only a
+// checkpoint, screen, or state may carry, and its element counts.
+//
+// @implements req.appmap.73b120ec7b6b
+func uiScreenFieldsProblem(member UiInventoryMember) string {
+	switch {
+	case member.Screen != "" && !contains([]string{"checkpoint", "screen", "state"}, member.Kind):
+		return fmt.Sprintf("field screen does not apply to a %s", member.Kind)
+	case member.Screen != "" && !uiKeyPattern.MatchString(member.Screen):
+		return "field screen must use lowercase letters, digits, and hyphens"
+	}
+	return uiElementsProblem(member.Elements)
+}
+
+// uiElementsProblem checks element counts: at most 50 types, each matching
+// the UI key pattern with a count from 0 to 100000.
+//
+// @implements req.appmap.73b120ec7b6b
+func uiElementsProblem(elements map[string]int) string {
+	if len(elements) > uiMaxElementTypes {
+		return fmt.Sprintf("field elements names %d element types, at most %d are allowed", len(elements),
+			uiMaxElementTypes)
+	}
+	for _, name := range sortedKeys(elements) {
+		switch count := elements[name]; {
+		case !uiKeyPattern.MatchString(name):
+			return fmt.Sprintf("field elements has the type %q, which must use lowercase letters, digits, and "+
+				"hyphens", name)
+		case count < 0 || count > uiMaxElementCount:
+			return fmt.Sprintf("field elements counts %d %s, which must lie between 0 and %d", count, name,
+				uiMaxElementCount)
 		}
 	}
 	return ""
@@ -358,14 +414,16 @@ func canonicalInventory(inventory UiAdapterInventoryV1) UiAdapterInventoryV1 {
 }
 
 // uiInventoryDigest fingerprints the canonical members of a scope. Provider
-// version and revision metadata and design thumbnails are not part of it.
+// version and revision metadata, design thumbnails, and element counts are
+// not part of it; a screen key is.
 //
 // @implements req.designcoverage.0b41bc7979f5
+// @implements req.appmap.73b120ec7b6b
 func uiInventoryDigest(inventory UiAdapterInventoryV1) string {
 	payload, _ := json.Marshal(struct {
 		Scope   string              `json:"scope"`
 		Members []UiInventoryMember `json:"members"`
-	}{inventory.Scope, withoutThumbnails(inventory).Members})
+	}{inventory.Scope, withoutDisplayOnly(inventory).Members})
 	return uiContentDigest(payload)
 }
 
@@ -373,17 +431,30 @@ func uiInventoryDigest(inventory UiAdapterInventoryV1) string {
 // its design thumbnails.
 func memberFingerprint(member UiInventoryMember) string {
 	member = memberWithoutThumbnails(member)
-	member.Order = 0
+	member.Order, member.Elements = 0, nil
 	content, _ := json.Marshal(member)
 	return string(content)
 }
 
 // withoutThumbnails returns an inventory whose design declarations carry no
-// thumbnail, as the approved snapshot stores it.
+// thumbnail, as the approved snapshot stores it; element counts stay.
 func withoutThumbnails(inventory UiAdapterInventoryV1) UiAdapterInventoryV1 {
 	members := make([]UiInventoryMember, 0, len(inventory.Members))
 	for _, member := range inventory.Members {
 		members = append(members, memberWithoutThumbnails(member))
+	}
+	inventory.Members = members
+	return inventory
+}
+
+// withoutDisplayOnly returns an inventory without its display-only fields:
+// design thumbnails and element counts.
+func withoutDisplayOnly(inventory UiAdapterInventoryV1) UiAdapterInventoryV1 {
+	inventory = withoutThumbnails(inventory)
+	members := make([]UiInventoryMember, 0, len(inventory.Members))
+	for _, member := range inventory.Members {
+		member.Elements = nil
+		members = append(members, member)
 	}
 	inventory.Members = members
 	return inventory

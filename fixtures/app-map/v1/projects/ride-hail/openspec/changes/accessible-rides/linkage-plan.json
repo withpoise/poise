@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 2,
+  "changeId": "accessible-rides",
+  "scenarios": {
+    "scn.appsdrivertriprequests.1d3f3d4c57c4": {
+      "evidence": [
+        {
+          "id": "scn.appsdrivertriprequests.1d3f3d4c57c4.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/accessible-rides.test.ts",
+          "approval": {
+            "approver": "Fixture Reviewer",
+            "date": "2026-10-04",
+            "digest": "sha256:4f75389565e295c6fbee99fb43d6fb2a4893489e9d2873d99fda0571285c1835",
+            "via": "cli",
+            "decision": "sha256:4c2aeb7207b5714ff81fa60d7677d8142928448e94e53e8339ddb5d268a220b8"
+          }
+        }
+      ]
+    },
+    "scn.appsdrivertriprequests.74bd1a9445f6": {
+      "evidence": [
+        {
+          "id": "scn.appsdrivertriprequests.74bd1a9445f6.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/accessible-rides.test.ts",
+          "approval": {
+            "approver": "Fixture Reviewer",
+            "date": "2026-10-04",
+            "digest": "sha256:406dd2317204ab28749fbab66984dc6ea0943f139c6f70dc6ab341ca229e36d3",
+            "via": "cli",
+            "decision": "sha256:4c2aeb7207b5714ff81fa60d7677d8142928448e94e53e8339ddb5d268a220b8"
+          }
+        }
+      ]
+    },
+    "scn.appsriderbookride.0773412f85ab": {
+      "evidence": [
+        {
+          "id": "scn.appsriderbookride.0773412f85ab.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/accessible-rides.test.ts",
+          "approval": {
+            "approver": "Fixture Reviewer",
+            "date": "2026-10-04",
+            "digest": "sha256:f875521c6e22677de2b5961dd4d8aefd6673bbedb3b1117b5be52f07675f45b8",
+            "via": "cli",
+            "decision": "sha256:4c2aeb7207b5714ff81fa60d7677d8142928448e94e53e8339ddb5d268a220b8"
+          }
+        }
+      ]
+    },
+    "scn.appsriderbookride.2d5ba663b694": {
+      "evidence": [
+        {
+          "id": "scn.appsriderbookride.2d5ba663b694.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/accessible-rides.test.ts",
+          "approval": {
+            "approver": "Fixture Reviewer",
+            "date": "2026-10-04",
+            "digest": "sha256:5821e4161852d43c72f944808b8c754fbf445e3fd599939ccf50a888cd37720c",
+            "via": "cli",
+            "decision": "sha256:4c2aeb7207b5714ff81fa60d7677d8142928448e94e53e8339ddb5d268a220b8"
+          }
+        }
+      ]
+    },
+    "scn.appsriderbookride.c4ba084e34fb": {
+      "evidence": [
+        {
+          "id": "scn.appsriderbookride.c4ba084e34fb.unit",
+          "level": "unit",
+          "rationale": "The behavior is checked by the UI captures and in-process logic.",
+          "placement": "tests/accessible-rides.test.ts",
+          "approval": {
+            "approver": "Fixture Reviewer",
+            "date": "2026-10-04",
+            "digest": "sha256:a130b0e8465463bb685e97fdb90d3bd94e6adc079c716e2a444a911b4d7f8dbb",
+            "via": "cli",
+            "decision": "sha256:4c2aeb7207b5714ff81fa60d7677d8142928448e94e53e8339ddb5d268a220b8"
+          }
+        }
+      ]
+    }
+  }
+}

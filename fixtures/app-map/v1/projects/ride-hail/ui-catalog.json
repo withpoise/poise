@@ -1,0 +1,491 @@
+[
+  {
+    "key": "rider-home",
+    "title": "Home",
+    "group": "Rider / Booking",
+    "design": {
+      "locator": "design/rider-home-light.png",
+      "digest": "sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f",
+      "thumbnail": true
+    },
+    "elements": {
+      "image": 1,
+      "input": 1,
+      "list-item": 2,
+      "icon": 5,
+      "text": 8,
+      "chip": 3
+    }
+  },
+  {
+    "key": "rider-where-to",
+    "title": "Where to",
+    "group": "Rider / Booking",
+    "design": {
+      "locator": "design/rider-where-to-light.png",
+      "digest": "sha256:30303dda70959852442047754088b17069f2bfe2db3b4be4e8d48df32ee949f8",
+      "thumbnail": true
+    },
+    "elements": {
+      "text": 11,
+      "icon": 5,
+      "input": 2,
+      "list-item": 4,
+      "button": 1
+    }
+  },
+  {
+    "key": "rider-ride-options",
+    "title": "Ride options",
+    "group": "Rider / Booking",
+    "design": {
+      "locator": "design/rider-ride-options-light.png",
+      "digest": "sha256:5e281a872f1503ccf649585b4d79a2a38aa90b923560cb1a33bbc261dd9af3cf",
+      "thumbnail": true
+    },
+    "elements": {
+      "text": 8,
+      "icon": 4,
+      "image": 1,
+      "button": 1
+    }
+  },
+  {
+    "key": "rider-accessibility-needs",
+    "title": "Accessibility needs",
+    "group": "Rider / Booking",
+    "design": {
+      "locator": "design/rider-accessibility-needs-light.png",
+      "digest": "sha256:dd07b9feb1f20aaf21ac99cd491b7e39fd74aa69fa3730aebd413f1bff4d1cf0",
+      "thumbnail": true
+    },
+    "elements": {
+      "text": 7,
+      "icon": 5,
+      "list-item": 4,
+      "button": 1
+    }
+  },
+  {
+    "key": "rider-confirm-pickup",
+    "title": "Confirm pickup",
+    "group": "Rider / Booking",
+    "design": {
+      "locator": "design/rider-confirm-pickup-light.png",
+      "digest": "sha256:d1d64df8ee25ef44823cc28d0c3f2d6b7790b9cbf1099ba6ea74ce2cdd9c9fe1",
+      "thumbnail": true
+    },
+    "elements": {
+      "text": 4,
+      "icon": 2,
+      "image": 1,
+      "list-item": 1,
+      "button": 2
+    }
+  },
+  {
+    "key": "rider-driver-arriving",
+    "title": "Driver arriving",
+    "group": "Rider / Trip",
+    "design": {
+      "locator": "design/rider-driver-arriving-light.png",
+      "digest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024",
+      "thumbnail": true
+    },
+    "elements": {
+      "text": 4,
+      "image": 1,
+      "icon": 1,
+      "button": 3
+    }
+  },
+  {
+    "key": "rider-trip-complete",
+    "title": "Trip complete",
+    "group": "Rider / Trip",
+    "design": {
+      "locator": "design/rider-trip-complete-light.png",
+      "digest": "sha256:39e1277cf113e8bc71039713bb8c01aef874c17fabba323e619c89b7f273f2ef",
+      "thumbnail": true
+    },
+    "elements": {
+      "text": 4,
+      "icon": 1,
+      "image": 1,
+      "button": 2
+    }
+  },
+  {
+    "key": "rider-rate-driver",
+    "title": "Rate your driver",
+    "group": "Rider / Trip",
+    "design": {
+      "locator": "design/rider-rate-driver-light.png",
+      "digest": "sha256:1e54c002f6a0e4f88b4e5438efa390c4cd4b7e250c2e9078ef3d805d105339fb",
+      "thumbnail": true
+    },
+    "elements": {
+      "text": 3,
+      "icon": 6,
+      "chip": 4,
+      "input": 1,
+      "button": 1
+    }
+  },
+  {
+    "key": "rider-share-trip",
+    "title": "Share live trip",
+    "group": "Rider / Trip",
+    "design": {
+      "locator": "design/rider-share-trip-light.png",
+      "digest": "sha256:0db6b34c0c97318f65612e96dac0270640b9096b8326e01e7c4bb8aef407088e",
+      "thumbnail": true
+    },
+    "elements": {
+      "text": 6,
+      "icon": 4,
+      "list-item": 3,
+      "button": 1
+    }
+  },
+  {
+    "key": "rider-history",
+    "title": "Trip history",
+    "group": "Rider / History",
+    "design": {
+      "locator": "design/rider-history-light.png",
+      "digest": "sha256:ac707ee3944a5095bc38d535f7acd092eeeb041b5e90ad704e709f0358af2d15",
+      "thumbnail": true
+    },
+    "elements": {
+      "text": 15,
+      "input": 1,
+      "list-item": 5,
+      "icon": 8
+    }
+  },
+  {
+    "key": "rider-trip-detail",
+    "title": "Trip detail",
+    "group": "Rider / History",
+    "design": {
+      "locator": "design/rider-trip-detail-light.png",
+      "digest": "sha256:d1e358a445a139f4d55bff0493856aee8ebdb4a336e2b540f223a04e90c259c4",
+      "thumbnail": true
+    },
+    "elements": {
+      "text": 7,
+      "icon": 4,
+      "image": 1,
+      "list-item": 3,
+      "button": 1
+    }
+  },
+  {
+    "key": "rider-account",
+    "title": "Account",
+    "group": "Rider / Account",
+    "design": {
+      "locator": "design/rider-account-light.png",
+      "digest": "sha256:3fffe8e9a917769db00c7cf080962a5e28a6a1e2f83e8a36ce5daa1259269b61",
+      "thumbnail": true
+    },
+    "elements": {
+      "text": 14,
+      "icon": 8,
+      "list-item": 4
+    }
+  },
+  {
+    "key": "rider-help",
+    "title": "Help",
+    "group": "Rider / Account",
+    "design": {
+      "locator": "design/rider-help-light.png",
+      "digest": "sha256:7758815db85b71fd23deec0ad76691cb97213bff8ed4a5c282076d3005a5313b",
+      "thumbnail": true
+    },
+    "elements": {
+      "text": 7,
+      "icon": 5,
+      "input": 1,
+      "list-item": 4,
+      "button": 1
+    }
+  },
+  {
+    "key": "rider-safety",
+    "title": "Safety center",
+    "group": "Rider / Account",
+    "design": {
+      "locator": "design/rider-safety-light.png",
+      "digest": "sha256:0dd4010e7ae67ecf4b7a6353561e976857def1d928a53aebf2b93324fdaa588a",
+      "thumbnail": true
+    },
+    "elements": {
+      "text": 9,
+      "icon": 1,
+      "button": 1
+    }
+  },
+  {
+    "key": "rider-notifications",
+    "title": "Notifications",
+    "group": "Rider / Account",
+    "design": {
+      "locator": "design/rider-notifications-light.png",
+      "digest": "sha256:23a8b61bb9dadcbc3c2d1f4c58826f0242520dff51a7165269e5be0bbef74a5e",
+      "thumbnail": true
+    },
+    "elements": {
+      "text": 5,
+      "icon": 4,
+      "list-item": 3
+    }
+  },
+  {
+    "key": "rider-saved-places",
+    "title": "Saved places",
+    "group": "Rider / Places",
+    "design": {
+      "locator": "design/rider-saved-places-light.png",
+      "digest": "sha256:36c472572822e9b05bd8eff54123f5a753ab8b72642420a50571251c7e42f5e9",
+      "thumbnail": true
+    },
+    "elements": {
+      "text": 12,
+      "icon": 6,
+      "input": 1,
+      "list-item": 5,
+      "button": 1
+    }
+  },
+  {
+    "key": "driver-offline",
+    "title": "Offline home",
+    "group": "Driver / Trips",
+    "design": {
+      "locator": "design/driver-offline-light.png",
+      "digest": "sha256:5bf4a5bb14ca51f3b1eea758c986d11f0abea48b8f4c4d204d263e7ad5e8657c",
+      "thumbnail": true
+    },
+    "elements": {
+      "text": 4,
+      "image": 1,
+      "button": 1,
+      "icon": 1
+    }
+  },
+  {
+    "key": "driver-request",
+    "title": "Trip request",
+    "group": "Driver / Trips",
+    "design": {
+      "locator": "design/driver-request-light.png",
+      "digest": "sha256:f042ade2259841bff2f4fb6178826aa360fda69abba11bcacd4d4020af24bcbf",
+      "thumbnail": true
+    },
+    "elements": {
+      "text": 4,
+      "image": 1,
+      "icon": 1,
+      "button": 2
+    }
+  },
+  {
+    "key": "driver-navigate",
+    "title": "Navigate to pickup",
+    "group": "Driver / Trips",
+    "design": {
+      "locator": "design/driver-navigate-light.png",
+      "digest": "sha256:8a5383bdb9414d2b3fa8219d51e165a6c5b7d0187fe741825b4c2369d544d98f",
+      "thumbnail": true
+    },
+    "elements": {
+      "text": 4,
+      "image": 1,
+      "button": 2
+    }
+  },
+  {
+    "key": "driver-in-trip",
+    "title": "Trip in progress",
+    "group": "Driver / Trips",
+    "design": {
+      "locator": "design/driver-in-trip-light.png",
+      "digest": "sha256:36629972d526bb7ebb9b117da20f69e081f9f3430ad7e4d8db037cb8b9c98fd7",
+      "thumbnail": true
+    },
+    "elements": {
+      "text": 4,
+      "image": 1,
+      "button": 2
+    }
+  },
+  {
+    "key": "driver-summary",
+    "title": "Trip summary",
+    "group": "Driver / Trips",
+    "design": {
+      "locator": "design/driver-summary-light.png",
+      "digest": "sha256:1f4ccbb88ccb3c4f2e5dd288bf24332c3dbe852f0191899bd4137b7a03539be0",
+      "thumbnail": true
+    },
+    "elements": {
+      "text": 7,
+      "icon": 3,
+      "list-item": 2,
+      "button": 1
+    }
+  },
+  {
+    "key": "driver-documents",
+    "title": "Upload documents",
+    "group": "Driver / Onboarding",
+    "design": {
+      "locator": "design/driver-documents-light.png",
+      "digest": "sha256:889f167116f7967ce427e80516fbd98be3b7a6a9c9af98b9f3f3bdbddc3ee653",
+      "thumbnail": true
+    },
+    "elements": {
+      "text": 9,
+      "list-item": 3,
+      "icon": 3,
+      "button": 2
+    }
+  },
+  {
+    "key": "driver-verification",
+    "title": "Verification status",
+    "group": "Driver / Onboarding",
+    "design": {
+      "locator": "design/driver-verification-light.png",
+      "digest": "sha256:70f4ee4f21c438f83eb9b5f157eab2c6d07c6c7fb3a02c2484cf7738fd1a859c",
+      "thumbnail": true
+    },
+    "elements": {
+      "text": 6,
+      "button": 1
+    }
+  },
+  {
+    "key": "admin-live-trips",
+    "title": "Live trips board",
+    "group": "Admin / Live trips",
+    "design": {
+      "locator": "design/admin-live-trips-light.png",
+      "digest": "sha256:8a2a824c360a84d38bc8e12cc53410188c8cdb784691f3e8e4dfe8b1e5c17b60",
+      "thumbnail": true
+    },
+    "elements": {
+      "text": 33,
+      "input": 1,
+      "button": 1,
+      "list-item": 6,
+      "image": 1
+    }
+  },
+  {
+    "key": "admin-trip",
+    "title": "Trip detail",
+    "group": "Admin / Live trips",
+    "design": {
+      "locator": "design/admin-trip-light.png",
+      "digest": "sha256:fa1b4826b7db6a6a2a05c5dc3d713ee993cb5ffe636d07dc026822fba6934318",
+      "thumbnail": true
+    },
+    "elements": {
+      "text": 13,
+      "button": 2,
+      "list-item": 4,
+      "icon": 4,
+      "image": 1
+    }
+  },
+  {
+    "key": "admin-reassign",
+    "title": "Reassign driver",
+    "group": "Admin / Live trips",
+    "design": {
+      "locator": "design/admin-reassign-light.png",
+      "digest": "sha256:e51d20ee01e0066e282a1d09985d0b56988e33153d0f70cada57d445ffcd368c",
+      "thumbnail": true
+    },
+    "elements": {
+      "text": 26,
+      "button": 3,
+      "list-item": 5,
+      "input": 1,
+      "icon": 2
+    }
+  },
+  {
+    "key": "admin-applications",
+    "title": "Applications queue",
+    "group": "Admin / Applications",
+    "design": {
+      "locator": "design/admin-applications-light.png",
+      "digest": "sha256:b47fa172aff40df05e9cf48ba57b91bfbc72f509b09dd4a4b5cf467180ee9b6a",
+      "thumbnail": true
+    },
+    "elements": {
+      "text": 29,
+      "input": 1,
+      "button": 1,
+      "list-item": 5
+    }
+  },
+  {
+    "key": "admin-application",
+    "title": "Application detail",
+    "group": "Admin / Applications",
+    "design": {
+      "locator": "design/admin-application-light.png",
+      "digest": "sha256:712fb466dd1b16ed98a9dd2afba6b6132441fb987a4aef3bf9e7ce583e565eaa",
+      "thumbnail": true
+    },
+    "elements": {
+      "text": 11,
+      "button": 2,
+      "list-item": 3,
+      "icon": 3,
+      "image": 3,
+      "input": 1
+    }
+  },
+  {
+    "key": "admin-zones",
+    "title": "Service zones",
+    "group": "Admin / Zones",
+    "design": {
+      "locator": "design/admin-zones-light.png",
+      "digest": "sha256:f0c88b0e9291455bd2d7e82aada768525c043c20ef0fba292b5caa39dd5f4186",
+      "thumbnail": true
+    },
+    "elements": {
+      "text": 11,
+      "button": 1,
+      "list-item": 3,
+      "icon": 3,
+      "image": 1
+    }
+  },
+  {
+    "key": "admin-zone-editor",
+    "title": "Zone editor",
+    "group": "Admin / Zones",
+    "design": {
+      "locator": "design/admin-zone-editor-light.png",
+      "digest": "sha256:60e6a43f7b2d148d0b7506e930026cc8b89d7cec51d13161a1c3fc95e49a8dea",
+      "thumbnail": true
+    },
+    "elements": {
+      "text": 7,
+      "button": 2,
+      "input": 3,
+      "list-item": 1,
+      "icon": 1,
+      "image": 1
+    }
+  }
+]

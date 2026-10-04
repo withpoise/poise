@@ -8,9 +8,10 @@ import (
 )
 
 // uiSubcommands are the subcommands of `stele ui`.
-var uiSubcommands = []string{"ids", "discover", "capture", "approve", "show"}
+var uiSubcommands = []string{"ids", "discover", "capture", "approve", "show", "map", "catalog"}
 
-var errUnknownUICommand = errors.New("unknown ui command; use stele ui ids, discover, capture, approve, or show")
+var errUnknownUICommand = errors.New(
+	"unknown ui command; use stele ui ids, discover, capture, approve, show, map, or catalog")
 
 // uiCommand routes a `stele ui` subcommand.
 func uiCommand(command string, parsed options, stdout, stderr io.Writer) int {
@@ -21,6 +22,20 @@ func uiCommand(command string, parsed options, stdout, stderr io.Writer) int {
 		return uiApproveCommand(parsed, stdout, stderr)
 	case "ui show":
 		return uiShowCommand(parsed, stdout, stderr)
+	case "ui map":
+		return uiMapCommand(parsed, stdout, stderr)
+	case "ui map check":
+		return uiMapCheckCommand(parsed, stdout, stderr)
+	case "ui map replay":
+		return uiMapReplayCommand(parsed, stdout, stderr)
+	case "ui map routes":
+		return uiMapRoutesCommand(parsed, stdout, stderr)
+	case "ui map normalize":
+		return uiMapNormalizeCommand(parsed, stdout, stderr)
+	case "ui map approve":
+		return uiMapApproveCommand(parsed, stdout, stderr)
+	case "ui catalog":
+		return uiCatalogCommand(parsed, stdout, stderr)
 	default:
 		return uiServiceCommand(strings.TrimPrefix(command, "ui "), parsed, stdout, stderr)
 	}

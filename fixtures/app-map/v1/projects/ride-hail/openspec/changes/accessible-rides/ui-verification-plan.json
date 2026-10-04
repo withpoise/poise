@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "changeId": "accessible-rides",
+  "scopes": [
+    {
+      "id": "ui.appsdrivertriprequests.758ba0eaaab0",
+      "kind": "surface-set",
+      "links": {
+        "requirements": [
+          "req.appsdrivertriprequests.6a3ba479ad06"
+        ],
+        "scenarios": [
+          "scn.appsdrivertriprequests.1d3f3d4c57c4"
+        ]
+      },
+      "title": "Trip request with needs",
+      "design": {
+        "provider": "file",
+        "locator": "design/driver-request-light-v2.png",
+        "digest": "sha256:77d5fbc225a7033da60cb2166fdd254733a473d9bd127a696477245c9d61b650"
+      },
+      "entrypoint": {
+        "kind": "mobile",
+        "ref": "driver/trip-request"
+      },
+      "defaults": {
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "locale": "en-US"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "theme": "light"
+        }
+      ],
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-10-04",
+        "digest": "sha256:8f88eb620bdfbd87961e3595744b8a60265f3c878ac704bb8e5a4f61dc17d63d",
+        "inventoryDigest": "sha256:808a742b2b1505b4716924d62f73ca406265d8d0d45470a2350a0ae5cb9ef6ca",
+        "via": "cli"
+      }
+    },
+    {
+      "id": "ui.appsriderbookride.8038620e7ba3",
+      "kind": "flow",
+      "links": {
+        "requirements": [
+          "req.appsriderbookride.8fd1998affad",
+          "req.appsriderbookride.05a4b7a8d01e"
+        ],
+        "scenarios": [
+          "scn.appsriderbookride.c4ba084e34fb",
+          "scn.appsriderbookride.0773412f85ab"
+        ]
+      },
+      "title": "Book a ride with accessibility needs",
+      "design": {
+        "provider": "file",
+        "locator": "design/rider-home-light.png",
+        "digest": "sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f"
+      },
+      "entrypoint": {
+        "kind": "mobile-flow",
+        "ref": "rider/book-an-accessible-ride"
+      },
+      "defaults": {
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "locale": "en-US"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "theme": "light"
+        }
+      ],
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-10-04",
+        "digest": "sha256:cc0ae53045a16b6df1862127d2ec13d6d754d84fddc5fe82fc7af6e7049f00f7",
+        "inventoryDigest": "sha256:5d4a28e7a7a8919b07def5603120f801c1742abda4b70565de5d419c33c68eac",
+        "via": "cli"
+      }
+    }
+  ]
+}

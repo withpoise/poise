@@ -1,0 +1,86 @@
+{"kind":"header","schemaVersion":1,"revision":"4f2a9c1","explorer":"route analysis + agent exploration 1.0"}
+{"kind":"screen","id":"admin-application","title":"Application","route":"/applications/[id]","source":{"path":"admin/src/pages/Application.ts","digest":"sha256:66e49dcac579d55cf2b11af9d408b9c95476bd8e5ab8fd8525c28f894311abe4"}}
+{"kind":"screen","id":"admin-applications","title":"Applications","route":"/applications","source":{"path":"admin/src/pages/Applications.ts","digest":"sha256:f08295ce8cb9d801d9ca13a1a78caf956b3546a5cd64efa6734e61366b29cf69"}}
+{"kind":"screen","id":"admin-live-trips","title":"Live trips","route":"/live-trips","source":{"path":"admin/src/pages/LiveTrips.ts","digest":"sha256:c962a01980a8ac1c2a028a4e7e7285da455b9f91fdff3297fc92841f9be136eb"}}
+{"kind":"screen","id":"admin-reassign","title":"Reassign driver","route":"/live-trips/[id]/reassign","source":{"path":"admin/src/pages/Reassign.ts","digest":"sha256:6e26e27d19bfd4cc26595f704566535f91708cc2325abe68301d118f22321b3d"}}
+{"kind":"screen","id":"admin-trip","title":"Trip","route":"/live-trips/[id]","source":{"path":"admin/src/pages/Trip.ts","digest":"sha256:f5b8b6d7f2ae8103326219fc08f4215933f03f47a3d4d75100832c8356e25e43"}}
+{"kind":"screen","id":"admin-zones","title":"Service zones","route":"/zones","source":{"path":"admin/src/pages/Zones.ts","digest":"sha256:02ecb6bca1c0b62857e3e6fc4b50372712071353ff5d25c1756bf457e97058ea"}}
+{"kind":"screen","id":"driver-documents","title":"Upload documents","route":"/documents","source":{"path":"driver/app/documents.ts","digest":"sha256:4c6423e86c9b0584ec34077078d86b52fb14d17c7f31ccaa9f5219fdbfea1588"}}
+{"kind":"screen","id":"driver-in-trip","title":"Trip in progress","route":"/in-trip","source":{"path":"driver/app/in-trip.ts","digest":"sha256:7d8bac6f198a289c5513164a466986dcd2dba21d74a4093c1b0194f40e446785"}}
+{"kind":"screen","id":"driver-navigate","title":"Navigate to pickup","route":"/navigate","source":{"path":"driver/app/navigate.ts","digest":"sha256:d7202decd528f9a10f8d5fe934aa20fd6279ab9304cc4fcdbc26fa0c4526f4c3"}}
+{"kind":"screen","id":"driver-offline","title":"You are offline","route":"/offline","source":{"path":"driver/app/offline.ts","digest":"sha256:53f8d753e0a47162dbddf6440068b4d1688aa1b9f251e6703dce784300bb5694"}}
+{"kind":"screen","id":"driver-request","title":"Trip request","route":"/request","source":{"path":"driver/app/request.ts","digest":"sha256:f61d78c4b1da0600998dab31d0246e46ba6d91375a42ef1f4accb924fb536f5a"}}
+{"kind":"screen","id":"driver-summary","title":"Trip summary","route":"/summary","source":{"path":"driver/app/summary.ts","digest":"sha256:5ceee36a875e3f3e598502d89ca6100ff692b5a740be3b11048eff42c5d51a0c"}}
+{"kind":"screen","id":"driver-verification","title":"Verification status","route":"/verification","source":{"path":"driver/app/verification.ts","digest":"sha256:82c3c456ba08d2a0c18033f13616eb6e3fb305b722913d0711307330450a4536"}}
+{"kind":"screen","id":"rider-accessibility-needs","title":"Accessibility needs","route":"/accessibility","source":{"path":"app/accessibility.ts","digest":"sha256:9358c86744332d96be90af42409dd4ae507bcf1e61ed432f330d669579c405e4"}}
+{"kind":"screen","id":"rider-account","title":"Account","route":"/account","source":{"path":"app/(tabs)/account.ts","digest":"sha256:51f880a549110ad3edced71f4a15b3485571c2757417ac4964e13f1cf16e575f"}}
+{"kind":"screen","id":"rider-confirm-pickup","title":"Confirm pickup","route":"/confirm-pickup","source":{"path":"app/confirm-pickup.ts","digest":"sha256:f998a41a002056a40217a21a0a1ecf70d175e56a71765f259c9c7acc0a90bd0b"}}
+{"kind":"screen","id":"rider-driver-arriving","title":"Driver arriving","route":"/trip/[id]","source":{"path":"app/trip/[id]/index.ts","digest":"sha256:8542d3d39f81da111c78c2732bf90f3ff211f607c76a28c1ba02142a7cb3496b"}}
+{"kind":"screen","id":"rider-help","title":"Help","route":"/help","source":{"path":"app/help.ts","digest":"sha256:922e6e9607a4e973ad258e3ca55f818ef7f1235edc703095bc3c0df459304d03"}}
+{"kind":"screen","id":"rider-history","title":"Trip history","route":"/history","source":{"path":"app/(tabs)/history.ts","digest":"sha256:f33fcce2092bf57878ad243bf2390379f2af51e0d17bdae208c2fe256f711041"}}
+{"kind":"screen","id":"rider-home","title":"Where to?","route":"/","source":{"path":"app/(tabs)/index.ts","digest":"sha256:93ab434f1449d95e2707d796a76dbd20e476ead8c93339085a50e151ed1de729"}}
+{"kind":"screen","id":"rider-rate-driver","title":"Rate your driver","route":"/trip/[id]/rate","source":{"path":"app/trip/[id]/rate.ts","digest":"sha256:60239b188b4ea9077f275114b4866219f86494b12235f329a80d3dc1814a9544"}}
+{"kind":"screen","id":"rider-ride-options","title":"Ride options","route":"/ride-options","source":{"path":"app/ride-options.ts","digest":"sha256:951f7ce59df56a4d3428b38883c7e84e4a953d36c1a1be3d1798d1adcf12722e"}}
+{"kind":"screen","id":"rider-safety","title":"Safety center","route":"/safety","source":{"path":"app/safety.ts","digest":"sha256:51692a1d2844c0c2a197b7b3259d74114ea1a028c32ad9a4706f6f77e6b1cab7"}}
+{"kind":"screen","id":"rider-share-trip","title":"Share live trip","route":"/trip/[id]/share","source":{"path":"app/trip/[id]/share.ts","digest":"sha256:94bc620f0be114fdf3188c2e9b37bb43cb3b4c1d07699a10dfc96b5261ce2f0b"}}
+{"kind":"screen","id":"rider-trip-complete","title":"Trip complete","route":"/trip/[id]/done","source":{"path":"app/trip/[id]/done.ts","digest":"sha256:2d7d75edbe43ad7e45514d7cd5a107a363d3471451af2596b53b6893dde68ab5"}}
+{"kind":"screen","id":"rider-trip-detail","title":"Trip detail","route":"/history/[id]","source":{"path":"app/history/[id].ts","digest":"sha256:27d187d9f1ab3cbe42dea7a0a14f453ec67721c6fe2eb02be2ccf2b0fba8edf1"}}
+{"kind":"screen","id":"rider-where-to","title":"Where to","route":"/where-to","source":{"path":"app/where-to.ts","digest":"sha256:44c38e0e3b93af3613d840b2f87dd0ec869a6c64451676cb90cb1b90181e8a6f"}}
+{"kind":"state","screen":"admin-live-trips","key":"filters","title":"Filters","presentation":"drawer"}
+{"kind":"state","screen":"driver-request","key":"decline-reasons","title":"Decline reasons","presentation":"popover"}
+{"kind":"state","screen":"rider-confirm-pickup","key":"cancel-confirmation","title":"Cancel confirmation","presentation":"modal"}
+{"kind":"state","screen":"rider-driver-arriving","key":"contact-driver","title":"Contact driver","presentation":"sheet"}
+{"kind":"state","screen":"rider-rate-driver","key":"feedback-tags","title":"Feedback tags","presentation":"inline"}
+{"kind":"state","screen":"rider-ride-options","key":"filter-sheet","title":"Filter sheet","presentation":"sheet"}
+{"kind":"state","screen":"rider-safety","key":"emergency-contacts","title":"Emergency contacts","presentation":"sheet"}
+{"kind":"state","screen":"rider-share-trip","key":"contact-picker","title":"Contact picker","presentation":"sheet"}
+{"kind":"state","screen":"rider-where-to","key":"saved-places","title":"Saved places picker","presentation":"sheet"}
+{"kind":"edge","from":"admin-application","to":"admin-applications","action":{"kind":"back"}}
+{"kind":"edge","from":"admin-applications","to":"admin-application","action":{"kind":"tap","label":"an application"}}
+{"kind":"edge","from":"admin-applications","to":"admin-live-trips","action":{"kind":"tap","label":"Live trips"}}
+{"kind":"edge","from":"admin-live-trips","to":"admin-applications","action":{"kind":"tap","label":"Applications"}}
+{"kind":"edge","from":"admin-live-trips","to":"admin-trip","action":{"kind":"tap","label":"a trip row"}}
+{"kind":"edge","from":"admin-live-trips","to":"admin-zones","action":{"kind":"tap","label":"Zones"}}
+{"kind":"edge","from":"admin-reassign","to":"admin-live-trips","action":{"kind":"tap","label":"Reassign"}}
+{"kind":"edge","from":"admin-trip","to":"admin-live-trips","action":{"kind":"back"}}
+{"kind":"edge","from":"admin-trip","to":"admin-reassign","action":{"kind":"tap","label":"Reassign"}}
+{"kind":"edge","from":"admin-zones","to":"admin-live-trips","action":{"kind":"tap","label":"Live trips"}}
+{"kind":"edge","from":"driver-documents","to":"driver-verification","action":{"kind":"tap","label":"Submit for review"}}
+{"kind":"edge","from":"driver-in-trip","to":"driver-summary","action":{"kind":"tap","label":"Complete trip"}}
+{"kind":"edge","from":"driver-navigate","exit":"opens the phone dialer","action":{"kind":"tap","label":"Call rider"}}
+{"kind":"edge","from":"driver-navigate","to":"driver-in-trip","action":{"kind":"tap","label":"Arrived"}}
+{"kind":"edge","from":"driver-offline","to":"driver-documents","action":{"kind":"tap","label":"Documents"}}
+{"kind":"edge","from":"driver-offline","to":"driver-request","action":{"kind":"system","label":"a request arrives"}}
+{"kind":"edge","from":"driver-request","to":"driver-navigate","action":{"kind":"tap","label":"Accept"}}
+{"kind":"edge","from":"driver-request","to":"driver-offline","state":"decline-reasons","action":{"kind":"tap","label":"Decline"}}
+{"kind":"edge","from":"driver-summary","to":"driver-offline","action":{"kind":"tap","label":"Back online"}}
+{"kind":"edge","from":"driver-verification","to":"driver-documents","action":{"kind":"back"}}
+{"kind":"edge","from":"rider-accessibility-needs","to":"rider-confirm-pickup","action":{"kind":"tap","label":"Continue"}}
+{"kind":"edge","from":"rider-account","to":"driver-offline","action":{"kind":"link","label":"Drive with us"}}
+{"kind":"edge","from":"rider-account","to":"rider-help","action":{"kind":"tap","label":"Help"}}
+{"kind":"edge","from":"rider-account","to":"rider-safety","action":{"kind":"tap","label":"Safety"}}
+{"kind":"edge","from":"rider-confirm-pickup","to":"rider-home","state":"cancel-confirmation","action":{"kind":"tap","label":"Yes, cancel"}}
+{"kind":"edge","from":"rider-confirm-pickup","to":"rider-ride-options","action":{"kind":"tap","label":"Choose a ride"}}
+{"kind":"edge","from":"rider-driver-arriving","exit":"opens the phone dialer","state":"contact-driver","action":{"kind":"tap","label":"Call driver"}}
+{"kind":"edge","from":"rider-driver-arriving","to":"rider-share-trip","action":{"kind":"tap","label":"Share"}}
+{"kind":"edge","from":"rider-driver-arriving","to":"rider-trip-complete","action":{"kind":"system","label":"trip ends"}}
+{"kind":"edge","from":"rider-help","to":"rider-account","action":{"kind":"back"}}
+{"kind":"edge","from":"rider-history","to":"rider-trip-detail","action":{"kind":"tap","label":"a trip"}}
+{"kind":"edge","from":"rider-home","to":"rider-account","action":{"kind":"tap","label":"Account tab"}}
+{"kind":"edge","from":"rider-home","to":"rider-history","action":{"kind":"tap","label":"History tab"}}
+{"kind":"edge","from":"rider-home","to":"rider-where-to","action":{"kind":"tap","label":"Where to?"}}
+{"kind":"edge","from":"rider-rate-driver","to":"rider-home","action":{"kind":"tap","label":"Done"}}
+{"kind":"edge","from":"rider-ride-options","to":"rider-driver-arriving","action":{"kind":"tap","label":"Confirm"}}
+{"kind":"edge","from":"rider-ride-options","to":"rider-where-to","action":{"kind":"back"}}
+{"kind":"edge","from":"rider-safety","exit":"calls the emergency number","action":{"kind":"tap","label":"Call the emergency number"}}
+{"kind":"edge","from":"rider-safety","to":"rider-account","action":{"kind":"back"}}
+{"kind":"edge","from":"rider-share-trip","to":"rider-driver-arriving","action":{"kind":"back"}}
+{"kind":"edge","from":"rider-trip-complete","to":"rider-rate-driver","action":{"kind":"tap","label":"Rate"}}
+{"kind":"edge","from":"rider-trip-detail","to":"rider-history","action":{"kind":"swipe","label":"from the left edge"}}
+{"kind":"edge","from":"rider-where-to","to":"rider-accessibility-needs","action":{"kind":"tap","label":"a destination"}}
+{"kind":"flow","id":"book-a-ride","title":"Book a ride","category":"booking","steps":[{"screen":"rider-home"},{"screen":"rider-where-to"},{"screen":"rider-accessibility-needs"},{"screen":"rider-confirm-pickup"},{"screen":"rider-ride-options"},{"screen":"rider-driver-arriving"}]}
+{"kind":"entry","app":"admin","screen":"admin-live-trips"}
+{"kind":"entry","app":"driver","screen":"driver-offline"}
+{"kind":"entry","app":"rider","screen":"rider-account"}
+{"kind":"entry","app":"rider","screen":"rider-history"}
+{"kind":"entry","app":"rider","screen":"rider-home"}

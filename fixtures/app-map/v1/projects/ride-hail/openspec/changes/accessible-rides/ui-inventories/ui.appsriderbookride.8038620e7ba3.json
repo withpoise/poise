@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "scope": "ui.appsriderbookride.8038620e7ba3",
+  "provider": "file",
+  "providerVersion": "1.0.0",
+  "revision": "design v3",
+  "members": [
+    {
+      "key": "home",
+      "kind": "checkpoint",
+      "order": 1,
+      "title": "Home",
+      "sourceDigest": "sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f",
+      "screen": "rider-home",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/rider-home-light.png",
+          "digest": "sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f"
+        }
+      },
+      "elements": {
+        "chip": 3,
+        "icon": 5,
+        "image": 1,
+        "input": 1,
+        "list-item": 2,
+        "text": 8
+      }
+    },
+    {
+      "key": "where-to",
+      "kind": "checkpoint",
+      "order": 2,
+      "title": "Where to",
+      "sourceDigest": "sha256:30303dda70959852442047754088b17069f2bfe2db3b4be4e8d48df32ee949f8",
+      "screen": "rider-where-to",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/rider-where-to-light.png",
+          "digest": "sha256:30303dda70959852442047754088b17069f2bfe2db3b4be4e8d48df32ee949f8"
+        }
+      },
+      "elements": {
+        "button": 1,
+        "icon": 5,
+        "input": 2,
+        "list-item": 4,
+        "text": 11
+      }
+    },
+    {
+      "key": "accessibility-needs",
+      "kind": "checkpoint",
+      "order": 3,
+      "title": "Accessibility needs",
+      "sourceDigest": "sha256:dd07b9feb1f20aaf21ac99cd491b7e39fd74aa69fa3730aebd413f1bff4d1cf0",
+      "screen": "rider-accessibility-needs",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/rider-accessibility-needs-light.png",
+          "digest": "sha256:dd07b9feb1f20aaf21ac99cd491b7e39fd74aa69fa3730aebd413f1bff4d1cf0"
+        }
+      },
+      "elements": {
+        "button": 1,
+        "icon": 5,
+        "list-item": 4,
+        "text": 7
+      }
+    },
+    {
+      "key": "confirm-pickup",
+      "kind": "checkpoint",
+      "order": 4,
+      "title": "Confirm pickup",
+      "sourceDigest": "sha256:d1d64df8ee25ef44823cc28d0c3f2d6b7790b9cbf1099ba6ea74ce2cdd9c9fe1",
+      "screen": "rider-confirm-pickup",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/rider-confirm-pickup-light.png",
+          "digest": "sha256:d1d64df8ee25ef44823cc28d0c3f2d6b7790b9cbf1099ba6ea74ce2cdd9c9fe1"
+        }
+      },
+      "elements": {
+        "button": 2,
+        "icon": 2,
+        "image": 1,
+        "list-item": 1,
+        "text": 4
+      }
+    },
+    {
+      "key": "ride-options",
+      "kind": "checkpoint",
+      "order": 5,
+      "title": "Ride options",
+      "sourceDigest": "sha256:9acdd2f15a33ee363389d0b8177bcc9d5c9a802ecb785ec8befeab6ee691a6a5",
+      "screen": "rider-ride-options",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/rider-ride-options-light-v2.png",
+          "digest": "sha256:9acdd2f15a33ee363389d0b8177bcc9d5c9a802ecb785ec8befeab6ee691a6a5"
+        }
+      },
+      "elements": {
+        "button": 1,
+        "chip": 3,
+        "icon": 4,
+        "image": 1,
+        "text": 10
+      }
+    },
+    {
+      "key": "driver-arriving",
+      "kind": "checkpoint",
+      "order": 6,
+      "title": "Driver arriving",
+      "sourceDigest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024",
+      "screen": "rider-driver-arriving",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/rider-driver-arriving-light.png",
+          "digest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024"
+        }
+      },
+      "elements": {
+        "button": 3,
+        "icon": 1,
+        "image": 1,
+        "text": 4
+      }
+    }
+  ],
+  "digest": "sha256:5d4a28e7a7a8919b07def5603120f801c1742abda4b70565de5d419c33c68eac"
+}
