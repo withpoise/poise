@@ -842,7 +842,7 @@ A decision's `id` is the digest of the rest of its content. Outcomes are `approv
 With this setting in `stele.config.json`, only a human in an interactive terminal or in the browser review approves:
 
 - `stele approve --confirmed-in-chat` and `stele ui approve --confirmed-in-chat` approve nothing and exit with code `2`;
-- `stele approve` and `stele ui approve` approve only in an interactive terminal, whatever other options are given; `--show` still works;
+- `stele approve` and `stele ui approve` approve only in an interactive terminal, whatever other options are given; `--show` still works. A terminal is a real one: standard input redirected from `/dev/null`, a pipe, or a file is not an interactive terminal, and `stele archive` and `stele approve --group` apply the same test;
 - the MCP `stele_approve_plan` tool returns an error;
 - verification of a change reports `PLAN_APPROVAL_NOT_ALLOWED` for each current approval recorded with `via: agent-confirmed`, and counts the entry as unapproved. Archived approvals, verified with `--specs`, are history and are not reported.
 
