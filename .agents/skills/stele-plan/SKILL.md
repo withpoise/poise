@@ -11,6 +11,14 @@ Read the change's proposal, delta specs, and design before planning.
 
 Run `stele ids --change <change>`. Never write or edit a `Verification-ID` by hand: an ID names the behavior, not its wording. A version 2 specification (`<!-- stele: spec v2 -->`) keeps each ID in an `<!-- id: … -->` comment below its heading, so rendered Markdown reads as prose; a version 1 specification keeps it on a visible `Verification-ID:` line. `stele ids` writes the form of the file.
 
+## Specification wording
+
+Write requirement and scenario text that describes the system's behavior generically, with no mock domain data. Name things by their role: "a change C", "screens A and B", "a flow of three steps", "a key K", not an invented person, product, or screen.
+
+Keep a concrete value only when its exact value is the behavior: file names, routes, flags, field names, status names, labels, event names, exit codes, and counts that a test asserts.
+
+Invented example data belongs in test fixtures, tests, and documentation walkthroughs, never in the specification. A fixture's domain is test detail: in a specification it adds noise and lets unrelated or private naming leak in.
+
 ## Levels
 
 Choose, per scenario, the lowest level that convincingly proves it. Levels are defined by what the test reaches:

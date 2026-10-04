@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The `stele-plan` skill tells planning agents to write specifications without mock data.** Requirement and scenario text describes behavior generically ("a change C", "screens A and B", "a flow of three steps", "a key K") and keeps a concrete value only when its exact value is the behavior: file names, routes, flags, field names, status names, labels, event names, exit codes, and counts that a test asserts. Invented example data belongs in test fixtures, tests, and documentation walkthroughs. `stele init` installs a skill only when it is missing, so a project that already has `stele-plan` adopts the rule by removing `.agents/skills/stele-plan/SKILL.md` and running `stele init` again.
 - The embedded review renderer is `@stele/review-ui` `0.1.0-rc.12`: the notes tray for agents (a reviewer's notes, sent from the page), spec locations shown in the page, a change opening on its Proposal tab, and generic specification wording.
 - **Fix: `/dev/null` is no longer an interactive terminal.** `stele approve`, `stele ui approve`, `stele approve --group`, and `stele archive` took any character device on standard input for a terminal, and `/dev/null` is one, so `stele approve --all --yes < /dev/null` was accepted as a human in a project with `"approval": {"agents": false}`. They now ask the kernel whether standard input is a terminal (a terminal-attributes `ioctl` on macOS and Linux), so `/dev/null`, a pipe, and a file are refused with the human-only message and a real terminal is accepted as before.
 
