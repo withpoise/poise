@@ -26,6 +26,10 @@ func TestMain(m *testing.M) {
 		}
 	}
 	unsetGitVariables()
+	// A decision records Git's name and email only when a test stubs them, so
+	// no test reads the machine's Git configuration.
+	gitUserEmail = func(string) string { return "" }
+	gitUserName = func(string) string { return "" }
 	cache, err := os.MkdirTemp("", "stele-language-cache-")
 	if err != nil {
 		panic(err)

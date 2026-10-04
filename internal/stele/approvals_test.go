@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -40,7 +41,7 @@ func TestApprovalsListWhoApprovedWhatWhenAndHow(t *testing.T) {
 	}
 	if _, err := ApprovePlanEntries(PlanApprovalRequest{
 		Root: root, Review: planReviewRequest, EvidenceIDs: []string{otherScenarioID + ".e2e"}, Approver: "Ana",
-		Date: "2026-09-20", Via: "local-review", ExpectedDigest: planDigest(t, root),
+		Date: "2026-09-20", Via: viaUI, ExpectedDigest: planDigest(t, root),
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -56,7 +57,7 @@ func TestApprovalsListWhoApprovedWhatWhenAndHow(t *testing.T) {
 		t.Fatalf("approvals = %d, %q", code, stderr)
 	}
 	log := readChangeLog(t, root)
-	localReview := strings.Index(stdout, "2026-09-20  Ana  via local-review  "+log.Decisions[1].ID)
+	localReview := strings.Index(stdout, "2026-09-20  Ana  via ui  "+log.Decisions[1].ID)
 	cli := strings.Index(stdout, "2026-09-17  Jens  via cli  "+log.Decisions[0].ID)
 	unrecorded := strings.Index(stdout, "Approvals not recorded in a decision:\n"+
 		"2026-01-01  Another  via cli\n  "+evidenceScenarioID+".e2e.2 current\n"+
@@ -73,7 +74,7 @@ func TestApprovalsListWhoApprovedWhatWhenAndHow(t *testing.T) {
 	_, second, _ := runApprovals(t, root, "--change", "example", "--json")
 	var audit ApprovalAuditV1
 	if first != second || json.Unmarshal([]byte(first), &audit) != nil || audit.SchemaVersion != 1 ||
-		len(audit.Decisions) != 2 || audit.Decisions[0].Via != "local-review" ||
+		len(audit.Decisions) != 2 || audit.Decisions[0].Via != viaUI ||
 		len(audit.Unrecorded) != 3 || audit.Unrecorded[1].Via != "agent-confirmed" {
 		t.Fatalf("json = %s", first)
 	}
@@ -184,7 +185,7 @@ func TestApprovalsListUIMappingDecisions(t *testing.T) {
 	writeCurrentInventory(t, root, inventoryOf(uiFlowScope, "file", members))
 	code, stdout, stderr := runApprovals(t, root, "--change", "checkout")
 	decision := readUILog(t, root).Decisions[0]
-	if code != 0 || !strings.Contains(stdout, "2026-09-17  Ada  via local-review  "+decision.ID+"  UI mappings\n") ||
+	if code != 0 || !strings.Contains(stdout, "2026-09-17  Ada  via ui  "+decision.ID+"  UI mappings\n") ||
 		!strings.Contains(stdout, "  approved  "+uiFlowScope+"  stale\n") ||
 		!strings.Contains(stdout, "  approved  "+uiComponentScope+"  current\n") {
 		t.Fatalf("approvals = %d, %q:\n%s", code, stderr, stdout)
@@ -241,5 +242,114 @@ func TestDecidedUIStates(t *testing.T) {
 		if got := decidedUIState(test.model, test.decision, test.entry, later); got != test.want {
 			t.Fatalf("%s: state = %s, want %s", name, got, test.want)
 		}
+	}
+}
+
+// @verifies scn.revieweridentity.d8c4b75083a6.unit
+func TestApprovalsListWhoDecidedHowAndTheProof(t *testing.T) {
+	cloud := newDecideSigner("cloud", 1)
+	root := threeEntryPlan(t)
+	pinKeys(t, root, false, cloud.pin(false))
+	stubApprovalEnvironment(t, true, "")
+	originalEmail := gitUserEmail
+	t.Cleanup(func() { gitUserEmail = originalEmail })
+	gitUserEmail = func(string) string { return "jens@example.com" }
+	if code, _, stderr := runApprove(t, root, "--change", "example", "--all", "--yes",
+		"--evidence", evidenceScenarioID+".unit"); code != 0 {
+		t.Fatalf("terminal decision = %d, %q", code, stderr)
+	}
+	if _, err := ApprovePlanEntries(PlanApprovalRequest{
+		Root: root, Review: planReviewRequest, EvidenceIDs: []string{evidenceScenarioID + ".e2e"}, Approver: "Ana",
+		Date: "2026-09-20", Via: viaUI, ExpectedDigest: planDigest(t, root),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	// The browser decision was recorded before this change: local-review and a login.
+	log := readChangeLog(t, root)
+	earlier := log.Decisions[1]
+	earlier.Via, earlier.Login = "local-review", "ana@tailnet.example"
+	earlier.ID = decisionID(earlier)
+	log.Decisions[1] = earlier
+	if err := writeJSON(filepath.Join(root, changeLogPath), log); err != nil {
+		t.Fatal(err)
+	}
+	rewritten := map[string][]EvidenceEntry{}
+	for id, scenario := range readEvidencePlan(t, root, changePlanPath).Scenarios {
+		for index, value := range scenario.Evidence {
+			if value.ID == evidenceScenarioID+".e2e" {
+				scenario.Evidence[index].Approval.Via = "local-review"
+				scenario.Evidence[index].Approval.Decision = earlier.ID
+			}
+		}
+		rewritten[id] = scenario.Evidence
+	}
+	writeEvidencePlan(t, root, rewritten)
+	statement := serviceStatement(t, root)
+	statement.Approve, statement.Reject, statement.Skip = []string{otherScenarioID + ".unit"}, []string{}, []string{}
+	if code, _, stderr := runDecide(t, root, writeEnvelope(t, statement, cloud.sign(statement))); code != 0 {
+		t.Fatalf("service decision = %d, %q", code, stderr)
+	}
+	code, stdout, stderr := runApprovals(t, root, "--change", "example", "--json")
+	var audit ApprovalAuditV1
+	if code != 0 || stderr != "" || !decodeJSONString(stdout, &audit) || len(audit.Decisions) != 3 {
+		t.Fatalf("approvals = %d, %q, %q", code, stdout, stderr)
+	}
+	byReviewer := map[string]AuditDecision{}
+	for _, decision := range audit.Decisions {
+		byReviewer[decision.Reviewer] = decision
+	}
+	terminal, browser, service := byReviewer["Jens"], byReviewer["Ana"], byReviewer["maya"]
+	if terminal.Via != viaCLI || terminal.Email != "jens@example.com" || terminal.Proof != nil ||
+		browser.Via != viaUI || browser.Email != "" || browser.Proof != nil || browser.Altered ||
+		service.Via != viaUI || service.Email != "maya@example.com" || service.RequestRef != "cloud-req-1" ||
+		service.Proof == nil || *service.Proof != (AuditProof{KeyID: "cloud", State: "valid"}) {
+		t.Fatalf("audit = %#v", audit.Decisions)
+	}
+	if strings.Contains(stdout, "ana@tailnet.example") || strings.Contains(stdout, "local-review") {
+		t.Fatalf("the audit presents an earlier value or a login: %s", stdout)
+	}
+	_, text, _ := runApprovals(t, root, "--change", "example")
+	for _, want := range []string{
+		"Jens <jens@example.com>  via cli", "Ana  via ui", "maya <maya@example.com>  via ui",
+		"Request: cloud-req-1", "Proof: key cloud, valid",
+	} {
+		if !strings.Contains(text, want) {
+			t.Fatalf("missing %q in\n%s", want, text)
+		}
+	}
+	// The proof is checked against the keys the project pins now.
+	other := newDecideSigner("cloud", 2)
+	invalid := func(reason string) AuditProof { return AuditProof{KeyID: "cloud", State: "invalid", Reason: reason} }
+	for name, test := range map[string]struct {
+		keys []string
+		want AuditProof
+	}{
+		"key removed":   {nil, invalid(proofKeyUnknown)},
+		"key retired":   {[]string{cloud.pin(true)}, invalid(proofKeyRetired)},
+		"key replaced":  {[]string{other.pin(false)}, invalid(proofSignatureFails)},
+		"key still set": {[]string{cloud.pin(false)}, AuditProof{KeyID: "cloud", State: "valid"}},
+	} {
+		pinKeys(t, root, false, test.keys...)
+		_, stdout, _ := runApprovals(t, root, "--change", "example", "--json")
+		var current ApprovalAuditV1
+		if !decodeJSONString(stdout, &current) {
+			t.Fatalf("%s: %s", name, stdout)
+		}
+		for _, decision := range current.Decisions {
+			if decision.Reviewer == "maya" && (decision.Proof == nil || *decision.Proof != test.want) {
+				t.Fatalf("%s: proof = %#v", name, decision.Proof)
+			}
+		}
+	}
+	// A hand-edited outcome breaks the signature and never panics.
+	tampered := readChangeLog(t, root)
+	tampered.Decisions[2].Entries[0].Outcome = "withdrawn"
+	if err := writeJSON(filepath.Join(root, changeLogPath), tampered); err != nil {
+		t.Fatal(err)
+	}
+	pinKeys(t, root, false, cloud.pin(false))
+	_, stdout, _ = runApprovals(t, root, "--change", "example", "--json")
+	if !strings.Contains(stdout, proofSignatureFails) {
+		t.Fatalf("a tampered decision verifies: %s", stdout)
 	}
 }

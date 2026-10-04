@@ -1,0 +1,21 @@
+{
+  "description": "A signing test vector for stele decide: the seed of an ed25519 key, the public key a project pins, the statement, its RFC 8785 canonical form, and the signature a service attaches as the proof. The seed is public and only for tests.",
+  "seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "keyId": "cloud-2026",
+  "publicKey": "A6EHv/POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg=",
+  "statement": {
+    "schemaVersion": 1,
+    "kind": "plan",
+    "change": "add-lending-rules",
+    "reviewDigest": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "reviewer": { "name": "maya", "email": "maya@example.com" },
+    "date": "2026-10-04",
+    "requestRef": "cloud-req-7f3a",
+    "approve": ["scn.lending.aaaaaaaaaaaa.unit", "scn.lending.bbbbbbbbbbbb.e2e"],
+    "reject": ["scn.lending.cccccccccccc.unit"],
+    "skip": [],
+    "note": "Looks right to me"
+  },
+  "canonical": "{\"approve\":[\"scn.lending.aaaaaaaaaaaa.unit\",\"scn.lending.bbbbbbbbbbbb.e2e\"],\"change\":\"add-lending-rules\",\"date\":\"2026-10-04\",\"kind\":\"plan\",\"note\":\"Looks right to me\",\"reject\":[\"scn.lending.cccccccccccc.unit\"],\"requestRef\":\"cloud-req-7f3a\",\"reviewDigest\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"reviewer\":{\"email\":\"maya@example.com\",\"name\":\"maya\"},\"schemaVersion\":1,\"skip\":[]}",
+  "signature": "Gl/Qp6WoWCj7mZ85AjdUmgr5bowHLOG8leROg/ILkqoY+x2ggbCW8c0AwrRBymo056Us8ZJSaAtagOk4CtdOBQ=="
+}

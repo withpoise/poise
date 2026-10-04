@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 )
 
 const (
@@ -14,7 +15,11 @@ const (
 	// decision, which a Stele that reads only version 1 refuses instead of
 	// rewriting without the UI fields.
 	approvalLogUIVersion = 2
-	approvalLogFile      = "approval-log.json"
+	// approvalLogIdentityVersion is the version of a log that holds a decision
+	// with an email, a request reference, or a proof, which a Stele that does
+	// not know those fields refuses instead of rewriting without them.
+	approvalLogIdentityVersion = 3
+	approvalLogFile            = "approval-log.json"
 	// decisionKindUI marks a UI mapping decision; a plan decision has no kind.
 	decisionKindUI = "ui-mapping"
 )
@@ -42,8 +47,17 @@ type DecidedEntry struct {
 	Rationale       string `json:"rationale,omitempty"`
 }
 
+// DecisionProof is the proof a service's decision carries: the ID of a pinned
+// key and its ed25519 signature over the canonical statement.
+type DecisionProof struct {
+	KeyID     string `json:"keyId"`
+	Signature string `json:"signature"`
+}
+
 // PlanDecision is one recorded, attributed plan approval decision. Its ID is
-// the digest of the rest of its content.
+// the digest of the rest of its content. Login is only read: an earlier
+// remote-review decision stored a Tailscale login there, which is never
+// presented and never written again.
 type PlanDecision struct {
 	ID string `json:"id"`
 	// Kind is ui-mapping for a UI mapping decision, whose Phase is the phase
@@ -51,6 +65,7 @@ type PlanDecision struct {
 	Kind         string          `json:"kind,omitempty"`
 	Phase        string          `json:"phase,omitempty"`
 	Reviewer     string          `json:"reviewer"`
+	Email        string          `json:"email,omitempty"`
 	Date         string          `json:"date"`
 	Via          string          `json:"via"`
 	Login        string          `json:"login,omitempty"`
@@ -59,6 +74,8 @@ type PlanDecision struct {
 	Selection    ReviewSelection `json:"selection,omitzero"`
 	ReviewDigest string          `json:"reviewDigest"`
 	Note         string          `json:"note,omitempty"`
+	RequestRef   string          `json:"requestRef,omitempty"`
+	Proof        *DecisionProof  `json:"proof,omitempty"`
 	Entries      []DecidedEntry  `json:"entries"`
 	// Scenarios holds the whitespace-normalized wording of each decided
 	// entry's scenario, as the reviewer saw it.
@@ -94,14 +111,30 @@ func readApprovalLog(files repoFiles, path string) (ApprovalLog, error) {
 	if err := json.Unmarshal(content, &stored); err != nil {
 		return ApprovalLog{}, fmt.Errorf("invalid %s: %w", filepath.ToSlash(path), err)
 	}
-	if stored.SchemaVersion != approvalLogSchemaVersion && stored.SchemaVersion != approvalLogUIVersion {
-		return ApprovalLog{}, fmt.Errorf("unsupported approval log schema version %d in %s; expected %d or %d",
-			stored.SchemaVersion, filepath.ToSlash(path), approvalLogSchemaVersion, approvalLogUIVersion)
+	if !slices.Contains([]int{approvalLogSchemaVersion, approvalLogUIVersion, approvalLogIdentityVersion},
+		stored.SchemaVersion) {
+		return ApprovalLog{}, fmt.Errorf("unsupported approval log schema version %d in %s; expected %d, %d, or %d",
+			stored.SchemaVersion, filepath.ToSlash(path), approvalLogSchemaVersion, approvalLogUIVersion,
+			approvalLogIdentityVersion)
 	}
 	if stored.Decisions == nil {
 		stored.Decisions = []PlanDecision{}
 	}
 	return stored, nil
+}
+
+// stampLogVersion sets the schema version a log needs: version 3 once a
+// decision holds an email, a request reference, or a proof, and otherwise the
+// version it has. A log never goes back to an earlier version, so a Stele
+// that does not know the new fields never rewrites a log that holds them.
+//
+// @implements req.revieweridentity.a280f1d17867
+func stampLogVersion(log *ApprovalLog) {
+	if slices.ContainsFunc(log.Decisions, func(decision PlanDecision) bool {
+		return decision.Email != "" || decision.RequestRef != "" || decision.Proof != nil
+	}) {
+		log.SchemaVersion = max(log.SchemaVersion, approvalLogIdentityVersion)
+	}
 }
 
 // decisionID is the digest of a decision's content without its ID.

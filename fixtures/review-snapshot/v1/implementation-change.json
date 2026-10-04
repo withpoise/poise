@@ -7,10 +7,10 @@
   },
   "selection": {},
   "revision": "9a9e381dfd2c7f7b995102eea9f987b3fb1c30d0",
-  "digest": "sha256:9e34a200b6c3ed81e954161e158beb7b96fd56c7281c5e72cd99637452edd9c3",
+  "digest": "sha256:a5e764965d9f4922cf75be2f9ef979599c396d0bf5b81ccacadb06ad734c1771",
   "repository": {
     "dirty": true,
-    "inputDigest": "sha256:2c26bcc013e0776b20771087d2fbd573353f625a1bb9b1e6046925a92abee400"
+    "inputDigest": "sha256:cca3eb66bd9d464f47a5649060ca5be4fb2869ce6be6d5042473f558738d7005"
   },
   "status": {
     "planApproval": "stale",
@@ -198,9 +198,9 @@
                       "approver": "Fixture Reviewer",
                       "date": "2026-09-22",
                       "digest": "sha256:15d4561a838f062c7caf38d0d7e5f409e66fda0698801def6febae39172bc308",
-                      "via": "mcp-ui",
+                      "via": "ui",
                       "revision": "9a9e381dfd2c7f7b995102eea9f987b3fb1c30d0",
-                      "decision": "sha256:1095f21c780d69490161d62a4abcb8606c05b342b67c4efd64580e04e680300d"
+                      "decision": "sha256:c0a9de43bebbcd3638638ef964ad43e892c620ed859cca2e013b8d2f2a43c601"
                     },
                     "suggestion": false,
                     "placement": "tests/checkout.test.ts",
@@ -278,9 +278,9 @@
                       "approver": "Fixture Reviewer",
                       "date": "2026-09-22",
                       "digest": "sha256:36439cf0b86ae4a933deaf41e6e42cfc96984ea8145999b3e1537369203202a1",
-                      "via": "mcp-ui",
+                      "via": "ui",
                       "revision": "9a9e381dfd2c7f7b995102eea9f987b3fb1c30d0",
-                      "decision": "sha256:1095f21c780d69490161d62a4abcb8606c05b342b67c4efd64580e04e680300d"
+                      "decision": "sha256:c0a9de43bebbcd3638638ef964ad43e892c620ed859cca2e013b8d2f2a43c601"
                     },
                     "suggestion": false,
                     "placement": "tests/e2e/checkout.test.ts",
@@ -482,8 +482,9 @@
                     "date": "2026-09-22T12:30:00Z",
                     "decision": "changes-requested",
                     "note": "Also reject a basket that only contains whitespace names.",
-                    "snapshotDigest": "sha256:cf5c896bb0178725aaf179935e9b7733d2b0f9685ea9342c69acc3743f456bfa",
-                    "revision": "9a9e381dfd2c7f7b995102eea9f987b3fb1c30d0"
+                    "snapshotDigest": "sha256:e539264c63902129b1d92d8115edc546be9092bbb4f2a2ac09f86d3714e79087",
+                    "revision": "9a9e381dfd2c7f7b995102eea9f987b3fb1c30d0",
+                    "via": "ui"
                   },
                   "history": [
                     {
@@ -499,8 +500,9 @@
                       "date": "2026-09-22T12:30:00Z",
                       "decision": "changes-requested",
                       "note": "Also reject a basket that only contains whitespace names.",
-                      "snapshotDigest": "sha256:cf5c896bb0178725aaf179935e9b7733d2b0f9685ea9342c69acc3743f456bfa",
-                      "revision": "9a9e381dfd2c7f7b995102eea9f987b3fb1c30d0"
+                      "snapshotDigest": "sha256:e539264c63902129b1d92d8115edc546be9092bbb4f2a2ac09f86d3714e79087",
+                      "revision": "9a9e381dfd2c7f7b995102eea9f987b3fb1c30d0",
+                      "via": "ui"
                     }
                   ]
                 },

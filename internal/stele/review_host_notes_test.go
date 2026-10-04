@@ -151,7 +151,7 @@ func TestTheWorkspaceClearsAChangesAnnotationsOrChosenOnes(t *testing.T) {
 	handler := advisoryWorkspaceHandler(t, root)
 	create := func(change string) string {
 		var created ListedNote
-		response := notePost(handler, "api/annotations", annotationBody(t, change, requirementAnchor(), "Note", ""))
+		response := notePost(handler, "api/annotations", annotationBody(t, change, requirementAnchor(), "Note", "Ada"))
 		if response.Code != http.StatusOK || !decodeJSONString(response.Body.String(), &created) {
 			t.Fatalf("create: %d %s", response.Code, response.Body.String())
 		}

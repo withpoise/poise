@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -230,7 +231,7 @@ func TestSharedApprovalServiceRecordsOnlyExplicitMCPEntries(t *testing.T) {
 	selected := evidenceScenarioID + ".unit"
 	result, err := ApprovePlanEntries(PlanApprovalRequest{
 		Root: root, Review: review, EvidenceIDs: []string{selected}, Approver: "Jens",
-		Date: "2026-09-19", Via: "mcp-ui", ExpectedDigest: snapshot.Digest,
+		Date: "2026-09-19", Via: viaUI, ExpectedDigest: snapshot.Digest,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -239,7 +240,7 @@ func TestSharedApprovalServiceRecordsOnlyExplicitMCPEntries(t *testing.T) {
 		t.Fatalf("approved = %#v", result.Approved)
 	}
 	entries := planEntries(t, root, evidenceScenarioID)
-	if entries[0].Approval == nil || entries[0].Approval.Via != "mcp-ui" ||
+	if entries[0].Approval == nil || entries[0].Approval.Via != viaUI ||
 		entries[0].Approval.Approver != "Jens" || entries[1].Approval != nil ||
 		planEntries(t, root, otherScenarioID)[0].Approval != nil {
 		t.Fatalf("entries = %#v", entries)
@@ -266,7 +267,7 @@ func TestSharedApprovalServiceRejectsStaleSelectionAtomically(t *testing.T) {
 	_, err = ApprovePlanEntries(PlanApprovalRequest{
 		Root: root, Review: review,
 		EvidenceIDs: []string{evidenceScenarioID + ".unit", evidenceScenarioID + ".e2e"},
-		Approver:    "Jens", Date: "2026-09-19", Via: "mcp-ui", ExpectedDigest: snapshot.Digest,
+		Approver:    "Jens", Date: "2026-09-19", Via: viaUI, ExpectedDigest: snapshot.Digest,
 	})
 	var conflict *ReviewConflict
 	if !errors.As(err, &conflict) || conflict.CurrentDigest == snapshot.Digest {
@@ -419,13 +420,13 @@ func TestSharedApprovalServiceValidatesRequestsBeforeMutation(t *testing.T) {
 		request PlanApprovalRequest
 		want    string
 	}{
-		{"reviewer", PlanApprovalRequest{Via: "mcp-ui", EvidenceIDs: []string{"entry"}}, "reviewer is required"},
+		{"reviewer", PlanApprovalRequest{Via: viaUI, EvidenceIDs: []string{"entry"}}, "reviewer is required"},
 		{
 			"provenance",
 			PlanApprovalRequest{Approver: "Jens", Via: "email", EvidenceIDs: []string{"entry"}},
 			"unsupported plan approval provenance",
 		},
-		{"entries", PlanApprovalRequest{Approver: "Jens", Via: "mcp-ui"}, "at least one evidence entry"},
+		{"entries", PlanApprovalRequest{Approver: "Jens", Via: viaUI}, "at least one evidence entry"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			if _, err := ApprovePlanEntries(test.request); err == nil || !strings.Contains(err.Error(), test.want) {
@@ -450,7 +451,7 @@ func TestSharedApprovalServiceUsesDefaultDateAndTrimsReviewer(t *testing.T) {
 	approvalDate = func() string { return "2026-09-20" }
 	result, err := ApprovePlanEntries(PlanApprovalRequest{
 		Root: root, Review: review, EvidenceIDs: []string{evidenceScenarioID + ".unit"},
-		Approver: " Jens ", Via: "mcp-ui", ExpectedDigest: snapshot.Digest,
+		Approver: " Jens ", Via: viaUI, ExpectedDigest: snapshot.Digest,
 	})
 	if err != nil || !slices.Equal(result.Approved, []string{evidenceScenarioID + ".unit"}) {
 		t.Fatalf("result = %#v, %v", result, err)
@@ -473,7 +474,7 @@ func TestSharedApprovalServiceRejectsUnknownEntriesAndInvalidScopes(t *testing.T
 	}
 	_, err = ApprovePlanEntries(PlanApprovalRequest{
 		Root: root, Review: review, EvidenceIDs: []string{"unknown.unit"}, Approver: "Jens",
-		Via: "mcp-ui", ExpectedDigest: snapshot.Digest,
+		Via: viaUI, ExpectedDigest: snapshot.Digest,
 	})
 	if err == nil || !strings.Contains(err.Error(), "not a pending entry of the displayed review") {
 		t.Fatalf("unknown evidence error = %v", err)
@@ -485,7 +486,7 @@ func TestSharedApprovalServiceRejectsUnknownEntriesAndInvalidScopes(t *testing.T
 	_, err = ApprovePlanEntries(PlanApprovalRequest{
 		Root: root, Review: ReviewRequest{Scope: ReviewScope{Kind: "other", ID: "example"}},
 		EvidenceIDs: []string{evidenceScenarioID + ".unit"}, Approver: "Jens",
-		Via: "mcp-ui", ExpectedDigest: snapshot.Digest,
+		Via: viaUI, ExpectedDigest: snapshot.Digest,
 	})
 	if err == nil || !strings.Contains(err.Error(), "unknown review scope") {
 		t.Fatalf("scope error = %v", err)
@@ -501,7 +502,7 @@ func TestSharedApprovalServicePropagatesConfigurationErrors(t *testing.T) {
 	review := ReviewRequest{Scope: ReviewScope{Kind: "change", ID: "example"}}
 	_, err := ApprovePlanEntries(PlanApprovalRequest{
 		Root: root, Review: review, EvidenceIDs: []string{evidenceScenarioID + ".unit"},
-		Approver: "Jens", Via: "mcp-ui", ExpectedDigest: "sha256:" + strings.Repeat("0", 64),
+		Approver: "Jens", Via: viaUI, ExpectedDigest: "sha256:" + strings.Repeat("0", 64),
 	})
 	if err == nil || !strings.Contains(err.Error(), "invalid target") {
 		t.Fatalf("configuration error = %v", err)
@@ -548,27 +549,29 @@ func TestSharedApprovalServicePropagatesOverlayConfigurationFailures(t *testing.
 		{"read", nil, errors.New("overlay config failed"), "overlay config failed"},
 		{"adapter", []byte(`{"adapter":"other"}`), nil, "unsupported adapter"},
 	} {
-		t.Run(test.name, func(t *testing.T) {
-			counter := &approvalConfigFiles{repoFiles: diskFiles{}}
-			review := ReviewRequest{
-				Scope: ReviewScope{Kind: "change", ID: "example"}, files: counter,
-			}
-			snapshot, err := ComposeReviewSnapshot(root, review)
-			if err != nil {
-				t.Fatal(err)
-			}
-			counter.after = counter.reads
-			counter.reads = 0
-			counter.replacement = test.replacement
-			counter.failure = test.failure
-			_, err = ApprovePlanEntries(PlanApprovalRequest{
-				Root: root, Review: review, EvidenceIDs: []string{evidenceScenarioID + ".unit"},
-				Approver: "Jens", Via: "mcp-ui", ExpectedDigest: snapshot.Digest,
+		for _, requestRef := range []string{"", "cloud-req-1"} {
+			t.Run(test.name+requestRef, func(t *testing.T) {
+				counter := &approvalConfigFiles{repoFiles: diskFiles{}}
+				review := ReviewRequest{
+					Scope: ReviewScope{Kind: "change", ID: "example"}, files: counter,
+				}
+				snapshot, err := ComposeReviewSnapshot(root, review)
+				if err != nil {
+					t.Fatal(err)
+				}
+				counter.after = counter.reads
+				counter.reads = 0
+				counter.replacement = test.replacement
+				counter.failure = test.failure
+				_, err = ApprovePlanEntries(PlanApprovalRequest{
+					Root: root, Review: review, EvidenceIDs: []string{evidenceScenarioID + ".unit"},
+					Approver: "Jens", Via: viaUI, ExpectedDigest: snapshot.Digest, RequestRef: requestRef,
+				})
+				if err == nil || !strings.Contains(err.Error(), test.want) {
+					t.Fatalf("error = %v (config reads: %d, compose reads: %d)", err, counter.reads, counter.after)
+				}
 			})
-			if err == nil || !strings.Contains(err.Error(), test.want) {
-				t.Fatalf("error = %v (config reads: %d, compose reads: %d)", err, counter.reads, counter.after)
-			}
-		})
+		}
 	}
 }
 
@@ -584,5 +587,34 @@ func TestApproveRefusesAConversationalConfirmationWithoutTheShownDigest(t *testi
 	}
 	if readTestFile(t, root, changePlanPath) != before || fileExists(filepath.Join(root, changeLogPath)) {
 		t.Fatal("a refused confirmation wrote files")
+	}
+}
+
+func TestAMalformedLogRefusesARequestWithAReference(t *testing.T) {
+	root := threeEntryPlan(t)
+	writeFixture(t, root, changeLogPath, "{")
+	_, err := ApprovePlanEntries(PlanApprovalRequest{
+		Root: root, Review: planReviewRequest, AllShown: true, Approver: "Jens", Via: viaUI,
+		RequestRef: "cloud-req-1", ExpectedDigest: planDigest(t, root),
+	})
+	if err == nil || !strings.Contains(err.Error(), "approval-log.json") {
+		t.Fatalf("a malformed log = %v", err)
+	}
+}
+
+func TestGitIdentityIsReadFromGitsConfiguration(t *testing.T) {
+	root := t.TempDir()
+	for _, arguments := range [][]string{
+		{"init", "--quiet"}, {"config", "user.name", "Ada Lovelace"}, {"config", "user.email", "ada@example.com"},
+	} {
+		command := exec.Command("git", arguments...)
+		command.Dir = root
+		if output, err := command.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v %s", arguments, err, output)
+		}
+	}
+	if name, email := configuredGitUserName(root), configuredGitUserEmail(root); name != "Ada Lovelace" ||
+		email != "ada@example.com" {
+		t.Fatalf("identity = %q, %q", name, email)
 	}
 }

@@ -395,10 +395,6 @@ func uiVariantsProblem(scope UiScope) string {
 	return ""
 }
 
-// uiApprovalVias are the provenances a UI approval may record: the command
-// line, a confirmation given in chat, and the local or remote browser host.
-var uiApprovalVias = map[string]bool{"cli": true, "agent-confirmed": true, "local-review": true, "remote-review": true}
-
 // uiApprovalProblem names what is wrong with a recorded UI approval: its
 // approver, date, provenance, or digests.
 //
@@ -407,10 +403,10 @@ func uiApprovalProblem(approval *UiApproval) string {
 	if approval == nil {
 		return ""
 	}
-	if approval.Approver == "" || approval.Date == "" || !uiApprovalVias[approval.Via] ||
+	if approval.Approver == "" || approval.Date == "" || !knownProvenance(approval.Via) ||
 		!uiDigestPattern.MatchString(approval.Digest) || !uiDigestPattern.MatchString(approval.InventoryDigest) {
-		return "field approval needs an approver, a date, via cli, agent-confirmed, local-review, or " +
-			"remote-review, a digest, and an inventoryDigest"
+		return "field approval needs an approver, a date, via ui, cli, or agent-confirmed, a digest, and an " +
+			"inventoryDigest"
 	}
 	return ""
 }

@@ -23,8 +23,8 @@ import (
 	"time"
 )
 
-// localReviewVia is the provenance of a plan approval made in the browser
-// full review that the local review host serves.
+// localReviewVia is the surface of a request made in the browser review that
+// the local review host serves; a decision made there records `ui`.
 const localReviewVia = "local-review"
 
 // fullReviewRendererDir is where a build embeds the full review entry of
@@ -485,7 +485,7 @@ func (host *reviewHostHandler) action(response http.ResponseWriter, request *htt
 		return
 	}
 	actor := host.actor(request)
-	reviewer, err := actor.reviewerFor(input.Reviewer)
+	reviewer, email, err := actor.personFor(host.config.root, input.Reviewer)
 	if err != nil {
 		host.fail(response, http.StatusForbidden, "forbidden", err.Error())
 		return
@@ -498,13 +498,13 @@ func (host *reviewHostHandler) action(response http.ResponseWriter, request *htt
 		snapshot, err = backend.RecordReview(request.Context(), mcpRecordReviewInput{
 			Phase: input.Phase, Scope: input.Scope, Selection: input.Selection,
 			Reviewer: reviewer, Decision: input.Decision, Note: input.Note,
-			ExpectedDigest: input.ExpectedDigest, Via: actor.Via, Login: actor.Login,
+			ExpectedDigest: input.ExpectedDigest, Email: email, Via: viaUI,
 		})
 	case "api/approve":
 		var approved mcpApprovedPlan
 		approved, err = backend.ApprovePlan(request.Context(), mcpApprovePlanInput{
 			Phase: input.Phase, Scope: input.Scope, Selection: input.Selection, EvidenceIDs: input.EvidenceIDs,
-			Reviewer: reviewer, ExpectedDigest: input.ExpectedDigest, Via: actor.Via, Login: actor.Login,
+			Reviewer: reviewer, Email: email, ExpectedDigest: input.ExpectedDigest, Via: viaUI,
 			Reject: input.Reject, Skip: input.Skip, Note: input.Note, StartImplementation: input.StartImplementation,
 		})
 		payload = approvalResponse{

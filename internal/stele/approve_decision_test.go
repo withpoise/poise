@@ -65,7 +65,7 @@ func TestDecisionApprovesEveryShownEntryAsOneDecision(t *testing.T) {
 	digest := planDigest(t, root)
 	result, err := ApprovePlanEntries(PlanApprovalRequest{
 		Root: root, Review: planReviewRequest, AllShown: true, Approver: "Jens", Date: "2026-09-30",
-		Via: "local-review", ExpectedDigest: digest, Note: " looked at all three ",
+		Via: viaUI, ExpectedDigest: digest, Note: " looked at all three ",
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -80,7 +80,7 @@ func TestDecisionApprovesEveryShownEntryAsOneDecision(t *testing.T) {
 	}
 	decision := log.Decisions[0]
 	if decision.ID != result.Decisions[0].ID || !decisionIntact(decision) || decision.Reviewer != "Jens" ||
-		decision.Date != "2026-09-30" || decision.Via != "local-review" || decision.ReviewDigest != digest ||
+		decision.Date != "2026-09-30" || decision.Via != viaUI || decision.ReviewDigest != digest ||
 		decision.Note != "looked at all three" || decision.Scope.ID != "example" || len(decision.Entries) != 3 {
 		t.Fatalf("decision = %#v", decision)
 	}
@@ -92,7 +92,7 @@ func TestDecisionApprovesEveryShownEntryAsOneDecision(t *testing.T) {
 		for _, value := range planEntries(t, root, id) {
 			decided, listed := decidedContent(decision, value.ID)
 			if value.Approval == nil || value.Approval.Decision != decision.ID ||
-				value.Approval.Via != "local-review" ||
+				value.Approval.Via != viaUI ||
 				!listed || decided.Outcome != outcomeApproved || decided.Digest != value.Approval.Digest ||
 				decided.Level != value.Level || decided.Rationale != value.Rationale {
 				t.Fatalf("entry %s = %#v, decided %#v", value.ID, value.Approval, decided)
@@ -162,7 +162,7 @@ func TestDecisionsAreRecordedFromEverySurface(t *testing.T) {
 		"reviewer": "Jens", "expectedDigest": current.Digest,
 	}))
 	log := readChangeLog(t, root)
-	if len(log.Decisions) != 2 || log.Decisions[0].Via != "agent-confirmed" || log.Decisions[1].Via != "mcp-ui" ||
+	if len(log.Decisions) != 2 || log.Decisions[0].Via != "agent-confirmed" || log.Decisions[1].Via != viaUI ||
 		len(log.Decisions[0].Entries) != 1 || log.Decisions[0].Entries[0].ID != evidenceScenarioID+".unit" ||
 		len(log.Decisions[1].Entries) != 1 || log.Decisions[1].Entries[0].ID != otherScenarioID+".unit" {
 		t.Fatalf("log = %#v", log)
@@ -299,7 +299,7 @@ func TestDecisionLogFailuresWriteNothing(t *testing.T) {
 	}
 	for name, content := range map[string]string{
 		"malformed": "{",
-		"newer":     `{"schemaVersion":3,"decisions":[]}`,
+		"newer":     `{"schemaVersion":4,"decisions":[]}`,
 	} {
 		writeFixture(t, root, changeLogPath, content)
 		if _, err := ApprovePlanEntries(request()); err == nil || readTestFile(t, root, changePlanPath) != before ||
@@ -427,5 +427,89 @@ func TestApproveRefusesAnswersToAReviewThatChanged(t *testing.T) {
 	writeFixture(t, root, "artifacts/review.json", "{")
 	if code, _, _ := runApprove(t, root, "--change", "example", "--show"); code != 2 {
 		t.Fatalf("unreadable review record = %d", code)
+	}
+}
+
+// @verifies scn.revieweridentity.3c35fa57522c.unit
+func TestTerminalAndConfirmedDecisionsRecordAsBefore(t *testing.T) {
+	root := threeEntryPlan(t)
+	stubApprovalEnvironment(t, true, "")
+	if code, _, stderr := runApprove(t, root, "--change", "example", "--all", "--yes",
+		"--evidence", evidenceScenarioID+".unit"); code != 0 {
+		t.Fatalf("terminal approval = %d, %q", code, stderr)
+	}
+	stubApprovalEnvironment(t, false, "")
+	if code, _, stderr := runApprove(t, root, "--change", "example", "--confirmed-in-chat",
+		"--expect-digest", planDigest(t, root), "--evidence", evidenceScenarioID+".e2e"); code != 0 {
+		t.Fatalf("confirmed approval = %d, %q", code, stderr)
+	}
+	log := readChangeLog(t, root)
+	if log.SchemaVersion != approvalLogSchemaVersion || len(log.Decisions) != 2 {
+		t.Fatalf("log = %#v", log)
+	}
+	for index, via := range []string{viaCLI, viaAgentConfirmed} {
+		decision := log.Decisions[index]
+		if decision.Via != via || decision.Reviewer != "Jens" || decision.Email != "" || decision.Login != "" ||
+			decision.RequestRef != "" || decision.Proof != nil || !decisionIntact(decision) {
+			t.Fatalf("decision %d = %#v", index, decision)
+		}
+	}
+	for _, field := range []string{`"email"`, `"requestRef"`, `"proof"`, `"login"`} {
+		if strings.Contains(readTestFile(t, root, changeLogPath), field) {
+			t.Fatalf("the log holds %s", field)
+		}
+	}
+}
+
+func TestATerminalDecisionRecordsGitsEmailExceptForANameGivenWithBy(t *testing.T) {
+	root := threeEntryPlan(t)
+	stubApprovalEnvironment(t, true, "")
+	originalEmail := gitUserEmail
+	t.Cleanup(func() { gitUserEmail = originalEmail })
+	gitUserEmail = func(string) string { return "jens@example.com" }
+	if code, _, stderr := runApprove(t, root, "--change", "example", "--all", "--yes",
+		"--evidence", evidenceScenarioID+".unit"); code != 0 {
+		t.Fatalf("approval = %d, %q", code, stderr)
+	}
+	if code, _, stderr := runApprove(t, root, "--change", "example", "--all", "--yes", "--by", "Ada",
+		"--evidence", evidenceScenarioID+".e2e"); code != 0 {
+		t.Fatalf("approval by Ada = %d, %q", code, stderr)
+	}
+	log := readChangeLog(t, root)
+	if log.SchemaVersion != approvalLogIdentityVersion || len(log.Decisions) != 2 ||
+		log.Decisions[0].Reviewer != "Jens" || log.Decisions[0].Email != "jens@example.com" ||
+		log.Decisions[1].Reviewer != "Ada" || log.Decisions[1].Email != "" {
+		t.Fatalf("log = %#v", log)
+	}
+	// A log of version 3 stays version 3 when a later decision has no email.
+	stubApprovalEnvironment(t, true, "")
+	if code, _, stderr := runApprove(t, root, "--change", "example", "--all", "--yes"); code != 0 {
+		t.Fatalf("last approval = %d, %q", code, stderr)
+	}
+	if readChangeLog(t, root).SchemaVersion != approvalLogIdentityVersion {
+		t.Fatal("the log went back to an earlier version")
+	}
+}
+
+func TestTheLogVersionRisesOnlyWhenADecisionHoldsANewField(t *testing.T) {
+	log := ApprovalLog{SchemaVersion: approvalLogUIVersion, Decisions: []PlanDecision{{Reviewer: "Ada"}}}
+	stampLogVersion(&log)
+	if log.SchemaVersion != approvalLogUIVersion {
+		t.Fatalf("version = %d", log.SchemaVersion)
+	}
+	for _, decision := range []PlanDecision{
+		{Email: "ada@example.com"}, {RequestRef: "ref"}, {Proof: &DecisionProof{KeyID: "k"}},
+	} {
+		log := ApprovalLog{SchemaVersion: approvalLogSchemaVersion, Decisions: []PlanDecision{decision}}
+		stampLogVersion(&log)
+		if log.SchemaVersion != approvalLogIdentityVersion {
+			t.Fatalf("%#v has version %d", decision, log.SchemaVersion)
+		}
+	}
+	root := threeEntryPlan(t)
+	writeFixture(t, root, changeLogPath, `{"schemaVersion":4,"decisions":[]}`)
+	if _, err := readApprovalLog(diskFiles{}, filepath.Join(root, changeLogPath)); err == nil ||
+		!strings.Contains(err.Error(), "expected 1, 2, or 3") {
+		t.Fatalf("version 4 = %v", err)
 	}
 }

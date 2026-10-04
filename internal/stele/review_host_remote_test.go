@@ -19,7 +19,7 @@ const testRemoteOrigin = "https://mac-mini.example.ts.net:7443"
 func remoteWorkspaceHandler(backend mcpReviewBackend, root string) http.Handler {
 	return newReviewHostHandler(reviewHostConfig{
 		backend: backend, workspace: true, root: root, remote: &reviewHostRemote{
-			origin: testRemoteOrigin, people: map[string]string{"jens@example.com": "jensvansteen"},
+			origin: testRemoteOrigin, people: map[string]reviewPerson{"jens@example.com": {Name: "jensvansteen"}},
 		},
 	}, testRemoteOrigin, "secret")
 }
@@ -72,14 +72,14 @@ func TestRemoteReviewerDecisionsRecordTheMappedApprover(t *testing.T) {
 		t.Fatalf("approve %d %s", response.Code, response.Body.String())
 	}
 	for _, value := range planEntries(t, root, evidenceScenarioID) {
-		if value.ID == selected && (value.Approval == nil || value.Approval.Via != remoteReviewVia ||
+		if value.ID == selected && (value.Approval == nil || value.Approval.Via != viaUI ||
 			value.Approval.Approver != "jensvansteen") {
 			t.Fatalf("approval = %#v", value.Approval)
 		}
 	}
 	log, err := readApprovalLog(diskFiles{}, filepath.Join(root, "openspec/changes/example/approval-log.json"))
-	if err != nil || len(log.Decisions) != 1 || log.Decisions[0].Login != "jens@example.com" ||
-		log.Decisions[0].Via != remoteReviewVia || log.Decisions[0].Reviewer != "jensvansteen" {
+	if err != nil || len(log.Decisions) != 1 || log.Decisions[0].Login != "" ||
+		log.Decisions[0].Via != viaUI || log.Decisions[0].Reviewer != "jensvansteen" {
 		t.Fatalf("approval log = %#v %v", log, err)
 	}
 	report := verifyFixture(t, root, "proposal")
@@ -95,14 +95,15 @@ func TestRemoteReviewerDecisionsRecordTheMappedApprover(t *testing.T) {
 	}
 	var record ReviewRecord
 	if !readJSON(filepath.Join(root, defaultReviewRecordPath), &record) || len(record.Decisions) != 1 ||
-		record.Decisions[0].Reviewer != "jensvansteen" || record.Decisions[0].Via != remoteReviewVia ||
-		record.Decisions[0].Login != "jens@example.com" {
+		record.Decisions[0].Reviewer != "jensvansteen" || record.Decisions[0].Via != viaUI ||
+		record.Decisions[0].Login != "" {
 		t.Fatalf("review record = %#v", record)
 	}
 	response := remoteRequest(handler, http.MethodGet, "api/session", nil, nil)
 	var session workspaceSession
 	if json.Unmarshal(response.Body.Bytes(), &session) != nil || !session.Remote || session.Viewer == nil ||
-		*session.Viewer != (workspaceViewer{Reviewer: "jensvansteen", Login: "jens@example.com"}) {
+		*session.Viewer != (workspaceViewer{Reviewer: "jensvansteen"}) ||
+		strings.Contains(response.Body.String(), "example.com") {
 		t.Fatalf("session = %s", response.Body.String())
 	}
 }
@@ -200,7 +201,7 @@ func TestLocalWorkspaceHostIgnoresIdentityHeaders(t *testing.T) {
 	}
 	var record ReviewRecord
 	if !readJSON(filepath.Join(root, defaultReviewRecordPath), &record) || len(record.Decisions) != 1 ||
-		record.Decisions[0].Reviewer != "Jens" || record.Decisions[0].Via != localReviewVia ||
+		record.Decisions[0].Reviewer != "Jens" || record.Decisions[0].Via != viaUI ||
 		record.Decisions[0].Login != "" {
 		t.Fatalf("review record = %#v", record)
 	}
@@ -280,5 +281,161 @@ func TestOpenServesARemoteWorkspaceOnItsOrigin(t *testing.T) {
 	}
 	if code := run.stop(t); code != 0 {
 		t.Fatalf("exit %d", code)
+	}
+}
+
+// personRemoteHandler is a workspace handler behind Tailscale Serve that maps
+// jens@example.com to a person with an email.
+func personRemoteHandler(backend mcpReviewBackend, root string) http.Handler {
+	return newReviewHostHandler(reviewHostConfig{
+		backend: backend, workspace: true, root: root, remote: &reviewHostRemote{
+			origin: testRemoteOrigin, people: map[string]reviewPerson{
+				"jens@example.com": {Name: "Maya Lee", Email: "maya@example.com"},
+			},
+		},
+	}, testRemoteOrigin, "secret")
+}
+
+// @verifies scn.revieweridentity.85657a6f1d26.unit
+func TestEveryReviewUIRecordsUIAndThePerson(t *testing.T) {
+	root := pendingPlanFixture(t)
+	backend, err := newDiskMCPReviewBackend(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	approve := func(id string) map[string]any {
+		return map[string]any{"evidenceIds": []string{id}}
+	}
+	review := func() ReviewSnapshotV1 {
+		snapshot, err := backend.GetReview(t.Context(), mcpReviewInput{
+			Phase: reviewPhasePlan, Scope: ReviewScope{Kind: "change", ID: "example"},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return snapshot
+	}
+	// The local browser review: the Git identity of the machine.
+	originalName, originalEmail := gitUserName, gitUserEmail
+	t.Cleanup(func() { gitUserName, gitUserEmail = originalName, originalEmail })
+	gitUserName = func(string) string { return "Ada" }
+	gitUserEmail = func(string) string { return "ada@example.com" }
+	local := newReviewHostHandler(reviewHostConfig{backend: backend, workspace: true, root: backend.root},
+		"http://127.0.0.1:43210", "secret")
+	localBody, _ := json.Marshal(hostAction(review(), map[string]any{
+		"evidenceIds": []string{evidenceScenarioID + ".unit"}, "reviewer": "Ada",
+	}))
+	response := hostRecorderRequest(local, http.MethodPost, "api/approve", string(localBody))
+	if response.Code != http.StatusOK {
+		t.Fatalf("local approve %d %s", response.Code, response.Body.String())
+	}
+	// The remote browser review: the person the mapping names, never the login.
+	remote := personRemoteHandler(backend, backend.root)
+	if response := remoteRequest(remote, http.MethodPost, "api/approve",
+		hostAction(review(), approve(evidenceScenarioID+".e2e")), nil); response.Code != http.StatusOK {
+		t.Fatalf("remote approve %d %s", response.Code, response.Body.String())
+	}
+	// The MCP review UI: a tool call records ui for the reviewer it names.
+	if _, err := backend.ApprovePlan(t.Context(), mcpApprovePlanInput{
+		Phase: reviewPhasePlan, Scope: ReviewScope{Kind: "change", ID: "example"},
+		EvidenceIDs: []string{otherScenarioID + ".unit"}, Reviewer: "Ben", ExpectedDigest: review().Digest,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	log := readChangeLog(t, root)
+	if len(log.Decisions) != 3 || log.SchemaVersion != approvalLogIdentityVersion {
+		t.Fatalf("log = %#v", log)
+	}
+	for index, want := range []struct{ name, email string }{
+		{"Ada", "ada@example.com"}, {"Maya Lee", "maya@example.com"}, {"Ben", ""},
+	} {
+		decision := log.Decisions[index]
+		if decision.Via != viaUI || decision.Reviewer != want.name || decision.Email != want.email ||
+			decision.Login != "" {
+			t.Fatalf("decision %d = %#v", index, decision)
+		}
+	}
+	content := readTestFile(t, root, changeLogPath) + readTestFile(t, root, changePlanPath)
+	for _, forbidden := range []string{"local-review", "remote-review", "mcp-ui", "jens@example.com", `"login"`} {
+		if strings.Contains(content, forbidden) {
+			t.Fatalf("a decision recorded %s:\n%s", forbidden, content)
+		}
+	}
+	feed := mustEvents(t, root, EventQuery{})
+	for _, event := range feed.Events {
+		if event.Actor.Via != viaUI || event.Actor.Login != "" {
+			t.Fatalf("event = %#v", event)
+		}
+	}
+	// Review decisions record ui and the person too.
+	implementation := recorderSnapshot(t, remoteRequest(remote, http.MethodGet,
+		"api/snapshot?change=example&phase=implementation", nil, nil))
+	if response := remoteRequest(remote, http.MethodPost, "api/record", hostAction(implementation, map[string]any{
+		"decision": "approved",
+	}), nil); response.Code != http.StatusOK {
+		t.Fatalf("remote record %d %s", response.Code, response.Body.String())
+	}
+	var record ReviewRecord
+	if !readJSON(filepath.Join(root, defaultReviewRecordPath), &record) || len(record.Decisions) != 1 ||
+		record.Decisions[0].Via != viaUI || record.Decisions[0].Reviewer != "Maya Lee" ||
+		record.Decisions[0].Email != "maya@example.com" || record.Decisions[0].Login != "" {
+		t.Fatalf("review record = %#v", record)
+	}
+	session := remoteRequest(remote, http.MethodGet, "api/session", nil, nil)
+	if !strings.Contains(session.Body.String(), `"email":"maya@example.com"`) ||
+		strings.Contains(session.Body.String(), "jens@example.com") {
+		t.Fatalf("session = %s", session.Body.String())
+	}
+}
+
+func TestRemotePeopleMapALoginToANameOrANameAndEmail(t *testing.T) {
+	people, media, err := parseReviewConfig(json.RawMessage(`{"remote":{"people":{
+		"jens@example.com":"jensvansteen","maya@example.com":{"name":"Maya Lee","email":"maya@example.com"},
+		"ben@example.com":{"name":"Ben"}}},"media":"local"}`))
+	if err != nil || media != "local" || people["jens@example.com"] != (reviewPerson{Name: "jensvansteen"}) ||
+		people["maya@example.com"] != (reviewPerson{Name: "Maya Lee", Email: "maya@example.com"}) ||
+		people["ben@example.com"] != (reviewPerson{Name: "Ben"}) {
+		t.Fatalf("people = %#v, %q, %v", people, media, err)
+	}
+	for _, person := range []string{
+		`7`, `null`, `{}`, `{"name":"Maya","login":"maya"}`, `{"name":"Maya","email":"maya"}`,
+		`{"name":" Maya"}`, `{"email":"maya@example.com"}`,
+	} {
+		if _, _, err := parseReviewConfig(json.RawMessage(`{"remote":{"people":{"a@b":` + person + `}}}`)); err == nil {
+			t.Fatalf("%s was accepted", person)
+		}
+	}
+	for email, valid := range map[string]bool{
+		"maya@example.com": true, "maya": false, "@example.com": false, "maya@": false, "a@b@c": false,
+		"maya lee@example.com": false, "maya@example.com\n": false, strings.Repeat("a", 250) + "@b.cd": false,
+	} {
+		if err := validateEmail(email); (err == nil) != valid {
+			t.Fatalf("validateEmail(%q) = %v", email, err)
+		}
+	}
+}
+
+func TestAHostActorNamesTheGitIdentityOnlyForGitsOwnName(t *testing.T) {
+	original, originalEmail := gitUserName, gitUserEmail
+	t.Cleanup(func() { gitUserName, gitUserEmail = original, originalEmail })
+	gitUserName = func(string) string { return "Ada" }
+	gitUserEmail = func(string) string { return "ada@example.com" }
+	for name, test := range map[string]struct{ requested, wantName, wantEmail string }{
+		"git name":        {"Ada", "Ada", "ada@example.com"},
+		"no name":         {"", "Ada", "ada@example.com"},
+		"padded git name": {" Ada ", "Ada", "ada@example.com"},
+		"another name":    {"Ben", "Ben", ""},
+	} {
+		gotName, gotEmail := gitIdentity("root", test.requested)
+		if gotName != test.wantName || gotEmail != test.wantEmail {
+			t.Fatalf("%s = %q, %q", name, gotName, gotEmail)
+		}
+	}
+	gitUserName = func(string) string { return "" }
+	if name, email := gitIdentity("root", ""); name != "" || email != "" {
+		t.Fatalf("no git identity = %q, %q", name, email)
+	}
+	if name, email := gitIdentity("root", "Ben"); name != "Ben" || email != "" {
+		t.Fatalf("a named reviewer without git = %q, %q", name, email)
 	}
 }

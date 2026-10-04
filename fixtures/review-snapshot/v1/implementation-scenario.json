@@ -9,10 +9,10 @@
     "scenarioId": "scn.checkout.2b3c4d5e6f7a"
   },
   "revision": "9a9e381dfd2c7f7b995102eea9f987b3fb1c30d0",
-  "digest": "sha256:6a769949b049f6e5b463706f62aa52bd2d5287ccc258bd7f341d09b1461f1170",
+  "digest": "sha256:6714760e37bcc2d1fe2907d03ddf220a6753b8d7cedb5cfc1c7343181064cf3b",
   "repository": {
     "dirty": true,
-    "inputDigest": "sha256:2c26bcc013e0776b20771087d2fbd573353f625a1bb9b1e6046925a92abee400"
+    "inputDigest": "sha256:cca3eb66bd9d464f47a5649060ca5be4fb2869ce6be6d5042473f558738d7005"
   },
   "status": {
     "planApproval": "approved",
@@ -200,9 +200,9 @@
                       "approver": "Fixture Reviewer",
                       "date": "2026-09-22",
                       "digest": "sha256:15d4561a838f062c7caf38d0d7e5f409e66fda0698801def6febae39172bc308",
-                      "via": "mcp-ui",
+                      "via": "ui",
                       "revision": "9a9e381dfd2c7f7b995102eea9f987b3fb1c30d0",
-                      "decision": "sha256:1095f21c780d69490161d62a4abcb8606c05b342b67c4efd64580e04e680300d"
+                      "decision": "sha256:c0a9de43bebbcd3638638ef964ad43e892c620ed859cca2e013b8d2f2a43c601"
                     },
                     "suggestion": false,
                     "placement": "tests/checkout.test.ts",
@@ -280,9 +280,9 @@
                       "approver": "Fixture Reviewer",
                       "date": "2026-09-22",
                       "digest": "sha256:36439cf0b86ae4a933deaf41e6e42cfc96984ea8145999b3e1537369203202a1",
-                      "via": "mcp-ui",
+                      "via": "ui",
                       "revision": "9a9e381dfd2c7f7b995102eea9f987b3fb1c30d0",
-                      "decision": "sha256:1095f21c780d69490161d62a4abcb8606c05b342b67c4efd64580e04e680300d"
+                      "decision": "sha256:c0a9de43bebbcd3638638ef964ad43e892c620ed859cca2e013b8d2f2a43c601"
                     },
                     "suggestion": false,
                     "placement": "tests/e2e/checkout.test.ts",
