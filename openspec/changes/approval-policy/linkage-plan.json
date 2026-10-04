@@ -1,0 +1,264 @@
+{
+  "schemaVersion": 2,
+  "changeId": "approval-policy",
+  "scenarios": {
+    "scn.approvalpolicy.a2342ecb4b1a": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.a2342ecb4b1a.unit",
+          "level": "unit",
+          "rationale": "Strict decoding of `approvalPolicy` is a pure function of configuration bytes; table cases (missing bound, duplicate ID, bad ID, unknown field, bad `ui`, bad `never`) check that the message names the rule and the field, the lowest level that proves it.",
+          "placement": "internal/stele/approval_rules_test.go, beside the approval configuration tests"
+        }
+      ]
+    },
+    "scn.approvalpolicy.7cd20c07d3c7": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.7cd20c07d3c7.unit",
+          "level": "unit",
+          "rationale": "Without the key no path changes; a temporary project with a plan shows `--policy` refused with the message and the plan and log bytes untouched, while the existing suite proves the other commands unchanged.",
+          "placement": "internal/stele/approval_rules_test.go"
+        }
+      ]
+    },
+    "scn.approvalpolicy.6a5d26d2f0ac": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.6a5d26d2f0ac.unit",
+          "level": "unit",
+          "rationale": "Fact derivation is a pure function of delta specification files; one temporary change with added, modified, and removed requirements gives the counts and byte-stable output on a second run.",
+          "placement": "internal/stele/approval_facts_test.go, beside the plan review composition tests"
+        }
+      ]
+    },
+    "scn.approvalpolicy.c737d6e13a32": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.c737d6e13a32.unit",
+          "level": "unit",
+          "rationale": "Reading a plan, a UI plan, and delta folders from a temporary change needs no outside tool; the test checks each fact and its sorted order.",
+          "placement": "internal/stele/approval_facts_test.go"
+        }
+      ]
+    },
+    "scn.approvalpolicy.be2fc909782d": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.be2fc909782d.unit",
+          "level": "unit",
+          "rationale": "Evaluation is a pure function of facts and configuration; a table of three rules shows the order and the failed condition with limit and actual value.",
+          "placement": "internal/stele/approval_rules_test.go"
+        }
+      ]
+    },
+    "scn.approvalpolicy.bd0f8275bb76": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.bd0f8275bb76.unit",
+          "level": "unit",
+          "rationale": "A pure evaluation case with a nested capability under a `never` path on a segment boundary, and a near-miss path that must not match.",
+          "placement": "internal/stele/approval_rules_test.go"
+        }
+      ]
+    },
+    "scn.approvalpolicy.cff183335ed2": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.cff183335ed2.unit",
+          "level": "unit",
+          "rationale": "Pure evaluation of the default and an explicit `requirementChanges`; two rules over one fact set.",
+          "placement": "internal/stele/approval_rules_test.go"
+        }
+      ]
+    },
+    "scn.approvalpolicy.846069e1cc31": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.846069e1cc31.unit",
+          "level": "unit",
+          "rationale": "The decision service, log writing, committed-config read, and event run in process over a temporary Git repository; the test reads the written log, plan, and printed digest and checks they are byte-stable.",
+          "placement": "internal/stele/approve_policy_test.go, beside the human-only policy tests"
+        },
+        {
+          "id": "scn.approvalpolicy.846069e1cc31.e2e",
+          "level": "e2e",
+          "rationale": "A distinct risk the unit test cannot cover: the built executable must read the committed configuration from Git, run with no terminal and no network, write the same files, and exit with the documented codes; a script or skill runs exactly this binary.",
+          "placement": "tests/cli.test.mts, beside the installed approve checks"
+        }
+      ]
+    },
+    "scn.approvalpolicy.d70bcc2418e4": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.d70bcc2418e4.unit",
+          "level": "unit",
+          "rationale": "The refusal and printed evaluation are in-process command behavior; a temporary repository snapshot before and after shows no file written.",
+          "placement": "internal/stele/approve_policy_test.go"
+        }
+      ]
+    },
+    "scn.approvalpolicy.7a188a1ca925": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.7a188a1ca925.unit",
+          "level": "unit",
+          "rationale": "A temporary Git repository with an uncommitted rule edit, and a directory without Git, are enough to show both refusals and that nothing is written; no remote is involved.",
+          "placement": "internal/stele/approve_policy_test.go"
+        }
+      ]
+    },
+    "scn.approvalpolicy.8cb7946bd7e7": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.8cb7946bd7e7.unit",
+          "level": "unit",
+          "rationale": "A plan edit between showing and approving, and a scenario without planned evidence, run in process over a temporary repository and use the shared digest and plan diagnostics.",
+          "placement": "internal/stele/approve_policy_test.go"
+        }
+      ]
+    },
+    "scn.approvalpolicy.b6bde561cbc0": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.b6bde561cbc0.unit",
+          "level": "unit",
+          "rationale": "Verification over a temporary plan and log is a pure function of the files and the configuration; an added modified requirement shows `PLAN_POLICY_NOT_MET` while the old digests still match.",
+          "placement": "internal/stele/approval_policy_test.go"
+        }
+      ]
+    },
+    "scn.approvalpolicy.43625fcbe918": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.43625fcbe918.unit",
+          "level": "unit",
+          "rationale": "Verification of an edited `via`, an edited decision, and a missing decision needs only files; one case per edit.",
+          "placement": "internal/stele/approval_policy_test.go"
+        }
+      ]
+    },
+    "scn.approvalpolicy.1b6b0691189b": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.1b6b0691189b.unit",
+          "level": "unit",
+          "rationale": "Changing a limit and removing a rule between two verification runs over one temporary repository shows the change in verification and that re-approval works.",
+          "placement": "internal/stele/approval_policy_test.go"
+        }
+      ]
+    },
+    "scn.approvalpolicy.f44c400a7cb9": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.f44c400a7cb9.unit",
+          "level": "unit",
+          "rationale": "The human-only gates and the verification diagnostic are in-process functions; a temporary project shows exit `2`, no write, and the diagnostic for an edited approval.",
+          "placement": "internal/stele/approve_policy_test.go"
+        }
+      ]
+    },
+    "scn.approvalpolicy.43cecd38b603": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.43cecd38b603.unit",
+          "level": "unit",
+          "rationale": "In-process runs over a temporary project show the policy approval recorded and the agent paths still refused with their present messages.",
+          "placement": "internal/stele/approve_policy_test.go"
+        },
+        {
+          "id": "scn.approvalpolicy.43cecd38b603.e2e",
+          "level": "e2e",
+          "rationale": "A distinct risk: the whole path a skill uses through the real executable with no terminal in a human-only project, from the refused agent flags to a clean `stele verify --stage proposal`; only the built binary shows the policy gate and the opt-in agree end to end.",
+          "placement": "tests/cli.test.mts, beside the installed approve checks"
+        }
+      ]
+    },
+    "scn.approvalpolicy.6b943e909811": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.6b943e909811.unit",
+          "level": "unit",
+          "rationale": "The archive and review gates are in-process functions over a temporary repository; the test shows the same diagnostics as for a human-approved plan.",
+          "placement": "internal/stele/archive_test.go, beside the archive gate tests"
+        },
+        {
+          "id": "scn.approvalpolicy.6b943e909811.e2e",
+          "level": "e2e",
+          "rationale": "A distinct risk the unit test cannot cover: the whole flow from policy approval through implementation verification to a refused and then accepted `stele archive` with the installed executable, which is the guarantee that the human gates survive the shortcut.",
+          "placement": "tests/cli.test.mts, beside the installed archive checks"
+        }
+      ]
+    },
+    "scn.approvalpolicy.a9e1a2f678ea": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.a9e1a2f678ea.unit",
+          "level": "unit",
+          "rationale": "Each writer and each validator is an in-process function; table cases for review record, UI mapping approval, archive, and hand-edited files check refusal and invalidity.",
+          "placement": "internal/stele/approve_policy_test.go"
+        }
+      ]
+    },
+    "scn.approvalpolicy.a97f754338a1": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.a97f754338a1.unit",
+          "level": "unit",
+          "rationale": "The audit is a pure function of the log and the configuration; one policy and one `cli` decision, plus a removed rule, show the listing and the `not-met` state.",
+          "placement": "internal/stele/approvals_test.go, beside the audit tests"
+        }
+      ]
+    },
+    "scn.approvalpolicy.00f57130c3e4": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.00f57130c3e4.unit",
+          "level": "unit",
+          "rationale": "The summary, the plan review snapshot, and the implementation snapshot are composed in process; digests with and without a policy are compared byte for byte.",
+          "placement": "internal/stele/approve_summary_test.go, beside the summary tests, and internal/stele/review_plan_test.go"
+        }
+      ]
+    },
+    "scn.approvalpolicy.b5c7dcec29fa": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.b5c7dcec29fa.unit",
+          "level": "unit",
+          "rationale": "The event writer and the request opening run in process over a temporary repository with each flag and the project default; the test reads the event and request files.",
+          "placement": "internal/stele/events_decisions_test.go, beside the start intent tests (from agent-events)"
+        }
+      ]
+    },
+    "scn.approvalpolicy.b6f765a2ecd4": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.b6f765a2ecd4.unit",
+          "level": "unit",
+          "rationale": "The feed computes `approvalCurrent` from verification state in process; an edited plan in a temporary repository shows the flag change and no other effect.",
+          "placement": "internal/stele/events_decisions_test.go"
+        }
+      ]
+    },
+    "scn.approvalpolicy.f02f63bf8be3": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.f02f63bf8be3.unit",
+          "level": "unit",
+          "rationale": "Evaluating three advisory states over one temporary change in process and comparing results and written bytes needs no model and no outside tool.",
+          "placement": "internal/stele/approval_rules_test.go"
+        }
+      ]
+    },
+    "scn.approvalpolicy.f6d72fc424dc": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.f6d72fc424dc.unit",
+          "level": "unit",
+          "rationale": "The skill is an embedded template; `stele init` into a temporary project and a text check of the installed file is enough, as for the other skill-step requirements.",
+          "placement": "internal/stele/init_test.go, beside the installed skill tests"
+        }
+      ]
+    }
+  }
+}
