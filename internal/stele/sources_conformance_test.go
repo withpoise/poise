@@ -28,7 +28,7 @@ func localSourceCases(t *testing.T) string {
 	writeFixture(t, directory, "pages/found/case.json", `{"description":"A page resolves",`+
 		`"request":{"protocolVersion":1,"operation":"resolve","source":"docs","options":{},"locators":["alpha"]},`+
 		`"expect":{"exitCode":0,"response":{"protocolVersion":1,"adapter":{"name":"x","version":"1"},"results":[`+
-		`{"locator":"alpha","title":"Page alpha","text":"Rent split","url":"https://docs.example.com/alpha",`+
+		`{"locator":"alpha","title":"Page alpha","text":"Hold rule","url":"https://docs.example.com/alpha",`+
 		`"version":"v-alpha"}]}}}`)
 	writeFixture(t, directory, "pages/missing/case.json", `{"description":"A missing page is not found",`+
 		`"request":{"protocolVersion":1,"operation":"resolve","source":"docs","options":{},"locators":["nope"]},`+
@@ -48,7 +48,7 @@ func runSourceConformanceCommand(t *testing.T, arguments ...string) (int, string
 // @verifies scn.specsources.161d85a82fff.unit
 func TestSourceConformancePassesAConformingAdapterAndNamesDifferences(t *testing.T) {
 	cases := localSourceCases(t)
-	command, _ := useSourceStub(t, "replay", map[string]string{"alpha": "Rent split"})
+	command, _ := useSourceStub(t, "replay", map[string]string{"alpha": "Hold rule"})
 	code, _, stderr := runSourceConformanceCommand(t, "--fixtures", canonicalSourceFixtures(t), "--cases", cases,
 		"--json", "--")
 	if code != 2 || !strings.Contains(stderr, "usage") {
@@ -63,7 +63,7 @@ func TestSourceConformancePassesAConformingAdapterAndNamesDifferences(t *testing
 		len(result.Cases) != 8 || result.Adapter.Name != "stele-source-stub" {
 		t.Fatalf("conformance = %d, %q, %q", code, stdout, stderr)
 	}
-	useSourceStub(t, "rename", map[string]string{"alpha": "Rent split"})
+	useSourceStub(t, "rename", map[string]string{"alpha": "Hold rule"})
 	code, stdout, _ = runSourceConformanceCommand(t, append([]string{
 		"--fixtures", canonicalSourceFixtures(t),
 		"--cases", cases, "--",

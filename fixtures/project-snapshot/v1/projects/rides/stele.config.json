@@ -1,0 +1,18 @@
+{
+  "sources": {
+    "legacy": {
+      "title": "Legacy Rails app",
+      "adapter": "recorded"
+    },
+    "linear": {
+      "adapter": "recorded"
+    },
+    "notion": {
+      "title": "Rides Notion",
+      "adapter": "recorded"
+    },
+    "refactor": {
+      "title": "Abandoned refactor branch"
+    }
+  }
+}

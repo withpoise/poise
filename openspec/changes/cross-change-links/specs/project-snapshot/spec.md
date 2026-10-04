@@ -9,5 +9,5 @@ Every change of the project snapshot SHALL carry `dependsOn` and `dependedOnBy`,
 #### Scenario: Show which change waits for which
 Verification-ID: scn.projectsnapshot.55679897ec14
 
-- **WHEN** a project snapshot is composed for a project whose active change `admin-charges` relies on two requirements of the active change `charges`, and its outline is composed from the same state
-- **THEN** `admin-charges` carries `dependsOn` with `charges`, the stage `charges` has in the snapshot, and both links, `charges` carries `dependedOnBy` with `admin-charges` and the same links, neither stage nor `blockedBy` differs from a project without the links, and the outline carries the same lists and the same digest
+- **WHEN** a project snapshot is composed for a project whose active change `downstream` relies on two requirements of the active change `upstream`, and its outline is composed from the same state
+- **THEN** `downstream` carries `dependsOn` with `upstream`, the stage `upstream` has in the snapshot, and both links, `upstream` carries `dependedOnBy` with `downstream` and the same links, neither stage nor `blockedBy` differs from a project without the links, and the outline carries the same lists and the same digest

@@ -11,17 +11,17 @@ import (
 func driftProject(t *testing.T, texts map[string]string) (root, legacy string, command []string) {
 	t.Helper()
 	command, _ = useSourceStub(t, "replay", texts)
-	legacy, revision := gitSourceRepository(t, map[string]string{"rent.rb": "one\ntwo\nthree\nfour\n"})
+	legacy, revision := gitSourceRepository(t, map[string]string{"hold.rb": "one\ntwo\nthree\nfour\n"})
 	root = fixtureRoot(t)
 	sourceConfigJSON(t, root, map[string]any{
 		"notion": map[string]any{"adapter": "command", "command": command},
 		"legacy": map[string]any{"adapter": "git", "repository": relativeTo(t, root, legacy), "revision": revision},
 	}, "")
-	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: notion prd notion:prd",
+	writeFixture(t, root, "openspec/changes/hold/proposal.md", sourceProposal("- Source: notion prd notion:prd",
 		"- Source: notion gone notion:gone"))
-	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(
-		[]string{"<!-- source: legacy rent.rb#L1-L2 legacy:rent.rb#L1-L2 -->"},
-		[]string{"<!-- source: legacy rent.rb#L3 legacy:rent.rb#L3 -->"}))
+	writeFixture(t, root, "openspec/changes/hold/specs/holds/spec.md", sourceSpecV2(
+		[]string{"<!-- source: legacy hold.rb#L1-L2 legacy:hold.rb#L1-L2 -->"},
+		[]string{"<!-- source: legacy hold.rb#L3 legacy:hold.rb#L3 -->"}))
 	return root, legacy, command
 }
 
@@ -33,9 +33,9 @@ func TestRefreshRecordsDriftWhenSourcesChange(t *testing.T) {
 	if code, stdout, stderr := runSources(t, "", "resolve", "--root", root); code != 0 {
 		t.Fatalf("resolve = %d, %q, %q", code, stdout, stderr)
 	}
-	specification := readTestFile(t, root, "openspec/changes/split/specs/rent/spec.md")
-	proposal := readTestFile(t, root, "openspec/changes/split/proposal.md")
-	moved := commitSourceFiles(t, legacy, map[string]string{"rent.rb": "one\ntwo\nTHREE\nfour\n"})
+	specification := readTestFile(t, root, "openspec/changes/hold/specs/holds/spec.md")
+	proposal := readTestFile(t, root, "openspec/changes/hold/proposal.md")
+	moved := commitSourceFiles(t, legacy, map[string]string{"hold.rb": "one\ntwo\nTHREE\nfour\n"})
 	old := readLock(t, root).Entries[0].Version
 	writeFixture(t, root, "stele.config.json", strings.Replace(config, old, moved, 1))
 	useSourceStub(t, "replay", map[string]string{"prd": "Split by income.", "gone": "!not-found"})
@@ -55,16 +55,16 @@ func TestRefreshRecordsDriftWhenSourcesChange(t *testing.T) {
 	if gone := lockEntry(t, lock, "notion", "gone"); gone.Drift == nil || gone.Drift.Status != driftMissing {
 		t.Fatalf("gone entry = %#v", gone)
 	}
-	changed := lockEntry(t, lock, "legacy", "rent.rb#L3")
+	changed := lockEntry(t, lock, "legacy", "hold.rb#L3")
 	if changed.Version != old || changed.Drift == nil || changed.Drift.Version != moved {
 		t.Fatalf("changed range = %#v", changed)
 	}
-	if unchanged := lockEntry(t, lock, "legacy", "rent.rb#L1-L2"); unchanged.Version != moved ||
+	if unchanged := lockEntry(t, lock, "legacy", "hold.rb#L1-L2"); unchanged.Version != moved ||
 		unchanged.Drift != nil {
 		t.Fatalf("unchanged range = %#v", unchanged)
 	}
-	if readTestFile(t, root, "openspec/changes/split/specs/rent/spec.md") != specification ||
-		readTestFile(t, root, "openspec/changes/split/proposal.md") != proposal {
+	if readTestFile(t, root, "openspec/changes/hold/specs/holds/spec.md") != specification ||
+		readTestFile(t, root, "openspec/changes/hold/proposal.md") != proposal {
 		t.Fatal("refresh edited a specification or proposal")
 	}
 	found := changeSourceFindings(t, root)
@@ -104,7 +104,7 @@ func TestAcceptDriftAfterCheckingTheSpecification(t *testing.T) {
 	command, _ := useSourceStub(t, "replay", map[string]string{"3f2a9c": "Old.", "gone": "Old.", "same": "Same."})
 	root := commandSourceProject(t, command, "3f2a9c", "gone", "same")
 	sourceConfigJSON(t, root, map[string]any{"notion": map[string]any{"adapter": "command", "command": command}}, "")
-	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: notion 3f2a9c notion:3f2a9c",
+	writeFixture(t, root, "openspec/changes/hold/proposal.md", sourceProposal("- Source: notion 3f2a9c notion:3f2a9c",
 		"- Source: notion gone notion:gone", "- Source: notion same notion:same"))
 	if code, _, _ := runSources(t, "", "resolve", "--root", root); code != 0 {
 		t.Fatal("resolve failed")
@@ -163,7 +163,7 @@ func TestRefreshCoversEveryKindOfSource(t *testing.T) {
 		"notes": map[string]any{"adapter": "recorded"},
 		"down":  map[string]any{"adapter": "command", "command": []string{"down"}},
 	}, "")
-	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: docs alpha docs:alpha",
+	writeFixture(t, root, "openspec/changes/hold/proposal.md", sourceProposal("- Source: docs alpha docs:alpha",
 		"- Source: notes n1 notes:n1", "- Source: down d1 down:d1"))
 	if code, _, _ := runSources(t, recordedPage, "record", "notes", "n1", "--root", root); code != 0 {
 		t.Fatal("record failed")
@@ -216,14 +216,14 @@ func TestRefreshMovesUnreadableGitRanges(t *testing.T) {
 		t.Fatal("resolve failed")
 	}
 	old := readLock(t, root).Entries[0].Version
-	moved := commitSourceFiles(t, legacy, map[string]string{"rent.rb": "one\n"})
+	moved := commitSourceFiles(t, legacy, map[string]string{"hold.rb": "one\n"})
 	writeFixture(t, root, "stele.config.json", strings.Replace(config, old, moved, 1))
 	code, stdout, _ := runSources(t, "", "refresh", "--source", "legacy", "--root", root, "--json")
 	result := sourceResultJSON(t, stdout)
 	if code != 1 || len(result.Drifted) != 2 {
 		t.Fatalf("refresh = %d, %#v", code, result)
 	}
-	if entry := lockEntry(t, readLock(t, root), "legacy", "rent.rb#L3"); entry.Drift == nil ||
+	if entry := lockEntry(t, readLock(t, root), "legacy", "hold.rb#L3"); entry.Drift == nil ||
 		entry.Drift.Status != driftMissing || !strings.Contains(entry.Drift.Message, "fewer than 3") {
 		t.Fatalf("entry = %#v", entry)
 	}

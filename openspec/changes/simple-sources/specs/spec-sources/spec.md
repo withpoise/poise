@@ -28,25 +28,25 @@ Source findings SHALL be specification findings, so `--target` never hides them.
 #### Scenario: Read references in both specification formats
 Verification-ID: scn.specsources.e4e5b278cff1
 
-- **WHEN** the same change is verified once in format version 1 and once in version 2, where a requirement's metadata block holds its ID, a link, a `Targets:` line, and the references `notion BIL-001`, `refactor fee_type (schema/billing/fee-config.ts)`, and `legacy rent split legacy:app/models/rent.rb#L10-L42`, and one of its scenarios holds the reference `none`, and the version 2 files write each metadata line as its comment
-- **THEN** both runs read the same references in line order, the second with the reference `fee_type (schema/billing/fee-config.ts)` and no resolve part and the third with the reference `rent split` and the locator `app/models/rent.rb#L10-L42`, report the same findings and requirement and scenario texts, compute the same approval digests as for the change without the references, OpenSpec strict validation passes, and archiving the change with the bundled OpenSpec keeps every reference directly below its heading
+- **WHEN** the same change is verified once in format version 1 and once in version 2, where a requirement's metadata block holds its ID, a link, a `Targets:` line, and the references `notion REF-001`, `refactor item_kind (schema/kinds.ts)`, and `legacy some rule legacy:src/a.rb#L10-L42`, and one of its scenarios holds the reference `none`, and the version 2 files write each metadata line as its comment
+- **THEN** both runs read the same references in line order, the second with the reference `item_kind (schema/kinds.ts)` and no resolve part and the third with the reference `some rule` and the locator `src/a.rb#L10-L42`, report the same findings and requirement and scenario texts, compute the same approval digests as for the change without the references, OpenSpec strict validation passes, and archiving the change with the bundled OpenSpec keeps every reference directly below its heading
 
 #### Scenario: Reject malformed references
 Verification-ID: scn.specsources.54e161fd996e
 
-- **WHEN** one scenario holds the references `notion`, `BIL-001, BIL-002`, `notion BIL-001 https://`, `legacy rent split legacy:`, and `notion BIL-001` twice
+- **WHEN** one scenario holds the references `notion`, `REF-001, REF-002`, `notion REF-001 https://`, `legacy some rule legacy:`, and `notion REF-001` twice
 - **THEN** verification reports `SOURCE_REF_MALFORMED` for the first four lines and the second repeated line, each with its file and line, and fails
 
 #### Scenario: Convert references between the two forms
 Verification-ID: scn.specsources.68c011533a0d
 
-- **WHEN** `stele ids --migrate` converts a version 1 delta spec whose requirement holds the visible source line with the value `legacy rent split legacy:app/models/rent.rb#L10-L42`
-- **THEN** the line becomes `<!-- source: legacy rent split legacy:app/models/rent.rb#L10-L42 -->` on the same line with its line ending, every other byte is unchanged, and verification reads the same reference
+- **WHEN** `stele ids --migrate` converts a version 1 delta spec whose requirement holds the visible source line with the value `legacy some rule legacy:src/a.rb#L10-L42`
+- **THEN** the line becomes `<!-- source: legacy some rule legacy:src/a.rb#L10-L42 -->` on the same line with its line ending, every other byte is unchanged, and verification reads the same reference
 
 #### Scenario: Recognize the resolve part
 Verification-ID: scn.specsources.319acd1ab6a6
-- **WHEN** a scenario holds the references `notion BIL-001 https://www.notion.so/acme/BIL-001-3f2a9c`, `notion BIL-002 notion:3f2a9c`, `notion https://www.notion.so/acme/BIL-003`, `notion meeting note:pricing`, `linear ENG-412 notion:3f2a9c`, `notion glossary "Fee type"`, and `refactor fee_type (schema/billing/fee-config.ts)`
-- **THEN** the first has the reference `BIL-001` and the link as its resolve part, the second the reference `BIL-002` and the locator `3f2a9c`, and the others no resolve part and the references `https://www.notion.so/acme/BIL-003`, `meeting note:pricing`, `ENG-412 notion:3f2a9c`, `glossary "Fee type"`, and `fee_type (schema/billing/fee-config.ts)`, and verification reports no malformed reference
+- **WHEN** a scenario holds the references `notion REF-001 https://www.notion.so/acme/REF-001-3f2a9c`, `notion REF-002 notion:3f2a9c`, `notion https://www.notion.so/acme/REF-003`, `notion meeting note:pricing`, `linear ENG-412 notion:3f2a9c`, `notion glossary "Term"`, and `refactor item_kind (schema/kinds.ts)`
+- **THEN** the first has the reference `REF-001` and the link as its resolve part, the second the reference `REF-002` and the locator `3f2a9c`, and the others no resolve part and the references `https://www.notion.so/acme/REF-003`, `meeting note:pricing`, `ENG-412 notion:3f2a9c`, `glossary "Term"`, and `item_kind (schema/kinds.ts)`, and verification reports no malformed reference
 
 #### Scenario: Give an assumption a reason
 Verification-ID: scn.specsources.ca5acc1672b0
@@ -55,13 +55,13 @@ Verification-ID: scn.specsources.ca5acc1672b0
 
 #### Scenario: Warn about source lines in prose
 Verification-ID: scn.specsources.7c17d02a1baf
-- **WHEN** a requirement's body text is followed by the lines `Source: BIL-001, BIL-002, glossary "Fee type"` and `Source: notion BIL-003`, and verification runs
-- **THEN** it reports `SOURCE_REF_MISPLACED` as a warning for each line with its file and line, the first message shows the line rewritten as `Source: <source> BIL-001, BIL-002, glossary "Fee type"` and the second as `Source: notion BIL-003`, both lines stay part of the requirement's text, and verification passes
+- **WHEN** a requirement's body text is followed by the lines `Source: REF-001, REF-002, glossary "Term"` and `Source: notion REF-003`, and verification runs
+- **THEN** it reports `SOURCE_REF_MISPLACED` as a warning for each line with its file and line, the first message shows the line rewritten as `Source: <source> REF-001, REF-002, glossary "Term"` and the second as `Source: notion REF-003`, both lines stay part of the requirement's text, and verification passes
 
 #### Scenario: Accept the deprecated relations with a warning
 Verification-ID: scn.specsources.6583cb157502
-- **WHEN** a scenario holds the references `legacy app/models/rent.rb#L10-L42 contradicts`, `notion BIL-001 https://www.notion.so/acme/BIL-001 dropped`, `none assumption`, and `notion contradicts`
-- **THEN** the first has the reference `app/models/rent.rb#L10-L42` and no resolve part, the second the reference `BIL-001` and the link, the third is `none` without a reason, each of the three with a `SOURCE_REF_DEPRECATED` warning showing its line rewritten, the fourth has the reference `contradicts` and no warning, and verification passes
+- **WHEN** a scenario holds the references `legacy src/a.rb#L10-L42 contradicts`, `notion REF-001 https://www.notion.so/acme/REF-001 dropped`, `none assumption`, and `notion contradicts`
+- **THEN** the first has the reference `src/a.rb#L10-L42` and no resolve part, the second the reference `REF-001` and the link, the third is `none` without a reason, each of the three with a `SOURCE_REF_DEPRECATED` warning showing its line rewritten, the fourth has the reference `contradicts` and no warning, and verification passes
 
 ### Requirement: Reference the sources of a change in its proposal
 Verification-ID: req.specsources.1afc3ec53695
@@ -71,7 +71,7 @@ A change's `proposal.md` MAY have a `## Sources` section: the lines after a leve
 #### Scenario: Apply a change's sources to its behavior
 Verification-ID: scn.specsources.1980f6ff755c
 
-- **WHEN** a proposal's `## Sources` section holds a prose line, `- Source: linear ENG-412`, `<!-- source: notion BIL-001 https://www.notion.so/acme/BIL-001 -->`, and `- Source: notion pricing page notion:3f2a9c`, the change's delta spec adds one requirement and modifies another, and the lock has an entry for the locator `3f2a9c` of `notion`, a `recorded` source
+- **WHEN** a proposal's `## Sources` section holds a prose line, `- Source: linear ENG-412`, `<!-- source: notion REF-001 https://www.notion.so/acme/REF-001 -->`, and `- Source: notion pricing page notion:3f2a9c`, the change's delta spec adds one requirement and modifies another, and the lock has an entry for the locator `3f2a9c` of `notion`, a `recorded` source
 - **THEN** the change has the three change-level references in line order, each applies to every requirement and scenario of the change, the prose line is no reference, OpenSpec strict validation passes, and verification reports no source finding
 
 #### Scenario: Report a malformed change-level reference
@@ -105,21 +105,21 @@ Verification-ID: scn.specsources.f2e6c089417a
 
 #### Scenario: Attribute behavior without registering sources
 Verification-ID: scn.specsources.97e54e62d47e
-- **WHEN** a project without `sources` has specifications that reference `notion BIL-001` and `refactor fee_type (schema/billing/fee-config.ts)` and no lock, and then the configuration declares only `notion` as `{"title": "Product Notion"}`
+- **WHEN** a project without `sources` has specifications that reference `notion REF-001` and `refactor item_kind (schema/kinds.ts)` and no lock, and then the configuration declares only `notion` as `{"title": "Product Notion"}`
 - **THEN** the first verification reports no source finding and reads no lock, the project snapshot gives both references without `sourceTitle`, and after the configuration change the snapshot gives the `notion` reference the `sourceTitle` `Product Notion` and verification reports one `SOURCE_UNKNOWN` warning, for `refactor`, and passes
 
 ### Requirement: Resolve Git sources at a pinned revision
 Verification-ID: req.specsources.c325666c5961
 
-A `git` source SHALL resolve the locator of a reference's resolve part, such as `legacy:app/models/rent.rb#L10-L42`, when the locator has the form `<path>`, `<path>#L<start>`, or `<path>#L<start>-L<end>`, where the path is repository-relative after percent-decoding, has no empty, `.`, or `..` segment, and does not start with `/`, `start` is at least `1`, and `end` is not below `start`. The path SHALL name a regular file of at most 1 MiB of UTF-8 text without NUL bytes in the commit `revision`, and the lines SHALL exist in it. The resolved text SHALL be the exact bytes of the selected lines including their line endings, or of the whole file without a line range; the title SHALL be the path followed by `:<start>` or `:<start>-<end>` when a range is given; the version SHALL be the revision; the adapter SHALL be named `git` with version `1`; and the URL SHALL be the `browse` template with `{revision}`, `{path}`, and `{lines}` replaced, where `{lines}` is `#L<start>`, `#L<start>-L<end>`, or empty, and absent without a template. A repository given by URL SHALL be fetched at the revision into `.stele/cache/sources/<name>.git` by `stele sources resolve` and `stele sources refresh` only.
+A `git` source SHALL resolve the locator of a reference's resolve part, such as `legacy:src/a.rb#L10-L42`, when the locator has the form `<path>`, `<path>#L<start>`, or `<path>#L<start>-L<end>`, where the path is repository-relative after percent-decoding, has no empty, `.`, or `..` segment, and does not start with `/`, `start` is at least `1`, and `end` is not below `start`. The path SHALL name a regular file of at most 1 MiB of UTF-8 text without NUL bytes in the commit `revision`, and the lines SHALL exist in it. The resolved text SHALL be the exact bytes of the selected lines including their line endings, or of the whole file without a line range; the title SHALL be the path followed by `:<start>` or `:<start>-<end>` when a range is given; the version SHALL be the revision; the adapter SHALL be named `git` with version `1`; and the URL SHALL be the `browse` template with `{revision}`, `{path}`, and `{lines}` replaced, where `{lines}` is `#L<start>`, `#L<start>-L<end>`, or empty, and absent without a template. A repository given by URL SHALL be fetched at the revision into `.stele/cache/sources/<name>.git` by `stele sources resolve` and `stele sources refresh` only.
 
 Verification SHALL check every lock entry of a `git` source that a reference in its scope uses against the entry's own version, reading only the local repository or cache and never the network. It SHALL report `SOURCE_LOCATOR_UNRESOLVED` as an error when the path or lines do not resolve at that version, and `SOURCE_LOCK_MISMATCH` as an error when the resolved text's digest differs from the entry's digest. When the repository or the version is not available locally, it SHALL report one `SOURCE_REPOSITORY_UNAVAILABLE` warning for the source, naming `stele sources resolve`, and SHALL still check the entries against the lock alone.
 
 #### Scenario: Resolve a legacy codebase and an abandoned branch
 Verification-ID: scn.specsources.d790aea6bc2b
 
-- **WHEN** the source `legacy` is a sibling repository pinned at commit `A` with a `browse` template, the source `refactor` is the project's own repository pinned at the last commit `B` of an abandoned branch, and `stele sources resolve` runs for the references `legacy rent split legacy:app/models/rent.rb#L10-L12` and `refactor split helper refactor:lib/split.ts`
-- **THEN** the lock records, under the locators `app/models/rent.rb#L10-L12` and `lib/split.ts`, the exact bytes of lines 10 to 12 with their line endings and the whole of `lib/split.ts` as excerpts, their `sha256:` digests, the titles `app/models/rent.rb:10-12` and `lib/split.ts`, the versions `A` and `B`, and the expanded URL for the first only, and later commits to either repository change neither the lock nor the verification result
+- **WHEN** the source `legacy` is a sibling repository pinned at commit `A` with a `browse` template, the source `refactor` is the project's own repository pinned at the last commit `B` of an abandoned branch, and `stele sources resolve` runs for the references `legacy some rule legacy:src/a.rb#L10-L12` and `refactor helper refactor:lib/b.ts`
+- **THEN** the lock records, under the locators `src/a.rb#L10-L12` and `lib/b.ts`, the exact bytes of lines 10 to 12 with their line endings and the whole of `lib/b.ts` as excerpts, their `sha256:` digests, the titles `src/a.rb:10-12` and `lib/b.ts`, the versions `A` and `B`, and the expanded URL for the first only, and later commits to either repository change neither the lock nor the verification result
 
 #### Scenario: Refuse a locator that does not resolve
 Verification-ID: scn.specsources.5876f181f3c8
@@ -145,7 +145,7 @@ Verification SHALL read only the lock and Git and SHALL NOT start an adapter. It
 #### Scenario: Fill the lock and change nothing on a second run
 Verification-ID: scn.specsources.348220ff7a15
 
-- **WHEN** `stele sources resolve` runs in a project whose lock has an entry still in use, an entry no reference uses any more, and no entry for the new reference `notion BIL-004 notion:7a6b5c` of an active change's delta spec, whose specifications also hold references without a resolve part and with links, and then runs again
+- **WHEN** `stele sources resolve` runs in a project whose lock has an entry still in use, an entry no reference uses any more, and no entry for the new reference `notion REF-004 notion:7a6b5c` of an active change's delta spec, whose specifications also hold references without a resolve part and with links, and then runs again
 - **THEN** the first run adds the entry for `7a6b5c`, removes the unused one, keeps the other byte for byte, adds nothing for the references without a locator, reports both changes, and exits with code `0`, and the second run writes nothing and exits with code `0`
 
 #### Scenario: Verify references against the lock alone
@@ -163,7 +163,7 @@ The `requireSources` field of `stele.config.json` SHALL be `off`, `warn`, or `er
 Verification-ID: scn.specsources.a81b95630d06
 
 - **WHEN** a change adds a requirement with two scenarios, the requirement and one scenario have no reference, the other scenario has `none`, and its proposal has no `## Sources` section, and verification runs under `warn` and then under `error`
-- **THEN** both runs report `SOURCE_MISSING` for the requirement and the scenario without a reference, the first as warnings with exit code `0` and the second as errors with exit code `1`, and a third run under `error` after the reference `notion BIL-001`, without a resolve part, is added to the proposal's `## Sources` section reports no `SOURCE_MISSING`
+- **THEN** both runs report `SOURCE_MISSING` for the requirement and the scenario without a reference, the first as warnings with exit code `0` and the second as errors with exit code `1`, and a third run under `error` after the reference `notion REF-001`, without a resolve part, is added to the proposal's `## Sources` section reports no `SOURCE_MISSING`
 
 ### Requirement: Guide agents to cite what they read
 Verification-ID: req.specsources.5feb257a1c4c
@@ -185,10 +185,10 @@ A reference SHALL be resolved only through its resolve part. A reference without
 
 #### Scenario: Link a reference without locking it
 Verification-ID: scn.specsources.7b2e2f4fa03e
-- **WHEN** `notion` is a `recorded` source, a scenario holds the references `notion BIL-001 https://www.notion.so/acme/BIL-001-3f2a9c` and `notion BIL-002`, the project has no lock, and `stele sources resolve`, `stele sources refresh`, and verification run
+- **WHEN** `notion` is a `recorded` source, a scenario holds the references `notion REF-001 https://www.notion.so/acme/REF-001-3f2a9c` and `notion REF-002`, the project has no lock, and `stele sources resolve`, `stele sources refresh`, and verification run
 - **THEN** no lock file is written, verification reports no source finding, and the review snapshot gives the first reference the link as its `url` and neither reference `resolved` or `unresolved`
 
 #### Scenario: Warn about a locator that no adapter resolves
 Verification-ID: scn.specsources.53408fc84281
-- **WHEN** the configuration declares `notion` with only a title and a scenario references `notion BIL-001 notion:3f2a9c`, and a project without `sources` has a scenario that references `jira PROJ-12 jira:PROJ-12`
+- **WHEN** the configuration declares `notion` with only a title and a scenario references `notion REF-001 notion:3f2a9c`, and a project without `sources` has a scenario that references `jira PROJ-12 jira:PROJ-12`
 - **THEN** each verification reports one `SOURCE_NO_ADAPTER` warning naming the source and the line, no `SOURCE_UNRESOLVED` and no `SOURCE_UNKNOWN`, and passes, and `stele sources resolve` writes no lock entry

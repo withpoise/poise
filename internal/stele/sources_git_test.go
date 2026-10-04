@@ -7,7 +7,8 @@ import (
 	"testing"
 )
 
-const rentRuby = "class Rent\n  def split(tenants)\n    total / tenants\n  end\n\n  def round\n    2\n  end\nend\n" +
+const reservationRuby = "class Hold\n  def hold(days)\n    reserved_on + days\n  end\n\n  def release\n    2\n  end\n" +
+	"end\n" +
 	"# 10\n  def first\n  end\n# 13\n"
 
 // gitSourceProject writes a project beside a legacy repository: the project
@@ -23,10 +24,10 @@ func gitSourceProject(t *testing.T) (root, legacy, legacyRevision, refactorRevis
 		}
 		fixtureGit(t, directory, "init", "--quiet", "--initial-branch=main")
 	}
-	legacyRevision = commitSourceFiles(t, legacy, map[string]string{"app/models/rent.rb": rentRuby})
+	legacyRevision = commitSourceFiles(t, legacy, map[string]string{"app/models/hold.rb": reservationRuby})
 	commitSourceFiles(t, root, map[string]string{"README.md": "app\n"})
 	fixtureGit(t, root, "switch", "--quiet", "-c", "refactor")
-	refactorRevision = commitSourceFiles(t, root, map[string]string{"lib/split.ts": "export const split = 2;\n"})
+	refactorRevision = commitSourceFiles(t, root, map[string]string{"lib/hold.ts": "export const hold = 2;\n"})
 	fixtureGit(t, root, "switch", "--quiet", "main")
 	sourceConfigJSON(t, root, map[string]any{
 		"legacy": map[string]any{
@@ -35,10 +36,10 @@ func gitSourceProject(t *testing.T) (root, legacy, legacyRevision, refactorRevis
 		},
 		"refactor": map[string]any{"adapter": "git", "repository": ".", "revision": refactorRevision},
 	}, "")
-	writeFixture(t, root, "openspec/changes/split/proposal.md",
-		sourceProposal("- Source: refactor split helper refactor:lib/split.ts"))
-	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(
-		[]string{"<!-- source: legacy rent split legacy:app/models/rent.rb#L10-L12 -->"}, nil))
+	writeFixture(t, root, "openspec/changes/hold/proposal.md",
+		sourceProposal("- Source: refactor hold helper refactor:lib/hold.ts"))
+	writeFixture(t, root, "openspec/changes/hold/specs/holds/spec.md", sourceSpecV2(
+		[]string{"<!-- source: legacy reserve rule legacy:app/models/hold.rb#L10-L12 -->"}, nil))
 	return root, legacy, legacyRevision, refactorRevision
 }
 
@@ -51,7 +52,7 @@ func changeSourceFindings(t *testing.T, root string) []Diagnostic {
 		t.Fatal(err)
 	}
 	registry, _ := parseSourceRegistry(config.Sources, config.RequireSources)
-	parsed, err := parseScopeSpecs(root, verificationScope{changeID: "split", sources: registry})
+	parsed, err := parseScopeSpecs(root, verificationScope{changeID: "hold", sources: registry})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -73,22 +74,22 @@ func TestResolveALegacyCodebaseAndAnAbandonedBranch(t *testing.T) {
 		t.Fatalf("resolve = %d, %q, %q", code, stdout, stderr)
 	}
 	lock := readLock(t, root)
-	ranged := lockEntry(t, lock, "legacy", "app/models/rent.rb#L10-L12")
+	ranged := lockEntry(t, lock, "legacy", "app/models/hold.rb#L10-L12")
 	if ranged.Excerpt.Text != "# 10\n  def first\n  end\n" ||
 		ranged.Digest != sourceDigest("# 10\n  def first\n  end\n") ||
-		ranged.Title != "app/models/rent.rb:10-12" || ranged.Version != legacyRevision ||
-		ranged.URL != "https://git.example.com/legacy/blob/"+legacyRevision+"/app/models/rent.rb#L10-L12" ||
+		ranged.Title != "app/models/hold.rb:10-12" || ranged.Version != legacyRevision ||
+		ranged.URL != "https://git.example.com/legacy/blob/"+legacyRevision+"/app/models/hold.rb#L10-L12" ||
 		ranged.Adapter != gitSourceAdapter {
 		t.Fatalf("legacy entry = %#v", ranged)
 	}
-	whole := lockEntry(t, lock, "refactor", "lib/split.ts")
-	if whole.Excerpt.Text != "export const split = 2;\n" || whole.Title != "lib/split.ts" ||
+	whole := lockEntry(t, lock, "refactor", "lib/hold.ts")
+	if whole.Excerpt.Text != "export const hold = 2;\n" || whole.Title != "lib/hold.ts" ||
 		whole.Version != refactorRevision || whole.URL != "" {
 		t.Fatalf("refactor entry = %#v", whole)
 	}
 	before := readTestFile(t, root, sourceLockFile)
-	commitSourceFiles(t, legacy, map[string]string{"app/models/rent.rb": "class Rent\nend\n"})
-	commitSourceFiles(t, root, map[string]string{"lib/split.ts": "export const split = 3;\n"})
+	commitSourceFiles(t, legacy, map[string]string{"app/models/hold.rb": "class Hold\nend\n"})
+	commitSourceFiles(t, root, map[string]string{"lib/hold.ts": "export const hold = 3;\n"})
 	if code, stdout, _ := runSources(t, "", "resolve", "--root", root); code != 0 ||
 		readTestFile(t, root, sourceLockFile) != before || !strings.Contains(stdout, "the lock is unchanged") {
 		t.Fatalf("a later commit changed the lock: %d %q", code, stdout)
@@ -101,10 +102,10 @@ func TestResolveALegacyCodebaseAndAnAbandonedBranch(t *testing.T) {
 // @verifies scn.specsources.5876f181f3c8.integration
 func TestLocatorsThatDoNotResolveAreRefused(t *testing.T) {
 	root, _, legacyRevision, _ := gitSourceProject(t)
-	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(
+	writeFixture(t, root, "openspec/changes/hold/specs/holds/spec.md", sourceSpecV2(
 		[]string{
 			"<!-- source: legacy app/models/missing.rb legacy:app/models/missing.rb -->",
-			"<!-- source: legacy app/models/rent.rb#L90-L95 legacy:app/models/rent.rb#L90-L95 -->",
+			"<!-- source: legacy app/models/hold.rb#L90-L95 legacy:app/models/hold.rb#L90-L95 -->",
 			"<!-- source: legacy ../secrets.yml legacy:../secrets.yml -->",
 		}, nil))
 	code, stdout, _ := runSources(t, "", "resolve", "--root", root, "--json")
@@ -123,22 +124,22 @@ func TestLocatorsThatDoNotResolveAreRefused(t *testing.T) {
 			t.Fatalf("reasons %q lack %q", reasons, reason)
 		}
 	}
-	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(
-		[]string{"<!-- source: legacy rent split legacy:app/models/rent.rb#L10-L12 -->"}, nil))
-	writeFixture(t, root, "openspec/changes/split/proposal.md", "## Why\n\nSplit.\n")
+	writeFixture(t, root, "openspec/changes/hold/specs/holds/spec.md", sourceSpecV2(
+		[]string{"<!-- source: legacy reserve rule legacy:app/models/hold.rb#L10-L12 -->"}, nil))
+	writeFixture(t, root, "openspec/changes/hold/proposal.md", "## Why\n\nSplit.\n")
 	lock := SourceLock{SchemaVersion: 1, Entries: []SourceLockEntry{lockEntryOf(
-		sourceConfig{Name: "legacy"}, "app/models/rent.rb#L10-L12", gitSourceAdapter,
-		resolvedContent{Title: "rent", Version: legacyRevision, Text: "x"})}}
-	lock.Entries[0].Locator = "app/models/rent.rb#L10-L12"
+		sourceConfig{Name: "legacy"}, "app/models/hold.rb#L10-L12", gitSourceAdapter,
+		resolvedContent{Title: "reservation", Version: legacyRevision, Text: "x"})}}
+	lock.Entries[0].Locator = "app/models/hold.rb#L10-L12"
 	if err := writeSourceLock(root, lock); err != nil {
 		t.Fatal(err)
 	}
-	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(
-		[]string{"<!-- source: legacy rent split legacy:app/models/rent.rb#L10-L12 -->"}, nil))
-	edited := strings.Replace(readTestFile(t, root, sourceLockFile), "rent.rb#L10-L12", "rent.rb#L90-L92", 2)
+	writeFixture(t, root, "openspec/changes/hold/specs/holds/spec.md", sourceSpecV2(
+		[]string{"<!-- source: legacy reserve rule legacy:app/models/hold.rb#L10-L12 -->"}, nil))
+	edited := strings.Replace(readTestFile(t, root, sourceLockFile), "hold.rb#L10-L12", "hold.rb#L90-L92", 2)
 	writeFixture(t, root, sourceLockFile, edited)
-	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(
-		[]string{"<!-- source: legacy app/models/rent.rb#L90-L92 legacy:app/models/rent.rb#L90-L92 -->"}, nil))
+	writeFixture(t, root, "openspec/changes/hold/specs/holds/spec.md", sourceSpecV2(
+		[]string{"<!-- source: legacy app/models/hold.rb#L90-L92 legacy:app/models/hold.rb#L90-L92 -->"}, nil))
 	found := changeSourceFindings(t, root)
 	if len(found) != 1 || found[0].Code != "SOURCE_LOCATOR_UNRESOLVED" || !strings.Contains(found[0].Message,
 		"fewer than 92") {
@@ -149,7 +150,7 @@ func TestLocatorsThatDoNotResolveAreRefused(t *testing.T) {
 // @verifies scn.specsources.fb8d77c34c67.integration
 func TestTheLockIsCheckedOffline(t *testing.T) {
 	root, legacy, _, _ := gitSourceProject(t)
-	writeFixture(t, root, "openspec/changes/split/proposal.md", "## Why\n\nSplit.\n")
+	writeFixture(t, root, "openspec/changes/hold/proposal.md", "## Why\n\nSplit.\n")
 	if code, stdout, stderr := runSources(t, "", "resolve", "--root", root); code != 0 {
 		t.Fatalf("resolve = %d, %q, %q", code, stdout, stderr)
 	}
@@ -178,11 +179,11 @@ func TestGitSourcesGivenByURLAreFetchedIntoTheCache(t *testing.T) {
 	sourceConfigJSON(t, root, map[string]any{"rules": map[string]any{
 		"adapter": "git", "repository": "file://" + remote, "revision": revision,
 	}}, "")
-	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal(
+	writeFixture(t, root, "openspec/changes/hold/proposal.md", sourceProposal(
 		"- Source: rules docs/rules.md#L2 rules:docs/rules.md#L2", "- Source: rules docs rules:docs",
 		"- Source: rules bin.dat rules:bin.dat", "- Source: rules docs/rules.md#L3x rules:docs/rules.md#L3x",
 		"- Source: rules %zz rules:%zz", "- Source: rules docs/rules.md#L2-L1 rules:docs/rules.md#L2-L1"))
-	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil, nil))
+	writeFixture(t, root, "openspec/changes/hold/specs/holds/spec.md", sourceSpecV2(nil, nil))
 	code, stdout, _ := runSources(t, "", "resolve", "--root", root, "--json")
 	result := sourceResultJSON(t, stdout)
 	if code != 1 || len(result.Added) != 1 || len(result.Unresolved) != 5 {
@@ -199,7 +200,7 @@ func TestGitSourcesGivenByURLAreFetchedIntoTheCache(t *testing.T) {
 	if err := os.RemoveAll(filepath.Join(root, ".stele")); err != nil {
 		t.Fatal(err)
 	}
-	writeFixture(t, root, "openspec/changes/split/proposal.md",
+	writeFixture(t, root, "openspec/changes/hold/proposal.md",
 		sourceProposal("- Source: rules docs/rules.md#L2 rules:docs/rules.md#L2"))
 	if code, stdout, stderr := runSources(t, "", "resolve", "--root", root); code != 0 {
 		t.Fatalf("resolve = %d, %q, %q", code, stdout, stderr)
@@ -214,9 +215,9 @@ func TestGitSourceFetchFailuresAreReported(t *testing.T) {
 	sourceConfigJSON(t, root, map[string]any{"rules": map[string]any{
 		"adapter": "git", "repository": "file://" + filepath.Join(root, "missing"), "revision": sourceTestRevision,
 	}}, "")
-	writeFixture(t, root, "openspec/changes/split/proposal.md",
+	writeFixture(t, root, "openspec/changes/hold/proposal.md",
 		sourceProposal("- Source: rules docs/rules.md rules:docs/rules.md"))
-	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil, nil))
+	writeFixture(t, root, "openspec/changes/hold/specs/holds/spec.md", sourceSpecV2(nil, nil))
 	code, stdout, _ := runSources(t, "", "resolve", "--root", root, "--json")
 	if result := sourceResultJSON(t, stdout); code != 1 || len(result.Unresolved) != 1 ||
 		!strings.Contains(result.Unresolved[0].Problem, "fetch") {
@@ -235,8 +236,8 @@ func TestGitSourceFetchFailuresAreReported(t *testing.T) {
 	sourceConfigJSON(t, blocked, map[string]any{"rules": map[string]any{
 		"adapter": "git", "repository": "file://" + remote, "revision": sourceTestRevision,
 	}}, "")
-	writeFixture(t, blocked, "openspec/changes/split/proposal.md", sourceProposal("- Source: rules a.md rules:a.md"))
-	writeFixture(t, blocked, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil, nil))
+	writeFixture(t, blocked, "openspec/changes/hold/proposal.md", sourceProposal("- Source: rules a.md rules:a.md"))
+	writeFixture(t, blocked, "openspec/changes/hold/specs/holds/spec.md", sourceSpecV2(nil, nil))
 	writeFixture(t, blocked, ".stele", "not a directory\n")
 	code, stdout, _ = runSources(t, "", "resolve", "--root", blocked, "--json")
 	if result := sourceResultJSON(t, stdout); code != 1 || len(result.Unresolved) != 1 {

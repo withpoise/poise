@@ -9,5 +9,5 @@ Each entry of the project snapshot's `folders` SHALL carry `changes`: one `{ "ch
 #### Scenario: Show the changes that fill in planned and specified folders
 Verification-ID: scn.projectsnapshot.eb9008c47518
 
-- **WHEN** a project snapshot and its outline are composed for a project with the planned folders `domain/charges/charge-types` and `domain/charges/discounts` and the specified folder `catalog`, where the active change `charges` adds `domain/charges/charge-types`, the active change `pricing` adds the same capability and modifies `catalog`, and no change touches `domain/charges/discounts` or the folder `domain/charges`
-- **THEN** `domain/charges/charge-types` lists `charges` and then `pricing`, each with its stage in the snapshot, `catalog` lists `pricing`, `domain/charges/discounts`, `domain/charges`, and `.` carry no `changes`, every folder keeps its `planned` value, and the outline carries the same lists and digest
+- **WHEN** a project snapshot and its outline are composed for a project with the planned folders `group/first` and `group/second` and the specified folder `other`, where the active change `upstream` adds `group/first`, the active change `sibling` adds the same capability and modifies `catalog`, and no change touches `group/second` or the folder `group`
+- **THEN** `group/first` lists `upstream` and then `sibling`, each with its stage in the snapshot, `other` lists `sibling`, `group/second`, `group`, and `.` carry no `changes`, every folder keeps its `planned` value, and the outline carries the same lists and digest

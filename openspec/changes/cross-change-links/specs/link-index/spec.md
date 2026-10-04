@@ -9,5 +9,5 @@ A `reliesOn` entry of a change's requirement whose link resolves to another acti
 #### Scenario: Index and review a dependency in both directions
 Verification-ID: scn.linkindex.b1ce96f42277
 
-- **WHEN** `stele index` runs for `admin-charges` and for `charges`, and plan-phase reviews of both are composed, where a requirement of `admin-charges` relies on a requirement that only `charges` declares and the proposal of `admin-charges` names `charges` in `## Depends on`
-- **THEN** the `admin-charges` index lists the link as `linked` with scope `charges`, the `charges` index lists the `admin-charges` requirement in the relied-on requirement's `reliedOnBy` with scope `admin-charges`, the `admin-charges` review carries `dependsOn` with `charges`, its stage, the one link, and `declared: true`, and the `charges` review carries `dependedOnBy` with `admin-charges`, its stage, and the same link
+- **WHEN** `stele index` runs for `downstream` and for `upstream`, and plan-phase reviews of both are composed, where a requirement of `downstream` relies on a requirement that only `upstream` declares and the proposal of `downstream` names `upstream` in `## Depends on`
+- **THEN** the `downstream` index lists the link as `linked` with scope `upstream`, the `upstream` index lists the `downstream` requirement in the relied-on requirement's `reliedOnBy` with scope `downstream`, the `downstream` review carries `dependsOn` with `upstream`, its stage, the one link, and `declared: true`, and the `upstream` review carries `dependedOnBy` with `downstream`, its stage, and the same link

@@ -32,19 +32,19 @@ A value is `<source> <reference> [<resolve>]`. The last token is the resolve par
 
 | Value | Reference | Resolve part |
 |---|---|---|
-| `notion BIL-001` | `BIL-001` | none |
-| `notion BIL-001 https://www.notion.so/acme/BIL-001-3f2a9c` | `BIL-001` | link |
-| `notion BIL-001 notion:3f2a9c` | `BIL-001` | locator `3f2a9c` |
-| `legacy rent split legacy:app/models/rent.rb#L10-L42` | `rent split` | locator `app/models/rent.rb#L10-L42` |
-| `refactor fee_type (schema/billing/fee-config.ts)` | `fee_type (schema/billing/fee-config.ts)` | none |
-| `notion glossary "Fee type"` | `glossary "Fee type"` | none |
-| `notion https://www.notion.so/acme/BIL-003` | the URL (two tokens) | none |
+| `notion REF-001` | `REF-001` | none |
+| `notion REF-001 https://www.notion.so/acme/REF-001-3f2a9c` | `REF-001` | link |
+| `notion REF-001 notion:3f2a9c` | `REF-001` | locator `3f2a9c` |
+| `legacy some rule legacy:src/a.rb#L10-L42` | `some rule` | locator `src/a.rb#L10-L42` |
+| `refactor item_kind (schema/kinds.ts)` | `item_kind (schema/kinds.ts)` | none |
+| `notion glossary "Term"` | `glossary "Term"` | none |
+| `notion https://www.notion.so/acme/REF-003` | the URL (two tokens) | none |
 | `notion meeting note:pricing` | `meeting note:pricing` | none (`note` is not the source) |
 | `linear ENG-412 notion:3f2a9c` | `ENG-412 notion:3f2a9c` | none (another source's prefix) |
 | `none inferred from the legacy admin UI` | reason `inferred from the legacy admin UI` | never (`none` is never resolved) |
 | `none see https://example.com/admin` | reason `see https://example.com/admin` | never |
-| `notion BIL-001 https://` | | malformed: a link without a host |
-| `legacy rent split legacy:` | | malformed: an empty locator |
+| `notion REF-001 https://` | | malformed: a link without a host |
+| `legacy some rule legacy:` | | malformed: an empty locator |
 
 - *Alternative: any `<scheme>:` or `<scheme>@` token, as the brief suggested.* Free text often ends in `word:word`, such as `note:pricing`, so references would silently gain a resolve part. Restricting the scheme to the schemes of configured adapters fixes that but makes the split depend on the configuration: adding an adapter would change the reference text of existing lines.
 - *Alternative: an explicit delimiter, such as `<https://…>` or ` | `.* This is unambiguous, but it adds punctuation to learn, and in a version 1 file a `<…>` token can be swallowed as HTML by a Markdown renderer.
@@ -68,7 +68,7 @@ Attribution needs no registry. A registry with `{ "title": "…" }` gives a disp
 
 The relation was the hardest part to write correctly and rarely carried information a reviewer did not get from the requirement text. A deliberate difference from a source belongs in the requirement, where it is approved. `Source: none` keeps the one relation that mattered, an explicit assumption, and may carry a free-text reason (`Source: none inferred from the legacy admin UI`) that snapshots show as the assumption's `note`. Every token after `none` belongs to the reason, so `none` never has a resolve part.
 
-Until Stele 0.1.0, a trailing relation word and `none assumption` are read with a `SOURCE_REF_DEPRECATED` warning that shows the rewritten line. The relation word is removed before the resolve part is recognized, so `notion BIL-001 https://… dropped` still has its link. A two-token value is never shortened, so `notion contradicts` is the reference `contradicts`.
+Until Stele 0.1.0, a trailing relation word and `none assumption` are read with a `SOURCE_REF_DEPRECATED` warning that shows the rewritten line. The relation word is removed before the resolve part is recognized, so `notion REF-001 https://… dropped` still has its link. A two-token value is never shortened, so `notion contradicts` is the reference `contradicts`.
 
 - *Alternative: reject relation words immediately.* rc.18 is a candidate that shipped hours earlier, but an error would repeat what the first real project hit.
 - *Alternative: keep the words as reference text.* Silent: `contradicts` would read as part of the cited name.
@@ -77,22 +77,22 @@ A change-level `dropped` reference no longer applies to nothing. During the wind
 
 ### D5. A misplaced line warns and shows its rewrite
 
-`SOURCE_REF_MISPLACED` becomes a warning. The line stays in the requirement's text, as it does today, so approval digests do not change when a project upgrades. The message shows the line as it should be written below the heading, prefixing `<source>` when the value does not start with a source name: `Source: <source> BIL-001, BIL-002, glossary "Fee type"`.
+`SOURCE_REF_MISPLACED` becomes a warning. The line stays in the requirement's text, as it does today, so approval digests do not change when a project upgrades. The message shows the line as it should be written below the heading, prefixing `<source>` when the value does not start with a source name: `Source: <source> REF-001, REF-002, glossary "Term"`.
 
 - *Alternative: read a misplaced line as a reference.* That would remove it from the text and change approval digests on upgrade, and the value often has no source name.
 
-`Refactor:` lines are not source lines and stay text; the sources guide shows them rewritten as `Source: refactor fee_type (schema/billing/fee-config.ts)`.
+`Refactor:` lines are not source lines and stay text; the sources guide shows them rewritten as `Source: refactor item_kind (schema/kinds.ts)`.
 
 ### D6. The snapshot reference is reshaped without aliases
 
 ```json
-{ "source": "legacy", "sourceTitle": "Legacy Rails app", "reference": "rent split",
-  "resolve": "legacy:app/models/rent.rb#L10-L42", "url": "https://github.com/acme/legacy/blob/4f2a…/app/models/rent.rb#L10-L42",
-  "resolved": { "title": "app/models/rent.rb:10-42", "version": "4f2a…", "digest": "sha256:…",
+{ "source": "legacy", "sourceTitle": "Legacy Rails app", "reference": "some rule",
+  "resolve": "legacy:src/a.rb#L10-L42", "url": "https://github.com/acme/legacy/blob/4f2a…/src/a.rb#L10-L42",
+  "resolved": { "title": "src/a.rb:10-42", "version": "4f2a…", "digest": "sha256:…",
                 "drift": { "status": "changed", "observedAt": "2026-10-03T07:00:00Z" } } }
 ```
 
-An attribution-only reference is `{ "source": "notion", "reference": "BIL-001" }`, `none` with a reason is `{ "source": "none", "note": "inferred from the legacy admin UI" }`, a link adds `resolve` and `url`, and a locator without a lock entry has `"unresolved": true`. `sourceCoverage` lists references with their resolve parts and holders, per source name used or configured. `sourceEntries` in the review snapshot is the lock's own shape and does not change.
+An attribution-only reference is `{ "source": "notion", "reference": "REF-001" }`, `none` with a reason is `{ "source": "none", "note": "inferred from the legacy admin UI" }`, a link adds `resolve` and `url`, and a locator without a lock entry has `"unresolved": true`. `sourceCoverage` lists references with their resolve parts and holders, per source name used or configured. `sourceEntries` in the review snapshot is the lock's own shape and does not change.
 
 - *Alternative: keep `locator`, `relation`, and the flat fields as deprecated aliases.* No released renderer reads them: the pinned renderer predates rc.18. Aliases would put two shapes in every digest for a reader that does not exist.
 
@@ -100,7 +100,7 @@ Snapshot schema versions stay at 1, because every source field is still optional
 
 ## Risks / Trade-offs
 
-- **rc.18 resolved references become attribution.** `legacy app/models/rent.rb#L10-L42` is now a reference without a resolve part, and the next `stele sources resolve` prunes its lock entry. The changelog and the guide show the rewrite `legacy rent split legacy:app/models/rent.rb#L10-L42`, which keeps the same lock key. Open question 3 asks whether verification should also warn while the old entry exists.
+- **rc.18 resolved references become attribution.** `legacy src/a.rb#L10-L42` is now a reference without a resolve part, and the next `stele sources resolve` prunes its lock entry. The changelog and the guide show the rewrite `legacy some rule legacy:src/a.rb#L10-L42`, which keeps the same lock key. Open question 3 asks whether verification should also warn while the old entry exists.
 - **A reference that ends in `<source>:…` gains a resolve part.** For `notion see notion:pricing`, `pricing` becomes a locator. This is rare, it is what the author most likely meant, and `SOURCE_NO_ADAPTER` makes it visible when nothing can resolve it.
 - **Warnings instead of errors.** Unknown names and misplaced lines no longer fail checks. A project that wants a gate keeps `requireSources: error` for missing references; a stricter gate for these warnings is not part of this change.
 - **The deprecation window ends at 0.1.0.** After that, relation words are reference text. The warning names the version.

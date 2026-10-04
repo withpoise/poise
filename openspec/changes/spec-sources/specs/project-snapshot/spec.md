@@ -11,8 +11,8 @@ A requirement's `lineage` SHALL list, in archive order, every archived change th
 #### Scenario: Trace a requirement through two archived changes
 Verification-ID: scn.projectsnapshot.069e6635f50b
 
-- **WHEN** archived change `rent-split` adds a requirement with scenarios `S1` and `S2`, and the later archived change `rent-rounding` modifies the requirement, changes the text of `S2`, adds `S3`, and keeps `S1` unchanged, and each proposal has one change-level reference
-- **THEN** the requirement's lineage is `rent-split` `added` then `rent-rounding` `modified`, each with its folder, date, and resolved reference, `S1` lists only `rent-split`, `S2` lists `rent-split` `added` and `rent-rounding` `modified`, and `S3` lists only `rent-rounding` `added`
+- **WHEN** archived change `first-change` adds a requirement with scenarios `S1` and `S2`, and the later archived change `second-change` modifies the requirement, changes the text of `S2`, adds `S3`, and keeps `S1` unchanged, and each proposal has one change-level reference
+- **THEN** the requirement's lineage is `first-change` `added` then `second-change` `modified`, each with its folder, date, and resolved reference, `S1` lists only `first-change`, `S2` lists `first-change` `added` and `second-change` `modified`, and `S3` lists only `second-change` `added`
 
 #### Scenario: Keep the lineage of a renamed requirement
 Verification-ID: scn.projectsnapshot.f0ba740e560f
@@ -36,11 +36,11 @@ The complete snapshot SHALL carry `sourceCoverage`: one entry per configured sou
 #### Scenario: Show an archived change's sources on the current specification
 Verification-ID: scn.projectsnapshot.3299dedcca61
 
-- **WHEN** an active change, whose proposal's `## Sources` section references a Linear issue and a Notion page and whose added scenario references `legacy app/models/rent.rb#L10-L42 contradicts`, is resolved, archived with `stele archive`, and `stele project --json` runs
+- **WHEN** an active change, whose proposal's `## Sources` section references a Linear issue and a Notion page and whose added scenario references `legacy src/a.rb#L10-L42 contradicts`, is resolved, archived with `stele archive`, and `stele project --json` runs
 - **THEN** the current requirement's lineage names the archived change, its folder, date, and both proposal references with their titles and URLs from the lock, and the scenario's `sources` lists the legacy reference with relation `contradicts`, its title, and its digest, without any excerpt text
 
 #### Scenario: Cover the referenced locators of each source
 Verification-ID: scn.projectsnapshot.1a639227cfcf
 
-- **WHEN** two current requirements reference different ranges of `app/models/rent.rb` in the `legacy` source, an archived change's proposal references a Notion page whose entry has `changed` drift, and an active change's scenario references a Notion page without a lock entry
+- **WHEN** two current requirements reference different ranges of `src/a.rb` in the `legacy` source, an archived change's proposal references a Notion page whose entry has `changed` drift, and an active change's scenario references a Notion page without a lock entry
 - **THEN** `sourceCoverage` lists `legacy` with its revision and both locators with the requirement that references each, and `notion` with the drifted page referenced by the archived change and the unresolved page referenced by the scenario, the project attention lists one `source-drift` item of class `staleness` for the drifted page, pointing to the current requirements whose lineage names the archived change, while no stage or verdict changes, and an outline composed from the same state has no `sourceCoverage`, the same attention, and the same digest

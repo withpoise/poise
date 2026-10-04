@@ -18,13 +18,13 @@ Unlike the README text, `purpose` and `purposeTruncated` SHALL be carried by the
 #### Scenario: Show a planned folder's summary on every page
 Verification-ID: scn.projectsnapshot.b1480c31f02e
 
-- **WHEN** the planned folder `domain/fees/fee-types` has a README holding the heading `# domain/fees/fee-types`, the blockquote `> Placeholder. Not specified yet.`, an HTML comment, a paragraph written over two lines, and a `## Sources` heading with a list, the specified folder `catalog` has a README with a paragraph and a `spec.md` with a `## Purpose` section, and the complete snapshot, the outline, and a page for `catalog` are composed
-- **THEN** all three give `domain/fees/fee-types` the paragraph's two lines joined by a line feed as its `purpose` without `purposeTruncated`, give the `catalog` folder its README paragraph as `purpose` while the `catalog` capability keeps the text of its `## Purpose` section, and carry the same digest
+- **WHEN** the planned folder `group/capability-six` has a README holding the heading `# group/capability-six`, the blockquote `> Placeholder. Not specified yet.`, an HTML comment, a paragraph written over two lines, and a `## Sources` heading with a list, the specified folder `other` has a README with a paragraph and a `spec.md` with a `## Purpose` section, and the complete snapshot, the outline, and a page for `other` are composed
+- **THEN** all three give `group/capability-six` the paragraph's two lines joined by a line feed as its `purpose` without `purposeTruncated`, give the `other` folder its README paragraph as `purpose` while the `other` capability keeps the text of its `## Purpose` section, and carry the same digest
 
 #### Scenario: Find no purpose where a README has no paragraph
 Verification-ID: scn.projectsnapshot.996527ecb230
 
-- **WHEN** the folders of a project have READMEs holding, in turn, only a heading and a list; a fenced code block with a sentence inside and a table; the setext heading `Charges` underlined with `=======`; a sentence indented by four spaces; and an HTML comment over three lines with a sentence inside
+- **WHEN** the folders of a project have READMEs holding, in turn, only a heading and a list; a fenced code block with a sentence inside and a table; the setext heading `Heading` underlined with `=======`; a sentence indented by four spaces; and an HTML comment over three lines with a sentence inside
 - **THEN** no folder carries `purpose` or `purposeTruncated`, and every folder entry equals the one composed without this change
 
 #### Scenario: Bound a long purpose
@@ -43,5 +43,5 @@ Outline and capability pages SHALL carry `reliedOnBy` as the complete snapshot d
 #### Scenario: Navigate between a screen and the capabilities it relies on
 Verification-ID: scn.projectsnapshot.401a4f9c8ca1
 
-- **WHEN** a project snapshot is composed for a project where a current requirement of `apps/admin/accounts/fees-and-budgets` relies on the capability `domain/fees/recurring-fees`, whose specification has a `## Purpose` section, and on the planned folder `domain/fees/ledger-codes`, whose README has a paragraph, and the active change `admin-fees` adds a requirement that relies on `domain/fees/recurring-fees`
-- **THEN** the current requirement's `reliesOnCapabilities` lists both paths in line order as `linked`, the first with its `## Purpose` text and the second as planned with its README purpose, the `domain/fees/recurring-fees` capability's `reliedOnBy` lists the current requirement with scope `specs` and then the change's requirement with scope `admin-fees`, the `domain/fees/ledger-codes` folder's `reliedOnBy` lists the current requirement, neither requirement has a requirement-level `reliesOn` or `reliedOnBy`, and an outline composed from the same state carries both `reliedOnBy` lists and the same digest
+- **WHEN** a project snapshot is composed for a project where a current requirement of `apps/admin/screen-one` relies on the capability `group/capability-one`, whose specification has a `## Purpose` section, and on the planned folder `group/capability-two`, whose README has a paragraph, and the active change `app-change` adds a requirement that relies on `group/capability-one`
+- **THEN** the current requirement's `reliesOnCapabilities` lists both paths in line order as `linked`, the first with its `## Purpose` text and the second as planned with its README purpose, the `group/capability-one` capability's `reliedOnBy` lists the current requirement with scope `specs` and then the change's requirement with scope `app-change`, the `group/capability-two` folder's `reliedOnBy` lists the current requirement, neither requirement has a requirement-level `reliesOn` or `reliedOnBy`, and an outline composed from the same state carries both `reliedOnBy` lists and the same digest

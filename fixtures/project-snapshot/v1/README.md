@@ -1,7 +1,7 @@
 # Canonical `ProjectSnapshotV1` fixtures
 
 These snapshots are composed by Stele's real project composer from the
-committed `projects/bookshop` and `projects/rentals` fixture projects, as
+committed `projects/bookshop` and `projects/rides` fixture projects, as
 `fixture.json` scripts them.
 They are the shared contract between open Stele and every project browser,
 and they ship in the `@jensvansteen/stele-spec` package.
@@ -24,13 +24,13 @@ and they ship in the `@jensvansteen/stele-spec` package.
   carries `dependedOnBy`, each with the other's stage and the link.
 - `project-outline.json`: the outline page of the same state.
 - `project-capability.json`: the `catalog` page of the same state.
-- `project-sources.json`: the complete snapshot of `rentals`, a project that
+- `project-sources.json`: the complete snapshot of `rides`, a project that
   uses sources. Its requirement's `lineage` names the archived change that
   added it and the later one that modified it, each with its proposal
   `sources`, resolved through a locator or shown as a link; its scenarios list
   only the changes that shaped them, one with a locator reference of its own
   and its `note`, and one with a `none` reference and its note; the active change
-  `weekly-rent` is `pending`, with an attribution-only proposal reference and a
+  `night-surge` is `pending`, with an attribution-only proposal reference and a
   source that has only a title; `sourceCoverage` lists every reference per
   source; and a drifted proposal source adds a `source-drift` attention item.
 

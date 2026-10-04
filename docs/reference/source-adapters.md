@@ -1,6 +1,6 @@
 # Source adapters
 
-A source adapter resolves the locators of one configured [source](/guide/sources), such as Notion pages or Linear issues, for `stele sources resolve` and `stele sources refresh`. A locator is the text after `<source>:` in a reference's resolve part: `notion BIL-001 notion:3f2a9c` asks the `notion` source's adapter for `3f2a9c`. References without a resolve part, and links, never reach an adapter. Stele itself resolves Git sources; every other kind of source goes through an adapter that speaks the source adapter protocol, or is recorded with `stele sources record`. Verification never runs an adapter: it reads the committed lock.
+A source adapter resolves the locators of one configured [source](/guide/sources), such as Notion pages or Linear issues, for `stele sources resolve` and `stele sources refresh`. A locator is the text after `<source>:` in a reference's resolve part: `notion BOOK-001 notion:3f2a9c` asks the `notion` source's adapter for `3f2a9c`. References without a resolve part, and links, never reach an adapter. Stele itself resolves Git sources; every other kind of source goes through an adapter that speaks the source adapter protocol, or is recorded with `stele sources record`. Verification never runs an adapter: it reads the committed lock.
 
 The schemas and canonical conformance cases ship in the package under `fixtures/source-adapter/v1/`.
 
@@ -61,7 +61,7 @@ The response names the described adapter and has one result per locator, in the 
   "protocolVersion": 1,
   "adapter": {"name": "stele-source-mcp", "version": "0.1.0"},
   "results": [
-    {"locator": "3f2a9c", "title": "Rent split PRD", "text": "…", "url": "https://www.notion.so/acme/3f2a9c", "version": "2026-09-30T08:12:00Z"},
+    {"locator": "3f2a9c", "title": "Book reservations PRD", "text": "…", "url": "https://www.notion.so/acme/3f2a9c", "version": "2026-09-30T08:12:00Z"},
     {"locator": "7b1e0d", "error": {"code": "not-found", "message": "No page 7b1e0d"}}
   ]
 }
@@ -98,10 +98,10 @@ Stele passes `server`, `tool`, `arguments`, and `result` to the adapter as the r
   "entries": [
     {
       "source": "legacy",
-      "locator": "app/models/rent.rb#L10-L42",
+      "locator": "app/models/hold.rb#L10-L42",
       "adapter": {"name": "git", "version": "1"},
-      "title": "app/models/rent.rb:10-42",
-      "url": "https://github.com/acme/legacy-rails/blob/4f2a…/app/models/rent.rb#L10-L42",
+      "title": "app/models/hold.rb:10-42",
+      "url": "https://github.com/acme/legacy-rails/blob/4f2a…/app/models/hold.rb#L10-L42",
       "version": "4f2a0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b",
       "digest": "sha256:…",
       "excerpt": {"text": "  def split_rent(…)\n…", "truncated": false},
@@ -109,7 +109,7 @@ Stele passes `server`, `tool`, `arguments`, and `result` to the adapter as the r
       "drift": {
         "status": "changed",
         "observedAt": "2026-10-03T07:00:00Z",
-        "title": "app/models/rent.rb:10-42",
+        "title": "app/models/hold.rb:10-42",
         "version": "9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d",
         "digest": "sha256:…",
         "excerpt": {"text": "…", "truncated": false}

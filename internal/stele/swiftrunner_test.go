@@ -121,10 +121,10 @@ func TestSwiftTestsAreNamedByTargetAndTitlePath(t *testing.T) {
 	nested := LanguageTest{Kind: "test", TitlePath: []LanguageTitle{
 		{Title: stringPointer("TotalsTests")},
 		{Title: stringPointer("Discounts")},
-		{Title: stringPointer("appliesCoupon()")},
+		{Title: stringPointer("appliesDeal()")},
 	}}
 	if selector, ok := testSelectorFor(anchorFile{swift: true, swiftTarget: "CartTests"}, nested); !ok ||
-		selector != "CartTests/TotalsTests/Discounts/appliesCoupon()" {
+		selector != "CartTests/TotalsTests/Discounts/appliesDeal()" {
 		t.Fatalf("nested selector = %q", selector)
 	}
 	suite := LanguageTest{Kind: "suite", TitlePath: nested.TitlePath[:1]}

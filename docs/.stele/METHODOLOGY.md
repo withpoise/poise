@@ -469,7 +469,7 @@ Claims are **defined in the table**, not in headings. The table is the canon; th
 | `example` | 99% of cases | `expect(add(2, 3)).toBe(5)` |
 | `property` | Invariants over generated inputs | `fc.assert(fc.property(fc.string(), s => parse(serialize(s)) === s))` |
 | `snapshot` | Generated config, API response | `expect(renderConfig(opts)).toMatchSnapshot()` |
-| `contract` | Subsystem boundary | `pact.between("api", "billing").expects(...)` |
+| `contract` | Subsystem boundary | `pact.between("api", "inventory").expects(...)` |
 | `regression` | A specific bug must never return | `test("bug #4127: empty cart did not throw", ...)` |
 | `performance` | Latency/memory budget | `expect(latencyMs).toBeLessThan(100)` |
 | `stress` | Concurrency, load, races | 1000 parallel writes; assert no lost updates |
@@ -546,7 +546,7 @@ baseline_ref = "stele-baseline-v0"
 
 [strictness]
 "src/legacy/**" = "off"
-"src/billing/**" = "warn"
+"src/inventory/**" = "warn"
 "src/auth/**" = "fail"
 "src/**" = "warn"
 ```

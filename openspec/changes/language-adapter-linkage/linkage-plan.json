@@ -653,10 +653,11 @@
           "placement": "internal/stele/quoted_titles_test.go, where it is today",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-09-30",
-            "digest": "sha256:cb0195b1ef249373a15a96536fe9c71b645acac9db7c1c68e4bba6d0b6adf9be",
+            "date": "2026-10-04",
+            "digest": "sha256:188d010262d1e145eb383d73844f202fdb67869ab3b38630ca006b3ba02cffae",
             "via": "agent-confirmed",
-            "revision": "6e3c15566de1457e41b644ed5ec85bbbd1ac9502"
+            "revision": "2f2e54df727ab3891d51604ebef9f1bb8b6dae69",
+            "decision": "sha256:2286c6ded86ce71a85b4b4e4ce96e5d14ea26aaa5e117bf37866234c8d9241fe"
           }
         }
       ]
@@ -687,10 +688,11 @@
           "placement": "internal/stele/language_anchors_test.go",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-09-30",
-            "digest": "sha256:e9851ee6d459c8c99a7ae16c04aa395255722866e80b6ca482bd9c678e3e0bca",
+            "date": "2026-10-04",
+            "digest": "sha256:103cd5583f11750e2b447ca1db5fa266f44e791fc8e2f6b099901c04b70ad2cc",
             "via": "agent-confirmed",
-            "revision": "6e3c15566de1457e41b644ed5ec85bbbd1ac9502"
+            "revision": "2f2e54df727ab3891d51604ebef9f1bb8b6dae69",
+            "decision": "sha256:2286c6ded86ce71a85b4b4e4ce96e5d14ea26aaa5e117bf37866234c8d9241fe"
           }
         }
       ]
@@ -704,10 +706,11 @@
           "placement": "internal/stele/quoted_titles_test.go, where it is today",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-09-30",
-            "digest": "sha256:83fb566715c2ce0588179e3f0fe537c14cb54f817c5a733924f12fcea85701bd",
+            "date": "2026-10-04",
+            "digest": "sha256:4814ec6726bc8e862b937bde4dee112c9dd12d71271159e7134b9f34271de62b",
             "via": "agent-confirmed",
-            "revision": "6e3c15566de1457e41b644ed5ec85bbbd1ac9502"
+            "revision": "2f2e54df727ab3891d51604ebef9f1bb8b6dae69",
+            "decision": "sha256:2286c6ded86ce71a85b4b4e4ce96e5d14ea26aaa5e117bf37866234c8d9241fe"
           }
         }
       ]

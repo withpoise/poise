@@ -4,7 +4,7 @@
 ### Requirement: Discover specifications by file name
 Verification-ID: req.backend.61e87e5f7061
 
-The OpenSpec backend SHALL treat as a specification only a file named exactly `spec.md` below `openspec/specs/`, below `openspec/changes/<change>/specs/`, or below the `specs/` directory of an archived change. A capability SHALL be the directory path of its `spec.md` relative to that `specs/` directory. Every other file there, including `README.md` and other Markdown files, SHALL NOT be parsed, annotated, given or checked for Verification-IDs, counted as a capability, or listed as a specification artifact of a review. An identity SHALL count as declared only when a specification file declares it. A file directly in a `specs/` directory, such as `openspec/specs/billing.md` or `openspec/specs/spec.md`, SHALL NOT be a specification, because it names no capability.
+The OpenSpec backend SHALL treat as a specification only a file named exactly `spec.md` below `openspec/specs/`, below `openspec/changes/<change>/specs/`, or below the `specs/` directory of an archived change. A capability SHALL be the directory path of its `spec.md` relative to that `specs/` directory. Every other file there, including `README.md` and other Markdown files, SHALL NOT be parsed, annotated, given or checked for Verification-IDs, counted as a capability, or listed as a specification artifact of a review. An identity SHALL count as declared only when a specification file declares it. A file directly in a `specs/` directory, such as `openspec/specs/notes.md` or `openspec/specs/spec.md`, SHALL NOT be a specification, because it names no capability.
 
 #### Scenario: Read only spec.md files as current specifications
 Verification-ID: scn.backend.91d3cf6d3052

@@ -8,7 +8,7 @@ Let a requirement declare that it relies on another requirement, in the same or 
 
 ### Requirement: Declare that a requirement relies on another
 Verification-ID: req.speclinks.cf317d8dc9d6
-A requirement MAY declare that it relies on another requirement with one or more `Relies on:` lines in the metadata block directly below its heading. Each line SHALL name exactly one requirement ID, optionally followed by whitespace and that requirement's title in parentheses, such as `Relies on: <requirement-id> (Charge rent on the first day of the month)`. The metadata block of a requirement heading SHALL hold its `Verification-ID:` line, at most one `Targets:` line, and any number of `Relies on:` lines, in any order, and a `Relies on:` line SHALL NOT end that block. A `Relies on:` line SHALL NOT be part of the requirement's text, so it never enters the index `text` of the requirement, a scenario's text, or an approval digest. Verification SHALL report, as errors:
+A requirement MAY declare that it relies on another requirement with one or more `Relies on:` lines in the metadata block directly below its heading. Each line SHALL name exactly one requirement ID, optionally followed by whitespace and that requirement's title in parentheses, such as `Relies on: <requirement-id> (Title of the requirement)`. The metadata block of a requirement heading SHALL hold its `Verification-ID:` line, at most one `Targets:` line, and any number of `Relies on:` lines, in any order, and a `Relies on:` line SHALL NOT end that block. A `Relies on:` line SHALL NOT be part of the requirement's text, so it never enters the index `text` of the requirement, a scenario's text, or an approval digest. Verification SHALL report, as errors:
 
 - `SPEC_LINK_MALFORMED` for a line whose value is not a requirement ID, such as a scenario or evidence ID, whose title is not closed by a final `)`, that names the requirement's own ID, or that repeats an ID another `Relies on:` line of the same requirement names;
 - `SPEC_LINK_MISPLACED` for a `Relies on:` line outside a requirement heading's metadata block, including one below a scenario heading, because links belong to requirements.
@@ -27,7 +27,7 @@ Verification-ID: scn.speclinks.4d4118940ea4
 
 ### Requirement: Resolve every link
 Verification-ID: req.speclinks.aca53916780c
-Stele SHALL resolve each link against the requirements that its scope declares. For the current specifications, these are the requirements under `openspec/specs`. For a change, these are the change's own requirements together with every current requirement that the change does not remove, so a link to a requirement that the change modifies resolves to the change's version. Links MAY cross capabilities, including nested capability paths such as `domain/billing` and `community/rents`, and MAY cross targets: a requirement of a targeted specification may rely on a requirement of an untargeted or differently targeted specification, and Stele SHALL NOT compare their targets. Links MAY form cycles between different requirements. Verification SHALL report:
+Stele SHALL resolve each link against the requirements that its scope declares. For the current specifications, these are the requirements under `openspec/specs`. For a change, these are the change's own requirements together with every current requirement that the change does not remove, so a link to a requirement that the change modifies resolves to the change's version. Links MAY cross capabilities, including nested capability paths such as `domain/rules` and `apps/web/screen`, and MAY cross targets: a requirement of a targeted specification may rely on a requirement of an untargeted or differently targeted specification, and Stele SHALL NOT compare their targets. Links MAY form cycles between different requirements. Verification SHALL report:
 
 - `SPEC_LINK_UNKNOWN` as an error for a link whose ID no requirement of the scope declares, naming the ID, the file, and the line; when only another active change declares the ID, the message SHALL name that change;
 - `SPEC_LINK_TITLE_STALE` as a warning for a link whose title differs from the relied-on requirement's title after trimming surrounding whitespace, naming the current title.
@@ -36,7 +36,7 @@ Link findings SHALL be specification findings, so `--target` never hides them.
 
 #### Scenario: Resolve links across capabilities and targets
 Verification-ID: scn.speclinks.09272a05a3d6
-- **WHEN** a requirement of `community/rents`, whose specification declares `targets: community, admin`, relies on a requirement of the untargeted `domain/billing` specification, and two requirements of `domain/cash-accounts` rely on each other
+- **WHEN** a requirement of `apps/web/screen`, whose specification declares `targets: web, admin`, relies on a requirement of the untargeted `domain/rules` specification, and two requirements of `domain/state` rely on each other
 - **THEN** every link resolves to its requirement with the requirement's capability path, and verification reports no link diagnostic
 
 #### Scenario: Report a dangling link
@@ -46,7 +46,7 @@ Verification-ID: scn.speclinks.99b0f34c27a6
 
 #### Scenario: Warn about a stale link title
 Verification-ID: scn.speclinks.4d59d0b0d9e8
-- **WHEN** a link carries the title `Charge rent monthly` and the relied-on requirement is titled `Charge rent on the first day of the month`
+- **WHEN** a link carries a title that differs from the title of the relied-on requirement
 - **THEN** verification reports `SPEC_LINK_TITLE_STALE` as a warning naming the current title, and the link still resolves
 
 ### Requirement: Guard relied-on requirements against removal
@@ -55,7 +55,7 @@ When a change removes a requirement under `## REMOVED Requirements`, Stele SHALL
 
 #### Scenario: Reject removing a relied-on requirement
 Verification-ID: scn.speclinks.0e0b59ed27fa
-- **WHEN** a change removes a requirement of `domain/billing` that one requirement of `community/rents` and one of `admin/rents` rely on, and the change touches neither of them
+- **WHEN** a change removes a requirement of `domain/rules` that one requirement of `apps/web/screen` and one of `apps/admin/screen` rely on, and the change touches neither of them
 - **THEN** verification of the change reports two `SPEC_LINK_REMOVED` errors at the removed name, each naming one relying requirement with its title and capability path, and fails
 
 #### Scenario: Accept a removal whose dependents change with it
@@ -69,7 +69,7 @@ A change modifies a relied-on requirement when it declares a requirement whose I
 
 #### Scenario: Report relying requirements across capabilities
 Verification-ID: scn.speclinks.2a97be971cd2
-- **WHEN** the installed `stele verify --change <change>` runs for an otherwise passing change that modifies the text of a `domain/billing` requirement that one requirement of `community/rents` and one of `admin/rents` rely on
+- **WHEN** the installed `stele verify --change <change>` runs for an otherwise passing change that modifies the text of a `domain/rules` requirement that one requirement of `apps/web/screen` and one of `apps/admin/screen` rely on
 - **THEN** the report lists two `SPEC_LINK_UPSTREAM_CHANGED` warnings, each naming one relying requirement with its title and capability path, the JSON document contains the same two warnings, and the command exits with code `0`
 
 #### Scenario: Stay silent for unchanged and updated dependents

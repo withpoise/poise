@@ -13,11 +13,11 @@ func TestJestBatchesAndReports(t *testing.T) {
 	writeFixture(t, root, "stele.config.json", `{"runners":[{"runner":"jest","match":["apps/**/*.test.tsx"]}]}`)
 	writeFixture(t, root, "apps/mobile/package.json", "{}")
 	writeFixture(t, root, "apps/mobile/jest.config.js", "")
-	batch, _, batched := planOne(t, root, "apps/mobile/src/screens/home.test.tsx", "Home shows the rent")
+	batch, _, batched := planOne(t, root, "apps/mobile/src/screens/home.test.tsx", "Home shows the order")
 	batch.report = "/tmp/report.json"
 	want := []string{
 		"npx", "jest", "--runTestsByPath", "src/screens/home.test.tsx", "--testNamePattern",
-		`^(?:Home shows the rent)(?: .*)?$`, "--json", "--outputFile", "/tmp/report.json", "--ci", "--watchAll=false",
+		`^(?:Home shows the order)(?: .*)?$`, "--json", "--outputFile", "/tmp/report.json", "--ci", "--watchAll=false",
 	}
 	if command := batch.command(); !batched || !slices.Equal(command.Args, want) ||
 		command.Dir != filepath.Join(root, "apps", "mobile") {
@@ -26,18 +26,18 @@ func TestJestBatchesAndReports(t *testing.T) {
 
 	report := `{"testResults":[{"name":"ROOT/other.test.ts","message":"","assertionResults":[]},
 		{"name":"ROOT/e2e/a.spec.ts","message":"  ● Home › fails","testExecError":null,"assertionResults":[
-		{"ancestorTitles":["Home"],"title":"shows the rent","status":"passed"},
+		{"ancestorTitles":["Home"],"title":"shows the order","status":"passed"},
 		{"ancestorTitles":["Home"],"title":"fails","status":"failed"},
 		{"ancestorTitles":[],"title":"waits","status":"todo"},
 		{"ancestorTitles":[],"title":"disabled","status":"disabled"}]}]}`
 	results, completed := finishedResults(reportBatch(t, jestRunner, report,
-		"Home shows the rent", "Home fails", "waits", "disabled", "Home", "missing"))
+		"Home shows the order", "Home fails", "waits", "disabled", "Home", "missing"))
 	for name, result := range map[string]exactResult{
-		"Home shows the rent": {passed: true, executed: true},
-		"Home fails":          {executed: true},
-		"waits":               {executed: true, err: errTestSkipped},
-		"disabled":            {executed: true, err: errTestSkipped},
-		"Home":                {executed: true},
+		"Home shows the order": {passed: true, executed: true},
+		"Home fails":           {executed: true},
+		"waits":                {executed: true, err: errTestSkipped},
+		"disabled":             {executed: true, err: errTestSkipped},
+		"Home":                 {executed: true},
 	} {
 		if results[name].result != result {
 			t.Errorf("%s = %#v, want %#v", name, results[name].result, result)

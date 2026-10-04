@@ -9,8 +9,8 @@ The link index SHALL give every requirement that declares capability links, as t
 #### Scenario: Index and review capability links
 Verification-ID: scn.linkindex.3ebb467f1072
 
-- **WHEN** `stele index --change <change>` runs and a plan-phase review is composed for a change whose requirement relies on the current capability `domain/billing`, whose specification has a `## Purpose` section, on the planned folder `domain/loyalty`, whose README has a paragraph, and on the path `domain/unknown`, which nothing declares
-- **THEN** the requirement's `reliesOnCapabilities` lists `domain/billing` as `linked` with scope `specs` and its purpose, `domain/loyalty` as `linked` and planned with its README purpose, and `domain/unknown` as `unknown` without scope or purpose, the requirement has no `reliesOn` field, and the review snapshot gives the requirement the same list
+- **WHEN** `stele index --change <change>` runs and a plan-phase review is composed for a change whose requirement relies on the current capability `domain/rules`, whose specification has a `## Purpose` section, on the planned folder `group/planned`, whose README has a paragraph, and on the path `domain/unknown`, which nothing declares
+- **THEN** the requirement's `reliesOnCapabilities` lists `domain/rules` as `linked` with scope `specs` and its purpose, `group/planned` as `linked` and planned with its README purpose, and `domain/unknown` as `unknown` without scope or purpose, the requirement has no `reliesOn` field, and the review snapshot gives the requirement the same list
 
 #### Scenario: Produce identical output without the new forms
 Verification-ID: scn.linkindex.032df4365423

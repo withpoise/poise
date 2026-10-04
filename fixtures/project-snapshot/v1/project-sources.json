@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "project": {
-    "name": "rentals"
+    "name": "rides"
   },
-  "revision": "6e9c1e73004c5f50f3b3c22be37598ef25bb704b",
+  "revision": "ac775cde5e8b1531464337d57a3d0bff6bba8020",
   "repository": {
     "dirty": true,
-    "inputDigest": "sha256:368d11fff550605d163313062f6feac895f5494eefac1955f2dcae6a9d6740b9"
+    "inputDigest": "sha256:e718734a92875c89f09c6e8ff1bc6be181e971a4cc738558bbc379885cac8bb8"
   },
-  "digest": "sha256:8709d2a3f6213a60f5d37c80510d7e0eddd6ae7976f123c1691e4ba0cbf0d3a5",
+  "digest": "sha256:945e749476ea5725649b27daba68e180009bb9d97bf1f7f32b6930c1c2415ca1",
   "selection": {},
   "capabilities": [
     {
-      "id": "rent",
-      "path": "openspec/specs/rent/spec.md",
-      "purpose": "Split the rent of shared homes between their tenants.",
+      "id": "surge",
+      "path": "openspec/specs/surge/spec.md",
+      "purpose": "Raise the fare of trips that start in a busy zone.",
       "changes": [
-        "weekly-rent"
+        "night-surge"
       ],
       "counts": {
         "requirements": 1,
@@ -33,11 +33,11 @@
       },
       "requirements": [
         {
-          "id": "req.rent.3c4d5e6f7a8b",
-          "title": "Split rent between tenants",
-          "text": "The system SHALL split each month's rent equally between the tenants of a home.",
+          "id": "req.surge.3c4d5e6f7a8b",
+          "title": "Apply the surge to the fare",
+          "text": "The system SHALL multiply the base fare of each trip by the surge of its pickup zone.",
           "source": {
-            "path": "openspec/specs/rent/spec.md",
+            "path": "openspec/specs/surge/spec.md",
             "line": 10
           },
           "linkage": "missing",
@@ -47,8 +47,8 @@
           },
           "lineage": [
             {
-              "changeId": "split-rent",
-              "archivedAs": "2026-09-15-split-rent",
+              "changeId": "surge-pricing",
+              "archivedAs": "2026-09-15-surge-pricing",
               "date": "2026-09-15",
               "kind": "added",
               "sources": [
@@ -57,18 +57,18 @@
                   "reference": "ENG-412",
                   "resolve": "linear:ENG-412",
                   "resolved": {
-                    "title": "Split rent between tenants",
-                    "digest": "sha256:1a23b5a2f0197f40e2702bc0487defed0bdd3c0457f6867b44f02a4429bc009e"
+                    "title": "Surge pricing in busy zones",
+                    "digest": "sha256:e650760bc0077f5d5a9bf57e71cf12832701b885e61ce173a1a1458023c5fae1"
                   }
                 },
                 {
                   "source": "notion",
-                  "sourceTitle": "Rentals Notion",
-                  "reference": "Rent split PRD",
-                  "resolve": "notion:prd-rent-split",
+                  "sourceTitle": "Rides Notion",
+                  "reference": "Surge pricing PRD",
+                  "resolve": "notion:prd-surge-pricing",
                   "resolved": {
-                    "title": "Rent split PRD",
-                    "digest": "sha256:81c4f0b61cc661e26a408ea887a59886b6a3421d30c8c182b2944cd69a0ff06f",
+                    "title": "Surge pricing PRD",
+                    "digest": "sha256:2be4752e21bfb365b6b83aaf6fca0c07a38057fe9b7f80e837f5ff50faf9f1bf",
                     "drift": {
                       "status": "changed",
                       "observedAt": "2026-10-01T07:00:00Z"
@@ -78,8 +78,8 @@
               ]
             },
             {
-              "changeId": "round-rent",
-              "archivedAs": "2026-09-20-round-rent",
+              "changeId": "round-fares",
+              "archivedAs": "2026-09-20-round-fares",
               "date": "2026-09-20",
               "kind": "modified",
               "sources": [
@@ -94,7 +94,7 @@
           ],
           "pending": [
             {
-              "changeId": "weekly-rent",
+              "changeId": "night-surge",
               "kind": "modified",
               "sources": [
                 {
@@ -106,21 +106,21 @@
           ],
           "scenarios": [
             {
-              "id": "scn.rent.4d5e6f7a8b9c",
-              "title": "Split between two tenants",
-              "text": "- **WHEN** a rent of 1000.00 is split between two tenants\n- **THEN** each tenant pays 500.00",
+              "id": "scn.surge.4d5e6f7a8b9c",
+              "title": "Multiply the fare",
+              "text": "- **WHEN** a trip with a base fare of 10.00 starts in a zone with a surge of 1.5\n- **THEN** the rider pays 15.00",
               "steps": [
                 {
                   "keyword": "WHEN",
-                  "text": "a rent of 1000.00 is split between two tenants"
+                  "text": "a trip with a base fare of 10.00 starts in a zone with a surge of 1.5"
                 },
                 {
                   "keyword": "THEN",
-                  "text": "each tenant pays 500.00"
+                  "text": "the rider pays 15.00"
                 }
               ],
               "source": {
-                "path": "openspec/specs/rent/spec.md",
+                "path": "openspec/specs/surge/spec.md",
                 "line": 14
               },
               "linkage": "missing",
@@ -134,19 +134,19 @@
                 {
                   "source": "legacy",
                   "sourceTitle": "Legacy Rails app",
-                  "reference": "rent split",
-                  "note": "Rent is split by room weight.",
-                  "resolve": "legacy:app/models/rent.rb#L10-L42",
+                  "reference": "surge rule",
+                  "note": "Surge is set per pickup zone.",
+                  "resolve": "legacy:app/models/surge.rb#L10-L42",
                   "resolved": {
-                    "title": "app/models/rent.rb:10-42",
-                    "digest": "sha256:a4d7f392b5a70ff036e6770321e8cfe159ecc4863d9153c5c8616b390970f03a"
+                    "title": "app/models/surge.rb:10-42",
+                    "digest": "sha256:53f7071a15adca348a806d3b7d2cde7899df50bb7df190f429c86c704930e40f"
                   }
                 }
               ],
               "lineage": [
                 {
-                  "changeId": "split-rent",
-                  "archivedAs": "2026-09-15-split-rent",
+                  "changeId": "surge-pricing",
+                  "archivedAs": "2026-09-15-surge-pricing",
                   "date": "2026-09-15",
                   "kind": "added",
                   "sources": [
@@ -155,18 +155,18 @@
                       "reference": "ENG-412",
                       "resolve": "linear:ENG-412",
                       "resolved": {
-                        "title": "Split rent between tenants",
-                        "digest": "sha256:1a23b5a2f0197f40e2702bc0487defed0bdd3c0457f6867b44f02a4429bc009e"
+                        "title": "Surge pricing in busy zones",
+                        "digest": "sha256:e650760bc0077f5d5a9bf57e71cf12832701b885e61ce173a1a1458023c5fae1"
                       }
                     },
                     {
                       "source": "notion",
-                      "sourceTitle": "Rentals Notion",
-                      "reference": "Rent split PRD",
-                      "resolve": "notion:prd-rent-split",
+                      "sourceTitle": "Rides Notion",
+                      "reference": "Surge pricing PRD",
+                      "resolve": "notion:prd-surge-pricing",
                       "resolved": {
-                        "title": "Rent split PRD",
-                        "digest": "sha256:81c4f0b61cc661e26a408ea887a59886b6a3421d30c8c182b2944cd69a0ff06f",
+                        "title": "Surge pricing PRD",
+                        "digest": "sha256:2be4752e21bfb365b6b83aaf6fca0c07a38057fe9b7f80e837f5ff50faf9f1bf",
                         "drift": {
                           "status": "changed",
                           "observedAt": "2026-10-01T07:00:00Z"
@@ -178,21 +178,21 @@
               ]
             },
             {
-              "id": "scn.rent.5e6f7a8b9c0d",
+              "id": "scn.surge.5e6f7a8b9c0d",
               "title": "Round to the cent",
-              "text": "- **WHEN** a rent of 1000.00 is split between three tenants\n- **THEN** two tenants pay 333.33 and one pays 333.34",
+              "text": "- **WHEN** a trip with a base fare of 10.00 starts in a zone with a surge of 1.333\n- **THEN** the rider pays 13.33",
               "steps": [
                 {
                   "keyword": "WHEN",
-                  "text": "a rent of 1000.00 is split between three tenants"
+                  "text": "a trip with a base fare of 10.00 starts in a zone with a surge of 1.333"
                 },
                 {
                   "keyword": "THEN",
-                  "text": "two tenants pay 333.33 and one pays 333.34"
+                  "text": "the rider pays 13.33"
                 }
               ],
               "source": {
-                "path": "openspec/specs/rent/spec.md",
+                "path": "openspec/specs/surge/spec.md",
                 "line": 20
               },
               "linkage": "missing",
@@ -210,8 +210,8 @@
               ],
               "lineage": [
                 {
-                  "changeId": "split-rent",
-                  "archivedAs": "2026-09-15-split-rent",
+                  "changeId": "surge-pricing",
+                  "archivedAs": "2026-09-15-surge-pricing",
                   "date": "2026-09-15",
                   "kind": "added",
                   "sources": [
@@ -220,18 +220,18 @@
                       "reference": "ENG-412",
                       "resolve": "linear:ENG-412",
                       "resolved": {
-                        "title": "Split rent between tenants",
-                        "digest": "sha256:1a23b5a2f0197f40e2702bc0487defed0bdd3c0457f6867b44f02a4429bc009e"
+                        "title": "Surge pricing in busy zones",
+                        "digest": "sha256:e650760bc0077f5d5a9bf57e71cf12832701b885e61ce173a1a1458023c5fae1"
                       }
                     },
                     {
                       "source": "notion",
-                      "sourceTitle": "Rentals Notion",
-                      "reference": "Rent split PRD",
-                      "resolve": "notion:prd-rent-split",
+                      "sourceTitle": "Rides Notion",
+                      "reference": "Surge pricing PRD",
+                      "resolve": "notion:prd-surge-pricing",
                       "resolved": {
-                        "title": "Rent split PRD",
-                        "digest": "sha256:81c4f0b61cc661e26a408ea887a59886b6a3421d30c8c182b2944cd69a0ff06f",
+                        "title": "Surge pricing PRD",
+                        "digest": "sha256:2be4752e21bfb365b6b83aaf6fca0c07a38057fe9b7f80e837f5ff50faf9f1bf",
                         "drift": {
                           "status": "changed",
                           "observedAt": "2026-10-01T07:00:00Z"
@@ -241,8 +241,8 @@
                   ]
                 },
                 {
-                  "changeId": "round-rent",
-                  "archivedAs": "2026-09-20-round-rent",
+                  "changeId": "round-fares",
+                  "archivedAs": "2026-09-20-round-fares",
                   "date": "2026-09-20",
                   "kind": "modified",
                   "sources": [
@@ -251,6 +251,18 @@
                       "reference": "ENG-430",
                       "resolve": "https://linear.app/acme/issue/ENG-430",
                       "url": "https://linear.app/acme/issue/ENG-430"
+                    }
+                  ]
+                }
+              ],
+              "pending": [
+                {
+                  "changeId": "night-surge",
+                  "kind": "modified",
+                  "sources": [
+                    {
+                      "source": "linear",
+                      "reference": "ENG-501"
                     }
                   ]
                 }
@@ -263,7 +275,7 @@
   ],
   "changes": [
     {
-      "id": "weekly-rent",
+      "id": "night-surge",
       "stage": "approved",
       "basis": {
         "planApproval": {
@@ -297,7 +309,7 @@
       },
       "attentionTotal": 4,
       "capabilities": [
-        "rent"
+        "surge"
       ]
     }
   ],
@@ -309,12 +321,12 @@
       },
       "class": "staleness",
       "code": "source-drift",
-      "reason": "The source notion notion:prd-rent-split of archived change split-rent has changed since it was recorded; check the behavior and accept or change it",
+      "reason": "The source notion notion:prd-surge-pricing of archived change surge-pricing has changed since it was recorded; check the behavior and accept or change it",
       "target": {
         "kind": "requirement",
-        "id": "req.rent.3c4d5e6f7a8b",
-        "path": "openspec/specs/rent/spec.md",
-        "requirementId": "req.rent.3c4d5e6f7a8b"
+        "id": "req.surge.3c4d5e6f7a8b",
+        "path": "openspec/specs/surge/spec.md",
+        "requirementId": "req.surge.3c4d5e6f7a8b"
       }
     },
     {
@@ -324,12 +336,12 @@
       },
       "class": "missing",
       "code": "implementation-missing",
-      "reason": "req.rent.3c4d5e6f7a8b has no resolved implementation anchor",
+      "reason": "req.surge.3c4d5e6f7a8b has no resolved implementation anchor",
       "target": {
         "kind": "requirement",
-        "id": "req.rent.3c4d5e6f7a8b",
-        "path": "openspec/specs/rent/spec.md",
-        "requirementId": "req.rent.3c4d5e6f7a8b"
+        "id": "req.surge.3c4d5e6f7a8b",
+        "path": "openspec/specs/surge/spec.md",
+        "requirementId": "req.surge.3c4d5e6f7a8b"
       }
     },
     {
@@ -339,13 +351,13 @@
       },
       "class": "missing",
       "code": "evidence-missing",
-      "reason": "scn.rent.4d5e6f7a8b9c has no planned evidence",
+      "reason": "scn.surge.4d5e6f7a8b9c has no planned evidence",
       "target": {
         "kind": "scenario",
-        "id": "scn.rent.4d5e6f7a8b9c",
-        "path": "openspec/specs/rent/spec.md",
-        "requirementId": "req.rent.3c4d5e6f7a8b",
-        "scenarioId": "scn.rent.4d5e6f7a8b9c"
+        "id": "scn.surge.4d5e6f7a8b9c",
+        "path": "openspec/specs/surge/spec.md",
+        "requirementId": "req.surge.3c4d5e6f7a8b",
+        "scenarioId": "scn.surge.4d5e6f7a8b9c"
       }
     },
     {
@@ -355,13 +367,13 @@
       },
       "class": "missing",
       "code": "evidence-missing",
-      "reason": "scn.rent.5e6f7a8b9c0d has no planned evidence",
+      "reason": "scn.surge.5e6f7a8b9c0d has no planned evidence",
       "target": {
         "kind": "scenario",
-        "id": "scn.rent.5e6f7a8b9c0d",
-        "path": "openspec/specs/rent/spec.md",
-        "requirementId": "req.rent.3c4d5e6f7a8b",
-        "scenarioId": "scn.rent.5e6f7a8b9c0d"
+        "id": "scn.surge.5e6f7a8b9c0d",
+        "path": "openspec/specs/surge/spec.md",
+        "requirementId": "req.surge.3c4d5e6f7a8b",
+        "scenarioId": "scn.surge.5e6f7a8b9c0d"
       }
     }
   ],
@@ -373,22 +385,22 @@
       "adapter": "recorded",
       "references": [
         {
-          "reference": "rent split",
-          "resolve": "legacy:app/models/rent.rb#L10-L42",
+          "reference": "surge rule",
+          "resolve": "legacy:app/models/surge.rb#L10-L42",
           "resolved": {
-            "title": "app/models/rent.rb:10-42",
-            "digest": "sha256:a4d7f392b5a70ff036e6770321e8cfe159ecc4863d9153c5c8616b390970f03a"
+            "title": "app/models/surge.rb:10-42",
+            "digest": "sha256:53f7071a15adca348a806d3b7d2cde7899df50bb7df190f429c86c704930e40f"
           },
           "referencedBy": [
             {
               "kind": "scenario",
-              "id": "scn.rent.4d5e6f7a8b9c",
+              "id": "scn.surge.4d5e6f7a8b9c",
               "scope": "specs"
             },
             {
               "kind": "scenario",
-              "id": "scn.rent.4d5e6f7a8b9c",
-              "scope": "weekly-rent"
+              "id": "scn.surge.4d5e6f7a8b9c",
+              "scope": "night-surge"
             }
           ]
         }
@@ -402,14 +414,14 @@
           "reference": "ENG-412",
           "resolve": "linear:ENG-412",
           "resolved": {
-            "title": "Split rent between tenants",
-            "digest": "sha256:1a23b5a2f0197f40e2702bc0487defed0bdd3c0457f6867b44f02a4429bc009e"
+            "title": "Surge pricing in busy zones",
+            "digest": "sha256:e650760bc0077f5d5a9bf57e71cf12832701b885e61ce173a1a1458023c5fae1"
           },
           "referencedBy": [
             {
               "kind": "change",
-              "id": "split-rent",
-              "scope": "2026-09-15-split-rent",
+              "id": "surge-pricing",
+              "scope": "2026-09-15-surge-pricing",
               "archived": true
             }
           ]
@@ -421,8 +433,8 @@
           "referencedBy": [
             {
               "kind": "change",
-              "id": "round-rent",
-              "scope": "2026-09-20-round-rent",
+              "id": "round-fares",
+              "scope": "2026-09-20-round-fares",
               "archived": true
             }
           ]
@@ -432,8 +444,8 @@
           "referencedBy": [
             {
               "kind": "change",
-              "id": "weekly-rent",
-              "scope": "weekly-rent"
+              "id": "night-surge",
+              "scope": "night-surge"
             }
           ]
         }
@@ -441,15 +453,15 @@
     },
     {
       "source": "notion",
-      "title": "Rentals Notion",
+      "title": "Rides Notion",
       "adapter": "recorded",
       "references": [
         {
-          "reference": "Rent split PRD",
-          "resolve": "notion:prd-rent-split",
+          "reference": "Surge pricing PRD",
+          "resolve": "notion:prd-surge-pricing",
           "resolved": {
-            "title": "Rent split PRD",
-            "digest": "sha256:81c4f0b61cc661e26a408ea887a59886b6a3421d30c8c182b2944cd69a0ff06f",
+            "title": "Surge pricing PRD",
+            "digest": "sha256:2be4752e21bfb365b6b83aaf6fca0c07a38057fe9b7f80e837f5ff50faf9f1bf",
             "drift": {
               "status": "changed",
               "observedAt": "2026-10-01T07:00:00Z"
@@ -458,8 +470,8 @@
           "referencedBy": [
             {
               "kind": "change",
-              "id": "split-rent",
-              "scope": "2026-09-15-split-rent",
+              "id": "surge-pricing",
+              "scope": "2026-09-15-surge-pricing",
               "archived": true
             }
           ]
@@ -471,12 +483,12 @@
       "title": "Abandoned refactor branch",
       "references": [
         {
-          "reference": "weekly_rent (lib/billing/period.ts)",
+          "reference": "time_band (lib/pricing/band.ts)",
           "referencedBy": [
             {
               "kind": "requirement",
-              "id": "req.rent.3c4d5e6f7a8b",
-              "scope": "weekly-rent"
+              "id": "req.surge.3c4d5e6f7a8b",
+              "scope": "night-surge"
             }
           ]
         }

@@ -16,7 +16,7 @@ Replace `isMarkdown` in `SpecFiles` and `ArchivedSpecFiles`, and use the same pr
 
 ### 2. Drop the flat `specs/<name>.md` form
 
-It was never documented; only `ids_test.go` (`Capability` of `specs/tasks.md`) and `speclinks_test.go` (`linkCapability` of `specs/billing.md`) exercised the path rule, and OpenSpec never creates or reads it. `Capability()` and `capabilityOf()` return the directory only; those two tests change. CHANGELOG names the removal. *Alternative:* keep it for compatibility. Rejected: it is exactly what makes `README.md` at the specs root a capability.
+It was never documented; only `ids_test.go` (`Capability` of `specs/tasks.md`) and `speclinks_test.go` (`linkCapability` of `specs/rules.md`) exercised the path rule, and OpenSpec never creates or reads it. `Capability()` and `capabilityOf()` return the directory only; those two tests change. CHANGELOG names the removal. *Alternative:* keep it for compatibility. Rejected: it is exactly what makes `README.md` at the specs root a capability.
 
 ### 3. `IdentityFiles` stays broad
 

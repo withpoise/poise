@@ -158,13 +158,13 @@ Plan-phase and implementation-phase review snapshots SHALL give each requirement
 
 #### Scenario: Review a change that modifies a relied-on requirement
 Verification-ID: scn.reviewservice.eb8639ec8e30
-- **WHEN** a plan-phase and an implementation-phase review are composed for a change that modifies a `domain/billing` requirement that requirements of `community/rents` and `admin/rents` rely on
-- **THEN** in both snapshots the billing requirement lists both relying requirements in `reliedOnBy` and in `impact`, the attention list holds two `upstream-changed` items of class `pending-decision` after every failure, staleness, and missing item, and a scenario-focused review of a billing scenario keeps both items
+- **WHEN** a plan-phase and an implementation-phase review are composed for a change that modifies a `domain/rules` requirement that requirements of `apps/web/screen` and `apps/admin/screen` rely on
+- **THEN** in both snapshots the rules requirement lists both relying requirements in `reliedOnBy` and in `impact`, the attention list holds two `upstream-changed` items of class `pending-decision` after every failure, staleness, and missing item, and a scenario-focused review of a rules scenario keeps both items
 
 #### Scenario: Show where a relied-on rule is proven
 Verification-ID: scn.reviewservice.587a3db90b0e
-- **WHEN** a plan-phase review is composed for a change that adds a `community/rents` requirement relying on a current `domain/billing` requirement whose scenarios have archived evidence
-- **THEN** the change's requirement lists the billing requirement in `reliesOn` with scope `specs` and capability path `domain/billing`, the plan lists no evidence entry for a billing scenario, and the snapshot has no `upstream-changed` item
+- **WHEN** a plan-phase review is composed for a change that adds a `apps/web/screen` requirement relying on a current `domain/rules` requirement whose scenarios have archived evidence
+- **THEN** the change's requirement lists the rules requirement in `reliesOn` with scope `specs` and capability path `domain/rules`, the plan lists no evidence entry for a rules scenario, and the snapshot has no `upstream-changed` item
 
 ### Requirement: Carry each scenario's verification plan in review snapshots
 Verification-ID: req.reviewservice.405e5406809a

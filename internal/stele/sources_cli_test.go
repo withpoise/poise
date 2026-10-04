@@ -15,13 +15,13 @@ func recordedProject(t *testing.T) string {
 		"notion": map[string]any{"adapter": "recorded"},
 		"legacy": map[string]any{"adapter": "git", "repository": "../legacy", "revision": sourceTestRevision},
 	}, "")
-	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: notion 3f2a9c notion:3f2a9c"))
-	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil, nil))
+	writeFixture(t, root, "openspec/changes/hold/proposal.md", sourceProposal("- Source: notion 3f2a9c notion:3f2a9c"))
+	writeFixture(t, root, "openspec/changes/hold/specs/holds/spec.md", sourceSpecV2(nil, nil))
 	return root
 }
 
-const recordedPage = `{"title": "Rent split PRD", "url": "https://www.notion.so/acme/3f2a9c", ` +
-	`"text": "Split rent equally."}`
+const recordedPage = `{"title": "Book reservations PRD", "url": "https://www.notion.so/acme/3f2a9c", ` +
+	`"text": "Hold books for a week."}`
 
 // @verifies scn.specsources.4d444c751d27.unit
 func TestRecordWhatAnAgentRead(t *testing.T) {
@@ -32,9 +32,9 @@ func TestRecordWhatAnAgentRead(t *testing.T) {
 		t.Fatalf("record = %d, %q, %q", code, stdout, stderr)
 	}
 	entry := lockEntry(t, readLock(t, root), "notion", "3f2a9c")
-	if entry.Adapter != recordedAdapter || entry.Title != "Rent split PRD" ||
-		entry.URL != "https://www.notion.so/acme/3f2a9c" || entry.Digest != sourceDigest("Split rent equally.") ||
-		entry.Excerpt.Text != "Split rent equally." || entry.Version != "" {
+	if entry.Adapter != recordedAdapter || entry.Title != "Book reservations PRD" ||
+		entry.URL != "https://www.notion.so/acme/3f2a9c" || entry.Digest != sourceDigest("Hold books for a week.") ||
+		entry.Excerpt.Text != "Hold books for a week." || entry.Version != "" {
 		t.Fatalf("entry = %#v", entry)
 	}
 	before := readTestFile(t, root, sourceLockFile)

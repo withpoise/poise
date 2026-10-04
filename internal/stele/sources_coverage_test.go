@@ -84,8 +84,8 @@ func TestResolveReportsACacheThatCannotBeFetched(t *testing.T) {
 	sourceConfigJSON(t, root, map[string]any{"docs": map[string]any{
 		"adapter": "git", "repository": "file://" + remote, "revision": sourceTestRevision,
 	}}, "")
-	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: docs a.md docs:a.md"))
-	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil, nil))
+	writeFixture(t, root, "openspec/changes/hold/proposal.md", sourceProposal("- Source: docs a.md docs:a.md"))
+	writeFixture(t, root, "openspec/changes/hold/specs/holds/spec.md", sourceSpecV2(nil, nil))
 	lock := SourceLock{SchemaVersion: 1, Entries: []SourceLockEntry{lockEntryOf(sourceConfig{Name: "docs"}, "a.md",
 		gitSourceAdapter, resolvedContent{Title: "a.md", Version: sourceTestRevision, Text: "a\n"})}}
 	if err := writeSourceLock(root, lock); err != nil {
@@ -132,29 +132,29 @@ func TestSourcesCommandNeedsASubcommandAndADirectory(t *testing.T) {
 
 func TestLineageSkipsWhatItCannotRead(t *testing.T) {
 	root := lineageProject(t)
-	delta := filepath.Join(root, "openspec/changes/archive/2026-09-10-rent-rounding/specs/rent/spec.md")
+	delta := filepath.Join(root, "openspec/changes/archive/2026-09-10-hold-extension/specs/holds/spec.md")
 	if err := os.Chmod(delta, 0); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = os.Chmod(delta, 0o644) })
-	writeFixture(t, root, "openspec/changes/archive/2026-09-20-long/specs/rent/spec.md",
+	writeFixture(t, root, "openspec/changes/archive/2026-09-20-long/specs/holds/spec.md",
 		"## MODIFIED Requirements\n\n"+strings.Repeat("x", 70000)+"\n")
-	writeFixture(t, root, "openspec/changes/d/specs/rent/spec.md", "## RENAMED Requirements\n\n"+
-		"- FROM: `### Requirement: Charge rent`\n- TO: `### Requirement: Charge monthly rent`\n")
-	writeFixture(t, root, "openspec/changes/e/specs/rent/spec.md", "## MODIFIED Requirements\n")
-	active := filepath.Join(root, "openspec/changes/e/specs/rent/spec.md")
+	writeFixture(t, root, "openspec/changes/d/specs/holds/spec.md", "## RENAMED Requirements\n\n"+
+		"- FROM: `### Requirement: Hold books`\n- TO: `### Requirement: Hold books weekly`\n")
+	writeFixture(t, root, "openspec/changes/e/specs/holds/spec.md", "## MODIFIED Requirements\n")
+	active := filepath.Join(root, "openspec/changes/e/specs/holds/spec.md")
 	if err := os.Chmod(active, 0); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = os.Chmod(active, 0o644) })
 	history := loadProvenance(root, verificationScope{currentSpecs: true}, loadSourceView(verificationScope{}, root))
-	if got := lineageSummary(history.lineage[lineageRequirement]); got != "rent-split added" {
+	if got := lineageSummary(history.lineage[lineageRequirement]); got != "book-holds added" {
 		t.Fatalf("lineage = %q", got)
 	}
 	if pending := history.pending[lineageRequirement]; len(pending) != 1 || pending[0].Kind != "renamed" {
 		t.Fatalf("pending = %#v", pending)
 	}
-	current := filepath.Join(root, "openspec/specs/rent/spec.md")
+	current := filepath.Join(root, "openspec/specs/holds/spec.md")
 	if err := os.Chmod(current, 0); err != nil {
 		t.Fatal(err)
 	}
@@ -167,17 +167,17 @@ func TestLineageSkipsWhatItCannotRead(t *testing.T) {
 
 func TestLineageFollowsARenameWithItsModification(t *testing.T) {
 	root := fixtureRoot(t)
-	s1 := lineageScenario(lineageS1, "Charge on the first", "rent is charged")
+	s1 := lineageScenario(lineageS1, "Hold on reservation", "the book is held")
 	archiveChange(t, root, "2026-09-01-a", "linear ENG-1", "## ADDED Requirements\n\n"+
-		lineageRequirementBlock("Charge rent", "The system SHALL charge rent.", s1))
+		lineageRequirementBlock("Hold books", "The system SHALL hold books.", s1))
 	archiveChange(t, root, "2026-09-02-b", "linear ENG-2", "## RENAMED Requirements\n\n"+
-		"- FROM: `### Requirement: Charge rent`\n- TO: `### Requirement: Charge monthly rent`\n\n"+
+		"- FROM: `### Requirement: Hold books`\n- TO: `### Requirement: Hold books weekly`\n\n"+
 		"## MODIFIED Requirements\n\n"+
-		lineageRequirementBlock("Charge monthly rent", "The system SHALL charge rent every month.", s1))
-	currentRent(t, root, lineageRequirementBlock("Charge monthly rent", "The system SHALL charge rent every month.",
+		lineageRequirementBlock("Hold books weekly", "The system SHALL hold books for a week.", s1))
+	currentHolds(t, root, lineageRequirementBlock("Hold books weekly", "The system SHALL hold books for a week.",
 		s1))
 	history := loadProvenance(root, verificationScope{currentSpecs: true}, loadSourceView(verificationScope{}, root))
-	if got := lineageSummary(history.lineage[lineageRequirement]); got != "a added, b modified from Charge rent" {
+	if got := lineageSummary(history.lineage[lineageRequirement]); got != "a added, b modified from Hold books" {
 		t.Fatalf("lineage = %q", got)
 	}
 }
@@ -185,13 +185,13 @@ func TestLineageFollowsARenameWithItsModification(t *testing.T) {
 func TestProjectAttentionKeepsTheDriftOfAnActiveChange(t *testing.T) {
 	root := fixtureRoot(t)
 	sourceConfigJSON(t, root, map[string]any{"notion": map[string]any{"adapter": "recorded"}}, "")
-	writeFixture(t, root, "openspec/changes/split/proposal.md", sourceProposal("- Source: notion prd notion:prd"))
-	writeFixture(t, root, "openspec/changes/split/specs/rent/spec.md", sourceSpecV2(nil, nil))
+	writeFixture(t, root, "openspec/changes/hold/proposal.md", sourceProposal("- Source: notion prd notion:prd"))
+	writeFixture(t, root, "openspec/changes/hold/specs/holds/spec.md", sourceSpecV2(nil, nil))
 	drifted(t, root, writeLock(t, root, map[string]string{"notion prd": "PRD"}), "prd")
 	snapshot := mustProject(t, root, ProjectRequest{})
 	found := false
 	for _, item := range snapshot.Attention {
-		found = found || (item.Code == "source-drift" && item.Scope.ID == "split" && item.Target.Kind == "change")
+		found = found || (item.Code == "source-drift" && item.Scope.ID == "hold" && item.Target.Kind == "change")
 	}
 	if !found {
 		t.Fatalf("attention = %#v", snapshot.Attention)

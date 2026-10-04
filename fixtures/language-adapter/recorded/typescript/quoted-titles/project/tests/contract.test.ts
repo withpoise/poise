@@ -1,6 +1,6 @@
 import { it } from "node:test";
 // @verifies scn.demo.000000000001
-it("shows the resident's contract", () => {});
+it("shows the reader's basket", () => {});
 // @verifies scn.demo.000000000002
 it('shows the \'draft\' badge', () => {});
 // @verifies scn.demo.000000000003

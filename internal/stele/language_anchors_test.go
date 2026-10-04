@@ -225,7 +225,7 @@ func TestTestAnchorsReadWrappedDescribeBlocks(t *testing.T) {
 func TestTestAnchorsReadQuotedTitles(t *testing.T) {
 	wantRecorded(t, recordedSelectors(t, "typescript/quoted-titles", "tests/unit/watchlist.test.ts"),
 		map[string]string{
-			"scn.demo.000000000001": "shows the resident's contract@3",
+			"scn.demo.000000000001": "shows the reader's basket@3",
 			"scn.demo.000000000002": "shows the 'draft' badge@5",
 			"scn.demo.000000000003": "quotes \"double\" and 'single' `tick`@7",
 			"scn.demo.000000000004": "lists the member's listings@9",
@@ -235,10 +235,10 @@ func TestTestAnchorsReadQuotedTitles(t *testing.T) {
 			"scn.demo.00000000000b": "<none>",
 		})
 	for escaped, name := range map[string]string{
-		`the resident's \# 2 \\ back`: `the resident's # 2 \ back`,
-		`plain`:                       `plain`,
-		`trailing \`:                  `trailing \`,
-		`other \n escape`:             `other \n escape`,
+		`the reader's \# 2 \\ back`: `the reader's # 2 \ back`,
+		`plain`:                     `plain`,
+		`trailing \`:                `trailing \`,
+		`other \n escape`:           `other \n escape`,
 	} {
 		if got := unescapeTAPName(escaped); got != name {
 			t.Errorf("unescapeTAPName(%q) = %q, want %q", escaped, got, name)

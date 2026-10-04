@@ -7,5 +7,5 @@ The link index SHALL give every requirement that declares `Relies on:` lines a `
 
 #### Scenario: Index links in both directions
 Verification-ID: scn.linkindex.b2a2eb482b8f
-- **WHEN** `stele index --change <change>` runs for a change whose `community/rents` requirement relies on a current `domain/billing` requirement and on an ID that no specification declares
-- **THEN** the change's requirement has a `reliesOn` list with the billing requirement as `linked` with scope `specs`, capability path `domain/billing`, title, and location, followed by the undeclared ID as `unknown` without a location, and the billing requirement has a `reliedOnBy` list naming the change's requirement with the change ID as its scope
+- **WHEN** `stele index --change <change>` runs for a change whose `apps/web/screen` requirement relies on a current `domain/rules` requirement and on an ID that no specification declares
+- **THEN** the change's requirement has a `reliesOn` list with the rules requirement as `linked` with scope `specs`, capability path `domain/rules`, title, and location, followed by the undeclared ID as `unknown` without a location, and the rules requirement has a `reliedOnBy` list naming the change's requirement with the change ID as its scope

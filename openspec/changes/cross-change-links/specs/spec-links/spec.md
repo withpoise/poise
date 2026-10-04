@@ -3,7 +3,7 @@
 
 ### Requirement: Resolve every link
 Verification-ID: req.speclinks.aca53916780c
-Stele SHALL resolve each link against the requirements that its scope declares. For the current specifications, these are the requirements under `openspec/specs`. For a change, Stele SHALL resolve a link in three layers, using a layer only when the layers before it do not declare the ID: first the change's own requirements, then every current requirement that the change does not remove, and then the requirements that the delta specs of every other active change declare. A link to a requirement that the change modifies therefore resolves to the change's version. A link that exactly one other active change declares SHALL resolve to that change's requirement, whose scope is that change's ID. Links MAY cross capabilities, including nested capability paths such as `domain/billing` and `community/rents`, and MAY cross targets: a requirement of a targeted specification may rely on a requirement of an untargeted or differently targeted specification, and Stele SHALL NOT compare their targets. Links MAY form cycles between different requirements. Verification SHALL report:
+Stele SHALL resolve each link against the requirements that its scope declares. For the current specifications, these are the requirements under `openspec/specs`. For a change, Stele SHALL resolve a link in three layers, using a layer only when the layers before it do not declare the ID: first the change's own requirements, then every current requirement that the change does not remove, and then the requirements that the delta specs of every other active change declare. A link to a requirement that the change modifies therefore resolves to the change's version. A link that exactly one other active change declares SHALL resolve to that change's requirement, whose scope is that change's ID. Links MAY cross capabilities, including nested capability paths such as `domain/rules` and `apps/web/screen`, and MAY cross targets: a requirement of a targeted specification may rely on a requirement of an untargeted or differently targeted specification, and Stele SHALL NOT compare their targets. Links MAY form cycles between different requirements. Verification SHALL report:
 
 - `SPEC_LINK_UNKNOWN` as an error for a link whose ID no requirement of the scope's layers declares, naming the ID, the file, and the line; for the current specifications, when only an active change declares the ID, the message SHALL name that change;
 - `SPEC_LINK_AMBIGUOUS` as an error for a link of a change whose ID neither the change nor the current requirements it keeps declare and that more than one other active change declares, naming the ID, the file, the line, and those changes in ID order;
@@ -13,7 +13,7 @@ Link findings SHALL be specification findings, so `--target` never hides them.
 
 #### Scenario: Resolve links across capabilities and targets
 Verification-ID: scn.speclinks.09272a05a3d6
-- **WHEN** a requirement of `community/rents`, whose specification declares `targets: community, admin`, relies on a requirement of the untargeted `domain/billing` specification, and two requirements of `domain/cash-accounts` rely on each other
+- **WHEN** a requirement of `apps/web/screen`, whose specification declares `targets: web, admin`, relies on a requirement of the untargeted `domain/rules` specification, and two requirements of `domain/state` rely on each other
 - **THEN** every link resolves to its requirement with the requirement's capability path, and verification reports no link diagnostic
 
 #### Scenario: Report a dangling link
@@ -23,20 +23,20 @@ Verification-ID: scn.speclinks.99b0f34c27a6
 
 #### Scenario: Warn about a stale link title
 Verification-ID: scn.speclinks.4d59d0b0d9e8
-- **WHEN** a link carries the title `Charge rent monthly` and the relied-on requirement is titled `Charge rent on the first day of the month`
+- **WHEN** a link carries a title that differs from the title of the relied-on requirement
 - **THEN** verification reports `SPEC_LINK_TITLE_STALE` as a warning naming the current title, and the link still resolves
 
 #### Scenario: Rely on a requirement another active change plans
 Verification-ID: scn.speclinks.acd1e2f56d6d
 
-- **WHEN** the active change `admin-charges` adds a requirement whose links name a requirement that only the active change `charges` adds, with a title that differs from it, and a current requirement, and then `charges` is archived
-- **THEN** before the archive the first link resolves to the `charges` requirement with scope `charges` and a `SPEC_LINK_TITLE_STALE` warning, the second to the current requirement, and no `SPEC_LINK_UNKNOWN` is reported, and after the archive verification of `admin-charges` resolves the first link to the current specifications with scope `specs`, without an edit to `admin-charges`
+- **WHEN** the active change `downstream` adds a requirement whose links name a requirement that only the active change `upstream` adds, with a title that differs from it, and a current requirement, and then `upstream` is archived
+- **THEN** before the archive the first link resolves to the `upstream` requirement with scope `upstream` and a `SPEC_LINK_TITLE_STALE` warning, the second to the current requirement, and no `SPEC_LINK_UNKNOWN` is reported, and after the archive verification of `downstream` resolves the first link to the current specifications with scope `specs`, without an edit to `downstream`
 
 #### Scenario: Report an ambiguous link
 Verification-ID: scn.speclinks.eab918f717d5
 
-- **WHEN** a change relies on an ID that neither it nor the current specifications declare and that the active changes `charges` and `pricing` both declare, and on an ID that the current specifications and `charges` both declare
-- **THEN** verification reports `SPEC_LINK_AMBIGUOUS` for the first link naming `charges` and `pricing`, resolves the second to the current requirement, and fails
+- **WHEN** a change relies on an ID that neither it nor the current specifications declare and that the active changes `upstream` and `sibling` both declare, and on an ID that the current specifications and `upstream` both declare
+- **THEN** verification reports `SPEC_LINK_AMBIGUOUS` for the first link naming `upstream` and `sibling`, resolves the second to the current requirement, and fails
 
 ## ADDED Requirements
 
@@ -52,14 +52,14 @@ Verification of a change that is part of a dependency cycle, a set of active cha
 #### Scenario: Depend on a change through links and the proposal
 Verification-ID: scn.speclinks.415b1de3106c
 
-- **WHEN** a requirement of `admin-charges` relies on a requirement only `charges` declares, the proposal of `admin-charges` has a `## Depends on` section holding a prose line and the items `- pricing`, ``- `billing` ``, and `- vanished`, where `pricing` is active, `billing` is archived as `2026-01-01-billing`, and `vanished` is neither
-- **THEN** `admin-charges` depends on `charges` through the link and on `pricing` as declared, nothing is added for `billing`, verification reports `CHANGE_DEPENDENCY_UNKNOWN` for the `vanished` line only, as a warning, and passes
+- **WHEN** a requirement of `downstream` relies on a requirement only `upstream` declares, the proposal of `downstream` has a `## Depends on` section holding a prose line and the items `- sibling`, ``- `archived` ``, and `- vanished`, where `sibling` is active, `archived` is archived as `2026-01-01-archived`, and `vanished` is neither
+- **THEN** `downstream` depends on `upstream` through the link and on `sibling` as declared, nothing is added for `archived`, verification reports `CHANGE_DEPENDENCY_UNKNOWN` for the `vanished` line only, as a warning, and passes
 
 #### Scenario: Warn about a dependency cycle
 Verification-ID: scn.speclinks.a09cb5794ec0
 
-- **WHEN** a requirement of `charges` relies on a requirement only `admin-charges` declares, and a requirement of `admin-charges` relies on a requirement only `charges` declares
-- **THEN** verification of either change reports one `CHANGE_DEPENDENCY_CYCLE` warning naming `admin-charges` and `charges`, and passes
+- **WHEN** a requirement of `upstream` relies on a requirement only `downstream` declares, and a requirement of `downstream` relies on a requirement only `upstream` declares
+- **THEN** verification of either change reports one `CHANGE_DEPENDENCY_CYCLE` warning naming `downstream` and `upstream`, and passes
 
 ### Requirement: Report edits that affect other active changes
 Verification-ID: req.speclinks.741a872d9f47
@@ -69,5 +69,5 @@ When a change modifies a current requirement, as `Report the impact of changing 
 #### Scenario: Warn the upstream change about dependents elsewhere
 Verification-ID: scn.speclinks.107add572ddc
 
-- **WHEN** a requirement of the active change `admin-charges` relies on two current requirements of `domain/billing`, and the change `reprice` modifies the text of the first and removes the second
-- **THEN** verification of `reprice` reports `SPEC_LINK_UPSTREAM_CHANGED` at the first requirement and `SPEC_LINK_REMOVED_ELSEWHERE` at the removed name, each naming the `admin-charges` requirement, its capability, and `admin-charges`, the report groups each under its requirement, and verification passes
+- **WHEN** a requirement of the active change `downstream` relies on two current requirements of `domain/rules`, and the change `revision` modifies the text of the first and removes the second
+- **THEN** verification of `revision` reports `SPEC_LINK_UPSTREAM_CHANGED` at the first requirement and `SPEC_LINK_REMOVED_ELSEWHERE` at the removed name, each naming the `downstream` requirement, its capability, and `downstream`, the report groups each under its requirement, and verification passes

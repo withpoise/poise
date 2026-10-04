@@ -130,7 +130,7 @@ An `@implements` anchor can carry a step and a description, such as `@implements
       "step": 2,
       "contributors": [
         { "path": "src/stock/repository.ts", "line": 3, "selector": "lock", "description": "Lock the rows" },
-        { "path": "src/stock/service.ts", "line": 12, "selector": "reserve", "description": "Reserve inventory" }
+        { "path": "src/stock/service.ts", "line": 12, "selector": "hold", "description": "Reserve inventory" }
       ]
     }
   ],
@@ -199,17 +199,17 @@ A link of a change resolves against the change's requirements, then the current 
 
 ```json
 {
-  "id": "req.communityrents.4a5b6c7d8e9f",
-  "scope": "rents",
+  "id": "req.storefrontholds.4a5b6c7d8e9f",
+  "scope": "reservations",
   "reliesOn": [
     {
-      "id": "req.domainbilling.1a2b3c4d5e6f",
-      "title": "Charge rent on the first day of the month",
+      "id": "req.domainholds.1a2b3c4d5e6f",
+      "title": "Hold a reservation for seven days",
       "status": "linked",
       "scope": "specs",
-      "capability": "domain/billing",
-      "requirementTitle": "Charge rent on the first day of the month",
-      "source": { "path": "openspec/specs/domain/billing/spec.md", "line": 9 }
+      "capability": "domain/holds",
+      "requirementTitle": "Hold a reservation for seven days",
+      "source": { "path": "openspec/specs/domain/holds/spec.md", "line": 9 }
     }
   ]
 }
@@ -223,11 +223,11 @@ A requirement with [capability links](/guide/spec-links#rely-on-a-whole-capabili
 
 ```json
 "reliesOnCapabilities": [
-  { "path": "domain/fees/recurring-fees", "status": "linked", "scope": "specs",
-    "purpose": "A fee type configured on an account or on one of its sub-accounts." },
-  { "path": "domain/fees/ledger-codes", "status": "linked", "scope": "specs", "planned": true,
-    "purpose": "Categories and ledger codes on fees." },
-  { "path": "domain/fees/unknown", "status": "unknown" }
+  { "path": "domain/loyalty/earning-rules", "status": "linked", "scope": "specs",
+    "purpose": "A points rule configured on a shop or on one of its branches." },
+  { "path": "domain/loyalty/tiers", "status": "linked", "scope": "specs", "planned": true,
+    "purpose": "Member tiers and their point thresholds." },
+  { "path": "domain/loyalty/unknown", "status": "unknown" }
 ]
 ```
 

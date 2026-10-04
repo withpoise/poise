@@ -24,8 +24,8 @@ func discoveryFixture(t *testing.T) string {
 	for _, path := range []string{
 		"openspec/specs/README.md",
 		"openspec/specs/platform/README.md",
-		"openspec/specs/platform/billing/README.md",
-		"openspec/specs/platform/billing/invoices/README.md",
+		"openspec/specs/platform/orders/README.md",
+		"openspec/specs/platform/orders/shipments/README.md",
 		"openspec/specs/ops/README.md",
 		"openspec/specs/alpha/README.md",
 		"openspec/specs/legacy.md",

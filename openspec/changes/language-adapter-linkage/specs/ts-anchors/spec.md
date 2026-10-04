@@ -42,7 +42,7 @@ The scanner SHALL read the title of a `test(...)`, `it(...)`, `describe(...)`, o
 #### Scenario: Select titles with embedded quotes
 Verification-ID: scn.tsanchors.9d13fb101ff4
 
-- **WHEN** test anchors precede `it("shows the resident's contract", …)`, `it('shows the \'draft\' badge', …)`, a template literal title containing both quote characters, a wrapped title with an apostrophe, and a Vitest describe block titled `the member's watchlist`
+- **WHEN** test anchors precede `it("it's ready", …)`, `it('shows the \'draft\' badge', …)`, a template literal title containing both quote characters, a wrapped title with an apostrophe, and a Vitest describe block titled `the member's watchlist`
 - **THEN** the selectors are the literal titles with their quotes, and the Vitest test's selector starts with `the member's watchlist `
 
 #### Scenario: Select escaped and constant titles
@@ -54,11 +54,11 @@ Verification-ID: scn.tsanchors.e865b460e65c
 #### Scenario: Run a Node test whose title has quotes and a hash
 Verification-ID: scn.tsanchors.c8f952c6dcbb
 
-- **WHEN** a scenario links a passing Node test titled `shows the resident's "contract" # 2`
+- **WHEN** a scenario links a passing Node test titled `it's "ready" # 2`
 - **THEN** the Node batch runs it and the scenario is recorded as passed
 
 #### Scenario: Run a Vitest test whose title has an apostrophe
 Verification-ID: scn.tsanchors.2b2f3b83692c
 
-- **WHEN** a scenario links a passing Vitest test titled `shows the resident's contract` inside a describe block titled `the member's page`
+- **WHEN** a scenario links a passing Vitest test titled `it's ready` inside a describe block titled `the member's page`
 - **THEN** the Vitest batch runs it and the scenario is recorded as passed

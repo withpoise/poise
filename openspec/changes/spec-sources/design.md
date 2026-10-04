@@ -45,13 +45,13 @@ The tokens are positional because locators never contain whitespace. That keeps 
 Change-level references in the proposal's `## Sources` section apply to everything the change adds, modifies, or renames. Item-level references are for more specific provenance. In feature work, one ticket in the proposal covers the whole change with one line. In a rebuild, the proposal names the product document, and individual rules cite the legacy file range they were taken from, or a `contradicts` note.
 
 - *Alternative: only item-level references.* This forces the same ticket onto every requirement, and repetition invites drift between copies.
-- *Alternative: only change-level references.* This cannot express "this rule came from `rent.rb` lines 10–42 and deliberately differs from it", which is the core of a rebuild.
+- *Alternative: only change-level references.* This cannot express "this rule came from `a.rb` lines 10–42 and deliberately differs from it", which is the core of a rebuild.
 
 The proposal is not a versioned specification, so both forms are accepted there, with an optional list marker so a rendered proposal shows a list. Only the `## Sources` section is read, so the word "Source:" in other prose never becomes a reference.
 
 ### D3. A registry of named sources with four adapter kinds
 
-`stele.config.json` `sources` maps a project-chosen name to an adapter, so references stay short (`legacy app/models/rent.rb#L10`) and a source can move (new revision, new server) without editing specifications.
+`stele.config.json` `sources` maps a project-chosen name to an adapter, so references stay short (`legacy src/a.rb#L10`) and a source can move (new revision, new server) without editing specifications.
 
 - `git` is built in, because Git content is addressed by hash. Stele can resolve it itself and re-check it offline on every verification. It covers the legacy codebase, the abandoned refactor branch (the same repository at another pinned commit), and the mobile app. A pinned full commit name is required: a branch name would make verification depend on when it runs.
 - `command` is the open extension point: any executable that speaks the source adapter protocol.
@@ -82,10 +82,10 @@ An adapter keeps one responsibility that matters for drift: it normalizes volati
   "entries": [
     {
       "source": "legacy",
-      "locator": "app/models/rent.rb#L10-L42",
+      "locator": "src/a.rb#L10-L42",
       "adapter": { "name": "git", "version": "1" },
-      "title": "app/models/rent.rb:10-42",
-      "url": "https://github.com/acme/legacy/blob/4f2a…/app/models/rent.rb#L10-L42",
+      "title": "src/a.rb:10-42",
+      "url": "https://github.com/acme/legacy/blob/4f2a…/src/a.rb#L10-L42",
       "version": "4f2a…",
       "digest": "sha256:…",
       "excerpt": { "text": "  def split_rent(…)\n …", "truncated": false },
@@ -150,15 +150,15 @@ For each current requirement and scenario, lineage lists the archived changes th
 - *Alternative: Git blame or log.* This is not deterministic across rebases, squashes, and file moves, and it answers "who typed this" rather than "which change decided this".
 - *Alternative: store the lineage in the current specification at archive time.* This needs an archive step that edits specifications, and Stele is meant to read OpenSpec's archive, not extend it.
 
-Each lineage step carries that change's proposal references, so "Introduced in `rent-split` · modified in `rent-rounding`" links straight to the tickets. Archive folder dates are only day-precise. Two changes archived the same day are ordered by change ID, which is deterministic but may not match wall-clock order (Risks).
+Each lineage step carries that change's proposal references, so "Introduced in `first-change` · modified in `second-change`" links straight to the tickets. Archive folder dates are only day-precise. Two changes archived the same day are ordered by change ID, which is deterministic but may not match wall-clock order (Risks).
 
 ### D10. Snapshot shape: references inline, excerpts in the review snapshot
 
 Both snapshots use one reference shape:
 
 ```json
-{ "source": "legacy", "locator": "app/models/rent.rb#L10-L42", "relation": "contradicts",
-  "title": "app/models/rent.rb:10-42", "url": "…", "version": "4f2a…", "digest": "sha256:…",
+{ "source": "legacy", "locator": "src/a.rb#L10-L42", "relation": "contradicts",
+  "title": "src/a.rb:10-42", "url": "…", "version": "4f2a…", "digest": "sha256:…",
   "resolved": true, "drift": { "status": "changed", "observedAt": "2026-10-03T07:00:00Z" } }
 ```
 

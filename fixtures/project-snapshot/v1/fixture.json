@@ -95,11 +95,11 @@
       ]
     },
     {
-      "project": "projects/rentals",
+      "project": "projects/rides",
       "commit": {
         "author": "Stele Fixtures <fixtures@stele.invalid>",
         "date": "2026-10-01T12:00:00Z",
-        "message": "Rentals fixture"
+        "message": "Rides fixture"
       },
       "snapshots": [
         {

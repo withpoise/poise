@@ -280,8 +280,8 @@ func TestJestBatchRunsExactTests(t *testing.T) {
 		scenarioIdentity(5),
 	}
 	root := jestProject(t, identities...)
-	writeFixture(t, root, "apps/mobile/src/contract.test.ts", "describe(\"the resident's contract\", () => {\n"+
-		"  // @verifies "+identities[0]+"\n  it(\"shows the rent\", () => { expect(1).toBe(1); });\n"+
+	writeFixture(t, root, "apps/mobile/src/basket.test.ts", "describe(\"the reader's basket\", () => {\n"+
+		"  // @verifies "+identities[0]+"\n  it(\"shows the order\", () => { expect(1).toBe(1); });\n"+
 		"  // @verifies "+identities[1]+"\n  it(\"fails\", () => { expect(1).toBe(2); });\n"+
 		"});\n"+
 		"if (process.env.STELE_NEVER_SET) {\n  // @verifies "+identities[2]+"\n  it(\"skips\", () => {});\n}\n"+
@@ -295,11 +295,11 @@ func TestJestBatchRunsExactTests(t *testing.T) {
 		t.Fatalf("started %d processes, want one Jest batch", *processes)
 	}
 	wantOutcomes(t, outcomes, map[string]string{
-		"the resident's contract shows the rent": "passed:",
-		"the resident's contract fails":          "failed:test-process-failed",
-		"skips":                                  "failed:test-skipped",
-		"hidden":                                 "failed:test-not-executed",
-		"Totals":                                 "passed:",
+		"the reader's basket shows the order": "passed:",
+		"the reader's basket fails":           "failed:test-process-failed",
+		"skips":                               "failed:test-skipped",
+		"hidden":                              "failed:test-not-executed",
+		"Totals":                              "passed:",
 	})
 }
 

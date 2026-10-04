@@ -14,11 +14,11 @@ In addition to the conditions of `Compute archive eligibility in core`, the arch
 #### Scenario: Archive the upstream change first
 Verification-ID: scn.changearchive.bb79edb8bb93
 
-- **WHEN** a requirement of `admin-charges` relies on a requirement of the active change `charges`, both changes are otherwise eligible, `stele archive --change admin-charges --dry-run --json` runs, then `charges` is archived, and the dry run runs again
-- **THEN** the first run lists one `UPSTREAM_UNARCHIVED` blocker targeting `charges` and `stele archive --change admin-charges` refuses, and after `charges` is archived the second run lists no blocker
+- **WHEN** a requirement of `downstream` relies on a requirement of the active change `upstream`, both changes are otherwise eligible, `stele archive --change downstream --dry-run --json` runs, then `upstream` is archived, and the dry run runs again
+- **THEN** the first run lists one `UPSTREAM_UNARCHIVED` blocker targeting `upstream` and `stele archive --change downstream` refuses, and after `upstream` is archived the second run lists no blocker
 
 #### Scenario: Refuse to archive a member of a cycle
 Verification-ID: scn.changearchive.4cbecc488c24
 
-- **WHEN** `charges` and `admin-charges` each rely on a requirement only the other declares, and `stele archive --dry-run` runs for each
-- **THEN** each result lists `UPSTREAM_UNARCHIVED` for the other change and one `DEPENDENCY_CYCLE` naming `admin-charges` and `charges`, and is not eligible
+- **WHEN** `upstream` and `downstream` each rely on a requirement only the other declares, and `stele archive --dry-run` runs for each
+- **THEN** each result lists `UPSTREAM_UNARCHIVED` for the other change and one `DEPENDENCY_CYCLE` naming `downstream` and `upstream`, and is not eligible

@@ -3,15 +3,15 @@
   "entries": [
     {
       "source": "legacy",
-      "locator": "app/models/rent.rb#L10-L42",
+      "locator": "app/models/hold.rb#L10-L42",
       "adapter": {
         "name": "recorded"
       },
-      "title": "app/models/rent.rb:10-42",
-      "url": "https://git.example.com/legacy/blob/4f2a0c1d/app/models/rent.rb#L10-L42",
-      "digest": "sha256:a4d7f392b5a70ff036e6770321e8cfe159ecc4863d9153c5c8616b390970f03a",
+      "title": "app/models/hold.rb:10-42",
+      "url": "https://git.example.com/legacy/blob/4f2a0c1d/app/models/hold.rb#L10-L42",
+      "digest": "sha256:030ae4d59e82c235475ff8dfba60c73206316889e1e842f8acb885e776693be1",
       "excerpt": {
-        "text": "    share = total / tenants\n    share.round(2)\n",
+        "text": "    held_until = reserved_on + 7.days\n    held_until.to_date\n",
         "truncated": false
       },
       "resolvedAt": "2026-09-30T09:00:00Z"
@@ -22,37 +22,37 @@
       "adapter": {
         "name": "recorded"
       },
-      "title": "Split rent between tenants",
+      "title": "Reserve books for pickup",
       "url": "https://linear.app/acme/issue/ENG-412",
-      "digest": "sha256:1a23b5a2f0197f40e2702bc0487defed0bdd3c0457f6867b44f02a4429bc009e",
+      "digest": "sha256:e1d73b8f253a7733651df1e23e4ee52db609994a21052a528a3c969478895109",
       "excerpt": {
-        "text": "Tenants of a shared home want the rent split equally.",
+        "text": "Customers want to reserve a book and collect it in the shop.",
         "truncated": false
       },
       "resolvedAt": "2026-09-30T09:00:00Z"
     },
     {
       "source": "notion",
-      "locator": "prd-rent-split",
+      "locator": "prd-book-reservations",
       "adapter": {
         "name": "recorded"
       },
-      "title": "Rent split PRD",
-      "url": "https://www.notion.so/acme/prd-rent-split",
-      "digest": "sha256:29ca200f2d0e7649855a5147fd31828da2b96f1163fcc2a856387a76deb00497",
+      "title": "Book reservations PRD",
+      "url": "https://www.notion.so/acme/prd-book-reservations",
+      "digest": "sha256:8f116e001930dec51568d7b2ba98034bfe01f6c13f11430e16608b4b4aa7d63b",
       "excerpt": {
-        "text": "Split the rent equally. Round each share to the cent.",
+        "text": "Hold a reserved book for seven days. Release it afterwards.",
         "truncated": false
       },
       "resolvedAt": "2026-09-30T09:00:00Z",
       "drift": {
         "status": "changed",
         "observedAt": "2026-10-01T07:00:00Z",
-        "title": "Rent split PRD",
-        "url": "https://www.notion.so/acme/prd-rent-split",
-        "digest": "sha256:ec3a870a7ef5b8d93c760cc13e381d52d0dea6d7a472d32aaae6c2bb787ece17",
+        "title": "Book reservations PRD",
+        "url": "https://www.notion.so/acme/prd-book-reservations",
+        "digest": "sha256:4f36eb8eb36712d688170a7ac21675bcca686de0f913c3ed77591993676cfe3e",
         "excerpt": {
-          "text": "Split the rent by income. Round each share to the cent.",
+          "text": "Hold a reserved book for fourteen days. Release it afterwards.",
           "truncated": false
         }
       }

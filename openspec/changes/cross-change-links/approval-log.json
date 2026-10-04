@@ -132,6 +132,129 @@
         "scn.speclinks.acd1e2f56d6d": "Rely on a requirement another active change plans - **WHEN** the active change `admin-charges` adds a requirement whose links name a requirement that only the active change `charges` adds, with a title that differs from it, and a current requirement, and then `charges` is archived - **THEN** before the archive the first link resolves to the `charges` requirement with scope `charges` and a `SPEC_LINK_TITLE_STALE` warning, the second to the current requirement, and no `SPEC_LINK_UNKNOWN` is reported, and after the archive verification of `admin-charges` resolves the first link to the current specifications with scope `specs`, without an edit to `admin-charges`",
         "scn.speclinks.eab918f717d5": "Report an ambiguous link - **WHEN** a change relies on an ID that neither it nor the current specifications declare and that the active changes `charges` and `pricing` both declare, and on an ID that the current specifications and `charges` both declare - **THEN** verification reports `SPEC_LINK_AMBIGUOUS` for the first link naming `charges` and `pricing`, resolves the second to the current requirement, and fails"
       }
+    },
+    {
+      "id": "sha256:2a68890329bb44f255a640fbac42b86ff72f32a6dd970cdab6c5c1964d02fef3",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-04",
+      "via": "agent-confirmed",
+      "revision": "2f2e54df727ab3891d51604ebef9f1bb8b6dae69",
+      "scope": {
+        "kind": "change",
+        "id": "cross-change-links"
+      },
+      "reviewDigest": "sha256:269d62d3537e6680cf4ff6af82431651c0463a69f691592fad179877f9db5ba5",
+      "entries": [
+        {
+          "id": "scn.changearchive.4cbecc488c24.unit",
+          "outcome": "approved",
+          "digest": "sha256:b9d46a78b93f74bfcabec261a32894fe03c57d839a68763440e790bb69d77031",
+          "scenario": "scn.changearchive.4cbecc488c24",
+          "level": "unit",
+          "rationale": "Both blockers for a cycle are derived in process from the graph; no tool runs."
+        },
+        {
+          "id": "scn.changearchive.bb79edb8bb93.unit",
+          "outcome": "approved",
+          "digest": "sha256:a2e3c8f6669539a265eff5b9ea1503caade40ce1510e868d79e43518f3e6ced8",
+          "scenario": "scn.changearchive.bb79edb8bb93",
+          "level": "unit",
+          "rationale": "The blocker is derived from the dependency graph inside the eligibility service; stubbing the other blocker sources isolates it, as the existing blocker tests do."
+        },
+        {
+          "id": "scn.changearchive.bb79edb8bb93.integration",
+          "outcome": "approved",
+          "digest": "sha256:d892149392886e9c786b3b6fd15ab3031f4d26371bd1bdab6442d6bd7baef8f6",
+          "scenario": "scn.changearchive.bb79edb8bb93",
+          "level": "integration",
+          "rationale": "Distinct risk the unit test cannot cover: the real archive refusing, and the dependent becoming eligible after the bundled OpenSpec archives the upstream change in a committed repository."
+        },
+        {
+          "id": "scn.linkindex.b1ce96f42277.unit",
+          "outcome": "approved",
+          "digest": "sha256:5246cf8881e7260f213ad45bcf616ef1507531970dfa15c1aff6cd401283f9aa",
+          "scenario": "scn.linkindex.b1ce96f42277",
+          "level": "unit",
+          "rationale": "The index and the plan-phase reviews are in-process components over temporary files; both directions are asserted on their JSON."
+        },
+        {
+          "id": "scn.projectsnapshot.55679897ec14.unit",
+          "outcome": "approved",
+          "digest": "sha256:61f67c8604a16af23c588935c20d6f16ffa2d18b6c7d8581e059aa62d95ef4bf",
+          "scenario": "scn.projectsnapshot.55679897ec14",
+          "level": "unit",
+          "rationale": "Project composition, paging, and the digest are in-process over a temporary project, as for the other project snapshot tests."
+        },
+        {
+          "id": "scn.speclinks.09272a05a3d6.unit",
+          "outcome": "approved",
+          "digest": "sha256:8c795e2943ba629eb56e9b9cd90f6b052c290b180321acecf4729edaa33fcd6d",
+          "scenario": "scn.speclinks.09272a05a3d6",
+          "level": "unit",
+          "rationale": "Guards that the first two layers still resolve as before once a third is added; resolution is in-process over temporary files."
+        },
+        {
+          "id": "scn.speclinks.107add572ddc.unit",
+          "outcome": "approved",
+          "digest": "sha256:3228e968f2308d4f101596274adb4f3e85b849c91812d5d51862c82b7729cd69",
+          "scenario": "scn.speclinks.107add572ddc",
+          "level": "unit",
+          "rationale": "The warnings and their grouping in the human report are in-process, like the existing upstream-change test."
+        },
+        {
+          "id": "scn.speclinks.415b1de3106c.unit",
+          "outcome": "approved",
+          "digest": "sha256:b9383a2a56d2a0a0eaca991e276789ef55c9790516450f2c846950bb93ca7563",
+          "scenario": "scn.speclinks.415b1de3106c",
+          "level": "unit",
+          "rationale": "Reading the Depends on section and combining it with link edges is parsing and graph logic over temporary files."
+        },
+        {
+          "id": "scn.speclinks.4d59d0b0d9e8.unit",
+          "outcome": "approved",
+          "digest": "sha256:c495267663f177440d121b3350b5ad0ac2c9cec61e23a1b6ce31b3d0e419e995",
+          "scenario": "scn.speclinks.4d59d0b0d9e8",
+          "level": "unit",
+          "rationale": "Title comparison and warning severity are pure logic; unchanged, replanned because the requirement is modified."
+        },
+        {
+          "id": "scn.speclinks.a09cb5794ec0.unit",
+          "outcome": "approved",
+          "digest": "sha256:26717fe03ee1db239de86e49e483378a3a21157973ccca50465b3b29b673931e",
+          "scenario": "scn.speclinks.a09cb5794ec0",
+          "level": "unit",
+          "rationale": "Cycle detection over the derived graph is pure logic; two temporary changes that rely on each other prove it from both sides."
+        },
+        {
+          "id": "scn.speclinks.acd1e2f56d6d.unit",
+          "outcome": "approved",
+          "digest": "sha256:7aeb76f1c36ad7b1eca3318a7114e5fadf632857ec9e8c4d8c7cc7e4586571c0",
+          "scenario": "scn.speclinks.acd1e2f56d6d",
+          "level": "unit",
+          "rationale": "The third layer, the cross-change stale title, and re-resolution after the upstream change's files move to the current specifications and the archive folder are in-process over temporary files; the real archive is covered by the archive scenarios."
+        },
+        {
+          "id": "scn.speclinks.eab918f717d5.unit",
+          "outcome": "approved",
+          "digest": "sha256:89110ed6e3f39015047455e57efcd5e1be07227a61609c190720e3188eded6b8",
+          "scenario": "scn.speclinks.eab918f717d5",
+          "level": "unit",
+          "rationale": "Layer precedence and the ambiguity error are pure resolution logic over temporary changes."
+        }
+      ],
+      "scenarios": {
+        "scn.changearchive.4cbecc488c24": "Refuse to archive a member of a cycle - **WHEN** `upstream` and `downstream` each rely on a requirement only the other declares, and `stele archive --dry-run` runs for each - **THEN** each result lists `UPSTREAM_UNARCHIVED` for the other change and one `DEPENDENCY_CYCLE` naming `downstream` and `upstream`, and is not eligible",
+        "scn.changearchive.bb79edb8bb93": "Archive the upstream change first - **WHEN** a requirement of `downstream` relies on a requirement of the active change `upstream`, both changes are otherwise eligible, `stele archive --change downstream --dry-run --json` runs, then `upstream` is archived, and the dry run runs again - **THEN** the first run lists one `UPSTREAM_UNARCHIVED` blocker targeting `upstream` and `stele archive --change downstream` refuses, and after `upstream` is archived the second run lists no blocker",
+        "scn.linkindex.b1ce96f42277": "Index and review a dependency in both directions - **WHEN** `stele index` runs for `downstream` and for `upstream`, and plan-phase reviews of both are composed, where a requirement of `downstream` relies on a requirement that only `upstream` declares and the proposal of `downstream` names `upstream` in `## Depends on` - **THEN** the `downstream` index lists the link as `linked` with scope `upstream`, the `upstream` index lists the `downstream` requirement in the relied-on requirement's `reliedOnBy` with scope `downstream`, the `downstream` review carries `dependsOn` with `upstream`, its stage, the one link, and `declared: true`, and the `upstream` review carries `dependedOnBy` with `downstream`, its stage, and the same link",
+        "scn.projectsnapshot.55679897ec14": "Show which change waits for which - **WHEN** a project snapshot is composed for a project whose active change `downstream` relies on two requirements of the active change `upstream`, and its outline is composed from the same state - **THEN** `downstream` carries `dependsOn` with `upstream`, the stage `upstream` has in the snapshot, and both links, `upstream` carries `dependedOnBy` with `downstream` and the same links, neither stage nor `blockedBy` differs from a project without the links, and the outline carries the same lists and the same digest",
+        "scn.speclinks.09272a05a3d6": "Resolve links across capabilities and targets - **WHEN** a requirement of `apps/web/screen`, whose specification declares `targets: web, admin`, relies on a requirement of the untargeted `domain/rules` specification, and two requirements of `domain/state` rely on each other - **THEN** every link resolves to its requirement with the requirement's capability path, and verification reports no link diagnostic",
+        "scn.speclinks.107add572ddc": "Warn the upstream change about dependents elsewhere - **WHEN** a requirement of the active change `downstream` relies on two current requirements of `domain/rules`, and the change `revision` modifies the text of the first and removes the second - **THEN** verification of `revision` reports `SPEC_LINK_UPSTREAM_CHANGED` at the first requirement and `SPEC_LINK_REMOVED_ELSEWHERE` at the removed name, each naming the `downstream` requirement, its capability, and `downstream`, the report groups each under its requirement, and verification passes",
+        "scn.speclinks.415b1de3106c": "Depend on a change through links and the proposal - **WHEN** a requirement of `downstream` relies on a requirement only `upstream` declares, the proposal of `downstream` has a `## Depends on` section holding a prose line and the items `- sibling`, ``- `archived` ``, and `- vanished`, where `sibling` is active, `archived` is archived as `2026-01-01-archived`, and `vanished` is neither - **THEN** `downstream` depends on `upstream` through the link and on `sibling` as declared, nothing is added for `archived`, verification reports `CHANGE_DEPENDENCY_UNKNOWN` for the `vanished` line only, as a warning, and passes",
+        "scn.speclinks.4d59d0b0d9e8": "Warn about a stale link title - **WHEN** a link carries a title that differs from the title of the relied-on requirement - **THEN** verification reports `SPEC_LINK_TITLE_STALE` as a warning naming the current title, and the link still resolves",
+        "scn.speclinks.a09cb5794ec0": "Warn about a dependency cycle - **WHEN** a requirement of `upstream` relies on a requirement only `downstream` declares, and a requirement of `downstream` relies on a requirement only `upstream` declares - **THEN** verification of either change reports one `CHANGE_DEPENDENCY_CYCLE` warning naming `downstream` and `upstream`, and passes",
+        "scn.speclinks.acd1e2f56d6d": "Rely on a requirement another active change plans - **WHEN** the active change `downstream` adds a requirement whose links name a requirement that only the active change `upstream` adds, with a title that differs from it, and a current requirement, and then `upstream` is archived - **THEN** before the archive the first link resolves to the `upstream` requirement with scope `upstream` and a `SPEC_LINK_TITLE_STALE` warning, the second to the current requirement, and no `SPEC_LINK_UNKNOWN` is reported, and after the archive verification of `downstream` resolves the first link to the current specifications with scope `specs`, without an edit to `downstream`",
+        "scn.speclinks.eab918f717d5": "Report an ambiguous link - **WHEN** a change relies on an ID that neither it nor the current specifications declare and that the active changes `upstream` and `sibling` both declare, and on an ID that the current specifications and `upstream` both declare - **THEN** verification reports `SPEC_LINK_AMBIGUOUS` for the first link naming `upstream` and `sibling`, resolves the second to the current requirement, and fails"
+      }
     }
   ]
 }

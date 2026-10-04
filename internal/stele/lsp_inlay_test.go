@@ -8,35 +8,35 @@ import (
 )
 
 const (
-	feesID         = "req.communityfees.aaaaaaaaaaa1"
-	feesSpec       = "openspec/specs/community/fees/spec.md"
-	reportsSpec    = "openspec/specs/community/reports/spec.md"
+	pointsID       = "req.storefrontpoints.aaaaaaaaaaa1"
+	pointsSpec     = "openspec/specs/storefront/points/spec.md"
+	reportsSpec    = "openspec/specs/storefront/reports/spec.md"
 	unknownLinkID  = "req.nowhere.000000000000"
-	statementID    = "req.communityreports.bbbbbbbbbbb1"
-	statementTwoID = "req.communityreports.bbbbbbbbbbb2"
+	statementID    = "req.storefrontreports.bbbbbbbbbbb1"
+	statementTwoID = "req.storefrontreports.bbbbbbbbbbb2"
 )
 
 // lspHiddenFixture writes the linked current specifications in version 2:
-// fees rely on billing and on an unknown ID, a rents statement relies on
-// fees, and two reports rely on the community rents requirement, whose
+// points rely on reservations and on an unknown ID, a reservations statement relies on
+// points, and two reports rely on the storefront reservations requirement, whose
 // specification also has a scenario without an ID.
 func lspHiddenFixture(t *testing.T) string {
 	t.Helper()
 	root := linkedFixture(t)
-	writeFixture(t, root, feesSpec, currentLinkSpec("community/fees",
-		linkRequirement("Charge the fees of a tenant", feesID, "charge the fees of a tenant",
-			"Relies on: "+billingID+" ("+billingTitle+")", "Relies on: "+unknownLinkID+" (Somewhere)")))
-	writeFixture(t, root, reportsSpec, currentLinkSpec("community/reports",
-		linkRequirement("Report the rents", statementID, "report the rents", "Relies on: "+communityRentsID),
-		linkRequirement("Report the arrears", statementTwoID, "report the arrears", "Relies on: "+communityRentsID)))
-	writeFixture(t, root, "openspec/specs/admin/fees/spec.md", currentLinkSpec("admin/fees",
-		linkRequirement("Show the fee statement", "req.adminfees.cccccccccccc", "show the fee statement",
-			"Relies on: "+feesID)))
-	writeFixture(t, root, communitySpec, readTestFile(t, root, communitySpec)+
+	writeFixture(t, root, pointsSpec, currentLinkSpec("storefront/points",
+		linkRequirement("Grant the points of a customer", pointsID, "grant the points of a customer",
+			"Relies on: "+reservationID+" ("+reservationTitle+")", "Relies on: "+unknownLinkID+" (Somewhere)")))
+	writeFixture(t, root, reportsSpec, currentLinkSpec("storefront/reports",
+		linkRequirement("Report the holds", statementID, "report the holds", "Relies on: "+storefrontHoldsID),
+		linkRequirement("Report the arrears", statementTwoID, "report the arrears", "Relies on: "+storefrontHoldsID)))
+	writeFixture(t, root, "openspec/specs/admin/balances/spec.md", currentLinkSpec("admin/balances",
+		linkRequirement("Show the points statement", "req.adminbalances.cccccccccccc", "show the points statement",
+			"Relies on: "+pointsID)))
+	writeFixture(t, root, storefrontSpec, readTestFile(t, root, storefrontSpec)+
 		"\n#### Scenario: Without an ID\n- **THEN** nothing is known\n")
 	for _, path := range []string{
-		billingSpecPath, communitySpec, adminSpec, feesSpec, reportsSpec,
-		"openspec/specs/domain/cash/spec.md", "openspec/specs/admin/fees/spec.md",
+		reservationSpecPath, storefrontSpec, adminSpec, pointsSpec, reportsSpec,
+		"openspec/specs/domain/stock/spec.md", "openspec/specs/admin/balances/spec.md",
 	} {
 		writeFixture(t, root, path, hideMetadata(readTestFile(t, root, path)))
 	}
@@ -70,15 +70,15 @@ func inlayHints(client *lspTestClient, root, path string, first, last int) []lsp
 func TestLSPHoverShowsIdentityAndLinksOfAVersion2Heading(t *testing.T) {
 	root := lspHiddenFixture(t)
 	client := openLSP(t, root, lspCapabilities())
-	heading := lineOf(t, root, feesSpec, "### Requirement: Charge the fees of a tenant")
-	_, text := hoverAt(t, client, root, feesSpec, heading, 5)
+	heading := lineOf(t, root, pointsSpec, "### Requirement: Grant the points of a customer")
+	_, text := hoverAt(t, client, root, pointsSpec, heading, 5)
 	requireLines(t, text,
-		"**Verification-ID:** `"+feesID+"`",
+		"**Verification-ID:** `"+pointsID+"`",
 		"**Relies on**",
-		"- `"+billingID+"` "+billingTitle+" · domain/billing · `specs`",
+		"- `"+reservationID+"` "+reservationTitle+" · domain/holds · `specs`",
 		"- `"+unknownLinkID+"` (Somewhere) · unknown",
 		"**Relied on by**",
-		"- `req.adminfees.cccccccccccc` Show the fee statement · admin/fees · `specs`",
+		"- `req.adminbalances.cccccccccccc` Show the points statement · admin/balances · `specs`",
 		"**Implementations**",
 	)
 	if !strings.HasPrefix(text, "**Verification-ID:**") ||
@@ -86,17 +86,17 @@ func TestLSPHoverShowsIdentityAndLinksOfAVersion2Heading(t *testing.T) {
 		t.Fatalf("the identity and links do not come first:\n%s", text)
 	}
 	// The ID comment below the heading answers as the heading does.
-	if _, fromComment := hoverAt(t, client, root, feesSpec, heading+1, 8); fromComment != text {
+	if _, fromComment := hoverAt(t, client, root, pointsSpec, heading+1, 8); fromComment != text {
 		t.Fatalf("hover on the ID comment =\n%s\nwant\n%s", fromComment, text)
 	}
 	// A heading without links shows no link section, and plain text works.
-	_, plain := hoverAt(t, startedPlain(t, root), root, billingSpecPath,
-		lineOf(t, root, billingSpecPath, "#### Scenario: "+billingTitle), 5)
-	requireLines(t, plain, "Verification-ID: "+billingScenario)
-	reports := lineOf(t, root, reportsSpec, "### Requirement: Report the rents")
-	_, billing := hoverAt(t, client, root, reportsSpec, reports, 5)
-	if strings.Contains(billing, "**Relied on by**") || !strings.Contains(billing, "**Relies on**") {
-		t.Fatalf("a requirement that only relies on another =\n%s", billing)
+	_, plain := hoverAt(t, startedPlain(t, root), root, reservationSpecPath,
+		lineOf(t, root, reservationSpecPath, "#### Scenario: "+reservationTitle), 5)
+	requireLines(t, plain, "Verification-ID: "+reservationScenario)
+	reports := lineOf(t, root, reportsSpec, "### Requirement: Report the holds")
+	_, reservation := hoverAt(t, client, root, reportsSpec, reports, 5)
+	if strings.Contains(reservation, "**Relied on by**") || !strings.Contains(reservation, "**Relies on**") {
+		t.Fatalf("a requirement that only relies on another =\n%s", reservation)
 	}
 }
 
@@ -104,10 +104,10 @@ func TestLSPHoverShowsIdentityAndLinksOfAVersion2Heading(t *testing.T) {
 func TestLSPShowsIDsAsInlayHints(t *testing.T) {
 	root := lspHiddenFixture(t)
 	client := openLSP(t, root, lspCapabilities())
-	lines := strings.Split(readTestFile(t, root, communitySpec), "\n")
-	requirement := indexOfLine(lines, "### Requirement: Show the rents of a tenant")
-	scenario := indexOfLine(lines, "#### Scenario: Show the rents of a tenant")
-	hints := inlayHints(client, root, communitySpec, 0, len(lines))
+	lines := strings.Split(readTestFile(t, root, storefrontSpec), "\n")
+	requirement := indexOfLine(lines, "### Requirement: Show the holds of a reader")
+	scenario := indexOfLine(lines, "#### Scenario: Show the holds of a reader")
+	hints := inlayHints(client, root, storefrontSpec, 0, len(lines))
 	if len(hints) != 2 {
 		t.Fatalf("hints = %#v", hints)
 	}
@@ -115,8 +115,8 @@ func TestLSPShowsIDsAsInlayHints(t *testing.T) {
 		line  int
 		label string
 	}{
-		{requirement, communityRentsID + " · relies on 1 · relied on by 2"},
-		{scenario, "scn.communityrents.cccccccccccf"},
+		{requirement, storefrontHoldsID + " · relies on 1 · relied on by 2"},
+		{scenario, "scn.storefrontholds.cccccccccccf"},
 	}
 	for index, hint := range hints {
 		if hint.Position.Line != want[index].line || hint.Label != want[index].label || !hint.PaddingLeft ||
@@ -128,7 +128,7 @@ func TestLSPShowsIDsAsInlayHints(t *testing.T) {
 		!strings.Contains(hints[0].Tooltip.Value, statementTwoID) {
 		t.Fatalf("tooltip = %q", hints[0].Tooltip.Value)
 	}
-	if only := inlayHints(client, root, communitySpec, scenario, scenario); len(only) != 1 ||
+	if only := inlayHints(client, root, storefrontSpec, scenario, scenario); len(only) != 1 ||
 		only[0].Position.Line != scenario {
 		t.Fatalf("hints of the scenario line = %#v", only)
 	}
@@ -147,15 +147,15 @@ func TestLSPShowsIDsAsInlayHints(t *testing.T) {
 	}
 	// A version 1 specification has the same hints.
 	visible := linkedFixture(t)
-	for _, path := range []string{feesSpec, reportsSpec, "openspec/specs/admin/fees/spec.md"} {
+	for _, path := range []string{pointsSpec, reportsSpec, "openspec/specs/admin/balances/spec.md"} {
 		content, err := os.ReadFile(filepath.Join(root, path))
 		if err != nil {
 			t.Fatal(err)
 		}
 		writeFixture(t, visible, path, visibleForm(string(content)))
 	}
-	writeFixture(t, visible, communitySpec, visibleForm(readTestFile(t, root, communitySpec)))
-	plain := inlayHints(openLSP(t, visible, lspCapabilities()), visible, communitySpec, 0, len(lines))
+	writeFixture(t, visible, storefrontSpec, visibleForm(readTestFile(t, root, storefrontSpec)))
+	plain := inlayHints(openLSP(t, visible, lspCapabilities()), visible, storefrontSpec, 0, len(lines))
 	if len(plain) != 2 || plain[0].Label != hints[0].Label || plain[1].Label != hints[1].Label {
 		t.Fatalf("version 1 hints = %#v", plain)
 	}
@@ -170,17 +170,17 @@ func visibleForm(content string) string {
 // @verifies scn.languageserver.132776ebe7c1.unit
 func TestLSPNavigatesFromAnchorsAndHiddenIDs(t *testing.T) {
 	root := lspHiddenFixture(t)
-	scenario := "scn.communityrents.cccccccccccf"
-	writeFixture(t, root, "tests/rents.test.mts", "import test from \"node:test\";\n"+
-		"// @verifies "+scenario+".unit\nvoid test(\"shows the rents\", () => {});\n")
+	scenario := "scn.storefrontholds.cccccccccccf"
+	writeFixture(t, root, "tests/holds.test.mts", "import test from \"node:test\";\n"+
+		"// @verifies "+scenario+".unit\nvoid test(\"shows the holds\", () => {});\n")
 	client := openLSP(t, root, lspCapabilities())
-	heading := lineOf(t, root, communitySpec, "#### Scenario: Show the rents of a tenant")
+	heading := lineOf(t, root, storefrontSpec, "#### Scenario: Show the holds of a reader")
 	requireLocations(t, locationsAt(t, client, root, "textDocument/definition",
-		position(root, "tests/rents.test.mts", 1, 16)),
-		communitySpec+":"+itoa(heading+1)+":0-"+itoa(len("#### Scenario: Show the rents of a tenant")))
-	if !strings.HasPrefix(strings.Split(readTestFile(t, root, communitySpec), "\n")[heading+1], "<!-- id: "+scenario) {
+		position(root, "tests/holds.test.mts", 1, 16)),
+		storefrontSpec+":"+itoa(heading+1)+":0-"+itoa(len("#### Scenario: Show the holds of a reader")))
+	if !strings.HasPrefix(strings.Split(readTestFile(t, root, storefrontSpec), "\n")[heading+1], "<!-- id: "+scenario) {
 		t.Fatal("the fixture does not keep the ID in a comment below the heading")
 	}
 	requireLocations(t, locationsAt(t, client, root, "textDocument/definition",
-		position(root, communitySpec, heading+1, 3)), "tests/rents.test.mts:2:13-"+itoa(13+len(scenario+".unit")))
+		position(root, storefrontSpec, heading+1, 3)), "tests/holds.test.mts:2:13-"+itoa(13+len(scenario+".unit")))
 }

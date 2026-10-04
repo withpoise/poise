@@ -464,6 +464,31 @@
         "scn.specannotation.e419861e4e50": "Annotate a delta spec with its capability's targets - **WHEN** `stele annotate --change \u003cid\u003e` runs for an unannotated delta spec without metadata lines of a capability whose current specification starts with `\u003c!-- stele: spec v1; targets: api, web --\u003e` - **THEN** the delta spec's new first line is `\u003c!-- stele: spec v1; targets: api, web --\u003e`",
         "scn.specannotation.f0d8e6fbaa2d": "Check a missing annotation according to the policy - **WHEN** `stele ids --check` runs for a change whose delta specs have every ID but one lacks an annotation - **THEN** it lists the unannotated file and exits with `0` under the default `warn` policy, and with `1` when `unannotatedSpecs` is `error`"
       }
+    },
+    {
+      "id": "sha256:a2bdd5ebfe6279fd7a8fd95db31850fdba190290b44f8b179e67a5096c605016",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-04",
+      "via": "agent-confirmed",
+      "revision": "2f2e54df727ab3891d51604ebef9f1bb8b6dae69",
+      "scope": {
+        "kind": "specs",
+        "id": "specs"
+      },
+      "reviewDigest": "sha256:ef54df42d567d7a5cbbc9c6f7bda256e821e00996d770fa3a25c42be6a09bfc1",
+      "entries": [
+        {
+          "id": "scn.languageserver.a38c78f74cd4.unit",
+          "outcome": "approved",
+          "digest": "sha256:192ff2a9deaea81028ac688f08470214fb5794411c62cdf2b65fc8df3d2133a7",
+          "scenario": "scn.languageserver.a38c78f74cd4",
+          "level": "unit",
+          "rationale": "The card is composed from an in-process index with links in both directions."
+        }
+      ],
+      "scenarios": {
+        "scn.languageserver.a38c78f74cd4": "Hover a requirement heading of a version 2 specification - **WHEN** the cursor is on the heading of a version 2 requirement that relies on a `domain/rules` requirement and on an ID no specification declares, and that a `apps/web/screen` requirement relies on - **THEN** the hover shows the requirement's ID first, the rules requirement's ID, title, capability path, and scope, the undeclared ID marked unknown, the relying requirement with its ID, title, capability path, and scope, and then the implementation and test locations"
+      }
     }
   ]
 }

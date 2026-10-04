@@ -8,17 +8,17 @@ import (
 // @verifies scn.linkindex.3ebb467f1072.unit
 func TestIndexAndReviewListCapabilityLinks(t *testing.T) {
 	root := linkedFixture(t)
-	writeFixture(t, root, "openspec/specs/domain/loyalty/README.md", "# Loyalty\n\nPoints for every rent paid.\n")
-	paidID := "req.communitypaid.ffffffffffff"
-	writeFixture(t, root, "openspec/changes/paid/specs/community/paid/spec.md", deltaLinkSpec("ADDED",
-		linkRequirement("Show paid rents", paidID, "show paid rents", "Relies on: domain/billing",
+	writeFixture(t, root, "openspec/specs/domain/loyalty/README.md", "# Loyalty\n\nPoints for every book bought.\n")
+	paidID := "req.storefrontcollected.ffffffffffff"
+	writeFixture(t, root, "openspec/changes/paid/specs/storefront/collected/spec.md", deltaLinkSpec("ADDED",
+		linkRequirement("Show collected holds", paidID, "show collected holds", "Relies on: domain/holds",
 			"Relies on: domain/loyalty", "Relies on: domain/unknown")))
-	linkedPlan(t, root, "paid", "scn.communitypaid.ffffffffffff")
+	linkedPlan(t, root, "paid", "scn.storefrontcollected.ffffffffffff")
 	want := []IndexCapabilityLink{
-		{Path: "domain/billing", Status: "linked", Scope: "specs", Purpose: billingPurpose},
+		{Path: "domain/holds", Status: "linked", Scope: "specs", Purpose: reservationPurpose},
 		{
 			Path: "domain/loyalty", Status: "linked", Scope: "specs", Planned: true,
-			Purpose: "Points for every rent paid.",
+			Purpose: "Points for every book bought.",
 		},
 		{Path: "domain/unknown", Status: "unknown"},
 	}
@@ -65,20 +65,20 @@ func TestIndexAndReviewListCapabilityLinks(t *testing.T) {
 func feesFixture(t *testing.T) string {
 	t.Helper()
 	root := fixtureRoot(t)
-	writeFixture(t, root, "openspec/specs/domain/fees/recurring-fees/spec.md",
-		currentLinkSpec("domain/fees/recurring-fees", linkRequirement("Configure a fee",
-			"req.domainfeesrecurringfees.111111111111", "configure a fee")))
-	writeFixture(t, root, accountingReadme, "# domain/fees/ledger-codes\n\n"+accountingPurpose+"\n")
-	writeFixture(t, root, "openspec/specs/apps/admin/accounts/fees-and-budgets/spec.md",
-		currentLinkSpec("apps/admin/accounts/fees-and-budgets", linkRequirement("Show the fees of an account",
-			"req.appsadminaccountsfeesandbudgets.222222222222", "show the fees of an account",
-			"Relies on: domain/fees/recurring-fees", "Relies on: domain/fees/ledger-codes")))
-	writeFixture(t, root, "openspec/changes/admin-fees/specs/apps/admin/settings/fee-types/spec.md",
-		deltaLinkSpec("ADDED", linkRequirement("List the catalogue", "req.appsadminsettingsfeetypes.333333333333",
-			"list the catalogue", "Relies on: domain/fees/recurring-fees", "Relies on: domain/fees/discounts",
-			"Relies on: domain/fees/unknown")))
-	writeFixture(t, root, "openspec/changes/admin-fees/specs/domain/fees/discounts/spec.md",
-		deltaLinkSpec("ADDED", linkRequirement("Give a discount", "req.domainfeesdiscounts.444444444444",
+	writeFixture(t, root, "openspec/specs/domain/loyalty/earning-rules/spec.md",
+		currentLinkSpec("domain/loyalty/earning-rules", linkRequirement("Configure a reward",
+			"req.domainloyaltyearningrules.111111111111", "configure a reward")))
+	writeFixture(t, root, tiersReadme, "# domain/loyalty/tiers\n\n"+tiersPurpose+"\n")
+	writeFixture(t, root, "openspec/specs/apps/admin/members/points-and-limits/spec.md",
+		currentLinkSpec("apps/admin/members/points-and-limits", linkRequirement("Show the points of a member",
+			"req.appsadminmemberspointsandlimits.222222222222", "show the points of a member",
+			"Relies on: domain/loyalty/earning-rules", "Relies on: domain/loyalty/tiers")))
+	writeFixture(t, root, "openspec/changes/admin-rewards/specs/apps/admin/settings/reward-types/spec.md",
+		deltaLinkSpec("ADDED", linkRequirement("List the catalogue", "req.appsadminsettingsrewardtypes.333333333333",
+			"list the catalogue", "Relies on: domain/loyalty/earning-rules", "Relies on: domain/loyalty/deals",
+			"Relies on: domain/loyalty/unknown")))
+	writeFixture(t, root, "openspec/changes/admin-rewards/specs/domain/loyalty/deals/spec.md",
+		deltaLinkSpec("ADDED", linkRequirement("Give a discount", "req.domainloyaltydeals.444444444444",
 			"give a discount")))
 	return root
 }
@@ -87,15 +87,15 @@ func feesFixture(t *testing.T) string {
 func TestProjectSnapshotLinksCapabilitiesBothWays(t *testing.T) {
 	root := feesFixture(t)
 	complete := mustProject(t, root, ProjectRequest{})
-	screen, _ := projectItem(t, complete, "req.appsadminaccountsfeesandbudgets.222222222222")
+	screen, _ := projectItem(t, complete, "req.appsadminmemberspointsandlimits.222222222222")
 	want := []IndexCapabilityLink{
 		{
-			Path: "domain/fees/recurring-fees", Status: "linked", Scope: "specs",
-			Purpose: "Describe the domain/fees/recurring-fees behavior that the rest of the platform builds on.",
+			Path: "domain/loyalty/earning-rules", Status: "linked", Scope: "specs",
+			Purpose: "Describe the domain/loyalty/earning-rules behavior that the rest of the platform builds on.",
 		},
 		{
-			Path: "domain/fees/ledger-codes", Status: "linked", Scope: "specs", Planned: true,
-			Purpose: accountingPurpose,
+			Path: "domain/loyalty/tiers", Status: "linked", Scope: "specs", Planned: true,
+			Purpose: tiersPurpose,
 		},
 	}
 	if mustJSON(t, screen.ReliesOnCapabilities) != mustJSON(t, want) || screen.ReliesOn != nil ||
@@ -109,20 +109,20 @@ func TestProjectSnapshotLinksCapabilitiesBothWays(t *testing.T) {
 		}
 		return strings.Join(parts, "\n")
 	}
-	wantCapability := "specs req.appsadminaccountsfeesandbudgets.222222222222 " +
-		"apps/admin/accounts/fees-and-budgets Show the fees of an account\n" +
-		"admin-fees req.appsadminsettingsfeetypes.333333333333 apps/admin/settings/fee-types " +
+	wantCapability := "specs req.appsadminmemberspointsandlimits.222222222222 " +
+		"apps/admin/members/points-and-limits Show the points of a member\n" +
+		"admin-rewards req.appsadminsettingsrewardtypes.333333333333 apps/admin/settings/reward-types " +
 		"List the catalogue"
-	wantFolder := "specs req.appsadminaccountsfeesandbudgets.222222222222 " +
-		"apps/admin/accounts/fees-and-budgets Show the fees of an account"
+	wantFolder := "specs req.appsadminmemberspointsandlimits.222222222222 " +
+		"apps/admin/members/points-and-limits Show the points of a member"
 	outline := mustProject(t, root, ProjectRequest{Outline: true})
 	for _, snapshot := range []ProjectSnapshotV1{complete, outline} {
-		capability := projectCapability(t, snapshot, "domain/fees/recurring-fees")
-		folder := projectFolder(t, snapshot, "domain/fees/ledger-codes")
+		capability := projectCapability(t, snapshot, "domain/loyalty/earning-rules")
+		folder := projectFolder(t, snapshot, "domain/loyalty/tiers")
 		if ends(capability.ReliedOnBy) != wantCapability || ends(folder.ReliedOnBy) != wantFolder {
 			t.Fatalf("reliedOnBy:\n%s\n--\n%s", ends(capability.ReliedOnBy), ends(folder.ReliedOnBy))
 		}
-		if projectCapability(t, snapshot, "apps/admin/accounts/fees-and-budgets").ReliedOnBy != nil {
+		if projectCapability(t, snapshot, "apps/admin/members/points-and-limits").ReliedOnBy != nil {
 			t.Fatal("a capability nothing relies on must have no reliedOnBy")
 		}
 	}
@@ -138,15 +138,15 @@ func TestProjectSnapshotLinksCapabilitiesBothWays(t *testing.T) {
 
 // @verifies scn.projectsnapshot.55679897ec14.unit
 func TestProjectSnapshotShowsWhichChangeWaitsForWhich(t *testing.T) {
-	const priceID = "req.domainchargesfeekinds.111111111112"
+	const priceID = "req.domaindealsofferkinds.111111111112"
 	withLinks := func(links bool) string {
 		meta := []string{}
 		if links {
-			meta = []string{"Relies on: " + feeKindsID, "Relies on: " + priceID}
+			meta = []string{"Relies on: " + dealKindsID, "Relies on: " + priceID}
 		}
 		root := crossChangeFixture(t, meta...)
-		writeFixture(t, root, feeKindsDelta, deltaLinkSpec("ADDED", feeKindsRequirement,
-			linkRequirement("Price each fee kind", priceID, "price each fee kind")))
+		writeFixture(t, root, dealKindsDelta, deltaLinkSpec("ADDED", dealKindsRequirement,
+			linkRequirement("Price each deal kind", priceID, "price each deal kind")))
 		return root
 	}
 	linked := withLinks(true)
@@ -160,17 +160,17 @@ func TestProjectSnapshotShowsWhichChangeWaitsForWhich(t *testing.T) {
 		}
 		return found
 	}
-	links := []ChangeDependencyLink{{feeScreenID, feeKindsID}, {feeScreenID, priceID}}
+	links := []ChangeDependencyLink{{dealScreenID, dealKindsID}, {dealScreenID, priceID}}
 	for _, snapshot := range []ProjectSnapshotV1{complete, outline} {
 		byID := changes(snapshot)
-		want := []ChangeDependency{{ChangeID: "charges", Stage: byID["charges"].Stage, Links: links}}
-		if mustJSON(t, byID["admin-charges"].DependsOn) != mustJSON(t, want) ||
-			byID["admin-charges"].DependedOnBy != nil || byID["charges"].DependsOn != nil {
-			t.Fatalf("admin-charges = %s", mustJSON(t, byID["admin-charges"]))
+		want := []ChangeDependency{{ChangeID: "deals", Stage: byID["deals"].Stage, Links: links}}
+		if mustJSON(t, byID["admin-deals"].DependsOn) != mustJSON(t, want) ||
+			byID["admin-deals"].DependedOnBy != nil || byID["deals"].DependsOn != nil {
+			t.Fatalf("admin-deals = %s", mustJSON(t, byID["admin-deals"]))
 		}
-		want[0].ChangeID, want[0].Stage = "admin-charges", byID["admin-charges"].Stage
-		if mustJSON(t, byID["charges"].DependedOnBy) != mustJSON(t, want) {
-			t.Fatalf("charges = %s", mustJSON(t, byID["charges"]))
+		want[0].ChangeID, want[0].Stage = "admin-deals", byID["admin-deals"].Stage
+		if mustJSON(t, byID["deals"].DependedOnBy) != mustJSON(t, want) {
+			t.Fatalf("deals = %s", mustJSON(t, byID["deals"]))
 		}
 		for id, change := range changes(plain) {
 			if byID[id].Stage != change.Stage || mustJSON(t, byID[id].BlockedBy) != mustJSON(t, change.BlockedBy) {

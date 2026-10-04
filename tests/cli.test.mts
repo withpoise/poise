@@ -2042,8 +2042,8 @@ void test("produces the output of the build before spec links without links", as
 void test("reports the requirements that rely on a modified requirement", async (context: TestContext): Promise<void> => {
   const root: string = await fs.mkdtemp(path.join(os.tmpdir(), "stele-cli-links-"));
   context.after((): Promise<void> => fs.rm(root, { recursive: true }));
-  const billing = "req.domainbilling.aaaaaaaaaaaa";
-  const scenario = "scn.domainbilling.aaaaaaaaaaab";
+  const reservation = "req.domainholds.aaaaaaaaaaaa";
+  const scenario = "scn.domainholds.aaaaaaaaaaab";
   const requirement = (title: string, id: string, text: string, scenarioID: string, ...meta: readonly string[]): readonly string[] => [
     `### Requirement: ${title}`, `Verification-ID: ${id}`, ...meta, "", `The platform SHALL ${text}.`, "",
     `#### Scenario: ${title}`, `Verification-ID: ${scenarioID}`, "", "- **WHEN** it happens", `- **THEN** ${text}`, "",
@@ -2052,35 +2052,35 @@ void test("reports the requirements that rely on a modified requirement", async 
     "<!-" + "- stele: spec v1 -->", `# ${capability} Specification`, "",
     "## Purpose", `Describe the ${capability} behavior that the platform builds on.`, "", "## Requirements", "", ...lines,
   ];
-  const relies = `Relies on: ${billing} (Charge rent on the first day of the month)`;
+  const relies = `Relies on: ${reservation} (Hold a reservation for seven days)`;
   await writeProjectFile(root, "package.json", ['{ "type": "module" }', ""]);
   await writeProjectFile(root, "openspec/config.yaml", ["schema: spec-driven", ""]);
-  await writeProjectFile(root, "openspec/specs/domain/billing/spec.md", current("domain/billing",
-    requirement("Charge rent on the first day of the month", billing, "charge rent on the first day of the month", scenario)));
-  await writeProjectFile(root, "openspec/specs/community/rents/spec.md", current("community/rents",
-    requirement("Show the rents of a tenant", "req.communityrents.cccccccccccc", "show the rents of a tenant",
-      "scn.communityrents.cccccccccccd", relies)));
-  await writeProjectFile(root, "openspec/specs/admin/rents/spec.md", current("admin/rents",
-    requirement("List overdue rents", "req.adminrents.dddddddddddd", "list overdue rents", "scn.adminrents.ddddddddddde", relies)));
+  await writeProjectFile(root, "openspec/specs/domain/holds/spec.md", current("domain/holds",
+    requirement("Hold a reservation for seven days", reservation, "hold a reservation for seven days", scenario)));
+  await writeProjectFile(root, "openspec/specs/storefront/holds/spec.md", current("storefront/holds",
+    requirement("Show the holds of a reader", "req.storefrontholds.cccccccccccc", "show the holds of a reader",
+      "scn.storefrontholds.cccccccccccd", relies)));
+  await writeProjectFile(root, "openspec/specs/admin/holds/spec.md", current("admin/holds",
+    requirement("List expired holds", "req.adminholds.dddddddddddd", "list expired holds", "scn.adminholds.ddddddddddde", relies)));
   const change = "openspec/changes/reprice";
-  await writeProjectFile(root, `${change}/proposal.md`, ["## Why", "", "Tenants are paid on the fifth.", ""]);
-  await writeProjectFile(root, `${change}/tasks.md`, ["## 1. Work", "", "- [ ] 1.1 Move the charge day", ""]);
-  await writeProjectFile(root, `${change}/specs/domain/billing/spec.md`, [
+  await writeProjectFile(root, `${change}/proposal.md`, ["## Why", "", "Holds expire on the tenth day.", ""]);
+  await writeProjectFile(root, `${change}/tasks.md`, ["## 1. Work", "", "- [ ] 1.1 Move the hold day", ""]);
+  await writeProjectFile(root, `${change}/specs/domain/holds/spec.md`, [
     "<!-" + "- stele: spec v1 -->", "## MODIFIED Requirements", "",
-    ...requirement("Charge rent on the first day of the month", billing, "charge rent on the fifth day of the month", scenario),
+    ...requirement("Hold a reservation for seven days", reservation, "hold a reservation for ten days", scenario),
   ]);
   await writeProjectFile(root, `${change}/linkage-plan.json`, [JSON.stringify({
     schemaVersion: 2, changeId: "reprice",
     scenarios: { [scenario]: { evidence: [{ id: `${scenario}.unit`, level: "unit", rationale: "Pure logic." }] } },
   }, null, 2), ""]);
-  await writeProjectFile(root, "src/billing.mts", [
-    "// @" + `implements ${billing}`, "export function chargeDay(): number { return 5; }", "",
+  await writeProjectFile(root, "src/reservation.mts", [
+    "// @" + `implements ${reservation}`, "export function holdDay(): number { return 5; }", "",
   ]);
-  await writeProjectFile(root, "tests/billing.test.mts", [
+  await writeProjectFile(root, "tests/reservation.test.mts", [
     'import assert from "node:assert/strict";', 'import test from "node:test";',
-    'import { chargeDay } from "../src/billing.mts";',
+    'import { holdDay } from "../src/reservation.mts";',
     "// @" + `verifies ${scenario}.unit`,
-    'void test("charges on the fifth", (): void => { assert.equal(chargeDay(), 5); });', "",
+    'void test("deals on the fifth", (): void => { assert.equal(holdDay(), 5); });', "",
   ]);
   const approved: SpawnSyncReturns<string> = cli(["approve", "--root", root, "--change", "reprice", "--all", "--yes", "--by", "Tester"]);
   assert.equal(approved.status, 0, approved.stdout + approved.stderr);
@@ -2090,9 +2090,9 @@ void test("reports the requirements that rely on a modified requirement", async 
   assert.match(human.stdout, new RegExp([
     String.raw`  SPEC_LINK_UPSTREAM_CHANGED ×2  The change modifies a requirement that other requirements rely on\.`,
     String.raw`    → Fix: [^\n]+`,
-    String.raw`    req\.domainbilling\.aaaaaaaaaaaa  Charge rent on the first day of the month  openspec/changes/reprice/specs/domain/billing/spec\.md:4`,
-    String.raw`      relied on by req\.adminrents\.dddddddddddd "List overdue rents" \(admin/rents\)`,
-    String.raw`      relied on by req\.communityrents\.cccccccccccc "Show the rents of a tenant" \(community/rents\)`,
+    String.raw`    req\.domainholds\.aaaaaaaaaaaa  Hold a reservation for seven days  openspec/changes/reprice/specs/domain/holds/spec\.md:4`,
+    String.raw`      relied on by req\.adminholds\.dddddddddddd "List expired holds" \(admin/holds\)`,
+    String.raw`      relied on by req\.storefrontholds\.cccccccccccc "Show the holds of a reader" \(storefront/holds\)`,
   ].join("\n"), "v"));
 
   const summarized: SpawnSyncReturns<string> = cli([
@@ -2100,7 +2100,7 @@ void test("reports the requirements that rely on a modified requirement", async 
   ]);
   assert.equal(summarized.status, 0, summarized.stdout + summarized.stderr);
   assert.match(await fs.readFile(path.join(root, "out/summary.md"), "utf8"),
-    /SPEC_LINK_UPSTREAM_CHANGED[^\n]*×2[\s\S]*relied on by req\.adminrents\.dddddddddddd/v);
+    /SPEC_LINK_UPSTREAM_CHANGED[^\n]*×2[\s\S]*relied on by req\.adminholds\.dddddddddddd/v);
 
   const json: SpawnSyncReturns<string> = cli(["verify", "--root", root, "--change", "reprice", "--json"]);
   assert.equal(json.status, 0, json.stdout + json.stderr);
@@ -2109,10 +2109,10 @@ void test("reports the requirements that rely on a modified requirement", async 
   const upstream: readonly unknown[] = document.diagnostics.filter((item: unknown): boolean =>
     isRecord(item) && item.code === "SPEC_LINK_UPSTREAM_CHANGED");
   assert.deepEqual(upstream.map((item: unknown): unknown => isRecord(item) ? [item.severity, item.identityId] : null), [
-    ["warning", billing], ["warning", billing],
+    ["warning", reservation], ["warning", reservation],
   ]);
   assert.match(upstream.map((item: unknown): string => isRecord(item) ? String(item.message) : "").join("\n"),
-    /^req\.adminrents\.dddddddddddd "List overdue rents" in admin\/rents relies on req\.domainbilling\.aaaaaaaaaaaa/v);
+    /^req\.adminholds\.dddddddddddd "List expired holds" in admin\/holds relies on req\.domainholds\.aaaaaaaaaaaa/v);
 });
 
 // standInClaude writes a `claude` executable that saves its standard input
@@ -2269,14 +2269,14 @@ void test("shows an archived change's sources on the current specification", asy
   context.after((): Promise<void> => fs.rm(parent, { recursive: true }));
   const legacy: string = path.join(parent, "legacy");
   const root: string = path.join(parent, "app");
-  await writeProjectFile(legacy, "app/models/rent.rb", Array.from({ length: 50 }, (_: unknown, index: number): string =>
-    `# rent line ${String(index + 1)}`).concat(""));
+  await writeProjectFile(legacy, "app/models/hold.rb", Array.from({ length: 50 }, (_: unknown, index: number): string =>
+    `# reservation line ${String(index + 1)}`).concat(""));
   fixtureGitRun(legacy, ["init", "--quiet"]);
   fixtureGitRun(legacy, ["add", "."]);
   fixtureGitRun(legacy, ["commit", "--quiet", "--no-gpg-sign", "-m", "legacy"]);
   const revision: string = fixtureGitRun(legacy, ["rev-parse", "HEAD"]);
-  const requirement = "req.rent.0123456789ab";
-  const scenario = "scn.rent.abcdef012345";
+  const requirement = "req.holds.0123456789ab";
+  const scenario = "scn.holds.abcdef012345";
   await writeProjectFile(root, "package.json", ['{ "type": "module" }', ""]);
   await writeProjectFile(root, ".gitignore", ["artifacts/", ".stele/", ""]);
   await writeProjectFile(root, "openspec/config.yaml", ["schema: spec-driven", ""]);
@@ -2288,36 +2288,36 @@ void test("shows an archived change's sources on the current specification", asy
       notion: { title: "Product Notion" },
     },
   }, null, 2), ""]);
-  await writeProjectFile(root, "openspec/specs/rent/spec.md", [
-    "<!-" + "- stele: spec v2 -->", "# rent Specification", "", "## Purpose", "",
-    "Charge and split the rent of shared homes.", "", "## Requirements", "",
+  await writeProjectFile(root, "openspec/specs/holds/spec.md", [
+    "<!-" + "- stele: spec v2 -->", "# holds Specification", "", "## Purpose", "",
+    "Hold books for the customers who reserved them.", "", "## Requirements", "",
   ]);
   const change = "openspec/changes/split";
   await writeProjectFile(root, `${change}/proposal.md`, [
-    "## Why", "", "Tenants share homes and split the rent.", "", "## What Changes", "", "- Split rent.", "",
-    "## Sources", "", "- Source: linear ENG-412 linear:ENG-412", "<!-" + "- source: notion BIL-001 -->", "",
+    "## Why", "", "Customers reserve books and collect them in the shop.", "", "## What Changes", "", "- Reserve books.", "",
+    "## Sources", "", "- Source: linear ENG-412 linear:ENG-412", "<!-" + "- source: notion BOOK-001 -->", "",
   ]);
-  await writeProjectFile(root, `${change}/tasks.md`, ["## 1. Work", "", "- [x] 1.1 Split rent", ""]);
-  await writeProjectFile(root, `${change}/specs/rent/spec.md`, [
-    "<!-" + "- stele: spec v2 -->", "## ADDED Requirements", "", "### Requirement: Split rent",
-    `<!-- id: ${requirement} -->`, "The system SHALL split rent equally between tenants.", "",
-    "#### Scenario: Split between two", `<!-- id: ${scenario} -->`,
-    "<!-" + "- source: legacy rent split legacy:app/models/rent.rb#L10-L42 -->",
-    "- **WHEN** two tenants share a home", "- **THEN** each pays half", "",
+  await writeProjectFile(root, `${change}/tasks.md`, ["## 1. Work", "", "- [x] 1.1 Reserve books", ""]);
+  await writeProjectFile(root, `${change}/specs/holds/spec.md`, [
+    "<!-" + "- stele: spec v2 -->", "## ADDED Requirements", "", "### Requirement: Reserve books",
+    `<!-- id: ${requirement} -->`, "The system SHALL reserve books for customers.", "",
+    "#### Scenario: Reserve two books", `<!-- id: ${scenario} -->`,
+    "<!-" + "- source: legacy reserve rule legacy:app/models/hold.rb#L10-L42 -->",
+    "- **WHEN** two books are reserved", "- **THEN** both are held", "",
   ]);
   await writeProjectFile(root, `${change}/linkage-plan.json`, [JSON.stringify({
     schemaVersion: 2, changeId: "split",
     scenarios: { [scenario]: { evidence: [{ id: `${scenario}.unit`, level: "unit", rationale: "Pure logic." }] } },
   }, null, 2), ""]);
-  await writeProjectFile(root, "src/rent.mts", [
-    "// @" + `implements ${requirement}`, "export function split(rent: number): number { return rent / 2; }", "",
+  await writeProjectFile(root, "src/holds.mts", [
+    "// @" + `implements ${requirement}`, "export function reserve(copies: number): number { return copies - 1; }", "",
   ]);
-  await writeProjectFile(root, "tests/rent.test.mts", [
-    'import assert from "node:assert/strict";', 'import test from "node:test";', 'import { split } from "../src/rent.mts";',
-    "// @" + `verifies ${scenario}.unit`, 'void test("splits rent", (): void => { assert.equal(split(1000), 500); });', "",
+  await writeProjectFile(root, "tests/holds.test.mts", [
+    'import assert from "node:assert/strict";', 'import test from "node:test";', 'import { reserve } from "../src/holds.mts";',
+    "// @" + `verifies ${scenario}.unit`, 'void test("reserves books", (): void => { assert.equal(reserve(3), 2); });', "",
   ]);
   const recorded: SpawnSyncReturns<string> = cliWithInput(["sources", "record", "linear", "ENG-412", "--root", root],
-    JSON.stringify({ title: "Split rent between tenants", url: "https://linear.app/acme/issue/ENG-412", text: "Split it." }));
+    JSON.stringify({ title: "Reserve books for a customer", url: "https://linear.app/acme/issue/ENG-412", text: "Hold it." }));
   assert.equal(recorded.status, 0, recorded.stdout + recorded.stderr);
   const resolved: SpawnSyncReturns<string> = cli(["sources", "resolve", "--root", root]);
   assert.equal(resolved.status, 0, resolved.stdout + resolved.stderr);
@@ -2363,17 +2363,17 @@ void test("shows an archived change's sources on the current specification", asy
   assert.deepEqual(stepSources.map((item: SourceRefView): string => [
     item.source, item.sourceTitle, item.reference, item.resolve, item.url, item.title, String(item.unresolved),
   ].map((part: string | undefined): string => part ?? "").join("|")), [
-    "linear||ENG-412|linear:ENG-412|https://linear.app/acme/issue/ENG-412|Split rent between tenants|false",
-    "notion|Product Notion|BIL-001||||false",
+    "linear||ENG-412|linear:ENG-412|https://linear.app/acme/issue/ENG-412|Reserve books for a customer|false",
+    "notion|Product Notion|BOOK-001||||false",
   ]);
   assert.match(stepSources[0]?.digest ?? "", /^sha256:[0-9a-f]{64}$/v);
   const currentScenario: unknown = current.scenarios[0];
   assert.ok(isRecord(currentScenario));
   const [legacyReference] = sourceRefs(currentScenario.sources);
   assert.ok(legacyReference !== undefined);
-  assert.equal(legacyReference.reference, "rent split");
-  assert.equal(legacyReference.resolve, "legacy:app/models/rent.rb#L10-L42");
-  assert.equal(legacyReference.title, "app/models/rent.rb:10-42");
+  assert.equal(legacyReference.reference, "reserve rule");
+  assert.equal(legacyReference.resolve, "legacy:app/models/hold.rb#L10-L42");
+  assert.equal(legacyReference.title, "app/models/hold.rb:10-42");
   assert.match(legacyReference.digest ?? "", /^sha256:[0-9a-f]{64}$/v);
 });
 

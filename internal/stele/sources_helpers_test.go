@@ -239,19 +239,19 @@ func codes(diagnostics []Diagnostic, prefix string) []string {
 // scenario, with metadata lines below each heading.
 func sourceSpecV2(requirementMeta, scenarioMeta []string) string {
 	lines := []string{
-		"<!-- stele: spec v2 -->", "## ADDED Requirements", "", "### Requirement: Split rent",
-		"<!-- id: req.rent.333333333333 -->",
+		"<!-- stele: spec v2 -->", "## ADDED Requirements", "", "### Requirement: Reserve books",
+		"<!-- id: req.holds.333333333333 -->",
 	}
 	lines = append(lines, requirementMeta...)
-	lines = append(lines, "The system SHALL split rent between tenants.", "", "#### Scenario: Split between two",
-		"<!-- id: scn.rent.444444444444 -->")
+	lines = append(lines, "The system SHALL reserve books for customers.", "", "#### Scenario: Reserve two books",
+		"<!-- id: scn.holds.444444444444 -->")
 	lines = append(lines, scenarioMeta...)
-	return strings.Join(append(lines, "- **WHEN** two tenants share a home", "- **THEN** each pays half", ""), "\n")
+	return strings.Join(append(lines, "- **WHEN** two books are reserved", "- **THEN** both are held", ""), "\n")
 }
 
 // sourceProposal is a proposal with a Sources section of lines.
 func sourceProposal(lines ...string) string {
-	return "## Why\n\nTenants share homes.\n\n## What Changes\n\n- Split rent.\n\n## Sources\n\n" +
+	return "## Why\n\nCustomers reserve books.\n\n## What Changes\n\n- Reserve books.\n\n## Sources\n\n" +
 		strings.Join(lines, "\n") + "\n"
 }
 

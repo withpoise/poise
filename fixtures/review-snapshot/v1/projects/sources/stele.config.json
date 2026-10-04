@@ -1,5 +1,5 @@
 {
-  "change": "split-rent",
+  "change": "reserve-books",
   "sources": {
     "legacy": {
       "title": "Legacy Rails app",
@@ -9,7 +9,7 @@
       "adapter": "recorded"
     },
     "notion": {
-      "title": "Rentals Notion",
+      "title": "Bookshop Notion",
       "adapter": "recorded"
     },
     "refactor": {

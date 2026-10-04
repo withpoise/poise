@@ -347,14 +347,14 @@ func TestPlanReviewCarriesDesignCoverage(t *testing.T) {
 // @verifies scn.reviewservice.587a3db90b0e.unit
 func TestPlanReviewShowsWhereAReliedOnRuleIsProven(t *testing.T) {
 	root := linkedFixture(t)
-	archive := "openspec/changes/archive/2026-01-01-billing/"
-	writeFixture(t, root, archive+"specs/domain/billing/spec.md", deltaLinkSpec("ADDED",
-		strings.Replace(billingRequirement, "scn.domainbilling.aaaaaaaaaaaf", billingScenario, 1)))
-	linkedPlan(t, root, "archive/2026-01-01-billing", billingScenario)
-	paidID := "req.communitypaid.ffffffffffff"
-	writeFixture(t, root, "openspec/changes/paid/specs/community/paid/spec.md", deltaLinkSpec("ADDED",
-		linkRequirement("Show paid rents", paidID, "show paid rents", "Relies on: "+billingID)))
-	linkedPlan(t, root, "paid", "scn.communitypaid.fffffffffff"+"f")
+	archive := "openspec/changes/archive/2026-01-01-reservation/"
+	writeFixture(t, root, archive+"specs/domain/holds/spec.md", deltaLinkSpec("ADDED",
+		strings.Replace(reservationRequirement, "scn.domainholds.aaaaaaaaaaaf", reservationScenario, 1)))
+	linkedPlan(t, root, "archive/2026-01-01-reservation", reservationScenario)
+	paidID := "req.storefrontcollected.ffffffffffff"
+	writeFixture(t, root, "openspec/changes/paid/specs/storefront/collected/spec.md", deltaLinkSpec("ADDED",
+		linkRequirement("Show collected holds", paidID, "show collected holds", "Relies on: "+reservationID)))
+	linkedPlan(t, root, "paid", "scn.storefrontcollected.fffffffffff"+"f")
 	snapshot, err := ComposeReviewSnapshot(root, ReviewRequest{
 		Phase: reviewPhasePlan, Scope: ReviewScope{Kind: "change", ID: "paid"},
 	})
@@ -363,11 +363,11 @@ func TestPlanReviewShowsWhereAReliedOnRuleIsProven(t *testing.T) {
 	}
 	links := snapshot.Plan.Requirements[0].ReliesOn
 	if len(links) != 1 || links[0].Status != "linked" || links[0].Scope != "specs" ||
-		links[0].Capability != "domain/billing" || links[0].RequirementTitle != billingTitle {
+		links[0].Capability != "domain/holds" || links[0].RequirementTitle != reservationTitle {
 		t.Fatalf("reliesOn = %#v", links)
 	}
 	for _, planned := range snapshot.Plan.Entries {
-		if planned.ScenarioID == billingScenario {
+		if planned.ScenarioID == reservationScenario {
 			t.Fatalf("the plan lists the relied-on scenario: %#v", planned)
 		}
 	}

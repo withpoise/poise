@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:42fd5bace7612fe8d2cb8b81889b90d1d4fd5c7922e19cde1bfbbf3f0f1d3590",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-04",
+      "via": "agent-confirmed",
+      "revision": "2f2e54df727ab3891d51604ebef9f1bb8b6dae69",
+      "scope": {
+        "kind": "specs",
+        "id": "specs"
+      },
+      "reviewDigest": "sha256:ef54df42d567d7a5cbbc9c6f7bda256e821e00996d770fa3a25c42be6a09bfc1",
+      "entries": [
+        {
+          "id": "scn.tsanchors.2b2f3b83692c.integration",
+          "outcome": "approved",
+          "digest": "sha256:166cd12692ce66b47c92c315a02f7e667645984d75bed3077945281d64a52f01",
+          "scenario": "scn.tsanchors.2b2f3b83692c",
+          "level": "integration",
+          "rationale": "The risk is the real Vitest name filter and report for titles with apostrophes, the pilot's failure; only a real Vitest run proves it."
+        },
+        {
+          "id": "scn.tsanchors.9d13fb101ff4.unit",
+          "outcome": "approved",
+          "digest": "sha256:bb8d43aed8c9a323203067a22dd1186277ab60144c808fb71f9eb795395d6f0d",
+          "scenario": "scn.tsanchors.9d13fb101ff4",
+          "level": "unit",
+          "rationale": "The scanner is pure over file text; one fixture covers every quote kind, escapes, wrapped titles, a Vitest title path, and the literals that must stay unresolved."
+        },
+        {
+          "id": "scn.tsanchors.c8f952c6dcbb.integration",
+          "outcome": "approved",
+          "digest": "sha256:8e2c48426a5e76bc30020bab9f28bc505c7a0c1659b5d8b0afa2a280b2e25c73",
+          "scenario": "scn.tsanchors.c8f952c6dcbb",
+          "level": "integration",
+          "rationale": "The risk is Node's TAP escaping of `#` and quotes in the reported name; only a real `node --test` run proves the selector matches it."
+        }
+      ],
+      "scenarios": {
+        "scn.tsanchors.2b2f3b83692c": "Run a Vitest test whose title has an apostrophe - **WHEN** a scenario links a passing Vitest test titled `it's ready` inside a describe block titled `the member's page` - **THEN** the Vitest batch runs it and the scenario is recorded as passed",
+        "scn.tsanchors.9d13fb101ff4": "Select titles with embedded quotes - **WHEN** test anchors precede `it(\"it's ready\", …)`, `it('shows the \\'draft\\' badge', …)`, a template literal title containing both quote characters, a wrapped title with an apostrophe, and a Vitest describe block titled `the member's watchlist` - **THEN** the selectors are the literal titles with their quotes, and the Vitest test's selector starts with `the member's watchlist `",
+        "scn.tsanchors.c8f952c6dcbb": "Run a Node test whose title has quotes and a hash - **WHEN** a scenario links a passing Node test titled `it's \"ready\" # 2` - **THEN** the Node batch runs it and the scenario is recorded as passed"
+      }
+    }
+  ]
+}

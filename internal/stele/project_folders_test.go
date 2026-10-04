@@ -24,8 +24,8 @@ func TestProjectSnapshotListsCapabilityFolders(t *testing.T) {
 		got = append(got, folder.Path+map[bool]string{true: " planned", false: ""}[folder.Planned])
 	}
 	want := []string{
-		".", "alpha", "ops planned", "platform planned", "platform/billing planned",
-		"platform/billing/invoices planned",
+		".", "alpha", "ops planned", "platform planned", "platform/orders planned",
+		"platform/orders/shipments planned",
 	}
 	if strings.Join(got, ",") != strings.Join(want, ",") {
 		t.Fatalf("folders = %v", got)
@@ -115,17 +115,18 @@ func projectFolder(t *testing.T, snapshot ProjectSnapshotV1, path string) Projec
 // @verifies scn.projectsnapshot.b1480c31f02e.unit
 func TestFolderPurposeIsOnEveryPage(t *testing.T) {
 	root := bookFixture(t)
-	writeFixture(t, root, "openspec/specs/domain/fees/fee-types/README.md",
-		"# domain/fees/fee-types\n\n> Placeholder. Not specified yet.\n\n<!-- generated\n  by the plan -->\n"+
-			"Admin-managed catalogue: code, name, recurring or one-off,   \n  default billing day and tax rate.\n\n"+
-			"## Sources\n\n- `BIL-001` — Create/edit/retire fee types without code.\n")
+	writeFixture(t, root, "openspec/specs/domain/loyalty/reward-types/README.md",
+		"# domain/loyalty/reward-types\n\n> Placeholder. Not specified yet.\n\n<!-- generated\n  by the plan -->\n"+
+			"Admin-managed catalogue: code, name, discount or free shipping,   \n"+
+			"  default expiry and minimum order.\n\n"+
+			"## Sources\n\n- `BOOK-001` — Create/edit/retire reward types without code.\n")
 	writeFixture(t, root, "openspec/specs/alpha/README.md", "# Alpha\r\n\r\nThe alpha folder's own summary.\r\n")
 	complete := mustProject(t, root, ProjectRequest{})
 	outline := mustProject(t, root, ProjectRequest{Outline: true})
 	page := mustProject(t, root, ProjectRequest{Capabilities: []string{"alpha"}})
-	want := "Admin-managed catalogue: code, name, recurring or one-off,\ndefault billing day and tax rate."
+	want := "Admin-managed catalogue: code, name, discount or free shipping,\ndefault expiry and minimum order."
 	for _, snapshot := range []ProjectSnapshotV1{complete, outline, page} {
-		planned := projectFolder(t, snapshot, "domain/fees/fee-types")
+		planned := projectFolder(t, snapshot, "domain/loyalty/reward-types")
 		alpha := projectFolder(t, snapshot, "alpha")
 		if planned.Purpose != want || planned.PurposeTruncated || alpha.Purpose != "The alpha folder's own summary." {
 			t.Fatalf("purposes = %q, %q", planned.Purpose, alpha.Purpose)
@@ -147,11 +148,11 @@ func TestFolderPurposeIsOnEveryPage(t *testing.T) {
 // @verifies scn.projectsnapshot.996527ecb230.unit
 func TestReadmesWithoutAParagraphHaveNoPurpose(t *testing.T) {
 	for name, content := range map[string]string{
-		"heading and list": "# Charges\n\n- one\n- two\n",
+		"heading and list": "# Deals\n\n- one\n- two\n",
 		"fence and table":  "```text\nA sentence in code.\n```\n\n| a | b |\n|---|---|\n",
 		"tilde fence":      "~~~~\nA sentence.\n~~~\nstill code\n",
-		"setext":           "Charges\n=======\n",
-		"setext dashes":    "Charges\n---\n",
+		"setext":           "Deals\n=======\n",
+		"setext dashes":    "Deals\n---\n",
 		"indented":         "    A sentence indented by four spaces.\n",
 		"tab":              "\tA sentence after a tab.\n",
 		"comment":          "<!--\nA sentence in a comment.\n-->\n",
@@ -204,7 +205,7 @@ func TestLongPurposeIsBounded(t *testing.T) {
 // @verifies scn.projectsnapshot.eb9008c47518.unit
 func TestFoldersNameTheChangesThatFillThemIn(t *testing.T) {
 	root := bookFixture(t)
-	for _, folder := range []string{"domain/charges", "domain/charges/fee-kinds", "domain/charges/discounts"} {
+	for _, folder := range []string{"domain/deals", "domain/deals/offer-kinds", "domain/deals/discounts"} {
 		writeFixture(t, root, "openspec/specs/"+folder+"/README.md", "# "+folder+"\n\nPlanned.\n")
 	}
 	writeFixture(t, root, "openspec/specs/README.md", "# Specifications\n")
@@ -212,10 +213,10 @@ func TestFoldersNameTheChangesThatFillThemIn(t *testing.T) {
 	addition := func(capability, id string) string {
 		return deltaLinkSpec("ADDED", linkRequirement("Plan "+capability, id, "plan "+capability))
 	}
-	writeFixture(t, root, "openspec/changes/charges/specs/domain/charges/fee-kinds/spec.md",
-		addition("domain/charges/fee-kinds", "req.domainchargesfeekinds.111111111111"))
-	writeFixture(t, root, "openspec/changes/pricing/specs/domain/charges/fee-kinds/spec.md",
-		addition("domain/charges/fee-kinds", "req.domainchargesfeekinds.222222222222"))
+	writeFixture(t, root, "openspec/changes/deals/specs/domain/deals/offer-kinds/spec.md",
+		addition("domain/deals/offer-kinds", "req.domaindealsofferkinds.111111111111"))
+	writeFixture(t, root, "openspec/changes/pricing/specs/domain/deals/offer-kinds/spec.md",
+		addition("domain/deals/offer-kinds", "req.domaindealsofferkinds.222222222222"))
 	writeFixture(t, root, "openspec/changes/pricing/specs/alpha/spec.md",
 		addition("alpha", "req.alpha.333333333333"))
 	plain := mustProject(t, bookFixture(t), ProjectRequest{})
@@ -231,9 +232,9 @@ func TestFoldersNameTheChangesThatFillThemIn(t *testing.T) {
 			".": "null ",
 			"alpha": `[{"changeId":"grow","stage":"` + stage("grow") + `"},` +
 				`{"changeId":"pricing","stage":"` + stage("pricing") + `"}] `,
-			"domain/charges":           "null planned",
-			"domain/charges/discounts": "null planned",
-			"domain/charges/fee-kinds": `[{"changeId":"charges","stage":"` + stage("charges") + `"},` +
+			"domain/deals":           "null planned",
+			"domain/deals/discounts": "null planned",
+			"domain/deals/offer-kinds": `[{"changeId":"deals","stage":"` + stage("deals") + `"},` +
 				`{"changeId":"pricing","stage":"` + stage("pricing") + `"}] planned`,
 		}
 		for path, value := range want {

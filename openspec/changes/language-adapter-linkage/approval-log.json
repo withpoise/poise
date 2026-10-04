@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:2286c6ded86ce71a85b4b4e4ce96e5d14ea26aaa5e117bf37866234c8d9241fe",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-04",
+      "via": "agent-confirmed",
+      "revision": "2f2e54df727ab3891d51604ebef9f1bb8b6dae69",
+      "scope": {
+        "kind": "change",
+        "id": "language-adapter-linkage"
+      },
+      "reviewDigest": "sha256:6a0fcc6e6dff0363598367df9a53640dbde404b00271c5a86c31b55b8a42c740",
+      "entries": [
+        {
+          "id": "scn.tsanchors.2b2f3b83692c.integration",
+          "outcome": "approved",
+          "digest": "sha256:188d010262d1e145eb383d73844f202fdb67869ab3b38630ca006b3ba02cffae",
+          "scenario": "scn.tsanchors.2b2f3b83692c",
+          "level": "integration",
+          "rationale": "Only the real Vitest run proves the pattern matches the reported name."
+        },
+        {
+          "id": "scn.tsanchors.9d13fb101ff4.unit",
+          "outcome": "approved",
+          "digest": "sha256:103cd5583f11750e2b447ca1db5fa266f44e791fc8e2f6b099901c04b70ad2cc",
+          "scenario": "scn.tsanchors.9d13fb101ff4",
+          "level": "unit",
+          "rationale": "Same two-link proof; the title path is composed by core."
+        },
+        {
+          "id": "scn.tsanchors.c8f952c6dcbb.integration",
+          "outcome": "approved",
+          "digest": "sha256:4814ec6726bc8e862b937bde4dee112c9dd12d71271159e7134b9f34271de62b",
+          "scenario": "scn.tsanchors.c8f952c6dcbb",
+          "level": "integration",
+          "rationale": "The TAP escaping is only visible when the real Node test runner runs the test."
+        }
+      ],
+      "scenarios": {
+        "scn.tsanchors.2b2f3b83692c": "Run a Vitest test whose title has an apostrophe - **WHEN** a scenario links a passing Vitest test titled `it's ready` inside a describe block titled `the member's page` - **THEN** the Vitest batch runs it and the scenario is recorded as passed",
+        "scn.tsanchors.9d13fb101ff4": "Select titles with embedded quotes - **WHEN** test anchors precede `it(\"it's ready\", …)`, `it('shows the \\'draft\\' badge', …)`, a template literal title containing both quote characters, a wrapped title with an apostrophe, and a Vitest describe block titled `the member's watchlist` - **THEN** the selectors are the literal titles with their quotes, and the Vitest test's selector starts with `the member's watchlist `",
+        "scn.tsanchors.c8f952c6dcbb": "Run a Node test whose title has quotes and a hash - **WHEN** a scenario links a passing Node test titled `it's \"ready\" # 2` - **THEN** the Node batch runs it and the scenario is recorded as passed"
+      }
+    }
+  ]
+}
