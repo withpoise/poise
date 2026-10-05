@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The embedded review renderer is `@stele/review-ui` `0.1.0-rc.14`: a target switch for an app built for several targets with Map, Screens, Flows, and Report per target, spread markers, a shared screen's sides, gaps by target, and a change's footprint per target, and one App tab that replaces Visual design and App map on a change.
+
 ## 0.1.0-rc.28 — Release candidate
 
 - **One app, several targets in the app map.** An app built for several places with the same behavior, such as a web app and a mobile app, is one app with several [verification targets](https://jensvansteen.github.io/stele/reference/app-map#targets), not two apps. An app's targets are the names in the first-line `targets` of the specifications at or below its folder, without the `evidenceOnly` ones, in the order they are declared (Web, then Mobile, never alphabetical); the new optional `ui.apps.declare[].targets` splits an app by target without a `Targets:` line or per-target evidence, validated strictly against the configured targets (configured names first, then the specifications' others; an invalid list is exit code `2`). The recording of a target is `openspec/app-map/record.<target>.jsonl` (and `openspec/changes/<change>/app-map/record.<target>.jsonl`), in the existing entry format with the `target` in its header, so an explorer writes only its own file; `record.jsonl` and `schemaVersion` `1` are unchanged.
