@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-rc.29 — Release candidate
 
 - The embedded review renderer is `@stele/review-ui` `0.1.0-rc.14`: a target switch for an app built for several targets with Map, Screens, Flows, and Report per target, spread markers, a shared screen's sides, gaps by target, and a change's footprint per target, and one App tab that replaces Visual design and App map on a change.
 - The embedded review renderer is `@stele/review-ui` `0.1.0-rc.15`: the change tab is named Visual changes, each target (web and mobile) is shown on its own, a change that touches several apps has a per-app target switch, and the spread badges are gone.
