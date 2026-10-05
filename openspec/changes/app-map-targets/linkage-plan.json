@@ -1,0 +1,316 @@
+{
+  "schemaVersion": 2,
+  "changeId": "app-map-targets",
+  "scenarios": {
+    "scn.appmap.dd0f81586e84": {
+      "evidence": [
+        {
+          "id": "scn.appmap.dd0f81586e84.unit",
+          "level": "unit",
+          "rationale": "Target discovery is a fold over parsed specification annotations and the configured targets; a temporary project with stub specifications is enough, with no outside tool.",
+          "placement": "internal/stele/app_map_apps_test.go, beside the app identification cases"
+        }
+      ]
+    },
+    "scn.appmap.e2d2a7582f92": {
+      "evidence": [
+        {
+          "id": "scn.appmap.e2d2a7582f92.unit",
+          "level": "unit",
+          "rationale": "Which targets a screen is specified for is a pure rule over occurrences, their UI scopes, and the app's targets.",
+          "placement": "internal/stele/app_map_screens_test.go"
+        }
+      ]
+    },
+    "scn.appmap.9b8cfc908d55": {
+      "evidence": [
+        {
+          "id": "scn.appmap.9b8cfc908d55.unit",
+          "level": "unit",
+          "rationale": "Byte identity of the untargeted map is the riskiest additive claim; comparing the canonical JSON and digest of the existing fixture project before and after proves it in process.",
+          "placement": "internal/stele/app_map_test.go, beside the determinism case"
+        }
+      ]
+    },
+    "scn.appmap.c3ba56ebf668": {
+      "evidence": [
+        {
+          "id": "scn.appmap.c3ba56ebf668.unit",
+          "level": "unit",
+          "rationale": "Reading target records and joining a screen by id is parsing and composition over files in a temporary project.",
+          "placement": "internal/stele/app_map_record_test.go"
+        }
+      ]
+    },
+    "scn.appmap.c1c680e38069": {
+      "evidence": [
+        {
+          "id": "scn.appmap.c1c680e38069.unit",
+          "level": "unit",
+          "rationale": "Header and file name validation is a pure check over a record read from a temporary project.",
+          "placement": "internal/stele/app_map_record_test.go"
+        }
+      ]
+    },
+    "scn.appmap.41899aa07304": {
+      "evidence": [
+        {
+          "id": "scn.appmap.41899aa07304.unit",
+          "level": "unit",
+          "rationale": "Normalizing one target's file and leaving the other byte-identical is proved by comparing file bytes in a temporary project.",
+          "placement": "internal/stele/app_map_record_test.go, beside the normalize case"
+        }
+      ]
+    },
+    "scn.appmap.d6a58db61a5c": {
+      "evidence": [
+        {
+          "id": "scn.appmap.d6a58db61a5c.unit",
+          "level": "unit",
+          "rationale": "Matching a source path against target globs reuses the in-process path matcher; no outside tool is involved.",
+          "placement": "internal/stele/app_map_check_test.go"
+        }
+      ]
+    },
+    "scn.appmap.6ab3264f13a9": {
+      "evidence": [
+        {
+          "id": "scn.appmap.6ab3264f13a9.unit",
+          "level": "unit",
+          "rationale": "The per-target unrecorded rule is a comparison of specified screen keys with a record, computed in process.",
+          "placement": "internal/stele/app_map_check_test.go"
+        }
+      ]
+    },
+    "scn.appmap.4dd36f843ee3": {
+      "evidence": [
+        {
+          "id": "scn.appmap.4dd36f843ee3.unit",
+          "level": "unit",
+          "rationale": "Both findings are decided from the parsed record files and the app list.",
+          "placement": "internal/stele/app_map_check_test.go"
+        }
+      ]
+    },
+    "scn.appmap.6b552db7c26e": {
+      "evidence": [
+        {
+          "id": "scn.appmap.6b552db7c26e.integration",
+          "level": "integration",
+          "rationale": "The target selection and its exit codes are the command line's contract; running the built command against a temporary project is the lowest level that reaches option parsing and exit codes together, as the existing CLI journey does.",
+          "placement": "tests/cli.test.mts, beside the app map journey"
+        }
+      ]
+    },
+    "scn.appmap.1bfdea549c86": {
+      "evidence": [
+        {
+          "id": "scn.appmap.1bfdea549c86.unit",
+          "level": "unit",
+          "rationale": "The sides, spread, and comparison aspects are composed from records, occurrences, and designs in process.",
+          "placement": "internal/stele/app_map_screens_test.go"
+        }
+      ]
+    },
+    "scn.appmap.b794030ec45a": {
+      "evidence": [
+        {
+          "id": "scn.appmap.b794030ec45a.unit",
+          "level": "unit",
+          "rationale": "Spread and extent for a one-target screen are a pure function of the union of specified and recorded targets.",
+          "placement": "internal/stele/app_map_screens_test.go"
+        }
+      ]
+    },
+    "scn.appmap.807d110bcbd7": {
+      "evidence": [
+        {
+          "id": "scn.appmap.807d110bcbd7.unit",
+          "level": "unit",
+          "rationale": "A recorded but unspecified side is a composition case with stubbed occurrences.",
+          "placement": "internal/stele/app_map_screens_test.go"
+        }
+      ]
+    },
+    "scn.appmap.f966f2a71126": {
+      "evidence": [
+        {
+          "id": "scn.appmap.f966f2a71126.unit",
+          "level": "unit",
+          "rationale": "Sibling grouping by first linked behavior or record id is a pure rule over composed flows.",
+          "placement": "internal/stele/app_map_flows_test.go"
+        }
+      ]
+    },
+    "scn.appmap.0cf143a80edc": {
+      "evidence": [
+        {
+          "id": "scn.appmap.0cf143a80edc.unit",
+          "level": "unit",
+          "rationale": "A one-target journey is the absence of a sibling, decided in process.",
+          "placement": "internal/stele/app_map_flows_test.go"
+        }
+      ]
+    },
+    "scn.appmap.fedcab28c982": {
+      "evidence": [
+        {
+          "id": "scn.appmap.fedcab28c982.unit",
+          "level": "unit",
+          "rationale": "Skeleton computation per target reuses the breadth-first rules; its inputs are two parsed records.",
+          "placement": "internal/stele/app_map_skeleton_test.go"
+        }
+      ]
+    },
+    "scn.appmap.8797bda4e187": {
+      "evidence": [
+        {
+          "id": "scn.appmap.8797bda4e187.unit",
+          "level": "unit",
+          "rationale": "The skeleton of an unrecorded target is derived from specified screens only, with no file read.",
+          "placement": "internal/stele/app_map_skeleton_test.go"
+        }
+      ]
+    },
+    "scn.appmap.e4392e013d84": {
+      "evidence": [
+        {
+          "id": "scn.appmap.e4392e013d84.integration",
+          "level": "integration",
+          "rationale": "The scenario also states that stele verify and stele validate are unchanged, which is proved by running both against the same temporary project with and without the records, as the existing gap isolation case does with in-process reports; one real Git repository carries the project.",
+          "placement": "internal/stele/app_map_gaps_test.go, beside the isolation case"
+        }
+      ]
+    },
+    "scn.appmap.4083f2c6929f": {
+      "evidence": [
+        {
+          "id": "scn.appmap.4083f2c6929f.unit",
+          "level": "unit",
+          "rationale": "A narrowed screen not being a gap is a pure rule over specified targets.",
+          "placement": "internal/stele/app_map_gaps_test.go"
+        }
+      ]
+    },
+    "scn.appmap.37464dcdd342": {
+      "evidence": [
+        {
+          "id": "scn.appmap.37464dcdd342.unit",
+          "level": "unit",
+          "rationale": "Overlay footprints and touches are counting over marks per target, computed in process from two plans.",
+          "placement": "internal/stele/app_map_overlay_test.go"
+        }
+      ]
+    },
+    "scn.appmap.edc9ea48dbef": {
+      "evidence": [
+        {
+          "id": "scn.appmap.edc9ea48dbef.unit",
+          "level": "unit",
+          "rationale": "Two targets' marks and footprints are counted apart in process.",
+          "placement": "internal/stele/app_map_overlay_test.go"
+        }
+      ]
+    },
+    "scn.appmap.324a18119660": {
+      "evidence": [
+        {
+          "id": "scn.appmap.324a18119660.unit",
+          "level": "unit",
+          "rationale": "Diffing a change's target record against the current record of the same target is a comparison of parsed entries.",
+          "placement": "internal/stele/app_map_overlay_test.go"
+        }
+      ]
+    },
+    "scn.appmap.b05a4438d8fc": {
+      "evidence": [
+        {
+          "id": "scn.appmap.b05a4438d8fc.unit",
+          "level": "unit",
+          "rationale": "The scope list and occurrences are projections of the loaded UI model; component sets and inventory-less scopes are cases of the same projection.",
+          "placement": "internal/stele/app_map_overlay_test.go"
+        }
+      ]
+    },
+    "scn.appmap.b11601c997ee": {
+      "evidence": [
+        {
+          "id": "scn.appmap.b11601c997ee.unit",
+          "level": "unit",
+          "rationale": "The absence of approval and verdict fields is checked on the marshalled overlay of a model that has them.",
+          "placement": "internal/stele/app_map_overlay_test.go"
+        }
+      ]
+    },
+    "scn.appmap.02ee44217bc2": {
+      "evidence": [
+        {
+          "id": "scn.appmap.02ee44217bc2.integration",
+          "level": "integration",
+          "rationale": "Replay runs a real child process through a stub runner program per target, which is the one outside tool the replay tests already use.",
+          "placement": "internal/stele/app_map_replay_test.go, beside the synthetic runner cases"
+        }
+      ]
+    },
+    "scn.appmap.69aeece10ed0": {
+      "evidence": [
+        {
+          "id": "scn.appmap.69aeece10ed0.integration",
+          "level": "integration",
+          "rationale": "Route listing runs a real child process through a stub adapter; storage and comparison per target are observed in the temporary project.",
+          "placement": "internal/stele/app_map_routes_test.go"
+        }
+      ]
+    },
+    "scn.appmap.66df68068d76": {
+      "evidence": [
+        {
+          "id": "scn.appmap.66df68068d76.unit",
+          "level": "unit",
+          "rationale": "Configuration validation is a strict decode with exit code 2 and is proved in process like the other ui object problems.",
+          "placement": "internal/stele/ui_config_test.go"
+        }
+      ]
+    },
+    "scn.appmap.b33f4ef73de3": {
+      "evidence": [
+        {
+          "id": "scn.appmap.b33f4ef73de3.unit",
+          "level": "unit",
+          "rationale": "Entry approval binds canonical content and changes one target's skeleton; both are in process.",
+          "placement": "internal/stele/app_map_plan_test.go"
+        }
+      ]
+    },
+    "scn.appmap.ed5c24213869": {
+      "evidence": [
+        {
+          "id": "scn.appmap.ed5c24213869.unit",
+          "level": "unit",
+          "rationale": "The human summary and JSON are rendered by the in-process command.",
+          "placement": "internal/stele/app_map_cli_test.go"
+        }
+      ]
+    },
+    "scn.appmap.e3038ca74795": {
+      "evidence": [
+        {
+          "id": "scn.appmap.e3038ca74795.integration",
+          "level": "integration",
+          "rationale": "Generation builds a real Git repository for the fixture project, so Git is the one real outside tool involved, as for the first fixture.",
+          "placement": "tools/reviewfixtures/main_test.go, beside TestCommittedFixturesAreCurrent"
+        }
+      ]
+    },
+    "scn.appmap.0558f44ecd1b": {
+      "evidence": [
+        {
+          "id": "scn.appmap.0558f44ecd1b.integration",
+          "level": "integration",
+          "rationale": "The packed package is inspected with the real packer, as the first fixture's packaging scenario does.",
+          "placement": "tests/package_install_test.go, beside the review fixture checks"
+        }
+      ]
+    }
+  }
+}
