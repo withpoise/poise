@@ -135,7 +135,7 @@ func decodePolicyConfig(raw json.RawMessage) (*policyConfig, error) {
 		return nil, err
 	}
 	if decoded.Never != nil {
-		if config.Never, err = capabilityPaths(decoded.Never.Capabilities, "never.capabilities"); err != nil {
+		if config.Never, err = policyCapabilityPaths(decoded.Never.Capabilities, "never.capabilities"); err != nil {
 			return nil, err
 		}
 	}
@@ -192,8 +192,8 @@ func applyPolicyRatings(config *policyConfig, written map[string][]string) error
 	return nil
 }
 
-// capabilityPaths validates a list of capability paths.
-func capabilityPaths(paths []string, field string) ([]string, error) {
+// policyCapabilityPaths validates a list of capability paths.
+func policyCapabilityPaths(paths []string, field string) ([]string, error) {
 	for _, path := range paths {
 		if path == "" || strings.HasPrefix(path, "/") || strings.HasSuffix(path, "/") ||
 			strings.Contains(path, "//") || strings.TrimSpace(path) != path {
@@ -270,10 +270,10 @@ func convertRuleCapabilities(raw rawPolicyRule, rule *policyRule, field string) 
 		return nil
 	}
 	var err error
-	if rule.Allow, err = capabilityPaths(raw.Capabilities.Allow, field+".capabilities.allow"); err != nil {
+	if rule.Allow, err = policyCapabilityPaths(raw.Capabilities.Allow, field+".capabilities.allow"); err != nil {
 		return err
 	}
-	rule.Deny, err = capabilityPaths(raw.Capabilities.Deny, field+".capabilities.deny")
+	rule.Deny, err = policyCapabilityPaths(raw.Capabilities.Deny, field+".capabilities.deny")
 	return err
 }
 
