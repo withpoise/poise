@@ -17,7 +17,10 @@ stele review [--change ID | --specs] [--phase plan|implementation] [--path SPEC]
 stele project [--outline | --capability ID...] [--root PATH] [--output-file PATH] [--json]
 stele advise --change ID [--phase plan|implementation] [--print-input] [--root PATH] [--json]
 stele advise --record FILE [--change ID] [--phase plan|implementation] [--root PATH] [--json]
+stele classify --change ID [--print-input] [--root PATH] [--json]
+stele classify --change ID --override high|routine --reason TEXT [--by NAME] [--root PATH] [--json]
 stele approve [--change ID | --specs] [--evidence ID]... [--scenario ID]... [--requirement ID]... [--level LEVEL]... [--capability NAME]... [--target NAME]... [--show [--group KEY] | --group KEY | --all [--yes | --expect-digest DIGEST] [--skip ID]... | --confirmed-in-chat --expect-digest DIGEST [--skip ID]...] [--start | --no-start] [--by NAME] [--root PATH]
+stele approve --change ID --policy [--expect-digest DIGEST] [--start | --no-start] [--root PATH]
 stele approvals [--change ID | --specs] [--root PATH] [--json]
 stele plan migrate [--change ID | --specs] [--root PATH]
 stele ui ids [--change ID] [--check] [--root PATH] [--json]
@@ -882,6 +885,46 @@ With this setting in `stele.config.json`, only a human in an interactive termina
 
 The refusals address the human and name no command for an agent. `approval.agents` must be `true` or `false`; any other value or key is a configuration error. The setting removes every approval path Stele offers an agent and flags agent records; it does not authenticate a person. A pseudo-terminal or a hand-edited plan can still bypass it, so pair it with required review of plan files.
 
+### Approval policy
+
+```json
+{
+  "approvalPolicy": {
+    "version": 1,
+    "classifier": { "command": ["node", "scripts/classify-change.mjs"], "timeoutSeconds": 300 },
+    "ratings": { "routine": ["ui", "cli", "agent-confirmed", "policy"] },
+    "rules": [{ "id": "small-additions", "maxScenarios": 8, "levels": ["unit", "integration"] }],
+    "never": { "capabilities": ["accounts", "payments"] }
+  }
+}
+```
+
+A project can let a plan skip the person's plan approval by a rule it committed. `approval.agents` stays the first check: with `false`, `agent-confirmed` and `policy` approve nothing, whatever the policy says, and `policy` counts as an approval by an agent. `approvalPolicy` can only narrow what `true` allows. A project without the key behaves as before; `stele approve --policy` and `stele classify` then exit with code `2` and say so. An unknown field, a missing `version` or `maxScenarios`, a duplicate rule `id`, or a `ratings` list that omits `ui` or `cli` is a configuration error that names the field.
+
+| Field | Meaning |
+|---|---|
+| `version` | Required positive integer. Raise it when the policy means something else. |
+| `classifier` | Optional `{ command, timeoutSeconds }`, decoded as the `advisory` command is: an argument vector run without a shell, 1 to 3600 seconds. |
+| `ratings` | Optional lists of the provenances (`ui`, `cli`, `agent-confirmed`, `policy`) that may approve a plan with each effective rating. Defaults: `high` and `unrated` `["ui", "cli"]`, `routine` `["ui", "cli", "agent-confirmed"]`. `ui` and `cli` must stay listed. `policy` is never allowed unless a list names it. |
+| `rules` | Optional, at most 20. Each has an `id`, a required `maxScenarios`, and optionally `maxRequirements`, `requirementChanges` (`added`, `modified`, `removed`, `renamed`; `["added"]` by default), `levels`, `targets` (the only ones the plan may use), `ui` (`"none"` by default, or `"allow"`), and `capabilities` `{ "allow", "deny" }`. A rule is a conjunction; the list is a disjunction in file order, and the first rule met is recorded. |
+| `never` | Optional `{ "capabilities": [...] }`: a change that touches one of these, or one below it, needs a person. |
+
+The effective rating of a change is the latest current override of a person, else the stored classification while it is current, else `unrated`. A rating is bound to the **plan content digest**: the proposal, the design, the delta specifications, and the plan's entries by identity, target, level, rationale, and whitespace-normalized scenario wording. Approvals, placements, the task list, and the advisory, event, and classification files are not part of it, so ticking a task keeps a rating and rewording a scenario makes it missing. A missing rating is `unrated`, which needs a person.
+
+For `agent-confirmed` and `policy`, all of these must hold: `approval.agents` is not `false`; the change touches no `never` capability; the provenance is in the `ratings` list of the effective rating; and, when `rules` exist, one rule is met over the facts of the change (requirements added, modified, removed, and renamed, scenarios under added and modified requirements, capabilities, levels, targets, and UI scopes, each computed from the change's own files). `ui` and `cli` are always allowed. `stele approve --show` prints, when a policy is set, the rating with its source and whether it is current, the facts, and for each provenance whether it is allowed, with each condition's limit and actual value.
+
+The policy gates every approval an agent records: `stele approve --confirmed-in-chat`, a `stele approve` without an interactive terminal, and the MCP `stele_approve_plan` tool are refused with exit code `2` when it does not allow `agent-confirmed`, with the rating and what to change. A person's `ui` and `cli` decisions are never gated. An allowed decision records a `policy` object in the approval log: the policy `version` and digest, the effective rating and its source, the plan content digest, the rule met, and the facts.
+
+```bash
+stele approve --change ID --policy [--expect-digest DIGEST] [--start | --no-start] [--root PATH]
+```
+
+Records one decision with `via: policy`, the reviewer `Stele policy`, and no email, approving every pending or stale entry, when the policy allows `policy`. It needs no terminal and no network, composes the digest itself without `--expect-digest`, and refuses with exit code `2` and writes nothing when the policy does not allow it (printing the evaluation), when the digest is stale, when the plan has a diagnostic other than an unapproved or stale entry (or a UI mapping a person still approves), or when it is combined with an option that narrows the decision. It reads the policy from the committed `stele.config.json`: when the `approvalPolicy` of the working tree differs from the one at `HEAD`, or the project is not a Git repository, it refuses and says a person must commit the policy after review. `--start` and `--no-start` resolve `startImplementation` as for every approval; nothing is opened.
+
+Verification re-checks each current approval with `via: agent-confirmed` or `via: policy` against the policy, the rating, and the facts as they are now, and reports `PLAN_POLICY_NOT_MET` for an entry the plan has outgrown, naming the rating or the first condition that no longer holds. The entry counts as unapproved, so a person can approve it. A `policy` approval also needs its decision in the approval log, intact, holding a `policy` object, so a hand-edited `via: policy` fails. A person's approvals are never re-checked, and archived approvals are history.
+
+The implementation review, UI mapping approval, a rating override, and the archive confirmation stay a person's: no review record, UI mapping, override, or archive is recorded with `via: policy`. The implementation review snapshot carries `planApprovedBy`, the provenance and policy version of the entries an agent or the policy approved, and the plan review snapshot a `policy` assessment; both stay out of the digest. See [Approve small changes by policy](/guide/approval-policy).
+
 ## `stele approvals`
 
 Lists every recorded decision of the scope's approval logs, plan and UI mapping decisions alike, newest first by date and then by log order: its date, reviewer, `email` when recorded, `via` (`ui`, `cli`, or `agent-confirmed`; earlier values read as `ui`), the `requestRef` and, when it has a `proof`, the key ID and whether it verifies against the project's current `decisionKeys` (`valid`, or `invalid` with the reason `unknown key`, `retired key`, or `signature does not verify`), ID, kind, counts by outcome, review digest, plan, and each entry or UI scope with its outcome and current state. It writes nothing. UI approvals name no decision, so a UI scope is `current` while its approval records the decision's mapping and inventory digests, reviewer, and date, and is current.
@@ -893,8 +936,9 @@ Lists every recorded decision of the scope's approval logs, plan and UI mapping 
 | `superseded` | A later decision decided the entry, or its approval names another decision. |
 | `removed` | The plan no longer lists the entry. |
 | `not-applied` | The decision approved the entry, but no approval names it. |
+| `not-met` | The entry's approval by an agent or the policy is no longer allowed by the [approval policy](#approval-policy). |
 
-A decision whose ID no longer matches its content is marked `altered`. Approvals that name no recorded decision, such as those made before decisions existed, follow, grouped by approver, date, and `via`. `--json` prints the same as `ApprovalAuditV1`; identical files give identical output. An unknown scope or an unreadable log exits with code `2`.
+A decision made under the approval policy lists its `policy` object (rating and source, the classifier's identity, the policy version, the rule), and each [rating override](#stele-classify) is listed with the person's name and email, how, the rating and reason, and whether it is still current. A decision whose ID no longer matches its content is marked `altered`. Approvals that name no recorded decision, such as those made before decisions existed, follow, grouped by approver, date, and `via`. `--json` prints the same as `ApprovalAuditV1`; identical files give identical output. An unknown scope or an unreadable log exits with code `2`.
 
 ## `stele decide`
 
@@ -974,6 +1018,31 @@ The canonical form that this signature covers is the statement with its members 
 **What the proof protects against.** A service whose key is pinned is trusted to speak for the people who sign in to it. In a human-only project the proof is bound to this change, this digest, this person, and these outcomes, so it cannot be reused on another state of the plan or for another person, and an agent with core in its checkout cannot record a decision as a person without the service's private key.
 
 **What it does not protect against.** A leaked private key lets its holder record decisions as anyone until the key is removed or marked `retired` in a reviewed commit; stored decisions stay, and the audit shows their proof as `invalid` against the keys pinned then. A person or an agent with write access to the repository can still write `via: ui` into a plan or log by hand, exactly as they can write `via: cli`; git review and the approval digests are what hold there, and verification does not re-check proofs. The local and Tailscale browser reviews have no proof: core is itself the review UI there. Core does not verify the name or email in a statement beyond the service's own authentication.
+
+## `stele classify`
+
+```bash
+stele classify --change ID [--print-input] [--root PATH] [--json]
+stele classify --change ID --override high|routine --reason TEXT [--by NAME] [--root PATH] [--json]
+```
+
+Rates a change for the [approval policy](#approval-policy). It runs the command in `approvalPolicy.classifier` of `stele.config.json` from the project root through the mechanism of `stele advise`: no shell, its own process group, the same bounds, timeout, and one run at a time per project. The command reads the plan-phase input of `stele advise` on standard input and prints a document on standard output:
+
+```json
+{
+  "schemaVersion": 1,
+  "rating": "routine",
+  "reason": "Adds one small rule that no other behavior relies on.",
+  "generator": { "name": "my-classifier", "model": "my-model", "version": "1" },
+  "requirements": [{ "id": "req.demo.0a1b2c3d4e5f", "rating": "routine", "reason": "…" }]
+}
+```
+
+`rating` is `high` or `routine`, `reason` one plain line of at most 500 characters, and `requirements` is optional, each `id` a requirement of the change. The rating of the change is `high` when the document or any requirement is `high`. Stele replaces any `change`, `planDigest`, `generatedAt`, `requestedBy`, `commandDigest`, or `digest` the command wrote and stores the result in `openspec/changes/<change>/classification.json` by writing a new file and renaming it into place: the plan content digest it saw, the time, who ran it, the digest of the classifier command (its arguments and the content of each argument that names a file of the project, so editing the script changes it), and a digest of the document itself. The classification is not part of any digest and moves with the change when it is archived. A failing, timed-out, or invalid run, or one that prints more than 1 MiB, writes nothing and keeps the earlier classification, with exit code `1`; a usage error, a project without a policy or classifier, or a policy that is not committed exits with `2`.
+
+Only `stele classify` runs the classifier: verification, review, `stele approve`, and the event feed read the stored file and never run a model. A classification is a separate record from an advisory: no rating is read from `stele advise`, and an advisory never changes what the policy decides. `--print-input` prints the input and runs nothing.
+
+`--override` records a person's rating as a decision in `approval-log.json` (`kind: rating`) with the person's name and email, `via: cli`, the rating, the one-line reason, and the plan content digest it applies to. It works in either direction and expires with the plan content like a rating. It needs an interactive terminal: `--confirmed-in-chat` and a command line without a terminal are refused with exit code `2`, as is an override in a project without a policy. A review UI records the same decision with `via: ui`.
 
 ## `stele archive`
 
@@ -1281,6 +1350,7 @@ Every code belongs to one stage, and the report prints its meaning and fix:
 | `SOURCE_MISSING` | Specifications | Under `requireSources`, a requirement or scenario of a change has no reference of its own, of its requirement, or of its proposal (warning or error) |
 | `PLAN_UNAPPROVED`, `PLAN_APPROVAL_STALE` | Plan approval | An entry is not approved, or changed since approval; run `stele approve` |
 | `PLAN_APPROVAL_NOT_ALLOWED` | Plan approval | A human-only project refuses an approval an agent recorded; a human approves again with `stele approve` in a terminal or `stele open` |
+| `PLAN_POLICY_NOT_MET` | Plan approval | An approval recorded by an agent or by the [approval policy](#approval-policy) no longer satisfies it: the plan outgrew the rating or a rule; a human approves again with `stele approve` in a terminal or `stele open` |
 | `PLAN_EVIDENCE_MISSING`, `PLAN_EVIDENCE_INVALID`, `PLAN_UNKNOWN_ID`, `PLAN_CHANGE_MISMATCH` | Plan approval | The plan misses, misstates, or does not belong to its scenarios |
 | `PLAN_CODE_MISSING`, `PLAN_TEST_MISSING`, `PLAN_V1_DEPRECATED` | Plan approval | Version 1 plans; run `stele plan migrate` |
 | `PLAN_ARCHIVE_ORDER_AMBIGUOUS` | Plan approval | Two same-day archives plan an ID differently (warning) |

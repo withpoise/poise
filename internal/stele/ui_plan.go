@@ -403,7 +403,7 @@ func uiApprovalProblem(approval *UiApproval) string {
 	if approval == nil {
 		return ""
 	}
-	if approval.Approver == "" || approval.Date == "" || !knownProvenance(approval.Via) ||
+	if approval.Approver == "" || approval.Date == "" || !knownOutsidePlan(approval.Via) ||
 		!uiDigestPattern.MatchString(approval.Digest) || !uiDigestPattern.MatchString(approval.InventoryDigest) {
 		return "field approval needs an approver, a date, via ui, cli, or agent-confirmed, a digest, and an " +
 			"inventoryDigest"

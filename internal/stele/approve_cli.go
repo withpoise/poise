@@ -116,6 +116,9 @@ func approveCommand(parsed options, stdout, stderr io.Writer) int {
 	if parsed.start && parsed.noStart {
 		return writeCommandError(stderr, errors.New("--start cannot be combined with --no-start"))
 	}
+	if parsed.policy {
+		return policyApproveCommand(parsed, stdout, stderr)
+	}
 	mode, err := selectPlanApprovalMode(parsed)
 	if err != nil {
 		return writeCommandError(stderr, err)
@@ -137,6 +140,7 @@ func approveCommand(parsed options, stdout, stderr io.Writer) int {
 		EvidenceFilter: parsed.evidenceIDs, Capabilities: parsed.capabilities, Targets: parsed.approveTargets,
 		Approver: approver, Email: email, Date: approvalDate(),
 		Via: choose(mode == approveConfirmedInChat, viaAgentConfirmed, viaCLI), ExpectedDigest: view.snapshot.Digest,
+		Unattended:          !inputIsTerminal(),
 		StartImplementation: startFlag(parsed),
 	}
 	if !prepareDecision(mode, parsed, view, &request, stdout) {
@@ -187,6 +191,7 @@ func prepareDecision(
 		} else {
 			renderApprovalSummary(stdout, parsed, view)
 		}
+		renderPolicyAssessment(stdout, parsed, view)
 		return false
 	case approveGrouped:
 		if !reviewByGroup(reader, stdout, parsed, view, request) {

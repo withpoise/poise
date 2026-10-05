@@ -201,6 +201,10 @@ type PlanApprovalRequest struct {
 	// show that a person made it: an MCP tool call, or `stele decide` without
 	// a proof. The human-only policy refuses it, whatever Via it records.
 	Agent bool
+	// Unattended marks a request made without a person at a terminal or in a
+	// review UI: an MCP tool call, or a command line without an interactive
+	// terminal. The approval policy gates it like an agent's confirmation.
+	Unattended bool
 	// RequestRef is a service's reference for its own request; a decision
 	// that has one is recorded once. Proof is the optional proof the
 	// decision was recorded with.
@@ -264,6 +268,10 @@ func ApprovePlanEntries(request PlanApprovalRequest) (PlanApprovalResult, error)
 	if err := checkSelectionNames(loaded, filters); err != nil {
 		return approvalResult{}, err
 	}
+	allowedBy, err := policyGate(request, scope, loaded)
+	if err != nil {
+		return approvalResult{}, err
+	}
 	candidates := decisionCandidates(loaded, approvableEvidence(current), filters)
 	outcomes, err := decisionOutcomes(request, current, candidates)
 	if err != nil {
@@ -276,7 +284,7 @@ func ApprovePlanEntries(request PlanApprovalRequest) (PlanApprovalResult, error)
 		Reviewer: strings.TrimSpace(request.Approver), Email: strings.TrimSpace(request.Email),
 		Date: request.Date, Via: request.Via, RequestRef: request.RequestRef, Proof: request.Proof,
 		Revision: current.Revision, Scope: current.Scope, Selection: current.Selection,
-		ReviewDigest: current.Digest, Note: strings.TrimSpace(request.Note),
+		ReviewDigest: current.Digest, Note: strings.TrimSpace(request.Note), Policy: allowedBy,
 	}
 	result, err := writePlanDecision(files, candidates, outcomes, decision)
 	if err != nil || current.Scope.Kind != "change" || len(result.Decisions) == 0 {
@@ -298,7 +306,7 @@ func (request PlanApprovalRequest) agentPath() bool {
 // agentPath is whether a decision made with a provenance on a path is one an
 // agent can make.
 func agentPath(via string, agent bool) bool {
-	return agent || via == viaAgentConfirmed
+	return agent || via == viaAgentConfirmed || via == viaPolicy
 }
 
 // repeatedRequest finds the decision that already holds the request's
@@ -335,7 +343,10 @@ func validatePlanApprovalRequest(request PlanApprovalRequest) error {
 	}
 	if !recordableProvenance(request.Via) {
 		return fmt.Errorf("unsupported plan approval provenance %q; use %s", request.Via,
-			strings.Join(provenanceNames(), ", "))
+			strings.Join(provenanceNames(false), ", "))
+	}
+	if request.Via == viaPolicy && (request.Approver != policyReviewer || request.Email != "") {
+		return fmt.Errorf("an approval by the policy is recorded as %q, with no email", policyReviewer)
 	}
 	if !request.AllShown && len(request.EvidenceIDs) == 0 && len(request.Reject) == 0 {
 		return errors.New("at least one evidence entry is required")
@@ -531,11 +542,14 @@ func loadApprovalDocuments(root string, scope verificationScope) (approvalDocume
 		if document == nil {
 			continue
 		}
-		if humanOnly {
-			for id, scenario := range document.file.Scenarios {
-				refuseAgentApprovals(map[string][]EvidenceEntry{id: scenario.Evidence})
-			}
+		evidence := map[string][]EvidenceEntry{}
+		for id, scenario := range document.file.Scenarios {
+			evidence[id] = scenario.Evidence
 		}
+		if humanOnly {
+			refuseAgentApprovals(evidence)
+		}
+		markPolicyNotMet(root, scope, evidence)
 		loaded.documents = append(loaded.documents, document)
 	}
 	if len(loaded.documents) == 0 {

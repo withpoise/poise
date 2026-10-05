@@ -128,6 +128,18 @@ At the start of applying a change, before any implementation:
 
 Changing a scenario's wording, or an entry's level or rationale, makes its approval stale, so it comes back in step 1.
 
+## Approval policy
+
+Skip this section unless `stele.config.json` sets `approvalPolicy`. The policy only decides who may approve the plan; when it does not allow an agent, the steps of the Approval section stay a person's.
+
+1. After the proposal check, run `stele approve --change <change> --show` and read its "Approval policy" part: the effective rating with its source and whether it is current, the facts, and which provenances the evaluation allows.
+2. If the rating is `unrated` and a classifier is configured, run `stele classify --change <change>`, then run `stele approve --change <change> --show` again. A rating recorded for an earlier version of the plan counts as missing.
+3. If the evaluation allows `policy`, run `stele approve --change <change> --policy --expect-digest <digest>` with the digest it printed. It approves every pending entry without a human step and records whether an agent may start implementing, as every approval does.
+4. If the evaluation allows only `agent-confirmed`, use the conversational approval of the Approval section, after the human's explicit yes.
+5. If only `ui` and `cli` are allowed, hand the approval to the human, in a terminal with `stele approve --change <change>` or in the browser review, say which rating or rule requires it, and wait.
+6. After an approval under the policy, tell the human which rule or rating allowed it, and that the implementation review and the archive stay with a person. Stop at the implementation review.
+7. Never edit `approvalPolicy`, the classifier command, or a classification, never override a rating, and never loosen a rule in order to make a plan qualify.
+
 ## UI verification
 
 Skip this section unless appearance is part of the behavior the change specifies, such as a flow, a family of screens, or a component catalog that a design defines. Never add one OpenSpec scenario per screen or component: the scenario states the behavior, and a UI scope covers how it looks.

@@ -168,6 +168,8 @@ func reviewOutputSchema() map[string]any {
 				"humanReview":    map[string]any{"type": "object"},
 				"actions":        map[string]any{"type": "array"},
 				"advisory":       map[string]any{"type": "object"},
+				"policy":         map[string]any{"type": "object"},
+				"planApprovedBy": map[string]any{"type": "array"},
 			},
 		}},
 	}

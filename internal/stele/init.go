@@ -16,6 +16,9 @@ var readSkillTemplate = skillTemplates.ReadFile
 var marshalConfig = json.MarshalIndent
 
 // steleSkills lists the lifecycle entry points first, then the reference skills.
+// The stele-plan skill carries the steps that follow the approval policy.
+//
+// @implements req.approvalpolicy.febfe84b8606 Install the steps that follow the approval policy
 var steleSkills = []string{"stele-propose", "stele-apply", "stele-archive", "stele-plan", "stele-verify"}
 
 // Initialize writes the Stele configuration, installs the Stele skills, and

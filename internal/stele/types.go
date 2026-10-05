@@ -183,6 +183,9 @@ type EvidenceEntry struct {
 	// approvalRefused marks an approval that the project's human-only policy
 	// does not accept; such an entry counts as unapproved.
 	approvalRefused bool
+	// policyNotMet is why the approval policy no longer allows the entry's
+	// approval, empty while it does; such an entry counts as unapproved.
+	policyNotMet string
 }
 
 // ScenarioEvidence lists the planned evidence of one scenario in a v2 plan.
@@ -465,6 +468,9 @@ type Config struct {
 	Languages json.RawMessage `json:"languages,omitempty"`
 	// Approval is the optional approval policy.
 	Approval json.RawMessage `json:"approval,omitempty"`
+	// ApprovalPolicy is the optional policy that decides which plans an agent
+	// or Stele may approve.
+	ApprovalPolicy json.RawMessage `json:"approvalPolicy,omitempty"`
 	// Inputs declares input files of test files.
 	Inputs json.RawMessage `json:"inputs,omitempty"`
 	// Execution sets how many batches may run at once.

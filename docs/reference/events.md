@@ -32,6 +32,7 @@ Every event is one file, `openspec/changes/<change>/events/<id>.json`:
 
 - `id` is the time in compact form, a hyphen, and the first 12 hexadecimal characters of the SHA-256 of the canonical event without its ID, so IDs sort by time and an edited event no longer matches its ID.
 - `actor.via` is the decision's provenance, `ui`, `cli`, or `agent-confirmed`, and `actor.name` the person's name; a Tailscale login is never recorded in a decision event, and events that earlier releases wrote with `local-review`, `remote-review`, or `mcp-ui` are listed as `ui` without their login. See [Who decided and how](/reference/cli#who-decided-and-how).
+- An approval under the [approval policy](/reference/cli#approval-policy) has the actor `{ "via": "policy", "name": "Stele policy" }` and carries the `policy` object in `data`: the policy version and digest, the effective rating and its source, the plan content digest, the rule met, and the facts. Its `startImplementation` is resolved as for every approval, and `approvalCurrent` is `false` once the plan outgrows the policy.
 - `digest` is the review digest the decision was made at.
 - A new event's time is later than every stored event of the project, so the events one machine writes are ordered as they happened. Events written on two machines at the same time interleave by time after a merge: a `--since` cursor can miss an event that a pull brings in with an earlier time. Act on state (approvals), and use events to be woken.
 

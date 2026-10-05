@@ -353,3 +353,74 @@ func TestApprovalsListWhoDecidedHowAndTheProof(t *testing.T) {
 		t.Fatalf("a tampered decision verifies: %s", stdout)
 	}
 }
+
+// @verifies scn.approvalpolicy.7a5c43057fc8.unit
+func TestTheAuditListsAPolicyDecisionAnOverrideAndWhatIsNotMet(t *testing.T) {
+	root := decidedByThreeSurfaces(t)
+	stubApprovalEnvironment(t, true, "")
+	if code, _, stderr := runClassify(t, root, "--change", "example", "--override", "routine", "--reason",
+		"A person read it"); code != 0 {
+		t.Fatalf("override = %d, %q", code, stderr)
+	}
+	mutateFile(t, root, changeSpecPath, "## ADDED Requirements", modifiedRequirement[1:]+"\n## ADDED Requirements")
+	plan := readEvidencePlan(t, root, changePlanPath)
+	plan.Scenarios["scn.demo.eeeeeeeeeeee"] = ScenarioEvidence{Evidence: []EvidenceEntry{
+		entry("scn.demo.eeeeeeeeeeee", "unit", "Pure logic."),
+	}}
+	content, _ := MarshalDeterministic(plan)
+	writeFixture(t, root, changePlanPath, string(content))
+	code, stdout, stderr := runApprovals(t, root, "--change", "example", "--json")
+	var audit ApprovalAuditV1
+	if code != 0 || json.Unmarshal([]byte(stdout), &audit) != nil || len(audit.Decisions) != 4 {
+		t.Fatalf("approvals = %d, %q, %q", code, stdout, stderr)
+	}
+	byVia := map[string]AuditDecision{}
+	var override AuditDecision
+	for _, decision := range audit.Decisions {
+		if decision.Kind == decisionKindRating {
+			override = decision
+		} else {
+			byVia[decision.Via] = decision
+		}
+	}
+	policyDecision := byVia[viaPolicy]
+	if policyDecision.Policy == nil || policyDecision.Policy.Rating != ratingRoutine ||
+		policyDecision.Policy.Version != 1 ||
+		policyDecision.Entries[0].State != "not-met" || policyDecision.Reviewer != policyReviewer {
+		t.Fatalf("policy decision = %#v", policyDecision)
+	}
+	if agent := byVia[viaAgentConfirmed]; agent.Policy == nil || agent.Entries[0].State != "not-met" {
+		t.Fatalf("agent decision = %#v", agent)
+	}
+	if person := byVia[viaCLI]; person.Policy != nil || person.Entries[0].State != "current" {
+		t.Fatalf("person decision = %#v", person)
+	}
+	if override.Reviewer != "Jens" || override.Via != viaCLI || override.Rating != ratingRoutine ||
+		override.Reason != "A person read it" || override.Current == nil || *override.Current ||
+		override.PlanDigest == "" || override.Altered {
+		t.Fatalf("override = %#v", override)
+	}
+	_, text, _ := runApprovals(t, root, "--change", "example")
+	for _, want := range []string{
+		"via policy", "Policy: version 1, rating routine from classifier classifier stub-1", "rating override",
+		"Rating: routine, A person read it (not current)", "not-met",
+	} {
+		if !strings.Contains(text, want) {
+			t.Fatalf("audit lacks %q:\n%s", want, text)
+		}
+	}
+	// A rating decision of a fresh plan is current, and the audit of the specifications has none.
+	fresh := ratedProject(t, policyJSON, classifierHigh)
+	stubApprovalEnvironment(t, true, "")
+	if code, _, _ := runClassify(t, fresh, "--change", "example", "--override", "routine", "--reason", "x"); code != 0 {
+		t.Fatal("override failed")
+	}
+	audit = mustAudit(t, fresh)
+	if len(audit.Decisions) != 1 || audit.Decisions[0].Current == nil || !*audit.Decisions[0].Current {
+		t.Fatalf("audit = %#v", audit)
+	}
+	if digest := currentPlanDigest(fresh, verificationScope{currentSpecs: true}, approvalDocuments{},
+		nil); digest != "" {
+		t.Fatalf("specs digest = %q", digest)
+	}
+}

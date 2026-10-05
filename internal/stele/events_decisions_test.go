@@ -281,3 +281,92 @@ func TestOnlyDecisionEventsReadEarlierProvenanceAsUI(t *testing.T) {
 		}
 	}
 }
+
+// @verifies scn.approvalpolicy.b5c7dcec29fa.unit
+func TestAPolicyApprovalResolvesTheStartIntentLikeEveryApproval(t *testing.T) {
+	policy := `{"version":1,"classifier":{"command":["node","classify.mjs"]},` +
+		`"ratings":{"routine":["ui","cli","agent-confirmed","policy"]}}`
+	config := `{"schemaVersion":1,"adapter":"openspec","agents":{"onPlanApproved":"start"},"approvalPolicy":` + policy +
+		"}\n"
+	project := func(t *testing.T) string {
+		root := threeEntryPlan(t)
+		writeFixture(t, root, "classify.mjs", "// the classifier\n")
+		writeFixture(t, root, "stele.config.json", config)
+		commitFixture(t, root)
+		stubClassifier(t, classifierRoutine, nil)
+		classifyProject(t, root)
+		return root
+	}
+	started := project(t)
+	before := projectFiles(t, started)
+	if code, _, stderr := approveByPolicy(t, started); code != 0 {
+		t.Fatalf("approve --policy = %d, %q", code, stderr)
+	}
+	feed := mustEvents(t, started, EventQuery{Kinds: []string{eventPlanApproved}})
+	if len(feed.Events) != 1 {
+		t.Fatalf("events = %#v", feed.Events)
+	}
+	event := feed.Events[0]
+	if event.Actor != (EventActor{Via: viaPolicy, Name: policyReviewer}) || event.Data.StartImplementation == nil ||
+		!*event.Data.StartImplementation || event.Data.Policy == nil || event.Data.Policy.Version != 1 ||
+		event.Data.Policy.Rating != ratingRoutine || event.ApprovalCurrent == nil || !*event.ApprovalCurrent ||
+		len(event.Data.Approved) != 3 {
+		t.Fatalf("event = %#v", event)
+	}
+	// Nothing else is written for the intent: the plan, the log, and the event.
+	changed := []string{}
+	for path, digest := range projectFiles(t, started) {
+		if before[path] != digest && !strings.HasSuffix(path, "/events/"+event.ID+".json") {
+			changed = append(changed, path)
+		}
+	}
+	slices.Sort(changed)
+	if !slices.Equal(changed, []string{changeLogPath, changePlanPath}) {
+		t.Fatalf("changed files = %v", changed)
+	}
+	declined := project(t)
+	if code, _, stderr := approveByPolicy(t, declined, "--no-start"); code != 0 {
+		t.Fatalf("approve --policy --no-start = %d, %q", code, stderr)
+	}
+	second := mustEvents(t, declined, EventQuery{Kinds: []string{eventPlanApproved}}).Events[0]
+	if second.Data.StartImplementation == nil || *second.Data.StartImplementation {
+		t.Fatalf("second event = %#v", second)
+	}
+	// An agent-confirmed approval under the policy resolves the intent the same way.
+	confirmed := project(t)
+	stubApprovalEnvironment(t, false, "")
+	if code, _, stderr := runApprove(t, confirmed, "--change", "example", "--confirmed-in-chat", "--expect-digest",
+		planDigest(t, confirmed)); code != 0 {
+		t.Fatalf("confirmed = %d, %q", code, stderr)
+	}
+	third := mustEvents(t, confirmed, EventQuery{Kinds: []string{eventPlanApproved}}).Events[0]
+	if third.Actor.Via != viaAgentConfirmed || *third.Data.StartImplementation != true || third.Data.Policy == nil {
+		t.Fatalf("third event = %#v", third)
+	}
+}
+
+// @verifies scn.approvalpolicy.b6f765a2ecd4.unit
+func TestAPolicyApprovalThatIsNotMetIsNotCurrent(t *testing.T) {
+	root := ratedProject(t, policyJSON, classifierRoutine)
+	if code, _, stderr := approveByPolicy(t, root); code != 0 {
+		t.Fatalf("approve --policy = %d, %q", code, stderr)
+	}
+	current := func() bool {
+		events := mustEvents(t, root, EventQuery{Kinds: []string{eventPlanApproved}}).Events
+		if len(events) != 1 || events[0].ApprovalCurrent == nil {
+			t.Fatalf("events = %#v", events)
+		}
+		return *events[0].ApprovalCurrent
+	}
+	if !current() {
+		t.Fatal("a fresh policy approval is not current")
+	}
+	digest := planDigest(t, root)
+	mutateFile(t, root, changeSpecPath, "an error is reported", "an error is raised")
+	if current() {
+		t.Fatal("a policy approval of an edited plan is current")
+	}
+	if planDigest(t, root) == digest {
+		t.Fatal("the edit left the review digest alone")
+	}
+}

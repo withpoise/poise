@@ -39,6 +39,7 @@ export default defineConfig({
           { text: "MCP review", link: "/guide/mcp-review" },
           { text: "Advisory review overview", link: "/guide/advisory-review" },
           { text: "Work with coding agents", link: "/guide/agents" },
+          { text: "Approve small changes by policy", link: "/guide/approval-policy" },
         ],
       },
       {

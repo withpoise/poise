@@ -198,7 +198,7 @@ func approvalState(scenario Scenario, entry EvidenceEntry) string {
 		return "unapproved"
 	case entry.Approval.Digest != evidenceDigest(scenario, entry):
 		return "stale"
-	case entry.approvalRefused:
+	case entry.approvalRefused, entry.policyNotMet != "":
 		return "unapproved"
 	default:
 		return "approved"
@@ -309,8 +309,12 @@ func entryDiagnostics(scenario Scenario, entries []EvidenceEntry, selection targ
 		switch {
 		case state == "unapproved" && entry.approvalRefused:
 			diagnostics = append(diagnostics, report("PLAN_APPROVAL_NOT_ALLOWED", entry.ID, entry.Target,
-				fmt.Sprintf("Evidence %s was approved via agent-confirmed, which this project does not accept.",
-					entry.ID)))
+				fmt.Sprintf("Evidence %s was approved via %s, which this project does not accept.",
+					entry.ID, entry.Approval.Via)))
+		case state == "unapproved" && entry.policyNotMet != "":
+			diagnostics = append(diagnostics, report("PLAN_POLICY_NOT_MET", entry.ID, entry.Target,
+				fmt.Sprintf("Evidence %s was approved via %s, and %s.", entry.ID, entry.Approval.Via,
+					entry.policyNotMet)))
 		case state == "unapproved":
 			diagnostics = append(diagnostics, report("PLAN_UNAPPROVED", entry.ID, entry.Target,
 				fmt.Sprintf("Evidence %s (%s) is not approved.", entry.ID, entry.Level)))

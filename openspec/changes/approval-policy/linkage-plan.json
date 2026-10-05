@@ -1,0 +1,696 @@
+{
+  "schemaVersion": 2,
+  "changeId": "approval-policy",
+  "scenarios": {
+    "scn.approvalpolicy.02464d796e9d": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.02464d796e9d.unit",
+          "level": "unit",
+          "rationale": "Pure evaluation of the default and an explicit `requirementChanges`; two rules over one fact set.",
+          "placement": "internal/stele/approval_policy_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:11b7f3d218d3ea904257a72515855b147db3faf2c2fac34b1aa47dfe74da06df",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.051109e9999f": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.051109e9999f.unit",
+          "level": "unit",
+          "rationale": "Each writer and validator is an in-process function; table cases for review record, UI mapping approval, rating override, archive, and hand-edited files check refusal and invalidity.",
+          "placement": "internal/stele/approve_policy_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:0129d6f4d91d0d1e50d9d817fa74491a3c06375b71bee256053fb5b0f5f38e30",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.06b324890dfb": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.06b324890dfb.unit",
+          "level": "unit",
+          "rationale": "The human-only gates and the verification diagnostic are in-process functions; a temporary project with a current `routine` rating and met rules shows both commands refused, nothing written, and the diagnostic for an edited approval.",
+          "placement": "internal/stele/approve_policy_test.go, beside the human-only policy tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:f4cc421627b205fedffbfb23faca8429401faaaeabd81b48216fa7a5b11aa677",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.079d0e33f6ed": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.079d0e33f6ed.unit",
+          "level": "unit",
+          "rationale": "The override goes through the decision service in process over a temporary repository; the test reads the log, the identity fields, and the effective rating after each step.",
+          "placement": "internal/stele/approval_classify_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:e4ba0cd630990d874f36a1011f78a4ad4c65d24c3fa6e34a46a4e21915daa8d4",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.0903ac65d460": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.0903ac65d460.unit",
+          "level": "unit",
+          "rationale": "The summary, the plan review snapshot, and the implementation snapshot are composed in process; digests with and without a policy are compared byte for byte.",
+          "placement": "internal/stele/approve_summary_test.go, beside the summary tests, and internal/stele/review_plan_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:3525e4a69f65464c529b73f3ceba39a294b20dbd4ab15bd7a3e5c13d476bb544",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.13cf921318ae": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.13cf921318ae.unit",
+          "level": "unit",
+          "rationale": "The agent approval path and the decision service run in process over a temporary repository with a stored `high` classification; the test checks exit `2`, the message, and that no file changes.",
+          "placement": "internal/stele/approve_policy_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:49a8ef34b6e6e831096c8d335bfa2d7814344e7451cd01eae4252c9890024ea3",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.49a7c7cc7b8f": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.49a7c7cc7b8f.unit",
+          "level": "unit",
+          "rationale": "Evaluation is a pure function of rating, facts, and configuration; a table over provenances shows `ui` and `cli` always allowed and the reason text for the agent ones.",
+          "placement": "internal/stele/approval_policy_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:b8ff46bb014ee9943aa568a6374f02481c70bb2b3029c97d2ce1bc72ea234cb0",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.4c1c4cb0f007": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.4c1c4cb0f007.unit",
+          "level": "unit",
+          "rationale": "A stand-in classifier that writes a marker file is configured in a temporary project and every other command runs in process; the absence of the marker is the proof, with no model involved.",
+          "placement": "internal/stele/approval_classify_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:990b43f004365bea492fea20e13d8a861927e76c18d99369c05a93f30c1fdd31",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.5c01ba4012aa": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.5c01ba4012aa.unit",
+          "level": "unit",
+          "rationale": "A stale and an absent classification in a temporary project give the same `unrated` evaluation; no outside tool is involved.",
+          "placement": "internal/stele/approval_policy_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:cb4bf3c154afc23022b022aafd2c0afcca3bebf78df76007dec5a17b49e84822",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.5dce25b7a24f": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.5dce25b7a24f.unit",
+          "level": "unit",
+          "rationale": "Both refusals and the expiry are in-process behavior over a temporary repository, with a snapshot of the files showing nothing written.",
+          "placement": "internal/stele/approval_classify_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:99f4d7238faefb33f5ddaf6a4b2f7c65dda85c683e00531222fa4079700845c0",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.6a5d26d2f0ac": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.6a5d26d2f0ac.unit",
+          "level": "unit",
+          "rationale": "Fact derivation is a pure function of delta specification files; one temporary change with added, modified, and removed requirements gives the counts and byte-stable output on a second run.",
+          "placement": "internal/stele/approval_facts_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:0a8f50962ee508e1ef50c045d95f6d3fdd685227e42ef6f970aca9399b286a87",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.71d15b54dcf6": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.71d15b54dcf6.unit",
+          "level": "unit",
+          "rationale": "Failure, timeout, and invalid output are exercised with stand-in commands in a temporary project, comparing the earlier file's bytes and checking the processes are stopped, as for the advisory command.",
+          "placement": "internal/stele/approval_classify_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:6f0438c0c9eaa813036c9e7227f530aaf278e2fe91cd6ec0c275208b0a618c08",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.7a188a1ca925": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.7a188a1ca925.unit",
+          "level": "unit",
+          "rationale": "A temporary Git repository with an uncommitted rule edit and a directory without Git are enough to show both refusals and that nothing is written.",
+          "placement": "internal/stele/approve_policy_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:9d4f6c69b993f048ad7e6e715fb09ee19cdcf90e6c44a09e1a935e42f8f58214",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.7a5c43057fc8": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.7a5c43057fc8.unit",
+          "level": "unit",
+          "rationale": "The audit is a pure function of the log, the classification, and the configuration; one policy decision, one `cli` decision, and one override with an edited plan show the listing and the `not-met` state.",
+          "placement": "internal/stele/approvals_test.go, beside the audit tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:eebdaf542b72924b39f11528380aff47f5fc3e80359175cdc765d5fb504a6f0f",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.7cd20c07d3c7": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.7cd20c07d3c7.unit",
+          "level": "unit",
+          "rationale": "Without the key no path changes; a temporary project shows `--policy` and `stele classify` refused with the message and the plan and log bytes untouched, while the existing suite proves the other commands unchanged.",
+          "placement": "internal/stele/approval_rules_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:fc8067f514864334dab1a4bb67efcfb95600229c6d3a03ff90b98b999dc8f9cc",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.87c61f011d09": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.87c61f011d09.unit",
+          "level": "unit",
+          "rationale": "A pure evaluation case with a nested capability under a `never` path on a segment boundary and a near-miss path that must not match.",
+          "placement": "internal/stele/approval_policy_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:f5074fdecf5948df852dc83780b9dfbf29415a09d3d0d5869120e7f6931c14c0",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.8ae708b22ac0": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.8ae708b22ac0.unit",
+          "level": "unit",
+          "rationale": "Verification over a temporary plan, log, and classification is a pure function of the files and the configuration; an added modified requirement shows `PLAN_POLICY_NOT_MET` while the old digests still match and a person's approval is unaffected.",
+          "placement": "internal/stele/approval_policy_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:3acb8ac95ee1bfb93294a40aa2ee24f5447eb3056d7c023a124ecdf432e8dfb3",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.8cb7946bd7e7": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.8cb7946bd7e7.unit",
+          "level": "unit",
+          "rationale": "A plan edit between showing and approving, and a scenario without planned evidence, run in process and use the shared digest and plan diagnostics.",
+          "placement": "internal/stele/approve_policy_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:794fc3effc3f83b7b842a77f45e3beb46cfe5ab6551c41a79ba48a8c6b9a89e0",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.8fc404a2f9ea": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.8fc404a2f9ea.unit",
+          "level": "unit",
+          "rationale": "A pure evaluation of two rules and a ratings table shows the first rule met is recorded and the failed condition of the other with its limit and actual value.",
+          "placement": "internal/stele/approval_policy_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:01841cee5432f581b28688df720b9a25714e68cc428030061a5fb71e0c1e3d53",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.95762d47cfdd": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.95762d47cfdd.unit",
+          "level": "unit",
+          "rationale": "The decision service, log writing, committed-config read, and event run in process over a temporary Git repository; the test reads the written log, plan, and printed digest and checks they are byte-stable.",
+          "placement": "internal/stele/approve_policy_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:a54505a9629afc5fe59c6b549d34aa1d98a76287130d70381f0c1e614ddb49f2",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        },
+        {
+          "id": "scn.approvalpolicy.95762d47cfdd.e2e",
+          "level": "e2e",
+          "rationale": "A distinct risk the unit test cannot cover: the built executable must read the committed configuration from Git, run with no terminal and no network, write the same files, and exit with the documented codes; a script or skill runs exactly this binary.",
+          "placement": "tests/cli.test.mts, beside the installed approve checks",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:1e71aadf17acb7dfb89407e3308b98cd3e07d4cf403d548901edd21f84a07dcc",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.9870529e274f": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.9870529e274f.unit",
+          "level": "unit",
+          "rationale": "The review and archive eligibility are composed in process before and after writing the file in a temporary repository; digests and blockers are compared.",
+          "placement": "internal/stele/approval_facts_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:3e3d0fa6757183a00f011546938f288f97a7545a1243fb07f8a6ce4dc74c7381",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.a2342ecb4b1a": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.a2342ecb4b1a.unit",
+          "level": "unit",
+          "rationale": "Strict decoding of `approvalPolicy` is a pure function of configuration bytes; table cases (no version, missing bound, duplicate rule ID, a ratings list without `cli`, a bad classifier command, unknown field) check that the message names the field, the lowest level that proves it.",
+          "placement": "internal/stele/approval_rules_test.go, beside the approval configuration tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:fe6b5e09582d5ef61677c764e73cc339eb8dfaca610ac00e20238ce220294d06",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.afb87c87eaa6": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.afb87c87eaa6.unit",
+          "level": "unit",
+          "rationale": "Combining the change rating with requirement ratings is a pure function over the validated document; a table of cases is enough.",
+          "placement": "internal/stele/approval_classify_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:ac31ff2144d4adc0550705dd32a9948a775c582dc551b6d01c8a6cc82ba7b1f5",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.b2148bbe4bcf": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.b2148bbe4bcf.unit",
+          "level": "unit",
+          "rationale": "A temporary Git repository with an edited, uncommitted classifier command shows the refusal and that the command never ran; no remote is involved.",
+          "placement": "internal/stele/approval_classify_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:10ddc1431a9384664a7cfd738ab4bb330b888c324ea023156e4cfd8041fbaeb8",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.b5c7dcec29fa": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.b5c7dcec29fa.unit",
+          "level": "unit",
+          "rationale": "The event writer runs in process over a temporary repository with each flag and the project default; the test reads the event files and the approval result's boolean and checks that no other file is written.",
+          "placement": "internal/stele/events_decisions_test.go, beside the start intent tests (from agent-events)",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:484f6b04b9ae12b568fd97006faaedfdf24ee0497d5beaf82640405039caaf73",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.b6f765a2ecd4": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.b6f765a2ecd4.unit",
+          "level": "unit",
+          "rationale": "The feed computes `approvalCurrent` from verification state in process; an edited plan in a temporary repository shows the flag change and no other effect.",
+          "placement": "internal/stele/events_decisions_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:0a4710a53595084c7992e6224846b3e340fc237d231e8eef756d9b8ef3849c57",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.bc74845c5876": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.bc74845c5876.unit",
+          "level": "unit",
+          "rationale": "The refusal and printed evaluation are in-process command behavior; a before-and-after snapshot of a temporary repository shows no file written, for the high, unrated, and no-rule cases.",
+          "placement": "internal/stele/approve_policy_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:8b55484634349b51fa32fbaeeb2dc52aa259c60ce5af544ba77a3537db55e51e",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.c30e4e7e2205": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.c30e4e7e2205.unit",
+          "level": "unit",
+          "rationale": "The archive and review gates are in-process functions over a temporary repository; the test shows the same diagnostics as for a plan approved by a person.",
+          "placement": "internal/stele/archive_test.go, beside the archive gate tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:d0db842823f0762851eb439fa7cc08627518e52c8cb0ec9652e25bf633655466",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        },
+        {
+          "id": "scn.approvalpolicy.c30e4e7e2205.e2e",
+          "level": "e2e",
+          "rationale": "A distinct risk the unit test cannot cover: the whole flow from policy approval through implementation verification to a refused and then accepted `stele archive` with the installed executable, which is the guarantee that the human gates survive the shortcut.",
+          "placement": "tests/cli.test.mts, beside the installed archive checks",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:d014fe600f90659da44ce4a2527378a047aff57beda682016e646781c052791c",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.c737d6e13a32": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.c737d6e13a32.unit",
+          "level": "unit",
+          "rationale": "Reading a plan, a UI plan, and delta folders from a temporary change needs no outside tool; the test checks each fact and its sorted order.",
+          "placement": "internal/stele/approval_facts_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:cb6df861429594d9ee2440bcfce6c1289391fec056d3b78f9c7509294dc15236",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.c960dbb50ce7": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.c960dbb50ce7.unit",
+          "level": "unit",
+          "rationale": "Lowering a limit, dropping `policy` from a list, and removing the policy between verification runs over one temporary repository shows each result and that re-approval works.",
+          "placement": "internal/stele/approval_policy_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:91903b20ab6a249560499b37cd97daed46de110b51bd0943bec92938502a1af0",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.d060b8ec766b": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.d060b8ec766b.unit",
+          "level": "unit",
+          "rationale": "The plan content digest is a pure function of the change's files; one temporary change shows that a reworded scenario changes it and a ticked task does not.",
+          "placement": "internal/stele/approval_facts_test.go, beside the plan review composition tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:5435fba65b6e5a94b591eba72af0162a1e56e9c36abf2be6498ec5bea7675c13",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.d5eca802bceb": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.d5eca802bceb.unit",
+          "level": "unit",
+          "rationale": "The same path with a `routine` classification writes the decision; the test reads the `policy` object and the decision ID covering it.",
+          "placement": "internal/stele/approve_policy_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:744bacc3373938780262ac5c9444e51140d984ceeff56b873c64e2eb93e57d41",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.e039b6ca33de": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.e039b6ca33de.unit",
+          "level": "unit",
+          "rationale": "Verification of an edited `via`, an edited or missing decision, and an edited classification needs only files; one case per edit.",
+          "placement": "internal/stele/approval_policy_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:a1a79ba4e139f5f19e78c333407d11798226e0926c6ffe862b37a7894e59d2e0",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.f6d72fc424dc": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.f6d72fc424dc.unit",
+          "level": "unit",
+          "rationale": "The skill is an embedded template; `stele init` into a temporary project and a text check of the installed file is enough, as for the other skill-step requirements.",
+          "placement": "internal/stele/init_test.go, beside the installed skill tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:4df00f75e0c534a22284dc0c442e57c0e4af4e0bc4f898a6b803fa78c1732e18",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.f713808c973f": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.f713808c973f.unit",
+          "level": "unit",
+          "rationale": "Evaluating three advisory states over one temporary change in process and comparing results and written bytes needs no model and no outside tool.",
+          "placement": "internal/stele/approval_policy_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:5f4a725dfe8b5093438a028308b0184dbf4be64e4132d7dbccd4460197c1db1e",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    },
+    "scn.approvalpolicy.fa63123a7320": {
+      "evidence": [
+        {
+          "id": "scn.approvalpolicy.fa63123a7320.unit",
+          "level": "unit",
+          "rationale": "The classifier runs as a stand-in script from a temporary project, through the same runner as `stele advise`; the test reads the stored file and the input the script received, so no model is involved.",
+          "placement": "internal/stele/approval_classify_test.go, beside the advisory generation tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:80d0d5024497699e3d2aeb57f417cad6ffc7f6baca23e6ddde04c56eff5a5bde",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        },
+        {
+          "id": "scn.approvalpolicy.fa63123a7320.e2e",
+          "level": "e2e",
+          "rationale": "A distinct risk the unit test cannot cover: the built executable must run the configured command in its own process group with the timeout, read its output, and exit with the documented codes; a project runs exactly this binary.",
+          "placement": "tests/cli.test.mts, beside the installed advise checks",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-04",
+            "digest": "sha256:9166621804075991984af32ce96e43b0e3310d6a3c0a672ce0a1c88b6176a428",
+            "via": "agent-confirmed",
+            "revision": "a3f2e6c3bc875f6b17380464fdc6f8eecd02a948",
+            "decision": "sha256:1e628163f6a3b701e9860bc2793b6f10004f07108c9c14139e2d4796cd1bc6be"
+          }
+        }
+      ]
+    }
+  }
+}

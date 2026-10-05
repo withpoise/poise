@@ -299,7 +299,7 @@ func TestDecisionLogFailuresWriteNothing(t *testing.T) {
 	}
 	for name, content := range map[string]string{
 		"malformed": "{",
-		"newer":     `{"schemaVersion":4,"decisions":[]}`,
+		"newer":     `{"schemaVersion":5,"decisions":[]}`,
 	} {
 		writeFixture(t, root, changeLogPath, content)
 		if _, err := ApprovePlanEntries(request()); err == nil || readTestFile(t, root, changePlanPath) != before ||
@@ -506,10 +506,23 @@ func TestTheLogVersionRisesOnlyWhenADecisionHoldsANewField(t *testing.T) {
 			t.Fatalf("%#v has version %d", decision, log.SchemaVersion)
 		}
 	}
+	for _, decision := range []PlanDecision{
+		{Kind: decisionKindRating}, {Via: viaPolicy}, {Policy: &DecisionPolicy{Version: 1}},
+	} {
+		log := ApprovalLog{SchemaVersion: approvalLogSchemaVersion, Decisions: []PlanDecision{decision}}
+		stampLogVersion(&log)
+		if log.SchemaVersion != approvalLogPolicyVersion {
+			t.Fatalf("%#v has version %d", decision, log.SchemaVersion)
+		}
+	}
 	root := threeEntryPlan(t)
-	writeFixture(t, root, changeLogPath, `{"schemaVersion":4,"decisions":[]}`)
+	writeFixture(t, root, changeLogPath, `{"schemaVersion":5,"decisions":[]}`)
 	if _, err := readApprovalLog(diskFiles{}, filepath.Join(root, changeLogPath)); err == nil ||
-		!strings.Contains(err.Error(), "expected 1, 2, or 3") {
+		!strings.Contains(err.Error(), "expected 1, 2, 3, or 4") {
+		t.Fatalf("version 5 = %v", err)
+	}
+	writeFixture(t, root, changeLogPath, `{"schemaVersion":4,"decisions":[]}`)
+	if _, err := readApprovalLog(diskFiles{}, filepath.Join(root, changeLogPath)); err != nil {
 		t.Fatalf("version 4 = %v", err)
 	}
 }

@@ -107,6 +107,12 @@ func (store localReviewRecordStore) Read() (ReviewRecord, error) {
 		return ReviewRecord{}, fmt.Errorf("unsupported review record schema version %d in %s; expected %d",
 			stored.SchemaVersion, filepath.ToSlash(path), reviewRecordSchemaVersion)
 	}
+	for _, decision := range stored.Decisions {
+		if decision.Via == viaPolicy {
+			return ReviewRecord{}, fmt.Errorf("invalid %s: a review decision cannot be recorded with via policy",
+				filepath.ToSlash(path))
+		}
+	}
 	if stored.Decisions == nil {
 		stored.Decisions = []ReviewDecision{}
 	}
@@ -156,9 +162,9 @@ func RecordReviewDecision(request RecordReviewRequest) (ReviewSnapshotV1, error)
 		// agent can make; the review UI of the chat records ui.
 		request.Via, request.Agent = viaUI, true
 	}
-	if !recordableProvenance(request.Via) {
+	if !recordableOutsidePlan(request.Via) {
 		return ReviewSnapshotV1{}, fmt.Errorf("unsupported review provenance %q; use %s", request.Via,
-			strings.Join(provenanceNames(), ", "))
+			strings.Join(provenanceNames(true), ", "))
 	}
 	if request.Decision != "approved" && request.Decision != "changes-requested" {
 		return ReviewSnapshotV1{}, fmt.Errorf("unknown review decision %q", request.Decision)

@@ -521,7 +521,7 @@ func (backend *diskMCPReviewBackend) ApprovePlan(
 	result, err := ApprovePlanEntries(PlanApprovalRequest{
 		Root: backend.root, Review: backend.reviewRequest(review), EvidenceIDs: input.EvidenceIDs,
 		Approver: input.Reviewer, Email: input.Email, Via: choose(input.Via == "", viaUI, input.Via),
-		Agent:          input.Via == "",
+		Agent: input.Via == "", Unattended: input.Via == "",
 		ExpectedDigest: input.ExpectedDigest, Reject: input.Reject, Skip: input.Skip, Note: input.Note,
 		StartImplementation: input.StartImplementation,
 	})

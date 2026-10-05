@@ -135,7 +135,7 @@ func TestPresentedProvenanceKeepsAnUnknownValue(t *testing.T) {
 		!knownProvenance("remote-review") {
 		t.Fatal("the table lets an earlier value be recorded or an unknown one be read")
 	}
-	if names := strings.Join(provenanceNames(), ","); names != "ui,cli,agent-confirmed" {
+	if names := strings.Join(provenanceNames(false), ","); names != "ui,cli,agent-confirmed,policy" {
 		t.Fatalf("names = %s", names)
 	}
 }
