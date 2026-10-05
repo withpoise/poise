@@ -31,14 +31,20 @@ So the pieces needed are: which targets an app has, a record per target, and eve
 
 ## Decisions
 
-### 1. An app's targets are the targets its specifications declare
+### 1. An app's targets: declared by its specifications, optionally named by the configuration, in declared order
 
-The targets of an app are the distinct names in the first-line `targets` field of the current specifications at or below the app's folder, and of the delta specifications of active changes at or below it, ordered by name, minus `evidenceOnly` targets (an end-to-end suite has no screens). An app whose specifications declare none has no targets and is composed as today.
+The targets of an app are the combination of two sources.
 
-- An untargeted specification inside an app with targets applies to every target of the app. The rule that an untargeted specification "describes the project as a whole" extends naturally to "the app as a whole". This is open question 2.
-- *Alternative: `targets` on `ui.apps.declare`.* Rejected: the specification already says which targets build a behavior, and a second place would drift from it. It also would not cover structural apps without configuration.
-- *Alternative: derive targets from which record files exist.* Rejected: a target that the specification covers and the explorer never ran for is exactly the gap to show.
-- *Alternative: model web and mobile as two apps.* Rejected by Jens: the specifications and behavior are shared, and "same behavior, two builds" is what targets and the replicas pattern mean.
+- **Specifications.** The distinct names in the first-line `targets` field of the current specifications at or below the app's folder and of the delta specifications of active changes, minus `evidenceOnly` targets (an end-to-end suite has no screens). Names are taken in order of first appearance: current specifications in path order, then delta specifications in change ID then path order, each in the order of its `targets` list. `targets: web, mobile` therefore lists Web, then Mobile.
+- **Configuration.** `ui.apps.declare[].targets` is a non-empty list of configured, non-`evidenceOnly` target names for the app at that entry's path, including a structural app (the entry already replaces its `id` and `title` there). It makes the app targeted for the map without touching its specifications: no `Targets:` line, no plan entry, no per-target evidence, nothing in `stele verify`. This is the escape hatch for a project that wants one app shown per target but does not want per-target evidence.
+- **Combination rule.** The configured names come first in their listed order, then the specifications' names the list does not name, in their order of first appearance. So the configuration can fix an order the specifications do not give, and a specification's target is never lost. Each target records whether the specifications, the configuration, or both name it, so a renderer and a reviewer can see where it came from.
+- **Validation.** The list is strictly decoded like every `ui` object: an unknown or `evidenceOnly` target, a name that is not configured, an empty list, a repeated name, or any `targets` in a project that configures none is exit code `2` naming the entry.
+- **Order is not alphabetical.** Stele lists targets by name elsewhere (the target matrix, the index). The app map follows the order the people who wrote the specifications and the configuration chose, so the page can show Web | Mobile. The order is part of the map's bytes, so it is deterministic and covered by the digest.
+- An untargeted specification inside an app with targets applies to every target of the app (confirmed).
+- **A config-split app cannot narrow by specification.** With untargeted specifications every screen is specified for every target, so a screen that only one target builds reports an `unrecorded-screen` gap for the others. The gap is informational and the fix is the `Targets:` narrowing the escape hatch deliberately avoids; the design accepts this trade-off.
+- *Alternative: `targets` as an app field outside `ui.apps`.* Rejected: `ui.apps.declare` already is where an app's id and title are overridden.
+- *Alternative: derive targets from which record files exist.* Rejected: a target that the specification or configuration covers and the explorer never ran for is exactly the gap to show.
+- *Alternative: model web and mobile as two apps.* Rejected by Jens: the specifications and behavior are shared.
 
 ### 2. One record file per target, same entry format
 
@@ -73,7 +79,7 @@ For an app with targets, `skeletons` has one entry per target instead of one per
 
 ### 6. Gaps name the target
 
-Existing kinds apply per target when the app has targets and carry `forTarget`: `unrecorded-screen` (a screen specified for a target whose record exists and lacks it), `unrecorded-route` (the target's stored route list has a route that its record's screens do not name), and the others unchanged. Three kinds are new, ordered after `unrecorded-screen`: `unrecorded-target` (the specification covers a target of an app and no record of it exists), `unrecorded-journey` (a journey specified for a target whose record exists has no recorded flow on it), and `recorded-not-specified` (a screen recorded on a target that no occurrence specifies it for; informational, since specifications may lag). The field is named `forTarget` because the gap's existing `target` is the subject of the gap (a screen key, a route). This naming collision is open question 4.
+Existing kinds apply per target when the app has targets and carry `forTarget`: `unrecorded-screen` (a screen specified for a target whose record exists and lacks it), `unrecorded-route` (the target's stored route list has a route that its record's screens do not name), and the others unchanged. Three kinds are new, ordered after `unrecorded-screen`: `unrecorded-target` (the specification covers a target of an app and no record of it exists), `unrecorded-journey` (a journey specified for a target whose record exists has no recorded flow on it), and `recorded-not-specified` (a screen recorded on a target that no occurrence specifies it for; informational, since specifications may lag). The field is named `forTarget` because the gap's existing `target` is the subject of the gap (a screen key, a route). This naming collision is open question 1.
 
 ### 7. Overlays per target, and a join to UI scopes
 
@@ -102,11 +108,10 @@ Every new field is `omitempty`, and nothing is emitted for an app without target
 
 ## Risks / Trade-offs
 
-- **Specifications must declare targets for the app.** Jens's two builds need `targets: web, mobile` on the rider specifications, which also brings per-target evidence. For a project that wants the map but no per-target evidence, an app-level setting would be the escape hatch. → Open question 3.
+- **Specifications or configuration must name the targets.** Either `targets:` on the specifications (with per-target evidence) or `ui.apps.declare[].targets`.
 - **Screen keys across targets depend on the explorers.** If the mobile and web explorers name the same screen differently the map shows two screens, each on one target. → The check cannot know; the inventory `screen` key (approved with the mapping) is what both explorers should read, and the spread marker makes the mismatch visible rather than hiding it.
 - **Per-target lists grow.** A two-target app doubles edges and skeletons. → The existing bounds apply to the flat lists and the totals report every one; overlays keep their own bound.
-- **Name collision on gaps.** `target` is already the gap's subject. → `forTarget` (open question 4).
-- **Order of targets.** Stele lists targets by name, so the pair web and mobile is listed `mobile`, `web`. A renderer shows core's order. → Open question 1.
+- **Name collision on gaps.** `target` is already the gap's subject. → `forTarget` (open question 1).
 - **The `app-map` specification is not merged.** Adding requirements to a capability whose spec is still an active change relies on archive order. → See Depends on.
 
 ## Verification
@@ -117,11 +122,17 @@ Every scenario is proven in process by the existing composer and check tests: a 
 
 Additive only. A project without targeted apps changes nothing. A project with a targeted app and one `record.jsonl` gets `APP_MAP_RECORD_TARGET_MISSING` from the check, and the map shows each target as unrecorded until its record exists; the migration is to split the lines by target and run `stele ui map normalize`. Plan entries, approvals, and fixtures of untargeted apps keep their digests.
 
+## Resolved Questions
+
+Jens approved the plan with these answers:
+
+1. The order of an app's targets is the order in which the specifications and the configuration declare them (Web | Mobile), not alphabetical; core orders them and the page keeps core's order.
+2. An untargeted specification inside a targeted app applies to every target of the app.
+3. An app-level configuration escape hatch exists: `ui.apps.declare[].targets`, strictly validated, combined deterministically with the specifications' targets (decision 1).
+
 ## Open Questions
 
-1. **Order of the switch.** Core orders an app's targets by name, so "Web | Mobile" would read "Mobile | Web". Keep the rule, or order by the order of the `targets:` list in the specification when all specifications of the app agree?
-2. **Untargeted specifications in a targeted app.** This plan says they apply to every target of the app. Alternative: report `LINK`-style findings so an app's specifications either all declare targets or none do.
-3. **An app-level escape hatch.** Should `ui.apps.declare` accept `targets` for apps whose specifications are untargeted, so the map can show two builds without per-target evidence?
-4. **Gap field name.** `forTarget` avoids the clash with the gap's `target`; renaming the old field is a contract break and is not proposed.
-5. **Per-target program configuration.** Is `ui.replay.targets.<target>.command` and `ui.adapter.targets.<target>.command` enough, or should the routes analyzer get its own `ui.routes` object?
-6. **Comparison aspects.** Is the list `title`, `states`, `leadsTo`, `reachedFrom`, `elements` the right set of aspects to hint at?
+1. **Gap field name.** `forTarget` avoids the clash with the gap's `target`; renaming the old field is a contract break and is not proposed.
+2. **Per-target program configuration.** Is `ui.replay.targets.<target>.command` and `ui.adapter.targets.<target>.command` enough, or should the routes analyzer get its own `ui.routes` object?
+3. **Comparison aspects.** Is the list `title`, `states`, `leadsTo`, `reachedFrom`, `elements` the right set of aspects to hint at?
+4. **Archive order.** `app-map-targets` adds requirements to the `app-map` capability, which is still an active change, so it must archive after `app-map`.

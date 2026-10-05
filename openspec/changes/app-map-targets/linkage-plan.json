@@ -311,6 +311,36 @@
           "placement": "tests/package_install_test.go, beside the review fixture checks"
         }
       ]
+    },
+    "scn.appmap.d7bdfc58bfd9": {
+      "evidence": [
+        {
+          "id": "scn.appmap.d7bdfc58bfd9.unit",
+          "level": "unit",
+          "rationale": "Target order is a deterministic fold over annotations read in path and change order; a temporary project with stub specifications proves it in process.",
+          "placement": "internal/stele/app_map_apps_test.go, beside the app identification cases"
+        }
+      ]
+    },
+    "scn.appmap.543e88994632": {
+      "evidence": [
+        {
+          "id": "scn.appmap.543e88994632.unit",
+          "level": "unit",
+          "rationale": "Combining configured and declared targets and the absence of any added evidence requirement are computed in process; verify is compared in process with and without the configuration.",
+          "placement": "internal/stele/app_map_apps_test.go"
+        }
+      ]
+    },
+    "scn.appmap.dc2eb084a8c3": {
+      "evidence": [
+        {
+          "id": "scn.appmap.dc2eb084a8c3.unit",
+          "level": "unit",
+          "rationale": "Configuration validation is a strict decode with exit code 2, proved in process like the other ui.apps problems.",
+          "placement": "internal/stele/ui_config_test.go, beside the other ui object problems"
+        }
+      ]
     }
   }
 }

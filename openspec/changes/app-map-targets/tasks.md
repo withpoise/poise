@@ -2,7 +2,8 @@ Status: planned. Nothing below is built or approved; the plan awaits the maintai
 
 ## 1. Targets of an app
 
-- [ ] 1.1 Derive an app's targets in `internal/stele/app_map_apps.go` from the first-line `targets` of current and delta specifications at or below its path, excluding `evidenceOnly` targets, with untargeted specifications applying to every target; add `targets` with record state and counts to `AppMapApp` and per-target record states to `AppMapRecordState`, all omitted when empty; verify the "List the targets of an app from its specifications", "Apply an untargeted specification to every target", and "Keep an untargeted project byte-identical" scenarios
+- [ ] 1.1 Derive an app's targets in `internal/stele/app_map_apps.go` from the first-line `targets` of current and delta specifications at or below its path in declared order, excluding `evidenceOnly` targets, combine them with `ui.apps.declare[].targets` (configured names first), apply untargeted specifications to every target, and add `targets` with their source, record state, and counts to `AppMapApp` and per-target record states to `AppMapRecordState`, all omitted when empty; verify the "List the targets of an app from its specifications", "Order the targets as the specifications declare them", "Split an app by target in the configuration", "Apply an untargeted specification to every target", and "Keep an untargeted project byte-identical" scenarios
+- [ ] 1.2 Add `targets` to `ui.apps.declare` entries in `internal/stele/ui_config.go` with strict decoding against the configured targets (unknown, `evidenceOnly`, empty, repeated, or no configured targets is exit code `2`); verify the "Reject invalid targets in the apps configuration" scenario
 
 ## 2. Target records and checks
 
