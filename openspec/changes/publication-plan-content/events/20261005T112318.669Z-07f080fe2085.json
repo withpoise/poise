@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "20261005T112318.669Z-07f080fe2085",
+  "at": "2026-10-05T11:23:18.669Z",
+  "kind": "plan.approved",
+  "change": "publication-plan-content",
+  "actor": {
+    "via": "agent-confirmed",
+    "name": "jensvansteen"
+  },
+  "digest": "sha256:cc3aa2925deb90b6b3194fde1a32b6f8163e00f093bcf2fafbfde5208dcff863",
+  "revision": "5e98fcc5ee951d18f3ad28e88f6c7b949daa2558",
+  "data": {
+    "decision": "sha256:c58f71b7003bb551dc940820aa4a889d45cfcb4e0e293589851c022e5c7a52d2",
+    "approved": [
+      "scn.publicationplan.2d1127f6fab5.e2e",
+      "scn.publicationplan.4b7850222eb7.unit",
+      "scn.publicationplan.756b462620ab.unit",
+      "scn.publicationplan.94ff03f9bdde.unit",
+      "scn.publicationplan.c8ec1a97656b.unit",
+      "scn.publicationplan.ce98397a9913.unit",
+      "scn.publicationplan.daf2f6091342.unit"
+    ],
+    "startImplementation": false
+  }
+}

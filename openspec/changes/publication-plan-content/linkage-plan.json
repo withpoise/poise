@@ -2,33 +2,39 @@
   "schemaVersion": 2,
   "changeId": "publication-plan-content",
   "scenarios": {
+    "scn.publicationplan.2d1127f6fab5": {
+      "evidence": [
+        {
+          "id": "scn.publicationplan.2d1127f6fab5.e2e",
+          "level": "e2e",
+          "rationale": "A service runs the installed executable and reads its standard output; only the built binary, run twice over files on disk, shows the real printed bytes, including the large summary text, are stable and equal to the files.",
+          "placement": "tests/cli.test.mts, beside the other installed-CLI checks",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:3227a8cb95a171e59b273e15ba566c3a6b909dda3eb1c4e6be4469d0e734d5ff",
+            "via": "agent-confirmed",
+            "revision": "5e98fcc5ee951d18f3ad28e88f6c7b949daa2558",
+            "decision": "sha256:c58f71b7003bb551dc940820aa4a889d45cfcb4e0e293589851c022e5c7a52d2"
+          }
+        }
+      ]
+    },
     "scn.publicationplan.4b7850222eb7": {
       "evidence": [
         {
           "id": "scn.publicationplan.4b7850222eb7.unit",
           "level": "unit",
           "rationale": "The plan is a pure function of a report, a summary, and a temporary directory; building the check run in process and decoding the printed document is enough to prove title, summary, annotation order, and the count.",
-          "placement": "internal/stele/github_test.go, beside the failing-change publish test"
-        }
-      ]
-    },
-    "scn.publicationplan.ce98397a9913": {
-      "evidence": [
-        {
-          "id": "scn.publicationplan.ce98397a9913.unit",
-          "level": "unit",
-          "rationale": "The risk is a plan that differs from the requests. An in-process stand-in API that records every request body lets the test concatenate the sent slices and compare them with the plan; no real GitHub is needed.",
-          "placement": "internal/stele/github_test.go, using the stand-in API its publish tests already use"
-        }
-      ]
-    },
-    "scn.publicationplan.daf2f6091342": {
-      "evidence": [
-        {
-          "id": "scn.publicationplan.daf2f6091342.unit",
-          "level": "unit",
-          "rationale": "The `null` versus `[]` and missing-summary cases are properties of the printed JSON of a pure function; decoding the output with a generic map shows the empty list.",
-          "placement": "internal/stele/github_test.go"
+          "placement": "internal/stele/github_test.go, beside the failing-change publish test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:37b2c1384104a899a0ba147a31b26f21e822b1436301c7c1fee671e6d6ddea2f",
+            "via": "agent-confirmed",
+            "revision": "5e98fcc5ee951d18f3ad28e88f6c7b949daa2558",
+            "decision": "sha256:c58f71b7003bb551dc940820aa4a889d45cfcb4e0e293589851c022e5c7a52d2"
+          }
         }
       ]
     },
@@ -38,27 +44,15 @@
           "id": "scn.publicationplan.756b462620ab.unit",
           "level": "unit",
           "rationale": "The version and the presence of `output` on every check run are visible in the document the in-process command prints.",
-          "placement": "internal/stele/github_test.go, beside the offline plan test"
-        }
-      ]
-    },
-    "scn.publicationplan.2d1127f6fab5": {
-      "evidence": [
-        {
-          "id": "scn.publicationplan.2d1127f6fab5.e2e",
-          "level": "e2e",
-          "rationale": "A service runs the installed executable and reads its standard output; only the built binary, run twice over files on disk, shows the real printed bytes, including the large summary text, are stable and equal to the files.",
-          "placement": "tests/cli.test.mts, beside the other installed-CLI checks"
-        }
-      ]
-    },
-    "scn.publicationplan.c8ec1a97656b": {
-      "evidence": [
-        {
-          "id": "scn.publicationplan.c8ec1a97656b.unit",
-          "level": "unit",
-          "rationale": "The fixture is committed data compared with the command's output for committed inputs; a test over a temporary copy with one altered byte shows the failure and the named fixture.",
-          "placement": "internal/stele/github_fixture_test.go, running the same check as tools/githubfixtures --check"
+          "placement": "internal/stele/github_test.go, beside the offline plan test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:1e8146503cb664a8ae1f8c206365564033228b5e20091669bf9d81747a3997d4",
+            "via": "agent-confirmed",
+            "revision": "5e98fcc5ee951d18f3ad28e88f6c7b949daa2558",
+            "decision": "sha256:c58f71b7003bb551dc940820aa4a889d45cfcb4e0e293589851c022e5c7a52d2"
+          }
         }
       ]
     },
@@ -68,7 +62,69 @@
           "id": "scn.publicationplan.94ff03f9bdde.unit",
           "level": "unit",
           "rationale": "A 120-annotation plan built from a temporary report shows the limits and that slicing by the stated size equals the three requests the stand-in records.",
-          "placement": "internal/stele/github_test.go"
+          "placement": "internal/stele/github_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:0930a5de923a30d819970be7b22c5fa6fb25e7195e8a68ea1403cdbec6287e30",
+            "via": "agent-confirmed",
+            "revision": "5e98fcc5ee951d18f3ad28e88f6c7b949daa2558",
+            "decision": "sha256:c58f71b7003bb551dc940820aa4a889d45cfcb4e0e293589851c022e5c7a52d2"
+          }
+        }
+      ]
+    },
+    "scn.publicationplan.c8ec1a97656b": {
+      "evidence": [
+        {
+          "id": "scn.publicationplan.c8ec1a97656b.unit",
+          "level": "unit",
+          "rationale": "The fixture is committed data compared with the command's output for committed inputs; a test over a temporary copy with one altered byte shows the failure and the named fixture.",
+          "placement": "internal/stele/github_fixture_test.go, running the same check as tools/githubfixtures --check",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:8fcf99f412b8a3183c0e9670d5f2ef29284339d2fe7854c8f8eb3778140c6f1d",
+            "via": "agent-confirmed",
+            "revision": "5e98fcc5ee951d18f3ad28e88f6c7b949daa2558",
+            "decision": "sha256:c58f71b7003bb551dc940820aa4a889d45cfcb4e0e293589851c022e5c7a52d2"
+          }
+        }
+      ]
+    },
+    "scn.publicationplan.ce98397a9913": {
+      "evidence": [
+        {
+          "id": "scn.publicationplan.ce98397a9913.unit",
+          "level": "unit",
+          "rationale": "The risk is a plan that differs from the requests. An in-process stand-in API that records every request body lets the test concatenate the sent slices and compare them with the plan; no real GitHub is needed.",
+          "placement": "internal/stele/github_test.go, using the stand-in API its publish tests already use",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:25c50c1b77cb70e7f7b642ff6ae01b71fa35183dbc95e9f6d25033721c8c935a",
+            "via": "agent-confirmed",
+            "revision": "5e98fcc5ee951d18f3ad28e88f6c7b949daa2558",
+            "decision": "sha256:c58f71b7003bb551dc940820aa4a889d45cfcb4e0e293589851c022e5c7a52d2"
+          }
+        }
+      ]
+    },
+    "scn.publicationplan.daf2f6091342": {
+      "evidence": [
+        {
+          "id": "scn.publicationplan.daf2f6091342.unit",
+          "level": "unit",
+          "rationale": "The `null` versus `[]` and missing-summary cases are properties of the printed JSON of a pure function; decoding the output with a generic map shows the empty list.",
+          "placement": "internal/stele/github_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:42533374848566522fdd50b0dbca9035a5a1a142ab171122f1ac216eab3daa59",
+            "via": "agent-confirmed",
+            "revision": "5e98fcc5ee951d18f3ad28e88f6c7b949daa2558",
+            "decision": "sha256:c58f71b7003bb551dc940820aa4a889d45cfcb4e0e293589851c022e5c7a52d2"
+          }
         }
       ]
     }
