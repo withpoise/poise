@@ -99,14 +99,6 @@ func countDeltaItem(facts *PolicyFacts, item deltaItem) {
 	}
 }
 
-// appendUnique adds a value to a list unless it holds it.
-func appendUnique(list []string, value string) []string {
-	if slices.Contains(list, value) {
-		return list
-	}
-	return append(list, value)
-}
-
 // uiScopeCount is the number of scopes of the change's UI verification plan,
 // zero without one.
 func uiScopeCount(files repoFiles, root string, scope verificationScope) int {
