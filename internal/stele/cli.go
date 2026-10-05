@@ -809,10 +809,14 @@ func registerUIFlags(flags *flag.FlagSet, command string, parsed *options) bool 
 	case "ui map":
 		flags.StringVar(&parsed.outputPath, "output-file", "", "app map path")
 		return true
-	case "ui catalog", "ui map check", "ui map routes", "ui map normalize":
+	case "ui catalog":
+		return true
+	case "ui map check", "ui map routes", "ui map normalize":
+		flags.Var(listFlag{&parsed.selectedTargets}, "target", "targets to cover")
 		return true
 	case "ui map replay":
 		flags.StringVar(&parsed.mapFlow, "flow", "", "the recorded flow to replay")
+		flags.Var(listFlag{&parsed.selectedTargets}, "target", "targets to cover")
 		return true
 	case "ui map approve":
 		registerApproveFlags(flags, parsed)
@@ -885,7 +889,7 @@ func withConfig(parsed options) (options, error) {
 	if err != nil {
 		return options{}, err
 	}
-	if parsed.uiConfig, err = parseUIConfig(config.UI); err != nil {
+	if parsed.uiConfig, err = parseUIConfig(config.UI, parsed.projectTargets); err != nil {
 		return options{}, err
 	}
 	if _, err = parseTestRunners(config.Runners); err != nil {

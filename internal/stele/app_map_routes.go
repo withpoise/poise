@@ -72,21 +72,32 @@ func canonicalRoutes(routes appMapRoutes) appMapRoutes {
 	return routes
 }
 
-// readStoredRoutes reads the stored static routes, or nil when none is stored
-// or readable.
-func readStoredRoutes(repo repoFiles, root string) *appMapRoutes {
+// routesPath is where the static routes are stored: the list of the project,
+// or the list of one target.
+func routesPath(target string) string {
+	if target == "" {
+		return uiMapRoutesPath
+	}
+	return uiMapDir + "/routes." + target + ".json"
+}
+
+// readStoredRoutes reads the stored static routes of the project, or of a
+// target, or nil when none is stored or readable.
+func readStoredRoutes(repo repoFiles, root, target string) *appMapRoutes {
 	var routes appMapRoutes
-	if !readJSONFrom(repo, filepath.Join(root, filepath.FromSlash(uiMapRoutesPath)), &routes) ||
+	if !readJSONFrom(repo, filepath.Join(root, filepath.FromSlash(routesPath(target))), &routes) ||
 		appMapRoutesProblem(routes) != "" {
 		return nil
 	}
 	return &routes
 }
 
-// uiMapRoutesRequest is one `stele ui map routes` run.
+// uiMapRoutesRequest is one `stele ui map routes` run, for a target or for
+// the project.
 type uiMapRoutesRequest struct {
 	root   string
 	config *UiConfig
+	target string
 	output io.Writer
 }
 
@@ -94,40 +105,53 @@ type uiMapRoutesRequest struct {
 // refresh record, and the number of routes now stored.
 type uiMapRoutesResult struct {
 	Operation string                 `json:"operation"`
+	Target    string                 `json:"target,omitempty"`
 	Request   string                 `json:"request,omitempty"`
 	Refresh   UiCatalogRefreshRecord `json:"refresh"`
 	Routes    int                    `json:"routes"`
 }
 
-// runUIMapRoutes asks the configured adapter for the routes the project's
-// code declares and stores a valid list under artifacts/ui/map/. An invalid
-// list, an unavailable adapter, or no output keeps the previous list and
-// records the failed refresh. It never changes verification.
+// runUIMapRoutes asks the configured adapter, the target's own or the single
+// one, for the routes the project's code declares and stores a valid list
+// under artifacts/ui/map/, apart for each target. An invalid list, an
+// unavailable adapter, or no output keeps the previous list and records the
+// failed refresh. It never changes verification.
 //
 // @implements req.appmap.599386a505f7
+// @implements req.appmap.493fb91589ef
 func runUIMapRoutes(request uiMapRoutesRequest) (uiMapRoutesResult, error) {
-	result := uiMapRoutesResult{Operation: "routes"}
+	result := uiMapRoutesResult{Operation: "routes", Target: request.target}
 	revision, _ := gitState(request.root)
 	adapterRequest := UiAdapterRequestV1{
 		SchemaVersion: uiRequestVersion, Operation: "routes", Revision: revision, Scopes: []UiRequestScope{},
+		Target: request.target,
 	}
 	path, err := writeAdapterRequest(request.root, &adapterRequest)
 	if err != nil {
 		return result, err
 	}
 	result.Request = path
-	run := runCatalogAdapter(request.root, request.config, path, request.output)
+	run := runTargetAdapter(request.root, request.config, request.target, path, request.output)
 	record, routes := judgeRoutes(request.root, adapterRequest, run)
 	if record.Status == "current" {
-		if err := writeJSON(filepath.Join(request.root, filepath.FromSlash(uiMapRoutesPath)), routes); err != nil {
+		if err := writeJSON(filepath.Join(request.root, filepath.FromSlash(routesPath(request.target))),
+			routes); err != nil {
 			return result, err
 		}
 		result.Routes = len(routes.Routes)
-	} else if stored := readStoredRoutes(diskFiles{}, request.root); stored != nil {
+	} else if stored := readStoredRoutes(diskFiles{}, request.root, request.target); stored != nil {
 		result.Routes = len(stored.Routes)
 	}
 	result.Refresh = record
-	return result, writeJSON(filepath.Join(request.root, filepath.FromSlash(uiMapRoutesLog)), record)
+	return result, writeJSON(filepath.Join(request.root, filepath.FromSlash(routesLogPath(request.target))), record)
+}
+
+// routesLogPath is where the outcome of the last routes refresh is stored.
+func routesLogPath(target string) string {
+	if target == "" {
+		return uiMapRoutesLog
+	}
+	return uiMapDir + "/routes-refresh." + target + ".json"
 }
 
 // judgeRoutes reads and validates what the adapter wrote and returns the
@@ -153,27 +177,67 @@ func judgeRoutes(root string, request UiAdapterRequestV1, run adapterRun) (UiCat
 	return record, canonicalRoutes(routes)
 }
 
-// uiMapRoutesCommand runs `stele ui map routes`: exit 0 when a list was
-// stored, 1 when the adapter answered with an invalid or failed list, and 2
-// for invalid options.
+// routeTargets lists the targets a routes run is for: the selected ones, or
+// the targets of the project's apps, or none when the apps have none, which is
+// one run for the project.
+func routeTargets(parsed options) ([]string, error) {
+	if len(parsed.selectedTargets) > 0 {
+		return parsed.selectedTargets, nil
+	}
+	loaded, err := loadAppMap(parsed.root, diskFiles{})
+	if err != nil {
+		return nil, err
+	}
+	targets := make([]string, 0)
+	for _, app := range loaded.input.identified.apps {
+		for _, name := range app.targetNames() {
+			targets = appendUnique(targets, name)
+		}
+	}
+	return choose2(len(targets) > 0, targets, []string{""}), nil
+}
+
+// uiMapRoutesCommand runs `stele ui map routes`, once for the project or once
+// per target: exit 0 when every list was stored, 1 when the adapter answered
+// with an invalid or failed list, and 2 for invalid options.
 //
 // @implements req.appmap.599386a505f7
+// @implements req.appmap.493fb91589ef
 func uiMapRoutesCommand(parsed options, stdout, stderr io.Writer) int {
-	result, err := runUIMapRoutes(uiMapRoutesRequest{root: parsed.root, config: parsed.uiConfig, output: stderr})
+	targets, err := routeTargets(parsed)
 	if err != nil {
 		return writeCommandError(stderr, err)
 	}
-	passed := result.Refresh.Status == "current"
+	results := make([]uiMapRoutesResult, 0, len(targets))
+	passed := true
+	for _, target := range targets {
+		result, err := runUIMapRoutes(uiMapRoutesRequest{
+			root: parsed.root, config: parsed.uiConfig, target: target, output: stderr,
+		})
+		if err != nil {
+			return writeCommandError(stderr, err)
+		}
+		results = append(results, result)
+		passed = passed && result.Refresh.Status == "current"
+	}
 	if parsed.json {
-		writeMachineJSON(stdout, result)
+		if len(results) == 1 {
+			writeMachineJSON(stdout, results[0])
+		} else {
+			writeMachineJSON(stdout, map[string]any{"schemaVersion": 1, "routes": results})
+		}
 		return resultExitCode(passed)
 	}
 	_, _ = fmt.Fprintf(stdout, "stele %s · ui map routes\n", Version)
-	_, _ = fmt.Fprintf(stdout, "  %s %s  %s\n", choose(passed, markPass, markFail), pad(result.Refresh.Status, 11),
-		plural(result.Routes, "route")+choose(passed, " stored in "+uiMapRoutesPath, " in the stored list"))
-	if result.Refresh.Reason != "" {
-		_, _ = fmt.Fprintf(stdout, "  %s\n", result.Refresh.Reason)
+	for _, result := range results {
+		ok := result.Refresh.Status == "current"
+		_, _ = fmt.Fprintf(stdout, "  %s %s  %s%s\n", choose(ok, markPass, markFail), pad(result.Refresh.Status, 11),
+			plural(result.Routes, "route")+choose(ok, " stored in "+routesPath(result.Target), " in the stored list"),
+			choose(result.Target == "", "", " · target "+result.Target))
+		if result.Refresh.Reason != "" {
+			_, _ = fmt.Fprintf(stdout, "  %s\n", result.Refresh.Reason)
+		}
+		_, _ = fmt.Fprintf(stdout, "Request: %s\n", result.Request)
 	}
-	_, _ = fmt.Fprintf(stdout, "Request: %s\n", result.Request)
 	return resultExitCode(passed)
 }

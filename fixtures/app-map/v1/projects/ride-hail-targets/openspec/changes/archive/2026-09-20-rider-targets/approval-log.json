@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 2,
+  "decisions": [
+    {
+      "id": "sha256:506edb405509252b1bac7729611f9137b9626efca5b6dc72261ad683e6800416",
+      "kind": "ui-mapping",
+      "phase": "plan",
+      "reviewer": "Fixture Reviewer",
+      "date": "2026-10-05",
+      "via": "cli",
+      "scope": {
+        "kind": "specs",
+        "id": "specs"
+      },
+      "reviewDigest": "sha256:e30a0dd22c6867b2f7f43f912d2ec874ef1d032d6a75dfb3ee07f7051a7ebc85",
+      "entries": [
+        {
+          "id": "ui.appsriderbookride.036ca3d63509",
+          "outcome": "approved",
+          "digest": "sha256:e576600938e77e8793941c44c12224a8865b407eaa296b0e29903cb38563f30a",
+          "inventoryDigest": "sha256:da909a9a1aeed25dbcacbbfc1ad43db3b0b1cec928dbbdfa00cf25f82fba9117"
+        },
+        {
+          "id": "ui.appsriderbookride.041c2f76b87c",
+          "outcome": "approved",
+          "digest": "sha256:d3ea46341b3fcf64478fe655796a74d658b71de2786314775eb6fe7863a64893",
+          "inventoryDigest": "sha256:c4d312c7e19adf4cf799b59ea8ada7a9217d6e077795c1c0725535831fdd38da"
+        },
+        {
+          "id": "ui.appsriderbookride.0c5117adbff6",
+          "outcome": "approved",
+          "digest": "sha256:859c2e4f8c3fa4f38570b9d9ec33fd11eac0aae70265bcb3da1193e79d0dc5b3",
+          "inventoryDigest": "sha256:1e77eb0f31ce20c700b704d1e59f4c37c0ad23bf43e26574d1f0874976df0695"
+        },
+        {
+          "id": "ui.appsriderbookride.71c32b3cd6a3",
+          "outcome": "approved",
+          "digest": "sha256:3646db85577b3fa89a37abfed18096f8008799d52303c06a2ccf4e3cda3bee6f",
+          "inventoryDigest": "sha256:b288f8295bdd736a9e2e17edbbaeb4b41283cea11e64d2b7151b82bc7662ceb5"
+        },
+        {
+          "id": "ui.appsriderbookride.afb67668189d",
+          "outcome": "approved",
+          "digest": "sha256:232e2079363c458a791ebd7e95519f51b200096c1cb3801aadc843715a2013c3",
+          "inventoryDigest": "sha256:7218ee9650a3bfb6d981b5d6692bcd630c3abad9a8438d409571deb4614122cf"
+        },
+        {
+          "id": "ui.appsriderbookride.c7ba22c6e9a8",
+          "outcome": "approved",
+          "digest": "sha256:f3e199644dc201204e5b745971ad3b537e673a8916a72aab6750dbae534e84ee",
+          "inventoryDigest": "sha256:36dfbc87d7719c6f68943136673bffd4569118c5464afbe76b777edd31d95c5a"
+        },
+        {
+          "id": "ui.appsridertripreceipts.8edf2c7b03b3",
+          "outcome": "approved",
+          "digest": "sha256:5623e3a67245ebb1c08bb829f164cbb1ffeb26c21e421762c4f235106dec7408",
+          "inventoryDigest": "sha256:982cc0d1e9f9b3d3e5c0160c2b5eba07b1eb8742d2996df0c9ed81b2c0008468"
+        }
+      ]
+    }
+  ]
+}

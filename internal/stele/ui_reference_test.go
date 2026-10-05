@@ -300,7 +300,7 @@ func TestUIConfigurationIsStrict(t *testing.T) {
 			}
 		})
 	}
-	config, err := parseUIConfig(json.RawMessage(`{"limits": {"imageBytes": 5, "recordingMs": 7}}`))
+	config, err := parseUIConfig(json.RawMessage(`{"limits": {"imageBytes": 5, "recordingMs": 7}}`), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -317,7 +317,7 @@ func TestUIConfigurationIsStrict(t *testing.T) {
 	if _, declared := (*UiConfig)(nil).provider("figma"); declared {
 		t.Fatal("a nil configuration declares a provider")
 	}
-	if config, err := parseUIConfig(nil); config != nil || err != nil {
+	if config, err := parseUIConfig(nil, nil); config != nil || err != nil {
 		t.Fatalf("no ui object = %v %v", config, err)
 	}
 }

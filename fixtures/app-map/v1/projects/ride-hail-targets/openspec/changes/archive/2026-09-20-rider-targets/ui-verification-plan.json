@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 1,
+  "changeId": "rider-targets",
+  "scopes": [
+    {
+      "id": "ui.appsriderbookride.036ca3d63509",
+      "kind": "surface-set",
+      "links": {
+        "requirements": [
+          "req.appsriderbookride.dc7095b0a3d4"
+        ]
+      },
+      "title": "Notifications",
+      "design": {
+        "provider": "file",
+        "locator": "design/mobile/rider-notifications.png",
+        "digest": "sha256:0d77d17959cd6413633d3c59bd4834490184a3227cf19be018d992fead636992"
+      },
+      "entrypoint": {
+        "kind": "mobile",
+        "ref": "rider/notifications"
+      },
+      "target": "mobile",
+      "defaults": {
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "locale": "en-US"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "theme": "light"
+        }
+      ],
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-10-05",
+        "digest": "sha256:e576600938e77e8793941c44c12224a8865b407eaa296b0e29903cb38563f30a",
+        "inventoryDigest": "sha256:da909a9a1aeed25dbcacbbfc1ad43db3b0b1cec928dbbdfa00cf25f82fba9117",
+        "via": "cli"
+      }
+    },
+    {
+      "id": "ui.appsriderbookride.041c2f76b87c",
+      "kind": "flow",
+      "links": {
+        "scenarios": [
+          "scn.appsriderbookride.3c1e971f04d1"
+        ]
+      },
+      "title": "Share a trip",
+      "design": {
+        "provider": "file",
+        "locator": "design/mobile/rider-driver-arriving.png",
+        "digest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024"
+      },
+      "entrypoint": {
+        "kind": "mobile-flow",
+        "ref": "rider/share-a-trip"
+      },
+      "target": "mobile",
+      "defaults": {
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "locale": "en-US"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "theme": "light"
+        }
+      ],
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-10-05",
+        "digest": "sha256:d3ea46341b3fcf64478fe655796a74d658b71de2786314775eb6fe7863a64893",
+        "inventoryDigest": "sha256:c4d312c7e19adf4cf799b59ea8ada7a9217d6e077795c1c0725535831fdd38da",
+        "via": "cli"
+      }
+    },
+    {
+      "id": "ui.appsriderbookride.0c5117adbff6",
+      "kind": "surface-set",
+      "links": {
+        "requirements": [
+          "req.appsriderbookride.6f82818e5b09"
+        ],
+        "scenarios": [
+          "scn.appsriderbookride.07f312e88145"
+        ]
+      },
+      "title": "Saved places",
+      "design": {
+        "provider": "file",
+        "locator": "design/web/rider-saved-places.png",
+        "digest": "sha256:05e8669bfc6d770949aefe04412c1ce175d2a3d24ff6a2ec3a4d59fa2b9883ee"
+      },
+      "entrypoint": {
+        "kind": "web",
+        "ref": "rider/saved-places"
+      },
+      "target": "web",
+      "defaults": {
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "scale": 1
+        },
+        "locale": "en-US"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "theme": "light"
+        }
+      ],
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-10-05",
+        "digest": "sha256:859c2e4f8c3fa4f38570b9d9ec33fd11eac0aae70265bcb3da1193e79d0dc5b3",
+        "inventoryDigest": "sha256:1e77eb0f31ce20c700b704d1e59f4c37c0ad23bf43e26574d1f0874976df0695",
+        "via": "cli"
+      }
+    },
+    {
+      "id": "ui.appsriderbookride.71c32b3cd6a3",
+      "kind": "flow",
+      "links": {
+        "requirements": [
+          "req.appsriderbookride.aa5292b49211"
+        ],
+        "scenarios": [
+          "scn.appsriderbookride.fd42ff87c5a6",
+          "scn.appsriderbookride.f9ba361f84d2"
+        ]
+      },
+      "title": "Book a ride",
+      "design": {
+        "provider": "file",
+        "locator": "design/mobile/rider-home.png",
+        "digest": "sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f"
+      },
+      "entrypoint": {
+        "kind": "mobile-flow",
+        "ref": "rider/book-a-ride"
+      },
+      "target": "mobile",
+      "defaults": {
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "locale": "en-US"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "theme": "light"
+        }
+      ],
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-10-05",
+        "digest": "sha256:3646db85577b3fa89a37abfed18096f8008799d52303c06a2ccf4e3cda3bee6f",
+        "inventoryDigest": "sha256:b288f8295bdd736a9e2e17edbbaeb4b41283cea11e64d2b7151b82bc7662ceb5",
+        "via": "cli"
+      }
+    },
+    {
+      "id": "ui.appsriderbookride.afb67668189d",
+      "kind": "surface-set",
+      "links": {
+        "requirements": [
+          "req.appsriderbookride.6f82818e5b09"
+        ],
+        "scenarios": [
+          "scn.appsriderbookride.07f312e88145"
+        ]
+      },
+      "title": "Saved places",
+      "design": {
+        "provider": "file",
+        "locator": "design/mobile/rider-saved-places.png",
+        "digest": "sha256:2ff22974a84355bdf6de4b9214a9a33b9caae95fdafc0c9945d2d837afc16ada"
+      },
+      "entrypoint": {
+        "kind": "mobile",
+        "ref": "rider/saved-places"
+      },
+      "target": "mobile",
+      "defaults": {
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "locale": "en-US"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "theme": "light"
+        }
+      ],
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-10-05",
+        "digest": "sha256:232e2079363c458a791ebd7e95519f51b200096c1cb3801aadc843715a2013c3",
+        "inventoryDigest": "sha256:7218ee9650a3bfb6d981b5d6692bcd630c3abad9a8438d409571deb4614122cf",
+        "via": "cli"
+      }
+    },
+    {
+      "id": "ui.appsriderbookride.c7ba22c6e9a8",
+      "kind": "flow",
+      "links": {
+        "requirements": [
+          "req.appsriderbookride.aa5292b49211"
+        ],
+        "scenarios": [
+          "scn.appsriderbookride.fd42ff87c5a6",
+          "scn.appsriderbookride.f9ba361f84d2"
+        ]
+      },
+      "title": "Book a ride",
+      "design": {
+        "provider": "file",
+        "locator": "design/web/rider-home.png",
+        "digest": "sha256:ceb56303a6b9b1ffcdf21f9ce93168248209e57da4d22fee91ea540987da6556"
+      },
+      "entrypoint": {
+        "kind": "web-flow",
+        "ref": "rider/book-a-ride"
+      },
+      "target": "web",
+      "defaults": {
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "scale": 1
+        },
+        "locale": "en-US"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "theme": "light"
+        }
+      ],
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-10-05",
+        "digest": "sha256:f3e199644dc201204e5b745971ad3b537e673a8916a72aab6750dbae534e84ee",
+        "inventoryDigest": "sha256:36dfbc87d7719c6f68943136673bffd4569118c5464afbe76b777edd31d95c5a",
+        "via": "cli"
+      }
+    },
+    {
+      "id": "ui.appsridertripreceipts.8edf2c7b03b3",
+      "kind": "flow",
+      "links": {
+        "requirements": [
+          "req.appsridertripreceipts.0f914d2abc42"
+        ],
+        "scenarios": [
+          "scn.appsridertripreceipts.5a16a203336d"
+        ]
+      },
+      "title": "Print a receipt",
+      "design": {
+        "provider": "file",
+        "locator": "design/web/rider-trip-receipt.png",
+        "digest": "sha256:d3e9a1fe9af4af5ddd3d8459e1bec80fee5d4cfba6bacfdec680c229dd6b94a4"
+      },
+      "entrypoint": {
+        "kind": "web-flow",
+        "ref": "rider/print-a-receipt"
+      },
+      "target": "web",
+      "defaults": {
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "scale": 1
+        },
+        "locale": "en-US"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "theme": "light"
+        }
+      ],
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-10-05",
+        "digest": "sha256:5623e3a67245ebb1c08bb829f164cbb1ffeb26c21e421762c4f235106dec7408",
+        "inventoryDigest": "sha256:982cc0d1e9f9b3d3e5c0160c2b5eba07b1eb8742d2996df0c9ed81b2c0008468",
+        "via": "cli"
+      }
+    }
+  ]
+}

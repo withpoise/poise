@@ -256,3 +256,95 @@ func TestAnAppWithoutScreensHasNoSkeleton(t *testing.T) {
 		t.Fatalf("skeletons = %#v", appMap.Skeletons)
 	}
 }
+
+// targetSkeletonOf is the skeleton of the rider app on a target.
+func targetSkeletonOf(t *testing.T, appMap ProjectAppMapV1, target string) AppMapSkeleton {
+	t.Helper()
+	for _, skeleton := range appMap.Skeletons {
+		if skeleton.App == "rider" && skeleton.Target == target {
+			return skeleton
+		}
+	}
+	t.Fatalf("the map has no skeleton of rider on %s: %#v", target, appMap.Skeletons)
+	return AppMapSkeleton{}
+}
+
+// @verifies scn.appmap.fedcab28c982.unit
+func TestEachTargetHasASkeletonOfItsOwnRecord(t *testing.T) {
+	scope := stubScope("ui.rider.0a1b2c3d4e5f", "flow", "Rider", []stubBehavior{riderBehavior}, "light")
+	members := []UiInventoryMember{
+		targetMemberOf("p", "p", 1), targetMemberOf("q", "q", 2),
+		targetMemberOf("r", "r", 3), targetMemberOf("s", "s", 4),
+	}
+	entry := func(screen string) recordEntry { return recordEntry{Kind: "entry", App: "rider", Screen: screen} }
+	screens := []any{screenEntry("p", "P"), screenEntry("q", "Q"), screenEntry("r", "R"), screenEntry("s", "S")}
+	web := targetRecordOf(t, "a", append(screens, edgeEntry("p", "q", "tap", ""), edgeEntry("q", "r", "tap", ""),
+		entry("p"), entry("q"), entry("s"))...)
+	mobile := targetRecordOf(t, "b", append(screens, edgeEntry("p", "s", "swipe", ""), edgeEntry("q", "p", "back", ""),
+		edgeEntry("r", "q", "tap", ""), entry("r"))...)
+	appMap := composeTargets(t, []appMapScope{specsOf(targetState(scope, members...))},
+		map[string]recordLoad{"a": web, "b": mobile}, "a", "b")
+	if len(appMap.Skeletons) != 2 || appMap.Skeletons[0].Target != "a" || appMap.Skeletons[1].Target != "b" {
+		t.Fatalf("skeletons = %#v", appMap.Skeletons)
+	}
+	a, b := targetSkeletonOf(t, appMap, "a"), targetSkeletonOf(t, appMap, "b")
+	if len(a.Entries) != 3 || len(b.Entries) != 1 || b.Entries[0].Screen != "r" ||
+		b.Entries[0].Source != entryRecorded || a.EntryInferred || b.EntryInferred {
+		t.Fatalf("entries = %#v %#v", a.Entries, b.Entries)
+	}
+	depth := func(skeleton AppMapSkeleton, key string) int { return *skeletonScreen(t, skeleton, key).Depth }
+	if depth(a, "q") != 0 || depth(a, "r") != 1 || skeletonScreen(t, a, "r").Parent != "q" ||
+		depth(b, "q") != 1 || depth(b, "p") != 2 || depth(b, "s") != 3 || skeletonScreen(t, b, "s").Parent != "p" {
+		t.Fatalf("depths: a %#v b %#v", a.Screens, b.Screens)
+	}
+	if skeletonEdge(t, a, "p", "q").Role != edgeRoleLateral || skeletonEdge(t, b, "q", "p").Role != edgeRoleTree ||
+		skeletonEdge(t, b, "r", "q").Role != edgeRoleTree {
+		t.Fatalf("roles: a %#v b %#v", a.Edges, b.Edges)
+	}
+	// Neither lists the other's edges, and the map's edges name their target.
+	for _, edge := range a.Edges {
+		if edge.From == "r" || edge.From == "p" && edge.To == "s" {
+			t.Fatalf("a lists an edge of b: %#v", edge)
+		}
+	}
+	if len(a.Edges) != 2 || len(b.Edges) != 3 || len(appMap.Edges) != 5 {
+		t.Fatalf("edges: a %d b %d all %d", len(a.Edges), len(b.Edges), len(appMap.Edges))
+	}
+	// The same input gives the same bytes.
+	again := composeTargets(t, []appMapScope{specsOf(targetState(scope, members...))},
+		map[string]recordLoad{"a": web, "b": mobile}, "a", "b")
+	if again.Digest != appMap.Digest {
+		t.Fatal("the digest changed")
+	}
+}
+
+// @verifies scn.appmap.8797bda4e187.unit
+func TestATargetWithoutARecordHasASkeletonOfItsSpecifiedScreens(t *testing.T) {
+	scopeA, scopeB := targetScope("ui.rider.0a1b2c3d4e5f", "flow", "a"), targetScope("ui.rider.1b2c3d4e5f6a", "flow",
+		"b")
+	specs := specsOf(targetState(scopeA, targetMemberOf("p", "p", 1)),
+		targetState(scopeB, targetMemberOf("p", "p", 1), targetMemberOf("q", "q", 2)))
+	appMap := composeTargets(t, []appMapScope{specs}, map[string]recordLoad{
+		"a": targetRecordOf(t, "a", screenEntry("p", "P"), recordEntry{Kind: "entry", App: "rider", Screen: "p"}),
+	}, "a", "b")
+	b := targetSkeletonOf(t, appMap, "b")
+	if !b.EntryInferred || len(b.Entries) != 1 || b.Entries[0].Screen != "p" || b.Entries[0].Source != entryInferred ||
+		!slices.Equal(b.Unreachable, []string{"p", "q"}) || len(b.Edges) != 0 {
+		t.Fatalf("b = %#v", b)
+	}
+	for _, screen := range b.Screens {
+		if !screen.Unreachable || screen.Depth != nil {
+			t.Fatalf("screen = %#v", screen)
+		}
+	}
+	a := targetSkeletonOf(t, appMap, "a")
+	if a.EntryInferred || *skeletonScreen(t, a, "p").Depth != 0 || len(a.Unreachable) != 0 {
+		t.Fatalf("a = %#v", a)
+	}
+	// A target with no screen has no skeleton, and an invalid record is no record.
+	appMap = composeTargets(t, []appMapScope{specsOf(targetState(scopeA, targetMemberOf("p", "p", 1)))},
+		map[string]recordLoad{"b": {state: recordInvalid, problems: []recordProblem{{1, "broken", false}}}}, "a", "b")
+	if len(appMap.Skeletons) != 1 || appMap.Skeletons[0].Target != "a" || !appMap.Skeletons[0].EntryInferred {
+		t.Fatalf("skeletons = %#v", appMap.Skeletons)
+	}
+}

@@ -253,3 +253,45 @@ func TestAppMapMediaRefsCoverEveryKindOfReference(t *testing.T) {
 		t.Fatalf("kinds = %v", digests)
 	}
 }
+
+func TestTheMediaOfEachTargetSideOfAScreenIsReferenced(t *testing.T) {
+	scopeA, scopeB := targetScope("ui.rider.0a1b2c3d4e5f", "flow", "a"), targetScope("ui.rider.1b2c3d4e5f6a", "flow",
+		"b")
+	designed := func(name string) UiInventoryMember {
+		return withDesign(targetMemberOf("k", "k", 1), "light", "design/"+name+".png", "", stubImage(name))
+	}
+	capture := func(scope UiScope, name string) uiCaptureState {
+		return stubCapture(scope, "m-k", "light", "render", "passed", resultWith(func(entry *UiResultEntry) {
+			entry.Actual = stubImage(name)
+		}))
+	}
+	stateA := stubState(scopeA, stubInventory(scopeA, designed("thumb-a")), stubInventory(scopeA, designed("thumb-a")),
+		"approved", capture(scopeA, "capture-a"))
+	stateB := stubState(scopeB, stubInventory(scopeB, designed("thumb-b")), stubInventory(scopeB, designed("thumb-b")),
+		"approved", capture(scopeB, "capture-b"))
+	image := func(name string) RecordImage {
+		return RecordImage{
+			Ref: "artifacts/ui/records/" + name + ".png", Digest: digestOf(name),
+			MediaType: "image/png", Bytes: 5,
+		}
+	}
+	appMap := composeTargets(t, []appMapScope{specsOf(stateA, stateB)}, map[string]recordLoad{
+		"a": targetRecordOf(t, "a", screenEntry("k", "K"), recordCapture{
+			Kind: "capture", Screen: "k", Revision: "1",
+			Variant: "light", Image: image("record-a"),
+		}),
+		"b": targetRecordOf(t, "b", screenEntry("k", "K"), recordCapture{
+			Kind: "capture", Screen: "k", Revision: "2",
+			Variant: "light", Image: image("record-b"),
+		}),
+	}, "a", "b")
+	digests := map[string]bool{}
+	for _, ref := range appMapMediaRefs(appMap) {
+		digests[ref.media.Digest] = true
+	}
+	for _, name := range []string{"thumb-a", "thumb-b", "capture-a", "capture-b", "record-a", "record-b"} {
+		if !digests[digestOf(name)] {
+			t.Fatalf("the map does not reference %s: %v", name, digests)
+		}
+	}
+}

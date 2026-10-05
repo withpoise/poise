@@ -1,6 +1,8 @@
 package stele
 
 import (
+	"bytes"
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
@@ -190,5 +192,55 @@ func TestUIMapNormalizeRewritesARecordAndExplainsWhatItCannotRepair(t *testing.T
 	}
 	if code, _, stderr := run(); code != 2 || stderr == "" {
 		t.Fatalf("directory = %d %s", code, stderr)
+	}
+}
+
+// @verifies scn.appmap.ed5c24213869.unit
+func TestUIMapPrintsTheTargetsOfAnApp(t *testing.T) {
+	root := targetProject(t)
+	writeFixture(t, root, appMapRecordDir+"/record.a.jsonl", jsonlOf(targetHeaderOf("a", "4f2a9c1"), screenEntry("k",
+		"K"),
+		screenEntry("l", "L"), edgeEntry("k", "l", "tap", ""), flowEntry("walk", "", RecordStep{Screen: "k"})))
+	code, stdout, stderr := runMap(t, root)
+	if code != 0 || stderr != "" {
+		t.Fatalf("ui map = %d\n%s%s", code, stdout, stderr)
+	}
+	for _, want := range []string{
+		"  first               0 screens · 0 flows\n" +
+			"    a                 recorded at 4f2a9c1 by explorer 1.0 · 0 screens · 0 flows · 0 edges\n" +
+			"    b                 unrecorded · 0 screens · 0 flows · 0 edges\n",
+		"Gaps: 0 unspecified-screen · 0 inventory-missing · 0 design-missing · 0 capture-missing · " +
+			"0 unrecorded-route · 0 unrecorded-screen · 1 unrecorded-target · 0 unrecorded-journey · " +
+			"0 recorded-not-specified\n",
+	} {
+		if !strings.Contains(stdout, want) {
+			t.Fatalf("summary lacks %q:\n%s", want, stdout)
+		}
+	}
+	// --json lists the same targets.
+	_, canonical, _ := runMap(t, root, "--json")
+	var appMap ProjectAppMapV1
+	if err := json.Unmarshal([]byte(canonical), &appMap); err != nil {
+		t.Fatal(err)
+	}
+	first := appOfMap(t, appMap, "first")
+	if len(first.Targets) != 2 || first.Targets[0].Name != "a" || first.Targets[0].Record.State != recordRecorded ||
+		first.Targets[1].Record.State != recordAbsent || first.Targets[0].Record.Edges != 1 {
+		t.Fatalf("targets = %#v", first.Targets)
+	}
+	// An invalid record of a target, and the targets a change touches, are printed.
+	writeFixture(t, root, appMapRecordDir+"/record.b.jsonl", jsonlOf(targetHeaderOf("a", "1")))
+	if _, stdout, _ := runMap(t, root); !strings.Contains(stdout,
+		"    b                 invalid · line 1: the header names the target a") {
+		t.Fatalf("invalid target:\n%s", stdout)
+	}
+	var out bytes.Buffer
+	renderAppMap(&out, ProjectAppMapV1{
+		Apps: []AppMapApp{{ID: "rider"}}, Overlays: []AppMapOverlay{{Change: "later", Touches: []AppMapTouch{{
+			App: "rider", Targets: []string{"a", "b"}, Extent: extentAll,
+		}}}},
+	})
+	if !strings.Contains(out.String(), "Change later touches rider on a, b (all)\n") {
+		t.Fatalf("overlay line:\n%s", out.String())
 	}
 }

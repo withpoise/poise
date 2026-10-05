@@ -405,7 +405,7 @@ func reviewVerificationScope(root string, files repoFiles, selected ReviewScope)
 	if err != nil {
 		return verificationScope{}, err
 	}
-	ui, err := parseUIConfig(config.UI)
+	ui, err := parseUIConfig(config.UI, targets)
 	if err != nil {
 		return verificationScope{}, err
 	}

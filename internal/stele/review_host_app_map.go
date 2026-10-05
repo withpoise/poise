@@ -68,8 +68,10 @@ func (backend *diskMCPReviewBackend) appMapMedia(ctx context.Context, digest str
 
 // appMapMediaRefs lists every media reference of an app map: the thumbnails
 // of screens and components, the latest capture image of each screen, the
-// captures of the record, the recordings of flows, and the designs and
+// captures of the record, the same for each target's side of a screen, the recordings of flows, and the designs and
 // captures an overlay compares.
+//
+// @implements req.appmap.c432dbf1711a
 func appMapMediaRefs(appMap ProjectAppMapV1) []reviewMediaRef {
 	refs := make([]reviewMediaRef, 0)
 	for _, screen := range appMap.Screens {
@@ -77,6 +79,9 @@ func appMapMediaRefs(appMap ProjectAppMapV1) []reviewMediaRef {
 		refs = appendCaptureImage(refs, &screen.Capture)
 		for _, capture := range screen.RecordedCaptures {
 			refs = appendImage(refs, capture.Image)
+		}
+		for _, side := range screen.Targets {
+			refs = appendSideMedia(refs, side)
 		}
 	}
 	for _, component := range appMap.Components {
@@ -91,15 +96,35 @@ func appMapMediaRefs(appMap ProjectAppMapV1) []reviewMediaRef {
 	}
 	for _, overlay := range appMap.Overlays {
 		for _, screen := range overlay.Screens {
-			refs = appendComparison(refs, screen.Design)
-			for _, state := range screen.States {
-				refs = appendComparison(refs, state.Design)
-			}
-			refs = appendCaptureImage(refs, screen.Capture)
-			for _, capture := range screen.Captures {
-				refs = appendImage(refs, capture.Image)
-			}
+			refs = appendOverlayScreenMedia(refs, screen)
 		}
+	}
+	return refs
+}
+
+// appendSideMedia adds the design thumbnail, the capture image, and the
+// recorded captures of one target's side of a screen.
+func appendSideMedia(refs []reviewMediaRef, side AppMapScreenSide) []reviewMediaRef {
+	if side.Design != nil {
+		refs = appendThumbnail(refs, side.Design.Thumbnail)
+	}
+	refs = appendCaptureImage(refs, side.Capture)
+	for _, capture := range side.RecordedCaptures {
+		refs = appendImage(refs, capture.Image)
+	}
+	return refs
+}
+
+// appendOverlayScreenMedia adds the designs and captures an overlay screen
+// compares.
+func appendOverlayScreenMedia(refs []reviewMediaRef, screen AppMapOverlayScreen) []reviewMediaRef {
+	refs = appendComparison(refs, screen.Design)
+	for _, state := range screen.States {
+		refs = appendComparison(refs, state.Design)
+	}
+	refs = appendCaptureImage(refs, screen.Capture)
+	for _, capture := range screen.Captures {
+		refs = appendImage(refs, capture.Image)
 	}
 	return refs
 }

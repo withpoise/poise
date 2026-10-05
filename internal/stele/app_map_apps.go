@@ -18,6 +18,9 @@ type UiAppDeclaration struct {
 	Path  string `json:"path"`
 	ID    string `json:"id,omitempty"`
 	Title string `json:"title,omitempty"`
+	// Targets splits the app by target on the map, in the listed order,
+	// without any `Targets:` line or evidence in its specifications.
+	Targets []string `json:"targets,omitempty"`
 }
 
 // UiAppsConfig is the ui.apps object of stele.config.json: where the apps
@@ -72,7 +75,7 @@ func appTitleOf(declaredTitle, id string) string {
 // appsConfigProblem explains why a ui.apps object is invalid, or returns "".
 //
 // @implements req.appmap.32d73e768f2f
-func appsConfigProblem(config UiAppsConfig) string {
+func appsConfigProblem(config UiAppsConfig, targets *projectTargets) string {
 	if config.Root != nil && *config.Root != "" {
 		if problem := appsPathProblem(*config.Root); problem != "" {
 			return fmt.Sprintf("ui.apps.root: %s", problem)
@@ -91,11 +94,12 @@ func appsConfigProblem(config UiAppsConfig) string {
 		if other, used := ids[id]; used {
 			return fmt.Sprintf("%s: the app id %q is already used by %s", name, id, other)
 		}
+		if problem := appTargetsProblem(declaration.Targets, targets); problem != "" {
+			return fmt.Sprintf("%s.targets: %s", name, problem)
+		}
 		ids[id] = declaration.Path
-		for _, earlier := range paths {
-			if declaration.Path == earlier || isBelow(declaration.Path, earlier) || isBelow(earlier, declaration.Path) {
-				return fmt.Sprintf("%s: the path %s lies at or below the app at %s", name, declaration.Path, earlier)
-			}
+		if earlier, overlaps := overlappingApp(declaration.Path, paths); overlaps {
+			return fmt.Sprintf("%s: the path %s lies at or below the app at %s", name, declaration.Path, earlier)
 		}
 		paths = append(paths, declaration.Path)
 	}
@@ -105,6 +109,45 @@ func appsConfigProblem(config UiAppsConfig) string {
 		}
 	}
 	return ""
+}
+
+// appTargetsProblem explains why the targets of an app declaration are
+// invalid, or returns "": each is a configured target that is not
+// evidenceOnly, and none repeats.
+//
+// @implements req.appmap.e8b4de34b53e
+func appTargetsProblem(listed []string, targets *projectTargets) string {
+	if listed == nil {
+		return ""
+	}
+	if targets == nil {
+		return "stele.config.json configures no targets"
+	}
+	if len(listed) == 0 {
+		return "the list is empty; name the targets or leave `targets` out"
+	}
+	for index, name := range listed {
+		switch {
+		case !targets.configured(name):
+			return fmt.Sprintf("%q is not a target in stele.config.json (configured targets: %s)", name, targets.list())
+		case targets.evidenceOnly(name):
+			return fmt.Sprintf("%q is an evidenceOnly target, which has no screens", name)
+		case slices.Contains(listed[:index], name):
+			return fmt.Sprintf("%q is listed twice", name)
+		}
+	}
+	return ""
+}
+
+// overlappingApp finds the earlier app path that a path is, lies below, or
+// holds.
+func overlappingApp(appPath string, earlier []string) (string, bool) {
+	for _, other := range earlier {
+		if appPath == other || isBelow(appPath, other) || isBelow(other, appPath) {
+			return other, true
+		}
+	}
+	return "", false
 }
 
 // isBelow tells whether a path lies strictly below another on a path segment
@@ -144,6 +187,23 @@ type appMapAppsInput struct {
 	changes  []appMapChange
 	config   *UiAppsConfig
 	plan     []appMapPlanApp
+	// specTargets lists the targets that specifications declare, without the
+	// evidenceOnly ones, in the order of first appearance: current
+	// specifications in path order, then the delta specifications of active
+	// changes by change ID and path.
+	specTargets []appMapSpecTargets
+}
+
+// appMapSpecTargets is the `targets` field of one specification's
+// annotation, with the capability path of the specification.
+type appMapSpecTargets struct {
+	path    string
+	targets []string
+}
+
+// appMapTargetDef is a target of an app and the sources that name it.
+type appMapTargetDef struct {
+	name, source string
 }
 
 // appMapAppDef is an identified app before its screens and flows are known.
@@ -152,6 +212,24 @@ type appMapAppDef struct {
 	planned, proposed                bool
 	proposedBy                       string
 	changes                          []AppMapAppChange
+	// configured are the targets the configuration names for the app, and
+	// targets the app's targets in order.
+	configured []string
+	targets    []appMapTargetDef
+}
+
+// targetNames lists the names of an app's targets in order.
+func (app appMapAppDef) targetNames() []string {
+	names := make([]string, 0, len(app.targets))
+	for _, target := range app.targets {
+		names = append(names, target.name)
+	}
+	return names
+}
+
+// hasTarget tells whether an app has a target.
+func (app appMapAppDef) hasTarget(name string) bool {
+	return slices.ContainsFunc(app.targets, func(target appMapTargetDef) bool { return target.name == name })
 }
 
 // appMapSharedDef is a capability folder of the shared domain.
@@ -223,6 +301,7 @@ func identifyApps(input appMapAppsInput) (appMapIdentified, error) {
 		for _, declaration := range input.config.Declare {
 			apps[declaration.Path] = &appMapAppDef{
 				path: declaration.Path, source: "config", id: declaration.ID, title: declaration.Title,
+				configured: declaration.Targets,
 			}
 			configured[declaration.Path] = true
 		}
@@ -242,6 +321,9 @@ func identifyApps(input appMapAppsInput) (appMapIdentified, error) {
 			return isAtOrBelow(capability, appPath)
 		})
 		app.changes = input.changesBelow(appPath)
+		if !app.proposed {
+			app.targets = input.targetsBelow(appPath, app.configured)
+		}
 		identified.apps = append(identified.apps, *app)
 	}
 	identified.shared = input.sharedDomain(holders, apps)
@@ -311,6 +393,35 @@ func finishApps(apps map[string]*appMapAppDef, proposed []*appMapAppDef) error {
 		}
 	}
 	return nil
+}
+
+// targetsBelow lists the targets of an app: the names the configuration lists,
+// in its order, then the targets the specifications at or below the app's
+// path declare that it does not name, in order of first appearance. Each
+// target records whether the configuration, the specifications, or both name
+// it. An app that nothing names a target for has none.
+//
+// @implements req.appmap.e8b4de34b53e
+func (input appMapAppsInput) targetsBelow(appPath string, configured []string) []appMapTargetDef {
+	declared := make([]string, 0)
+	for _, specification := range input.specTargets {
+		if isAtOrBelow(specification.path, appPath) {
+			for _, name := range specification.targets {
+				declared = appendUnique(declared, name)
+			}
+		}
+	}
+	targets := make([]appMapTargetDef, 0, len(configured)+len(declared))
+	for _, name := range configured {
+		targets = append(targets, appMapTargetDef{name: name, source: choose2(slices.Contains(declared, name),
+			targetSourceBoth, targetSourceConfiguration)})
+	}
+	for _, name := range declared {
+		if !slices.Contains(configured, name) {
+			targets = append(targets, appMapTargetDef{name: name, source: targetSourceSpecifications})
+		}
+	}
+	return targets
 }
 
 // changesBelow lists the active changes with a delta specification at or

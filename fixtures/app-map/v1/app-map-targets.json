@@ -1,0 +1,5459 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "name": "ride-hail-targets"
+  },
+  "revision": "e8c04709ba47e2157319652ebf5501d6f2eea283",
+  "repository": {
+    "dirty": false
+  },
+  "digest": "sha256:fb24ddc1b95423a1fa4dfeb0e7f37dc74cc1d0e88c2adf6a270718638884e701",
+  "counts": {
+    "apps": 1,
+    "components": 0,
+    "screens": 10,
+    "specified": 9,
+    "planned": 1,
+    "unspecified": 0,
+    "flows": 9,
+    "elements": {
+      "total": 121,
+      "byType": {
+        "button": 9,
+        "icon": 14,
+        "image": 2,
+        "input": 4,
+        "list-item": 18,
+        "table": 1,
+        "text": 73
+      },
+      "screens": 10
+    }
+  },
+  "totals": {
+    "apps": 1,
+    "screens": 10,
+    "flows": 9,
+    "components": 0,
+    "edges": 16,
+    "overlays": 1,
+    "gaps": 5,
+    "gapsByKind": {
+      "capture-missing": 0,
+      "design-missing": 0,
+      "inventory-missing": 0,
+      "recorded-not-specified": 1,
+      "unrecorded-journey": 1,
+      "unrecorded-route": 2,
+      "unrecorded-screen": 1,
+      "unrecorded-target": 0,
+      "unspecified-screen": 0
+    }
+  },
+  "record": {
+    "state": "absent",
+    "screens": 0,
+    "states": 0,
+    "edges": 0,
+    "flows": 0,
+    "entries": 0,
+    "captures": 0,
+    "targets": [
+      {
+        "target": "web",
+        "state": "recorded",
+        "revision": "7c3e1a9",
+        "explorer": "web route analysis + agent exploration 1.0",
+        "screens": 7,
+        "states": 1,
+        "edges": 7,
+        "flows": 2,
+        "entries": 1,
+        "captures": 2
+      },
+      {
+        "target": "mobile",
+        "state": "recorded",
+        "revision": "91d03be",
+        "explorer": "mobile route analysis + agent exploration 1.0",
+        "screens": 8,
+        "states": 1,
+        "edges": 9,
+        "flows": 1,
+        "entries": 2,
+        "captures": 2
+      }
+    ]
+  },
+  "catalog": {
+    "state": "absent",
+    "screens": 0
+  },
+  "apps": [
+    {
+      "id": "rider",
+      "title": "Rider",
+      "path": "apps/rider",
+      "source": "structure",
+      "purpose": "The rider app is how a rider books a ride, follows the driver, and keeps a record of past trips. It is built twice, as a web app and as a mobile app, from one specification.",
+      "planned": false,
+      "frontEnd": true,
+      "changes": [
+        {
+          "change": "pin-pickup",
+          "stage": "approved"
+        }
+      ],
+      "counts": {
+        "screens": 10,
+        "specified": 9,
+        "planned": 1,
+        "unspecified": 0,
+        "flows": 9,
+        "elements": {
+          "total": 121,
+          "byType": {
+            "button": 9,
+            "icon": 14,
+            "image": 2,
+            "input": 4,
+            "list-item": 18,
+            "table": 1,
+            "text": 73
+          },
+          "screens": 10
+        }
+      },
+      "areas": [
+        {
+          "path": "apps/rider/book-ride",
+          "purpose": "Let a rider ask for a ride, keep the places they ride to, and follow the driver.",
+          "screens": 9,
+          "flows": 7
+        },
+        {
+          "path": "apps/rider/trip-receipts",
+          "purpose": "Give a rider a record of a finished trip.",
+          "screens": 1,
+          "flows": 2
+        }
+      ],
+      "targets": [
+        {
+          "name": "web",
+          "source": "specifications",
+          "record": {
+            "target": "web",
+            "state": "recorded",
+            "revision": "7c3e1a9",
+            "explorer": "web route analysis + agent exploration 1.0",
+            "screens": 7,
+            "states": 1,
+            "edges": 7,
+            "flows": 2,
+            "entries": 1,
+            "captures": 2
+          },
+          "screens": 8,
+          "flows": 4,
+          "edges": 7
+        },
+        {
+          "name": "mobile",
+          "source": "specifications",
+          "record": {
+            "target": "mobile",
+            "state": "recorded",
+            "revision": "91d03be",
+            "explorer": "mobile route analysis + agent exploration 1.0",
+            "screens": 8,
+            "states": 1,
+            "edges": 9,
+            "flows": 1,
+            "entries": 2,
+            "captures": 2
+          },
+          "screens": 9,
+          "flows": 5,
+          "edges": 9
+        }
+      ]
+    }
+  ],
+  "shared": [],
+  "flows": [
+    {
+      "id": "book-a-ride",
+      "origin": "record",
+      "scope": {
+        "kind": "specs",
+        "id": "specs"
+      },
+      "app": "rider",
+      "crosses": [],
+      "title": "Book a ride",
+      "area": "apps/rider/book-ride",
+      "behavior": [
+        {
+          "id": "req.appsriderbookride.aa5292b49211",
+          "kind": "requirement",
+          "title": "Book a ride",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.appsriderbookride.fd42ff87c5a6",
+          "kind": "scenario",
+          "title": "Choose a destination",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      ],
+      "journey": "key",
+      "category": "booking",
+      "start": "rider-home",
+      "end": "rider-driver-arriving",
+      "stepCount": 5,
+      "steps": [
+        {
+          "order": 1,
+          "title": "Where to?",
+          "screen": "rider-home",
+          "status": "specified",
+          "linked": 3
+        },
+        {
+          "order": 2,
+          "title": "Where to",
+          "screen": "rider-where-to",
+          "status": "specified",
+          "linked": 5
+        },
+        {
+          "order": 3,
+          "title": "Ride options",
+          "screen": "rider-ride-options",
+          "status": "specified",
+          "linked": 3
+        },
+        {
+          "order": 4,
+          "title": "Confirm pickup",
+          "screen": "rider-confirm-pickup",
+          "status": "specified",
+          "linked": 5
+        },
+        {
+          "order": 5,
+          "title": "Driver arriving",
+          "screen": "rider-driver-arriving",
+          "status": "specified",
+          "linked": 6
+        }
+      ],
+      "removed": [],
+      "recordings": [],
+      "replayable": true,
+      "replay": {
+        "outcome": "matched",
+        "revision": "e8c04709ba47e2157319652ebf5501d6f2eea283"
+      },
+      "target": "web",
+      "siblings": [
+        {
+          "flow": "book-a-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "target": "mobile"
+        },
+        {
+          "flow": "ui.appsriderbookride.71c32b3cd6a3",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "target": "mobile"
+        }
+      ],
+      "spread": {
+        "targets": [
+          "web",
+          "mobile"
+        ],
+        "extent": "all"
+      }
+    },
+    {
+      "id": "book-a-ride",
+      "origin": "record",
+      "scope": {
+        "kind": "specs",
+        "id": "specs"
+      },
+      "app": "rider",
+      "crosses": [],
+      "title": "Book a ride",
+      "area": "apps/rider/book-ride",
+      "behavior": [
+        {
+          "id": "req.appsriderbookride.aa5292b49211",
+          "kind": "requirement",
+          "title": "Book a ride",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.appsriderbookride.fd42ff87c5a6",
+          "kind": "scenario",
+          "title": "Choose a destination",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      ],
+      "journey": "key",
+      "category": "booking",
+      "start": "rider-home",
+      "end": "rider-driver-arriving",
+      "stepCount": 5,
+      "steps": [
+        {
+          "order": 1,
+          "title": "Where to?",
+          "screen": "rider-home",
+          "status": "specified",
+          "linked": 3
+        },
+        {
+          "order": 2,
+          "title": "Where to",
+          "screen": "rider-where-to",
+          "status": "specified",
+          "linked": 5
+        },
+        {
+          "order": 3,
+          "title": "Ride options",
+          "screen": "rider-ride-options",
+          "status": "specified",
+          "linked": 3
+        },
+        {
+          "order": 4,
+          "title": "Confirm pickup",
+          "screen": "rider-confirm-pickup",
+          "status": "specified",
+          "linked": 5
+        },
+        {
+          "order": 5,
+          "title": "Driver arriving",
+          "screen": "rider-driver-arriving",
+          "status": "specified",
+          "linked": 6
+        }
+      ],
+      "removed": [],
+      "recordings": [],
+      "replayable": true,
+      "replay": {
+        "outcome": "drift",
+        "revision": "e8c04709ba47e2157319652ebf5501d6f2eea283",
+        "step": 4
+      },
+      "target": "mobile",
+      "siblings": [
+        {
+          "flow": "book-a-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "target": "web"
+        },
+        {
+          "flow": "ui.appsriderbookride.c7ba22c6e9a8",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "target": "web"
+        }
+      ],
+      "spread": {
+        "targets": [
+          "web",
+          "mobile"
+        ],
+        "extent": "all"
+      }
+    },
+    {
+      "id": "book-a-ride",
+      "origin": "record",
+      "scope": {
+        "kind": "change",
+        "id": "pin-pickup"
+      },
+      "app": "rider",
+      "crosses": [],
+      "title": "Book a ride",
+      "area": "apps/rider/book-ride",
+      "behavior": [
+        {
+          "id": "req.appsriderbookride.aa5292b49211",
+          "kind": "requirement",
+          "title": "Book a ride",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.appsriderbookride.fd42ff87c5a6",
+          "kind": "scenario",
+          "title": "Choose a destination",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      ],
+      "journey": "key",
+      "category": "booking",
+      "start": "rider-home",
+      "end": "rider-driver-arriving",
+      "stepCount": 5,
+      "steps": [
+        {
+          "order": 1,
+          "title": "Where to?",
+          "screen": "rider-home",
+          "status": "specified",
+          "linked": 3
+        },
+        {
+          "order": 2,
+          "title": "Where to",
+          "screen": "rider-where-to",
+          "status": "specified",
+          "linked": 5
+        },
+        {
+          "order": 3,
+          "title": "Ride options",
+          "screen": "rider-ride-options",
+          "status": "specified",
+          "linked": 3
+        },
+        {
+          "order": 4,
+          "title": "Confirm pickup",
+          "screen": "rider-confirm-pickup",
+          "status": "specified",
+          "linked": 5
+        },
+        {
+          "order": 5,
+          "title": "Driver arriving",
+          "screen": "rider-driver-arriving",
+          "status": "specified",
+          "linked": 6
+        }
+      ],
+      "removed": [],
+      "recordings": [],
+      "replayable": true,
+      "target": "mobile",
+      "spread": {
+        "targets": [
+          "mobile"
+        ],
+        "extent": "one"
+      }
+    },
+    {
+      "id": "ui.appsriderbookride.71c32b3cd6a3",
+      "origin": "scope",
+      "uiScope": "ui.appsriderbookride.71c32b3cd6a3",
+      "scope": {
+        "kind": "specs",
+        "id": "specs"
+      },
+      "app": "rider",
+      "crosses": [],
+      "title": "Book a ride",
+      "area": "apps/rider/book-ride",
+      "behavior": [
+        {
+          "id": "req.appsriderbookride.aa5292b49211",
+          "kind": "requirement",
+          "title": "Book a ride",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.appsriderbookride.fd42ff87c5a6",
+          "kind": "scenario",
+          "title": "Choose a destination",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.appsriderbookride.f9ba361f84d2",
+          "kind": "scenario",
+          "title": "Confirm the pickup",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      ],
+      "approval": "approved",
+      "verdict": "failed",
+      "journey": "key",
+      "start": "rider-home",
+      "end": "rider-driver-arriving",
+      "stepCount": 5,
+      "steps": [
+        {
+          "order": 1,
+          "member": "home",
+          "title": "Where to?",
+          "screen": "rider-home",
+          "status": "specified",
+          "linked": 3
+        },
+        {
+          "order": 2,
+          "member": "where-to",
+          "title": "Where to",
+          "screen": "rider-where-to",
+          "status": "specified",
+          "linked": 5
+        },
+        {
+          "order": 3,
+          "member": "ride-options",
+          "title": "Ride options",
+          "screen": "rider-ride-options",
+          "status": "specified",
+          "linked": 3
+        },
+        {
+          "order": 4,
+          "member": "confirm-pickup",
+          "title": "Confirm pickup",
+          "screen": "rider-confirm-pickup",
+          "status": "specified",
+          "linked": 5
+        },
+        {
+          "order": 5,
+          "member": "driver-arriving",
+          "title": "Driver arriving",
+          "screen": "rider-driver-arriving",
+          "status": "specified",
+          "linked": 6
+        }
+      ],
+      "removed": [],
+      "recordings": [],
+      "target": "mobile",
+      "siblings": [
+        {
+          "flow": "book-a-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "target": "web"
+        },
+        {
+          "flow": "ui.appsriderbookride.c7ba22c6e9a8",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "target": "web"
+        }
+      ],
+      "spread": {
+        "targets": [
+          "web",
+          "mobile"
+        ],
+        "extent": "all"
+      }
+    },
+    {
+      "id": "ui.appsriderbookride.c7ba22c6e9a8",
+      "origin": "scope",
+      "uiScope": "ui.appsriderbookride.c7ba22c6e9a8",
+      "scope": {
+        "kind": "specs",
+        "id": "specs"
+      },
+      "app": "rider",
+      "crosses": [],
+      "title": "Book a ride",
+      "area": "apps/rider/book-ride",
+      "behavior": [
+        {
+          "id": "req.appsriderbookride.aa5292b49211",
+          "kind": "requirement",
+          "title": "Book a ride",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.appsriderbookride.fd42ff87c5a6",
+          "kind": "scenario",
+          "title": "Choose a destination",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.appsriderbookride.f9ba361f84d2",
+          "kind": "scenario",
+          "title": "Confirm the pickup",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      ],
+      "approval": "approved",
+      "verdict": "passed",
+      "journey": "key",
+      "start": "rider-home",
+      "end": "rider-driver-arriving",
+      "stepCount": 5,
+      "steps": [
+        {
+          "order": 1,
+          "member": "home",
+          "title": "Where to?",
+          "screen": "rider-home",
+          "status": "specified",
+          "linked": 3
+        },
+        {
+          "order": 2,
+          "member": "where-to",
+          "title": "Where to",
+          "screen": "rider-where-to",
+          "status": "specified",
+          "linked": 5
+        },
+        {
+          "order": 3,
+          "member": "ride-options",
+          "title": "Ride options",
+          "screen": "rider-ride-options",
+          "status": "specified",
+          "linked": 3
+        },
+        {
+          "order": 4,
+          "member": "confirm-pickup",
+          "title": "Confirm pickup",
+          "screen": "rider-confirm-pickup",
+          "status": "specified",
+          "linked": 5
+        },
+        {
+          "order": 5,
+          "member": "driver-arriving",
+          "title": "Driver arriving",
+          "screen": "rider-driver-arriving",
+          "status": "specified",
+          "linked": 6
+        }
+      ],
+      "removed": [],
+      "recordings": [],
+      "target": "web",
+      "siblings": [
+        {
+          "flow": "book-a-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "target": "mobile"
+        },
+        {
+          "flow": "ui.appsriderbookride.71c32b3cd6a3",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "target": "mobile"
+        }
+      ],
+      "spread": {
+        "targets": [
+          "web",
+          "mobile"
+        ],
+        "extent": "all"
+      }
+    },
+    {
+      "id": "ui.appsriderbookride.6f1ace5a480f",
+      "origin": "scope",
+      "uiScope": "ui.appsriderbookride.6f1ace5a480f",
+      "scope": {
+        "kind": "change",
+        "id": "pin-pickup"
+      },
+      "app": "rider",
+      "crosses": [],
+      "title": "Pick up at a pin",
+      "area": "apps/rider/book-ride",
+      "behavior": [
+        {
+          "id": "req.appsriderbookride.dc66cc224b28",
+          "kind": "requirement",
+          "title": "Set the pickup with a pin",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "change",
+            "id": "pin-pickup"
+          }
+        },
+        {
+          "id": "scn.appsriderbookride.6081b998115a",
+          "kind": "scenario",
+          "title": "Drop a pin on the map",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "change",
+            "id": "pin-pickup"
+          }
+        }
+      ],
+      "approval": "approved",
+      "verdict": "passed",
+      "journey": "key",
+      "start": "rider-where-to",
+      "end": "rider-confirm-pickup",
+      "stepCount": 3,
+      "steps": [
+        {
+          "order": 1,
+          "member": "where-to",
+          "title": "Where to",
+          "screen": "rider-where-to",
+          "status": "specified",
+          "linked": 5
+        },
+        {
+          "order": 2,
+          "member": "pin-pickup",
+          "title": "Set pickup pin",
+          "screen": "rider-pin-pickup",
+          "status": "planned",
+          "linked": 2
+        },
+        {
+          "order": 3,
+          "member": "confirm-pickup",
+          "title": "Confirm pickup",
+          "screen": "rider-confirm-pickup",
+          "status": "specified",
+          "linked": 5
+        }
+      ],
+      "removed": [],
+      "recordings": [],
+      "target": "mobile",
+      "spread": {
+        "targets": [
+          "mobile"
+        ],
+        "extent": "one"
+      }
+    },
+    {
+      "id": "ui.appsriderbookride.041c2f76b87c",
+      "origin": "scope",
+      "uiScope": "ui.appsriderbookride.041c2f76b87c",
+      "scope": {
+        "kind": "specs",
+        "id": "specs"
+      },
+      "app": "rider",
+      "crosses": [],
+      "title": "Share a trip",
+      "area": "apps/rider/book-ride",
+      "behavior": [
+        {
+          "id": "scn.appsriderbookride.3c1e971f04d1",
+          "kind": "scenario",
+          "title": "Share the trip status",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      ],
+      "approval": "approved",
+      "verdict": "passed",
+      "journey": "key",
+      "start": "rider-driver-arriving",
+      "end": "rider-share-sheet",
+      "stepCount": 2,
+      "steps": [
+        {
+          "order": 1,
+          "member": "driver-arriving",
+          "title": "Driver arriving",
+          "screen": "rider-driver-arriving",
+          "status": "specified",
+          "linked": 6
+        },
+        {
+          "order": 2,
+          "member": "share-sheet",
+          "title": "Share sheet",
+          "screen": "rider-share-sheet",
+          "status": "specified",
+          "linked": 1
+        }
+      ],
+      "removed": [],
+      "recordings": [],
+      "target": "mobile",
+      "spread": {
+        "targets": [
+          "mobile"
+        ],
+        "extent": "one"
+      }
+    },
+    {
+      "id": "print-a-receipt",
+      "origin": "record",
+      "scope": {
+        "kind": "specs",
+        "id": "specs"
+      },
+      "app": "rider",
+      "crosses": [],
+      "title": "Print a receipt",
+      "area": "apps/rider/trip-receipts",
+      "behavior": [
+        {
+          "id": "req.appsridertripreceipts.0f914d2abc42",
+          "kind": "requirement",
+          "title": "Show a trip receipt",
+          "capability": "apps/rider/trip-receipts",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.appsridertripreceipts.5a16a203336d",
+          "kind": "scenario",
+          "title": "View a receipt after the trip",
+          "capability": "apps/rider/trip-receipts",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      ],
+      "journey": "key",
+      "category": "receipts",
+      "start": "rider-driver-arriving",
+      "end": "rider-trip-receipt",
+      "stepCount": 2,
+      "steps": [
+        {
+          "order": 1,
+          "title": "Driver arriving",
+          "screen": "rider-driver-arriving",
+          "status": "specified",
+          "linked": 6
+        },
+        {
+          "order": 2,
+          "title": "Trip receipt",
+          "screen": "rider-trip-receipt",
+          "status": "specified",
+          "linked": 2
+        }
+      ],
+      "removed": [],
+      "recordings": [],
+      "replayable": true,
+      "replay": {
+        "outcome": "matched",
+        "revision": "e8c04709ba47e2157319652ebf5501d6f2eea283"
+      },
+      "target": "web",
+      "spread": {
+        "targets": [
+          "web"
+        ],
+        "extent": "one"
+      }
+    },
+    {
+      "id": "ui.appsridertripreceipts.8edf2c7b03b3",
+      "origin": "scope",
+      "uiScope": "ui.appsridertripreceipts.8edf2c7b03b3",
+      "scope": {
+        "kind": "specs",
+        "id": "specs"
+      },
+      "app": "rider",
+      "crosses": [],
+      "title": "Print a receipt",
+      "area": "apps/rider/trip-receipts",
+      "behavior": [
+        {
+          "id": "req.appsridertripreceipts.0f914d2abc42",
+          "kind": "requirement",
+          "title": "Show a trip receipt",
+          "capability": "apps/rider/trip-receipts",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.appsridertripreceipts.5a16a203336d",
+          "kind": "scenario",
+          "title": "View a receipt after the trip",
+          "capability": "apps/rider/trip-receipts",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      ],
+      "approval": "approved",
+      "verdict": "passed",
+      "journey": "key",
+      "start": "rider-driver-arriving",
+      "end": "rider-trip-receipt",
+      "stepCount": 2,
+      "steps": [
+        {
+          "order": 1,
+          "member": "driver-arriving",
+          "title": "Driver arriving",
+          "screen": "rider-driver-arriving",
+          "status": "specified",
+          "linked": 6
+        },
+        {
+          "order": 2,
+          "member": "trip-receipt",
+          "title": "Trip receipt",
+          "screen": "rider-trip-receipt",
+          "status": "specified",
+          "linked": 2
+        }
+      ],
+      "removed": [],
+      "recordings": [],
+      "target": "web",
+      "spread": {
+        "targets": [
+          "web"
+        ],
+        "extent": "one"
+      }
+    }
+  ],
+  "screens": [
+    {
+      "key": "rider-confirm-pickup",
+      "title": "Confirm pickup",
+      "app": "rider",
+      "area": "apps/rider/book-ride",
+      "recorded": false,
+      "states": [],
+      "status": "specified",
+      "behavior": [
+        {
+          "id": "req.appsriderbookride.aa5292b49211",
+          "kind": "requirement",
+          "title": "Book a ride",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "req.appsriderbookride.dc66cc224b28",
+          "kind": "requirement",
+          "title": "Set the pickup with a pin",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "change",
+            "id": "pin-pickup"
+          }
+        },
+        {
+          "id": "scn.appsriderbookride.6081b998115a",
+          "kind": "scenario",
+          "title": "Drop a pin on the map",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "change",
+            "id": "pin-pickup"
+          }
+        },
+        {
+          "id": "scn.appsriderbookride.f9ba361f84d2",
+          "kind": "scenario",
+          "title": "Confirm the pickup",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.appsriderbookride.fd42ff87c5a6",
+          "kind": "scenario",
+          "title": "Choose a destination",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      ],
+      "occurrences": [
+        {
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "uiScope": "ui.appsriderbookride.71c32b3cd6a3",
+          "uiKind": "flow",
+          "member": "confirm-pickup",
+          "memberKind": "checkpoint",
+          "order": 4,
+          "approval": "approved"
+        },
+        {
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "uiScope": "ui.appsriderbookride.c7ba22c6e9a8",
+          "uiKind": "flow",
+          "member": "confirm-pickup",
+          "memberKind": "checkpoint",
+          "order": 4,
+          "approval": "approved"
+        },
+        {
+          "scope": {
+            "kind": "change",
+            "id": "pin-pickup"
+          },
+          "uiScope": "ui.appsriderbookride.6f1ace5a480f",
+          "uiKind": "flow",
+          "member": "confirm-pickup",
+          "memberKind": "checkpoint",
+          "order": 3,
+          "approval": "approved"
+        }
+      ],
+      "flows": [
+        {
+          "flow": "book-a-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "order": 4,
+          "target": "web"
+        },
+        {
+          "flow": "book-a-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "order": 4,
+          "target": "mobile"
+        },
+        {
+          "flow": "book-a-ride",
+          "scope": {
+            "kind": "change",
+            "id": "pin-pickup"
+          },
+          "order": 4,
+          "target": "mobile"
+        },
+        {
+          "flow": "ui.appsriderbookride.71c32b3cd6a3",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "order": 4,
+          "target": "mobile"
+        },
+        {
+          "flow": "ui.appsriderbookride.c7ba22c6e9a8",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "order": 4,
+          "target": "web"
+        },
+        {
+          "flow": "ui.appsriderbookride.6f1ace5a480f",
+          "scope": {
+            "kind": "change",
+            "id": "pin-pickup"
+          },
+          "order": 3,
+          "target": "mobile"
+        }
+      ],
+      "leadsTo": [],
+      "reachedFrom": [],
+      "changes": [
+        {
+          "change": "pin-pickup",
+          "stage": "approved",
+          "memberChange": "unchanged"
+        }
+      ],
+      "variants": [
+        {
+          "key": "light",
+          "environment": {
+            "target": "web",
+            "theme": "light",
+            "viewport": {
+              "width": 1280,
+              "height": 800,
+              "scale": 1
+            },
+            "locale": "en-US"
+          }
+        },
+        {
+          "key": "light",
+          "environment": {
+            "target": "mobile",
+            "theme": "light",
+            "viewport": {
+              "width": 390,
+              "height": 844,
+              "scale": 2
+            },
+            "locale": "en-US"
+          }
+        }
+      ],
+      "design": {
+        "cells": {
+          "present": 3,
+          "missingRequired": 0,
+          "missingOptional": 0,
+          "notApplicable": 0
+        },
+        "thumbnail": {
+          "ref": "artifacts/ui/thumbnails/ui.appsriderbookride.71c32b3cd6a3.confirm-pickup.light.png",
+          "digest": "sha256:d1d64df8ee25ef44823cc28d0c3f2d6b7790b9cbf1099ba6ea74ce2cdd9c9fe1",
+          "mediaType": "image/png",
+          "bytes": 12273,
+          "width": 195,
+          "height": 422,
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      },
+      "capture": {
+        "state": "failed",
+        "image": {
+          "role": "actual",
+          "capture": "ui.appsriderbookride.71c32b3cd6a3.confirm-pickup.light.render",
+          "variant": "light",
+          "state": "failed",
+          "media": {
+            "ref": "artifacts/ui/captures/8badd213940bdfaf/ui.appsriderbookride.71c32b3cd6a3.confirm-pickup.light.render.actual.png",
+            "digest": "sha256:ce297d0e6e5e483e02c1fb825e5c317d4c9d82880ba9068d1d6e261cc4d0e220",
+            "mediaType": "image/png",
+            "bytes": 13181,
+            "width": 195,
+            "height": 422,
+            "scope": {
+              "kind": "specs",
+              "id": "specs"
+            }
+          }
+        }
+      },
+      "recordedCaptures": [],
+      "presence": "designed-and-captured",
+      "elements": {
+        "total": 10,
+        "byType": {
+          "button": 1,
+          "icon": 2,
+          "input": 1,
+          "text": 6
+        }
+      },
+      "targets": [
+        {
+          "target": "web",
+          "specified": true,
+          "recorded": true,
+          "title": "Confirm pickup",
+          "route": "/confirm-pickup",
+          "source": {
+            "path": "web/src/pages/ConfirmPickup.ts",
+            "digest": "sha256:9711153bc098a1353eff119863175c4b232c12457efa60e8de086064c26280d7"
+          },
+          "states": [],
+          "leadsTo": [
+            "rider-driver-arriving"
+          ],
+          "reachedFrom": [
+            "rider-ride-options"
+          ],
+          "recordedCaptures": [],
+          "design": {
+            "cells": {
+              "present": 1,
+              "missingRequired": 0,
+              "missingOptional": 0,
+              "notApplicable": 0
+            },
+            "thumbnail": {
+              "ref": "artifacts/ui/thumbnails/ui.appsriderbookride.c7ba22c6e9a8.confirm-pickup.light.png",
+              "digest": "sha256:e7ded4baad95be720018b6ecaf7c362d9f7206fd7b658da4c5f719f72586541c",
+              "mediaType": "image/png",
+              "bytes": 43846,
+              "width": 960,
+              "height": 600,
+              "scope": {
+                "kind": "specs",
+                "id": "specs"
+              }
+            }
+          },
+          "capture": {
+            "state": "passed",
+            "image": {
+              "role": "actual",
+              "capture": "ui.appsriderbookride.c7ba22c6e9a8.confirm-pickup.light.render",
+              "variant": "light",
+              "state": "passed",
+              "media": {
+                "ref": "artifacts/ui/captures/8badd213940bdfaf/ui.appsriderbookride.c7ba22c6e9a8.confirm-pickup.light.render.actual.png",
+                "digest": "sha256:e7ded4baad95be720018b6ecaf7c362d9f7206fd7b658da4c5f719f72586541c",
+                "mediaType": "image/png",
+                "bytes": 43846,
+                "width": 960,
+                "height": 600,
+                "scope": {
+                  "kind": "specs",
+                  "id": "specs"
+                }
+              }
+            }
+          },
+          "elements": {
+            "total": 10,
+            "byType": {
+              "button": 1,
+              "icon": 2,
+              "input": 1,
+              "text": 6
+            }
+          }
+        },
+        {
+          "target": "mobile",
+          "specified": true,
+          "recorded": true,
+          "title": "Confirm pickup",
+          "route": "/confirm-pickup",
+          "source": {
+            "path": "mobile/app/confirm-pickup.ts",
+            "digest": "sha256:af7320241cd54b89528825fd3fd76d71e770779db23a6dfe162b9090b42c565a"
+          },
+          "states": [],
+          "leadsTo": [
+            "rider-driver-arriving"
+          ],
+          "reachedFrom": [
+            "rider-ride-options"
+          ],
+          "recordedCaptures": [],
+          "design": {
+            "cells": {
+              "present": 2,
+              "missingRequired": 0,
+              "missingOptional": 0,
+              "notApplicable": 0
+            },
+            "thumbnail": {
+              "ref": "artifacts/ui/thumbnails/ui.appsriderbookride.71c32b3cd6a3.confirm-pickup.light.png",
+              "digest": "sha256:d1d64df8ee25ef44823cc28d0c3f2d6b7790b9cbf1099ba6ea74ce2cdd9c9fe1",
+              "mediaType": "image/png",
+              "bytes": 12273,
+              "width": 195,
+              "height": 422,
+              "scope": {
+                "kind": "specs",
+                "id": "specs"
+              }
+            }
+          },
+          "capture": {
+            "state": "failed",
+            "image": {
+              "role": "actual",
+              "capture": "ui.appsriderbookride.71c32b3cd6a3.confirm-pickup.light.render",
+              "variant": "light",
+              "state": "failed",
+              "media": {
+                "ref": "artifacts/ui/captures/8badd213940bdfaf/ui.appsriderbookride.71c32b3cd6a3.confirm-pickup.light.render.actual.png",
+                "digest": "sha256:ce297d0e6e5e483e02c1fb825e5c317d4c9d82880ba9068d1d6e261cc4d0e220",
+                "mediaType": "image/png",
+                "bytes": 13181,
+                "width": 195,
+                "height": 422,
+                "scope": {
+                  "kind": "specs",
+                  "id": "specs"
+                }
+              }
+            }
+          },
+          "elements": {
+            "total": 10,
+            "byType": {
+              "button": 1,
+              "icon": 2,
+              "input": 1,
+              "text": 6
+            }
+          }
+        }
+      ],
+      "spread": {
+        "targets": [
+          "web",
+          "mobile"
+        ],
+        "extent": "all"
+      }
+    },
+    {
+      "key": "rider-driver-arriving",
+      "title": "Driver arriving",
+      "app": "rider",
+      "area": "apps/rider/book-ride",
+      "recorded": false,
+      "states": [],
+      "status": "specified",
+      "behavior": [
+        {
+          "id": "req.appsriderbookride.aa5292b49211",
+          "kind": "requirement",
+          "title": "Book a ride",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "req.appsridertripreceipts.0f914d2abc42",
+          "kind": "requirement",
+          "title": "Show a trip receipt",
+          "capability": "apps/rider/trip-receipts",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.appsriderbookride.3c1e971f04d1",
+          "kind": "scenario",
+          "title": "Share the trip status",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.appsriderbookride.f9ba361f84d2",
+          "kind": "scenario",
+          "title": "Confirm the pickup",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.appsriderbookride.fd42ff87c5a6",
+          "kind": "scenario",
+          "title": "Choose a destination",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.appsridertripreceipts.5a16a203336d",
+          "kind": "scenario",
+          "title": "View a receipt after the trip",
+          "capability": "apps/rider/trip-receipts",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      ],
+      "occurrences": [
+        {
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "uiScope": "ui.appsriderbookride.041c2f76b87c",
+          "uiKind": "flow",
+          "member": "driver-arriving",
+          "memberKind": "checkpoint",
+          "order": 1,
+          "approval": "approved"
+        },
+        {
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "uiScope": "ui.appsriderbookride.71c32b3cd6a3",
+          "uiKind": "flow",
+          "member": "driver-arriving",
+          "memberKind": "checkpoint",
+          "order": 5,
+          "approval": "approved"
+        },
+        {
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "uiScope": "ui.appsriderbookride.c7ba22c6e9a8",
+          "uiKind": "flow",
+          "member": "driver-arriving",
+          "memberKind": "checkpoint",
+          "order": 5,
+          "approval": "approved"
+        },
+        {
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "uiScope": "ui.appsridertripreceipts.8edf2c7b03b3",
+          "uiKind": "flow",
+          "member": "driver-arriving",
+          "memberKind": "checkpoint",
+          "order": 1,
+          "approval": "approved"
+        }
+      ],
+      "flows": [
+        {
+          "flow": "book-a-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "order": 5,
+          "target": "web"
+        },
+        {
+          "flow": "book-a-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "order": 5,
+          "target": "mobile"
+        },
+        {
+          "flow": "book-a-ride",
+          "scope": {
+            "kind": "change",
+            "id": "pin-pickup"
+          },
+          "order": 5,
+          "target": "mobile"
+        },
+        {
+          "flow": "ui.appsriderbookride.71c32b3cd6a3",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "order": 5,
+          "target": "mobile"
+        },
+        {
+          "flow": "ui.appsriderbookride.c7ba22c6e9a8",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "order": 5,
+          "target": "web"
+        },
+        {
+          "flow": "ui.appsriderbookride.041c2f76b87c",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "order": 1,
+          "target": "mobile"
+        },
+        {
+          "flow": "print-a-receipt",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "order": 1,
+          "target": "web"
+        },
+        {
+          "flow": "ui.appsridertripreceipts.8edf2c7b03b3",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "order": 1,
+          "target": "web"
+        }
+      ],
+      "leadsTo": [],
+      "reachedFrom": [],
+      "changes": [],
+      "variants": [
+        {
+          "key": "light",
+          "environment": {
+            "target": "web",
+            "theme": "light",
+            "viewport": {
+              "width": 1280,
+              "height": 800,
+              "scale": 1
+            },
+            "locale": "en-US"
+          }
+        },
+        {
+          "key": "light",
+          "environment": {
+            "target": "mobile",
+            "theme": "light",
+            "viewport": {
+              "width": 390,
+              "height": 844,
+              "scale": 2
+            },
+            "locale": "en-US"
+          }
+        }
+      ],
+      "design": {
+        "cells": {
+          "present": 4,
+          "missingRequired": 0,
+          "missingOptional": 0,
+          "notApplicable": 0
+        },
+        "thumbnail": {
+          "ref": "artifacts/ui/thumbnails/ui.appsriderbookride.041c2f76b87c.driver-arriving.light.png",
+          "digest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024",
+          "mediaType": "image/png",
+          "bytes": 11561,
+          "width": 195,
+          "height": 422,
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      },
+      "capture": {
+        "state": "passed",
+        "image": {
+          "role": "actual",
+          "capture": "ui.appsriderbookride.041c2f76b87c.driver-arriving.light.render",
+          "variant": "light",
+          "state": "passed",
+          "media": {
+            "ref": "artifacts/ui/captures/8badd213940bdfaf/ui.appsriderbookride.041c2f76b87c.driver-arriving.light.render.actual.png",
+            "digest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024",
+            "mediaType": "image/png",
+            "bytes": 11561,
+            "width": 195,
+            "height": 422,
+            "scope": {
+              "kind": "specs",
+              "id": "specs"
+            }
+          }
+        }
+      },
+      "recordedCaptures": [],
+      "presence": "designed-and-captured",
+      "elements": {
+        "total": 13,
+        "byType": {
+          "button": 2,
+          "icon": 3,
+          "image": 1,
+          "text": 7
+        }
+      },
+      "targets": [
+        {
+          "target": "web",
+          "specified": true,
+          "recorded": true,
+          "title": "Driver arriving",
+          "route": "/trip/[id]",
+          "source": {
+            "path": "web/src/pages/DriverArriving.ts",
+            "digest": "sha256:645096e5af95d965ce887143a479384299bd94a1399390e25f19574db5aec9e1"
+          },
+          "states": [],
+          "leadsTo": [
+            "rider-trip-receipt"
+          ],
+          "reachedFrom": [
+            "rider-confirm-pickup"
+          ],
+          "recordedCaptures": [],
+          "design": {
+            "cells": {
+              "present": 2,
+              "missingRequired": 0,
+              "missingOptional": 0,
+              "notApplicable": 0
+            },
+            "thumbnail": {
+              "ref": "artifacts/ui/thumbnails/ui.appsriderbookride.c7ba22c6e9a8.driver-arriving.light.png",
+              "digest": "sha256:50dca241bc19f348ed2af31444928d2ca3e53d7e6e507942d9dedd1591fad4f3",
+              "mediaType": "image/png",
+              "bytes": 43550,
+              "width": 960,
+              "height": 600,
+              "scope": {
+                "kind": "specs",
+                "id": "specs"
+              }
+            }
+          },
+          "capture": {
+            "state": "passed",
+            "image": {
+              "role": "actual",
+              "capture": "ui.appsriderbookride.c7ba22c6e9a8.driver-arriving.light.render",
+              "variant": "light",
+              "state": "passed",
+              "media": {
+                "ref": "artifacts/ui/captures/8badd213940bdfaf/ui.appsriderbookride.c7ba22c6e9a8.driver-arriving.light.render.actual.png",
+                "digest": "sha256:50dca241bc19f348ed2af31444928d2ca3e53d7e6e507942d9dedd1591fad4f3",
+                "mediaType": "image/png",
+                "bytes": 43550,
+                "width": 960,
+                "height": 600,
+                "scope": {
+                  "kind": "specs",
+                  "id": "specs"
+                }
+              }
+            }
+          },
+          "elements": {
+            "total": 13,
+            "byType": {
+              "button": 2,
+              "icon": 3,
+              "image": 1,
+              "text": 7
+            }
+          }
+        },
+        {
+          "target": "mobile",
+          "specified": true,
+          "recorded": true,
+          "title": "Your driver",
+          "route": "/trip/[id]",
+          "source": {
+            "path": "mobile/app/trip.ts",
+            "digest": "sha256:7d3c6772e893b9a90dc520458947e8ff70b6a9c7ee47cc290ef0a451ef832a63"
+          },
+          "states": [],
+          "leadsTo": [
+            "rider-share-sheet"
+          ],
+          "reachedFrom": [
+            "rider-confirm-pickup",
+            "rider-notifications",
+            "rider-share-sheet"
+          ],
+          "recordedCaptures": [],
+          "design": {
+            "cells": {
+              "present": 2,
+              "missingRequired": 0,
+              "missingOptional": 0,
+              "notApplicable": 0
+            },
+            "thumbnail": {
+              "ref": "artifacts/ui/thumbnails/ui.appsriderbookride.041c2f76b87c.driver-arriving.light.png",
+              "digest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024",
+              "mediaType": "image/png",
+              "bytes": 11561,
+              "width": 195,
+              "height": 422,
+              "scope": {
+                "kind": "specs",
+                "id": "specs"
+              }
+            }
+          },
+          "capture": {
+            "state": "passed",
+            "image": {
+              "role": "actual",
+              "capture": "ui.appsriderbookride.041c2f76b87c.driver-arriving.light.render",
+              "variant": "light",
+              "state": "passed",
+              "media": {
+                "ref": "artifacts/ui/captures/8badd213940bdfaf/ui.appsriderbookride.041c2f76b87c.driver-arriving.light.render.actual.png",
+                "digest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024",
+                "mediaType": "image/png",
+                "bytes": 11561,
+                "width": 195,
+                "height": 422,
+                "scope": {
+                  "kind": "specs",
+                  "id": "specs"
+                }
+              }
+            }
+          },
+          "elements": {
+            "total": 13,
+            "byType": {
+              "button": 2,
+              "icon": 3,
+              "image": 1,
+              "text": 7
+            }
+          }
+        }
+      ],
+      "spread": {
+        "targets": [
+          "web",
+          "mobile"
+        ],
+        "extent": "all"
+      },
+      "comparison": [
+        "title",
+        "leadsTo",
+        "reachedFrom"
+      ]
+    },
+    {
+      "key": "rider-notifications",
+      "title": "Notifications",
+      "app": "rider",
+      "area": "apps/rider/book-ride",
+      "recorded": false,
+      "states": [],
+      "status": "specified",
+      "behavior": [
+        {
+          "id": "req.appsriderbookride.dc7095b0a3d4",
+          "kind": "requirement",
+          "title": "Notify the rider",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      ],
+      "occurrences": [
+        {
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "uiScope": "ui.appsriderbookride.036ca3d63509",
+          "uiKind": "surface-set",
+          "member": "notifications",
+          "memberKind": "screen",
+          "approval": "approved"
+        }
+      ],
+      "flows": [],
+      "leadsTo": [],
+      "reachedFrom": [],
+      "changes": [],
+      "variants": [
+        {
+          "key": "light",
+          "environment": {
+            "target": "mobile",
+            "theme": "light",
+            "viewport": {
+              "width": 390,
+              "height": 844,
+              "scale": 2
+            },
+            "locale": "en-US"
+          }
+        }
+      ],
+      "design": {
+        "cells": {
+          "present": 1,
+          "missingRequired": 0,
+          "missingOptional": 0,
+          "notApplicable": 0
+        },
+        "thumbnail": {
+          "ref": "artifacts/ui/thumbnails/ui.appsriderbookride.036ca3d63509.notifications.light.png",
+          "digest": "sha256:0d77d17959cd6413633d3c59bd4834490184a3227cf19be018d992fead636992",
+          "mediaType": "image/png",
+          "bytes": 15259,
+          "width": 195,
+          "height": 422,
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      },
+      "capture": {
+        "state": "passed",
+        "image": {
+          "role": "actual",
+          "capture": "ui.appsriderbookride.036ca3d63509.notifications.light.render",
+          "variant": "light",
+          "state": "passed",
+          "media": {
+            "ref": "artifacts/ui/captures/8badd213940bdfaf/ui.appsriderbookride.036ca3d63509.notifications.light.render.actual.png",
+            "digest": "sha256:0d77d17959cd6413633d3c59bd4834490184a3227cf19be018d992fead636992",
+            "mediaType": "image/png",
+            "bytes": 15259,
+            "width": 195,
+            "height": 422,
+            "scope": {
+              "kind": "specs",
+              "id": "specs"
+            }
+          }
+        }
+      },
+      "recordedCaptures": [],
+      "presence": "designed-and-captured",
+      "elements": {
+        "total": 9,
+        "byType": {
+          "list-item": 3,
+          "text": 6
+        }
+      },
+      "targets": [
+        {
+          "target": "web",
+          "specified": false,
+          "recorded": true,
+          "title": "Notifications",
+          "route": "/notifications",
+          "source": {
+            "path": "web/src/pages/Notifications.ts",
+            "digest": "sha256:b464bdc3b5846c8558bd888694e0dcf37604ad6f24059ab3f9f75f464ba92868"
+          },
+          "states": [],
+          "leadsTo": [],
+          "reachedFrom": [
+            "rider-home"
+          ],
+          "recordedCaptures": []
+        },
+        {
+          "target": "mobile",
+          "specified": true,
+          "recorded": true,
+          "title": "Notifications",
+          "route": "/notifications",
+          "source": {
+            "path": "mobile/app/notifications.ts",
+            "digest": "sha256:c446244e882f9f45d4e583d73715c23fcba23cdf2d9c315a5238b075d8228dd9"
+          },
+          "states": [],
+          "leadsTo": [
+            "rider-driver-arriving"
+          ],
+          "reachedFrom": [],
+          "recordedCaptures": [],
+          "design": {
+            "cells": {
+              "present": 1,
+              "missingRequired": 0,
+              "missingOptional": 0,
+              "notApplicable": 0
+            },
+            "thumbnail": {
+              "ref": "artifacts/ui/thumbnails/ui.appsriderbookride.036ca3d63509.notifications.light.png",
+              "digest": "sha256:0d77d17959cd6413633d3c59bd4834490184a3227cf19be018d992fead636992",
+              "mediaType": "image/png",
+              "bytes": 15259,
+              "width": 195,
+              "height": 422,
+              "scope": {
+                "kind": "specs",
+                "id": "specs"
+              }
+            }
+          },
+          "capture": {
+            "state": "passed",
+            "image": {
+              "role": "actual",
+              "capture": "ui.appsriderbookride.036ca3d63509.notifications.light.render",
+              "variant": "light",
+              "state": "passed",
+              "media": {
+                "ref": "artifacts/ui/captures/8badd213940bdfaf/ui.appsriderbookride.036ca3d63509.notifications.light.render.actual.png",
+                "digest": "sha256:0d77d17959cd6413633d3c59bd4834490184a3227cf19be018d992fead636992",
+                "mediaType": "image/png",
+                "bytes": 15259,
+                "width": 195,
+                "height": 422,
+                "scope": {
+                  "kind": "specs",
+                  "id": "specs"
+                }
+              }
+            }
+          },
+          "elements": {
+            "total": 9,
+            "byType": {
+              "list-item": 3,
+              "text": 6
+            }
+          }
+        }
+      ],
+      "spread": {
+        "targets": [
+          "web",
+          "mobile"
+        ],
+        "extent": "all"
+      },
+      "comparison": [
+        "leadsTo",
+        "reachedFrom"
+      ]
+    },
+    {
+      "key": "rider-ride-options",
+      "title": "Ride options",
+      "app": "rider",
+      "area": "apps/rider/book-ride",
+      "recorded": false,
+      "states": [],
+      "status": "specified",
+      "behavior": [
+        {
+          "id": "req.appsriderbookride.aa5292b49211",
+          "kind": "requirement",
+          "title": "Book a ride",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.appsriderbookride.f9ba361f84d2",
+          "kind": "scenario",
+          "title": "Confirm the pickup",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.appsriderbookride.fd42ff87c5a6",
+          "kind": "scenario",
+          "title": "Choose a destination",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      ],
+      "occurrences": [
+        {
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "uiScope": "ui.appsriderbookride.71c32b3cd6a3",
+          "uiKind": "flow",
+          "member": "ride-options",
+          "memberKind": "checkpoint",
+          "order": 3,
+          "approval": "approved"
+        },
+        {
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "uiScope": "ui.appsriderbookride.c7ba22c6e9a8",
+          "uiKind": "flow",
+          "member": "ride-options",
+          "memberKind": "checkpoint",
+          "order": 3,
+          "approval": "approved"
+        }
+      ],
+      "flows": [
+        {
+          "flow": "book-a-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "order": 3,
+          "target": "web"
+        },
+        {
+          "flow": "book-a-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "order": 3,
+          "target": "mobile"
+        },
+        {
+          "flow": "book-a-ride",
+          "scope": {
+            "kind": "change",
+            "id": "pin-pickup"
+          },
+          "order": 3,
+          "target": "mobile"
+        },
+        {
+          "flow": "ui.appsriderbookride.71c32b3cd6a3",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "order": 3,
+          "target": "mobile"
+        },
+        {
+          "flow": "ui.appsriderbookride.c7ba22c6e9a8",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "order": 3,
+          "target": "web"
+        }
+      ],
+      "leadsTo": [],
+      "reachedFrom": [],
+      "changes": [],
+      "variants": [
+        {
+          "key": "light",
+          "environment": {
+            "target": "web",
+            "theme": "light",
+            "viewport": {
+              "width": 1280,
+              "height": 800,
+              "scale": 1
+            },
+            "locale": "en-US"
+          }
+        },
+        {
+          "key": "light",
+          "environment": {
+            "target": "mobile",
+            "theme": "light",
+            "viewport": {
+              "width": 390,
+              "height": 844,
+              "scale": 2
+            },
+            "locale": "en-US"
+          }
+        }
+      ],
+      "design": {
+        "cells": {
+          "present": 2,
+          "missingRequired": 0,
+          "missingOptional": 0,
+          "notApplicable": 0
+        },
+        "thumbnail": {
+          "ref": "artifacts/ui/thumbnails/ui.appsriderbookride.71c32b3cd6a3.ride-options.light.png",
+          "digest": "sha256:5e281a872f1503ccf649585b4d79a2a38aa90b923560cb1a33bbc261dd9af3cf",
+          "mediaType": "image/png",
+          "bytes": 13792,
+          "width": 195,
+          "height": 422,
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      },
+      "capture": {
+        "state": "passed",
+        "image": {
+          "role": "actual",
+          "capture": "ui.appsriderbookride.71c32b3cd6a3.ride-options.light.render",
+          "variant": "light",
+          "state": "passed",
+          "media": {
+            "ref": "artifacts/ui/captures/8badd213940bdfaf/ui.appsriderbookride.71c32b3cd6a3.ride-options.light.render.actual.png",
+            "digest": "sha256:5e281a872f1503ccf649585b4d79a2a38aa90b923560cb1a33bbc261dd9af3cf",
+            "mediaType": "image/png",
+            "bytes": 13792,
+            "width": 195,
+            "height": 422,
+            "scope": {
+              "kind": "specs",
+              "id": "specs"
+            }
+          }
+        }
+      },
+      "recordedCaptures": [],
+      "presence": "designed-and-captured",
+      "elements": {
+        "total": 16,
+        "byType": {
+          "button": 1,
+          "icon": 3,
+          "list-item": 3,
+          "text": 9
+        }
+      },
+      "targets": [
+        {
+          "target": "web",
+          "specified": true,
+          "recorded": true,
+          "title": "Ride options",
+          "route": "/ride-options",
+          "source": {
+            "path": "shared/ride-options.ts",
+            "digest": "sha256:582f7358b38180607ea0cfb3272baf0c83a3edcc7f67c4922d6db1bef5ba1a6d"
+          },
+          "states": [
+            {
+              "key": "fare-details",
+              "title": "Fare details",
+              "presentation": "popover"
+            }
+          ],
+          "leadsTo": [
+            "rider-confirm-pickup"
+          ],
+          "reachedFrom": [
+            "rider-where-to"
+          ],
+          "recordedCaptures": [],
+          "design": {
+            "cells": {
+              "present": 1,
+              "missingRequired": 0,
+              "missingOptional": 0,
+              "notApplicable": 0
+            },
+            "thumbnail": {
+              "ref": "artifacts/ui/thumbnails/ui.appsriderbookride.c7ba22c6e9a8.ride-options.light.png",
+              "digest": "sha256:2fa46d62dd00e1c117c7403197c7534066c16fe42ba4e273d0bb9ddf39445da8",
+              "mediaType": "image/png",
+              "bytes": 44746,
+              "width": 960,
+              "height": 600,
+              "scope": {
+                "kind": "specs",
+                "id": "specs"
+              }
+            }
+          },
+          "capture": {
+            "state": "passed",
+            "image": {
+              "role": "actual",
+              "capture": "ui.appsriderbookride.c7ba22c6e9a8.ride-options.light.render",
+              "variant": "light",
+              "state": "passed",
+              "media": {
+                "ref": "artifacts/ui/captures/8badd213940bdfaf/ui.appsriderbookride.c7ba22c6e9a8.ride-options.light.render.actual.png",
+                "digest": "sha256:2fa46d62dd00e1c117c7403197c7534066c16fe42ba4e273d0bb9ddf39445da8",
+                "mediaType": "image/png",
+                "bytes": 44746,
+                "width": 960,
+                "height": 600,
+                "scope": {
+                  "kind": "specs",
+                  "id": "specs"
+                }
+              }
+            }
+          },
+          "elements": {
+            "total": 16,
+            "byType": {
+              "button": 1,
+              "icon": 3,
+              "list-item": 3,
+              "text": 9
+            }
+          }
+        },
+        {
+          "target": "mobile",
+          "specified": true,
+          "recorded": true,
+          "title": "Ride options",
+          "route": "/ride-options",
+          "source": {
+            "path": "shared/ride-options.ts",
+            "digest": "sha256:582f7358b38180607ea0cfb3272baf0c83a3edcc7f67c4922d6db1bef5ba1a6d"
+          },
+          "states": [
+            {
+              "key": "fare-sheet",
+              "title": "Fare sheet",
+              "presentation": "sheet"
+            }
+          ],
+          "leadsTo": [
+            "rider-confirm-pickup",
+            "rider-where-to"
+          ],
+          "reachedFrom": [
+            "rider-where-to"
+          ],
+          "recordedCaptures": [],
+          "design": {
+            "cells": {
+              "present": 1,
+              "missingRequired": 0,
+              "missingOptional": 0,
+              "notApplicable": 0
+            },
+            "thumbnail": {
+              "ref": "artifacts/ui/thumbnails/ui.appsriderbookride.71c32b3cd6a3.ride-options.light.png",
+              "digest": "sha256:5e281a872f1503ccf649585b4d79a2a38aa90b923560cb1a33bbc261dd9af3cf",
+              "mediaType": "image/png",
+              "bytes": 13792,
+              "width": 195,
+              "height": 422,
+              "scope": {
+                "kind": "specs",
+                "id": "specs"
+              }
+            }
+          },
+          "capture": {
+            "state": "passed",
+            "image": {
+              "role": "actual",
+              "capture": "ui.appsriderbookride.71c32b3cd6a3.ride-options.light.render",
+              "variant": "light",
+              "state": "passed",
+              "media": {
+                "ref": "artifacts/ui/captures/8badd213940bdfaf/ui.appsriderbookride.71c32b3cd6a3.ride-options.light.render.actual.png",
+                "digest": "sha256:5e281a872f1503ccf649585b4d79a2a38aa90b923560cb1a33bbc261dd9af3cf",
+                "mediaType": "image/png",
+                "bytes": 13792,
+                "width": 195,
+                "height": 422,
+                "scope": {
+                  "kind": "specs",
+                  "id": "specs"
+                }
+              }
+            }
+          },
+          "elements": {
+            "total": 16,
+            "byType": {
+              "button": 1,
+              "icon": 3,
+              "list-item": 3,
+              "text": 9
+            }
+          }
+        }
+      ],
+      "spread": {
+        "targets": [
+          "web",
+          "mobile"
+        ],
+        "extent": "all"
+      },
+      "comparison": [
+        "states",
+        "leadsTo"
+      ]
+    },
+    {
+      "key": "rider-saved-places",
+      "title": "Saved places",
+      "app": "rider",
+      "area": "apps/rider/book-ride",
+      "recorded": false,
+      "states": [],
+      "status": "specified",
+      "behavior": [
+        {
+          "id": "req.appsriderbookride.6f82818e5b09",
+          "kind": "requirement",
+          "title": "Keep saved places",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.appsriderbookride.07f312e88145",
+          "kind": "scenario",
+          "title": "Save a place",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      ],
+      "occurrences": [
+        {
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "uiScope": "ui.appsriderbookride.0c5117adbff6",
+          "uiKind": "surface-set",
+          "member": "saved-places",
+          "memberKind": "screen",
+          "approval": "approved"
+        },
+        {
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "uiScope": "ui.appsriderbookride.afb67668189d",
+          "uiKind": "surface-set",
+          "member": "saved-places",
+          "memberKind": "screen",
+          "approval": "approved"
+        }
+      ],
+      "flows": [],
+      "leadsTo": [],
+      "reachedFrom": [],
+      "changes": [],
+      "variants": [
+        {
+          "key": "light",
+          "environment": {
+            "target": "web",
+            "theme": "light",
+            "viewport": {
+              "width": 1280,
+              "height": 800,
+              "scale": 1
+            },
+            "locale": "en-US"
+          }
+        },
+        {
+          "key": "light",
+          "environment": {
+            "target": "mobile",
+            "theme": "light",
+            "viewport": {
+              "width": 390,
+              "height": 844,
+              "scale": 2
+            },
+            "locale": "en-US"
+          }
+        }
+      ],
+      "design": {
+        "cells": {
+          "present": 2,
+          "missingRequired": 0,
+          "missingOptional": 0,
+          "notApplicable": 0
+        },
+        "thumbnail": {
+          "ref": "artifacts/ui/thumbnails/ui.appsriderbookride.0c5117adbff6.saved-places.light.png",
+          "digest": "sha256:05e8669bfc6d770949aefe04412c1ce175d2a3d24ff6a2ec3a4d59fa2b9883ee",
+          "mediaType": "image/png",
+          "bytes": 44239,
+          "width": 960,
+          "height": 600,
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      },
+      "capture": {
+        "state": "passed",
+        "image": {
+          "role": "actual",
+          "capture": "ui.appsriderbookride.0c5117adbff6.saved-places.light.render",
+          "variant": "light",
+          "state": "passed",
+          "media": {
+            "ref": "artifacts/ui/captures/8badd213940bdfaf/ui.appsriderbookride.0c5117adbff6.saved-places.light.render.actual.png",
+            "digest": "sha256:05e8669bfc6d770949aefe04412c1ce175d2a3d24ff6a2ec3a4d59fa2b9883ee",
+            "mediaType": "image/png",
+            "bytes": 44239,
+            "width": 960,
+            "height": 600,
+            "scope": {
+              "kind": "specs",
+              "id": "specs"
+            }
+          }
+        }
+      },
+      "recordedCaptures": [],
+      "presence": "designed-and-captured",
+      "elements": {
+        "total": 12,
+        "byType": {
+          "button": 1,
+          "list-item": 3,
+          "text": 8
+        }
+      },
+      "targets": [
+        {
+          "target": "web",
+          "specified": true,
+          "recorded": false,
+          "title": "Saved places",
+          "states": [],
+          "leadsTo": [],
+          "reachedFrom": [],
+          "recordedCaptures": [],
+          "design": {
+            "cells": {
+              "present": 1,
+              "missingRequired": 0,
+              "missingOptional": 0,
+              "notApplicable": 0
+            },
+            "thumbnail": {
+              "ref": "artifacts/ui/thumbnails/ui.appsriderbookride.0c5117adbff6.saved-places.light.png",
+              "digest": "sha256:05e8669bfc6d770949aefe04412c1ce175d2a3d24ff6a2ec3a4d59fa2b9883ee",
+              "mediaType": "image/png",
+              "bytes": 44239,
+              "width": 960,
+              "height": 600,
+              "scope": {
+                "kind": "specs",
+                "id": "specs"
+              }
+            }
+          },
+          "capture": {
+            "state": "passed",
+            "image": {
+              "role": "actual",
+              "capture": "ui.appsriderbookride.0c5117adbff6.saved-places.light.render",
+              "variant": "light",
+              "state": "passed",
+              "media": {
+                "ref": "artifacts/ui/captures/8badd213940bdfaf/ui.appsriderbookride.0c5117adbff6.saved-places.light.render.actual.png",
+                "digest": "sha256:05e8669bfc6d770949aefe04412c1ce175d2a3d24ff6a2ec3a4d59fa2b9883ee",
+                "mediaType": "image/png",
+                "bytes": 44239,
+                "width": 960,
+                "height": 600,
+                "scope": {
+                  "kind": "specs",
+                  "id": "specs"
+                }
+              }
+            }
+          },
+          "elements": {
+            "total": 12,
+            "byType": {
+              "button": 1,
+              "list-item": 3,
+              "text": 8
+            }
+          }
+        },
+        {
+          "target": "mobile",
+          "specified": true,
+          "recorded": true,
+          "title": "Saved places",
+          "route": "/places",
+          "source": {
+            "path": "mobile/app/places.ts",
+            "digest": "sha256:f03c96a64252db9a814ea4b1432867b33b29f6bf3ac9653adaf36d4174230668"
+          },
+          "states": [],
+          "leadsTo": [],
+          "reachedFrom": [
+            "rider-home"
+          ],
+          "recordedCaptures": [],
+          "design": {
+            "cells": {
+              "present": 1,
+              "missingRequired": 0,
+              "missingOptional": 0,
+              "notApplicable": 0
+            },
+            "thumbnail": {
+              "ref": "artifacts/ui/thumbnails/ui.appsriderbookride.afb67668189d.saved-places.light.png",
+              "digest": "sha256:2ff22974a84355bdf6de4b9214a9a33b9caae95fdafc0c9945d2d837afc16ada",
+              "mediaType": "image/png",
+              "bytes": 14640,
+              "width": 195,
+              "height": 422,
+              "scope": {
+                "kind": "specs",
+                "id": "specs"
+              }
+            }
+          },
+          "capture": {
+            "state": "passed",
+            "image": {
+              "role": "actual",
+              "capture": "ui.appsriderbookride.afb67668189d.saved-places.light.render",
+              "variant": "light",
+              "state": "passed",
+              "media": {
+                "ref": "artifacts/ui/captures/8badd213940bdfaf/ui.appsriderbookride.afb67668189d.saved-places.light.render.actual.png",
+                "digest": "sha256:2ff22974a84355bdf6de4b9214a9a33b9caae95fdafc0c9945d2d837afc16ada",
+                "mediaType": "image/png",
+                "bytes": 14640,
+                "width": 195,
+                "height": 422,
+                "scope": {
+                  "kind": "specs",
+                  "id": "specs"
+                }
+              }
+            }
+          },
+          "elements": {
+            "total": 12,
+            "byType": {
+              "button": 1,
+              "list-item": 3,
+              "text": 8
+            }
+          }
+        }
+      ],
+      "spread": {
+        "targets": [
+          "web",
+          "mobile"
+        ],
+        "extent": "all"
+      }
+    },
+    {
+      "key": "rider-pin-pickup",
+      "title": "Set pickup pin",
+      "app": "rider",
+      "area": "apps/rider/book-ride",
+      "recorded": false,
+      "states": [],
+      "status": "planned",
+      "behavior": [
+        {
+          "id": "req.appsriderbookride.dc66cc224b28",
+          "kind": "requirement",
+          "title": "Set the pickup with a pin",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "change",
+            "id": "pin-pickup"
+          }
+        },
+        {
+          "id": "scn.appsriderbookride.6081b998115a",
+          "kind": "scenario",
+          "title": "Drop a pin on the map",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "change",
+            "id": "pin-pickup"
+          }
+        }
+      ],
+      "occurrences": [
+        {
+          "scope": {
+            "kind": "change",
+            "id": "pin-pickup"
+          },
+          "uiScope": "ui.appsriderbookride.6f1ace5a480f",
+          "uiKind": "flow",
+          "member": "pin-pickup",
+          "memberKind": "checkpoint",
+          "order": 2,
+          "approval": "approved"
+        }
+      ],
+      "flows": [
+        {
+          "flow": "ui.appsriderbookride.6f1ace5a480f",
+          "scope": {
+            "kind": "change",
+            "id": "pin-pickup"
+          },
+          "order": 2,
+          "target": "mobile"
+        }
+      ],
+      "leadsTo": [],
+      "reachedFrom": [],
+      "changes": [
+        {
+          "change": "pin-pickup",
+          "stage": "approved",
+          "memberChange": "unchanged"
+        }
+      ],
+      "variants": [
+        {
+          "key": "light",
+          "environment": {
+            "target": "mobile",
+            "theme": "light",
+            "viewport": {
+              "width": 390,
+              "height": 844,
+              "scale": 2
+            },
+            "locale": "en-US"
+          }
+        }
+      ],
+      "design": {
+        "cells": {
+          "present": 1,
+          "missingRequired": 0,
+          "missingOptional": 0,
+          "notApplicable": 0
+        },
+        "thumbnail": {
+          "ref": "artifacts/ui/thumbnails/ui.appsriderbookride.6f1ace5a480f.pin-pickup.light.png",
+          "digest": "sha256:018aef422bfb28b83e4d064077d6d0184052a59a5bad0c8143cd746f66cd61a2",
+          "mediaType": "image/png",
+          "bytes": 17171,
+          "width": 195,
+          "height": 422,
+          "scope": {
+            "kind": "change",
+            "id": "pin-pickup"
+          }
+        }
+      },
+      "capture": {
+        "state": "passed",
+        "image": {
+          "role": "actual",
+          "capture": "ui.appsriderbookride.6f1ace5a480f.pin-pickup.light.render",
+          "variant": "light",
+          "state": "passed",
+          "media": {
+            "ref": "artifacts/ui/captures/faf4717957177fbf/ui.appsriderbookride.6f1ace5a480f.pin-pickup.light.render.actual.png",
+            "digest": "sha256:018aef422bfb28b83e4d064077d6d0184052a59a5bad0c8143cd746f66cd61a2",
+            "mediaType": "image/png",
+            "bytes": 17171,
+            "width": 195,
+            "height": 422,
+            "scope": {
+              "kind": "change",
+              "id": "pin-pickup"
+            }
+          }
+        }
+      },
+      "recordedCaptures": [],
+      "presence": "designed-and-captured",
+      "elements": {
+        "total": 9,
+        "byType": {
+          "button": 1,
+          "icon": 2,
+          "image": 1,
+          "text": 5
+        }
+      },
+      "targets": [
+        {
+          "target": "mobile",
+          "specified": true,
+          "recorded": false,
+          "title": "Set pickup pin",
+          "states": [],
+          "leadsTo": [],
+          "reachedFrom": [],
+          "recordedCaptures": [],
+          "design": {
+            "cells": {
+              "present": 1,
+              "missingRequired": 0,
+              "missingOptional": 0,
+              "notApplicable": 0
+            },
+            "thumbnail": {
+              "ref": "artifacts/ui/thumbnails/ui.appsriderbookride.6f1ace5a480f.pin-pickup.light.png",
+              "digest": "sha256:018aef422bfb28b83e4d064077d6d0184052a59a5bad0c8143cd746f66cd61a2",
+              "mediaType": "image/png",
+              "bytes": 17171,
+              "width": 195,
+              "height": 422,
+              "scope": {
+                "kind": "change",
+                "id": "pin-pickup"
+              }
+            }
+          },
+          "capture": {
+            "state": "passed",
+            "image": {
+              "role": "actual",
+              "capture": "ui.appsriderbookride.6f1ace5a480f.pin-pickup.light.render",
+              "variant": "light",
+              "state": "passed",
+              "media": {
+                "ref": "artifacts/ui/captures/faf4717957177fbf/ui.appsriderbookride.6f1ace5a480f.pin-pickup.light.render.actual.png",
+                "digest": "sha256:018aef422bfb28b83e4d064077d6d0184052a59a5bad0c8143cd746f66cd61a2",
+                "mediaType": "image/png",
+                "bytes": 17171,
+                "width": 195,
+                "height": 422,
+                "scope": {
+                  "kind": "change",
+                  "id": "pin-pickup"
+                }
+              }
+            }
+          },
+          "elements": {
+            "total": 9,
+            "byType": {
+              "button": 1,
+              "icon": 2,
+              "image": 1,
+              "text": 5
+            }
+          }
+        }
+      ],
+      "spread": {
+        "targets": [
+          "mobile"
+        ],
+        "extent": "one"
+      }
+    },
+    {
+      "key": "rider-share-sheet",
+      "title": "Share sheet",
+      "app": "rider",
+      "area": "apps/rider/book-ride",
+      "recorded": false,
+      "states": [],
+      "status": "specified",
+      "behavior": [
+        {
+          "id": "scn.appsriderbookride.3c1e971f04d1",
+          "kind": "scenario",
+          "title": "Share the trip status",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      ],
+      "occurrences": [
+        {
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "uiScope": "ui.appsriderbookride.041c2f76b87c",
+          "uiKind": "flow",
+          "member": "share-sheet",
+          "memberKind": "checkpoint",
+          "order": 2,
+          "approval": "approved"
+        }
+      ],
+      "flows": [
+        {
+          "flow": "ui.appsriderbookride.041c2f76b87c",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "order": 2,
+          "target": "mobile"
+        }
+      ],
+      "leadsTo": [],
+      "reachedFrom": [],
+      "changes": [],
+      "variants": [
+        {
+          "key": "light",
+          "environment": {
+            "target": "mobile",
+            "theme": "light",
+            "viewport": {
+              "width": 390,
+              "height": 844,
+              "scale": 2
+            },
+            "locale": "en-US"
+          }
+        }
+      ],
+      "design": {
+        "cells": {
+          "present": 1,
+          "missingRequired": 0,
+          "missingOptional": 0,
+          "notApplicable": 0
+        },
+        "thumbnail": {
+          "ref": "artifacts/ui/thumbnails/ui.appsriderbookride.041c2f76b87c.share-sheet.light.png",
+          "digest": "sha256:4fbf52a54fdd2c7001052e6a6afe9af0fd976206a17ce906526c21a688022dde",
+          "mediaType": "image/png",
+          "bytes": 15547,
+          "width": 195,
+          "height": 422,
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      },
+      "capture": {
+        "state": "passed",
+        "image": {
+          "role": "actual",
+          "capture": "ui.appsriderbookride.041c2f76b87c.share-sheet.light.render",
+          "variant": "light",
+          "state": "passed",
+          "media": {
+            "ref": "artifacts/ui/captures/8badd213940bdfaf/ui.appsriderbookride.041c2f76b87c.share-sheet.light.render.actual.png",
+            "digest": "sha256:4fbf52a54fdd2c7001052e6a6afe9af0fd976206a17ce906526c21a688022dde",
+            "mediaType": "image/png",
+            "bytes": 15547,
+            "width": 195,
+            "height": 422,
+            "scope": {
+              "kind": "specs",
+              "id": "specs"
+            }
+          }
+        }
+      },
+      "recordedCaptures": [],
+      "presence": "designed-and-captured",
+      "elements": {
+        "total": 9,
+        "byType": {
+          "button": 1,
+          "list-item": 3,
+          "text": 5
+        }
+      },
+      "targets": [
+        {
+          "target": "mobile",
+          "specified": true,
+          "recorded": true,
+          "title": "Share trip",
+          "route": "/trip/[id]/share",
+          "source": {
+            "path": "mobile/app/share.ts",
+            "digest": "sha256:6a948d9cc517d7785bbf729f6b7fa3ca30c7074f93790cc40ddd9ef156eab347"
+          },
+          "states": [],
+          "leadsTo": [
+            "rider-driver-arriving"
+          ],
+          "reachedFrom": [
+            "rider-driver-arriving"
+          ],
+          "recordedCaptures": [
+            {
+              "revision": "91d03be",
+              "variant": "light",
+              "image": {
+                "ref": "artifacts/ui/records/91d03be/mobile/rider-share-sheet.png",
+                "digest": "sha256:4fbf52a54fdd2c7001052e6a6afe9af0fd976206a17ce906526c21a688022dde",
+                "mediaType": "image/png",
+                "bytes": 15547,
+                "width": 195,
+                "height": 422
+              },
+              "record": {
+                "kind": "specs",
+                "id": "specs"
+              }
+            }
+          ],
+          "design": {
+            "cells": {
+              "present": 1,
+              "missingRequired": 0,
+              "missingOptional": 0,
+              "notApplicable": 0
+            },
+            "thumbnail": {
+              "ref": "artifacts/ui/thumbnails/ui.appsriderbookride.041c2f76b87c.share-sheet.light.png",
+              "digest": "sha256:4fbf52a54fdd2c7001052e6a6afe9af0fd976206a17ce906526c21a688022dde",
+              "mediaType": "image/png",
+              "bytes": 15547,
+              "width": 195,
+              "height": 422,
+              "scope": {
+                "kind": "specs",
+                "id": "specs"
+              }
+            }
+          },
+          "capture": {
+            "state": "passed",
+            "image": {
+              "role": "actual",
+              "capture": "ui.appsriderbookride.041c2f76b87c.share-sheet.light.render",
+              "variant": "light",
+              "state": "passed",
+              "media": {
+                "ref": "artifacts/ui/captures/8badd213940bdfaf/ui.appsriderbookride.041c2f76b87c.share-sheet.light.render.actual.png",
+                "digest": "sha256:4fbf52a54fdd2c7001052e6a6afe9af0fd976206a17ce906526c21a688022dde",
+                "mediaType": "image/png",
+                "bytes": 15547,
+                "width": 195,
+                "height": 422,
+                "scope": {
+                  "kind": "specs",
+                  "id": "specs"
+                }
+              }
+            }
+          },
+          "elements": {
+            "total": 9,
+            "byType": {
+              "button": 1,
+              "list-item": 3,
+              "text": 5
+            }
+          }
+        }
+      ],
+      "spread": {
+        "targets": [
+          "mobile"
+        ],
+        "extent": "one"
+      }
+    },
+    {
+      "key": "rider-where-to",
+      "title": "Where to",
+      "app": "rider",
+      "area": "apps/rider/book-ride",
+      "recorded": false,
+      "states": [],
+      "status": "specified",
+      "behavior": [
+        {
+          "id": "req.appsriderbookride.aa5292b49211",
+          "kind": "requirement",
+          "title": "Book a ride",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "req.appsriderbookride.dc66cc224b28",
+          "kind": "requirement",
+          "title": "Set the pickup with a pin",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "change",
+            "id": "pin-pickup"
+          }
+        },
+        {
+          "id": "scn.appsriderbookride.6081b998115a",
+          "kind": "scenario",
+          "title": "Drop a pin on the map",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "change",
+            "id": "pin-pickup"
+          }
+        },
+        {
+          "id": "scn.appsriderbookride.f9ba361f84d2",
+          "kind": "scenario",
+          "title": "Confirm the pickup",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.appsriderbookride.fd42ff87c5a6",
+          "kind": "scenario",
+          "title": "Choose a destination",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      ],
+      "occurrences": [
+        {
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "uiScope": "ui.appsriderbookride.71c32b3cd6a3",
+          "uiKind": "flow",
+          "member": "where-to",
+          "memberKind": "checkpoint",
+          "order": 2,
+          "approval": "approved"
+        },
+        {
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "uiScope": "ui.appsriderbookride.c7ba22c6e9a8",
+          "uiKind": "flow",
+          "member": "where-to",
+          "memberKind": "checkpoint",
+          "order": 2,
+          "approval": "approved"
+        },
+        {
+          "scope": {
+            "kind": "change",
+            "id": "pin-pickup"
+          },
+          "uiScope": "ui.appsriderbookride.6f1ace5a480f",
+          "uiKind": "flow",
+          "member": "where-to",
+          "memberKind": "checkpoint",
+          "order": 1,
+          "approval": "approved"
+        }
+      ],
+      "flows": [
+        {
+          "flow": "book-a-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "order": 2,
+          "target": "web"
+        },
+        {
+          "flow": "book-a-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "order": 2,
+          "target": "mobile"
+        },
+        {
+          "flow": "book-a-ride",
+          "scope": {
+            "kind": "change",
+            "id": "pin-pickup"
+          },
+          "order": 2,
+          "target": "mobile"
+        },
+        {
+          "flow": "ui.appsriderbookride.71c32b3cd6a3",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "order": 2,
+          "target": "mobile"
+        },
+        {
+          "flow": "ui.appsriderbookride.c7ba22c6e9a8",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "order": 2,
+          "target": "web"
+        },
+        {
+          "flow": "ui.appsriderbookride.6f1ace5a480f",
+          "scope": {
+            "kind": "change",
+            "id": "pin-pickup"
+          },
+          "order": 1,
+          "target": "mobile"
+        }
+      ],
+      "leadsTo": [],
+      "reachedFrom": [],
+      "changes": [
+        {
+          "change": "pin-pickup",
+          "stage": "approved",
+          "memberChange": "unchanged"
+        }
+      ],
+      "variants": [
+        {
+          "key": "light",
+          "environment": {
+            "target": "web",
+            "theme": "light",
+            "viewport": {
+              "width": 1280,
+              "height": 800,
+              "scale": 1
+            },
+            "locale": "en-US"
+          }
+        },
+        {
+          "key": "light",
+          "environment": {
+            "target": "mobile",
+            "theme": "light",
+            "viewport": {
+              "width": 390,
+              "height": 844,
+              "scale": 2
+            },
+            "locale": "en-US"
+          }
+        }
+      ],
+      "design": {
+        "cells": {
+          "present": 3,
+          "missingRequired": 0,
+          "missingOptional": 0,
+          "notApplicable": 0
+        },
+        "thumbnail": {
+          "ref": "artifacts/ui/thumbnails/ui.appsriderbookride.71c32b3cd6a3.where-to.light.png",
+          "digest": "sha256:30303dda70959852442047754088b17069f2bfe2db3b4be4e8d48df32ee949f8",
+          "mediaType": "image/png",
+          "bytes": 12129,
+          "width": 195,
+          "height": 422,
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      },
+      "capture": {
+        "state": "passed",
+        "image": {
+          "role": "actual",
+          "capture": "ui.appsriderbookride.71c32b3cd6a3.where-to.light.render",
+          "variant": "light",
+          "state": "passed",
+          "media": {
+            "ref": "artifacts/ui/captures/8badd213940bdfaf/ui.appsriderbookride.71c32b3cd6a3.where-to.light.render.actual.png",
+            "digest": "sha256:30303dda70959852442047754088b17069f2bfe2db3b4be4e8d48df32ee949f8",
+            "mediaType": "image/png",
+            "bytes": 12129,
+            "width": 195,
+            "height": 422,
+            "scope": {
+              "kind": "specs",
+              "id": "specs"
+            }
+          }
+        }
+      },
+      "recordedCaptures": [],
+      "presence": "designed-and-captured",
+      "elements": {
+        "total": 14,
+        "byType": {
+          "button": 1,
+          "input": 2,
+          "list-item": 3,
+          "text": 8
+        }
+      },
+      "targets": [
+        {
+          "target": "web",
+          "specified": true,
+          "recorded": true,
+          "title": "Where to",
+          "route": "/where-to",
+          "source": {
+            "path": "web/src/pages/WhereTo.ts",
+            "digest": "sha256:793a11a48ac1abeea0eb5300cb68a74e8bcc0c0a97c4e08a97bc749446191ed7"
+          },
+          "states": [],
+          "leadsTo": [
+            "rider-ride-options"
+          ],
+          "reachedFrom": [
+            "rider-home"
+          ],
+          "recordedCaptures": [],
+          "design": {
+            "cells": {
+              "present": 1,
+              "missingRequired": 0,
+              "missingOptional": 0,
+              "notApplicable": 0
+            },
+            "thumbnail": {
+              "ref": "artifacts/ui/thumbnails/ui.appsriderbookride.c7ba22c6e9a8.where-to.light.png",
+              "digest": "sha256:ab3394b116e38846ae974cc472e169c243bd610f81e6eb9cebb2abc85c14d203",
+              "mediaType": "image/png",
+              "bytes": 41063,
+              "width": 960,
+              "height": 600,
+              "scope": {
+                "kind": "specs",
+                "id": "specs"
+              }
+            }
+          },
+          "capture": {
+            "state": "passed",
+            "image": {
+              "role": "actual",
+              "capture": "ui.appsriderbookride.c7ba22c6e9a8.where-to.light.render",
+              "variant": "light",
+              "state": "passed",
+              "media": {
+                "ref": "artifacts/ui/captures/8badd213940bdfaf/ui.appsriderbookride.c7ba22c6e9a8.where-to.light.render.actual.png",
+                "digest": "sha256:ab3394b116e38846ae974cc472e169c243bd610f81e6eb9cebb2abc85c14d203",
+                "mediaType": "image/png",
+                "bytes": 41063,
+                "width": 960,
+                "height": 600,
+                "scope": {
+                  "kind": "specs",
+                  "id": "specs"
+                }
+              }
+            }
+          },
+          "elements": {
+            "total": 14,
+            "byType": {
+              "button": 1,
+              "input": 2,
+              "list-item": 3,
+              "text": 8
+            }
+          }
+        },
+        {
+          "target": "mobile",
+          "specified": true,
+          "recorded": true,
+          "title": "Where to",
+          "route": "/where-to",
+          "source": {
+            "path": "mobile/app/where-to.ts",
+            "digest": "sha256:f6813a4b1470b62cf6525c413b86de8e7d9da2606cfb9dc22b0723bc02bf73ef"
+          },
+          "states": [],
+          "leadsTo": [
+            "rider-ride-options"
+          ],
+          "reachedFrom": [
+            "rider-home",
+            "rider-ride-options"
+          ],
+          "recordedCaptures": [],
+          "design": {
+            "cells": {
+              "present": 2,
+              "missingRequired": 0,
+              "missingOptional": 0,
+              "notApplicable": 0
+            },
+            "thumbnail": {
+              "ref": "artifacts/ui/thumbnails/ui.appsriderbookride.71c32b3cd6a3.where-to.light.png",
+              "digest": "sha256:30303dda70959852442047754088b17069f2bfe2db3b4be4e8d48df32ee949f8",
+              "mediaType": "image/png",
+              "bytes": 12129,
+              "width": 195,
+              "height": 422,
+              "scope": {
+                "kind": "specs",
+                "id": "specs"
+              }
+            }
+          },
+          "capture": {
+            "state": "passed",
+            "image": {
+              "role": "actual",
+              "capture": "ui.appsriderbookride.71c32b3cd6a3.where-to.light.render",
+              "variant": "light",
+              "state": "passed",
+              "media": {
+                "ref": "artifacts/ui/captures/8badd213940bdfaf/ui.appsriderbookride.71c32b3cd6a3.where-to.light.render.actual.png",
+                "digest": "sha256:30303dda70959852442047754088b17069f2bfe2db3b4be4e8d48df32ee949f8",
+                "mediaType": "image/png",
+                "bytes": 12129,
+                "width": 195,
+                "height": 422,
+                "scope": {
+                  "kind": "specs",
+                  "id": "specs"
+                }
+              }
+            }
+          },
+          "elements": {
+            "total": 14,
+            "byType": {
+              "button": 1,
+              "input": 2,
+              "list-item": 3,
+              "text": 8
+            }
+          }
+        }
+      ],
+      "spread": {
+        "targets": [
+          "web",
+          "mobile"
+        ],
+        "extent": "all"
+      },
+      "comparison": [
+        "reachedFrom"
+      ]
+    },
+    {
+      "key": "rider-home",
+      "title": "Where to?",
+      "app": "rider",
+      "area": "apps/rider/book-ride",
+      "recorded": false,
+      "states": [],
+      "status": "specified",
+      "behavior": [
+        {
+          "id": "req.appsriderbookride.aa5292b49211",
+          "kind": "requirement",
+          "title": "Book a ride",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.appsriderbookride.f9ba361f84d2",
+          "kind": "scenario",
+          "title": "Confirm the pickup",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.appsriderbookride.fd42ff87c5a6",
+          "kind": "scenario",
+          "title": "Choose a destination",
+          "capability": "apps/rider/book-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      ],
+      "occurrences": [
+        {
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "uiScope": "ui.appsriderbookride.71c32b3cd6a3",
+          "uiKind": "flow",
+          "member": "home",
+          "memberKind": "checkpoint",
+          "order": 1,
+          "approval": "approved"
+        },
+        {
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "uiScope": "ui.appsriderbookride.c7ba22c6e9a8",
+          "uiKind": "flow",
+          "member": "home",
+          "memberKind": "checkpoint",
+          "order": 1,
+          "approval": "approved"
+        }
+      ],
+      "flows": [
+        {
+          "flow": "book-a-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "order": 1,
+          "target": "web"
+        },
+        {
+          "flow": "book-a-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "order": 1,
+          "target": "mobile"
+        },
+        {
+          "flow": "book-a-ride",
+          "scope": {
+            "kind": "change",
+            "id": "pin-pickup"
+          },
+          "order": 1,
+          "target": "mobile"
+        },
+        {
+          "flow": "ui.appsriderbookride.71c32b3cd6a3",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "order": 1,
+          "target": "mobile"
+        },
+        {
+          "flow": "ui.appsriderbookride.c7ba22c6e9a8",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "order": 1,
+          "target": "web"
+        }
+      ],
+      "leadsTo": [],
+      "reachedFrom": [],
+      "changes": [],
+      "variants": [
+        {
+          "key": "light",
+          "environment": {
+            "target": "web",
+            "theme": "light",
+            "viewport": {
+              "width": 1280,
+              "height": 800,
+              "scale": 1
+            },
+            "locale": "en-US"
+          }
+        },
+        {
+          "key": "light",
+          "environment": {
+            "target": "mobile",
+            "theme": "light",
+            "viewport": {
+              "width": 390,
+              "height": 844,
+              "scale": 2
+            },
+            "locale": "en-US"
+          }
+        }
+      ],
+      "design": {
+        "cells": {
+          "present": 2,
+          "missingRequired": 0,
+          "missingOptional": 0,
+          "notApplicable": 0
+        },
+        "thumbnail": {
+          "ref": "artifacts/ui/thumbnails/ui.appsriderbookride.71c32b3cd6a3.home.light.png",
+          "digest": "sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f",
+          "mediaType": "image/png",
+          "bytes": 10747,
+          "width": 195,
+          "height": 422,
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      },
+      "capture": {
+        "state": "passed",
+        "image": {
+          "role": "actual",
+          "capture": "ui.appsriderbookride.71c32b3cd6a3.home.light.render",
+          "variant": "light",
+          "state": "passed",
+          "media": {
+            "ref": "artifacts/ui/captures/8badd213940bdfaf/ui.appsriderbookride.71c32b3cd6a3.home.light.render.actual.png",
+            "digest": "sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f",
+            "mediaType": "image/png",
+            "bytes": 10747,
+            "width": 195,
+            "height": 422,
+            "scope": {
+              "kind": "specs",
+              "id": "specs"
+            }
+          }
+        }
+      },
+      "recordedCaptures": [],
+      "presence": "designed-and-captured",
+      "elements": {
+        "total": 15,
+        "byType": {
+          "icon": 4,
+          "input": 1,
+          "list-item": 3,
+          "text": 7
+        }
+      },
+      "targets": [
+        {
+          "target": "web",
+          "specified": true,
+          "recorded": true,
+          "title": "Where to?",
+          "route": "/",
+          "source": {
+            "path": "web/src/pages/Home.ts",
+            "digest": "sha256:58c8a8a182902fc1d4537ac3cc9f911e95bb233f5d18d0f268e99a31d8f48df6"
+          },
+          "states": [],
+          "leadsTo": [
+            "rider-notifications",
+            "rider-where-to"
+          ],
+          "reachedFrom": [
+            "rider-trip-receipt"
+          ],
+          "recordedCaptures": [
+            {
+              "revision": "7c3e1a9",
+              "variant": "light",
+              "image": {
+                "ref": "artifacts/ui/records/7c3e1a9/web/rider-home.png",
+                "digest": "sha256:ceb56303a6b9b1ffcdf21f9ce93168248209e57da4d22fee91ea540987da6556",
+                "mediaType": "image/png",
+                "bytes": 41989,
+                "width": 960,
+                "height": 600
+              },
+              "record": {
+                "kind": "specs",
+                "id": "specs"
+              }
+            }
+          ],
+          "design": {
+            "cells": {
+              "present": 1,
+              "missingRequired": 0,
+              "missingOptional": 0,
+              "notApplicable": 0
+            },
+            "thumbnail": {
+              "ref": "artifacts/ui/thumbnails/ui.appsriderbookride.c7ba22c6e9a8.home.light.png",
+              "digest": "sha256:ceb56303a6b9b1ffcdf21f9ce93168248209e57da4d22fee91ea540987da6556",
+              "mediaType": "image/png",
+              "bytes": 41989,
+              "width": 960,
+              "height": 600,
+              "scope": {
+                "kind": "specs",
+                "id": "specs"
+              }
+            }
+          },
+          "capture": {
+            "state": "passed",
+            "image": {
+              "role": "actual",
+              "capture": "ui.appsriderbookride.c7ba22c6e9a8.home.light.render",
+              "variant": "light",
+              "state": "passed",
+              "media": {
+                "ref": "artifacts/ui/captures/8badd213940bdfaf/ui.appsriderbookride.c7ba22c6e9a8.home.light.render.actual.png",
+                "digest": "sha256:ceb56303a6b9b1ffcdf21f9ce93168248209e57da4d22fee91ea540987da6556",
+                "mediaType": "image/png",
+                "bytes": 41989,
+                "width": 960,
+                "height": 600,
+                "scope": {
+                  "kind": "specs",
+                  "id": "specs"
+                }
+              }
+            }
+          },
+          "elements": {
+            "total": 15,
+            "byType": {
+              "icon": 4,
+              "input": 1,
+              "list-item": 3,
+              "text": 7
+            }
+          }
+        },
+        {
+          "target": "mobile",
+          "specified": true,
+          "recorded": true,
+          "title": "Where to?",
+          "route": "/",
+          "source": {
+            "path": "mobile/app/index.ts",
+            "digest": "sha256:5dbd3cd1c1bc87a825853bcb04d9c8af1632a06e8a555017c71eb8767d0bf298"
+          },
+          "states": [],
+          "leadsTo": [
+            "rider-saved-places",
+            "rider-where-to"
+          ],
+          "reachedFrom": [],
+          "recordedCaptures": [
+            {
+              "revision": "91d03be",
+              "variant": "light",
+              "image": {
+                "ref": "artifacts/ui/records/91d03be/mobile/rider-home.png",
+                "digest": "sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f",
+                "mediaType": "image/png",
+                "bytes": 10747,
+                "width": 195,
+                "height": 422
+              },
+              "record": {
+                "kind": "specs",
+                "id": "specs"
+              }
+            }
+          ],
+          "design": {
+            "cells": {
+              "present": 1,
+              "missingRequired": 0,
+              "missingOptional": 0,
+              "notApplicable": 0
+            },
+            "thumbnail": {
+              "ref": "artifacts/ui/thumbnails/ui.appsriderbookride.71c32b3cd6a3.home.light.png",
+              "digest": "sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f",
+              "mediaType": "image/png",
+              "bytes": 10747,
+              "width": 195,
+              "height": 422,
+              "scope": {
+                "kind": "specs",
+                "id": "specs"
+              }
+            }
+          },
+          "capture": {
+            "state": "passed",
+            "image": {
+              "role": "actual",
+              "capture": "ui.appsriderbookride.71c32b3cd6a3.home.light.render",
+              "variant": "light",
+              "state": "passed",
+              "media": {
+                "ref": "artifacts/ui/captures/8badd213940bdfaf/ui.appsriderbookride.71c32b3cd6a3.home.light.render.actual.png",
+                "digest": "sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f",
+                "mediaType": "image/png",
+                "bytes": 10747,
+                "width": 195,
+                "height": 422,
+                "scope": {
+                  "kind": "specs",
+                  "id": "specs"
+                }
+              }
+            }
+          },
+          "elements": {
+            "total": 15,
+            "byType": {
+              "icon": 4,
+              "input": 1,
+              "list-item": 3,
+              "text": 7
+            }
+          }
+        }
+      ],
+      "spread": {
+        "targets": [
+          "web",
+          "mobile"
+        ],
+        "extent": "all"
+      },
+      "comparison": [
+        "leadsTo",
+        "reachedFrom"
+      ]
+    },
+    {
+      "key": "rider-trip-receipt",
+      "title": "Trip receipt",
+      "app": "rider",
+      "area": "apps/rider/trip-receipts",
+      "recorded": false,
+      "states": [],
+      "status": "specified",
+      "behavior": [
+        {
+          "id": "req.appsridertripreceipts.0f914d2abc42",
+          "kind": "requirement",
+          "title": "Show a trip receipt",
+          "capability": "apps/rider/trip-receipts",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        },
+        {
+          "id": "scn.appsridertripreceipts.5a16a203336d",
+          "kind": "scenario",
+          "title": "View a receipt after the trip",
+          "capability": "apps/rider/trip-receipts",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      ],
+      "occurrences": [
+        {
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "uiScope": "ui.appsridertripreceipts.8edf2c7b03b3",
+          "uiKind": "flow",
+          "member": "trip-receipt",
+          "memberKind": "checkpoint",
+          "order": 2,
+          "approval": "approved"
+        }
+      ],
+      "flows": [
+        {
+          "flow": "print-a-receipt",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "order": 2,
+          "target": "web"
+        },
+        {
+          "flow": "ui.appsridertripreceipts.8edf2c7b03b3",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "order": 2,
+          "target": "web"
+        }
+      ],
+      "leadsTo": [],
+      "reachedFrom": [],
+      "changes": [],
+      "variants": [
+        {
+          "key": "light",
+          "environment": {
+            "target": "web",
+            "theme": "light",
+            "viewport": {
+              "width": 1280,
+              "height": 800,
+              "scale": 1
+            },
+            "locale": "en-US"
+          }
+        }
+      ],
+      "design": {
+        "cells": {
+          "present": 1,
+          "missingRequired": 0,
+          "missingOptional": 0,
+          "notApplicable": 0
+        },
+        "thumbnail": {
+          "ref": "artifacts/ui/thumbnails/ui.appsridertripreceipts.8edf2c7b03b3.trip-receipt.light.png",
+          "digest": "sha256:d3e9a1fe9af4af5ddd3d8459e1bec80fee5d4cfba6bacfdec680c229dd6b94a4",
+          "mediaType": "image/png",
+          "bytes": 43023,
+          "width": 960,
+          "height": 600,
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          }
+        }
+      },
+      "capture": {
+        "state": "passed",
+        "image": {
+          "role": "actual",
+          "capture": "ui.appsridertripreceipts.8edf2c7b03b3.trip-receipt.light.render",
+          "variant": "light",
+          "state": "passed",
+          "media": {
+            "ref": "artifacts/ui/captures/8badd213940bdfaf/ui.appsridertripreceipts.8edf2c7b03b3.trip-receipt.light.render.actual.png",
+            "digest": "sha256:d3e9a1fe9af4af5ddd3d8459e1bec80fee5d4cfba6bacfdec680c229dd6b94a4",
+            "mediaType": "image/png",
+            "bytes": 43023,
+            "width": 960,
+            "height": 600,
+            "scope": {
+              "kind": "specs",
+              "id": "specs"
+            }
+          }
+        }
+      },
+      "recordedCaptures": [],
+      "presence": "designed-and-captured",
+      "elements": {
+        "total": 14,
+        "byType": {
+          "button": 1,
+          "table": 1,
+          "text": 12
+        }
+      },
+      "targets": [
+        {
+          "target": "web",
+          "specified": true,
+          "recorded": true,
+          "title": "Trip receipt",
+          "route": "/trip/[id]/receipt",
+          "source": {
+            "path": "web/src/pages/TripReceipt.ts",
+            "digest": "sha256:bbacc91a7f5fe2f3efac7a520472f1a6b4f0413d21231bf39e3d438537da52df"
+          },
+          "states": [],
+          "leadsTo": [
+            "rider-home"
+          ],
+          "reachedFrom": [
+            "rider-driver-arriving"
+          ],
+          "recordedCaptures": [
+            {
+              "revision": "7c3e1a9",
+              "variant": "light",
+              "image": {
+                "ref": "artifacts/ui/records/7c3e1a9/web/rider-trip-receipt.png",
+                "digest": "sha256:d3e9a1fe9af4af5ddd3d8459e1bec80fee5d4cfba6bacfdec680c229dd6b94a4",
+                "mediaType": "image/png",
+                "bytes": 43023,
+                "width": 960,
+                "height": 600
+              },
+              "record": {
+                "kind": "specs",
+                "id": "specs"
+              }
+            }
+          ],
+          "design": {
+            "cells": {
+              "present": 1,
+              "missingRequired": 0,
+              "missingOptional": 0,
+              "notApplicable": 0
+            },
+            "thumbnail": {
+              "ref": "artifacts/ui/thumbnails/ui.appsridertripreceipts.8edf2c7b03b3.trip-receipt.light.png",
+              "digest": "sha256:d3e9a1fe9af4af5ddd3d8459e1bec80fee5d4cfba6bacfdec680c229dd6b94a4",
+              "mediaType": "image/png",
+              "bytes": 43023,
+              "width": 960,
+              "height": 600,
+              "scope": {
+                "kind": "specs",
+                "id": "specs"
+              }
+            }
+          },
+          "capture": {
+            "state": "passed",
+            "image": {
+              "role": "actual",
+              "capture": "ui.appsridertripreceipts.8edf2c7b03b3.trip-receipt.light.render",
+              "variant": "light",
+              "state": "passed",
+              "media": {
+                "ref": "artifacts/ui/captures/8badd213940bdfaf/ui.appsridertripreceipts.8edf2c7b03b3.trip-receipt.light.render.actual.png",
+                "digest": "sha256:d3e9a1fe9af4af5ddd3d8459e1bec80fee5d4cfba6bacfdec680c229dd6b94a4",
+                "mediaType": "image/png",
+                "bytes": 43023,
+                "width": 960,
+                "height": 600,
+                "scope": {
+                  "kind": "specs",
+                  "id": "specs"
+                }
+              }
+            }
+          },
+          "elements": {
+            "total": 14,
+            "byType": {
+              "button": 1,
+              "table": 1,
+              "text": 12
+            }
+          }
+        }
+      ],
+      "spread": {
+        "targets": [
+          "web"
+        ],
+        "extent": "one"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "key": "rider-confirm-pickup \u003e rider-driver-arriving : tap Confirm pickup",
+      "from": "rider-confirm-pickup",
+      "to": "rider-driver-arriving",
+      "action": {
+        "kind": "tap",
+        "label": "Confirm pickup"
+      },
+      "app": "rider",
+      "flows": [
+        "book-a-ride",
+        "ui.appsriderbookride.c7ba22c6e9a8"
+      ],
+      "target": "web"
+    },
+    {
+      "key": "rider-confirm-pickup \u003e rider-driver-arriving : tap Confirm pickup",
+      "from": "rider-confirm-pickup",
+      "to": "rider-driver-arriving",
+      "action": {
+        "kind": "tap",
+        "label": "Confirm pickup"
+      },
+      "app": "rider",
+      "flows": [
+        "book-a-ride",
+        "ui.appsriderbookride.71c32b3cd6a3"
+      ],
+      "target": "mobile"
+    },
+    {
+      "key": "rider-driver-arriving \u003e rider-share-sheet : tap Share",
+      "from": "rider-driver-arriving",
+      "to": "rider-share-sheet",
+      "action": {
+        "kind": "tap",
+        "label": "Share"
+      },
+      "app": "rider",
+      "flows": [
+        "ui.appsriderbookride.041c2f76b87c"
+      ],
+      "target": "mobile"
+    },
+    {
+      "key": "rider-driver-arriving \u003e rider-trip-receipt : link View receipt",
+      "from": "rider-driver-arriving",
+      "to": "rider-trip-receipt",
+      "action": {
+        "kind": "link",
+        "label": "View receipt"
+      },
+      "app": "rider",
+      "flows": [
+        "print-a-receipt",
+        "ui.appsridertripreceipts.8edf2c7b03b3"
+      ],
+      "target": "web"
+    },
+    {
+      "key": "rider-home \u003e rider-notifications : tap Bell",
+      "from": "rider-home",
+      "to": "rider-notifications",
+      "action": {
+        "kind": "tap",
+        "label": "Bell"
+      },
+      "app": "rider",
+      "flows": [],
+      "target": "web"
+    },
+    {
+      "key": "rider-home \u003e rider-saved-places : tap Places tab",
+      "from": "rider-home",
+      "to": "rider-saved-places",
+      "action": {
+        "kind": "tap",
+        "label": "Places tab"
+      },
+      "app": "rider",
+      "flows": [],
+      "target": "mobile"
+    },
+    {
+      "key": "rider-home \u003e rider-where-to : tap Where to?",
+      "from": "rider-home",
+      "to": "rider-where-to",
+      "action": {
+        "kind": "tap",
+        "label": "Where to?"
+      },
+      "app": "rider",
+      "flows": [
+        "book-a-ride",
+        "ui.appsriderbookride.c7ba22c6e9a8"
+      ],
+      "target": "web"
+    },
+    {
+      "key": "rider-home \u003e rider-where-to : tap Where to?",
+      "from": "rider-home",
+      "to": "rider-where-to",
+      "action": {
+        "kind": "tap",
+        "label": "Where to?"
+      },
+      "app": "rider",
+      "flows": [
+        "book-a-ride",
+        "ui.appsriderbookride.71c32b3cd6a3"
+      ],
+      "target": "mobile"
+    },
+    {
+      "key": "rider-notifications \u003e rider-driver-arriving : tap Driver arriving",
+      "from": "rider-notifications",
+      "to": "rider-driver-arriving",
+      "action": {
+        "kind": "tap",
+        "label": "Driver arriving"
+      },
+      "app": "rider",
+      "flows": [],
+      "target": "mobile"
+    },
+    {
+      "key": "rider-ride-options \u003e rider-confirm-pickup : tap Choose a ride",
+      "from": "rider-ride-options",
+      "to": "rider-confirm-pickup",
+      "action": {
+        "kind": "tap",
+        "label": "Choose a ride"
+      },
+      "app": "rider",
+      "flows": [
+        "book-a-ride",
+        "ui.appsriderbookride.c7ba22c6e9a8"
+      ],
+      "target": "web"
+    },
+    {
+      "key": "rider-ride-options \u003e rider-confirm-pickup : tap Choose a ride",
+      "from": "rider-ride-options",
+      "to": "rider-confirm-pickup",
+      "action": {
+        "kind": "tap",
+        "label": "Choose a ride"
+      },
+      "app": "rider",
+      "flows": [
+        "book-a-ride",
+        "ui.appsriderbookride.71c32b3cd6a3"
+      ],
+      "target": "mobile"
+    },
+    {
+      "key": "rider-ride-options \u003e rider-where-to : back",
+      "from": "rider-ride-options",
+      "to": "rider-where-to",
+      "action": {
+        "kind": "back"
+      },
+      "app": "rider",
+      "flows": [],
+      "target": "mobile"
+    },
+    {
+      "key": "rider-share-sheet \u003e rider-driver-arriving : back",
+      "from": "rider-share-sheet",
+      "to": "rider-driver-arriving",
+      "action": {
+        "kind": "back"
+      },
+      "app": "rider",
+      "flows": [],
+      "target": "mobile"
+    },
+    {
+      "key": "rider-trip-receipt \u003e rider-home : link Back to trips",
+      "from": "rider-trip-receipt",
+      "to": "rider-home",
+      "action": {
+        "kind": "link",
+        "label": "Back to trips"
+      },
+      "app": "rider",
+      "flows": [],
+      "target": "web"
+    },
+    {
+      "key": "rider-where-to \u003e rider-ride-options : tap Pick a destination",
+      "from": "rider-where-to",
+      "to": "rider-ride-options",
+      "action": {
+        "kind": "tap",
+        "label": "Pick a destination"
+      },
+      "app": "rider",
+      "flows": [
+        "book-a-ride",
+        "ui.appsriderbookride.c7ba22c6e9a8"
+      ],
+      "target": "web"
+    },
+    {
+      "key": "rider-where-to \u003e rider-ride-options : tap Pick a destination",
+      "from": "rider-where-to",
+      "to": "rider-ride-options",
+      "action": {
+        "kind": "tap",
+        "label": "Pick a destination"
+      },
+      "app": "rider",
+      "flows": [
+        "book-a-ride",
+        "ui.appsriderbookride.71c32b3cd6a3"
+      ],
+      "target": "mobile"
+    }
+  ],
+  "skeletons": [
+    {
+      "app": "rider",
+      "target": "web",
+      "entries": [
+        {
+          "screen": "rider-home",
+          "source": "recorded"
+        },
+        {
+          "screen": "rider-notifications",
+          "source": "proposed"
+        }
+      ],
+      "screens": [
+        {
+          "key": "rider-confirm-pickup",
+          "depth": 3,
+          "parent": "rider-ride-options",
+          "exits": []
+        },
+        {
+          "key": "rider-driver-arriving",
+          "depth": 4,
+          "parent": "rider-confirm-pickup",
+          "exits": []
+        },
+        {
+          "key": "rider-notifications",
+          "depth": 1,
+          "parent": "rider-home",
+          "exits": []
+        },
+        {
+          "key": "rider-ride-options",
+          "depth": 2,
+          "parent": "rider-where-to",
+          "exits": []
+        },
+        {
+          "key": "rider-saved-places",
+          "unreachable": true,
+          "exits": []
+        },
+        {
+          "key": "rider-where-to",
+          "depth": 1,
+          "parent": "rider-home",
+          "exits": []
+        },
+        {
+          "key": "rider-home",
+          "depth": 0,
+          "exits": []
+        },
+        {
+          "key": "rider-trip-receipt",
+          "depth": 5,
+          "parent": "rider-driver-arriving",
+          "exits": []
+        }
+      ],
+      "edges": [
+        {
+          "key": "rider-confirm-pickup \u003e rider-driver-arriving : tap Confirm pickup",
+          "from": "rider-confirm-pickup",
+          "to": "rider-driver-arriving",
+          "role": "tree",
+          "action": {
+            "kind": "tap",
+            "label": "Confirm pickup"
+          }
+        },
+        {
+          "key": "rider-driver-arriving \u003e rider-trip-receipt : link View receipt",
+          "from": "rider-driver-arriving",
+          "to": "rider-trip-receipt",
+          "role": "tree",
+          "action": {
+            "kind": "link",
+            "label": "View receipt"
+          }
+        },
+        {
+          "key": "rider-home \u003e rider-notifications : tap Bell",
+          "from": "rider-home",
+          "to": "rider-notifications",
+          "role": "tree",
+          "action": {
+            "kind": "tap",
+            "label": "Bell"
+          }
+        },
+        {
+          "key": "rider-home \u003e rider-where-to : tap Where to?",
+          "from": "rider-home",
+          "to": "rider-where-to",
+          "role": "tree",
+          "action": {
+            "kind": "tap",
+            "label": "Where to?"
+          }
+        },
+        {
+          "key": "rider-ride-options \u003e rider-confirm-pickup : tap Choose a ride",
+          "from": "rider-ride-options",
+          "to": "rider-confirm-pickup",
+          "role": "tree",
+          "action": {
+            "kind": "tap",
+            "label": "Choose a ride"
+          }
+        },
+        {
+          "key": "rider-trip-receipt \u003e rider-home : link Back to trips",
+          "from": "rider-trip-receipt",
+          "to": "rider-home",
+          "role": "back",
+          "action": {
+            "kind": "link",
+            "label": "Back to trips"
+          }
+        },
+        {
+          "key": "rider-where-to \u003e rider-ride-options : tap Pick a destination",
+          "from": "rider-where-to",
+          "to": "rider-ride-options",
+          "role": "tree",
+          "action": {
+            "kind": "tap",
+            "label": "Pick a destination"
+          }
+        }
+      ],
+      "unreachable": [
+        "rider-saved-places"
+      ],
+      "journeys": [
+        {
+          "flow": "book-a-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "title": "Book a ride",
+          "category": "booking",
+          "start": "rider-home",
+          "end": "rider-driver-arriving",
+          "via": "Where to?",
+          "screens": 5,
+          "edges": [
+            "rider-home \u003e rider-where-to : tap Where to?",
+            "rider-where-to \u003e rider-ride-options : tap Pick a destination",
+            "rider-ride-options \u003e rider-confirm-pickup : tap Choose a ride",
+            "rider-confirm-pickup \u003e rider-driver-arriving : tap Confirm pickup"
+          ],
+          "spread": {
+            "targets": [
+              "web",
+              "mobile"
+            ],
+            "extent": "all"
+          }
+        },
+        {
+          "flow": "ui.appsriderbookride.c7ba22c6e9a8",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "title": "Book a ride",
+          "start": "rider-home",
+          "end": "rider-driver-arriving",
+          "via": "Where to?",
+          "screens": 5,
+          "edges": [
+            "rider-home \u003e rider-where-to : tap Where to?",
+            "rider-where-to \u003e rider-ride-options : tap Pick a destination",
+            "rider-ride-options \u003e rider-confirm-pickup : tap Choose a ride",
+            "rider-confirm-pickup \u003e rider-driver-arriving : tap Confirm pickup"
+          ],
+          "spread": {
+            "targets": [
+              "web",
+              "mobile"
+            ],
+            "extent": "all"
+          }
+        },
+        {
+          "flow": "print-a-receipt",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "title": "Print a receipt",
+          "category": "receipts",
+          "start": "rider-driver-arriving",
+          "end": "rider-trip-receipt",
+          "via": "View receipt",
+          "screens": 2,
+          "edges": [
+            "rider-driver-arriving \u003e rider-trip-receipt : link View receipt"
+          ],
+          "spread": {
+            "targets": [
+              "web"
+            ],
+            "extent": "one"
+          }
+        },
+        {
+          "flow": "ui.appsridertripreceipts.8edf2c7b03b3",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "title": "Print a receipt",
+          "start": "rider-driver-arriving",
+          "end": "rider-trip-receipt",
+          "via": "View receipt",
+          "screens": 2,
+          "edges": [
+            "rider-driver-arriving \u003e rider-trip-receipt : link View receipt"
+          ],
+          "spread": {
+            "targets": [
+              "web"
+            ],
+            "extent": "one"
+          }
+        }
+      ]
+    },
+    {
+      "app": "rider",
+      "target": "mobile",
+      "entries": [
+        {
+          "screen": "rider-driver-arriving",
+          "source": "recorded"
+        },
+        {
+          "screen": "rider-home",
+          "source": "recorded"
+        }
+      ],
+      "screens": [
+        {
+          "key": "rider-confirm-pickup",
+          "depth": 3,
+          "parent": "rider-ride-options",
+          "exits": []
+        },
+        {
+          "key": "rider-driver-arriving",
+          "depth": 0,
+          "exits": []
+        },
+        {
+          "key": "rider-notifications",
+          "unreachable": true,
+          "exits": []
+        },
+        {
+          "key": "rider-ride-options",
+          "depth": 2,
+          "parent": "rider-where-to",
+          "exits": []
+        },
+        {
+          "key": "rider-saved-places",
+          "depth": 1,
+          "parent": "rider-home",
+          "exits": []
+        },
+        {
+          "key": "rider-pin-pickup",
+          "unreachable": true,
+          "exits": []
+        },
+        {
+          "key": "rider-share-sheet",
+          "depth": 1,
+          "parent": "rider-driver-arriving",
+          "exits": []
+        },
+        {
+          "key": "rider-where-to",
+          "depth": 1,
+          "parent": "rider-home",
+          "exits": []
+        },
+        {
+          "key": "rider-home",
+          "depth": 0,
+          "exits": []
+        }
+      ],
+      "edges": [
+        {
+          "key": "rider-confirm-pickup \u003e rider-driver-arriving : tap Confirm pickup",
+          "from": "rider-confirm-pickup",
+          "to": "rider-driver-arriving",
+          "role": "back",
+          "action": {
+            "kind": "tap",
+            "label": "Confirm pickup"
+          }
+        },
+        {
+          "key": "rider-driver-arriving \u003e rider-share-sheet : tap Share",
+          "from": "rider-driver-arriving",
+          "to": "rider-share-sheet",
+          "role": "tree",
+          "action": {
+            "kind": "tap",
+            "label": "Share"
+          }
+        },
+        {
+          "key": "rider-home \u003e rider-saved-places : tap Places tab",
+          "from": "rider-home",
+          "to": "rider-saved-places",
+          "role": "tree",
+          "action": {
+            "kind": "tap",
+            "label": "Places tab"
+          }
+        },
+        {
+          "key": "rider-home \u003e rider-where-to : tap Where to?",
+          "from": "rider-home",
+          "to": "rider-where-to",
+          "role": "tree",
+          "action": {
+            "kind": "tap",
+            "label": "Where to?"
+          }
+        },
+        {
+          "key": "rider-notifications \u003e rider-driver-arriving : tap Driver arriving",
+          "from": "rider-notifications",
+          "to": "rider-driver-arriving",
+          "action": {
+            "kind": "tap",
+            "label": "Driver arriving"
+          }
+        },
+        {
+          "key": "rider-ride-options \u003e rider-confirm-pickup : tap Choose a ride",
+          "from": "rider-ride-options",
+          "to": "rider-confirm-pickup",
+          "role": "tree",
+          "action": {
+            "kind": "tap",
+            "label": "Choose a ride"
+          }
+        },
+        {
+          "key": "rider-ride-options \u003e rider-where-to : back",
+          "from": "rider-ride-options",
+          "to": "rider-where-to",
+          "role": "back",
+          "action": {
+            "kind": "back"
+          }
+        },
+        {
+          "key": "rider-share-sheet \u003e rider-driver-arriving : back",
+          "from": "rider-share-sheet",
+          "to": "rider-driver-arriving",
+          "role": "back",
+          "action": {
+            "kind": "back"
+          }
+        },
+        {
+          "key": "rider-where-to \u003e rider-ride-options : tap Pick a destination",
+          "from": "rider-where-to",
+          "to": "rider-ride-options",
+          "role": "tree",
+          "action": {
+            "kind": "tap",
+            "label": "Pick a destination"
+          }
+        }
+      ],
+      "unreachable": [
+        "rider-notifications",
+        "rider-pin-pickup"
+      ],
+      "journeys": [
+        {
+          "flow": "book-a-ride",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "title": "Book a ride",
+          "category": "booking",
+          "start": "rider-home",
+          "end": "rider-driver-arriving",
+          "via": "Where to?",
+          "screens": 5,
+          "edges": [
+            "rider-home \u003e rider-where-to : tap Where to?",
+            "rider-where-to \u003e rider-ride-options : tap Pick a destination",
+            "rider-ride-options \u003e rider-confirm-pickup : tap Choose a ride",
+            "rider-confirm-pickup \u003e rider-driver-arriving : tap Confirm pickup"
+          ],
+          "spread": {
+            "targets": [
+              "web",
+              "mobile"
+            ],
+            "extent": "all"
+          }
+        },
+        {
+          "flow": "ui.appsriderbookride.71c32b3cd6a3",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "title": "Book a ride",
+          "start": "rider-home",
+          "end": "rider-driver-arriving",
+          "via": "Where to?",
+          "screens": 5,
+          "edges": [
+            "rider-home \u003e rider-where-to : tap Where to?",
+            "rider-where-to \u003e rider-ride-options : tap Pick a destination",
+            "rider-ride-options \u003e rider-confirm-pickup : tap Choose a ride",
+            "rider-confirm-pickup \u003e rider-driver-arriving : tap Confirm pickup"
+          ],
+          "spread": {
+            "targets": [
+              "web",
+              "mobile"
+            ],
+            "extent": "all"
+          }
+        },
+        {
+          "flow": "ui.appsriderbookride.041c2f76b87c",
+          "scope": {
+            "kind": "specs",
+            "id": "specs"
+          },
+          "title": "Share a trip",
+          "start": "rider-driver-arriving",
+          "end": "rider-share-sheet",
+          "via": "Share",
+          "screens": 2,
+          "edges": [
+            "rider-driver-arriving \u003e rider-share-sheet : tap Share"
+          ],
+          "spread": {
+            "targets": [
+              "mobile"
+            ],
+            "extent": "one"
+          }
+        }
+      ]
+    }
+  ],
+  "components": [],
+  "elements": [
+    {
+      "type": "button",
+      "total": 9,
+      "screens": 8,
+      "apps": [
+        {
+          "app": "rider",
+          "total": 9,
+          "screens": 8
+        }
+      ]
+    },
+    {
+      "type": "icon",
+      "total": 14,
+      "screens": 5,
+      "apps": [
+        {
+          "app": "rider",
+          "total": 14,
+          "screens": 5
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "total": 2,
+      "screens": 2,
+      "apps": [
+        {
+          "app": "rider",
+          "total": 2,
+          "screens": 2
+        }
+      ]
+    },
+    {
+      "type": "input",
+      "total": 4,
+      "screens": 3,
+      "apps": [
+        {
+          "app": "rider",
+          "total": 4,
+          "screens": 3
+        }
+      ]
+    },
+    {
+      "type": "list-item",
+      "total": 18,
+      "screens": 6,
+      "apps": [
+        {
+          "app": "rider",
+          "total": 18,
+          "screens": 6
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "total": 1,
+      "screens": 1,
+      "apps": [
+        {
+          "app": "rider",
+          "total": 1,
+          "screens": 1
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "total": 73,
+      "screens": 10,
+      "apps": [
+        {
+          "app": "rider",
+          "total": 73,
+          "screens": 10
+        }
+      ]
+    }
+  ],
+  "overlays": [
+    {
+      "change": "pin-pickup",
+      "stage": "approved",
+      "evidence": "capture",
+      "record": "absent",
+      "apps": [
+        {
+          "app": "rider",
+          "target": "mobile",
+          "footprint": {
+            "newFlows": 1,
+            "revisedFlows": 1,
+            "addedScreens": 1,
+            "changedScreens": 1,
+            "removedScreens": 0,
+            "movedSteps": 0,
+            "removedSteps": 0,
+            "addedEdges": 2,
+            "removedEdges": 0
+          },
+          "skeleton": {
+            "app": "rider",
+            "target": "mobile",
+            "entries": [
+              {
+                "screen": "rider-driver-arriving",
+                "source": "recorded"
+              },
+              {
+                "screen": "rider-home",
+                "source": "recorded"
+              }
+            ],
+            "screens": [
+              {
+                "key": "rider-confirm-pickup",
+                "depth": 3,
+                "parent": "rider-pin-pickup",
+                "exits": [],
+                "mark": "changed"
+              },
+              {
+                "key": "rider-driver-arriving",
+                "depth": 0,
+                "exits": []
+              },
+              {
+                "key": "rider-notifications",
+                "unreachable": true,
+                "exits": []
+              },
+              {
+                "key": "rider-ride-options",
+                "depth": 2,
+                "parent": "rider-where-to",
+                "exits": []
+              },
+              {
+                "key": "rider-saved-places",
+                "depth": 1,
+                "parent": "rider-home",
+                "exits": []
+              },
+              {
+                "key": "rider-pin-pickup",
+                "depth": 2,
+                "parent": "rider-where-to",
+                "exits": [],
+                "mark": "added"
+              },
+              {
+                "key": "rider-share-sheet",
+                "depth": 1,
+                "parent": "rider-driver-arriving",
+                "exits": []
+              },
+              {
+                "key": "rider-where-to",
+                "depth": 1,
+                "parent": "rider-home",
+                "exits": []
+              },
+              {
+                "key": "rider-home",
+                "depth": 0,
+                "exits": []
+              }
+            ],
+            "edges": [
+              {
+                "key": "rider-confirm-pickup \u003e rider-driver-arriving : tap Confirm pickup",
+                "from": "rider-confirm-pickup",
+                "to": "rider-driver-arriving",
+                "role": "back",
+                "action": {
+                  "kind": "tap",
+                  "label": "Confirm pickup"
+                }
+              },
+              {
+                "key": "rider-driver-arriving \u003e rider-share-sheet : tap Share",
+                "from": "rider-driver-arriving",
+                "to": "rider-share-sheet",
+                "role": "tree",
+                "action": {
+                  "kind": "tap",
+                  "label": "Share"
+                }
+              },
+              {
+                "key": "rider-home \u003e rider-saved-places : tap Places tab",
+                "from": "rider-home",
+                "to": "rider-saved-places",
+                "role": "tree",
+                "action": {
+                  "kind": "tap",
+                  "label": "Places tab"
+                }
+              },
+              {
+                "key": "rider-home \u003e rider-where-to : tap Where to?",
+                "from": "rider-home",
+                "to": "rider-where-to",
+                "role": "tree",
+                "action": {
+                  "kind": "tap",
+                  "label": "Where to?"
+                }
+              },
+              {
+                "key": "rider-notifications \u003e rider-driver-arriving : tap Driver arriving",
+                "from": "rider-notifications",
+                "to": "rider-driver-arriving",
+                "action": {
+                  "kind": "tap",
+                  "label": "Driver arriving"
+                }
+              },
+              {
+                "key": "rider-pin-pickup \u003e rider-confirm-pickup : tap Use this pin",
+                "from": "rider-pin-pickup",
+                "to": "rider-confirm-pickup",
+                "role": "tree",
+                "action": {
+                  "kind": "tap",
+                  "label": "Use this pin"
+                },
+                "mark": "added"
+              },
+              {
+                "key": "rider-ride-options \u003e rider-confirm-pickup : tap Choose a ride",
+                "from": "rider-ride-options",
+                "to": "rider-confirm-pickup",
+                "role": "forward",
+                "action": {
+                  "kind": "tap",
+                  "label": "Choose a ride"
+                }
+              },
+              {
+                "key": "rider-ride-options \u003e rider-where-to : back",
+                "from": "rider-ride-options",
+                "to": "rider-where-to",
+                "role": "back",
+                "action": {
+                  "kind": "back"
+                }
+              },
+              {
+                "key": "rider-share-sheet \u003e rider-driver-arriving : back",
+                "from": "rider-share-sheet",
+                "to": "rider-driver-arriving",
+                "role": "back",
+                "action": {
+                  "kind": "back"
+                }
+              },
+              {
+                "key": "rider-where-to \u003e rider-pin-pickup : tap Set on map",
+                "from": "rider-where-to",
+                "to": "rider-pin-pickup",
+                "role": "tree",
+                "action": {
+                  "kind": "tap",
+                  "label": "Set on map"
+                },
+                "mark": "added"
+              },
+              {
+                "key": "rider-where-to \u003e rider-ride-options : tap Pick a destination",
+                "from": "rider-where-to",
+                "to": "rider-ride-options",
+                "role": "tree",
+                "action": {
+                  "kind": "tap",
+                  "label": "Pick a destination"
+                }
+              }
+            ],
+            "unreachable": [
+              "rider-notifications"
+            ],
+            "journeys": [
+              {
+                "flow": "book-a-ride",
+                "scope": {
+                  "kind": "change",
+                  "id": "pin-pickup"
+                },
+                "title": "Book a ride",
+                "category": "booking",
+                "start": "rider-home",
+                "end": "rider-driver-arriving",
+                "via": "Where to?",
+                "screens": 5,
+                "edges": [
+                  "rider-home \u003e rider-where-to : tap Where to?",
+                  "rider-where-to \u003e rider-ride-options : tap Pick a destination",
+                  "rider-ride-options \u003e rider-confirm-pickup : tap Choose a ride",
+                  "rider-confirm-pickup \u003e rider-driver-arriving : tap Confirm pickup"
+                ],
+                "spread": {
+                  "targets": [
+                    "mobile"
+                  ],
+                  "extent": "one"
+                }
+              },
+              {
+                "flow": "ui.appsriderbookride.6f1ace5a480f",
+                "scope": {
+                  "kind": "change",
+                  "id": "pin-pickup"
+                },
+                "title": "Pick up at a pin",
+                "start": "rider-where-to",
+                "end": "rider-confirm-pickup",
+                "via": "Set on map",
+                "screens": 3,
+                "edges": [
+                  "rider-where-to \u003e rider-pin-pickup : tap Set on map",
+                  "rider-pin-pickup \u003e rider-confirm-pickup : tap Use this pin"
+                ],
+                "spread": {
+                  "targets": [
+                    "mobile"
+                  ],
+                  "extent": "one"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "flows": [
+        {
+          "flow": "book-a-ride",
+          "origin": "record",
+          "app": "rider",
+          "title": "Book a ride",
+          "revises": {
+            "flow": "book-a-ride",
+            "scope": {
+              "kind": "specs",
+              "id": "specs"
+            }
+          },
+          "steps": [
+            {
+              "order": 1,
+              "screen": "rider-home",
+              "title": "Where to?",
+              "marks": []
+            },
+            {
+              "order": 2,
+              "screen": "rider-where-to",
+              "title": "Where to",
+              "marks": []
+            },
+            {
+              "order": 3,
+              "screen": "rider-ride-options",
+              "title": "Ride options",
+              "marks": []
+            },
+            {
+              "order": 4,
+              "screen": "rider-confirm-pickup",
+              "title": "Confirm pickup",
+              "marks": [
+                "changed"
+              ]
+            },
+            {
+              "order": 5,
+              "screen": "rider-driver-arriving",
+              "title": "Driver arriving",
+              "marks": []
+            }
+          ],
+          "removed": [],
+          "target": "mobile"
+        },
+        {
+          "flow": "ui.appsriderbookride.6f1ace5a480f",
+          "origin": "scope",
+          "app": "rider",
+          "title": "Pick up at a pin",
+          "new": true,
+          "steps": [
+            {
+              "order": 1,
+              "screen": "rider-where-to",
+              "title": "Where to",
+              "marks": []
+            },
+            {
+              "order": 2,
+              "screen": "rider-pin-pickup",
+              "title": "Set pickup pin",
+              "marks": []
+            },
+            {
+              "order": 3,
+              "screen": "rider-confirm-pickup",
+              "title": "Confirm pickup",
+              "marks": []
+            }
+          ],
+          "removed": [],
+          "target": "mobile"
+        }
+      ],
+      "screens": [
+        {
+          "key": "rider-confirm-pickup",
+          "title": "Confirm pickup",
+          "app": "rider",
+          "area": "apps/rider/book-ride",
+          "marks": [
+            "changed"
+          ],
+          "design": {
+            "state": "changed",
+            "base": {
+              "digest": "sha256:d1d64df8ee25ef44823cc28d0c3f2d6b7790b9cbf1099ba6ea74ce2cdd9c9fe1",
+              "thumbnail": {
+                "ref": "artifacts/ui/thumbnails/ui.appsriderbookride.71c32b3cd6a3.confirm-pickup.light.png",
+                "digest": "sha256:d1d64df8ee25ef44823cc28d0c3f2d6b7790b9cbf1099ba6ea74ce2cdd9c9fe1",
+                "mediaType": "image/png",
+                "bytes": 12273,
+                "width": 195,
+                "height": 422,
+                "scope": {
+                  "kind": "specs",
+                  "id": "specs"
+                }
+              },
+              "revision": "design v2",
+              "scope": {
+                "kind": "specs",
+                "id": "specs"
+              }
+            },
+            "proposed": {
+              "digest": "sha256:67b439d7fb0825c5c529bb4507d59f2a1e8b64d8b771b1f824bab73e14b6ab0b",
+              "thumbnail": {
+                "ref": "artifacts/ui/thumbnails/ui.appsriderbookride.6f1ace5a480f.confirm-pickup.light.png",
+                "digest": "sha256:67b439d7fb0825c5c529bb4507d59f2a1e8b64d8b771b1f824bab73e14b6ab0b",
+                "mediaType": "image/png",
+                "bytes": 13832,
+                "width": 195,
+                "height": 422,
+                "scope": {
+                  "kind": "change",
+                  "id": "pin-pickup"
+                }
+              },
+              "revision": "design v3",
+              "scope": {
+                "kind": "change",
+                "id": "pin-pickup"
+              }
+            }
+          },
+          "states": [],
+          "capture": {
+            "state": "passed",
+            "image": {
+              "role": "actual",
+              "capture": "ui.appsriderbookride.6f1ace5a480f.confirm-pickup.light.render",
+              "variant": "light",
+              "state": "passed",
+              "media": {
+                "ref": "artifacts/ui/captures/faf4717957177fbf/ui.appsriderbookride.6f1ace5a480f.confirm-pickup.light.render.actual.png",
+                "digest": "sha256:67b439d7fb0825c5c529bb4507d59f2a1e8b64d8b771b1f824bab73e14b6ab0b",
+                "mediaType": "image/png",
+                "bytes": 13832,
+                "width": 195,
+                "height": 422,
+                "scope": {
+                  "kind": "change",
+                  "id": "pin-pickup"
+                }
+              }
+            }
+          },
+          "target": "mobile",
+          "occurrence": {
+            "uiScope": "ui.appsriderbookride.6f1ace5a480f",
+            "member": "confirm-pickup",
+            "memberKind": "checkpoint",
+            "order": 3
+          }
+        },
+        {
+          "key": "rider-pin-pickup",
+          "title": "Set pickup pin",
+          "app": "rider",
+          "area": "apps/rider/book-ride",
+          "marks": [
+            "added"
+          ],
+          "design": {
+            "state": "added",
+            "proposed": {
+              "digest": "sha256:018aef422bfb28b83e4d064077d6d0184052a59a5bad0c8143cd746f66cd61a2",
+              "thumbnail": {
+                "ref": "artifacts/ui/thumbnails/ui.appsriderbookride.6f1ace5a480f.pin-pickup.light.png",
+                "digest": "sha256:018aef422bfb28b83e4d064077d6d0184052a59a5bad0c8143cd746f66cd61a2",
+                "mediaType": "image/png",
+                "bytes": 17171,
+                "width": 195,
+                "height": 422,
+                "scope": {
+                  "kind": "change",
+                  "id": "pin-pickup"
+                }
+              },
+              "revision": "design v3",
+              "scope": {
+                "kind": "change",
+                "id": "pin-pickup"
+              }
+            }
+          },
+          "states": [],
+          "capture": {
+            "state": "passed",
+            "image": {
+              "role": "actual",
+              "capture": "ui.appsriderbookride.6f1ace5a480f.pin-pickup.light.render",
+              "variant": "light",
+              "state": "passed",
+              "media": {
+                "ref": "artifacts/ui/captures/faf4717957177fbf/ui.appsriderbookride.6f1ace5a480f.pin-pickup.light.render.actual.png",
+                "digest": "sha256:018aef422bfb28b83e4d064077d6d0184052a59a5bad0c8143cd746f66cd61a2",
+                "mediaType": "image/png",
+                "bytes": 17171,
+                "width": 195,
+                "height": 422,
+                "scope": {
+                  "kind": "change",
+                  "id": "pin-pickup"
+                }
+              }
+            }
+          },
+          "target": "mobile",
+          "occurrence": {
+            "uiScope": "ui.appsriderbookride.6f1ace5a480f",
+            "member": "pin-pickup",
+            "memberKind": "checkpoint",
+            "order": 2
+          }
+        }
+      ],
+      "edges": [
+        {
+          "key": "rider-pin-pickup \u003e rider-confirm-pickup : tap Use this pin",
+          "from": "rider-pin-pickup",
+          "to": "rider-confirm-pickup",
+          "action": {
+            "kind": "tap",
+            "label": "Use this pin"
+          },
+          "app": "rider",
+          "mark": "added",
+          "target": "mobile"
+        },
+        {
+          "key": "rider-where-to \u003e rider-pin-pickup : tap Set on map",
+          "from": "rider-where-to",
+          "to": "rider-pin-pickup",
+          "action": {
+            "kind": "tap",
+            "label": "Set on map"
+          },
+          "app": "rider",
+          "mark": "added",
+          "target": "mobile"
+        }
+      ],
+      "touches": [
+        {
+          "app": "rider",
+          "targets": [
+            "mobile"
+          ],
+          "extent": "one"
+        }
+      ],
+      "records": [
+        {
+          "target": "web",
+          "state": "absent"
+        },
+        {
+          "target": "mobile",
+          "state": "recorded"
+        }
+      ],
+      "scopes": [
+        {
+          "uiScope": "ui.appsriderbookride.6f1ace5a480f",
+          "kind": "flow",
+          "title": "Pick up at a pin",
+          "target": "mobile",
+          "app": "rider",
+          "screens": [
+            "rider-where-to",
+            "rider-pin-pickup",
+            "rider-confirm-pickup"
+          ],
+          "components": [],
+          "inventory": true
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "kind": "unrecorded-route",
+      "target": "/debug",
+      "reason": "the code declares the route /debug in mobile/app/index.ts, which no recorded screen of the target mobile names",
+      "forTarget": "mobile"
+    },
+    {
+      "kind": "unrecorded-route",
+      "target": "/places",
+      "reason": "the code declares the route /places in web/src/pages/Home.ts, which no recorded screen of the target web names",
+      "forTarget": "web"
+    },
+    {
+      "kind": "unrecorded-screen",
+      "app": "rider",
+      "target": "rider-saved-places",
+      "link": {
+        "id": "req.appsriderbookride.6f82818e5b09",
+        "kind": "requirement",
+        "title": "Keep saved places",
+        "capability": "apps/rider/book-ride",
+        "scope": {
+          "kind": "specs",
+          "id": "specs"
+        }
+      },
+      "reason": "the record of the target web has no screen rider-saved-places, which the specifications present for it",
+      "forTarget": "web"
+    },
+    {
+      "kind": "unrecorded-journey",
+      "scope": {
+        "kind": "specs",
+        "id": "specs"
+      },
+      "app": "rider",
+      "target": "ui.appsriderbookride.041c2f76b87c",
+      "link": {
+        "id": "scn.appsriderbookride.3c1e971f04d1",
+        "kind": "scenario",
+        "title": "Share the trip status",
+        "capability": "apps/rider/book-ride",
+        "scope": {
+          "kind": "specs",
+          "id": "specs"
+        }
+      },
+      "reason": "the record of the target mobile has no flow for the journey \"Share a trip\"",
+      "forTarget": "mobile"
+    },
+    {
+      "kind": "recorded-not-specified",
+      "app": "rider",
+      "target": "rider-notifications",
+      "link": {
+        "id": "req.appsriderbookride.dc7095b0a3d4",
+        "kind": "requirement",
+        "title": "Notify the rider",
+        "capability": "apps/rider/book-ride",
+        "scope": {
+          "kind": "specs",
+          "id": "specs"
+        }
+      },
+      "reason": "the record of the target web has screen rider-notifications, which no UI scope places on it",
+      "forTarget": "web"
+    }
+  ]
+}

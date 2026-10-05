@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 2,
+  "decisions": [
+    {
+      "id": "sha256:facd27fcc5a8b10a7e1721a2bcf548cb6b635badbb192d630aace1d66fcd4513",
+      "kind": "ui-mapping",
+      "phase": "plan",
+      "reviewer": "Fixture Reviewer",
+      "date": "2026-10-05",
+      "via": "cli",
+      "scope": {
+        "kind": "change",
+        "id": "pin-pickup"
+      },
+      "reviewDigest": "sha256:23acf724bf91700d91205ac3c9f285e3f0102aabcedb86575a81eac3fcc5a82d",
+      "entries": [
+        {
+          "id": "ui.appsriderbookride.6f1ace5a480f",
+          "outcome": "approved",
+          "digest": "sha256:cef698f3669fef4ef8c4d892c9b3f590e690f338cf98ff01bbfdb863aa7b00e2",
+          "inventoryDigest": "sha256:9799acb7d0e0ababe0d24800a33614855da82138f4094254d5a4d9f105b11dfc"
+        }
+      ]
+    }
+  ]
+}

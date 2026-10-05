@@ -129,6 +129,99 @@
           "file": "app-map.json"
         }
       ]
+    },
+    {
+      "project": "projects/ride-hail-targets",
+      "commit": {
+        "author": "Stele Fixtures <fixtures@stele.invalid>",
+        "date": "2026-10-05T12:00:00Z",
+        "message": "Ride-hail targets UI fixture"
+      },
+      "copy": [
+        {
+          "from": "design/web/rider-home.png",
+          "to": "artifacts/ui/records/7c3e1a9/web/rider-home.png"
+        },
+        {
+          "from": "design/web/rider-trip-receipt.png",
+          "to": "artifacts/ui/records/7c3e1a9/web/rider-trip-receipt.png"
+        },
+        {
+          "from": "design/mobile/rider-home.png",
+          "to": "artifacts/ui/records/91d03be/mobile/rider-home.png"
+        },
+        {
+          "from": "design/mobile/rider-share-sheet.png",
+          "to": "artifacts/ui/records/91d03be/mobile/rider-share-sheet.png"
+        }
+      ],
+      "ui": [
+        {
+          "args": [
+            "discover",
+            "--specs",
+            "ui.appsriderbookride.036ca3d63509",
+            "ui.appsriderbookride.041c2f76b87c",
+            "ui.appsriderbookride.0c5117adbff6",
+            "ui.appsriderbookride.71c32b3cd6a3",
+            "ui.appsriderbookride.afb67668189d",
+            "ui.appsriderbookride.c7ba22c6e9a8",
+            "ui.appsridertripreceipts.8edf2c7b03b3"
+          ],
+          "exit": 0
+        },
+        {
+          "args": [
+            "capture",
+            "--specs",
+            "ui.appsriderbookride.036ca3d63509",
+            "ui.appsriderbookride.041c2f76b87c",
+            "ui.appsriderbookride.0c5117adbff6",
+            "ui.appsriderbookride.71c32b3cd6a3",
+            "ui.appsriderbookride.afb67668189d",
+            "ui.appsriderbookride.c7ba22c6e9a8",
+            "ui.appsridertripreceipts.8edf2c7b03b3"
+          ],
+          "exit": 1
+        },
+        {
+          "args": [
+            "discover",
+            "--change",
+            "pin-pickup",
+            "ui.appsriderbookride.6f1ace5a480f"
+          ],
+          "exit": 0
+        },
+        {
+          "args": [
+            "capture",
+            "--change",
+            "pin-pickup",
+            "ui.appsriderbookride.6f1ace5a480f"
+          ],
+          "exit": 0
+        },
+        {
+          "args": [
+            "map",
+            "routes"
+          ],
+          "exit": 0
+        },
+        {
+          "args": [
+            "map",
+            "replay"
+          ],
+          "exit": 1
+        }
+      ],
+      "maps": [
+        {
+          "file": "app-map-targets.json"
+        }
+      ]
     }
   ]
 }

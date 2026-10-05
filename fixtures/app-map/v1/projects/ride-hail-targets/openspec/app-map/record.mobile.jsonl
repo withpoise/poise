@@ -1,0 +1,24 @@
+{"kind":"header","schemaVersion":1,"revision":"91d03be","explorer":"mobile route analysis + agent exploration 1.0","target":"mobile"}
+{"kind":"screen","id":"rider-confirm-pickup","title":"Confirm pickup","route":"/confirm-pickup","source":{"path":"mobile/app/confirm-pickup.ts","digest":"sha256:af7320241cd54b89528825fd3fd76d71e770779db23a6dfe162b9090b42c565a"}}
+{"kind":"screen","id":"rider-driver-arriving","title":"Your driver","route":"/trip/[id]","source":{"path":"mobile/app/trip.ts","digest":"sha256:7d3c6772e893b9a90dc520458947e8ff70b6a9c7ee47cc290ef0a451ef832a63"}}
+{"kind":"screen","id":"rider-home","title":"Where to?","route":"/","source":{"path":"mobile/app/index.ts","digest":"sha256:5dbd3cd1c1bc87a825853bcb04d9c8af1632a06e8a555017c71eb8767d0bf298"}}
+{"kind":"screen","id":"rider-notifications","title":"Notifications","route":"/notifications","source":{"path":"mobile/app/notifications.ts","digest":"sha256:c446244e882f9f45d4e583d73715c23fcba23cdf2d9c315a5238b075d8228dd9"}}
+{"kind":"screen","id":"rider-ride-options","title":"Ride options","route":"/ride-options","source":{"path":"shared/ride-options.ts","digest":"sha256:582f7358b38180607ea0cfb3272baf0c83a3edcc7f67c4922d6db1bef5ba1a6d"}}
+{"kind":"screen","id":"rider-saved-places","title":"Saved places","route":"/places","source":{"path":"mobile/app/places.ts","digest":"sha256:f03c96a64252db9a814ea4b1432867b33b29f6bf3ac9653adaf36d4174230668"}}
+{"kind":"screen","id":"rider-share-sheet","title":"Share trip","route":"/trip/[id]/share","source":{"path":"mobile/app/share.ts","digest":"sha256:6a948d9cc517d7785bbf729f6b7fa3ca30c7074f93790cc40ddd9ef156eab347"}}
+{"kind":"screen","id":"rider-where-to","title":"Where to","route":"/where-to","source":{"path":"mobile/app/where-to.ts","digest":"sha256:f6813a4b1470b62cf6525c413b86de8e7d9da2606cfb9dc22b0723bc02bf73ef"}}
+{"kind":"state","screen":"rider-ride-options","key":"fare-sheet","title":"Fare sheet","presentation":"sheet"}
+{"kind":"edge","from":"rider-confirm-pickup","to":"rider-driver-arriving","action":{"kind":"tap","label":"Confirm pickup"}}
+{"kind":"edge","from":"rider-driver-arriving","to":"rider-share-sheet","action":{"kind":"tap","label":"Share"}}
+{"kind":"edge","from":"rider-home","to":"rider-saved-places","action":{"kind":"tap","label":"Places tab"}}
+{"kind":"edge","from":"rider-home","to":"rider-where-to","action":{"kind":"tap","label":"Where to?"}}
+{"kind":"edge","from":"rider-notifications","to":"rider-driver-arriving","action":{"kind":"tap","label":"Driver arriving"}}
+{"kind":"edge","from":"rider-ride-options","to":"rider-confirm-pickup","action":{"kind":"tap","label":"Choose a ride"}}
+{"kind":"edge","from":"rider-ride-options","to":"rider-where-to","action":{"kind":"back"}}
+{"kind":"edge","from":"rider-share-sheet","to":"rider-driver-arriving","action":{"kind":"back"}}
+{"kind":"edge","from":"rider-where-to","to":"rider-ride-options","action":{"kind":"tap","label":"Pick a destination"}}
+{"kind":"flow","id":"book-a-ride","title":"Book a ride","category":"booking","steps":[{"screen":"rider-home"},{"screen":"rider-where-to"},{"screen":"rider-ride-options"},{"screen":"rider-confirm-pickup"},{"screen":"rider-driver-arriving"}],"replay":{"file":"flows/book-a-ride.mobile.flow.yaml","digest":"sha256:ca94a76ffcfb575505c2177ddf99f62e526f7ad42b855faa0045d7504d2fb741"}}
+{"kind":"entry","app":"rider","screen":"rider-driver-arriving"}
+{"kind":"entry","app":"rider","screen":"rider-home"}
+{"kind":"capture","screen":"rider-home","revision":"91d03be","variant":"light","image":{"ref":"artifacts/ui/records/91d03be/mobile/rider-home.png","digest":"sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f","mediaType":"image/png","bytes":10747,"width":195,"height":422}}
+{"kind":"capture","screen":"rider-share-sheet","revision":"91d03be","variant":"light","image":{"ref":"artifacts/ui/records/91d03be/mobile/rider-share-sheet.png","digest":"sha256:4fbf52a54fdd2c7001052e6a6afe9af0fd976206a17ce906526c21a688022dde","mediaType":"image/png","bytes":15547,"width":195,"height":422}}

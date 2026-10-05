@@ -1,0 +1,74 @@
+{
+  "web": [
+    {
+      "route": "/",
+      "source": "web/src/pages/Home.ts"
+    },
+    {
+      "route": "/where-to",
+      "source": "web/src/pages/WhereTo.ts"
+    },
+    {
+      "route": "/ride-options",
+      "source": "shared/ride-options.ts"
+    },
+    {
+      "route": "/confirm-pickup",
+      "source": "web/src/pages/ConfirmPickup.ts"
+    },
+    {
+      "route": "/trip/[id]",
+      "source": "web/src/pages/DriverArriving.ts"
+    },
+    {
+      "route": "/trip/[id]/receipt",
+      "source": "web/src/pages/TripReceipt.ts"
+    },
+    {
+      "route": "/notifications",
+      "source": "web/src/pages/Notifications.ts"
+    },
+    {
+      "route": "/places",
+      "source": "web/src/pages/Home.ts"
+    }
+  ],
+  "mobile": [
+    {
+      "route": "/",
+      "source": "mobile/app/index.ts"
+    },
+    {
+      "route": "/where-to",
+      "source": "mobile/app/where-to.ts"
+    },
+    {
+      "route": "/ride-options",
+      "source": "shared/ride-options.ts"
+    },
+    {
+      "route": "/confirm-pickup",
+      "source": "mobile/app/confirm-pickup.ts"
+    },
+    {
+      "route": "/trip/[id]",
+      "source": "mobile/app/trip.ts"
+    },
+    {
+      "route": "/trip/[id]/share",
+      "source": "mobile/app/share.ts"
+    },
+    {
+      "route": "/notifications",
+      "source": "mobile/app/notifications.ts"
+    },
+    {
+      "route": "/places",
+      "source": "mobile/app/places.ts"
+    },
+    {
+      "route": "/debug",
+      "source": "mobile/app/index.ts"
+    }
+  ]
+}

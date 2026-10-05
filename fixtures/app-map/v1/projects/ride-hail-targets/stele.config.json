@@ -1,0 +1,30 @@
+{
+  "targets": {
+    "web": {
+      "paths": [
+        "web/**",
+        "shared/**"
+      ]
+    },
+    "mobile": {
+      "paths": [
+        "mobile/**",
+        "shared/**"
+      ]
+    }
+  },
+  "ui": {
+    "adapter": {
+      "command": [
+        "node",
+        "scripts/ui-adapter.mjs"
+      ]
+    },
+    "replay": {
+      "command": [
+        "node",
+        "scripts/flow-runner.mjs"
+      ]
+    }
+  }
+}

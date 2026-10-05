@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "scope": "ui.appsridertripreceipts.8edf2c7b03b3",
+  "provider": "file",
+  "providerVersion": "1.0.0",
+  "revision": "design v2",
+  "members": [
+    {
+      "key": "driver-arriving",
+      "kind": "checkpoint",
+      "order": 1,
+      "title": "Driver arriving",
+      "sourceDigest": "sha256:50dca241bc19f348ed2af31444928d2ca3e53d7e6e507942d9dedd1591fad4f3",
+      "screen": "rider-driver-arriving",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/web/rider-driver-arriving.png",
+          "digest": "sha256:50dca241bc19f348ed2af31444928d2ca3e53d7e6e507942d9dedd1591fad4f3"
+        }
+      },
+      "elements": {
+        "button": 2,
+        "icon": 3,
+        "image": 1,
+        "text": 7
+      }
+    },
+    {
+      "key": "trip-receipt",
+      "kind": "checkpoint",
+      "order": 2,
+      "title": "Trip receipt",
+      "sourceDigest": "sha256:d3e9a1fe9af4af5ddd3d8459e1bec80fee5d4cfba6bacfdec680c229dd6b94a4",
+      "screen": "rider-trip-receipt",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/web/rider-trip-receipt.png",
+          "digest": "sha256:d3e9a1fe9af4af5ddd3d8459e1bec80fee5d4cfba6bacfdec680c229dd6b94a4"
+        }
+      },
+      "elements": {
+        "button": 1,
+        "table": 1,
+        "text": 12
+      }
+    }
+  ],
+  "digest": "sha256:982cc0d1e9f9b3d3e5c0160c2b5eba07b1eb8742d2996df0c9ed81b2c0008468"
+}

@@ -243,6 +243,29 @@ The plan has one entry, `scn.checkout.2f3a4b5c6d7e.system.e2e`, anchored in `e2e
   checkout       0/0  1/1     0/0
 ```
 
+## Example 5: one app on two targets in the app map
+
+A rider app that exists as a web app and as a mobile app is one app with two targets, not two apps: the specification and its behavior are shared, and the [app map](/reference/app-map#targets) draws one skeleton per target. The specification declares both targets and narrows what only one build has:
+
+```markdown
+<!-- stele: spec v2; targets: web, mobile -->
+## ADDED Requirements
+
+### Requirement: Book a ride
+<!-- id: req.book.1a2b3c4d5e6f -->
+
+The rider app SHALL let a rider choose a destination, pick a ride option, and confirm the pickup point.
+
+#### Scenario: Share the trip status
+<!-- id: scn.book.2b3c4d5e6f7a -->
+Targets: mobile
+
+- **WHEN** a rider shares the trip from the driver screen
+- **THEN** the phone's share sheet opens with a link to the live trip
+```
+
+Each target has its own [UI scope](/guide/ui-verification) and its own record, written by its own explorer: `openspec/app-map/record.web.jsonl` and `openspec/app-map/record.mobile.jsonl`, whose header names the `target`. A screen with the same key in both is one screen with a side for each target; the map says which screens exist on one target only, where the recording lacks a screen the specification covers, and in which aspects the two sides of a shared screen differ. The order of the targets on the map is the order the specification declares them in (Web, then Mobile), not alphabetical. To show the same split for an app whose specifications declare no targets, list them in `ui.apps.declare[].targets` in `stele.config.json`; that adds no `Targets:` line and no per-target evidence.
+
 ## Check one target at a time
 
 Every command that verifies or runs tests accepts `--target`:

@@ -1,6 +1,7 @@
 package stele
 
 import (
+	"encoding/json"
 	"slices"
 	"strings"
 	"testing"
@@ -725,5 +726,334 @@ func TestOverlayOrdersSeveralMarksCapturesWithoutACurrentRecordAndKeepsAnEmptied
 	skeleton := overlayOf(t, emptiedMap, "lists").Apps[0].Skeleton
 	if skeleton == nil || len(skeleton.Entries) != 0 || len(skeleton.Screens) != 2 {
 		t.Fatalf("skeleton = %#v", skeleton)
+	}
+}
+
+// targetOverlay composes the rider app on the targets a and b with a change
+// `later` over the current specifications.
+type targetOverlayCase struct {
+	t       *testing.T
+	current []*uiScopeState
+	change  []*uiScopeState
+	records map[string]recordLoad
+	changed map[string]map[string]recordLoad
+}
+
+func (c targetOverlayCase) compose() ProjectAppMapV1 {
+	c.t.Helper()
+	changeBehavior := changeRequirement("later", riderBehavior)
+	return composeAppMap(appMapInput{
+		project: ProjectIdentity{Name: "ride"}, identified: targetApps(c.t, "a", "b"),
+		scopes: []appMapScope{
+			specsOf(c.current...),
+			stubProject(mapChange("later"), stageApproved, []stubBehavior{changeBehavior}, c.change...),
+		},
+		targetRecords: c.records, changeTargetRecords: c.changed,
+	})
+}
+
+// laterScope is a UI scope of the change `later`, linking the rider behavior as
+// the change's delta specification sees it.
+func laterScope(id, kind, target string) UiScope {
+	scope := targetScope(id, kind, target)
+	scope.Links = UiLinks{Requirements: []string{riderBehavior.id}}
+	return scope
+}
+
+// designedMember is a member of a screen with a design of a file.
+func designedMember(key, screen string, order int, design string) UiInventoryMember {
+	return withDesign(targetMemberOf(key, screen, order), "light", "design/"+design+".png", "", stubImage(design))
+}
+
+func overlayAppsOf(overlay AppMapOverlay) []string {
+	apps := make([]string, 0, len(overlay.Apps))
+	for _, app := range overlay.Apps {
+		apps = append(apps, app.App+"/"+app.Target)
+	}
+	return apps
+}
+
+// @verifies scn.appmap.37464dcdd342.unit
+func TestAChangeThatTouchesOneTargetListsOnlyThatTarget(t *testing.T) {
+	currentA, currentB := targetScope("ui.rider.0a1b2c3d4e5f", "flow", "a"), targetScope("ui.rider.1b2c3d4e5f6a",
+		"flow", "b")
+	changeA := laterScope("ui.rider.2c3d4e5f6a7b", "flow", "a")
+	appMap := targetOverlayCase{
+		t: t,
+		current: []*uiScopeState{
+			targetState(currentA, targetMemberOf("k", "k", 1), targetMemberOf("l", "l", 2), targetMemberOf("m", "m",
+				3)),
+			targetState(currentB, targetMemberOf("k", "k", 1), targetMemberOf("l", "l", 2), targetMemberOf("m", "m",
+				3)),
+		},
+		change: []*uiScopeState{stubState(changeA, stubInventory(changeA, targetMemberOf("k", "k", 1),
+			targetMemberOf("m", "m", 2), targetMemberOf("l", "l", 3), targetMemberOf("n", "n", 4)), nil, "pending")},
+	}.compose()
+	overlay := overlayOf(t, appMap, "later")
+	if got := overlayAppsOf(overlay); !slices.Equal(got, []string{"rider/a"}) ||
+		overlay.Apps[0].Footprint != (AppMapFootprint{RevisedFlows: 1, AddedScreens: 1, MovedSteps: 1}) {
+		t.Fatalf("apps = %#v", overlay.Apps)
+	}
+	if len(overlay.Flows) != 1 || overlay.Flows[0].Target != "a" || overlay.Flows[0].Revises == nil ||
+		overlay.Flows[0].Revises.Flow != currentA.ID {
+		t.Fatalf("flows = %#v", overlay.Flows)
+	}
+	if len(overlay.Screens) != 1 || overlay.Screens[0].Key != "n" || overlay.Screens[0].Target != "a" {
+		t.Fatalf("screens = %#v", overlay.Screens)
+	}
+	if want := []AppMapTouch{{
+		App: "rider", Targets: []string{"a"},
+		Extent: extentOne,
+	}}; !slices.EqualFunc(overlay.Touches,
+		want, func(left, right AppMapTouch) bool {
+			return left.App == right.App && left.Extent == right.Extent && slices.Equal(left.Targets, right.Targets)
+		}) {
+		t.Fatalf("touches = %#v", overlay.Touches)
+	}
+	if want := []AppMapOverlayRecord{{"a", recordAbsent}, {"b", recordAbsent}}; !slices.Equal(overlay.Records, want) {
+		t.Fatalf("records = %#v", overlay.Records)
+	}
+}
+
+// @verifies scn.appmap.edc9ea48dbef.unit
+func TestAChangeThatTouchesBothTargetsCountsEachTargetApart(t *testing.T) {
+	currentA, currentB := targetScope("ui.rider.0a1b2c3d4e5f", "flow", "a"), targetScope("ui.rider.1b2c3d4e5f6a",
+		"flow", "b")
+	changeA, changeB := laterScope("ui.rider.2c3d4e5f6a7b", "flow", "a"), laterScope("ui.rider.3d4e5f6a7b8c", "flow",
+		"b")
+	other := changeRequirement("later", specBehavior("apps/rider/extra", "Other"))
+	changeB.Links = UiLinks{Requirements: []string{other.id}}
+	appMap := composeAppMap(appMapInput{
+		project: ProjectIdentity{Name: "ride"}, identified: targetApps(t, "a", "b"),
+		scopes: []appMapScope{
+			specsOf(targetState(currentA, designedMember("k", "k", 1, "k-a")),
+				targetState(currentB, designedMember("k", "k", 1, "k-b-1"))),
+			stubProject(mapChange("later"), stageApproved, []stubBehavior{
+				changeRequirement("later", riderBehavior),
+				other,
+			},
+				stubState(changeA, stubInventory(changeA, designedMember("k", "k", 1, "k-a"), designedMember("n", "n",
+					2, "n-a")),
+					nil, "pending"),
+				stubState(changeB, stubInventory(changeB, designedMember("k", "k", 1, "k-b-2")), nil, "pending")),
+		},
+	})
+	overlay := overlayOf(t, appMap, "later")
+	if got := overlayAppsOf(overlay); !slices.Equal(got, []string{"rider/a", "rider/b"}) {
+		t.Fatalf("apps = %v", got)
+	}
+	a, b := overlay.Apps[0].Footprint, overlay.Apps[1].Footprint
+	if a.AddedScreens != 1 || a.ChangedScreens != 0 || b.ChangedScreens != 1 || b.AddedScreens != 0 {
+		t.Fatalf("footprints = %#v %#v", a, b)
+	}
+	if len(overlay.Touches) != 1 || overlay.Touches[0].Extent != extentAll ||
+		!slices.Equal(overlay.Touches[0].Targets, []string{"a", "b"}) {
+		t.Fatalf("touches = %#v", overlay.Touches)
+	}
+	// Each screen entry is the screen on its target, with the design comparison of that target.
+	n, k := overlayScreen(t, overlay, "n"), overlayScreen(t, overlay, "k")
+	if n.Target != "a" || n.Design.State != markAdded || k.Target != "b" || k.Design.State != markChanged ||
+		k.Occurrence == nil || k.Occurrence.UiScope != changeB.ID || k.Occurrence.Member != "m-k" {
+		t.Fatalf("n = %#v k = %#v", n, k)
+	}
+}
+
+// @verifies scn.appmap.324a18119660.unit
+func TestAChangeDiffsItsRecordAgainstTheCurrentRecordOfTheSameTarget(t *testing.T) {
+	currentA, changeA := targetScope("ui.rider.0a1b2c3d4e5f", "flow", "a"), laterScope("ui.rider.2c3d4e5f6a7b",
+		"flow", "a")
+	screens := []any{screenEntry("k", "K"), screenEntry("l", "L"), screenEntry("m", "M")}
+	both := edgeEntry("k", "l", "tap", "")
+	current := map[string]recordLoad{
+		"a": targetRecordOf(t, "a", append(screens, both, edgeEntry("k", "m", "tap", ""))...),
+		"b": targetRecordOf(t, "b", append(screens, both)...),
+	}
+	// The change drops the screen l and the edge to it, adds a flow, and keeps the edge to m.
+	changed := map[string]map[string]recordLoad{
+		"later": {"a": targetRecordOf(t, "a", screenEntry("k", "K"), screenEntry("m", "M"), edgeEntry("k", "m", "tap",
+			""),
+			flowEntry("walk", "", RecordStep{Screen: "k"}, RecordStep{Screen: "m"}))},
+	}
+	appMap := targetOverlayCase{
+		t: t, current: []*uiScopeState{targetState(currentA, targetMemberOf("k", "k", 1), targetMemberOf("l", "l", 2),
+			targetMemberOf("m", "m", 3))},
+		change:  []*uiScopeState{targetState(changeA, targetMemberOf("k", "k", 1), targetMemberOf("m", "m", 2))},
+		records: current, changed: changed,
+	}.compose()
+	overlay := overlayOf(t, appMap, "later")
+	if len(overlay.Edges) != 1 || overlay.Edges[0].Key != "k > l : tap" || overlay.Edges[0].Mark != markRemoved ||
+		overlay.Edges[0].Target != "a" {
+		t.Fatalf("edges = %#v", overlay.Edges)
+	}
+	if got := overlayAppsOf(overlay); !slices.Equal(got, []string{"rider/a"}) ||
+		overlay.Apps[0].Footprint.RemovedEdges != 1 || overlay.Apps[0].Footprint.RemovedScreens != 1 ||
+		overlay.Apps[0].Skeleton == nil || overlay.Apps[0].Skeleton.Target != "a" {
+		t.Fatalf("apps = %#v", overlay.Apps)
+	}
+	// The screen the record drops is removed on a, with no occurrence of the change, and b is untouched.
+	removed := overlayScreen(t, overlay, "l")
+	if removed.Target != "a" || !slices.Equal(removed.Marks, []string{markRemoved}) || removed.Occurrence != nil {
+		t.Fatalf("l = %#v", removed)
+	}
+	// The skeleton the change leaves lists the dropped edge as removed.
+	count := 0
+	for _, edge := range overlay.Apps[0].Skeleton.Edges {
+		count += boolCount(edge.Mark == markRemoved && edge.Key == "k > l : tap")
+	}
+	if count != 1 || overlay.Records[0].State != recordRecorded || overlay.Records[1].State != recordAbsent {
+		t.Fatalf("skeleton = %#v records %#v", overlay.Apps[0].Skeleton, overlay.Records)
+	}
+	// The change's flow of the target is a flow of the map on that target.
+	found := false
+	for _, flow := range appMap.Flows {
+		found = found || flow.ID == "walk" && flow.Target == "a" && flow.Scope == mapChange("later")
+	}
+	if !found {
+		t.Fatalf("flows = %#v", appMap.Flows)
+	}
+}
+
+func TestAChangeRecordIsDiffedAgainstTheProjectsRecordOnlyForAppsWithoutTargets(t *testing.T) {
+	scope := stubScope("ui.rider.0a1b2c3d4e5f", "flow", "Driver", []stubBehavior{specBehavior("apps/driver/trips",
+		"Trips")},
+		"light")
+	later := stubScope("ui.driver.1b2c3d4e5f6a", "flow", "Driver", []stubBehavior{changeRequirement("later",
+		specBehavior("apps/driver/trips", "Trips"))}, "light")
+	rider := laterScope("ui.rider.2c3d4e5f6a7b", "flow", "a")
+	screens := []any{screenEntry("d", "D"), screenEntry("e", "E"), screenEntry("k", "K")}
+	currentRecord := jsonlOf(append(append([]any{header()}, screens...), edgeEntry("d", "e", "tap", ""),
+		edgeEntry("k", "d", "tap", ""))...)
+	changeRecord := jsonlOf(append(append([]any{header()}, screens...), edgeEntry("d", "e", "swipe", ""),
+		edgeEntry("k", "d", "swipe", ""))...)
+	load := func(text string) recordLoad {
+		record, problems := parseAppMapRecord([]byte(text))
+		if len(problems) > 0 {
+			t.Fatal(problems)
+		}
+		return recordLoad{state: recordRecorded, record: record}
+	}
+	driverMember := func(key string) UiInventoryMember { return stubMember("m-"+key, "checkpoint", 1, key, "light") }
+	appMap := composeAppMap(appMapInput{
+		project: ProjectIdentity{Name: "ride"}, identified: targetApps(t, "a", "b"),
+		scopes: []appMapScope{
+			stubProject(mapSpecs, "", []stubBehavior{specBehavior("apps/driver/trips", "Trips"), riderBehavior},
+				targetState(scope, driverMember("d"),
+					driverMember("e")), targetState(targetScope("ui.rider.3d4e5f6a7b8c", "flow", "a"),
+					targetMemberOf("k", "k", 1))),
+			stubProject(mapChange("later"), stageApproved, []stubBehavior{changeRequirement("later",
+				specBehavior("apps/driver/trips", "Trips")), changeRequirement("later", riderBehavior)},
+				targetState(later, driverMember("d")), targetState(rider, targetMemberOf("k", "k", 1))),
+		},
+		record: load(currentRecord), changeRecords: map[string]recordLoad{"later": load(changeRecord)},
+	})
+	overlay := overlayOf(t, appMap, "later")
+	// The driver app has no targets, so its edges are diffed; the rider app has targets, and the project's record
+	// says nothing of it.
+	edges := make([]string, 0)
+	for _, edge := range overlay.Edges {
+		edges = append(edges, edge.Mark+" "+edge.Key)
+	}
+	if !slices.Equal(edges, []string{"added d > e : swipe", "removed d > e : tap"}) {
+		t.Fatalf("edges = %v", edges)
+	}
+}
+
+// @verifies scn.appmap.b05a4438d8fc.unit
+func TestTheOverlayListsEveryUIScopeOfTheChange(t *testing.T) {
+	flowA := laterScope("ui.rider.0a1b2c3d4e5f", "flow", "a")
+	surfaces := laterScope("ui.rider.1b2c3d4e5f6a", "surface-set", "b")
+	components := laterScope("ui.rider.2c3d4e5f6a7b", "component-set", "")
+	components.Links = UiLinks{}
+	withoutInventory := stubState(components, nil, nil, "pending")
+	appMap := targetOverlayCase{
+		t: t,
+		change: []*uiScopeState{
+			targetState(flowA, targetMemberOf("k", "k", 1), targetMemberOf("l", "l", 2)),
+			targetState(surfaces, targetMemberOf("s", "s", 1)), withoutInventory,
+		},
+	}.compose()
+	overlay := overlayOf(t, appMap, "later")
+	if len(overlay.Scopes) != 3 {
+		t.Fatalf("scopes = %#v", overlay.Scopes)
+	}
+	first, second, third := overlay.Scopes[0], overlay.Scopes[1], overlay.Scopes[2]
+	if first.UiScope != flowA.ID || first.Kind != "flow" || first.Target != "a" || first.App != "rider" ||
+		!slices.Equal(first.Screens, []string{"k", "l"}) || len(first.Components) != 0 || !first.Inventory ||
+		first.Title != "Scope "+flowA.ID {
+		t.Fatalf("first = %#v", first)
+	}
+	if second.Kind != "surface-set" || second.Target != "b" || !slices.Equal(second.Screens, []string{"s"}) {
+		t.Fatalf("second = %#v", second)
+	}
+	if third.Kind != "component-set" || third.Target != "" || third.App != "" || third.Inventory ||
+		len(third.Screens) != 0 || len(third.Components) != 0 {
+		t.Fatalf("third = %#v", third)
+	}
+	// A component set lists the keys of its components, and each overlay screen names the scope and member.
+	inventory := stubInventory(components, stubMember("button", "component", 1, "", "light"))
+	withInventory := stubState(components, inventory, nil, "pending")
+	overlay = overlayOf(t, targetOverlayCase{t: t, change: []*uiScopeState{
+		targetState(flowA, targetMemberOf("k", "k", 1)), withInventory,
+	}}.compose(), "later")
+	if got := overlay.Scopes[1]; !got.Inventory || !slices.Equal(got.Components, []string{"m-button"}) &&
+		!slices.Equal(got.Components, []string{"button"}) {
+		t.Fatalf("component set = %#v", got)
+	}
+	screen := overlayScreen(t, overlay, "k")
+	if screen.Occurrence == nil || *screen.Occurrence != (AppMapOverlayOccurrence{
+		UiScope: flowA.ID, Member: "m-k", MemberKind: "checkpoint", Order: 1,
+	}) {
+		t.Fatalf("occurrence = %#v", screen.Occurrence)
+	}
+}
+
+// @verifies scn.appmap.b11601c997ee.unit
+func TestTheOverlayCarriesNoApprovalOrVerdict(t *testing.T) {
+	pending := laterScope("ui.rider.0a1b2c3d4e5f", "flow", "a")
+	failing := laterScope("ui.rider.1b2c3d4e5f6a", "flow", "b")
+	failed := stubState(failing, stubInventory(failing, targetMemberOf("k", "k", 1)),
+		stubInventory(failing, targetMemberOf("k", "k", 1)), "approved",
+		stubCapture(failing, "m-k", "light", "render", "failed",
+			&UiStoredCapture{UiResultEntry: UiResultEntry{Actual: stubImage("k-actual")}}))
+	appMap := targetOverlayCase{
+		t: t, change: []*uiScopeState{
+			stubState(pending, stubInventory(pending, targetMemberOf("k", "k", 1)), nil, "pending"), failed,
+		},
+	}.compose()
+	overlay := overlayOf(t, appMap, "later")
+	if len(overlay.Scopes) != 2 {
+		t.Fatalf("scopes = %#v", overlay.Scopes)
+	}
+	scopes, err := json.Marshal(overlay.Scopes)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, forbidden := range []string{"approval", "verdict", "pending", "failed", "approved", "state"} {
+		if strings.Contains(string(scopes), forbidden) {
+			t.Fatalf("the scope list holds %q: %s", forbidden, scopes)
+		}
+	}
+	whole, _ := json.Marshal(overlay)
+	if strings.Contains(string(whole), `"verdict"`) || strings.Contains(string(whole), `"approval"`) {
+		t.Fatalf("the overlay holds an approval or a verdict: %s", whole)
+	}
+}
+
+func TestAnOverlayOfAProjectWithoutTargetsHasNoTargetFields(t *testing.T) {
+	current := overlayFlow{id: currentFlowID, title: "Shop flow", keys: []string{"a", "b"}, behavior: []stubBehavior{
+		currentRequirement("apps/shop/main"),
+	}}
+	proposed := overlayFlow{
+		id: proposedFlowID, title: "Shop flow", keys: []string{"a", "b", "c"},
+		behavior: []stubBehavior{
+			changeRequirement("lists", currentRequirement("apps/shop/main")),
+		},
+	}
+	overlay := overlayOf(t, shopOverlay(t, current, proposed, nil), "lists")
+	content, _ := json.Marshal(overlay)
+	for _, field := range []string{`"touches"`, `"records"`, `"scopes"`, `"occurrence"`, `"target"`} {
+		if strings.Contains(string(content), field) {
+			t.Fatalf("the overlay holds %s: %s", field, content)
+		}
 	}
 }

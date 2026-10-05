@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "scope": "ui.appsriderbookride.afb67668189d",
+  "provider": "file",
+  "providerVersion": "1.0.0",
+  "revision": "design v2",
+  "members": [
+    {
+      "key": "saved-places",
+      "kind": "screen",
+      "title": "Saved places",
+      "sourceDigest": "sha256:2ff22974a84355bdf6de4b9214a9a33b9caae95fdafc0c9945d2d837afc16ada",
+      "screen": "rider-saved-places",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/mobile/rider-saved-places.png",
+          "digest": "sha256:2ff22974a84355bdf6de4b9214a9a33b9caae95fdafc0c9945d2d837afc16ada"
+        }
+      },
+      "elements": {
+        "button": 1,
+        "list-item": 3,
+        "text": 8
+      }
+    }
+  ],
+  "digest": "sha256:7218ee9650a3bfb6d981b5d6692bcd630c3abad9a8438d409571deb4614122cf"
+}

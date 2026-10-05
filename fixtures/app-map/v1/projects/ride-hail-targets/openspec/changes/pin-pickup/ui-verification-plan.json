@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "changeId": "pin-pickup",
+  "scopes": [
+    {
+      "id": "ui.appsriderbookride.6f1ace5a480f",
+      "kind": "flow",
+      "links": {
+        "requirements": [
+          "req.appsriderbookride.dc66cc224b28"
+        ],
+        "scenarios": [
+          "scn.appsriderbookride.6081b998115a"
+        ]
+      },
+      "title": "Pick up at a pin",
+      "design": {
+        "provider": "file",
+        "locator": "design/mobile/rider-pin-pickup.png",
+        "digest": "sha256:018aef422bfb28b83e4d064077d6d0184052a59a5bad0c8143cd746f66cd61a2"
+      },
+      "entrypoint": {
+        "kind": "mobile-flow",
+        "ref": "rider/pick-up-at-a-pin"
+      },
+      "target": "mobile",
+      "defaults": {
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 2
+        },
+        "locale": "en-US"
+      },
+      "variants": [
+        {
+          "key": "light",
+          "theme": "light"
+        }
+      ],
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-10-05",
+        "digest": "sha256:cef698f3669fef4ef8c4d892c9b3f590e690f338cf98ff01bbfdb863aa7b00e2",
+        "inventoryDigest": "sha256:9799acb7d0e0ababe0d24800a33614855da82138f4094254d5a4d9f105b11dfc",
+        "via": "cli"
+      }
+    }
+  ]
+}

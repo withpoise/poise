@@ -1,0 +1,21 @@
+{"kind":"header","schemaVersion":1,"revision":"7c3e1a9","explorer":"web route analysis + agent exploration 1.0","target":"web"}
+{"kind":"screen","id":"rider-confirm-pickup","title":"Confirm pickup","route":"/confirm-pickup","source":{"path":"web/src/pages/ConfirmPickup.ts","digest":"sha256:9711153bc098a1353eff119863175c4b232c12457efa60e8de086064c26280d7"}}
+{"kind":"screen","id":"rider-driver-arriving","title":"Driver arriving","route":"/trip/[id]","source":{"path":"web/src/pages/DriverArriving.ts","digest":"sha256:645096e5af95d965ce887143a479384299bd94a1399390e25f19574db5aec9e1"}}
+{"kind":"screen","id":"rider-home","title":"Where to?","route":"/","source":{"path":"web/src/pages/Home.ts","digest":"sha256:58c8a8a182902fc1d4537ac3cc9f911e95bb233f5d18d0f268e99a31d8f48df6"}}
+{"kind":"screen","id":"rider-notifications","title":"Notifications","route":"/notifications","source":{"path":"web/src/pages/Notifications.ts","digest":"sha256:b464bdc3b5846c8558bd888694e0dcf37604ad6f24059ab3f9f75f464ba92868"}}
+{"kind":"screen","id":"rider-ride-options","title":"Ride options","route":"/ride-options","source":{"path":"shared/ride-options.ts","digest":"sha256:582f7358b38180607ea0cfb3272baf0c83a3edcc7f67c4922d6db1bef5ba1a6d"}}
+{"kind":"screen","id":"rider-trip-receipt","title":"Trip receipt","route":"/trip/[id]/receipt","source":{"path":"web/src/pages/TripReceipt.ts","digest":"sha256:bbacc91a7f5fe2f3efac7a520472f1a6b4f0413d21231bf39e3d438537da52df"}}
+{"kind":"screen","id":"rider-where-to","title":"Where to","route":"/where-to","source":{"path":"web/src/pages/WhereTo.ts","digest":"sha256:793a11a48ac1abeea0eb5300cb68a74e8bcc0c0a97c4e08a97bc749446191ed7"}}
+{"kind":"state","screen":"rider-ride-options","key":"fare-details","title":"Fare details","presentation":"popover"}
+{"kind":"edge","from":"rider-confirm-pickup","to":"rider-driver-arriving","action":{"kind":"tap","label":"Confirm pickup"}}
+{"kind":"edge","from":"rider-driver-arriving","to":"rider-trip-receipt","action":{"kind":"link","label":"View receipt"}}
+{"kind":"edge","from":"rider-home","to":"rider-notifications","action":{"kind":"tap","label":"Bell"}}
+{"kind":"edge","from":"rider-home","to":"rider-where-to","action":{"kind":"tap","label":"Where to?"}}
+{"kind":"edge","from":"rider-ride-options","to":"rider-confirm-pickup","action":{"kind":"tap","label":"Choose a ride"}}
+{"kind":"edge","from":"rider-trip-receipt","to":"rider-home","action":{"kind":"link","label":"Back to trips"}}
+{"kind":"edge","from":"rider-where-to","to":"rider-ride-options","action":{"kind":"tap","label":"Pick a destination"}}
+{"kind":"flow","id":"book-a-ride","title":"Book a ride","category":"booking","steps":[{"screen":"rider-home"},{"screen":"rider-where-to"},{"screen":"rider-ride-options"},{"screen":"rider-confirm-pickup"},{"screen":"rider-driver-arriving"}],"replay":{"file":"flows/book-a-ride.web.flow.yaml","digest":"sha256:aba046718d558f63fec13f56ccbcd269bd31a6c557ff0be0de4531e42b9fc070"}}
+{"kind":"flow","id":"print-a-receipt","title":"Print a receipt","category":"receipts","steps":[{"screen":"rider-driver-arriving"},{"screen":"rider-trip-receipt"}],"replay":{"file":"flows/print-a-receipt.web.flow.yaml","digest":"sha256:0aefb43d0f5d91f8c6317591c652c0341b3c17ef8bab63b3c83fe1bc57644ffd"}}
+{"kind":"entry","app":"rider","screen":"rider-home"}
+{"kind":"capture","screen":"rider-home","revision":"7c3e1a9","variant":"light","image":{"ref":"artifacts/ui/records/7c3e1a9/web/rider-home.png","digest":"sha256:ceb56303a6b9b1ffcdf21f9ce93168248209e57da4d22fee91ea540987da6556","mediaType":"image/png","bytes":41989,"width":960,"height":600}}
+{"kind":"capture","screen":"rider-trip-receipt","revision":"7c3e1a9","variant":"light","image":{"ref":"artifacts/ui/records/7c3e1a9/web/rider-trip-receipt.png","digest":"sha256:d3e9a1fe9af4af5ddd3d8459e1bec80fee5d4cfba6bacfdec680c229dd6b94a4","mediaType":"image/png","bytes":43023,"width":960,"height":600}}

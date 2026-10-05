@@ -13,18 +13,11 @@ import (
 //
 // @implements req.appmap.d8386d6d4515
 func (composer *appMapComposer) describeFlows() {
-	flows := slices.Clone(composer.collected.flows)
-	if composer.current != nil {
-		flows = append(flows, composer.recordFlows(composer.current, appMapSpecsScope)...)
-	}
-	for _, id := range sortedKeys(composer.input.changeRecords) {
-		if record := composer.input.changeRecords[id].usable(); record != nil {
-			flows = append(flows, composer.recordFlows(record, ReviewScope{Kind: "change", ID: id})...)
-		}
-	}
+	flows := append(slices.Clone(composer.collected.flows), composer.allRecordFlows()...)
 	for index := range flows {
 		composer.completeFlow(&flows[index])
 	}
+	flows = composer.expandFlows(flows)
 	sort.SliceStable(flows, func(i, j int) bool {
 		left, right := flows[i], flows[j]
 		switch {
@@ -36,27 +29,124 @@ func (composer *appMapComposer) describeFlows() {
 			return left.Title < right.Title
 		case left.ID != right.ID:
 			return left.ID < right.ID
+		case scopeRank(left.Scope) != scopeRank(right.Scope):
+			return scopeRank(left.Scope) < scopeRank(right.Scope)
 		}
-		return scopeRank(left.Scope) < scopeRank(right.Scope)
+		return composer.targetRank(left.App, left.Target) < composer.targetRank(right.App, right.Target)
 	})
 	composer.flows = flows
+	composer.relateFlows()
 	for _, flow := range flows {
 		for _, step := range flow.Steps {
 			if screen := composer.index[step.Screen]; screen != nil {
 				screen.Flows = append(screen.Flows, AppMapScreenFlow{
-					Flow: flow.ID, Scope: flow.Scope,
-					Order: step.Order,
+					Flow: flow.ID, Scope: flow.Scope, Order: step.Order, Target: flow.Target,
 				})
 			}
 		}
 	}
 }
 
+// expandFlows gives every flow of an app that has targets its target: a flow
+// scope for one target and a recorded flow of a target's record keep it, and a
+// flow scope for no target applies to every target of the app and is listed
+// once for each. A flow of an app without targets names none.
+//
+// @implements req.appmap.f57827ccc6fe
+func (composer *appMapComposer) expandFlows(flows []AppMapFlow) []AppMapFlow {
+	expanded := make([]AppMapFlow, 0, len(flows))
+	for _, flow := range flows {
+		targets := composer.appTargets[flow.App]
+		switch {
+		case len(targets) == 0 && flow.App != "":
+			flow.Target = ""
+			expanded = append(expanded, flow)
+		case len(targets) > 0 && flow.Origin == flowOriginScope && !slices.Contains(targets, flow.Target):
+			for _, target := range targets {
+				flow.Target = target
+				expanded = append(expanded, flow)
+			}
+		default:
+			expanded = append(expanded, flow)
+		}
+	}
+	return expanded
+}
+
+// sameJourney tells whether two flows of one app on different targets are the
+// same journey: their first linked requirement or scenario is the same, or
+// neither links any and they are recorded flows with the same id.
+func sameJourney(left, right AppMapFlow) bool {
+	switch {
+	case left.Target == right.Target || left.App != right.App || left.Scope != right.Scope:
+		return false
+	case len(left.Behavior) > 0 && len(right.Behavior) > 0:
+		return left.Behavior[0].ID == right.Behavior[0].ID
+	}
+	return len(left.Behavior) == 0 && len(right.Behavior) == 0 && left.Origin == flowOriginRecord &&
+		right.Origin == flowOriginRecord && left.ID == right.ID
+}
+
+// relateFlows lists, on every flow of an app that has targets, its siblings:
+// the flows of the same journey on the other targets, and the spread of the
+// journey over the targets of the app.
+//
+// @implements req.appmap.f57827ccc6fe
+func (composer *appMapComposer) relateFlows() {
+	for index := range composer.flows {
+		flow := &composer.flows[index]
+		if flow.Target == "" {
+			continue
+		}
+		on := map[string]bool{flow.Target: true}
+		for _, other := range composer.flows {
+			if sameJourney(*flow, other) {
+				flow.Siblings = append(flow.Siblings, AppMapFlowSibling{
+					Flow: other.ID, Scope: other.Scope, Target: other.Target,
+				})
+				on[other.Target] = true
+			}
+		}
+		flow.Spread = spreadOf(composer.appTargets[flow.App], func(target string) bool { return on[target] })
+	}
+}
+
+// allRecordFlows lists the flows of every usable record: the current record
+// and the record of each target, and the records of each active change.
+func (composer *appMapComposer) allRecordFlows() []AppMapFlow {
+	flows := make([]AppMapFlow, 0)
+	if composer.current != nil {
+		flows = append(flows, composer.recordFlows(composer.current, appMapSpecsScope, "")...)
+	}
+	for _, target := range composer.targetOrder {
+		if record := composer.records[target]; record != nil {
+			flows = append(flows, composer.recordFlows(record, appMapSpecsScope, target)...)
+		}
+	}
+	changes := sortedKeys(composer.input.changeRecords)
+	for id := range composer.input.changeTargetRecords {
+		changes = appendUnique(changes, id)
+	}
+	slices.Sort(changes)
+	for _, id := range changes {
+		scope := ReviewScope{Kind: "change", ID: id}
+		if record := composer.input.changeRecords[id].usable(); record != nil {
+			flows = append(flows, composer.recordFlows(record, scope, "")...)
+		}
+		for _, target := range composer.targetOrder {
+			if record := composer.input.changeTargetRecords[id][target].usable(); record != nil {
+				flows = append(flows, composer.recordFlows(record, scope, target)...)
+			}
+		}
+	}
+	return flows
+}
+
 // recordFlows presents the flows of a record. A flow is a key journey when
 // an approved `journey` entry of the plan names it, a proposed journey when
 // an unapproved one does, and a recorded flow otherwise; the entry's linked
 // behavior, area, and category apply only once approved.
-func (composer *appMapComposer) recordFlows(record *appMapRecord, scope ReviewScope) []AppMapFlow {
+func (composer *appMapComposer) recordFlows(record *appMapRecord, scope ReviewScope, target string) []AppMapFlow {
 	flows := make([]AppMapFlow, 0, len(record.flows))
 	titles := make(map[string]string, len(record.screens))
 	for _, screen := range record.screens {
@@ -67,7 +157,7 @@ func (composer *appMapComposer) recordFlows(record *appMapRecord, scope ReviewSc
 			ID: recorded.ID, Origin: flowOriginRecord, Scope: scope, Title: recorded.Title,
 			Category: recorded.Category, Journey: journeyRecorded, Crosses: []string{}, Behavior: []AppMapBehavior{},
 			Steps: []AppMapStep{}, Removed: []AppMapRemovedStep{}, Recordings: []AppMapRecording{},
-			StepCount: len(recorded.Steps), Replayable: recorded.Replay != nil,
+			StepCount: len(recorded.Steps), Replayable: recorded.Replay != nil, Target: target,
 		}
 		for number, step := range recorded.Steps {
 			title := titles[step.Screen]
@@ -82,7 +172,11 @@ func (composer *appMapComposer) recordFlows(record *appMapRecord, scope ReviewSc
 		flow.Start, flow.End = recorded.Steps[0].Screen, recorded.Steps[len(recorded.Steps)-1].Screen
 		composer.applyJourney(&flow)
 		if scope.Kind == "specs" {
-			if replay, found := composer.input.replays[recorded.ID]; found {
+			replays := composer.input.replays
+			if target != "" {
+				replays = composer.input.targetReplays[target]
+			}
+			if replay, found := replays[recorded.ID]; found {
 				flow.Replay = &replay
 			}
 		}
@@ -95,7 +189,8 @@ func (composer *appMapComposer) recordFlows(record *appMapRecord, scope ReviewSc
 // the behavior, area, title, and category of an approved journey.
 func (composer *appMapComposer) applyJourney(flow *AppMapFlow) {
 	for _, planned := range composer.input.plan.entries {
-		if planned.entry.Kind != planKindJourney || planned.entry.ID != flow.ID {
+		if planned.entry.Kind != planKindJourney || planned.entry.ID != flow.ID ||
+			planned.entry.Target != "" && planned.entry.Target != flow.Target {
 			continue
 		}
 		if planned.state != planApproved {

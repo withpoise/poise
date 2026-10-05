@@ -43,6 +43,12 @@ type appMapInput struct {
 	routes        *appMapRoutes
 	replays       map[string]AppMapReplay
 	dependencies  []appMapDependency
+	// The records, stored route lists, and replay results of each target, and
+	// the records of each change by target.
+	targetRecords       map[string]recordLoad
+	changeTargetRecords map[string]map[string]recordLoad
+	targetRoutes        map[string]*appMapRoutes
+	targetReplays       map[string]map[string]AppMapReplay
 }
 
 // AppMapRequest is a request to compose the app map.
@@ -99,17 +105,21 @@ func loadAppMap(root string, files repoFiles) (appMapLoaded, error) {
 	}
 	input := appMapInput{
 		project: snapshot.Project, scopes: scopes, purposes: purposes, links: composition.specsLinks(),
-		dependencies: composition.dependencies, replays: readStoredReplays(composition.files, composition.root),
-		routes: readStoredRoutes(composition.files, composition.root),
+		dependencies: composition.dependencies, replays: readStoredReplays(composition.files, composition.root, ""),
+		routes: readStoredRoutes(composition.files, composition.root, ""),
 	}
 	input.catalog, input.refresh = readStoredCatalog(composition.files, composition.root)
 	input.plan = loadAppMapPlan(composition.files, composition.root, input.links)
-	input.record = loadAppMapRecord(composition.files, composition.root, appMapRecordFile)
+	input.record = loadAppMapRecord(composition.files, composition.root, appMapRecordFile, "")
+	input.targetRecords = loadTargetRecords(composition.files, composition.root, appMapRecordDir)
 	input.changeRecords = make(map[string]recordLoad)
+	input.changeTargetRecords = make(map[string]map[string]recordLoad)
 	changes := make([]appMapChange, 0, len(snapshot.Changes))
 	for _, change := range snapshot.Changes {
 		input.changeRecords[change.ID] = loadAppMapRecord(composition.files, composition.root,
-			"openspec/changes/"+change.ID+"/"+appMapRecordTail)
+			"openspec/changes/"+change.ID+"/"+appMapRecordTail, "")
+		input.changeTargetRecords[change.ID] = loadTargetRecords(composition.files, composition.root,
+			"openspec/changes/"+change.ID+"/"+appMapRecordTailDir)
 		changes = append(changes, appMapChange{
 			id: change.ID, stage: change.Stage, capabilities: composition.changeCapabilities(change.ID),
 		})
@@ -117,9 +127,17 @@ func loadAppMap(root string, files repoFiles) (appMapLoaded, error) {
 	input.identified, err = identifyApps(appMapAppsInput{
 		readmes: folderPurposes(snapshot.Folders), specs: capabilityPaths(snapshot.Capabilities),
 		purposes: purposes, changes: changes, config: composition.base.ui.appsConfig(), plan: input.plan.appEntries(),
+		specTargets: composition.specTargets(changes),
 	})
 	if err != nil {
 		return appMapLoaded{}, err
+	}
+	input.targetRoutes, input.targetReplays = make(map[string]*appMapRoutes), make(map[string]map[string]AppMapReplay)
+	for _, app := range input.identified.apps {
+		for _, target := range app.targets {
+			input.targetRoutes[target.name] = readStoredRoutes(composition.files, composition.root, target.name)
+			input.targetReplays[target.name] = readStoredReplays(composition.files, composition.root, target.name)
+		}
 	}
 	appMap := composeAppMap(input)
 	revision, dirty := gitStateFrom(composition.files, composition.root)
@@ -128,6 +146,48 @@ func loadAppMap(root string, files repoFiles) (appMapLoaded, error) {
 	}
 	appMap.Repository.Dirty = dirty
 	return appMapLoaded{appMap: appMap, scopes: scopes, base: composition.base, input: input}, nil
+}
+
+// specTargets lists the `targets` of the first-line annotation of every
+// specification that declares some, without the targets that only prove
+// behavior and the names the project does not configure: the current
+// specifications in path order, then the delta specification of each active
+// change by change ID and path.
+//
+// @implements req.appmap.e8b4de34b53e
+func (composition *projectComposition) specTargets(changes []appMapChange) []appMapSpecTargets {
+	listed := make([]appMapSpecTargets, 0)
+	read := func(scope verificationScope) {
+		files := scope.spec().SpecFiles(composition.root, scope)
+		slices.Sort(files)
+		for _, file := range files {
+			// The composition has read every specification already and failed on one it cannot read.
+			content, _ := composition.files.readFile(file)
+			names := make([]string, 0)
+			for _, name := range classifyAnnotation(file, string(content)).result().Targets {
+				if composition.base.targets.configured(name) && !composition.base.targets.evidenceOnly(name) {
+					names = append(names, name)
+				}
+			}
+			if len(names) > 0 {
+				listed = append(listed, appMapSpecTargets{
+					path: capabilityOf(repositoryPath(composition.root, file)), targets: names,
+				})
+			}
+		}
+	}
+	read(composition.base)
+	ids := make([]string, 0, len(changes))
+	for _, change := range changes {
+		ids = append(ids, change.id)
+	}
+	slices.Sort(ids)
+	for _, id := range ids {
+		scope := composition.base
+		scope.currentSpecs, scope.changeID = false, id
+		read(scope)
+	}
+	return listed
 }
 
 // folderPurposes lists the folders with a README and their purposes.
@@ -247,6 +307,13 @@ type appMapComposer struct {
 	flows     []AppMapFlow
 	edges     []AppMapEdge
 	current   *appMapRecord
+	// The targets of the apps that have some: the targets of each app, all
+	// targets in the map's order, the usable current record of each target,
+	// and the edges of each target's record.
+	appTargets  map[string][]string
+	targetOrder []string
+	records     map[string]*appMapRecord
+	targetEdges map[string][]AppMapEdge
 }
 
 // composeAppMap composes the map from loaded scopes and everything stored
@@ -260,27 +327,28 @@ func composeAppMap(input appMapInput) ProjectAppMapV1 {
 	for index, app := range composer.apps {
 		composer.appRank[app.id] = index
 	}
+	composer.prepareTargets()
 	composer.describeScreens()
 	composer.describeFlows()
-	composer.edges = composeEdges(composer.current, composer.appOf)
-	attachFlows(composer.edges, composer.flowsOf(appMapSpecsScope))
-	attachScreenEdges(composer.screens, composer.edges)
+	composer.composeAllEdges()
 	skeletons := composer.skeletons()
 	overlays := composeOverlays(overlayContext{
 		input: input, collected: composer.collected, screens: composer.screens, appOf: composer.appOf,
 		apps: composer.apps, flows: composer.flows, current: composer.current, skeletons: skeletons,
-		entries: composer.entries,
+		entries: composer.entries, composer: composer,
 	})
 	skeletonList := make([]AppMapSkeleton, 0, len(skeletons))
 	for _, app := range composer.apps {
-		if skeleton := skeletons[app.id]; skeleton != nil {
-			skeletonList = append(skeletonList, *skeleton)
+		for _, target := range composer.skeletonTargets(app.id) {
+			if skeleton := skeletons[laneKey(app.id, target)]; skeleton != nil {
+				skeletonList = append(skeletonList, *skeleton)
+			}
 		}
 	}
 	appMap := ProjectAppMapV1{
-		SchemaVersion: appMapSchemaVersion, Project: input.project, Record: appMapRecordState(input.record),
+		SchemaVersion: appMapSchemaVersion, Project: input.project, Record: composer.recordState(),
 		Catalog: appMapCatalog(input), Apps: composer.appList(), Shared: composer.sharedList(),
-		Flows: composer.flows, Screens: composer.screens, Edges: composer.edges, Skeletons: skeletonList,
+		Flows: composer.flows, Screens: composer.screens, Edges: composer.allEdges(), Skeletons: skeletonList,
 		Components: composer.collected.components, Elements: composer.elementInventory(), Overlays: overlays,
 		Gaps: composer.gaps(),
 	}
@@ -306,6 +374,9 @@ func (composer *appMapComposer) describeScreens() {
 		composer.appOf[screens[index].Key] = screens[index].App
 		screens[index].Flows = []AppMapScreenFlow{}
 		composer.attachRecord(&screens[index])
+		if composer.targeted(screens[index].App) {
+			composer.describeSides(&screens[index])
+		}
 	}
 	sort.SliceStable(screens, func(i, j int) bool {
 		left, right := screens[i], screens[j]
@@ -343,7 +414,9 @@ func (composer *appMapComposer) rankOf(app string) int {
 func (composer *appMapComposer) attachRecord(screen *AppMapScreen) {
 	screen.States, screen.RecordedCaptures = []AppMapState{}, []AppMapRecordedCapture{}
 	record := composer.current
-	if record == nil {
+	// A screen of an app that has targets is recorded by each target apart,
+	// so the untargeted record says nothing of it.
+	if record == nil || composer.targeted(screen.App) {
 		return
 	}
 	for _, recorded := range record.screens {
@@ -365,26 +438,32 @@ func (composer *appMapComposer) attachRecord(screen *AppMapScreen) {
 	screen.RecordedCaptures = recordedCaptures(record, screen.Key, appMapSpecsScope)
 }
 
-// flowsOf lists the flows of one project scope in the composer's order.
-func (composer *appMapComposer) flowsOf(scope ReviewScope) []AppMapFlow {
+// flowsOf lists the flows of one project scope on a target, or on none, in the
+// composer's order.
+func (composer *appMapComposer) flowsOf(scope ReviewScope, target string) []AppMapFlow {
 	flows := make([]AppMapFlow, 0)
 	for _, flow := range composer.flows {
-		if flow.Scope == scope {
+		if flow.Scope == scope && flow.Target == target {
 			flows = append(flows, flow)
 		}
 	}
 	return flows
 }
 
-// entries is the entry input of an app: the entries of the current record and
-// the entries of the plan, approved and proposed.
-func (composer *appMapComposer) entries(app string) appMapEntryInput {
+// entries is the entry input of an app on a target, or of an untargeted app:
+// the entries of the current record, which is the target's, and the entries of
+// the plan, approved and proposed, that name the target.
+func (composer *appMapComposer) entries(app, target string) appMapEntryInput {
 	entries := appMapEntryInput{}
-	if composer.current != nil {
-		entries.recorded = recordedEntries(composer.current, app)
+	record := composer.current
+	if target != "" {
+		record = composer.records[target]
+	}
+	if record != nil {
+		entries.recorded = recordedEntries(record, app)
 	}
 	for _, planned := range composer.input.plan.entries {
-		if planned.entry.Kind != planKindEntry || planned.entry.App != app {
+		if planned.entry.Kind != planKindEntry || planned.entry.App != app || planned.entry.Target != target {
 			continue
 		}
 		if planned.state == planApproved {
@@ -396,31 +475,69 @@ func (composer *appMapComposer) entries(app string) appMapEntryInput {
 	return entries
 }
 
-// skeletons composes the skeleton of every app that has a screen.
+// skeletonTargets lists the targets an app has a skeleton on: its targets, or
+// none for an app without.
+func (composer *appMapComposer) skeletonTargets(app string) []string {
+	if composer.targeted(app) {
+		return composer.appTargets[app]
+	}
+	return []string{""}
+}
+
+// skeletons composes the skeleton of every app that has a screen, and for an
+// app that has targets, of every target of it that has a screen: the app's
+// screens that the target specifies or records, with the edges and entries of
+// the target's record.
+//
+// @implements req.appmap.cc141a6eab11
 func (composer *appMapComposer) skeletons() map[string]*AppMapSkeleton {
 	skeletons := make(map[string]*AppMapSkeleton)
 	for _, app := range composer.apps {
-		screens := make([]string, 0)
-		for _, screen := range composer.screens {
-			if screen.App == app.id {
-				screens = append(screens, screen.Key)
+		for _, target := range composer.skeletonTargets(app.id) {
+			screens := make([]string, 0)
+			for _, screen := range composer.screens {
+				if screen.App == app.id && screen.on(target) {
+					screens = append(screens, screen.Key)
+				}
 			}
-		}
-		flows := make([]AppMapFlow, 0)
-		for _, flow := range composer.flowsOf(appMapSpecsScope) {
-			if flow.App == app.id {
-				flows = append(flows, flow)
+			flows := make([]AppMapFlow, 0)
+			for _, flow := range composer.flowsOf(appMapSpecsScope, target) {
+				if flow.App == app.id {
+					flows = append(flows, flow)
+				}
 			}
+			skeletons[laneKey(app.id, target)] = composeSkeleton(skeletonInput{
+				app: app.id, target: target, unrecorded: target != "" && composer.records[target] == nil,
+				screens: screens, edges: composer.edgesOf(target),
+				appOf: composer.appOf, entries: composer.entries(app.id, target), flows: flows,
+			})
 		}
-		skeletons[app.id] = composeSkeleton(skeletonInput{
-			app: app.id, screens: screens, edges: composer.edges, appOf: composer.appOf,
-			entries: composer.entries(app.id), flows: flows,
-		})
 	}
 	return skeletons
 }
 
-// appMapRecordState is the state of the current record for the map.
+// on tells whether a screen belongs on a target: every screen belongs on no
+// target, and a screen of an app that has targets belongs on the targets that
+// specify or record it.
+func (screen AppMapScreen) on(target string) bool {
+	return target == "" || slices.ContainsFunc(screen.Targets, func(side AppMapScreenSide) bool {
+		return side.Target == target
+	})
+}
+
+// recordState is the state of the current record for the map, with the state
+// of the record of each target of the apps.
+func (composer *appMapComposer) recordState() AppMapRecordState {
+	state := appMapRecordState(composer.input.record)
+	for _, target := range composer.targetOrder {
+		listed := appMapRecordState(composer.input.targetRecords[target])
+		listed.Target = target
+		state.Targets = append(state.Targets, listed)
+	}
+	return state
+}
+
+// appMapRecordState is the state of one record for the map.
 func appMapRecordState(load recordLoad) AppMapRecordState {
 	state := AppMapRecordState{State: choose(load.state != "", load.state, recordAbsent)}
 	if load.state == recordInvalid {
@@ -516,9 +633,37 @@ func (composer *appMapComposer) appList() []AppMapApp {
 			listed.Areas = append(listed.Areas, *areas[path])
 		}
 		listed.FrontEnd = listed.Counts.Screens+listed.Counts.Flows > 0
+		listed.Targets = composer.appTargetList(app)
 		apps = append(apps, listed)
 	}
 	return apps
+}
+
+// appTargetList lists the targets of an app with the sources that name them,
+// the state of their records, and the numbers of the app's screens, flows, and
+// edges on each.
+//
+// @implements req.appmap.e8b4de34b53e
+func (composer *appMapComposer) appTargetList(app appMapAppDef) []AppMapAppTarget {
+	var listed []AppMapAppTarget
+	for _, target := range app.targets {
+		entry := AppMapAppTarget{
+			Name: target.name, Source: target.source,
+			Record: appMapRecordState(composer.input.targetRecords[target.name]),
+		}
+		entry.Record.Target = target.name
+		for _, screen := range composer.screensOf(app.id) {
+			entry.Screens += boolCount(screen.on(target.name))
+		}
+		for _, flow := range composer.flowsOfApp(app.id) {
+			entry.Flows += boolCount(flow.Target == target.name)
+		}
+		for _, edge := range composer.targetEdges[target.name] {
+			entry.Edges += boolCount(edge.App == app.id)
+		}
+		listed = append(listed, entry)
+	}
+	return listed
 }
 
 // screensOf lists the screens of an app in the map's order.
@@ -631,7 +776,13 @@ func appMapTotals(appMap ProjectAppMapV1) AppMapTotals {
 		Components: len(appMap.Components), Edges: len(appMap.Edges), Overlays: len(appMap.Overlays),
 		Gaps: len(appMap.Gaps), GapsByKind: map[string]int{},
 	}
-	for _, kind := range appMapGapKinds {
+	kinds := appMapGapKinds
+	if len(appMap.Record.Targets) == 0 {
+		kinds = slices.DeleteFunc(slices.Clone(kinds), func(kind string) bool {
+			return slices.Contains(appMapTargetGapKinds, kind)
+		})
+	}
+	for _, kind := range kinds {
 		totals.GapsByKind[kind] = 0
 	}
 	for _, gap := range appMap.Gaps {

@@ -91,6 +91,9 @@ type UiAdapterRequestV1 struct {
 	Sources []UiCatalogSource `json:"sources,omitempty"`
 	// Flow is the recorded flow to replay, only in a replay request.
 	Flow *UiRequestFlow `json:"flow,omitempty"`
+	// Target is the target a routes or replay request is for, when the
+	// project's apps have targets.
+	Target string `json:"target,omitempty"`
 }
 
 // uiProcess is one adapter invocation.

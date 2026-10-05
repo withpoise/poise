@@ -23,6 +23,15 @@ type UiProviderConfig struct {
 // run without a shell.
 type UiAdapterConfig struct {
 	Command []string `json:"command"`
+	// Targets name another program for a target, which receives the requests
+	// that name it.
+	Targets map[string]UiTargetCommand `json:"targets,omitempty"`
+}
+
+// UiTargetCommand is the program of one target: an argument list run without
+// a shell.
+type UiTargetCommand struct {
+	Command []string `json:"command"`
 }
 
 // UiLimits bounds the media metadata a result manifest may declare. Zero
@@ -45,6 +54,8 @@ type UiDesignCoverageConfig struct {
 // argument list run without a shell.
 type UiReplayConfig struct {
 	Command []string `json:"command"`
+	// Targets name another flow runner for a target.
+	Targets map[string]UiTargetCommand `json:"targets,omitempty"`
 }
 
 // UiConfig is the optional ui object of stele.config.json.
@@ -80,7 +91,7 @@ var uiTokenPattern = targetNamePattern
 // malformed object stops every command before it runs.
 //
 // @implements req.uiverification.47104febc6fc
-func parseUIConfig(raw json.RawMessage) (*UiConfig, error) {
+func parseUIConfig(raw json.RawMessage, targets *projectTargets) (*UiConfig, error) {
 	if len(raw) == 0 {
 		return nil, nil
 	}
@@ -90,7 +101,7 @@ func parseUIConfig(raw json.RawMessage) (*UiConfig, error) {
 	if err := decoder.Decode(&config); err != nil {
 		return nil, uiConfigError(strings.TrimPrefix(err.Error(), "json: "))
 	}
-	if problem := uiConfigProblem(config); problem != "" {
+	if problem := uiConfigProblem(config, targets); problem != "" {
 		return nil, uiConfigError(problem)
 	}
 	return &config, nil
@@ -101,7 +112,7 @@ func uiConfigError(problem string) error {
 }
 
 // uiConfigProblem explains why a decoded ui object is invalid, or returns "".
-func uiConfigProblem(config UiConfig) string {
+func uiConfigProblem(config UiConfig, targets *projectTargets) string {
 	names := make([]string, 0, len(config.Providers))
 	for name := range config.Providers {
 		names = append(names, name)
@@ -112,25 +123,57 @@ func uiConfigProblem(config UiConfig) string {
 			return problem
 		}
 	}
-	if adapter := config.Adapter; adapter != nil &&
-		(len(adapter.Command) == 0 || strings.TrimSpace(adapter.Command[0]) == "") {
-		return "adapter.command must list the program and its arguments"
+	if adapter := config.Adapter; adapter != nil {
+		if problem := uiProgramProblem("adapter", adapter.Command, adapter.Targets, targets); problem != "" {
+			return problem
+		}
 	}
 	if coverage := config.DesignCoverage; coverage != nil && coverage.Missing != "" &&
 		!contains(uiCoveragePolicies, coverage.Missing) {
 		return fmt.Sprintf("ui.designCoverage.missing must be required or optional, not %q", coverage.Missing)
 	}
-	if replay := config.Replay; replay != nil && (len(replay.Command) == 0 ||
-		strings.TrimSpace(replay.Command[0]) == "") {
-		return "replay.command must list the program and its arguments"
+	if replay := config.Replay; replay != nil {
+		if problem := uiProgramProblem("replay", replay.Command, replay.Targets, targets); problem != "" {
+			return problem
+		}
 	}
 	if config.Apps != nil {
-		if problem := appsConfigProblem(*config.Apps); problem != "" {
+		if problem := appsConfigProblem(*config.Apps, targets); problem != "" {
 			return problem
 		}
 	}
 	if config.Limits != nil {
 		return uiLimitsProblem(*config.Limits)
+	}
+	return ""
+}
+
+// uiProgramProblem explains why the program of ui.adapter or ui.replay is
+// invalid, or returns "": the single command lists a program, unless the
+// object names a program for targets instead, and each target entry names a
+// configured target and lists a program.
+//
+// @implements req.appmap.493fb91589ef
+func uiProgramProblem(object string, command []string, perTarget map[string]UiTargetCommand,
+	targets *projectTargets,
+) string {
+	if len(command) == 0 && len(perTarget) == 0 || len(command) > 0 && strings.TrimSpace(command[0]) == "" {
+		return object + ".command must list the program and its arguments"
+	}
+	names := make([]string, 0, len(perTarget))
+	for name := range perTarget {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	for _, name := range names {
+		entry := fmt.Sprintf("%s.targets.%s", object, name)
+		switch {
+		case !targets.configured(name):
+			return fmt.Sprintf("%s names a target that stele.config.json does not configure (configured targets: %s)",
+				entry, targets.list())
+		case len(perTarget[name].Command) == 0 || strings.TrimSpace(perTarget[name].Command[0]) == "":
+			return entry + ".command must list the program and its arguments"
+		}
 	}
 	return ""
 }
@@ -205,6 +248,17 @@ func (config *UiConfig) command() []string {
 	return config.Adapter.Command
 }
 
+// targetCommand returns the adapter command that serves a target: the
+// target's own program, else the single command.
+func (config *UiConfig) targetCommand(target string) []string {
+	if config != nil && config.Adapter != nil {
+		if own, found := config.Adapter.Targets[target]; found {
+			return own.Command
+		}
+	}
+	return config.command()
+}
+
 // appsConfig returns the ui.apps object, or nil.
 func (config *UiConfig) appsConfig() *UiAppsConfig {
 	if config == nil {
@@ -219,6 +273,17 @@ func (config *UiConfig) replayCommand() []string {
 		return nil
 	}
 	return config.Replay.Command
+}
+
+// targetReplayCommand returns the flow runner that serves a target: the
+// target's own program, else the single command.
+func (config *UiConfig) targetReplayCommand(target string) []string {
+	if config != nil && config.Replay != nil {
+		if own, found := config.Replay.Targets[target]; found {
+			return own.Command
+		}
+	}
+	return config.replayCommand()
 }
 
 // provider returns a declared provider.

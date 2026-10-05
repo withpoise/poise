@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -152,7 +153,7 @@ func loadFromText(t *testing.T, text string) recordLoad {
 	t.Helper()
 	root := t.TempDir()
 	writeFixture(t, root, appMapRecordFile, text)
-	return loadAppMapRecord(diskFiles{}, root, appMapRecordFile)
+	return loadAppMapRecord(diskFiles{}, root, appMapRecordFile, "")
 }
 
 func TestAppMapRecordParsingRejectsEveryMalformedLine(t *testing.T) {
@@ -336,7 +337,7 @@ func TestAppMapRecordNormalizationIsIdempotent(t *testing.T) {
 		`{"kind":"screen","id":"a","title":"A"}`,
 	}, "\n")
 	writeFixture(t, root, appMapRecordFile, scrambled)
-	changed, problems, err := normalizeAppMapRecord(root, appMapRecordFile)
+	changed, problems, err := normalizeAppMapRecord(root, appMapRecordFile, "")
 	if err != nil || len(problems) != 0 || changed != 4 {
 		t.Fatalf("first run = %d %v %v", changed, problems, err)
 	}
@@ -344,7 +345,7 @@ func TestAppMapRecordNormalizationIsIdempotent(t *testing.T) {
 	if string(content) != canonical {
 		t.Fatalf("normalized = %q", content)
 	}
-	changed, problems, err = normalizeAppMapRecord(root, appMapRecordFile)
+	changed, problems, err = normalizeAppMapRecord(root, appMapRecordFile, "")
 	again, _ := os.ReadFile(filepath.Join(root, appMapRecordFile))
 	if err != nil || len(problems) != 0 || changed != 0 || string(again) != canonical {
 		t.Fatalf("second run = %d %v %v", changed, problems, err)
@@ -352,29 +353,29 @@ func TestAppMapRecordNormalizationIsIdempotent(t *testing.T) {
 	// A record with a problem normalizing cannot repair is left alone.
 	broken := canonical + `{"kind":"edge","from":"a","to":"nowhere","action":{"kind":"tap"}}` + "\n"
 	writeFixture(t, root, appMapRecordFile, broken)
-	changed, problems, err = normalizeAppMapRecord(root, appMapRecordFile)
+	changed, problems, err = normalizeAppMapRecord(root, appMapRecordFile, "")
 	left, _ := os.ReadFile(filepath.Join(root, appMapRecordFile))
 	if err != nil || changed != 0 || len(problems) != 1 || string(left) != broken {
 		t.Fatalf("broken run = %d %v %v", changed, problems, err)
 	}
-	if _, _, err := normalizeAppMapRecord(root, "openspec/missing.jsonl"); !errors.Is(err, os.ErrNotExist) {
+	if _, _, err := normalizeAppMapRecord(root, "openspec/missing.jsonl", ""); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("missing record = %v", err)
 	}
 }
 
 func TestAppMapRecordLoadingDistinguishesAbsentUnreadableAndInvalid(t *testing.T) {
 	root := t.TempDir()
-	if load := loadAppMapRecord(diskFiles{}, root, appMapRecordFile); load.state != recordAbsent ||
+	if load := loadAppMapRecord(diskFiles{}, root, appMapRecordFile, ""); load.state != recordAbsent ||
 		load.usable() != nil {
 		t.Fatalf("absent = %#v", load)
 	}
 	writeFixture(t, root, appMapRecordFile, sampleRecord())
-	if load := loadAppMapRecord(diskFiles{}, root, appMapRecordFile); load.state != recordRecorded ||
+	if load := loadAppMapRecord(diskFiles{}, root, appMapRecordFile, ""); load.state != recordRecorded ||
 		load.usable() == nil {
 		t.Fatalf("recorded = %#v", load)
 	}
 	unreadable := failingFiles{repoFiles: diskFiles{}, suffix: "record.jsonl", reads: new(int)}
-	if load := loadAppMapRecord(unreadable, root, appMapRecordFile); load.state != recordInvalid ||
+	if load := loadAppMapRecord(unreadable, root, appMapRecordFile, ""); load.state != recordInvalid ||
 		!strings.Contains(load.problems[0].Message, "cannot be read") {
 		t.Fatalf("unreadable = %#v", load)
 	}
@@ -384,5 +385,199 @@ func TestAppMapRecordLoadingDistinguishesAbsentUnreadableAndInvalid(t *testing.T
 	if recordPathProblem("a/b.tsx") != "" || recordPathProblem("a//b") == "" || recordPathProblem("") == "" ||
 		recordPathProblem("https://x/y") == "" || recordPathProblem("a\\b") == "" {
 		t.Fatal("record paths")
+	}
+}
+
+// targetHeaderOf is the header of a target record.
+func targetHeaderOf(target, revision string) recordHeader {
+	head := header()
+	head.Target, head.Revision = target, revision
+	return head
+}
+
+// @verifies scn.appmap.c3ba56ebf668.unit
+func TestTheMapReadsTheRecordsOfTwoTargetsApart(t *testing.T) {
+	scopeA, scopeB := targetScope("ui.rider.0a1b2c3d4e5f", "flow", "a"), targetScope("ui.rider.1b2c3d4e5f6a", "flow",
+		"b")
+	specs := specsOf(targetState(scopeA, targetMemberOf("k", "k", 1), targetMemberOf("l", "l", 2)),
+		targetState(scopeB, targetMemberOf("k", "k", 1), targetMemberOf("m", "m", 2)))
+	recordA := targetRecordOf(t, "a", screenEntry("k", "K"), screenEntry("l", "L"), edgeEntry("k", "l", "tap", "go"),
+		flowEntry("walk", "", RecordStep{Screen: "k"}, RecordStep{Screen: "l"}),
+		recordEntry{Kind: "entry", App: "rider", Screen: "l"})
+	recordA.record.header.Revision, recordA.record.header.Explorer = "4f2a9c1", "web explorer"
+	recordB := targetRecordOf(t, "b", screenEntry("k", "K"), screenEntry("m", "M"), edgeEntry("k", "m", "swipe", ""),
+		edgeEntry("m", "k", "back", ""), flowEntry("walk", "", RecordStep{Screen: "k"}, RecordStep{Screen: "m"}),
+		recordEntry{Kind: "entry", App: "rider", Screen: "k"})
+	recordB.record.header.Revision, recordB.record.header.Explorer = "91d03be", "mobile explorer"
+	appMap := composeTargets(t, []appMapScope{specs}, map[string]recordLoad{"a": recordA, "b": recordB}, "a", "b")
+	// The map states the record of each target with its revision and explorer.
+	if got := appMap.Record.Targets; len(got) != 2 || got[0].Target != "a" || got[0].Revision != "4f2a9c1" ||
+		got[0].Explorer != "web explorer" || got[1].Target != "b" || got[1].Explorer != "mobile explorer" ||
+		got[1].Edges != 2 || got[0].Screens != 2 || appMap.Record.State != recordAbsent {
+		t.Fatalf("record states = %#v", got)
+	}
+	rider := appOfMap(t, appMap, "rider")
+	if a, b := rider.Targets[0], rider.Targets[1]; a.Record.State != recordRecorded || a.Screens != 2 ||
+		a.Flows != 2 || a.Edges != 1 || b.Screens != 2 || b.Edges != 2 || b.Record.Explorer != "mobile explorer" {
+		t.Fatalf("app targets = %#v", rider.Targets)
+	}
+	// The screen both records name is one screen with a side for each.
+	count := 0
+	for _, screen := range appMap.Screens {
+		count += boolCount(screen.Key == "k")
+	}
+	if count != 1 || len(screenOf(t, appMap, "k").Targets) != 2 {
+		t.Fatalf("screens = %v", screenKeys(appMap))
+	}
+	// Each target's edges, flows, and entries are its own.
+	edges := make([]string, 0)
+	for _, edge := range appMap.Edges {
+		edges = append(edges, edge.Target+":"+edge.Key)
+	}
+	if !slices.Equal(edges, []string{"a:k > l : tap go", "b:k > m : swipe", "b:m > k : back"}) {
+		t.Fatalf("edges = %v", edges)
+	}
+	flows := make([]string, 0)
+	for _, flow := range appMap.Flows {
+		if flow.Origin == flowOriginRecord {
+			flows = append(flows, flow.Target+":"+flow.ID)
+		}
+	}
+	if !slices.Equal(flows, []string{"a:walk", "b:walk"}) {
+		t.Fatalf("flows = %v", flows)
+	}
+	entries := make([]string, 0)
+	for _, skeleton := range appMap.Skeletons {
+		if skeleton.App == "rider" {
+			entries = append(entries, skeleton.Target+":"+skeleton.Entries[0].Screen)
+		}
+	}
+	if !slices.Equal(entries, []string{"a:l", "b:k"}) {
+		t.Fatalf("entries = %v", entries)
+	}
+}
+
+func TestTargetRecordsAreFoundByTheirFileNames(t *testing.T) {
+	root := t.TempDir()
+	writeFixture(t, root, appMapRecordDir+"/record.jsonl", jsonlOf(header()))
+	writeFixture(t, root, appMapRecordDir+"/record.a.jsonl", jsonlOf(targetHeaderOf("a", "1")))
+	writeFixture(t, root, appMapRecordDir+"/record.b.c.jsonl", jsonlOf(targetHeaderOf("b.c", "1")))
+	writeFixture(t, root, appMapRecordDir+"/record..jsonl", "")
+	writeFixture(t, root, appMapRecordDir+"/notes.jsonl", "")
+	writeFixture(t, root, appMapRecordDir+"/plan.json", "{}")
+	loads := loadTargetRecords(diskFiles{}, root, appMapRecordDir)
+	if got := sortedKeys(loads); !slices.Equal(got, []string{"a", "b.c"}) || loads["a"].state != recordRecorded ||
+		loads["a"].target != "a" || loads["a"].path != appMapRecordDir+"/record.a.jsonl" {
+		t.Fatalf("loads = %v %#v", got, loads["a"])
+	}
+	if len(loadTargetRecords(diskFiles{}, root, "openspec/missing")) != 0 {
+		t.Fatal("a missing folder has target records")
+	}
+	if name := targetRecordName("web"); name != "record.web.jsonl" {
+		t.Fatal(name)
+	}
+}
+
+// @verifies scn.appmap.c1c680e38069.unit
+func TestATargetRecordThatNamesAnotherTargetIsInvalid(t *testing.T) {
+	root := targetProject(t)
+	writeFixture(t, root, appMapRecordDir+"/record.a.jsonl", jsonlOf(targetHeaderOf("b", "1"), screenEntry("k", "K")))
+	writeFixture(t, root, appMapRecordDir+"/record.b.jsonl", jsonlOf(targetHeaderOf("b", "2"), screenEntry("k", "K")))
+	writeFixture(t, root, appMapRecordDir+"/record.jsonl", jsonlOf(targetHeaderOf("a", "3")))
+	report := checkOf(t, root)
+	found := make([]string, 0)
+	for _, finding := range report.Findings {
+		if finding.Code == findingRecordInvalid {
+			found = append(found, finding.Target+" "+finding.Message)
+		}
+	}
+	slices.Sort(found)
+	want := []string{
+		appMapRecordDir + "/record.a.jsonl:1 (target a) the header names the target b, " +
+			"but the file is the record of the target a",
+		appMapRecordDir + "/record.jsonl:1 the header names the target a, which only record.<target>.jsonl may do",
+	}
+	if !slices.Equal(found, want) {
+		t.Fatalf("findings = %q", found)
+	}
+	appMap, err := ComposeAppMap(root, AppMapRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	first := appOfMap(t, appMap, "first")
+	if a, b := first.Targets[0], first.Targets[1]; a.Record.State != recordInvalid ||
+		!strings.Contains(a.Record.Problem, "the header names the target b") || b.Record.State != recordRecorded {
+		t.Fatalf("targets = %#v", first.Targets)
+	}
+	if appMap.Record.State != recordInvalid {
+		t.Fatalf("record = %#v", appMap.Record)
+	}
+	// A header with no target in a target record is as wrong.
+	writeFixture(t, root, appMapRecordDir+"/record.a.jsonl", jsonlOf(header()))
+	if load := loadAppMapRecord(diskFiles{}, root, appMapRecordDir+"/record.a.jsonl",
+		"a"); load.state != recordInvalid ||
+		!strings.Contains(load.problems[0].Message, "the header names no target") {
+		t.Fatalf("load = %#v", load)
+	}
+	// A record with another problem keeps its problems in the order of their lines.
+	if _, problems := parseAppMapRecordFor([]byte(jsonlOf(targetHeaderOf("b", "1"), screenEntry("z", "Z"),
+		screenEntry("a", "A"))), "a"); len(problems) != 2 || problems[0].Line != 1 || problems[1].Line != 3 {
+		t.Fatalf("problems = %v", problems)
+	}
+	// A record without a header has the problem of having none and no more.
+	if _, problems := parseAppMapRecordFor([]byte(jsonlOf(screenEntry("k", "K"))), "a"); len(problems) != 1 {
+		t.Fatalf("problems = %v", problems)
+	}
+}
+
+// @verifies scn.appmap.41899aa07304.unit
+func TestNormalizingOneTargetLeavesTheOtherByteIdentical(t *testing.T) {
+	root := targetProject(t)
+	scrambled := strings.Join([]string{
+		`{"kind":"screen","id":"b","title":"B"}`,
+		`{"kind":"header","schemaVersion":1,"revision":"1","explorer":"e","target":"a"}`,
+		`{"kind":"screen","id":"a","title":"A"}`,
+	}, "\n") + "\n"
+	other := strings.Join([]string{
+		`{"kind":"screen","id":"z","title":"Z"}`,
+		`{"kind":"header","schemaVersion":1,"revision":"1","explorer":"e","target":"b"}`,
+	}, "\n") + "\n"
+	writeFixture(t, root, appMapRecordDir+"/record.a.jsonl", scrambled)
+	writeFixture(t, root, appMapRecordDir+"/record.b.jsonl", other)
+	code, stdout, stderr := runCommand(t, "ui", "map", "normalize", "--target", "a", "--root", root)
+	if code != 0 || stderr != "" || !strings.Contains(stdout,
+		"Normalized "+appMapRecordDir+"/record.a.jsonl: 3 lines") {
+		t.Fatalf("first run = %d\n%s%s", code, stdout, stderr)
+	}
+	got, _ := os.ReadFile(filepath.Join(root, appMapRecordDir, "record.a.jsonl"))
+	untouched, _ := os.ReadFile(filepath.Join(root, appMapRecordDir, "record.b.jsonl"))
+	if !strings.HasSuffix(string(got), `"title":"B"}`+"\n") || strings.Index(string(got), "header") > 20 ||
+		string(untouched) != other {
+		t.Fatalf("a = %q\nb = %q", got, untouched)
+	}
+	// A second run, and a run for both targets, leave a canonical record as it is.
+	for _, arguments := range [][]string{{"--target", "a"}, {"--target", "a", "--target", "b"}} {
+		args := append([]string{"ui", "map", "normalize", "--root", root}, arguments...)
+		if code, stdout, _ := runCommand(t, args...); code != 0 {
+			t.Fatalf("run %v = %d\n%s", arguments, code, stdout)
+		}
+	}
+	again, _ := os.ReadFile(filepath.Join(root, appMapRecordDir, "record.a.jsonl"))
+	if string(again) != string(got) {
+		t.Fatal("a canonical record changed")
+	}
+	// Without a target the record of the project is the one, and a target without a record is an error.
+	if code, _, _ := runCommand(t, "ui", "map", "normalize", "--root", root); code != 2 {
+		t.Fatalf("no project record = %d", code)
+	}
+	if code, _, stderr := runCommand(t, "ui", "map", "normalize", "--target", "c", "--root", root); code != 2 {
+		t.Fatalf("a target without a record = %d %s", code, stderr)
+	}
+	// A record normalizing cannot repair is reported and the exit code is 1.
+	writeFixture(t, root, appMapRecordDir+"/record.b.jsonl",
+		other+`{"kind":"edge","from":"z","to":"q","action":{"kind":"tap"}}`+"\n")
+	if code, stdout, _ := runCommand(t, "ui", "map", "normalize", "--target", "b", "--root", root); code != 1 ||
+		!strings.Contains(stdout, "cannot be normalized") {
+		t.Fatalf("broken = %d %s", code, stdout)
 	}
 }

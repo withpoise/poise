@@ -332,7 +332,7 @@ func TestCommittedAppMapFixtureIsCurrent(t *testing.T) {
 		t.Fatal(err)
 	}
 	committed, err := os.ReadFile(filepath.Join(directory, "app-map.json"))
-	if err != nil || len(first) != 1 || !bytes.Equal(first["app-map.json"], committed) ||
+	if err != nil || len(first) != 2 || !bytes.Equal(first["app-map.json"], committed) ||
 		!bytes.Equal(second["app-map.json"], committed) {
 		t.Fatalf("the generator does not reproduce the committed map: %v", err)
 	}
@@ -346,6 +346,55 @@ func TestCommittedAppMapFixtureIsCurrent(t *testing.T) {
 	var stderr bytes.Buffer
 	if code := run([]string{"--check"}, repository, io.Discard, &stderr); code != 1 ||
 		!strings.Contains(stderr.String(), "fixtures/app-map/v1/app-map.json is not current") {
+		t.Fatalf("check = %d: %s", code, stderr.String())
+	}
+	if bytes.Equal(mustRead(t, edited), committed) {
+		t.Fatal("the edit changed nothing")
+	}
+}
+
+// @verifies scn.appmap.e3038ca74795.integration
+func TestCommittedTargetedAppMapFixtureIsCurrent(t *testing.T) {
+	directory := filepath.Join("..", "..", filepath.FromSlash(appMapFixtureDirectory))
+	first, err := generateAppMaps(directory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := generateAppMaps(directory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	committed, err := os.ReadFile(filepath.Join(directory, "app-map-targets.json"))
+	if err != nil || !bytes.Equal(first["app-map-targets.json"], committed) ||
+		!bytes.Equal(second["app-map-targets.json"], committed) {
+		t.Fatalf("the generator does not reproduce the committed targeted map: %v", err)
+	}
+	// The first fixture, its project, and its digest are as they were: its map states no target.
+	firstMap := mustRead(t, filepath.Join(directory, "app-map.json"))
+	if !bytes.Equal(first["app-map.json"], firstMap) || bytes.Contains(firstMap, []byte(`"targets"`)) ||
+		bytes.Contains(firstMap, []byte(`"forTarget"`)) {
+		t.Fatal("the first app map fixture changed")
+	}
+	// The targeted map has two targets with a record each, spreads, siblings, and the new gap kinds.
+	for _, field := range []string{
+		`"extent": "all"`, `"extent": "one"`, `"comparison"`, `"siblings"`, `"forTarget": "web"`, `"touches"`,
+		`"occurrence"`, `"unrecorded-journey"`, `"recorded-not-specified"`, `"unrecorded-screen"`,
+	} {
+		if !bytes.Contains(committed, []byte(field)) {
+			t.Fatalf("the targeted map lacks %s", field)
+		}
+	}
+	// A copy in which the targeted map was edited fails the check, naming the file.
+	repository := copyCorpora(t)
+	edited := filepath.Join(repository, filepath.FromSlash(appMapFixtureDirectory), "app-map-targets.json")
+	if err := os.WriteFile(edited, bytes.Replace(committed, []byte(`"screens": 10`), []byte(`"screens": 11`), 1),
+		0o644); err != nil {
+		t.Fatal(err)
+	}
+	var stderr bytes.Buffer
+	if code := run([]string{"--check"}, repository, io.Discard, &stderr); code != 1 ||
+		!strings.Contains(stderr.String(), "fixtures/app-map/v1/app-map-targets.json is not current") ||
+		strings.Contains(stderr.String(), "fixtures/app-map/v1/app-map.json is not current") {
 		t.Fatalf("check = %d: %s", code, stderr.String())
 	}
 	if bytes.Equal(mustRead(t, edited), committed) {
@@ -375,6 +424,21 @@ func TestAppMapFixtureProjectIsMaterializedAndItsScriptIsChecked(t *testing.T) {
 	} {
 		if _, err := os.Stat(filepath.Join(prepared, filepath.FromSlash(stored))); err != nil {
 			t.Fatalf("the prepared project lacks %s: %v", stored, err)
+		}
+	}
+	// The targeted project is prepared with a stored route list and replay results for each target.
+	targeted := filepath.Join(t.TempDir(), "ride-hail-targets")
+	if code := run([]string{"--materialize", targeted, "--project", "ride-hail-targets"}, repository, io.Discard,
+		io.Discard); code != 0 {
+		t.Fatalf("materialize ride-hail-targets = %d", code)
+	}
+	for _, stored := range []string{
+		"artifacts/ui/map/routes.web.json", "artifacts/ui/map/routes.mobile.json",
+		"artifacts/ui/map/replay.web/book-a-ride.json", "artifacts/ui/map/replay.mobile/book-a-ride.json",
+		"artifacts/ui/records/7c3e1a9/web/rider-home.png", "artifacts/ui/records/91d03be/mobile/rider-home.png",
+	} {
+		if _, err := os.Stat(filepath.Join(targeted, filepath.FromSlash(stored))); err != nil {
+			t.Fatalf("the prepared targeted project lacks %s: %v", stored, err)
 		}
 	}
 	directory := filepath.Join(repository, filepath.FromSlash(appMapFixtureDirectory))

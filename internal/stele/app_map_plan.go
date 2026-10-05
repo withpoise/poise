@@ -33,8 +33,8 @@ var (
 	planProposers  = []string{"agent", "human"}
 	planKindFields = map[string][]string{planKindApp: {"path", "id", "title", "action"}, planKindJourney: {
 		"id",
-		"title", "category", "links",
-	}, planKindEntry: {"app", "screen"}}
+		"title", "category", "links", "target",
+	}, planKindEntry: {"app", "screen", "target"}}
 	errPlanStale = errors.New("the proposals changed since the review digest was shown; " +
 		"run stele ui map approve --show again")
 	errPlanNothing  = errors.New("there is nothing to approve: every entry of the app map plan is approved")
@@ -68,6 +68,7 @@ type AppMapPlanEntry struct {
 	Links      []string            `json:"links,omitempty"`
 	App        string              `json:"app,omitempty"`
 	Screen     string              `json:"screen,omitempty"`
+	Target     string              `json:"target,omitempty"`
 	Approval   *AppMapPlanApproval `json:"approval,omitempty"`
 }
 
@@ -84,9 +85,15 @@ func (entry AppMapPlanEntry) key() string {
 	case planKindApp:
 		return "app:" + entry.Path
 	case planKindJourney:
-		return "journey:" + entry.ID
+		return "journey:" + entry.ID + entry.targetSuffix()
 	}
-	return "entry:" + entry.App + ":" + entry.Screen
+	return "entry:" + entry.App + ":" + entry.Screen + entry.targetSuffix()
+}
+
+// targetSuffix names the target of an entry in its identity, so an entry for
+// each target is its own; an entry without a target has none.
+func (entry AppMapPlanEntry) targetSuffix() string {
+	return choose(entry.Target == "", "", "@"+entry.Target)
 }
 
 // digest is the digest of an entry's canonical content, without its approval.
@@ -103,7 +110,7 @@ func (entry AppMapPlanEntry) setFields() []string {
 	for name, present := range map[string]bool{
 		"path": entry.Path != "", "id": entry.ID != "", "title": entry.Title != "", "action": entry.Action != "",
 		"category": entry.Category != "", "links": len(entry.Links) > 0, "app": entry.App != "",
-		"screen": entry.Screen != "",
+		"screen": entry.Screen != "", "target": entry.Target != "",
 	} {
 		if present {
 			set = append(set, name)
@@ -126,6 +133,9 @@ func (entry AppMapPlanEntry) problem() string {
 		if !slices.Contains(allowed, name) {
 			return fmt.Sprintf("%s: a %s entry has no field %q", entry.key(), entry.Kind, name)
 		}
+	}
+	if entry.Target != "" && !targetNamePattern.MatchString(entry.Target) {
+		return fmt.Sprintf("%s: the target %q is not a target name", entry.key(), entry.Target)
 	}
 	switch entry.Kind {
 	case planKindApp:
@@ -297,11 +307,12 @@ func reviewDigest(entries []plannedEntry) string {
 func describePlannedEntry(planned plannedEntry) string {
 	entry := planned.entry
 	detail := ""
+	onTarget := choose(entry.Target == "", "", " on the target "+entry.Target)
 	switch entry.Kind {
 	case planKindApp:
 		detail = fmt.Sprintf("%s the folder %s as an app", entry.Action, entry.Path)
 	case planKindJourney:
-		detail = fmt.Sprintf("key journey %s %q", entry.ID, entry.Title)
+		detail = fmt.Sprintf("key journey %s %q%s", entry.ID, entry.Title, onTarget)
 		if entry.Category != "" {
 			detail += " in category " + entry.Category
 		}
@@ -309,7 +320,7 @@ func describePlannedEntry(planned plannedEntry) string {
 			detail += ", linking " + strings.Join(entry.Links, ", ")
 		}
 	default:
-		detail = fmt.Sprintf("screen %s as the entry of app %s", entry.Screen, entry.App)
+		detail = fmt.Sprintf("screen %s as the entry of app %s%s", entry.Screen, entry.App, onTarget)
 	}
 	return fmt.Sprintf("  %s (%s, proposed by %s)\n    %s\n", planned.key, planned.state, entry.ProposedBy, detail)
 }

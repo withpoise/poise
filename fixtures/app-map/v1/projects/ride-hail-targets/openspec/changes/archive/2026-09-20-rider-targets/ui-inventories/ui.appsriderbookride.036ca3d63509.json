@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "scope": "ui.appsriderbookride.036ca3d63509",
+  "provider": "file",
+  "providerVersion": "1.0.0",
+  "revision": "design v2",
+  "members": [
+    {
+      "key": "notifications",
+      "kind": "screen",
+      "title": "Notifications",
+      "sourceDigest": "sha256:0d77d17959cd6413633d3c59bd4834490184a3227cf19be018d992fead636992",
+      "screen": "rider-notifications",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/mobile/rider-notifications.png",
+          "digest": "sha256:0d77d17959cd6413633d3c59bd4834490184a3227cf19be018d992fead636992"
+        }
+      },
+      "elements": {
+        "list-item": 3,
+        "text": 6
+      }
+    }
+  ],
+  "digest": "sha256:da909a9a1aeed25dbcacbbfc1ad43db3b0b1cec928dbbdfa00cf25f82fba9117"
+}
