@@ -447,3 +447,152 @@ func TestApprovingFailsBeforeWritingWhenTheLogOrTheFilesCannotBeWritten(t *testi
 		t.Fatalf("code = %d", code)
 	}
 }
+
+// @verifies scn.appmap.b33f4ef73de3.unit
+func TestAnEntryForOneTargetChangesOnlyThatTargetsSkeleton(t *testing.T) {
+	// An agent proposes the entry q for the target a and a person approves it, through the command.
+	entry := proposeEntry("rider", "q")
+	entry.Target = "a"
+	root := planProject(t, AppMapPlanV1{SchemaVersion: 1, Entries: []AppMapPlanEntry{entry}})
+	_, stdout, _ := runCommand(t, "ui", "map", "approve", "--show", "--root", root)
+	if !strings.Contains(stdout, "entry:rider:q@a (pending, proposed by agent)") ||
+		!strings.Contains(stdout, "screen q as the entry of app rider on the target a") {
+		t.Fatalf("show = %s", stdout)
+	}
+	digest := strings.TrimSpace(strings.SplitN(stdout[strings.Index(stdout,
+		"Review digest: ")+len("Review digest: "):], "\n", 2)[0])
+	if code, stdout, stderr := runCommand(t, "ui", "map", "approve", "--confirmed-in-chat", "--expect-digest", digest,
+		"--by", "Reviewer", "--root", root); code != 0 || !strings.Contains(stdout, "approved entry:rider:q@a") {
+		t.Fatalf("approve = %d\n%s%s", code, stdout, stderr)
+	}
+	load := loadAppMapPlan(diskFiles{}, root, knownLinks)
+	if len(load.problems) != 0 || len(load.entries) != 1 || load.entries[0].state != planApproved {
+		t.Fatalf("plan = %#v", load)
+	}
+	// The skeleton of a lists the approved entry instead of the recorded one; the skeleton of b keeps its own.
+	scope := stubScope("ui.rider.0a1b2c3d4e5f", "flow", "Rider", []stubBehavior{riderBehavior}, "light")
+	specs := specsOf(targetState(scope, targetMemberOf("p", "p", 1), targetMemberOf("q", "q", 2)))
+	recorded := func(target string) recordLoad {
+		return targetRecordOf(t, target, screenEntry("p", "P"), screenEntry("q", "Q"), edgeEntry("p", "q", "tap", ""),
+			recordEntry{Kind: "entry", App: "rider", Screen: "p"})
+	}
+	appMap := composeAppMap(appMapInput{
+		project: ProjectIdentity{Name: "ride"}, scopes: []appMapScope{specs}, identified: targetApps(t, "a", "b"),
+		targetRecords: map[string]recordLoad{"a": recorded("a"), "b": recorded("b")}, plan: load,
+	})
+	a, b := targetSkeletonOf(t, appMap, "a"), targetSkeletonOf(t, appMap, "b")
+	if len(a.Entries) != 1 || a.Entries[0] != (AppMapEntry{Screen: "q", Source: entryApproved}) ||
+		len(b.Entries) != 1 || b.Entries[0] != (AppMapEntry{Screen: "p", Source: entryRecorded}) {
+		t.Fatalf("entries: a %#v b %#v", a.Entries, b.Entries)
+	}
+	// An entry of an app with targets must name one of them, and an entry without a target keeps its digest.
+	plain := proposeEntry("rider", "q")
+	if content, _ := json.Marshal(plain); strings.Contains(string(content), "target") ||
+		plain.key() != "entry:rider:q" || plain.digest() == entry.digest() {
+		t.Fatalf("plain entry = %s", content)
+	}
+	apps := targetApps(t, "a", "b")
+	byID := map[string]appMapAppDef{}
+	for _, app := range apps.apps {
+		byID[app.id] = app
+	}
+	findings := func(entries ...AppMapPlanEntry) []string {
+		planned := make([]plannedEntry, 0, len(entries))
+		for _, item := range entries {
+			planned = append(planned, plannedEntry{entry: item, key: item.key()})
+		}
+		messages := make([]string, 0)
+		for _, finding := range planFindings(appMapPlanLoad{entries: planned}, byID, apps.apps) {
+			messages = append(messages, finding.Code+" "+finding.Message)
+		}
+		return messages
+	}
+	journey := func(target string) AppMapPlanEntry {
+		return AppMapPlanEntry{Kind: planKindJourney, ID: "book", Title: "Book", Target: target}
+	}
+	driver, wrong, unknownApp := proposeEntry("driver", "q"), proposeEntry("rider", "q"), proposeEntry("nobody", "q")
+	driver.Target, wrong.Target, unknownApp.Target = "a", "z", "a"
+	for name, test := range map[string]struct {
+		entries []AppMapPlanEntry
+		want    []string
+	}{
+		"no target for an app with targets": {
+			[]AppMapPlanEntry{plain},
+			[]string{findingPlanInvalid +
+				" the plan entry entry:rider:q names no target, and app rider has the targets a, b"},
+		},
+		"a target for an app without targets": {
+			[]AppMapPlanEntry{driver},
+			[]string{findingPlanInvalid +
+				" the plan entry entry:driver:q@a names the target a, and app driver has no targets"},
+		},
+		"a target the app does not have": {
+			[]AppMapPlanEntry{wrong},
+			[]string{findingPlanInvalid +
+				" the plan entry entry:rider:q@z names the target z, which app rider does not have"},
+		},
+		"an app that is none": {
+			[]AppMapPlanEntry{unknownApp},
+			[]string{findingEntryUnknown +
+				" the plan entry entry:nobody:q@a names app nobody, which is no app of the project"},
+		},
+		"a journey for a target no app has": {
+			[]AppMapPlanEntry{journey("z")},
+			[]string{findingPlanInvalid + " the plan entry journey:book@z names the target z, which no app has"},
+		},
+		"a journey for a target, a journey for none, and an app": {[]AppMapPlanEntry{
+			journey("a"), journey(""),
+			proposeApp("ops/x", "declare"), entry,
+		}, []string{}},
+	} {
+		if got := findings(test.entries...); !slices.Equal(got, test.want) {
+			t.Fatalf("%s = %q", name, got)
+		}
+	}
+	// A plan entry that names a target in an app entry or a bad name breaks the plan.
+	appEntry := proposeApp("ops/x", "declare")
+	appEntry.Target = "a"
+	badName := proposeEntry("rider", "q")
+	badName.Target = "A_target"
+	if problem := appEntry.problem(); !strings.Contains(problem, `a app entry has no field "target"`) {
+		t.Fatalf("app problem = %q", problem)
+	}
+	if problem := badName.problem(); !strings.Contains(problem, `the target "A_target" is not a target name`) {
+		t.Fatalf("name problem = %q", problem)
+	}
+	journeyEntry := proposeJourney("book", planRequirement)
+	journeyEntry.Target = "b"
+	if journeyEntry.problem() != "" || journeyEntry.key() != "journey:book@b" ||
+		!strings.Contains(describePlannedEntry(plannedEntry{entry: journeyEntry}), `"Journey book" on the target b`) {
+		t.Fatal("a journey for a target")
+	}
+}
+
+func TestAJourneyEntryForOneTargetMarksOnlyThatTargetsFlow(t *testing.T) {
+	scope := stubScope("ui.rider.0a1b2c3d4e5f", "flow", "Rider", []stubBehavior{riderBehavior}, "light")
+	specs := specsOf(targetState(scope, targetMemberOf("p", "p", 1)))
+	walk := recordFlow{Kind: "flow", ID: "walk", Title: "Walk", Steps: []RecordStep{{Screen: "p"}}}
+	journey := plannedEntry{
+		entry: AppMapPlanEntry{
+			Kind: planKindJourney, ID: "walk", Title: "Walk to it",
+			Target: "b",
+		}, state: planApproved,
+	}
+	appMap := composeAppMap(appMapInput{
+		project: ProjectIdentity{Name: "ride"}, scopes: []appMapScope{specs}, identified: targetApps(t, "a", "b"),
+		targetRecords: map[string]recordLoad{
+			"a": targetRecordOf(t, "a", screenEntry("p", "P"), walk), "b": targetRecordOf(t, "b", screenEntry("p",
+				"P"), walk),
+		},
+		plan: appMapPlanLoad{entries: []plannedEntry{journey}},
+	})
+	titles := map[string]string{}
+	for _, flow := range appMap.Flows {
+		if flow.Origin == flowOriginRecord {
+			titles[flow.Target] = flow.Title
+		}
+	}
+	if titles["a"] != "Walk" || titles["b"] != "Walk to it" {
+		t.Fatalf("titles = %v", titles)
+	}
+}

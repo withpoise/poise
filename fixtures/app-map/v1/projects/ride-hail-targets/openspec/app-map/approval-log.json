@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 2,
+  "decisions": [
+    {
+      "id": "sha256:50353197f8ad417de4cb9ae407e585d18751ce4de53c12f53bcc46af08e25150",
+      "kind": "app-map",
+      "reviewer": "Fixture Reviewer",
+      "date": "2026-10-05",
+      "via": "agent-confirmed",
+      "scope": {
+        "kind": "map",
+        "id": "map"
+      },
+      "reviewDigest": "sha256:0f5ed0ba978c06483aad0194e6f339ac6323bbabf09e37f4effa0c88fcebc97b",
+      "entries": [
+        {
+          "id": "journey:book-a-ride",
+          "outcome": "approved",
+          "digest": "sha256:291dc20913424d0fab8fbe93f447c9464c937abb2b5dfe43c4b6072c3030d78e"
+        },
+        {
+          "id": "journey:print-a-receipt@web",
+          "outcome": "approved",
+          "digest": "sha256:69cbed0458b5fc2fef5242f2dab8ccb2333d37eea0b9c1bb44e96da43dfd172b"
+        }
+      ]
+    }
+  ]
+}

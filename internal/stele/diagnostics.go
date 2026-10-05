@@ -414,6 +414,17 @@ var diagnosticGuides = map[string]diagnosticGuide{
 		stageUI, "A recorded screen's route is not in the stored list of the routes the code declares.",
 		"unknown recorded route{s}", "run `stele ui map routes` and the explorer again",
 	},
+	"APP_MAP_SOURCE_OUTSIDE_TARGET": {
+		stageUI, "A source file of a screen in a target's record lies outside the `paths` of that target.",
+		"recorded source file{s} outside their target",
+		"record the screen from the target's own code, or put the file in the target's `paths`",
+	},
+	"APP_MAP_RECORD_TARGET_MISSING": {
+		stageUI,
+		"A screen of an app that has targets is in `record.jsonl`, or a target record belongs to a target no app has.",
+		"record{s} not split by target",
+		"move the lines into `record.<target>.jsonl` for each target and run `stele ui map normalize`",
+	},
 	"APP_MAP_PLAN_INVALID": {
 		stageUI, "The app map plan breaks its format or links a requirement or scenario that does not exist.",
 		"invalid app map plan entr{ies}",

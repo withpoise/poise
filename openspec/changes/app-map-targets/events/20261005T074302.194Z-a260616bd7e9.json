@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "20261005T074302.194Z-a260616bd7e9",
+  "at": "2026-10-05T07:43:02.194Z",
+  "kind": "plan.approved",
+  "change": "app-map-targets",
+  "actor": {
+    "via": "agent-confirmed",
+    "name": "jensvansteen"
+  },
+  "digest": "sha256:d7fb7bd27dad185d4d0b7ec3fa3b042cb7b37338c345e6fcd557a86c6aa76f08",
+  "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+  "data": {
+    "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b",
+    "approved": [
+      "scn.appmap.02ee44217bc2.integration",
+      "scn.appmap.0558f44ecd1b.integration",
+      "scn.appmap.0cf143a80edc.unit",
+      "scn.appmap.1bfdea549c86.unit",
+      "scn.appmap.324a18119660.unit",
+      "scn.appmap.37464dcdd342.unit",
+      "scn.appmap.4083f2c6929f.unit",
+      "scn.appmap.41899aa07304.unit",
+      "scn.appmap.4dd36f843ee3.unit",
+      "scn.appmap.543e88994632.unit",
+      "scn.appmap.66df68068d76.unit",
+      "scn.appmap.69aeece10ed0.integration",
+      "scn.appmap.6ab3264f13a9.unit",
+      "scn.appmap.6b552db7c26e.integration",
+      "scn.appmap.807d110bcbd7.unit",
+      "scn.appmap.8797bda4e187.unit",
+      "scn.appmap.9b8cfc908d55.unit",
+      "scn.appmap.b05a4438d8fc.unit",
+      "scn.appmap.b11601c997ee.unit",
+      "scn.appmap.b33f4ef73de3.unit",
+      "scn.appmap.b794030ec45a.unit",
+      "scn.appmap.c1c680e38069.unit",
+      "scn.appmap.c3ba56ebf668.unit",
+      "scn.appmap.d6a58db61a5c.unit",
+      "scn.appmap.d7bdfc58bfd9.unit",
+      "scn.appmap.dc2eb084a8c3.unit",
+      "scn.appmap.dd0f81586e84.unit",
+      "scn.appmap.e2d2a7582f92.unit",
+      "scn.appmap.e3038ca74795.integration",
+      "scn.appmap.e4392e013d84.integration",
+      "scn.appmap.ed5c24213869.unit",
+      "scn.appmap.edc9ea48dbef.unit",
+      "scn.appmap.f966f2a71126.unit",
+      "scn.appmap.fedcab28c982.unit"
+    ],
+    "startImplementation": false
+  }
+}

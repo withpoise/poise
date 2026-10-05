@@ -1673,6 +1673,41 @@ void test("passes a consistent record and leaves verify alone", async (context: 
   assert.equal(run(["verify"]).stdout, without.stdout);
 });
 
+// @verifies scn.appmap.6b552db7c26e.integration
+void test("selects the target records an app map check covers", async (context: TestContext): Promise<void> => {
+  const { root, run }: PlannedUIJourney = await discoveredUIJourney(context, "stele-cli-ui-map-targets-");
+  const config = { schemaVersion: 1, change: "checkout", targets: { a: { paths: ["a/**"] }, b: { paths: ["b/**"] } },
+    ui: { adapter: { command: ["node", path.join(ROOT, "tests/fixtures/ui-adapter.mjs")] },
+      apps: { declare: [{ path: "checkout", targets: ["a", "b"] }] } } };
+  await writeProjectFile(root, "stele.config.json", [JSON.stringify(config), ""]);
+  const source = "export const home = 1;\n";
+  await writeProjectFile(root, "a/home.ts", [source]);
+  await writeProjectFile(root, "b/home.ts", [source]);
+  const digest: string = "sha256:" + createHash("sha256").update(source).digest("hex");
+  const record = (target: string): string[] => [
+    { kind: "header", schemaVersion: 1, revision: "4f2a9c1", explorer: "e2e explorer 1", target },
+    { kind: "screen", id: "home", title: "Home", source: { path: `${target}/home.ts`, digest } },
+  ].map((entry: Record<string, unknown>): string => JSON.stringify(entry)).concat([""]);
+  await writeProjectFile(root, "openspec/app-map/record.a.jsonl", record("a"));
+  await writeProjectFile(root, "openspec/app-map/record.b.jsonl", record("b"));
+  await writeProjectFile(root, "b/home.ts", ["export const home = 2;\n"]);
+
+  // The record of b has a stale source file, so selecting a reports nothing and selecting b reports it.
+  const selected: SpawnSyncReturns<string> = run(["ui", "map", "check", "--target", "a"]);
+  assert.equal(selected.status, 0, selected.stdout + selected.stderr);
+  assert.match(selected.stdout, /openspec\/app-map\/record\.a\.jsonl/v);
+  assert.doesNotMatch(selected.stdout, /record\.b\.jsonl|APP_MAP_SOURCE_STALE/v);
+  const other: SpawnSyncReturns<string> = run(["ui", "map", "check", "--target", "b"]);
+  assert.equal(other.status, 1, other.stdout + other.stderr);
+  assert.match(other.stdout, /APP_MAP_SOURCE_STALE/v);
+
+  // A target no configuration names stops the command before it checks anything.
+  const unknown: SpawnSyncReturns<string> = run(["ui", "map", "check", "--target", "z"]);
+  assert.equal(unknown.status, 2, unknown.stdout + unknown.stderr);
+  assert.equal(unknown.stdout, "");
+  assert.match(unknown.stderr, /unknown target "z"/v);
+});
+
 // @verifies scn.appmap.21d616f25fd9.e2e
 void test("refuses a scoped app map request", async (context: TestContext): Promise<void> => {
   const { scope, run }: PlannedUIJourney = await discoveredUIJourney(context, "stele-cli-ui-map-scoped-");

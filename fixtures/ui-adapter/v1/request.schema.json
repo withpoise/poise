@@ -15,6 +15,7 @@
     "revision": { "type": "string" },
     "outputDir": { "type": "string", "description": "Capture, catalog, routes, and replay: where to write media." },
     "result": { "type": "string", "description": "Capture: where to write the UiAdapterResultV1. Catalog: where to write the UiDesignCatalogV1. Routes: where to write the route list. Replay: where to write the observed steps." },
+    "target": { "type": "string", "description": "Routes and replay only: the target of an app that has targets whose routes or flow the request is for." },
     "flow": {
       "type": "object",
       "description": "Replay only: the recorded flow to replay.",

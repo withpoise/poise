@@ -1,6 +1,8 @@
 package stele
 
 import (
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -247,7 +249,7 @@ func TestAppsConfigurationProblemsAreNamed(t *testing.T) {
 			"ui.apps.exclude[0]: the path must be clean",
 		},
 	} {
-		if got := appsConfigProblem(test.config); !strings.Contains(got, test.want) ||
+		if got := appsConfigProblem(test.config, nil); !strings.Contains(got, test.want) ||
 			(test.want == "") != (got == "") {
 			t.Fatalf("%s = %q", name, got)
 		}
@@ -256,4 +258,146 @@ func TestAppsConfigurationProblemsAreNamed(t *testing.T) {
 		"ride-hail") != "Ride hail" {
 		t.Fatal("app ids and titles")
 	}
+}
+
+// @verifies scn.appmap.dd0f81586e84.unit
+func TestAnAppHasTheTargetsItsSpecificationsDeclare(t *testing.T) {
+	root := targetProject(t)
+	appMap, err := ComposeAppMap(root, AppMapRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The first app has a and b from its specifications and not c, which only proves behavior, and not the name
+	// the project does not configure; the second app has none.
+	first, second := appOfMap(t, appMap, "first"), appOfMap(t, appMap, "second")
+	if got := targetNamesOf(first); !slices.Equal(got, []string{"a", "b"}) || len(second.Targets) != 0 {
+		t.Fatalf("targets = %v and %v", got, second.Targets)
+	}
+	for _, target := range first.Targets {
+		if target.Source != targetSourceSpecifications || target.Record.State != recordAbsent ||
+			target.Record.Target != target.Name || target.Screens != 0 || target.Flows != 0 || target.Edges != 0 {
+			t.Fatalf("target = %#v", target)
+		}
+	}
+	// The map lists each target's record once, and the second app is as before.
+	if got := appMap.Record.Targets; len(got) != 2 || got[0].Target != "a" || got[1].Target != "b" ||
+		got[0].State != recordAbsent {
+		t.Fatalf("record targets = %#v", got)
+	}
+	// A project that configures a target keeps every list in the map and every untargeted app unchanged.
+	if second.Counts.Screens != 0 || len(appMap.Apps) != 2 {
+		t.Fatalf("apps = %#v", appMap.Apps)
+	}
+}
+
+// @verifies scn.appmap.d7bdfc58bfd9.unit
+func TestTheTargetsOfAnAppAreInTheOrderTheSpecificationsDeclareThem(t *testing.T) {
+	specs := []string{"apps/first/one", "apps/first/two", "apps/second/one"}
+	input := appsInput(specs, nil)
+	input.specTargets = []appMapSpecTargets{
+		{path: "apps/first/one", targets: []string{"b", "a"}},
+		{path: "apps/first/two", targets: []string{"a", "c"}},
+		{path: "apps/second/one", targets: []string{"d"}},
+	}
+	identified, err := identifyApps(input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := identified.apps[0].targetNames(); !slices.Equal(got, []string{"b", "a", "c"}) ||
+		!slices.Equal(identified.apps[1].targetNames(), []string{"d"}) {
+		t.Fatalf("targets = %v and %v", got, identified.apps[1].targetNames())
+	}
+	// The map keeps the order wherever it lists the targets.
+	appMap := composeAppMap(appMapInput{project: ProjectIdentity{Name: "ride"}, identified: identified})
+	if got := targetNamesOf(appMap.Apps[0]); !slices.Equal(got, []string{"b", "a", "c"}) {
+		t.Fatalf("app targets = %v", got)
+	}
+	got := make([]string, 0)
+	for _, state := range appMap.Record.Targets {
+		got = append(got, state.Target)
+	}
+	if !slices.Equal(got, []string{"b", "a", "c", "d"}) {
+		t.Fatalf("record states = %v", got)
+	}
+	// The specifications read in path order, then the delta specifications by change and path, so a change's
+	// target comes after every current one.
+	root := targetProject(t)
+	writeFixture(t, root, "stele.config.json", `{"targets": {"a": {"paths": ["a/**"]}, "b": {"paths": ["b/**"]},
+	  "c": {"paths": ["c/**"]}, "d": {"paths": ["d/**"]}}}`)
+	writeTargetSpec(t, root, "apps/first/two", "<!-- stele: spec v1; targets: b, a -->")
+	writeTargetSpec(t, root, "apps/first/one", "<!-- stele: spec v1; targets: a, c -->")
+	writeFixture(t, root, "openspec/changes/later/proposal.md", "# Later\n")
+	writeFixture(t, root, "openspec/changes/later/specs/apps/first/one/spec.md", `<!-- stele: spec v1; targets: d, b -->
+## ADDED Requirements
+
+### Requirement: Do later
+Verification-ID: req.later.cccccccccccc
+
+The app SHALL do later.
+
+#### Scenario: Do later once
+Verification-ID: scn.later.dddddddddddd
+
+- **WHEN** a thing happens
+- **THEN** another thing happens
+`)
+	loaded, err := ComposeAppMap(root, AppMapRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := targetNamesOf(appOfMap(t, loaded, "first")); !slices.Equal(got, []string{"a", "c", "b", "d"}) {
+		t.Fatalf("loaded targets = %v", got)
+	}
+}
+
+// @verifies scn.appmap.543e88994632.unit
+func TestTheConfigurationSplitsAnAppByTargetWithoutChangingTheSpecifications(t *testing.T) {
+	input := appsInput([]string{"apps/first/one", "apps/first/two"}, &UiAppsConfig{
+		Declare: []UiAppDeclaration{{Path: "apps/first", Targets: []string{"b", "a"}}},
+	})
+	input.specTargets = []appMapSpecTargets{{path: "apps/first/two", targets: []string{"c", "a"}}}
+	identified, err := identifyApps(input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first := identified.apps[0]
+	want := []appMapTargetDef{
+		{"b", targetSourceConfiguration}, {"a", targetSourceBoth}, {"c", targetSourceSpecifications},
+	}
+	if !slices.Equal(first.targets, want) || first.source != "config" {
+		t.Fatalf("targets = %v", first.targets)
+	}
+	// The listed targets alone make an app targeted, in a project whose specifications declare none.
+	input.specTargets = nil
+	only, _ := identifyApps(input)
+	if got := only.apps[0].targetNames(); !slices.Equal(got, []string{"b", "a"}) {
+		t.Fatalf("configured targets = %v", got)
+	}
+	// Nothing is added to a specification and verification reports what it reported without the setting.
+	root := targetProject(t)
+	before := verifyOf(t, root)
+	writeFixture(t, root, "stele.config.json", `{"targets": {"a": {"paths": ["web/**"]}, "b": {"paths": ["mobile/**"]},
+	  "c": {"paths": ["e2e/**"], "evidenceOnly": true}},
+	  "ui": {"apps": {"declare": [{"path": "apps/second", "targets": ["b", "a"]}]}}}`)
+	specBefore, _ := os.ReadFile(filepath.Join(root, "openspec/specs/apps/second/one/spec.md"))
+	appMap, err := ComposeAppMap(root, AppMapRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	second := appOfMap(t, appMap, "second")
+	if got := targetNamesOf(second); !slices.Equal(got, []string{"b", "a"}) ||
+		second.Targets[0].Source != targetSourceConfiguration {
+		t.Fatalf("second targets = %v", second.Targets)
+	}
+	specAfter, _ := os.ReadFile(filepath.Join(root, "openspec/specs/apps/second/one/spec.md"))
+	if string(specBefore) != string(specAfter) || verifyOf(t, root) != before {
+		t.Fatal("the setting changed a specification or what verify reports")
+	}
+}
+
+// verifyOf is the output of `stele verify --specs` of a project.
+func verifyOf(t *testing.T, root string) string {
+	t.Helper()
+	_, stdout, stderr := runCommand(t, "verify", "--specs", "--root", root, "--color", "never")
+	return stdout + stderr
 }

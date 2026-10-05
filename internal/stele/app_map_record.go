@@ -20,7 +20,27 @@ const (
 	appMapRecordFile = "openspec/app-map/record.jsonl"
 	// appMapRecordTail is the path of a change's record below the change.
 	appMapRecordTail = "app-map/record.jsonl"
+	// appMapRecordDir is the folder of the current records, and
+	// appMapRecordTailDir the folder of a change's records below the change.
+	appMapRecordDir     = "openspec/app-map"
+	appMapRecordTailDir = "app-map"
 )
+
+// targetRecordName is the file name of the record of a target.
+func targetRecordName(target string) string {
+	return "record." + target + ".jsonl"
+}
+
+// targetOfRecordName reads the target out of the file name of a target record,
+// or reports that the name is not one.
+func targetOfRecordName(name string) (string, bool) {
+	target, found := strings.CutPrefix(name, "record.")
+	if !found {
+		return "", false
+	}
+	target, found = strings.CutSuffix(target, ".jsonl")
+	return target, found && target != ""
+}
 
 // The kinds of entry of a record, in canonical order.
 const (
@@ -85,6 +105,7 @@ type recordHeader struct {
 	SchemaVersion int    `json:"schemaVersion"`
 	Revision      string `json:"revision"`
 	Explorer      string `json:"explorer"`
+	Target        string `json:"target,omitempty"`
 }
 
 type recordScreen struct {
@@ -563,8 +584,9 @@ func fatalRecordProblems(problems []recordProblem) []recordProblem {
 }
 
 // recordLoad is a record found in the repository: whether it exists and
-// whether it is valid.
+// whether it is valid. Target is the target a target record is for.
 type recordLoad struct {
+	target   string
 	path     string
 	state    string
 	record   *appMapRecord
@@ -578,10 +600,53 @@ const (
 	recordInvalid  = "invalid"
 )
 
+// targetProblem says how the header of a record breaks the rule of its file:
+// `record.jsonl` names no target, and the record of a target names that
+// target, which its file name already gives. A record without a header has
+// the problem of having none.
+//
+// @implements req.appmap.cbc309bf78b8
+func (record *appMapRecord) targetProblem(target string) (int, string) {
+	lines := record.kindLines[recordHeaderKind]
+	if len(lines) == 0 || record.header.Target == target {
+		return 0, ""
+	}
+	if target == "" {
+		return lines[0], fmt.Sprintf("the header names the target %s, which only record.<target>.jsonl may do",
+			record.header.Target)
+	}
+	return lines[0], fmt.Sprintf("the header names %s, but the file is the record of the target %s",
+		choose(record.header.Target == "", "no target", "the target "+record.header.Target), target)
+}
+
+// parseAppMapRecordFor reads a record and applies the rule of its target.
+func parseAppMapRecordFor(content []byte, target string) (*appMapRecord, []recordProblem) {
+	record, problems := parseAppMapRecord(content)
+	if line, message := record.targetProblem(target); message != "" {
+		problems = append(problems, recordProblem{line, message, false})
+		sort.SliceStable(problems, func(i, j int) bool { return problems[i].Line < problems[j].Line })
+	}
+	return record, problems
+}
+
+// loadTargetRecords reads every target record in a folder, by target. The
+// folder is a path relative to the project root.
+func loadTargetRecords(files repoFiles, root, folder string) map[string]recordLoad {
+	loads := make(map[string]recordLoad)
+	names, _ := files.children(filepath.Join(root, filepath.FromSlash(folder)))
+	for _, name := range names {
+		if target, isRecord := targetOfRecordName(name); isRecord {
+			loads[target] = loadAppMapRecord(files, root, folder+"/"+name, target)
+		}
+	}
+	return loads
+}
+
 // loadAppMapRecord reads the record at a path. A record with any problem is
-// invalid and contributes nothing to the map.
-func loadAppMapRecord(files repoFiles, root, relative string) recordLoad {
-	load := recordLoad{path: relative, state: recordAbsent}
+// invalid and contributes nothing to the map. The target is the one the
+// record is for, or empty for `record.jsonl`.
+func loadAppMapRecord(files repoFiles, root, relative, target string) recordLoad {
+	load := recordLoad{path: relative, state: recordAbsent, target: target}
 	content, err := files.readFile(filepath.Join(root, filepath.FromSlash(relative)))
 	if errors.Is(err, os.ErrNotExist) {
 		return load
@@ -593,7 +658,7 @@ func loadAppMapRecord(files repoFiles, root, relative string) recordLoad {
 		}}
 		return load
 	}
-	load.record, load.problems = parseAppMapRecord(content)
+	load.record, load.problems = parseAppMapRecordFor(content, target)
 	load.state = choose(len(load.problems) == 0, recordRecorded, recordInvalid)
 	return load
 }
@@ -625,13 +690,13 @@ func recordChanged(original, canonical string) int {
 // byte-identical.
 //
 // @implements req.appmap.0e9dc0c5225f
-func normalizeAppMapRecord(root, relative string) (changed int, problems []recordProblem, err error) {
+func normalizeAppMapRecord(root, relative, target string) (changed int, problems []recordProblem, err error) {
 	absolute := filepath.Join(root, filepath.FromSlash(relative))
 	content, err := os.ReadFile(absolute)
 	if err != nil {
 		return 0, nil, err
 	}
-	record, found := parseAppMapRecord(content)
+	record, found := parseAppMapRecordFor(content, target)
 	if fatal := fatalRecordProblems(found); len(fatal) > 0 {
 		return 0, fatal, nil
 	}

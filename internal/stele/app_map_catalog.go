@@ -246,9 +246,16 @@ func runUICatalog(request uiCatalogRequest) (uiCatalogResult, error) {
 
 // runCatalogAdapter runs the configured adapter for a catalog request.
 func runCatalogAdapter(root string, config *UiConfig, path string, output io.Writer) adapterRun {
-	command := config.command()
+	return runTargetAdapter(root, config, "", path, output)
+}
+
+// runTargetAdapter runs the adapter that serves a target, or the configured
+// one for a request of no target, for a catalog or routes request.
+func runTargetAdapter(root string, config *UiConfig, target, path string, output io.Writer) adapterRun {
+	command := config.targetCommand(target)
 	if len(command) == 0 {
-		return adapterRun{true, "no ui.adapter.command is configured in stele.config.json"}
+		return adapterRun{true, "no ui.adapter.command is configured in stele.config.json" +
+			choose(target == "", "", " for the target "+target)}
 	}
 	code, err := startUIAdapter(uiProcess{root: root, command: command, request: path, output: output})
 	switch {

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "scope": "ui.appsriderbookride.041c2f76b87c",
+  "provider": "file",
+  "providerVersion": "1.0.0",
+  "revision": "design v2",
+  "members": [
+    {
+      "key": "driver-arriving",
+      "kind": "checkpoint",
+      "order": 1,
+      "title": "Driver arriving",
+      "sourceDigest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024",
+      "screen": "rider-driver-arriving",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/mobile/rider-driver-arriving.png",
+          "digest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024"
+        }
+      },
+      "elements": {
+        "button": 2,
+        "icon": 3,
+        "image": 1,
+        "text": 7
+      }
+    },
+    {
+      "key": "share-sheet",
+      "kind": "checkpoint",
+      "order": 2,
+      "title": "Share sheet",
+      "sourceDigest": "sha256:4fbf52a54fdd2c7001052e6a6afe9af0fd976206a17ce906526c21a688022dde",
+      "screen": "rider-share-sheet",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/mobile/rider-share-sheet.png",
+          "digest": "sha256:4fbf52a54fdd2c7001052e6a6afe9af0fd976206a17ce906526c21a688022dde"
+        }
+      },
+      "elements": {
+        "button": 1,
+        "list-item": 3,
+        "text": 5
+      }
+    }
+  ],
+  "digest": "sha256:c4d312c7e19adf4cf799b59ea8ada7a9217d6e077795c1c0725535831fdd38da"
+}

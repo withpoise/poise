@@ -6,10 +6,10 @@
 npx stele ui map                              # a summary: counts, one line per app, gaps, record, catalog
 npx stele ui map --json                       # the canonical map
 npx stele ui map --json --output-file map.json
-npx stele ui map check                        # verify the recorded map against the repository
-npx stele ui map normalize                    # write the record in canonical form and order
-npx stele ui map replay [--flow ID]           # replay recorded flows through your flow runner
-npx stele ui map routes                       # store the routes your code declares
+npx stele ui map check [--target NAME]        # verify the recorded map against the repository
+npx stele ui map normalize [--target NAME]    # write the record in canonical form and order
+npx stele ui map replay [--flow ID] [--target NAME]  # replay recorded flows through your flow runner
+npx stele ui map routes [--target NAME]       # store the routes your code declares
 npx stele ui map approve --show               # list what an agent proposed and a human has not approved
 npx stele ui catalog                          # optional: list the designed screens of your design sources
 ```
@@ -54,8 +54,8 @@ Nobody writes the map by hand. An explorer (a program or an agent of your choosi
 | `revision`, `repository.dirty` | The commit at `HEAD` and whether the worktree has uncommitted changes. No remote, pull request, or hosted-review context is ever included. |
 | `digest` | A hash of every field except the digest, the revision, and the worktree state, over the **complete** map, including what the bounds leave out of the lists. |
 | `counts` | `apps` (proposed apps are not counted), `screens`, `specified`, `planned`, `unspecified`, `flows`, `components`, and `elements`: the sum of the known element counts, `total` and `byType`, with the number of `screens` that have counts. |
-| `totals` | The complete size of each list, `apps`, `screens`, `flows`, `components`, `edges`, `overlays`, and `gaps`, and `gapsByKind`. Lists are cut at [bounds](#bounds); totals never are. |
-| `record` | The state of the current [record](#the-record): `absent`, `recorded`, or `invalid`, with the record's `revision`, `explorer`, and counts when it is recorded, and the first `problem` when it is invalid. |
+| `totals` | The complete size of each list, `apps`, `screens`, `flows`, `components`, `edges`, `overlays`, and `gaps`, and `gapsByKind` (the three gap kinds of apps with targets only when some app has targets). Lists are cut at [bounds](#bounds); totals never are. |
+| `record` | The state of the current [record](#the-record): `absent`, `recorded`, or `invalid`, with the record's `revision`, `explorer`, and counts when it is recorded, and the first `problem` when it is invalid. When apps have [targets](#targets), `targets` lists the same state for the record of each target, with its `target`. |
 | `catalog` | The state of the [design catalog](#the-design-catalog). |
 
 Collections are ordered: apps by path; shared capabilities by path; flows by app (in app order), then area, then title, then ID, then project scope; screens by app, then area, then title, then key; flows and screens without an app last; edges by source screen, then target, then action; overlays by change ID.
@@ -131,13 +131,52 @@ Entries are ordered by kind in the order above, then by `id`, or by screen and s
 | `APP_MAP_FLOW_BROKEN` | Two consecutive steps of a recorded flow have no recorded edge between them. |
 | `APP_MAP_FLOW_FILE_STALE` | A flow's `replay` file is missing or its digest differs. |
 | `APP_MAP_ROUTE_UNKNOWN` | A screen's `route` is in no stored static route list, when one is stored. |
-| `APP_MAP_PLAN_INVALID` | The plan breaks its format or links a requirement or scenario that does not exist. |
+| `APP_MAP_PLAN_INVALID` | The plan breaks its format or links a requirement or scenario that does not exist; for an app with [targets](#targets), an `entry` that names no target or one the app does not have. |
+| `APP_MAP_SOURCE_OUTSIDE_TARGET` | A screen of a [target record](#targets) names a `source` file that matches none of the `paths` of that target. |
+| `APP_MAP_RECORD_TARGET_MISSING` | A screen or `entry` of an app that has targets is in `record.jsonl`, or `record.<target>.jsonl` belongs to a target no app has. |
 
 ## Replay and routes
 
 `stele ui map replay [--flow ID]` replays the recorded flows that have a `replay` file, in record order, through the program in `ui.replay.command` of `stele.config.json` (a program and arguments, run without a shell from the project root, once per flow with a request file; Argent flows are the reference tool). The request is a `UiAdapterRequestV1` with the operation `replay` and the `flow` (its `id`, `title`, `file`, `digest`, and `steps`). The runner writes the result to `result`: `{"schemaVersion": 1, "steps": [{"screen": "…", "state": "…", "image": {…}}]}`, one entry per observed step with an optional capture image under `artifacts/ui/`. A flow is `matched` when the observed screens equal the recorded steps in order and `drift` naming the first step that differs otherwise, and `unavailable` when the runner exits with `3` or writes no usable result. Stele stores each answered result with the repository revision under `artifacts/ui/map/replay/`, keeps an earlier result when the runner is unavailable, and never changes the record. A flow whose file digest differs is refused as `APP_MAP_FLOW_FILE_STALE`. It exits `0` when every selected flow matched, `1` otherwise, and `2` for invalid options or a missing `ui.replay.command`. The map shows the stored result on the flow.
 
 `stele ui map routes` sends the UI adapter one `UiAdapterRequestV1` with the operation `routes` and asks it to write the routes the code declares, found without running the app: `{"schemaVersion": 1, "routes": [{"route": "/trip/[id]", "source": {"path": "app/trip/[id].tsx", "digest": "sha256:…"}}]}`. Stele validates and stores the list under `artifacts/ui/map/`, keeps the previous list when the adapter exits with `3` or writes an invalid list, and exits `0` when it stored one and `1` otherwise. A route no recorded screen names becomes an `unrecorded-route` gap, and a recorded route no list contains an `APP_MAP_ROUTE_UNKNOWN` finding.
+
+## Targets
+
+An app can be built for several places with the same behavior, such as a web app and a mobile app. The app map reuses Stele's [verification targets](/guide/targets) for it: one app, several targets, one shared specification, and a recording, skeleton, route list, replay result, and set of gaps per target. A project whose apps have no targets is composed exactly as before, with byte-identical canonical JSON and digest, and every field below is absent from its map.
+
+**Which targets an app has.** The targets of an app are the names in the first-line `targets` field of the specifications at or below its folder, and of the delta specifications of active changes, without the `evidenceOnly` ones (an end-to-end suite has no screens), in the order in which each name first appears: current specifications in path order, then delta specifications by change ID and path, each in the order of its list. `targets: web, mobile` therefore gives Web, then Mobile, and the map never sorts them by name. `ui.apps.declare[].targets` splits an app by target without a `Targets:` line, a plan entry, or evidence in its specifications:
+
+```json
+{ "ui": { "apps": { "declare": [{ "path": "apps/rider", "targets": ["web", "mobile"] }] } } }
+```
+
+The configured names come first in their listed order, then the specifications' names that the list does not name. An unconfigured name, an `evidenceOnly` one, an empty list, a repeated name, or any `targets` in a project that configures none stops every command with exit code `2` and names the entry. A specification with no `targets` applies to every target of its app. `apps[].targets` lists, per target, its `name`, its `source` (`specifications`, `configuration`, or `both`), the state of its `record` (with `revision` and `explorer` when recorded), and the numbers of the app's `screens`, `flows`, and `edges` on it.
+
+**One record per target.** The recording of a target is `openspec/app-map/record.<target>.jsonl`, and the recording of the app as a change leaves it for that target is `openspec/changes/<change>/app-map/record.<target>.jsonl`. It has the entries, canonical form, and rules of [the record](#the-record), and its `header` names the `target`, which must equal the file name and be a configured target that some app has; `record.jsonl` names none. An explorer writes only its own target's file, so re-recording one target never touches the other's diff. A screen with the same `id` in the records of two targets is one screen. `stele ui map normalize --target NAME` rewrites that target's record, `--target` is repeatable, and a canonical file stays byte-identical. A record that breaks a rule is `APP_MAP_RECORD_INVALID`, and no map is composed from it while the other targets' records are used. To migrate a project, split the lines of `record.jsonl` by target and run `normalize`.
+
+**Screens.** A screen of an app that has targets lists `targets`: one side per target that specifies it or whose record has it, in the app's order, each with `specified` (a UI scope of that target, or an untargeted scope of the app, presents it), `recorded`, the `title`, and from the target's record the `route`, `source`, `states`, `leadsTo`, `reachedFrom`, and `recordedCaptures`, and from the target's occurrence its `design`, `capture`, and `elements`. The top-level route, source, states, edges, and recorded captures stay empty. `spread` names the `targets` where the screen exists (specified or recorded) and its `extent`: `all`, `one`, or `some`. A screen on two or more targets carries `comparison`, the aspects in which its sides differ, ordered `title`, `states`, `leadsTo`, `reachedFrom`, `elements`; the record-based aspects compare the sides whose record has the screen, `elements` the sides a UI scope specifies. A different route or design is no aspect, no image is compared, and the hint is never a finding or a verdict.
+
+**Flows and journeys.** A flow of an app that has targets carries its `target`: the target of its UI scope, or of its record. A flow scope of no target is listed once for each target. Flows of one journey on several targets are `siblings` (`flow`, `scope`, `target`): the same app and project scope, different targets, and the same first linked requirement or scenario, or, for recorded flows that link nothing, the same record `id`. A flow and a skeleton's journey carry the `spread` of the journey.
+
+**Skeletons, edges, and gaps.** Every edge carries its `target` and is unique within it. For each app and target the map has one skeleton, computed from that target's record by the rules in [Edges and skeletons](#edges-and-skeletons): a tab bar on mobile and a sidebar on web are different entries. A target without a record has a skeleton of the screens specified for it, each unreachable, with the first screen as its inferred entry. A gap of an app that has targets carries `forTarget`, since `target` is its subject. `unrecorded-screen` and `unrecorded-route` apply per target, and three kinds follow `unrecorded-screen`: `unrecorded-target` (the app's specifications cover a target and no record of it exists), `unrecorded-journey` (a flow scope specified for a target whose record exists that no recorded flow of that target links), and `recorded-not-specified` (a screen recorded on a target that no UI scope places on it). A screen narrowed to other targets is no gap.
+
+**Overlays.** An overlay lists `apps`, `flows`, `screens`, and `edges` per app and target, each with its `target`, compared with the current specifications' and record's same target. `touches` names per app the targets the change touches and the `extent`; `records` states the change's record of each target; `scopes` lists every UI scope of the change in plan order with its `uiScope`, `kind`, `title`, `target`, `app`, the keys of the `screens` and `components` it presents, and whether an `inventory` exists; and each overlay screen carries its `occurrence` (`uiScope`, `member`, `memberKind`, `order`) of the change. They are identity and join keys only: a renderer opens the scope and member in the UI review, where the approval, the verdict, the captures, and the variants stay. They appear in the overlays of a project that has an app with targets.
+
+**Plan entries.** An `entry` of the plan for an app with targets names its `target` (the entry belongs to that target's skeleton; `entry:<app>:<screen>@<target>`), a `journey` entry may name one and otherwise applies to the recorded flow of its `id` on every target, and an `app` entry names none. An entry without a target keeps its digest and approval.
+
+**Replay and routes per target.** `stele ui map replay` and `routes` accept `--target NAME`, repeatable. With none, `replay` replays the project's record and every target that has a record, and `routes` asks once for each target of the apps. The request carries the `target`, results are stored per target (`artifacts/ui/map/replay.<target>/<flow>.json` and `artifacts/ui/map/routes.<target>.json`), the stored route list of a target is compared only with that target's record, and a replay result is attached to the flow of that target. A different program per target, because a mobile flow runner and a web one are different programs:
+
+```json
+{ "ui": {
+  "adapter": { "command": ["node", "ui-adapter.mjs"], "targets": { "mobile": { "command": ["node", "mobile-adapter.mjs"] } } },
+  "replay": { "targets": { "web": { "command": ["playwright-flows"] }, "mobile": { "command": ["argent-flows"] } } }
+} }
+```
+
+A target without an entry uses the single command, which receives the target. A target entry that names no configured target, or has an unknown field or an empty command, exits `2`, and `replay.command` or `adapter.command` may be omitted when every served target has an entry.
+
+**Check per target.** `stele ui map check --target NAME` checks the records of the selected targets (the project's record is always checked), and a `--target` that names no configured target, or any `--target` in a project without targets, exits `2` before it checks anything. Each finding names its target. `APP_MAP_SCREEN_UNRECORDED` is evaluated per target, against the screens specified for that target.
 
 ## Proposals and approval
 
@@ -247,7 +286,7 @@ Members of component-set scopes are listed apart from screens, in scope order: `
 
 ## Gaps
 
-Each gap has a `kind`, its project `scope`, its `app` when its target has one, a `target`, the first linked requirement or scenario as `link` when there is one, and a readable `reason`. They are ordered by kind in the order below, then project scope (the specifications first), then target.
+Each gap has a `kind`, its project `scope`, its `app` when its target has one, a `target`, `forTarget` for an app that has [targets](#targets), the first linked requirement or scenario as `link` when there is one, and a readable `reason`. They are ordered by kind in the order below, then project scope (the specifications first), then target, then reason, then `forTarget`.
 
 | Kind | Meaning | Target |
 |---|---|---|
@@ -256,7 +295,10 @@ Each gap has a `kind`, its project `scope`, its `app` when its target has one, a
 | `design-missing` | A design coverage cell of a screen or component that is `missing-required` or `missing-optional`; the reason says which. | `<ui-id>.<member>.<variant>` |
 | `capture-missing` | A required capture of an approved scope whose state is `not-run` or `unavailable`. | The capture ID |
 | `unrecorded-route` | A route of the stored static route list that no recorded screen names. | The route |
-| `unrecorded-screen` | A specified screen that the current record lacks, when a current record exists. | The screen key |
+| `unrecorded-screen` | A specified screen that the current record lacks, when a current record exists; for an app with [targets](#targets), per target, a screen specified for a target whose record exists and lacks it. | The screen key |
+| `unrecorded-target` | A target of an app that its specifications cover and no record exists for. | The target |
+| `unrecorded-journey` | A flow scope specified for a target whose record exists that no recorded flow of the target links. | The flow ID |
+| `recorded-not-specified` | A screen recorded on a target that no UI scope places on it; information, since specifications may lag. | The screen key |
 
 Gaps are informational. `design-missing` with a required policy is also the `UI_DESIGN_MISSING` finding of `stele verify`; the map repeats it as information and adds nothing to verification.
 
@@ -278,4 +320,6 @@ Every media reference of the map (thumbnails, capture images, recorded captures,
 
 ## Fixtures
 
-`fixtures/app-map/v1/` holds the canonical `app-map.json`, composed by the real composer from the committed, invented `projects/ride-hail` project: a rider app and a driver app found by structure, an operations admin declared in the configuration, shared domain specifications, flows and surface sets for each app, a joined screen, a component set, element counts, a committed record with states, exits, a cross-app edge, entries per tab, journey categories, a replayable flow, and captures per revision, an approved and an unapproved app and journey, a stored catalog with unspecified screens, a scope without an inventory, stored captures, and an active change that adds, moves, and changes steps of a flow it revises and touches two apps. Every image the map references is a copy of a file in the project's `design/` folder, so a renderer can serve media by digest. `go run ./tools/reviewfixtures` regenerates it and `--check` fails when it is stale; `--materialize DIR --project ride-hail` prepares the project, with its captures, catalog, routes, and replay results stored, in `DIR`. The fixtures ship in `@jensvansteen/stele-spec`.
+`fixtures/app-map/v1/` holds the canonical `app-map.json` and `app-map-targets.json`. The second is composed from the committed, invented `projects/ride-hail-targets` project, whose rider app is built for the targets `web` and `mobile`: a specification that declares both and narrows a requirement and a scenario to one, a UI plan per target with an inventory each, a record per target with different entries and edges, a screen shared by both with a different edge on each, a screen on each target alone, a journey on both targets and one on each alone, a target record that lacks a specified screen, an approved journey entry for one target, an active change that touches the mobile target only with its own record, and stored route lists and replay results per target. `--materialize DIR --project ride-hail-targets` prepares it. The first fixture, its project, and its digest are the ones below.
+
+The first fixture is `app-map.json`, composed by the real composer from the committed, invented `projects/ride-hail` project: a rider app and a driver app found by structure, an operations admin declared in the configuration, shared domain specifications, flows and surface sets for each app, a joined screen, a component set, element counts, a committed record with states, exits, a cross-app edge, entries per tab, journey categories, a replayable flow, and captures per revision, an approved and an unapproved app and journey, a stored catalog with unspecified screens, a scope without an inventory, stored captures, and an active change that adds, moves, and changes steps of a flow it revises and touches two apps. Every image the map references is a copy of a file in the project's `design/` folder, so a renderer can serve media by digest. `go run ./tools/reviewfixtures` regenerates it and `--check` fails when it is stale; `--materialize DIR --project ride-hail` prepares the project, with its captures, catalog, routes, and replay results stored, in `DIR`. The fixtures ship in `@jensvansteen/stele-spec`.

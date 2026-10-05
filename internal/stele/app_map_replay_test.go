@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -67,7 +68,7 @@ func runnerStub(t *testing.T, root string, exit int, observed ...string) *int {
 
 func storedReplay(t *testing.T, root string) AppMapReplayRecord {
 	t.Helper()
-	content, err := os.ReadFile(filepath.Join(root, replayPath("walk")))
+	content, err := os.ReadFile(filepath.Join(root, replayPath("walk", "")))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -148,13 +149,13 @@ func TestReplayKeepsThePreviousResultWhenTheRunnerIsUnavailable(t *testing.T) {
 	if code, _, _ := runCommand(t, "ui", "map", "replay", "--root", root); code != 0 {
 		t.Fatal("the first replay did not match")
 	}
-	stored, _ := os.ReadFile(filepath.Join(root, replayPath("walk")))
+	stored, _ := os.ReadFile(filepath.Join(root, replayPath("walk", "")))
 	runnerStub(t, root, uiUnavailableExit)
 	code, stdout, _ := runCommand(t, "ui", "map", "replay", "--root", root)
 	if code != 1 || !strings.Contains(stdout, "unavailable") || !strings.Contains(stdout, "exit code 3") {
 		t.Fatalf("replay = %d\n%s", code, stdout)
 	}
-	if after, _ := os.ReadFile(filepath.Join(root, replayPath("walk"))); string(after) != string(stored) {
+	if after, _ := os.ReadFile(filepath.Join(root, replayPath("walk", ""))); string(after) != string(stored) {
 		t.Fatal("an unavailable runner replaced the stored result")
 	}
 	// The map keeps showing the earlier result.
@@ -214,7 +215,7 @@ func TestReplayRefusesAFlowWhoseFileChangedAndUnusableResults(t *testing.T) {
 			t.Fatalf("%s = %d %s", name, code, stdout)
 		}
 	}
-	if _, err := os.Stat(filepath.Join(root, replayPath("walk"))); !errors.Is(err, os.ErrNotExist) {
+	if _, err := os.Stat(filepath.Join(root, replayPath("walk", ""))); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("an unusable result was stored: %v", err)
 	}
 }
@@ -323,5 +324,147 @@ func TestReplayFileProblemsAreNamedForADirectoryAndAChangedFile(t *testing.T) {
 	flow := recordFlow{ID: "walk", Replay: &RecordReplay{File: "flows/dir", Digest: someDigest}}
 	if message := replayFileProblem(root, flow); !strings.Contains(message, "cannot be read") {
 		t.Fatalf("directory = %q", message)
+	}
+}
+
+// replayTargetProject is a git project whose targets a and b have a record each with the replayable flow `walk`,
+// and a flow runner of its own each.
+func replayTargetProject(t *testing.T) string {
+	t.Helper()
+	root := targetProject(t)
+	writeFixture(t, root, "flows/walk.yaml", "steps: []\n")
+	record := func(target string) string {
+		return jsonlOf(targetHeaderOf(target, "1"), screenEntry("a", "A"), screenEntry("b", "B"),
+			edgeEntry("a", "b", "tap", ""), recordFlow{
+				Kind: "flow", ID: "quiet", Title: "Quiet",
+				Steps: []RecordStep{{Screen: "a"}},
+			},
+			recordFlow{
+				Kind: "flow", ID: "walk", Title: "Walk", Steps: []RecordStep{{Screen: "a"}, {Screen: "b"}},
+				Replay: &RecordReplay{File: "flows/walk.yaml", Digest: digestOfFile(t, root, "flows/walk.yaml")},
+			})
+	}
+	writeFixture(t, root, appMapRecordDir+"/record.a.jsonl", record("a"))
+	writeFixture(t, root, appMapRecordDir+"/record.b.jsonl", record("b"))
+	writeFixture(t, root, "stele.config.json", `{"targets": {"a": {"paths": ["web/**"]}, "b": {"paths": ["mobile/**"]}},
+	  "ui": {"replay": {"targets": {"a": {"command": ["web-runner"]}, "b": {"command": ["mobile-runner"]}}}}}`)
+	fixtureGit(t, root, "init", "--quiet")
+	fixtureGit(t, root, "add", "--all")
+	fixtureGit(t, root, "commit", "--quiet", "--message", "fixture")
+	return root
+}
+
+// targetRunners replaces the process runner with runners that observe the screens each target's runner is given.
+func targetRunners(t *testing.T, observed map[string][]string) map[string][]string {
+	t.Helper()
+	original := startUIAdapter
+	t.Cleanup(func() { startUIAdapter = original })
+	asked := make(map[string][]string)
+	startUIAdapter = func(process uiProcess) (int, error) {
+		content, _ := os.ReadFile(filepath.Join(process.root, process.request))
+		var request UiAdapterRequestV1
+		if err := json.Unmarshal(content, &request); err != nil || request.Operation != "replay" {
+			t.Errorf("request = %s %v", content, err)
+		}
+		asked[process.command[0]] = append(asked[process.command[0]], request.Target)
+		steps := make([]uiReplayStep, 0)
+		for _, screen := range observed[request.Target] {
+			steps = append(steps, uiReplayStep{Screen: screen})
+		}
+		result, _ := json.Marshal(uiReplayResult{SchemaVersion: 1, Steps: steps})
+		writeFixture(t, process.root, request.Result, string(result))
+		return 0, nil
+	}
+	return asked
+}
+
+// @verifies scn.appmap.02ee44217bc2.integration
+func TestReplayRunsEachTargetsFlowThroughItsOwnRunner(t *testing.T) {
+	root := replayTargetProject(t)
+	// The flow of a matches, and the flow of b drifts.
+	asked := targetRunners(t, map[string][]string{"a": {"a", "b"}, "b": {"a", "a"}})
+	code, stdout, stderr := runCommand(t, "ui", "map", "replay", "--root", root)
+	if code != 1 || !strings.Contains(stdout, "walk (a)") || !strings.Contains(stdout, "matched") ||
+		!strings.Contains(stdout, "walk (b)") || !strings.Contains(stdout, "drift at step 2") {
+		t.Fatalf("replay = %d\n%s%s", code, stdout, stderr)
+	}
+	if !slices.Equal(asked["web-runner"], []string{"a"}) || !slices.Equal(asked["mobile-runner"], []string{"b"}) ||
+		len(asked) != 2 {
+		t.Fatalf("runners = %v", asked)
+	}
+	// Each result is stored under its target, and the map attaches it to the flow of that target.
+	for target, outcome := range map[string]string{"a": replayMatched, "b": replayDrift} {
+		content, err := os.ReadFile(filepath.Join(root, replayPath("walk", target)))
+		var stored AppMapReplayRecord
+		if err != nil || json.Unmarshal(content, &stored) != nil || stored.Outcome != outcome ||
+			stored.Target != target {
+			t.Fatalf("stored for %s = %s %v", target, content, err)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(root, replayPath("walk", ""))); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("a result was stored for the project: %v", err)
+	}
+	appMap, err := ComposeAppMap(root, AppMapRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	outcomes := map[string]string{}
+	for _, flow := range appMap.Flows {
+		if flow.ID == "walk" && flow.Replay != nil {
+			outcomes[flow.Target] = flow.Replay.Outcome
+		}
+		if flow.ID == "quiet" && flow.Replay != nil {
+			t.Fatalf("a flow without a file has a replay: %#v", flow)
+		}
+	}
+	if outcomes["a"] != replayMatched || outcomes["b"] != replayDrift || len(outcomes) != 2 {
+		t.Fatalf("outcomes = %v", outcomes)
+	}
+	// A target selects its runner alone, and --json names the target.
+	asked = targetRunners(t, map[string][]string{"a": {"a", "b"}})
+	if code, stdout, _ := runCommand(t, "ui", "map", "replay", "--target", "a", "--flow", "walk", "--json",
+		"--root", root); code != 0 || !strings.Contains(stdout, `"target": "a"`) || len(asked) != 1 {
+		t.Fatalf("a = %d %s %v", code, stdout, asked)
+	}
+}
+
+func TestReplayOfTargetsNeedsARunnerAndARecordForEach(t *testing.T) {
+	root := replayTargetProject(t)
+	targetRunners(t, nil)
+	// A target without a program of its own and no single command has no runner.
+	writeFixture(t, root, "stele.config.json", `{"targets": {"a": {"paths": ["web/**"]}, "b": {"paths": ["mobile/**"]}},
+	  "ui": {"replay": {"targets": {"a": {"command": ["web-runner"]}}}}}`)
+	if code, _, stderr := runCommand(t, "ui", "map", "replay", "--root", root); code != 2 ||
+		!strings.Contains(stderr, "no ui.replay.command") {
+		t.Fatalf("no runner = %d %s", code, stderr)
+	}
+	// The single command serves the target without one, and the project's own record is replayed beside the targets'.
+	writeFixture(t, root, "stele.config.json", `{"targets": {"a": {"paths": ["web/**"]}, "b": {"paths": ["mobile/**"]}},
+	  "ui": {"replay": {"command": ["any-runner"], "targets": {"a": {"command": ["web-runner"]}}}}}`)
+	writeFixture(t, root, appMapRecordFile, jsonlOf(header(), screenEntry("a", "A"), screenEntry("b", "B"),
+		edgeEntry("a", "b", "tap", ""), recordFlow{
+			Kind: "flow", ID: "walk", Title: "Walk", Steps: []RecordStep{{Screen: "a"}, {Screen: "b"}},
+			Replay: &RecordReplay{File: "flows/walk.yaml", Digest: digestOfFile(t, root, "flows/walk.yaml")},
+		}))
+	asked := targetRunners(t, map[string][]string{"": {"a", "b"}, "a": {"a", "b"}, "b": {"a", "b"}})
+	if code, stdout, _ := runCommand(t, "ui", "map", "replay", "--root", root); code != 0 ||
+		!slices.Equal(asked["any-runner"], []string{"", "b"}) || !slices.Equal(asked["web-runner"], []string{"a"}) {
+		t.Fatalf("replay = %d %s %v", code, stdout, asked)
+	}
+	// A selected target without a record cannot be replayed, and an unknown flow is no flow of any record.
+	if code, _, stderr := runCommand(t, "ui", "map", "replay", "--target", "b", "--target", "a", "--root",
+		root); code != 0 {
+		t.Fatalf("both = %d %s", code, stderr)
+	}
+	if err := os.Remove(filepath.Join(root, appMapRecordDir, "record.b.jsonl")); err != nil {
+		t.Fatal(err)
+	}
+	if code, _, stderr := runCommand(t, "ui", "map", "replay", "--target", "b", "--root", root); code != 2 ||
+		!strings.Contains(stderr, "the current record of the target b cannot be replayed: it is absent") {
+		t.Fatalf("no record = %d %s", code, stderr)
+	}
+	if code, _, stderr := runCommand(t, "ui", "map", "replay", "--flow", "nope", "--root", root); code != 2 ||
+		!strings.Contains(stderr, "has no flow with that id") {
+		t.Fatalf("no flow = %d %s", code, stderr)
 	}
 }

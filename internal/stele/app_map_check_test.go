@@ -49,7 +49,7 @@ func consistentRecord(t *testing.T, root string) string {
 
 func checkOf(t *testing.T, root string) AppMapCheckV1 {
 	t.Helper()
-	report, err := checkAppMap(root, diskFiles{})
+	report, err := checkAppMap(root, diskFiles{}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -236,7 +236,7 @@ Verification-ID: scn.demo.dddddddddddd
 func TestCheckFailsWhenTheProjectCannotBeComposed(t *testing.T) {
 	root := checkProject(t, "")
 	files := failingFiles{repoFiles: diskFiles{}, suffix: "stele.config.json", reads: new(int)}
-	if _, err := checkAppMap(root, files); err == nil {
+	if _, err := checkAppMap(root, files, nil); err == nil {
 		t.Fatal("an unreadable configuration was ignored")
 	}
 	if code, _, stderr := runCommand(t, "ui", "map", "check", "--root", filepath.Join(root, "nowhere")); code == 1 ||
@@ -301,5 +301,225 @@ func TestCheckOrdersFindingsOfOneLineByCodeAndReportsUnreadableFiles(t *testing.
 	}}); !strings.Contains(
 		message, "is unsafe") {
 		t.Fatalf("message = %q", message)
+	}
+}
+
+// writeSourceFor writes a source file and returns the record entry of a screen
+// that names it.
+func writeSourceFor(t *testing.T, root, id, path string) recordScreen {
+	t.Helper()
+	writeFixture(t, root, path, "export const "+id+" = 1;\n")
+	screen := screenEntry(id, strings.ToUpper(id))
+	screen.Source = &RecordSource{Path: path, Digest: digestOfFile(t, root, path)}
+	return screen
+}
+
+// @verifies scn.appmap.d6a58db61a5c.unit
+func TestCheckReportsASourceFileOutsideThePathsOfItsTarget(t *testing.T) {
+	root := targetProject(t)
+	writeFixture(t, root, appMapRecordDir+"/record.a.jsonl",
+		jsonlOf(targetHeaderOf("a", "1"), writeSourceFor(t, root, "k", "mobile/k.tsx")))
+	writeFixture(t, root, appMapRecordDir+"/record.b.jsonl",
+		jsonlOf(targetHeaderOf("b", "1"), writeSourceFor(t, root, "m", "shared/m.tsx")))
+	report := checkOf(t, root)
+	if len(report.Findings) != 1 {
+		t.Fatalf("findings = %#v", report.Findings)
+	}
+	finding := report.Findings[0]
+	if finding.Code != findingSourceOutside || finding.Target != appMapRecordDir+"/record.a.jsonl:2 (target a)" ||
+		finding.Message != "screen k: the source file mobile/k.tsx is outside the paths of the target a "+
+			"(web/**, shared/**)" {
+		t.Fatalf("finding = %#v", finding)
+	}
+	if !slices.Equal(report.Checked, []string{
+		appMapRecordDir + "/record.a.jsonl",
+		appMapRecordDir + "/record.b.jsonl",
+	}) {
+		t.Fatalf("checked = %v", report.Checked)
+	}
+	if code, stdout, _ := runCommand(t, "ui", "map", "check", "--root", root); code != 1 ||
+		!strings.Contains(stdout, findingSourceOutside) {
+		t.Fatalf("check = %d\n%s", code, stdout)
+	}
+}
+
+// @verifies scn.appmap.6ab3264f13a9.unit
+func TestCheckReportsAScreenSpecifiedForATargetAndMissingFromItsRecord(t *testing.T) {
+	scopeA := targetScope("ui.rider.0a1b2c3d4e5f", "flow", "a")
+	scopeB := targetScope("ui.rider.1b2c3d4e5f6a", "flow", "b")
+	untargeted := targetScope("ui.rider.2c3d4e5f6a7b", "flow", "")
+	untargeted.Links = UiLinks{}
+	loaded := appMapLoaded{
+		scopes: []appMapScope{
+			specsOf(targetState(scopeA, targetMemberOf("k", "k", 1), targetMemberOf("k2", "k", 2)),
+				targetState(scopeB, targetMemberOf("n", "n", 1)),
+				targetState(untargeted, targetMemberOf("u", "u", 1), targetMemberOf("u2", "", 2))),
+			stubProject(mapChange("later"), stagePlanned, nil),
+		},
+		input: appMapInput{
+			identified: targetApps(t, "a", "b"),
+			targetRecords: map[string]recordLoad{
+				"a": {path: "record.a.jsonl", state: recordRecorded, record: targetRecordOf(t, "a", screenEntry("u",
+					"U")).record},
+				"b": {
+					path: "record.b.jsonl", state: recordRecorded,
+					record: targetRecordOf(t, "b", screenEntry("k", "K"), screenEntry("n", "N"), screenEntry("u",
+						"U")).record,
+				},
+			},
+		},
+	}
+	findings := unrecordedFindings(loaded, nil)
+	if len(findings) != 1 || findings[0].Code != findingScreenUnrecorded || findings[0].Target != "record.a.jsonl" ||
+		!strings.Contains(findings[0].Message, "screen k in UI scope "+scopeA.ID+" for the target a") {
+		t.Fatalf("findings = %#v", findings)
+	}
+	// The selection leaves out the records of the targets it does not name.
+	if got := unrecordedFindings(loaded, targetSelection{"b"}); len(got) != 0 {
+		t.Fatalf("findings for b = %#v", got)
+	}
+	if got := unrecordedFindings(loaded, targetSelection{"a"}); len(got) != 1 {
+		t.Fatalf("findings for a = %#v", got)
+	}
+	// A scope of no target is specified for every target and is reported once for each record that lacks it, and a
+	// scope for a target that the app does not have is specified for every target of the app.
+	loaded.scopes[0].model.scopes[untargeted.ID].scope.Links = UiLinks{Requirements: []string{riderBehavior.id}}
+	loaded.input.targetRecords["b"] = recordLoad{
+		path: "record.b.jsonl", state: recordRecorded,
+		record: targetRecordOf(t, "b").record,
+	}
+	if got := unrecordedFindings(loaded, nil); len(got) != 3 || !strings.Contains(got[2].Message, "screen u") {
+		t.Fatalf("findings = %#v", got)
+	}
+	// An app without targets keeps the check against the project's record, and a scope without a link has no app.
+	untargetedApps, err := identifyApps(appMapAppsInput{
+		specs:   []string{"apps/rider/book"},
+		readmes: map[string]string{},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	loaded.input.identified = untargetedApps
+	loaded.input.record = recordLoad{path: appMapRecordFile, state: recordRecorded, record: targetRecordOf(t,
+		"").record}
+	if got := unrecordedFindings(loaded, nil); len(got) == 0 || got[0].Target != appMapRecordFile {
+		t.Fatalf("untargeted findings = %#v", got)
+	}
+}
+
+// @verifies scn.appmap.4dd36f843ee3.unit
+func TestCheckReportsARecordThatIsNotSplitByTarget(t *testing.T) {
+	root := targetProject(t)
+	writeFixture(t, root, appMapRecordFile, jsonlOf(header(), screenEntry("k", "K"),
+		recordEntry{Kind: "entry", App: "first", Screen: "k"}, recordEntry{Kind: "entry", App: "second", Screen: "k"}))
+	writeFixture(t, root, appMapRecordDir+"/record.d.jsonl", jsonlOf(targetHeaderOf("d", "1"), screenEntry("k", "K")))
+	writeFixture(t, root, appMapRecordDir+"/record.a.jsonl", jsonlOf(targetHeaderOf("a", "1"), screenEntry("k", "K"),
+		recordEntry{Kind: "entry", App: "first", Screen: "k"}, recordEntry{Kind: "entry", App: "nobody", Screen: "k"},
+		recordEntry{Kind: "entry", App: "second", Screen: "k"}))
+	report := checkOf(t, root)
+	got := make([]string, 0)
+	for _, finding := range report.Findings {
+		got = append(got, finding.Code+" "+finding.Target+" "+finding.Message)
+	}
+	slices.Sort(got)
+	for _, want := range []string{
+		"record.d.jsonl is the record of the target d, which no app has",
+		"record.a.jsonl:4 (target a) the entry names app nobody, which is no app of the project",
+		"record.a.jsonl:5 (target a) the entry names app second, which has no target a",
+		"record.jsonl:3 the entry names app first, which has targets, so a record of each target holds it",
+	} {
+		if !strings.Contains(strings.Join(got, "\n"), want) {
+			t.Fatalf("findings lack %q: %q", want, got)
+		}
+	}
+	if len(got) != 4 {
+		t.Fatalf("findings = %q", got)
+	}
+	// A screen of the project's record that the map places in an app with targets is reported with its app.
+	loaded := appMapLoaded{
+		appMap: ProjectAppMapV1{Screens: []AppMapScreen{{Key: "k", App: "first"}, {Key: "own", App: "second"}}},
+		input:  appMapInput{identified: targetApps(t, "a", "b")},
+	}
+	loaded.input.identified.apps[1].id = "first"
+	loaded.input.identified.apps[0].id = "second"
+	findings := screenFindings("", nil, checkedRecord{}, screenEntry("k", "K"), "record.jsonl:2", nil, loaded)
+	if len(findings) != 1 || findings[0].Code != findingTargetMissing ||
+		!strings.Contains(findings[0].Message, "screen k belongs to app first, which has targets") {
+		t.Fatalf("findings = %#v", findings)
+	}
+	if got := screenFindings("", nil, checkedRecord{}, screenEntry("own", "Own"), "record.jsonl:3", nil,
+		loaded); len(got) != 0 {
+		t.Fatalf("a screen of an app without targets = %#v", got)
+	}
+	if got := screenFindings("", nil, checkedRecord{}, screenEntry("elsewhere", "E"), "record.jsonl:4", nil,
+		loaded); len(got) != 0 {
+		t.Fatalf("a screen of no app = %#v", got)
+	}
+}
+
+func TestCheckSelectsTheRecordsOfTheTargetsItIsGiven(t *testing.T) {
+	root := targetProject(t)
+	writeFixture(t, root, appMapRecordDir+"/record.a.jsonl", jsonlOf(targetHeaderOf("a", "1"), screenEntry("k", "K")))
+	stale := writeSourceFor(t, root, "m", "mobile/m.tsx")
+	writeFixture(t, root, appMapRecordDir+"/record.b.jsonl", jsonlOf(targetHeaderOf("b", "1"), stale))
+	writeFixture(t, root, "mobile/m.tsx", "changed\n")
+	// The record of b has a stale source file; selecting a leaves it out.
+	if report, err := checkAppMap(root, diskFiles{}, targetSelection{"a"}); err != nil || len(report.Findings) != 0 ||
+		!slices.Equal(report.Checked, []string{appMapRecordDir + "/record.a.jsonl"}) {
+		t.Fatalf("a = %#v %v", report, err)
+	}
+	if code, stdout, _ := runCommand(t, "ui", "map", "check", "--target", "a", "--root", root); code != 0 ||
+		!strings.Contains(stdout, "consistent") {
+		t.Fatalf("a = %d %s", code, stdout)
+	}
+	if code, stdout, _ := runCommand(t, "ui", "map", "check", "--target", "b", "--root", root); code != 1 ||
+		!strings.Contains(stdout, findingSourceStale) {
+		t.Fatalf("b = %d %s", code, stdout)
+	}
+	// A target the configuration does not name, and any target in a project without targets, stop before anything.
+	if code, _, stderr := runCommand(t, "ui", "map", "check", "--target", "z", "--root", root); code != 2 ||
+		!strings.Contains(stderr, `unknown target "z"`) {
+		t.Fatalf("z = %d %s", code, stderr)
+	}
+	plain := checkProject(t, "")
+	if code, _, stderr := runCommand(t, "ui", "map", "check", "--target", "a", "--root", plain); code != 2 ||
+		!strings.Contains(stderr, "--target needs targets in stele.config.json") {
+		t.Fatalf("a project without targets = %d %s", code, stderr)
+	}
+	// The record of a project that lists records of its own is unaffected.
+	if report, err := checkAppMap(root, diskFiles{}, nil); err != nil || len(report.Findings) != 1 {
+		t.Fatalf("all = %#v %v", report, err)
+	}
+}
+
+func TestCheckChecksTheTargetRecordsOfEachChange(t *testing.T) {
+	root := targetProject(t)
+	writeFixture(t, root, "openspec/changes/later/proposal.md", "# Later\n")
+	writeFixture(t, root, "openspec/changes/later/specs/apps/first/one/spec.md", `<!-- stele: spec v1; targets: a, b -->
+## ADDED Requirements
+
+### Requirement: Do later
+Verification-ID: req.later.cccccccccccc
+
+The app SHALL do later.
+
+#### Scenario: Do later once
+Verification-ID: scn.later.dddddddddddd
+
+- **WHEN** a thing happens
+- **THEN** another thing happens
+`)
+	record := "openspec/changes/later/app-map/record.a.jsonl"
+	writeFixture(t, root, record, jsonlOf(targetHeaderOf("b", "1")))
+	writeFixture(t, root, "openspec/changes/later/app-map/record.b.jsonl", jsonlOf(targetHeaderOf("b", "1"),
+		screenEntry("k", "K")))
+	report := checkOf(t, root)
+	if len(report.Findings) != 1 || report.Findings[0].Code != findingRecordInvalid ||
+		report.Findings[0].Target != record+":1 (target a)" ||
+		!slices.Equal(report.Checked, []string{
+			"openspec/changes/later/app-map/record.a.jsonl",
+			"openspec/changes/later/app-map/record.b.jsonl",
+		}) {
+		t.Fatalf("report = %#v", report)
 	}
 }

@@ -484,6 +484,7 @@ func presentationFile(path string) string {
 // @verifies scn.projectsnapshot.a54b6676bb57.integration
 // @verifies scn.specsources.9b78d4f67c10.integration
 // @verifies scn.appmap.e61d7ba1a7d6.integration
+// @verifies scn.appmap.0558f44ecd1b.integration
 func TestPublicSourceAndPackageContainNoProductPresentation(t *testing.T) {
 	repositoryRoot := testRepositoryRoot(t)
 	source := runCommand(repositoryRoot, testEnvironment(), "git", "ls-files", "--cached", "--others",
@@ -508,7 +509,7 @@ func TestPublicSourceAndPackageContainNoProductPresentation(t *testing.T) {
 		"fixtures/review-snapshot/v1/plan-change.json", "fixtures/review-snapshot/v1/implementation-change.json",
 		"fixtures/review-snapshot/v1/plan-targets.json", "internal/stele/project.go", "tools/reviewfixtures/project.go",
 		"fixtures/project-snapshot/v1/project.json", "fixtures/app-map/v1/app-map.json",
-		"tools/reviewfixtures/appmap.go",
+		"fixtures/app-map/v1/app-map-targets.json", "tools/reviewfixtures/appmap.go",
 	} {
 		if !sourcePaths[path] {
 			t.Errorf("the public source tree lacks the contract or boundary file %s", path)
@@ -550,6 +551,11 @@ func TestPublicSourceAndPackageContainNoProductPresentation(t *testing.T) {
 		"projects/ride-hail/scripts/ui-adapter.mjs", "projects/ride-hail/design/rider-home-light.png",
 		"projects/ride-hail/openspec/app-map/record.jsonl",
 		"projects/ride-hail/openspec/changes/accessible-rides/ui-verification-plan.json",
+		"app-map-targets.json", "projects/ride-hail-targets/stele.config.json",
+		"projects/ride-hail-targets/scripts/ui-adapter.mjs", "projects/ride-hail-targets/design/web/rider-home.png",
+		"projects/ride-hail-targets/openspec/app-map/record.web.jsonl",
+		"projects/ride-hail-targets/openspec/app-map/record.mobile.jsonl",
+		"projects/ride-hail-targets/openspec/changes/pin-pickup/app-map/record.mobile.jsonl",
 	} {
 		if !packedPaths["fixtures/app-map/v1/"+name] {
 			t.Errorf("the packed package lacks the app map fixture %s", name)

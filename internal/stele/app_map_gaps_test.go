@@ -179,7 +179,7 @@ func TestAppMapSortsGapsByKindScopeTargetAndReason(t *testing.T) {
 		{Kind: gapUnspecifiedScreen, Target: "u"},
 		{Kind: gapInventoryMissing, Scope: &change, Target: "i"},
 	}
-	sortGaps(gaps)
+	sortGaps(gaps, func(string, string) int { return 0 })
 	var order []string
 	for _, gap := range gaps {
 		order = append(order, gap.Kind+":"+gap.Target+gap.Reason)
@@ -236,5 +236,167 @@ func TestAppMapGapsNeverChangeVerificationOutput(t *testing.T) {
 	with := observe()
 	if !slices.Equal(without, with) {
 		t.Fatalf("verification output changed with a catalog:\n%q\n%q", without, with)
+	}
+}
+
+// gapsOfKind lists the gaps of a kind as `subject for target`.
+func gapsOfKind(appMap ProjectAppMapV1, kind string) []string {
+	listed := make([]string, 0)
+	for _, gap := range appMap.Gaps {
+		if gap.Kind == kind {
+			listed = append(listed, gap.Target+" for "+gap.ForTarget)
+		}
+	}
+	return listed
+}
+
+// @verifies scn.appmap.e4392e013d84.integration
+func TestTheMapShowsWhereASpecificationCoversATargetAndTheRecordingLacksIt(t *testing.T) {
+	// A screen that an untargeted scope specifies for the targets a, b, and c: the record of a has it, the record
+	// of b exists without it, and c has no record.
+	scope := stubScope("ui.rider.0a1b2c3d4e5f", "flow", "Rider", []stubBehavior{riderBehavior}, "light")
+	specs := specsOf(targetState(scope, targetMemberOf("k", "k", 1)))
+	appMap := composeTargets(t, []appMapScope{specs}, map[string]recordLoad{
+		"a": targetRecordOf(t, "a", screenEntry("k", "K")), "b": targetRecordOf(t, "b", screenEntry("other", "Other")),
+	}, "a", "b", "c")
+	if got := gapsOfKind(appMap, gapUnrecordedScreen); !slices.Equal(got, []string{"k for b"}) {
+		t.Fatalf("unrecorded screens = %v", got)
+	}
+	if got := gapsOfKind(appMap, gapUnrecordedTarget); !slices.Equal(got, []string{"c for c"}) {
+		t.Fatalf("unrecorded targets = %v", got)
+	}
+	if appMap.Totals.GapsByKind[gapUnrecordedScreen] != 1 || appMap.Totals.GapsByKind[gapUnrecordedTarget] != 1 ||
+		appMap.Totals.GapsByKind[gapUnrecordedJourney] != 2 || appMap.Totals.GapsByKind[gapDesignMissing] != 1 {
+		t.Fatalf("gaps = %#v", appMap.Gaps)
+	}
+	// An untargeted project reports no kind of this change, and an invalid record is no gap of its target.
+	plain := composeStubs(stubProject(mapSpecs, "", []stubBehavior{riderBehavior},
+		targetState(scope, targetMemberOf("k", "k", 1))))
+	if _, listed := plain.Totals.GapsByKind[gapUnrecordedTarget]; listed || len(plain.Totals.GapsByKind) != 6 {
+		t.Fatalf("totals = %#v", plain.Totals.GapsByKind)
+	}
+	broken := composeTargets(t, []appMapScope{specs}, map[string]recordLoad{
+		"a": targetRecordOf(t, "a", screenEntry("k", "K")),
+		"b": {state: recordInvalid, problems: []recordProblem{{1, "broken", false}}},
+	}, "a", "b")
+	if len(gapsOfKind(broken, gapUnrecordedTarget)) != 0 || len(gapsOfKind(broken, gapUnrecordedScreen)) != 0 {
+		t.Fatalf("gaps = %#v", broken.Gaps)
+	}
+	// Verification and validation report what they reported without the records, in one Git repository.
+	originalTests, originalSpecs := runProjectScenarios, validateProjectOpenSpec
+	t.Cleanup(func() { runProjectScenarios, validateProjectOpenSpec = originalTests, originalSpecs })
+	runProjectScenarios = func(testRequest) (testRun, error) {
+		return testRun{evidence: Evidence{Outcome: "passed"}}, nil
+	}
+	validateProjectOpenSpec = func(string, verificationScope) (bool, error) { return true, nil }
+	root := targetProject(t)
+	fixtureGit(t, root, "init", "--quiet")
+	observe := func() string {
+		t.Helper()
+		outputs := make([]string, 0, 2)
+		for _, arguments := range [][]string{{"verify", "--specs", "--json"}, {
+			"validate", "--specs", "--json",
+			"--color", "never",
+		}} {
+			var stdout bytes.Buffer
+			code := Run(append(arguments, "--root", root), &stdout, io.Discard)
+			outputs = append(outputs, strings.Join(arguments, " ")+"\x00"+stdout.String()+"\x00"+string(rune('0'+code)))
+		}
+		return strings.Join(outputs, "\x01")
+	}
+	without := observe()
+	writeFixture(t, root, appMapRecordDir+"/record.a.jsonl", jsonlOf(targetHeaderOf("a", "1"), screenEntry("k", "K")))
+	writeFixture(t, root, appMapRecordDir+"/record.b.jsonl", jsonlOf(targetHeaderOf("b", "1")))
+	if mapped, err := ComposeAppMap(root, AppMapRequest{}); err != nil || len(gapsOfKind(mapped,
+		gapUnrecordedTarget)) != 0 {
+		t.Fatalf("map = %v %v", err, mapped.Gaps)
+	}
+	if with := observe(); with != without {
+		t.Fatalf("verification output changed with the records:\n%q\n%q", without, with)
+	}
+}
+
+// @verifies scn.appmap.4083f2c6929f.unit
+func TestAScreenOfOneTargetIsNoGapForTheOther(t *testing.T) {
+	scope := targetScope("ui.rider.0a1b2c3d4e5f", "flow", "a")
+	appMap := composeTargets(t, []appMapScope{specsOf(targetState(scope, targetMemberOf("share", "share", 1)))},
+		map[string]recordLoad{
+			"a": targetRecordOf(t, "a", screenEntry("share", "Share")), "b": targetRecordOf(t, "b", screenEntry("x",
+				"X")),
+		}, "a", "b")
+	for _, gap := range appMap.Gaps {
+		if gap.Target == "share" {
+			t.Fatalf("a gap names the screen: %#v", gap)
+		}
+	}
+	// A scope of a change does not specify a screen for a target, so the current record may lack it.
+	change := targetScope("ui.rider.1b2c3d4e5f6a", "flow", "b")
+	later := stubProject(mapChange("later"), stagePlanned, []stubBehavior{riderBehavior},
+		targetState(change, targetMemberOf("fresh", "fresh", 1)))
+	appMap = composeTargets(t, []appMapScope{specsOf(targetState(scope, targetMemberOf("share", "share", 1))), later},
+		map[string]recordLoad{"a": targetRecordOf(t, "a", screenEntry("share", "Share")), "b": targetRecordOf(t, "b")},
+		"a", "b")
+	if got := gapsOfKind(appMap, gapUnrecordedScreen); len(got) != 0 {
+		t.Fatalf("gaps = %v", got)
+	}
+}
+
+func TestTheGapsOfATargetNameTheJourneyTheRouteAndTheScope(t *testing.T) {
+	flow := targetScope("ui.rider.0a1b2c3d4e5f", "flow", "a")
+	other := targetScope("ui.rider.1b2c3d4e5f6a", "flow", "b")
+	other.Design.Locator = ""
+	unlinked := targetScope("ui.rider.2c3d4e5f6a7b", "flow", "a")
+	unlinked.Links = UiLinks{}
+	state := stubState(other, nil, nil, "pending")
+	specs := specsOf(targetState(flow, targetMemberOf("k", "k", 1)), state,
+		targetState(unlinked, targetMemberOf("u", "u", 1)))
+	// Target a records the journey through an approved key journey of the plan, target b records no flow.
+	journey := recordFlow{Kind: "flow", ID: "book", Title: "Book", Steps: []RecordStep{{Screen: "k"}}}
+	input := appMapInput{
+		project: ProjectIdentity{Name: "ride"}, scopes: []appMapScope{specs}, identified: targetApps(t, "a", "b"),
+		targetRecords: map[string]recordLoad{
+			"a": targetRecordOf(t, "a", screenEntry("home", "Home"), screenEntry("k", "K"), journey),
+			"b": targetRecordOf(t, "b", screenEntry("home", "Home")),
+		},
+		targetRoutes: map[string]*appMapRoutes{
+			"a": {Routes: []AppMapRoute{{Route: "/home", Source: RecordSource{Path: "web/home.tsx"}}}},
+			"b": {Routes: []AppMapRoute{{Route: "/home", Source: RecordSource{Path: "mobile/home.tsx"}}}},
+		},
+		plan: appMapPlanLoad{entries: []plannedEntry{{
+			entry: AppMapPlanEntry{Kind: planKindJourney, ID: "book", Title: "Book", Links: []string{riderBehavior.id}},
+			state: planApproved,
+		}}},
+		links: map[string]appMapLink{riderBehavior.id: {
+			kind: "requirement", title: "Book a ride",
+			area: "apps/rider/book",
+		}},
+	}
+	appMap := composeAppMap(input)
+	if got := gapsOfKind(appMap, gapUnrecordedJourney); !slices.Equal(got, []string{other.ID + " for b"}) {
+		t.Fatalf("journeys = %v", got)
+	}
+	// The static routes are compared with the record of their own target, and a scope of a target names it.
+	routes := gapsOfKind(appMap, gapUnrecordedRoute)
+	slices.Sort(routes)
+	if !slices.Equal(routes, []string{"/home for a", "/home for b"}) {
+		t.Fatalf("routes = %v", routes)
+	}
+	if got := gapsOfKind(appMap, gapInventoryMissing); !slices.Equal(got, []string{other.ID + " for b"}) {
+		t.Fatalf("inventory = %v", got)
+	}
+}
+
+func TestGapsOfOneKindAndSubjectAreOrderedByTheTargetsOfTheirApp(t *testing.T) {
+	gaps := []AppMapGap{
+		{Kind: gapUnrecordedScreen, App: "rider", Target: "k", ForTarget: "b", Reason: "same"},
+		{Kind: gapUnrecordedScreen, App: "rider", Target: "k", ForTarget: "a", Reason: "same"},
+		{Kind: gapUnrecordedScreen, App: "rider", Target: "k", Reason: "same"},
+	}
+	rank := func(app, target string) int {
+		return slices.Index([]string{"", "b", "a"}, target)
+	}
+	sortGaps(gaps, rank)
+	if gaps[0].ForTarget != "" || gaps[1].ForTarget != "b" || gaps[2].ForTarget != "a" {
+		t.Fatalf("gaps = %#v", gaps)
 	}
 }

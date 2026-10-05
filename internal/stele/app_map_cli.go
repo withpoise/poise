@@ -44,29 +44,41 @@ func checkAppMapOptions(command string, flags *flag.FlagSet, parsed *options) er
 }
 
 // uiMapNormalizeCommand rewrites a record into canonical form and order: the
-// current record, or with --change the record of that change.
+// current record, or with --change the record of that change, or with --target
+// the record of each selected target.
 //
 // @implements req.appmap.0e9dc0c5225f
+// @implements req.appmap.cbc309bf78b8
 func uiMapNormalizeCommand(parsed options, stdout, stderr io.Writer) int {
-	relative := appMapRecordFile
+	directory, name := appMapRecordDir, "record.jsonl"
 	if parsed.mapChange != "" {
-		relative = "openspec/changes/" + parsed.mapChange + "/" + appMapRecordTail
+		directory = "openspec/changes/" + parsed.mapChange + "/" + appMapRecordTailDir
 	}
-	changed, problems, err := normalizeAppMapRecord(parsed.root, relative)
-	switch {
-	case errors.Is(err, os.ErrNotExist):
-		return writeCommandError(stderr, fmt.Errorf("there is no record at %s", relative))
-	case err != nil:
-		return writeCommandError(stderr, err)
-	case len(problems) > 0:
-		_, _ = fmt.Fprintf(stdout, "%s cannot be normalized: %s\n", relative, recordProblemsText(problems))
-		return 1
-	case changed == 0:
-		_, _ = fmt.Fprintf(stdout, "%s is already canonical.\n", relative)
-	default:
-		_, _ = fmt.Fprintf(stdout, "Normalized %s: %s rewritten.\n", relative, plural(changed, "line"))
+	files := map[string]string{directory + "/" + name: ""}
+	if len(parsed.selectedTargets) > 0 {
+		files = make(map[string]string, len(parsed.selectedTargets))
+		for _, target := range parsed.selectedTargets {
+			files[directory+"/"+targetRecordName(target)] = target
+		}
 	}
-	return 0
+	code := 0
+	for _, relative := range sortedKeys(files) {
+		changed, problems, err := normalizeAppMapRecord(parsed.root, relative, files[relative])
+		switch {
+		case errors.Is(err, os.ErrNotExist):
+			return writeCommandError(stderr, fmt.Errorf("there is no record at %s", relative))
+		case err != nil:
+			return writeCommandError(stderr, err)
+		case len(problems) > 0:
+			_, _ = fmt.Fprintf(stdout, "%s cannot be normalized: %s\n", relative, recordProblemsText(problems))
+			code = 1
+		case changed == 0:
+			_, _ = fmt.Fprintf(stdout, "%s is already canonical.\n", relative)
+		default:
+			_, _ = fmt.Fprintf(stdout, "Normalized %s: %s rewritten.\n", relative, plural(changed, "line"))
+		}
+	}
+	return code
 }
 
 // uiMapCommand prints the app map: a human summary, or with --json the
@@ -96,8 +108,11 @@ func uiMapCommand(parsed options, stdout, stderr io.Writer) int {
 	return 0
 }
 
-// renderAppMap prints the counts, one line per app, the shared domain and the
-// overlays, the gap counts by kind, the recorded map, and the catalog state.
+// renderAppMap prints the counts, one line per app with a line per target, the
+// shared domain and the overlays with the targets they touch, the gap counts by
+// kind, the recorded map, and the catalog state.
+//
+// @implements req.appmap.c432dbf1711a
 func renderAppMap(writer io.Writer, appMap ProjectAppMapV1) {
 	var out strings.Builder
 	fmt.Fprintf(&out, "stele %s · ui map · %s\n", Version, appMap.Project.Name)
@@ -112,17 +127,37 @@ func renderAppMap(writer io.Writer, appMap ProjectAppMapV1) {
 	for _, app := range appMap.Apps {
 		fmt.Fprintf(&out, "  %s  %s · %s%s%s\n", pad(app.ID, 18), plural(app.Counts.Screens, "screen"),
 			plural(app.Counts.Flows, "flow"), choose(app.Proposed, " · proposed", ""), appChangesText(app.Changes))
+		for _, target := range app.Targets {
+			fmt.Fprintf(&out, "    %s  %s · %s · %s · %s\n", pad(target.Name, 16), targetRecordText(target.Record),
+				plural(target.Screens, "screen"), plural(target.Flows, "flow"), plural(target.Edges, "edge"))
+		}
 	}
 	fmt.Fprintf(&out, "Shared: %d %s · Overlays: %s\n", len(appMap.Shared),
 		choose(len(appMap.Shared) == 1, "capability", "capabilities"), plural(appMap.Totals.Overlays, "change overlay"))
 	gaps := make([]string, 0, len(appMapGapKinds))
 	for _, kind := range appMapGapKinds {
-		gaps = append(gaps, fmt.Sprintf("%d %s", appMap.Totals.GapsByKind[kind], kind))
+		if count, listed := appMap.Totals.GapsByKind[kind]; listed {
+			gaps = append(gaps, fmt.Sprintf("%d %s", count, kind))
+		}
 	}
 	fmt.Fprintf(&out, "Gaps: %s\n", strings.Join(gaps, " · "))
+	for _, overlay := range appMap.Overlays {
+		for _, touch := range overlay.Touches {
+			fmt.Fprintf(&out, "Change %s touches %s on %s (%s)\n", overlay.Change, touch.App,
+				strings.Join(touch.Targets, ", "), touch.Extent)
+		}
+	}
 	fmt.Fprintf(&out, "Record: %s\n", recordText(appMap.Record))
 	fmt.Fprintf(&out, "Catalog: %s\n", catalogText(appMap.Catalog))
 	_, _ = io.WriteString(writer, out.String())
+}
+
+// targetRecordText describes the record of one target in a few words.
+func targetRecordText(record AppMapRecordState) string {
+	if record.State == recordRecorded {
+		return "recorded at " + record.Revision + " by " + record.Explorer
+	}
+	return choose(record.State == recordInvalid, "invalid · "+record.Problem, "unrecorded")
 }
 
 // appChangesText lists the changes that touch an app.

@@ -648,3 +648,151 @@ func TestAppMapFlowsOfAChangesRecordAreFlowsOfTheMapToo(t *testing.T) {
 		t.Fatalf("screen flows = %#v", appMap.Screens[0].Flows)
 	}
 }
+
+// sourced is a recorded screen with a route and a source file.
+func sourced(id, title, route, source string) recordScreen {
+	screen := screenEntry(id, title)
+	screen.Route, screen.Source = route, &RecordSource{Path: source, Digest: someDigest}
+	return screen
+}
+
+// @verifies scn.appmap.e2d2a7582f92.unit
+func TestAScreenOfAnUntargetedSpecificationIsSpecifiedForEveryTargetOfItsApp(t *testing.T) {
+	// One specification declares the targets a and b, and another declares none; a screen that the second one's
+	// behavior presents is specified for both.
+	scope := stubScope("ui.rider.0a1b2c3d4e5f", "flow", "Rate", []stubBehavior{extraBehavior}, "light")
+	appMap := composeTargets(t, []appMapScope{stubProject(mapSpecs, "", []stubBehavior{extraBehavior},
+		targetState(scope, targetMemberOf("rate", "rate", 1)))}, nil, "a", "b")
+	screen := screenOf(t, appMap, "rate")
+	if got := sideTargets(screen); !slices.Equal(got, []string{"a", "b"}) || !sideOf(t, screen, "a").Specified ||
+		!sideOf(t, screen, "b").Specified || sideOf(t, screen, "a").Recorded {
+		t.Fatalf("sides = %#v", screen.Targets)
+	}
+	// A scope for one target specifies the screen for that target only.
+	narrowed := targetScope("ui.rider.1b2c3d4e5f6a", "flow", "b")
+	appMap = composeTargets(t, []appMapScope{specsOf(targetState(narrowed, targetMemberOf("rate", "rate", 1)))}, nil,
+		"a", "b")
+	if got := sideTargets(screenOf(t, appMap, "rate")); !slices.Equal(got, []string{"b"}) {
+		t.Fatalf("narrowed sides = %v", got)
+	}
+}
+
+// @verifies scn.appmap.1bfdea549c86.unit
+func TestAScreenSharedByTargetsHasASideAndAComparisonForEach(t *testing.T) {
+	web, mobile := targetScope("ui.rider.0a1b2c3d4e5f", "flow", "a"), targetScope("ui.rider.1b2c3d4e5f6a", "flow", "b")
+	designed := func(member UiInventoryMember, name string, buttons int) UiInventoryMember {
+		member.Elements = map[string]int{"button": buttons}
+		return withDesign(member, "light", "design/"+name+".png", "", stubImage(name))
+	}
+	specs := specsOf(targetState(web, designed(targetMemberOf("k", "k", 1), "k-a", 2)),
+		targetState(mobile, designed(targetMemberOf("k", "k", 1), "k-b", 3)))
+	sheet := recordState{Kind: "state", Screen: "k", Key: "sheet", Title: "Sheet", Presentation: "sheet"}
+	appMap := composeTargets(t, []appMapScope{specs}, map[string]recordLoad{
+		"a": targetRecordOf(t, "a", sourced("k", "K", "/k", "web/k.tsx"), screenEntry("l", "L"), sheet,
+			recordEdge{Kind: "edge", From: "k", Exit: "Open the map app", Action: RecordAction{Kind: "system"}},
+			edgeEntry("k", "l", "tap", "go"), edgeEntry("l", "k", "back", "")),
+		"b": targetRecordOf(t, "b", sourced("k", "K", "k", "mobile/k.tsx"), screenEntry("m", "M"), sheet,
+			edgeEntry("k", "m", "tap", "go")),
+	}, "a", "b")
+	screen := screenOf(t, appMap, "k")
+	web1, mobile1 := sideOf(t, screen, "a"), sideOf(t, screen, "b")
+	if !web1.Specified || !web1.Recorded || web1.Route != "/k" || web1.Source.Path != "web/k.tsx" ||
+		!slices.Equal(web1.LeadsTo, []string{"l"}) || !slices.Equal(web1.ReachedFrom, []string{"l"}) ||
+		web1.Design == nil || web1.Design.Cells.Present != 1 || web1.Design.Thumbnail == nil ||
+		web1.Capture == nil || len(web1.States) != 1 || web1.Title != "K" {
+		t.Fatalf("a = %#v", web1)
+	}
+	if mobile1.Route != "k" || mobile1.Source.Path != "mobile/k.tsx" || !slices.Equal(mobile1.LeadsTo, []string{"m"}) ||
+		len(mobile1.ReachedFrom) != 0 || mobile1.Design == nil {
+		t.Fatalf("b = %#v", mobile1)
+	}
+	// The top level holds nothing of the untargeted record, and the spread and the comparison are the sides'.
+	if screen.Recorded || screen.Route != "" || screen.Source != nil || len(screen.States) != 0 ||
+		len(screen.LeadsTo) != 0 || len(screen.ReachedFrom) != 0 || len(screen.RecordedCaptures) != 0 {
+		t.Fatalf("screen = %#v", screen)
+	}
+	if screen.Spread == nil || screen.Spread.Extent != extentAll ||
+		!slices.Equal(screen.Spread.Targets, []string{"a", "b"}) {
+		t.Fatalf("spread = %#v", screen.Spread)
+	}
+	// The sides differ in where the screen leads to and in where it is reached from; the routes and the designs
+	// differ and are no aspect.
+	if web1.Elements == nil || web1.Elements.Total != 2 || mobile1.Elements.Total != 3 {
+		t.Fatalf("elements = %#v %#v", web1.Elements, mobile1.Elements)
+	}
+	if !slices.Equal(screen.Comparison, []string{aspectLeadsTo, aspectReachedFrom, aspectElements}) {
+		t.Fatalf("comparison = %v", screen.Comparison)
+	}
+}
+
+func TestTheComparisonOfASideNamesEveryAspectThatDiffers(t *testing.T) {
+	side := func(target, title string) AppMapScreenSide {
+		return AppMapScreenSide{
+			Target: target, Specified: true, Recorded: true, Title: title, States: []AppMapState{},
+			LeadsTo: []string{"x", "y"}, ReachedFrom: []string{},
+			Elements: &AppMapElements{Total: 2, ByType: map[string]int{"button": 2}},
+		}
+	}
+	same := []AppMapScreenSide{side("a", "Title"), side("b", "Title")}
+	if got := compareSides(same); len(got) != 0 {
+		t.Fatalf("equal sides differ in %v", got)
+	}
+	left, right := side("a", "One"), side("b", "Two")
+	right.States = []AppMapState{{Key: "sheet", Title: "Sheet", Presentation: "sheet"}}
+	right.LeadsTo = []string{"y", "x"}
+	right.ReachedFrom = []string{"z"}
+	right.Elements = &AppMapElements{Total: 3, ByType: map[string]int{"button": 2, "input": 1}}
+	want := []string{aspectTitle, aspectStates, aspectReachedFrom, aspectElements}
+	if got := compareSides([]AppMapScreenSide{left, right}); !slices.Equal(got, want) {
+		t.Fatalf("aspects = %v, want %v", got, want)
+	}
+	// A side that lacks the record or the specification takes no part in the aspects that need it.
+	right.Recorded, right.Specified, right.Elements = false, false, nil
+	if got := compareSides([]AppMapScreenSide{left, right}); !slices.Equal(got, []string{aspectTitle}) {
+		t.Fatalf("aspects without a record = %v", got)
+	}
+	right.Specified = true
+	if got := compareSides([]AppMapScreenSide{left, right}); !slices.Equal(got, []string{aspectTitle, aspectElements}) {
+		t.Fatalf("aspects with elements on one side = %v", got)
+	}
+}
+
+// @verifies scn.appmap.b794030ec45a.unit
+func TestAScreenOfOneTargetIsMarkedAsOnThatTargetOnly(t *testing.T) {
+	scope := targetScope("ui.rider.0a1b2c3d4e5f", "flow", "a")
+	appMap := composeTargets(t, []appMapScope{specsOf(targetState(scope, targetMemberOf("share", "share", 1)))},
+		map[string]recordLoad{
+			"a": targetRecordOf(t, "a", screenEntry("share", "Share")), "b": targetRecordOf(t, "b"),
+		}, "a", "b")
+	screen := screenOf(t, appMap, "share")
+	if got := sideTargets(screen); !slices.Equal(got, []string{"a"}) || screen.Spread == nil ||
+		screen.Spread.Extent != extentOne || !slices.Equal(screen.Spread.Targets, []string{"a"}) ||
+		len(screen.Comparison) != 0 {
+		t.Fatalf("screen = %#v", screen)
+	}
+}
+
+// @verifies scn.appmap.807d110bcbd7.unit
+func TestAScreenRecordedWhereNoScopePlacesItIsRecordedAndNotSpecified(t *testing.T) {
+	scope := targetScope("ui.rider.0a1b2c3d4e5f", "flow", "a")
+	appMap := composeTargets(t, []appMapScope{specsOf(targetState(scope, targetMemberOf("share", "share", 1)))},
+		map[string]recordLoad{
+			"a": targetRecordOf(t, "a", screenEntry("share", "Share")),
+			"b": targetRecordOf(t, "b", screenEntry("share", "Share sheet")),
+		}, "a", "b")
+	screen := screenOf(t, appMap, "share")
+	b := sideOf(t, screen, "b")
+	if !b.Recorded || b.Specified || b.Design != nil || b.Capture != nil || b.Title != "Share sheet" ||
+		screen.Spread == nil || !slices.Equal(screen.Spread.Targets, []string{"a", "b"}) ||
+		!slices.Equal(screen.Comparison, []string{aspectTitle}) {
+		t.Fatalf("screen = %#v", screen)
+	}
+	// The gap is information only.
+	found := false
+	for _, gap := range appMap.Gaps {
+		found = found || gap.Kind == gapRecordedNotSpecified && gap.ForTarget == "b" && gap.Target == "share"
+	}
+	if !found || appMap.Totals.GapsByKind[gapRecordedNotSpecified] != 1 {
+		t.Fatalf("gaps = %#v", appMap.Gaps)
+	}
+}

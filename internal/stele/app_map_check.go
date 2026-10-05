@@ -21,6 +21,8 @@ const (
 	findingFlowFileStale     = "APP_MAP_FLOW_FILE_STALE"
 	findingRouteUnknown      = "APP_MAP_ROUTE_UNKNOWN"
 	findingPlanInvalid       = "APP_MAP_PLAN_INVALID"
+	findingSourceOutside     = "APP_MAP_SOURCE_OUTSIDE_TARGET"
+	findingTargetMissing     = "APP_MAP_RECORD_TARGET_MISSING"
 	appMapCheckSchemaVersion = 1
 )
 
@@ -39,11 +41,19 @@ type AppMapCheckV1 struct {
 	Findings      []AppMapFinding `json:"findings"`
 }
 
-// checkedRecord is a record of the repository to check: where it lies and
-// which scope it belongs to.
+// checkedRecord is a record of the repository to check: where it lies, the
+// target it is for, and its load.
 type checkedRecord struct {
-	path string
-	load recordLoad
+	path   string
+	target string
+	load   recordLoad
+}
+
+// where names a place in a record: its file and line, and the target of a
+// target record.
+func (checked checkedRecord) where(line int) string {
+	text := fmt.Sprintf("%s:%d", checked.path, line)
+	return text + choose(checked.target == "", "", " (target "+checked.target+")")
 }
 
 // checkAppMap verifies the current record and the record of each active
@@ -51,44 +61,48 @@ type checkedRecord struct {
 // replay, or a test, and without writing a file.
 //
 // @implements req.appmap.b5c5543723f3
-func checkAppMap(root string, files repoFiles) (AppMapCheckV1, error) {
+func checkAppMap(root string, files repoFiles, selection targetSelection) (AppMapCheckV1, error) {
 	loaded, err := loadAppMap(root, files)
 	if err != nil {
 		return AppMapCheckV1{}, err
 	}
 	input := loaded.input
 	report := AppMapCheckV1{SchemaVersion: appMapCheckSchemaVersion, Checked: []string{}, Findings: []AppMapFinding{}}
-	records := []checkedRecord{{appMapRecordFile, input.record}}
+	records := []checkedRecord{{appMapRecordFile, "", input.record}}
+	for _, target := range sortedKeys(input.targetRecords) {
+		records = append(records, checkedRecord{
+			input.targetRecords[target].path, target, input.targetRecords[target],
+		})
+	}
 	for _, id := range sortedKeys(input.changeRecords) {
 		records = append(records, checkedRecord{
-			"openspec/changes/" + id + "/" + appMapRecordTail,
+			"openspec/changes/" + id + "/" + appMapRecordTail, "",
 			input.changeRecords[id],
 		})
+		for _, target := range sortedKeys(input.changeTargetRecords[id]) {
+			records = append(records, checkedRecord{
+				input.changeTargetRecords[id][target].path, target, input.changeTargetRecords[id][target],
+			})
+		}
 	}
 	for _, problem := range input.plan.problems {
 		report.Findings = append(report.Findings, AppMapFinding{findingPlanInvalid, appMapPlanFile, problem})
 	}
-	apps := make(map[string]bool, len(input.identified.apps))
+	apps := make(map[string]appMapAppDef, len(input.identified.apps))
 	for _, app := range input.identified.apps {
-		apps[app.id] = !app.proposed
-	}
-	for _, planned := range input.plan.entries {
-		if planned.entry.Kind == planKindEntry && !apps[planned.entry.App] {
-			report.Findings = append(report.Findings, AppMapFinding{
-				findingEntryUnknown, appMapPlanFile,
-				fmt.Sprintf("the plan entry %s names app %s, which is no app of the project", planned.key,
-					planned.entry.App),
-			})
+		if !app.proposed {
+			apps[app.id] = app
 		}
 	}
+	report.Findings = append(report.Findings, planFindings(input.plan, apps, input.identified.apps)...)
 	for _, checked := range records {
-		if checked.load.state == recordAbsent {
+		if checked.load.state == recordAbsent || !selection.includes(checked.target) {
 			continue
 		}
 		report.Checked = append(report.Checked, checked.path)
-		report.Findings = append(report.Findings, recordFindings(root, files, checked, apps, input.routes)...)
+		report.Findings = append(report.Findings, recordFindings(root, files, checked, apps, loaded)...)
 	}
-	report.Findings = append(report.Findings, unrecordedFindings(loaded)...)
+	report.Findings = append(report.Findings, unrecordedFindings(loaded, selection)...)
 	sort.SliceStable(report.Findings, func(i, j int) bool {
 		if report.Findings[i].Target != report.Findings[j].Target {
 			return report.Findings[i].Target < report.Findings[j].Target
@@ -98,48 +112,94 @@ func checkAppMap(root string, files repoFiles) (AppMapCheckV1, error) {
 	return report, nil
 }
 
+// planFindings checks the plan's entries against the apps: an entry names an
+// app of the project, an entry of an app that has targets names one of them,
+// an entry of an app without targets and a journey name no target of no app.
+//
+// @implements req.appmap.bb89f48e5c39
+func planFindings(plan appMapPlanLoad, apps map[string]appMapAppDef, all []appMapAppDef) []AppMapFinding {
+	findings := make([]AppMapFinding, 0)
+	invalid := func(code, key, message string) {
+		findings = append(findings, AppMapFinding{code, appMapPlanFile, fmt.Sprintf("the plan entry %s %s", key,
+			message)})
+	}
+	for _, planned := range plan.entries {
+		entry := planned.entry
+		switch app, found := apps[entry.App]; {
+		case entry.Kind == planKindJourney && entry.Target != "":
+			if !slices.ContainsFunc(all, func(other appMapAppDef) bool { return other.hasTarget(entry.Target) }) {
+				invalid(findingPlanInvalid, planned.key, fmt.Sprintf("names the target %s, which no app has",
+					entry.Target))
+			}
+		case entry.Kind != planKindEntry:
+		case !found:
+			invalid(findingEntryUnknown, planned.key, fmt.Sprintf("names app %s, which is no app of the project",
+				entry.App))
+		case len(app.targets) == 0 && entry.Target != "":
+			invalid(findingPlanInvalid, planned.key, fmt.Sprintf("names the target %s, and app %s has no targets",
+				entry.Target, entry.App))
+		case len(app.targets) > 0 && entry.Target == "":
+			invalid(findingPlanInvalid, planned.key, fmt.Sprintf("names no target, and app %s has the targets %s",
+				entry.App, strings.Join(app.targetNames(), ", ")))
+		case len(app.targets) > 0 && !app.hasTarget(entry.Target):
+			invalid(findingPlanInvalid, planned.key, fmt.Sprintf("names the target %s, which app %s does not have",
+				entry.Target, entry.App))
+		}
+	}
+	return findings
+}
+
 // recordFindings checks one record: its validity, the digests of its source
-// files and flow files, its entries, its flows, and its routes.
-func recordFindings(root string, files repoFiles, checked checkedRecord, apps map[string]bool,
-	routes *appMapRoutes,
+// files and flow files, the files' places among the target's paths, its
+// entries, its flows, its routes, and the apps its screens and entries name.
+//
+// @implements req.appmap.3713d1b85f10
+func recordFindings(root string, files repoFiles, checked checkedRecord, apps map[string]appMapAppDef,
+	loaded appMapLoaded,
 ) []AppMapFinding {
 	findings := make([]AppMapFinding, 0)
 	for _, problem := range checked.load.problems {
+		findings = append(findings, AppMapFinding{findingRecordInvalid, checked.where(problem.Line), problem.Message})
+	}
+	if checked.target != "" && !slices.ContainsFunc(loaded.input.identified.apps, func(app appMapAppDef) bool {
+		return app.hasTarget(checked.target)
+	}) {
 		findings = append(findings, AppMapFinding{
-			findingRecordInvalid, fmt.Sprintf("%s:%d", checked.path,
-				problem.Line),
-			problem.Message,
+			findingTargetMissing, checked.path,
+			fmt.Sprintf("%s is the record of the target %s, which no app has", checked.path, checked.target),
 		})
 	}
 	record := checked.load.usable()
 	if record == nil {
 		return findings
 	}
-	at := func(kind string, index int) string {
-		return fmt.Sprintf("%s:%d", checked.path, record.kindLines[kind][index])
+	routes := loaded.input.routes
+	if checked.target != "" {
+		routes = loaded.input.targetRoutes[checked.target]
 	}
+	at := func(kind string, index int) string { return checked.where(record.kindLines[kind][index]) }
 	for index, screen := range record.screens {
-		if screen.Source != nil {
-			if message := fileDigestProblem(root, files, screen.Source.Path, screen.Source.Digest); message != "" {
-				findings = append(findings, AppMapFinding{
-					findingSourceStale, at(recordScreenKind, index),
-					fmt.Sprintf("screen %s: %s", screen.ID, message),
-				})
-			}
-		}
-		if routes != nil && screen.Route != "" && !routeKnown(routes, screen.Route) {
-			findings = append(findings, AppMapFinding{
-				findingRouteUnknown, at(recordScreenKind, index),
-				fmt.Sprintf("screen %s names the route %s, which the stored static routes do not list", screen.ID,
-					screen.Route),
-			})
-		}
+		findings = append(findings, screenFindings(root, files, checked, screen, at(recordScreenKind, index), routes,
+			loaded)...)
 	}
 	for index, entry := range record.entries {
-		if !apps[entry.App] {
+		app, found := apps[entry.App]
+		switch {
+		case !found:
 			findings = append(findings, AppMapFinding{
 				findingEntryUnknown, at(recordEntryKind, index),
 				fmt.Sprintf("the entry names app %s, which is no app of the project", entry.App),
+			})
+		case checked.target != "" && !app.hasTarget(checked.target):
+			findings = append(findings, AppMapFinding{
+				findingEntryUnknown, at(recordEntryKind, index),
+				fmt.Sprintf("the entry names app %s, which has no target %s", entry.App, checked.target),
+			})
+		case checked.target == "" && len(app.targets) > 0:
+			findings = append(findings, AppMapFinding{
+				findingTargetMissing, at(recordEntryKind, index),
+				fmt.Sprintf("the entry names app %s, which has targets, so a record of each target holds it",
+					entry.App),
 			})
 		}
 	}
@@ -147,6 +207,64 @@ func recordFindings(root string, files repoFiles, checked checkedRecord, apps ma
 		findings = append(findings, flowFindings(root, files, record, flow, at(recordFlowKind, index))...)
 	}
 	return findings
+}
+
+// screenFindings checks one recorded screen: its source file is current and,
+// in a target's record, inside the target's paths, its route is a route the
+// code declares, and in the project's record, its app has no targets.
+func screenFindings(root string, files repoFiles, checked checkedRecord, screen recordScreen, where string,
+	routes *appMapRoutes, loaded appMapLoaded,
+) []AppMapFinding {
+	findings := make([]AppMapFinding, 0)
+	if screen.Source != nil {
+		if message := fileDigestProblem(root, files, screen.Source.Path, screen.Source.Digest); message != "" {
+			findings = append(findings, AppMapFinding{
+				findingSourceStale, where, fmt.Sprintf("screen %s: %s", screen.ID, message),
+			})
+		}
+		if checked.target != "" && !loaded.base.targets.matches(checked.target, screen.Source.Path) {
+			findings = append(findings, AppMapFinding{
+				findingSourceOutside, where,
+				fmt.Sprintf("screen %s: the source file %s is outside the paths of the target %s (%s)", screen.ID,
+					screen.Source.Path, checked.target, loaded.base.targets.paths(checked.target)),
+			})
+		}
+	}
+	if routes != nil && screen.Route != "" && !routeKnown(routes, screen.Route) {
+		findings = append(findings, AppMapFinding{
+			findingRouteUnknown, where,
+			fmt.Sprintf("screen %s names the route %s, which the stored static routes do not list", screen.ID,
+				screen.Route),
+		})
+	}
+	if app := loaded.appOfScreen(screen.ID); checked.target == "" && len(loaded.input.appTargetNames(app)) > 0 {
+		findings = append(findings, AppMapFinding{
+			findingTargetMissing, where,
+			fmt.Sprintf("screen %s belongs to app %s, which has targets, so a record of each target holds it",
+				screen.ID, app),
+		})
+	}
+	return findings
+}
+
+// appOfScreen is the app a screen of the map belongs to, or "".
+func (loaded appMapLoaded) appOfScreen(key string) string {
+	for _, screen := range loaded.appMap.Screens {
+		if screen.Key == key {
+			return screen.App
+		}
+	}
+	return ""
+}
+
+// appTargetNames lists the targets of an app by its id, or none.
+func (input appMapInput) appTargetNames(app string) []string {
+	for _, listed := range input.identified.apps {
+		if listed.id == app {
+			return listed.targetNames()
+		}
+	}
+	return nil
 }
 
 // routeKnown tells whether a stored route list holds a route.
@@ -197,36 +315,67 @@ func flowFindings(root string, files repoFiles, record *appMapRecord, flow recor
 }
 
 // unrecordedFindings lists the screen keys that a UI scope of the current
-// specifications presents through a member `screen` key and the current
-// record lacks, when a current record exists.
-func unrecordedFindings(loaded appMapLoaded) []AppMapFinding {
-	record := loaded.input.record.usable()
+// specifications presents through a member `screen` key and the record lacks:
+// the current record for a screen of an app without targets, and the record of
+// each target the screen is specified for, when that record exists.
+//
+// @implements req.appmap.3713d1b85f10
+func unrecordedFindings(loaded appMapLoaded, selection targetSelection) []AppMapFinding {
 	findings := make([]AppMapFinding, 0)
-	if record == nil {
-		return findings
-	}
-	recorded := make(map[string]bool, len(record.screens))
-	for _, screen := range record.screens {
-		recorded[screen.ID] = true
-	}
 	reported := make(map[string]bool)
 	for _, scope := range loaded.scopes {
 		if scope.ref.Kind != "specs" {
 			continue
 		}
+		links := reportLinks(scope.report)
 		for _, state := range orderedScopeStates(scope.model) {
-			for _, member := range inventoryMembers(state.current) {
-				name := member.Screen + "\x00" + state.scope.ID
-				if member.Screen != "" && !recorded[member.Screen] && !reported[name] {
-					reported[name] = true
-					findings = append(findings, AppMapFinding{
-						findingScreenUnrecorded, appMapRecordFile,
-						fmt.Sprintf("the specifications present screen %s in UI scope %s, "+
-							"and the current record has no such screen", member.Screen, state.scope.ID),
-					})
+			app := appOfArea(loaded.input.identified.apps, areaOf(state, links))
+			for _, target := range scopeTargets(app, state.scope.Target) {
+				load := loaded.input.record
+				if target != "" {
+					load = loaded.input.targetRecords[target]
+				}
+				if load.usable() != nil && selection.includes(target) {
+					findings = append(findings, unrecordedIn(load, target, state, reported)...)
 				}
 			}
 		}
+	}
+	return findings
+}
+
+// scopeTargets lists the targets a UI scope of an app is specified for: the
+// scope's own target when the app has it, else every target of the app, and
+// none for an app without targets, which the project's record describes.
+func scopeTargets(app *appMapAppDef, scopeTarget string) []string {
+	if app == nil || len(app.targets) == 0 {
+		return []string{""}
+	}
+	if app.hasTarget(scopeTarget) {
+		return []string{scopeTarget}
+	}
+	return app.targetNames()
+}
+
+// unrecordedIn lists the screens a scope presents that a usable record lacks,
+// once for each screen and scope.
+func unrecordedIn(load recordLoad, target string, state *uiScopeState, reported map[string]bool,
+) []AppMapFinding {
+	findings := make([]AppMapFinding, 0)
+	for _, member := range inventoryMembers(state.current) {
+		name := load.path + "\x00" + member.Screen + "\x00" + state.scope.ID
+		if member.Screen == "" || reported[name] || slices.ContainsFunc(load.record.screens,
+			func(screen recordScreen) bool { return screen.ID == member.Screen }) {
+			continue
+		}
+		reported[name] = true
+		message := fmt.Sprintf("the specifications present screen %s in UI scope %s, "+
+			"and the current record has no such screen", member.Screen, state.scope.ID)
+		if target != "" {
+			message = fmt.Sprintf("the specifications present screen %s in UI scope %s for the target %s, "+
+				"and the record of that target has no such screen", member.Screen, state.scope.ID, target)
+		}
+		findings = append(findings, AppMapFinding{findingScreenUnrecorded, load.path, message})
 	}
 	return findings
 }
@@ -237,7 +386,7 @@ func unrecordedFindings(loaded appMapLoaded) []AppMapFinding {
 //
 // @implements req.appmap.b5c5543723f3
 func uiMapCheckCommand(parsed options, stdout, stderr io.Writer) int {
-	report, err := checkAppMap(parsed.root, diskFiles{})
+	report, err := checkAppMap(parsed.root, diskFiles{}, parsed.selectedTargets)
 	if err != nil {
 		return writeCommandError(stderr, err)
 	}

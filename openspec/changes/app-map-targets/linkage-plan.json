@@ -1,0 +1,618 @@
+{
+  "schemaVersion": 2,
+  "changeId": "app-map-targets",
+  "scenarios": {
+    "scn.appmap.02ee44217bc2": {
+      "evidence": [
+        {
+          "id": "scn.appmap.02ee44217bc2.integration",
+          "level": "integration",
+          "rationale": "Replay runs a real child process through a stub runner program per target, which is the one outside tool the replay tests already use.",
+          "placement": "internal/stele/app_map_replay_test.go, beside the synthetic runner cases",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:7ffe84b8d7dfa0c2a225cd6879034bb9cb220e9d042adde33e966583d81079b9",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.0558f44ecd1b": {
+      "evidence": [
+        {
+          "id": "scn.appmap.0558f44ecd1b.integration",
+          "level": "integration",
+          "rationale": "The packed package is inspected with the real packer, as the first fixture's packaging scenario does.",
+          "placement": "tests/package_install_test.go, beside the review fixture checks",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:b2a86b6478f7b22800dfc5e50128e9d4cd9843a803702c6685e475fb0e162150",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.0cf143a80edc": {
+      "evidence": [
+        {
+          "id": "scn.appmap.0cf143a80edc.unit",
+          "level": "unit",
+          "rationale": "A one-target journey is the absence of a sibling, decided in process.",
+          "placement": "internal/stele/app_map_flows_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:67afc7f7f5d5c5046224d0ffdf37f9d2f93c1916f180d2b1f98d9bd04d22158f",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.1bfdea549c86": {
+      "evidence": [
+        {
+          "id": "scn.appmap.1bfdea549c86.unit",
+          "level": "unit",
+          "rationale": "The sides, spread, and comparison aspects are composed from records, occurrences, and designs in process.",
+          "placement": "internal/stele/app_map_screens_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:a589b391a87e7e80a78486c733cdfbf54946ff29f4216cbb92fd6de3f4ad51f9",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.324a18119660": {
+      "evidence": [
+        {
+          "id": "scn.appmap.324a18119660.unit",
+          "level": "unit",
+          "rationale": "Diffing a change's target record against the current record of the same target is a comparison of parsed entries.",
+          "placement": "internal/stele/app_map_overlay_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:7871d3548515a29e3ca008dd65039935691f73829cbbbe5b7504b815f75d6867",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.37464dcdd342": {
+      "evidence": [
+        {
+          "id": "scn.appmap.37464dcdd342.unit",
+          "level": "unit",
+          "rationale": "Overlay footprints and touches are counting over marks per target, computed in process from two plans.",
+          "placement": "internal/stele/app_map_overlay_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:8438c9336d57ffe124bdb8c31df7d987777dc7541c94ba24c2ab29dd361fa0ef",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.4083f2c6929f": {
+      "evidence": [
+        {
+          "id": "scn.appmap.4083f2c6929f.unit",
+          "level": "unit",
+          "rationale": "A narrowed screen not being a gap is a pure rule over specified targets.",
+          "placement": "internal/stele/app_map_gaps_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:1da6d19ab7c102153789e826d1c30c45b7c28f9262f282857f76efbf8bb4dca7",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.41899aa07304": {
+      "evidence": [
+        {
+          "id": "scn.appmap.41899aa07304.unit",
+          "level": "unit",
+          "rationale": "Normalizing one target's file and leaving the other byte-identical is proved by comparing file bytes in a temporary project.",
+          "placement": "internal/stele/app_map_record_test.go, beside the normalize case",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:f616fd9a36293e300f2ece7fc1f19b58b94e8f754281dcfdfa80a12fd7670960",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.4dd36f843ee3": {
+      "evidence": [
+        {
+          "id": "scn.appmap.4dd36f843ee3.unit",
+          "level": "unit",
+          "rationale": "Both findings are decided from the parsed record files and the app list.",
+          "placement": "internal/stele/app_map_check_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:daaa0ed556c771e595304011b9a4d19fd646fe26cde03bc60e97e0fd58aab378",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.543e88994632": {
+      "evidence": [
+        {
+          "id": "scn.appmap.543e88994632.unit",
+          "level": "unit",
+          "rationale": "Combining configured and declared targets and the absence of any added evidence requirement are computed in process; verify is compared in process with and without the configuration.",
+          "placement": "internal/stele/app_map_apps_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:cb86e490798fda066a3e34fcbddcaeeb2ce28f3c29922641e878926926150301",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.66df68068d76": {
+      "evidence": [
+        {
+          "id": "scn.appmap.66df68068d76.unit",
+          "level": "unit",
+          "rationale": "Configuration validation is a strict decode with exit code 2 and is proved in process like the other ui object problems.",
+          "placement": "internal/stele/ui_config_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:fd0a41a3c363d54e647fc106288822bef60108c08e256ca9a856e1ba2b25e038",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.69aeece10ed0": {
+      "evidence": [
+        {
+          "id": "scn.appmap.69aeece10ed0.integration",
+          "level": "integration",
+          "rationale": "Route listing runs a real child process through a stub adapter; storage and comparison per target are observed in the temporary project.",
+          "placement": "internal/stele/app_map_routes_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:457e706a36d8b93dad3cf427352fe54f1368b80aa19dc05ac570e1e378402b2b",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.6ab3264f13a9": {
+      "evidence": [
+        {
+          "id": "scn.appmap.6ab3264f13a9.unit",
+          "level": "unit",
+          "rationale": "The per-target unrecorded rule is a comparison of specified screen keys with a record, computed in process.",
+          "placement": "internal/stele/app_map_check_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:b31fab8fe1bae999f4dfb512401c160c9bdac862c7208153e5d20b2d0495bf9b",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.6b552db7c26e": {
+      "evidence": [
+        {
+          "id": "scn.appmap.6b552db7c26e.integration",
+          "level": "integration",
+          "rationale": "The target selection and its exit codes are the command line's contract; running the built command against a temporary project is the lowest level that reaches option parsing and exit codes together, as the existing CLI journey does.",
+          "placement": "tests/cli.test.mts, beside the app map journey",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:9c5b7d8c2bb8005b0737a03b175687c8133ed21783723c19fc5b3f31d0441f02",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.807d110bcbd7": {
+      "evidence": [
+        {
+          "id": "scn.appmap.807d110bcbd7.unit",
+          "level": "unit",
+          "rationale": "A recorded but unspecified side is a composition case with stubbed occurrences.",
+          "placement": "internal/stele/app_map_screens_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:bce86a2edd2a440b690eabfed792a97c40d62ba9f686808f52f187768a111718",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.8797bda4e187": {
+      "evidence": [
+        {
+          "id": "scn.appmap.8797bda4e187.unit",
+          "level": "unit",
+          "rationale": "The skeleton of an unrecorded target is derived from specified screens only, with no file read.",
+          "placement": "internal/stele/app_map_skeleton_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:4e88fc4320b7d1c4aca148a0def463e108698664feaf0ab6c5f8bd3fea92bb3f",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.9b8cfc908d55": {
+      "evidence": [
+        {
+          "id": "scn.appmap.9b8cfc908d55.unit",
+          "level": "unit",
+          "rationale": "Byte identity of the untargeted map is the riskiest additive claim; comparing the canonical JSON and digest of the existing fixture project before and after proves it in process.",
+          "placement": "internal/stele/app_map_test.go, beside the determinism case",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:e09ef62b42280a5db81f42a96c2ff0dd2f76f5ef7cb1a1636f36c2db3e213999",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.b05a4438d8fc": {
+      "evidence": [
+        {
+          "id": "scn.appmap.b05a4438d8fc.unit",
+          "level": "unit",
+          "rationale": "The scope list and occurrences are projections of the loaded UI model; component sets and inventory-less scopes are cases of the same projection.",
+          "placement": "internal/stele/app_map_overlay_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:147961bc96a019d6052d1a2902529e4fc202d2ff8f5e2b918c82055522866380",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.b11601c997ee": {
+      "evidence": [
+        {
+          "id": "scn.appmap.b11601c997ee.unit",
+          "level": "unit",
+          "rationale": "The absence of approval and verdict fields is checked on the marshalled overlay of a model that has them.",
+          "placement": "internal/stele/app_map_overlay_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:6170f0869482b53f7a817c6aef547f7ebab92f53b9b71ac9d598f7b48971eda8",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.b33f4ef73de3": {
+      "evidence": [
+        {
+          "id": "scn.appmap.b33f4ef73de3.unit",
+          "level": "unit",
+          "rationale": "Entry approval binds canonical content and changes one target's skeleton; both are in process.",
+          "placement": "internal/stele/app_map_plan_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:46c59075e283bdd49b1fa0d09654bc18f3c5801c3e9fa7cb1ca7b708556f1559",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.b794030ec45a": {
+      "evidence": [
+        {
+          "id": "scn.appmap.b794030ec45a.unit",
+          "level": "unit",
+          "rationale": "Spread and extent for a one-target screen are a pure function of the union of specified and recorded targets.",
+          "placement": "internal/stele/app_map_screens_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:17523b290b045e25033c3225585acfdd7c57718bbdca34d2df3b1fb3cbc68669",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.c1c680e38069": {
+      "evidence": [
+        {
+          "id": "scn.appmap.c1c680e38069.unit",
+          "level": "unit",
+          "rationale": "Header and file name validation is a pure check over a record read from a temporary project.",
+          "placement": "internal/stele/app_map_record_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:5764217a16cd5722dc765a0afe8cf7ba30b63110f94527ad230bf881b986292f",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.c3ba56ebf668": {
+      "evidence": [
+        {
+          "id": "scn.appmap.c3ba56ebf668.unit",
+          "level": "unit",
+          "rationale": "Reading target records and joining a screen by id is parsing and composition over files in a temporary project.",
+          "placement": "internal/stele/app_map_record_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:e5088faa057e682640478df5d22da9193861c5422b950e4d80cb04c72b6fd907",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.d6a58db61a5c": {
+      "evidence": [
+        {
+          "id": "scn.appmap.d6a58db61a5c.unit",
+          "level": "unit",
+          "rationale": "Matching a source path against target globs reuses the in-process path matcher; no outside tool is involved.",
+          "placement": "internal/stele/app_map_check_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:deff4bc364ed2ca611dd88c1651e11a6c56fe4cfa40352cc5662db92834b86dd",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.d7bdfc58bfd9": {
+      "evidence": [
+        {
+          "id": "scn.appmap.d7bdfc58bfd9.unit",
+          "level": "unit",
+          "rationale": "Target order is a deterministic fold over annotations read in path and change order; a temporary project with stub specifications proves it in process.",
+          "placement": "internal/stele/app_map_apps_test.go, beside the app identification cases",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:c27130f58019c79422a904c20ae0e7e3878d8b7bfbdcfe2b3cd9d18161be97f5",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.dc2eb084a8c3": {
+      "evidence": [
+        {
+          "id": "scn.appmap.dc2eb084a8c3.unit",
+          "level": "unit",
+          "rationale": "Configuration validation is a strict decode with exit code 2, proved in process like the other ui.apps problems.",
+          "placement": "internal/stele/ui_config_test.go, beside the other ui object problems",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:85de7a99889b5b314f2ad10629102d2f05d1d1eb0e508a993d5663928ccfc517",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.dd0f81586e84": {
+      "evidence": [
+        {
+          "id": "scn.appmap.dd0f81586e84.unit",
+          "level": "unit",
+          "rationale": "Target discovery is a fold over parsed specification annotations and the configured targets; a temporary project with stub specifications is enough, with no outside tool.",
+          "placement": "internal/stele/app_map_apps_test.go, beside the app identification cases",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:358a843a33f6c845a63b9ce2ed649cda8485e76ad0e5e694b2edd61bc466eec0",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.e2d2a7582f92": {
+      "evidence": [
+        {
+          "id": "scn.appmap.e2d2a7582f92.unit",
+          "level": "unit",
+          "rationale": "Which targets a screen is specified for is a pure rule over occurrences, their UI scopes, and the app's targets.",
+          "placement": "internal/stele/app_map_screens_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:d89f3c5fd1cd9dc9897e77987d5662075fdede4ee7df6a4a0116a8fa4f3fa940",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.e3038ca74795": {
+      "evidence": [
+        {
+          "id": "scn.appmap.e3038ca74795.integration",
+          "level": "integration",
+          "rationale": "Generation builds a real Git repository for the fixture project, so Git is the one real outside tool involved, as for the first fixture.",
+          "placement": "tools/reviewfixtures/main_test.go, beside TestCommittedFixturesAreCurrent",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:178dbefb9f1bb4188735564c9f41534ba0d890d13cafd2f7ead9ace021b7d2ab",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.e4392e013d84": {
+      "evidence": [
+        {
+          "id": "scn.appmap.e4392e013d84.integration",
+          "level": "integration",
+          "rationale": "The scenario also states that stele verify and stele validate are unchanged, which is proved by running both against the same temporary project with and without the records, as the existing gap isolation case does with in-process reports; one real Git repository carries the project.",
+          "placement": "internal/stele/app_map_gaps_test.go, beside the isolation case",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:d448503f102ec54ac7f539660bdcb99cbe159f169592777cc7b44ceefe8d33b4",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.ed5c24213869": {
+      "evidence": [
+        {
+          "id": "scn.appmap.ed5c24213869.unit",
+          "level": "unit",
+          "rationale": "The human summary and JSON are rendered by the in-process command.",
+          "placement": "internal/stele/app_map_cli_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:d5ad4cada0a6a4c6b1049108b605d22cccafbd679d2cb69bcbbc5b7ae37ab5d9",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.edc9ea48dbef": {
+      "evidence": [
+        {
+          "id": "scn.appmap.edc9ea48dbef.unit",
+          "level": "unit",
+          "rationale": "Two targets' marks and footprints are counted apart in process.",
+          "placement": "internal/stele/app_map_overlay_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:bebdaeaa7521197c0b81382934a90c40d6285d59449a6b3079c66355a3fae8a2",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.f966f2a71126": {
+      "evidence": [
+        {
+          "id": "scn.appmap.f966f2a71126.unit",
+          "level": "unit",
+          "rationale": "Sibling grouping by first linked behavior or record id is a pure rule over composed flows.",
+          "placement": "internal/stele/app_map_flows_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:582f0276a47793cd532580c0c7467139ec96af086ac581b48f8d97de13d1d635",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    },
+    "scn.appmap.fedcab28c982": {
+      "evidence": [
+        {
+          "id": "scn.appmap.fedcab28c982.unit",
+          "level": "unit",
+          "rationale": "Skeleton computation per target reuses the breadth-first rules; its inputs are two parsed records.",
+          "placement": "internal/stele/app_map_skeleton_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-05",
+            "digest": "sha256:362c006bacf568e955d4bc5595064c47acc4db98e7c61e0e9802e5343a6c37d8",
+            "via": "agent-confirmed",
+            "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+            "decision": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b"
+          }
+        }
+      ]
+    }
+  }
+}

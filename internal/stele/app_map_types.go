@@ -98,6 +98,7 @@ type AppMapTotals struct {
 // invalid, with its revision, explorer, and counts when it is recorded, and
 // the first problem when it is invalid.
 type AppMapRecordState struct {
+	Target   string `json:"target,omitempty"`
 	State    string `json:"state"`
 	Revision string `json:"revision,omitempty"`
 	Explorer string `json:"explorer,omitempty"`
@@ -108,6 +109,9 @@ type AppMapRecordState struct {
 	Entries  int    `json:"entries"`
 	Captures int    `json:"captures"`
 	Problem  string `json:"problem,omitempty"`
+	// Targets is the state of the record of each target of the project's
+	// apps, in the order the apps list them.
+	Targets []AppMapRecordState `json:"targets,omitempty"`
 }
 
 // AppMapCatalog is the state of the design catalog: absent, or stored with
@@ -155,6 +159,41 @@ type AppMapApp struct {
 	Changes    []AppMapAppChange `json:"changes"`
 	Counts     AppMapAppCounts   `json:"counts"`
 	Areas      []AppMapArea      `json:"areas"`
+	// Targets are the targets of an app that has some, in declared order.
+	Targets []AppMapAppTarget `json:"targets,omitempty"`
+}
+
+// The sources that name a target of an app.
+const (
+	targetSourceSpecifications = "specifications"
+	targetSourceConfiguration  = "configuration"
+	targetSourceBoth           = "both"
+)
+
+// AppMapAppTarget is one target of an app: which of the specifications and
+// the configuration name it, the state of its record, and the numbers of the
+// app's screens, flows, and edges on it.
+type AppMapAppTarget struct {
+	Name    string            `json:"name"`
+	Source  string            `json:"source"`
+	Record  AppMapRecordState `json:"record"`
+	Screens int               `json:"screens"`
+	Flows   int               `json:"flows"`
+	Edges   int               `json:"edges"`
+}
+
+// The extents of a spread.
+const (
+	extentAll  = "all"
+	extentSome = "some"
+	extentOne  = "one"
+)
+
+// AppMapSpread is where something exists among the targets of its app: the
+// targets, in the app's order, and whether that is every target, one, or some.
+type AppMapSpread struct {
+	Targets []string `json:"targets"`
+	Extent  string   `json:"extent"`
 }
 
 // AppMapShared is a capability folder that lies in no app, with the apps that
@@ -283,9 +322,10 @@ type AppMapRecordedCapture struct {
 // AppMapScreenFlow is a flow in which a screen is a step, with the screen's
 // step order in it.
 type AppMapScreenFlow struct {
-	Flow  string      `json:"flow"`
-	Scope ReviewScope `json:"scope"`
-	Order int         `json:"order"`
+	Flow   string      `json:"flow"`
+	Scope  ReviewScope `json:"scope"`
+	Order  int         `json:"order"`
+	Target string      `json:"target,omitempty"`
 }
 
 // AppMapScreen is one screen of the map.
@@ -311,6 +351,44 @@ type AppMapScreen struct {
 	Capture          AppMapCapture           `json:"capture"`
 	RecordedCaptures []AppMapRecordedCapture `json:"recordedCaptures"`
 	Presence         string                  `json:"presence"`
+	Elements         *AppMapElements         `json:"elements,omitempty"`
+	// Targets are the sides of a screen of an app that has targets, one per
+	// target that specifies or records the screen, in the app's order.
+	Targets []AppMapScreenSide `json:"targets,omitempty"`
+	// Spread says on which targets the screen exists, and Comparison names
+	// the aspects in which its sides differ when it exists on two or more.
+	Spread     *AppMapSpread `json:"spread,omitempty"`
+	Comparison []string      `json:"comparison,omitempty"`
+}
+
+// The aspects in which the sides of a screen may differ, in order.
+const (
+	aspectTitle       = "title"
+	aspectStates      = "states"
+	aspectLeadsTo     = "leadsTo"
+	aspectReachedFrom = "reachedFrom"
+	aspectElements    = "elements"
+)
+
+var appMapAspects = []string{aspectTitle, aspectStates, aspectLeadsTo, aspectReachedFrom, aspectElements}
+
+// AppMapScreenSide is one target's side of a screen: whether the
+// specifications place the screen on the target and whether the target's
+// record has it, what that record says, and what the target's occurrence
+// says about its design, capture, and elements.
+type AppMapScreenSide struct {
+	Target           string                  `json:"target"`
+	Specified        bool                    `json:"specified"`
+	Recorded         bool                    `json:"recorded"`
+	Title            string                  `json:"title"`
+	Route            string                  `json:"route,omitempty"`
+	Source           *AppMapSource           `json:"source,omitempty"`
+	States           []AppMapState           `json:"states"`
+	LeadsTo          []string                `json:"leadsTo"`
+	ReachedFrom      []string                `json:"reachedFrom"`
+	RecordedCaptures []AppMapRecordedCapture `json:"recordedCaptures"`
+	Design           *AppMapDesign           `json:"design,omitempty"`
+	Capture          *AppMapCapture          `json:"capture,omitempty"`
 	Elements         *AppMapElements         `json:"elements,omitempty"`
 }
 
@@ -392,6 +470,18 @@ type AppMapFlow struct {
 	Recordings  []AppMapRecording   `json:"recordings"`
 	Replayable  bool                `json:"replayable,omitempty"`
 	Replay      *AppMapReplay       `json:"replay,omitempty"`
+	// Target is the target of a flow of an app that has targets, and
+	// Siblings and Spread say where the same journey exists on the others.
+	Target   string              `json:"target,omitempty"`
+	Siblings []AppMapFlowSibling `json:"siblings,omitempty"`
+	Spread   *AppMapSpread       `json:"spread,omitempty"`
+}
+
+// AppMapFlowSibling names a flow of the same journey on another target.
+type AppMapFlowSibling struct {
+	Flow   string      `json:"flow"`
+	Scope  ReviewScope `json:"scope"`
+	Target string      `json:"target"`
 }
 
 // AppMapAction is the action that triggers an edge.
@@ -413,6 +503,7 @@ type AppMapEdge struct {
 	App      string       `json:"app,omitempty"`
 	CrossApp bool         `json:"crossApp,omitempty"`
 	Flows    []string     `json:"flows"`
+	Target   string       `json:"target,omitempty"`
 }
 
 // The roles of an edge of a skeleton.
@@ -476,6 +567,8 @@ type AppMapJourney struct {
 	Via      string      `json:"via,omitempty"`
 	Screens  int         `json:"screens"`
 	Edges    []string    `json:"edges"`
+	// Spread is where the journey exists among the targets of its app.
+	Spread *AppMapSpread `json:"spread,omitempty"`
 }
 
 // AppMapSkeleton is everything a renderer needs to draw one app as a site
@@ -483,6 +576,7 @@ type AppMapJourney struct {
 // the exits, and the journeys. It carries no coordinate, size, or position.
 type AppMapSkeleton struct {
 	App           string                 `json:"app"`
+	Target        string                 `json:"target,omitempty"`
 	Entries       []AppMapEntry          `json:"entries"`
 	EntryInferred bool                   `json:"entryInferred,omitempty"`
 	Screens       []AppMapSkeletonScreen `json:"screens"`
@@ -527,12 +621,19 @@ const (
 	gapCaptureMissing    = "capture-missing"
 	gapUnrecordedRoute   = "unrecorded-route"
 	gapUnrecordedScreen  = "unrecorded-screen"
+	// The kinds of an app that has targets.
+	gapUnrecordedTarget     = "unrecorded-target"
+	gapUnrecordedJourney    = "unrecorded-journey"
+	gapRecordedNotSpecified = "recorded-not-specified"
 )
 
 var appMapGapKinds = []string{
 	gapUnspecifiedScreen, gapInventoryMissing, gapDesignMissing, gapCaptureMissing, gapUnrecordedRoute,
-	gapUnrecordedScreen,
+	gapUnrecordedScreen, gapUnrecordedTarget, gapUnrecordedJourney, gapRecordedNotSpecified,
 }
+
+// appMapTargetGapKinds are the kinds that only a map with targets reports.
+var appMapTargetGapKinds = []string{gapUnrecordedTarget, gapUnrecordedJourney, gapRecordedNotSpecified}
 
 // AppMapGap is an informational gap: it never changes a finding, a verdict,
 // or an exit code. Scope is absent for a designed screen no scope presents.
@@ -543,6 +644,9 @@ type AppMapGap struct {
 	Target string          `json:"target"`
 	Link   *AppMapBehavior `json:"link,omitempty"`
 	Reason string          `json:"reason"`
+	// ForTarget is the target a gap of an app that has targets concerns; the
+	// gap's own Target is its subject.
+	ForTarget string `json:"forTarget,omitempty"`
 	// area is the capability path the gap's app is derived from.
 	area string
 }

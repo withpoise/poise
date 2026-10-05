@@ -31,6 +31,7 @@ var (
 type AppMapReplayRecord struct {
 	SchemaVersion int          `json:"schemaVersion"`
 	Flow          string       `json:"flow"`
+	Target        string       `json:"target,omitempty"`
 	Outcome       string       `json:"outcome"`
 	Revision      string       `json:"revision,omitempty"`
 	Step          int          `json:"step,omitempty"`
@@ -53,20 +54,31 @@ type uiReplayResult struct {
 	Steps         []uiReplayStep `json:"steps"`
 }
 
-// replayPath is where the result of a flow's latest replay is stored.
-func replayPath(flow string) string {
-	return uiMapReplayDir + "/" + flow + ".json"
+// replayDir is the folder of the stored replay results of the project's
+// flows, or of one target's.
+func replayDir(target string) string {
+	if target == "" {
+		return uiMapReplayDir
+	}
+	return uiMapReplayDir + "." + target
 }
 
-// readStoredReplays reads the stored replay result of every flow.
-func readStoredReplays(repo repoFiles, root string) map[string]AppMapReplay {
+// replayPath is where the result of a flow's latest replay is stored.
+func replayPath(flow, target string) string {
+	return replayDir(target) + "/" + flow + ".json"
+}
+
+// readStoredReplays reads the stored replay result of every flow, of the
+// project or of one target.
+func readStoredReplays(repo repoFiles, root, target string) map[string]AppMapReplay {
 	replays := make(map[string]AppMapReplay)
-	files, _ := repo.children(filepath.Join(root, filepath.FromSlash(uiMapReplayDir)))
+	files, _ := repo.children(filepath.Join(root, filepath.FromSlash(replayDir(target))))
 	for _, name := range files {
 		var record AppMapReplayRecord
 		if strings.HasSuffix(name, ".json") && readJSONFrom(repo,
-			filepath.Join(root, filepath.FromSlash(uiMapReplayDir), name), &record) &&
-			record.SchemaVersion == appMapReplayVersion && record.Flow == strings.TrimSuffix(name, ".json") {
+			filepath.Join(root, filepath.FromSlash(replayDir(target)), name), &record) &&
+			record.SchemaVersion == appMapReplayVersion && record.Target == target &&
+			record.Flow == strings.TrimSuffix(name, ".json") {
 			replays[record.Flow] = AppMapReplay{
 				Outcome: record.Outcome, Revision: record.Revision, Step: record.Step, Reason: record.Reason,
 			}
@@ -91,17 +103,21 @@ func replayOutcome(recorded, observed []RecordStep) (string, int) {
 // step, the reason it could not run, and whether a result was stored.
 type replayFlowOutcome struct {
 	Flow    string `json:"flow"`
+	Target  string `json:"target,omitempty"`
 	Outcome string `json:"outcome"`
 	Step    int    `json:"step,omitempty"`
 	Reason  string `json:"reason,omitempty"`
 }
 
-// uiMapReplayRequest is one `stele ui map replay` run.
+// uiMapReplayRequest is one `stele ui map replay` run, for the selected
+// targets or, with none selected, for the project and every target that has a
+// record.
 type uiMapReplayRequest struct {
-	root   string
-	config *UiConfig
-	flow   string
-	output io.Writer
+	root    string
+	config  *UiConfig
+	flow    string
+	targets []string
+	output  io.Writer
 }
 
 // replayableFlows lists the flows of the current record that have a replay
@@ -116,38 +132,75 @@ func replayableFlows(record *appMapRecord, only string) []recordFlow {
 	return flows
 }
 
+// replayLane is the record of one target, or of the project, to replay with
+// the flow runner that serves it.
+type replayLane struct {
+	target  string
+	command []string
+	load    recordLoad
+}
+
+// replayLanes picks what a replay covers: the record of each selected target,
+// or the project's record and the record of every target that has one. Each
+// needs a flow runner.
+func replayLanes(request uiMapReplayRequest) ([]replayLane, error) {
+	lanes := make([]replayLane, 0, len(request.targets)+1)
+	targets := request.targets
+	if len(targets) == 0 {
+		records := loadTargetRecords(diskFiles{}, request.root, appMapRecordDir)
+		targets = sortedKeys(records)
+		if load := loadAppMapRecord(diskFiles{}, request.root, appMapRecordFile, ""); load.state != recordAbsent ||
+			len(targets) == 0 {
+			lanes = append(lanes, replayLane{load: load})
+		}
+	}
+	for _, target := range targets {
+		lanes = append(lanes, replayLane{target: target, load: loadAppMapRecord(diskFiles{}, request.root,
+			appMapRecordDir+"/"+targetRecordName(target), target)})
+	}
+	for index := range lanes {
+		lane := &lanes[index]
+		if lane.command = request.config.targetReplayCommand(lane.target); len(lane.command) == 0 {
+			return nil, errNoReplayCommand
+		}
+		if lane.load.usable() == nil {
+			return nil, fmt.Errorf("the current record%s cannot be replayed: it is %s",
+				choose(lane.target == "", "", " of the target "+lane.target), lane.load.state)
+		}
+	}
+	return lanes, nil
+}
+
 // runUIMapReplay replays the recorded flows that have a replay file through
-// the configured runner, once per flow, and stores each answered result with
-// the repository revision. A flow whose file changed since it was recorded is
-// refused as stale, a runner that is unavailable keeps the earlier result, and
-// the record is never changed.
+// the configured runner of their target, once per flow, and stores each
+// answered result with the repository revision, apart for each target. A flow
+// whose file changed since it was recorded is refused as stale, a runner that
+// is unavailable keeps the earlier result, and the record is never changed.
 //
 // @implements req.appmap.c74728cca228
+// @implements req.appmap.493fb91589ef
 func runUIMapReplay(request uiMapReplayRequest) ([]replayFlowOutcome, error) {
-	command := request.config.replayCommand()
-	if len(command) == 0 {
-		return nil, errNoReplayCommand
-	}
-	load := loadAppMapRecord(diskFiles{}, request.root, appMapRecordFile)
-	record := load.usable()
-	if record == nil {
-		return nil, fmt.Errorf("the current record cannot be replayed: it is %s", load.state)
-	}
-	flows := replayableFlows(record, request.flow)
-	if request.flow != "" && len(flows) == 0 {
-		return nil, errNoReplayFlow
+	lanes, err := replayLanes(request)
+	if err != nil {
+		return nil, err
 	}
 	revision, _ := gitState(request.root)
-	outcomes := make([]replayFlowOutcome, 0, len(flows))
-	for _, flow := range flows {
-		outcomes = append(outcomes, replayFlow(request, command, revision, flow))
+	outcomes := make([]replayFlowOutcome, 0)
+	for _, lane := range lanes {
+		for _, flow := range replayableFlows(lane.load.usable(), request.flow) {
+			outcomes = append(outcomes, replayFlow(request, lane, revision, flow))
+		}
+	}
+	if request.flow != "" && len(outcomes) == 0 {
+		return nil, errNoReplayFlow
 	}
 	return outcomes, nil
 }
 
 // replayFlow replays one flow.
-func replayFlow(request uiMapReplayRequest, command []string, revision string, flow recordFlow) replayFlowOutcome {
-	outcome := replayFlowOutcome{Flow: flow.ID}
+func replayFlow(request uiMapReplayRequest, lane replayLane, revision string, flow recordFlow) replayFlowOutcome {
+	command := lane.command
+	outcome := replayFlowOutcome{Flow: flow.ID, Target: lane.target}
 	if problem := replayFileProblem(request.root, flow); problem != "" {
 		outcome.Outcome, outcome.Reason = replayStale, "APP_MAP_FLOW_FILE_STALE: "+problem
 		return outcome
@@ -157,6 +210,7 @@ func replayFlow(request uiMapReplayRequest, command []string, revision string, f
 		Flow: &UiRequestFlow{
 			ID: flow.ID, Title: flow.Title, File: flow.Replay.File, Digest: flow.Replay.Digest, Steps: flow.Steps,
 		},
+		Target: lane.target,
 	}
 	path, err := writeAdapterRequest(request.root, &adapterRequest)
 	if err != nil {
@@ -180,10 +234,12 @@ func replayFlow(request uiMapReplayRequest, command []string, revision string, f
 	}
 	outcome.Outcome, outcome.Step = replayOutcome(flow.Steps, observed)
 	stored := AppMapReplayRecord{
-		SchemaVersion: appMapReplayVersion, Flow: flow.ID, Outcome: outcome.Outcome, Revision: choose(revision ==
-			"uncommitted", "", revision), Step: outcome.Step, Observed: observed, Captures: captures,
+		SchemaVersion: appMapReplayVersion, Flow: flow.ID, Target: lane.target, Outcome: outcome.Outcome,
+		Revision: choose(revision == "uncommitted", "", revision), Step: outcome.Step, Observed: observed,
+		Captures: captures,
 	}
-	if err := writeJSON(filepath.Join(request.root, filepath.FromSlash(replayPath(flow.ID))), stored); err != nil {
+	if err := writeJSON(filepath.Join(request.root, filepath.FromSlash(replayPath(flow.ID, lane.target))),
+		stored); err != nil {
 		outcome.Outcome, outcome.Reason = replayUnavailable, err.Error()
 	}
 	return outcome
@@ -269,7 +325,8 @@ func replayImageProblem(root string, config *UiConfig, image UiMediaRef) string 
 // @implements req.appmap.c74728cca228
 func uiMapReplayCommand(parsed options, stdout, stderr io.Writer) int {
 	outcomes, err := runUIMapReplay(uiMapReplayRequest{
-		root: parsed.root, config: parsed.uiConfig, flow: parsed.mapFlow, output: stderr,
+		root: parsed.root, config: parsed.uiConfig, flow: parsed.mapFlow, targets: parsed.selectedTargets,
+		output: stderr,
 	})
 	if err != nil {
 		return writeCommandError(stderr, err)
@@ -294,7 +351,7 @@ func uiMapReplayCommand(parsed options, stdout, stderr io.Writer) int {
 			text += " — " + outcome.Reason
 		}
 		_, _ = fmt.Fprintf(stdout, "  %s %s  %s\n", choose(outcome.Outcome == replayMatched, markPass, markFail),
-			pad(outcome.Flow, 24), text)
+			pad(outcome.Flow+choose(outcome.Target == "", "", " ("+outcome.Target+")"), 24), text)
 	}
 	return resultExitCode(passed)
 }

@@ -21,12 +21,16 @@ type appMapEntryInput struct {
 // the app in canonical order, the edges of the record in canonical order, the
 // entries, and the flows the journeys come from.
 type skeletonInput struct {
-	app     string
-	screens []string
-	edges   []AppMapEdge
-	appOf   map[string]string
-	entries appMapEntryInput
-	flows   []AppMapFlow
+	app string
+	// target is the target the skeleton is for, empty for an app without
+	// targets, and unrecorded says its record is absent or invalid.
+	target     string
+	unrecorded bool
+	screens    []string
+	edges      []AppMapEdge
+	appOf      map[string]string
+	entries    appMapEntryInput
+	flows      []AppMapFlow
 }
 
 // chooseEntries picks the entries of an app among its screens: the approved
@@ -72,8 +76,9 @@ func composeSkeleton(input skeletonInput) *AppMapSkeleton {
 	}
 	entries, inferred := chooseEntries(input)
 	skeleton := &AppMapSkeleton{
-		App: input.app, Entries: entries, EntryInferred: inferred, Screens: []AppMapSkeletonScreen{},
-		Edges: []AppMapSkeletonEdge{}, Unreachable: []string{}, Journeys: []AppMapJourney{},
+		App: input.app, Target: input.target, Entries: entries, EntryInferred: inferred,
+		Screens: []AppMapSkeletonScreen{},
+		Edges:   []AppMapSkeletonEdge{}, Unreachable: []string{}, Journeys: []AppMapJourney{},
 	}
 	inApp := make(map[string]bool, len(input.screens))
 	for _, screen := range input.screens {
@@ -86,6 +91,9 @@ func composeSkeleton(input skeletonInput) *AppMapSkeleton {
 		}
 	}
 	depth, parentEdge := skeletonDepths(input, entries, internal)
+	if input.unrecorded {
+		depth, parentEdge = map[string]int{}, map[string]AppMapEdge{}
+	}
 	for _, screen := range input.screens {
 		listed := AppMapSkeletonScreen{Key: screen, Exits: screenExits(input, screen)}
 		if reached, ok := depth[screen]; ok {
@@ -193,7 +201,7 @@ func composeJourneys(input skeletonInput) []AppMapJourney {
 		walked := walkedEdges(input.edges, flowStepRefs(flow))
 		journey := AppMapJourney{
 			Flow: flow.ID, Scope: flow.Scope, Title: flow.Title, Category: flow.Category, Start: flow.Start,
-			End: flow.End, Screens: flow.StepCount, Edges: walked,
+			End: flow.End, Screens: flow.StepCount, Edges: walked, Spread: flow.Spread,
 		}
 		if len(walked) > 0 {
 			journey.Via = byKey[walked[0]].Action.Label

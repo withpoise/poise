@@ -244,7 +244,7 @@ func scopeFlow(project *appMapScope, state *uiScopeState, area string, behavior 
 		ID: state.scope.ID, Origin: flowOriginScope, UiScope: state.scope.ID, Scope: project.ref,
 		Title: state.scope.Title, Area: area, Behavior: behavior, Approval: state.approval, Verdict: state.verdict(),
 		Crosses: []string{}, Steps: []AppMapStep{}, Removed: []AppMapRemovedStep{},
-		Recordings: flowRecordings(project.ref, state),
+		Recordings: flowRecordings(project.ref, state), Target: state.scope.Target,
 	}
 	if state.approval == "approved" {
 		flow.Journey = journeyKey

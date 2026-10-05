@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -401,5 +402,50 @@ func TestAppMapBoundsALargeMapAndDisclosesTheTotals(t *testing.T) {
 		len(bounded.Gaps) != 500 || bounded.Digest != "sha256:digest" {
 		t.Fatalf("bounds = %d %d %d %d", len(bounded.Screens), len(bounded.Flows), len(bounded.Components),
 			len(bounded.Gaps))
+	}
+}
+
+// @verifies scn.appmap.9b8cfc908d55.unit
+func TestAnUntargetedProjectKeepsTheBytesAndTheDigestOfItsMap(t *testing.T) {
+	// The committed map was composed before targets existed. Reading it into the map's types and writing it again
+	// gives its bytes, so no field of this change appears in it, and the digest of what was read is the digest the
+	// committed map states.
+	committed, err := os.ReadFile(filepath.Join("..", "..", "fixtures", "app-map", "v1", "app-map.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var appMap ProjectAppMapV1
+	if err := json.Unmarshal(committed, &appMap); err != nil {
+		t.Fatal(err)
+	}
+	again, err := CanonicalAppMapJSON(appMap)
+	if err != nil || !bytes.Equal(again, committed) {
+		t.Fatalf("the committed map did not survive a round trip: %v", err)
+	}
+	if appMapDigest(appMap) != appMap.Digest {
+		t.Fatalf("the digest of the committed map changed: %s", appMapDigest(appMap))
+	}
+	// A map composed from the project of the fixture has none of the fields either.
+	composed, err := ComposeAppMap(copyAppMapFixture(t), AppMapRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	content, _ := CanonicalAppMapJSON(composed)
+	for _, field := range []string{
+		`"targets"`, `"spread"`, `"extent"`, `"comparison"`, `"siblings"`, `"forTarget"`, `"touches"`, `"occurrence"`,
+		`"records"`,
+	} {
+		if strings.Contains(string(content), field) {
+			t.Fatalf("the untargeted map holds %s", field)
+		}
+	}
+	// No overlay lists its UI scopes, and the gaps total lists only the kinds of the project before this change.
+	for _, overlay := range composed.Overlays {
+		if overlay.Scopes != nil || overlay.Touches != nil || overlay.Records != nil {
+			t.Fatalf("overlay = %#v", overlay)
+		}
+	}
+	if len(composed.Totals.GapsByKind) != 6 {
+		t.Fatalf("gap kinds = %v", composed.Totals.GapsByKind)
 	}
 }

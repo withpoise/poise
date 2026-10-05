@@ -1,0 +1,529 @@
+{
+  "ui.appsriderbookride.c7ba22c6e9a8": [
+    {
+      "key": "home",
+      "kind": "checkpoint",
+      "title": "Where to?",
+      "sourceDigest": "sha256:ceb56303a6b9b1ffcdf21f9ce93168248209e57da4d22fee91ea540987da6556",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-home",
+      "designs": {
+        "light": {
+          "locator": "design/web/rider-home.png",
+          "digest": "sha256:ceb56303a6b9b1ffcdf21f9ce93168248209e57da4d22fee91ea540987da6556",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "input": 1,
+        "list-item": 3,
+        "icon": 4,
+        "text": 7
+      },
+      "order": 1
+    },
+    {
+      "key": "where-to",
+      "kind": "checkpoint",
+      "title": "Where to",
+      "sourceDigest": "sha256:ab3394b116e38846ae974cc472e169c243bd610f81e6eb9cebb2abc85c14d203",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-where-to",
+      "designs": {
+        "light": {
+          "locator": "design/web/rider-where-to.png",
+          "digest": "sha256:ab3394b116e38846ae974cc472e169c243bd610f81e6eb9cebb2abc85c14d203",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "input": 2,
+        "list-item": 3,
+        "button": 1,
+        "text": 8
+      },
+      "order": 2
+    },
+    {
+      "key": "ride-options",
+      "kind": "checkpoint",
+      "title": "Ride options",
+      "sourceDigest": "sha256:2fa46d62dd00e1c117c7403197c7534066c16fe42ba4e273d0bb9ddf39445da8",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-ride-options",
+      "designs": {
+        "light": {
+          "locator": "design/web/rider-ride-options.png",
+          "digest": "sha256:2fa46d62dd00e1c117c7403197c7534066c16fe42ba4e273d0bb9ddf39445da8",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "list-item": 3,
+        "button": 1,
+        "text": 9,
+        "icon": 3
+      },
+      "order": 3
+    },
+    {
+      "key": "confirm-pickup",
+      "kind": "checkpoint",
+      "title": "Confirm pickup",
+      "sourceDigest": "sha256:e7ded4baad95be720018b6ecaf7c362d9f7206fd7b658da4c5f719f72586541c",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-confirm-pickup",
+      "designs": {
+        "light": {
+          "locator": "design/web/rider-confirm-pickup.png",
+          "digest": "sha256:e7ded4baad95be720018b6ecaf7c362d9f7206fd7b658da4c5f719f72586541c",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "button": 1,
+        "input": 1,
+        "text": 6,
+        "icon": 2
+      },
+      "order": 4
+    },
+    {
+      "key": "driver-arriving",
+      "kind": "checkpoint",
+      "title": "Driver arriving",
+      "sourceDigest": "sha256:50dca241bc19f348ed2af31444928d2ca3e53d7e6e507942d9dedd1591fad4f3",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-driver-arriving",
+      "designs": {
+        "light": {
+          "locator": "design/web/rider-driver-arriving.png",
+          "digest": "sha256:50dca241bc19f348ed2af31444928d2ca3e53d7e6e507942d9dedd1591fad4f3",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "button": 2,
+        "icon": 3,
+        "text": 7,
+        "image": 1
+      },
+      "order": 5
+    }
+  ],
+  "ui.appsriderbookride.71c32b3cd6a3": [
+    {
+      "key": "home",
+      "kind": "checkpoint",
+      "title": "Where to?",
+      "sourceDigest": "sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-home",
+      "designs": {
+        "light": {
+          "locator": "design/mobile/rider-home.png",
+          "digest": "sha256:2c4a80eddc6adb12e5782d5660eaa268243e4c80e3d316ea8ff282febcb9421f",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "input": 1,
+        "list-item": 3,
+        "icon": 4,
+        "text": 7
+      },
+      "order": 1
+    },
+    {
+      "key": "where-to",
+      "kind": "checkpoint",
+      "title": "Where to",
+      "sourceDigest": "sha256:30303dda70959852442047754088b17069f2bfe2db3b4be4e8d48df32ee949f8",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-where-to",
+      "designs": {
+        "light": {
+          "locator": "design/mobile/rider-where-to.png",
+          "digest": "sha256:30303dda70959852442047754088b17069f2bfe2db3b4be4e8d48df32ee949f8",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "input": 2,
+        "list-item": 3,
+        "button": 1,
+        "text": 8
+      },
+      "order": 2
+    },
+    {
+      "key": "ride-options",
+      "kind": "checkpoint",
+      "title": "Ride options",
+      "sourceDigest": "sha256:5e281a872f1503ccf649585b4d79a2a38aa90b923560cb1a33bbc261dd9af3cf",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-ride-options",
+      "designs": {
+        "light": {
+          "locator": "design/mobile/rider-ride-options.png",
+          "digest": "sha256:5e281a872f1503ccf649585b4d79a2a38aa90b923560cb1a33bbc261dd9af3cf",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "list-item": 3,
+        "button": 1,
+        "text": 9,
+        "icon": 3
+      },
+      "order": 3
+    },
+    {
+      "key": "confirm-pickup",
+      "kind": "checkpoint",
+      "title": "Confirm pickup",
+      "sourceDigest": "sha256:d1d64df8ee25ef44823cc28d0c3f2d6b7790b9cbf1099ba6ea74ce2cdd9c9fe1",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-confirm-pickup",
+      "designs": {
+        "light": {
+          "locator": "design/mobile/rider-confirm-pickup.png",
+          "digest": "sha256:d1d64df8ee25ef44823cc28d0c3f2d6b7790b9cbf1099ba6ea74ce2cdd9c9fe1",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "button": 1,
+        "input": 1,
+        "text": 6,
+        "icon": 2
+      },
+      "order": 4
+    },
+    {
+      "key": "driver-arriving",
+      "kind": "checkpoint",
+      "title": "Driver arriving",
+      "sourceDigest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-driver-arriving",
+      "designs": {
+        "light": {
+          "locator": "design/mobile/rider-driver-arriving.png",
+          "digest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "button": 2,
+        "icon": 3,
+        "text": 7,
+        "image": 1
+      },
+      "order": 5
+    }
+  ],
+  "ui.appsriderbookride.041c2f76b87c": [
+    {
+      "key": "driver-arriving",
+      "kind": "checkpoint",
+      "title": "Driver arriving",
+      "sourceDigest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-driver-arriving",
+      "designs": {
+        "light": {
+          "locator": "design/mobile/rider-driver-arriving.png",
+          "digest": "sha256:244d29412432bf74a92cf783245e82703b782cd9bf12106b65a9d57dec6eb024",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "button": 2,
+        "icon": 3,
+        "text": 7,
+        "image": 1
+      },
+      "order": 1
+    },
+    {
+      "key": "share-sheet",
+      "kind": "checkpoint",
+      "title": "Share sheet",
+      "sourceDigest": "sha256:4fbf52a54fdd2c7001052e6a6afe9af0fd976206a17ce906526c21a688022dde",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-share-sheet",
+      "designs": {
+        "light": {
+          "locator": "design/mobile/rider-share-sheet.png",
+          "digest": "sha256:4fbf52a54fdd2c7001052e6a6afe9af0fd976206a17ce906526c21a688022dde",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "list-item": 3,
+        "button": 1,
+        "text": 5
+      },
+      "order": 2
+    }
+  ],
+  "ui.appsridertripreceipts.8edf2c7b03b3": [
+    {
+      "key": "driver-arriving",
+      "kind": "checkpoint",
+      "title": "Driver arriving",
+      "sourceDigest": "sha256:50dca241bc19f348ed2af31444928d2ca3e53d7e6e507942d9dedd1591fad4f3",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-driver-arriving",
+      "designs": {
+        "light": {
+          "locator": "design/web/rider-driver-arriving.png",
+          "digest": "sha256:50dca241bc19f348ed2af31444928d2ca3e53d7e6e507942d9dedd1591fad4f3",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "button": 2,
+        "icon": 3,
+        "text": 7,
+        "image": 1
+      },
+      "order": 1
+    },
+    {
+      "key": "trip-receipt",
+      "kind": "checkpoint",
+      "title": "Trip receipt",
+      "sourceDigest": "sha256:d3e9a1fe9af4af5ddd3d8459e1bec80fee5d4cfba6bacfdec680c229dd6b94a4",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-trip-receipt",
+      "designs": {
+        "light": {
+          "locator": "design/web/rider-trip-receipt.png",
+          "digest": "sha256:d3e9a1fe9af4af5ddd3d8459e1bec80fee5d4cfba6bacfdec680c229dd6b94a4",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "table": 1,
+        "button": 1,
+        "text": 12
+      },
+      "order": 2
+    }
+  ],
+  "ui.appsriderbookride.0c5117adbff6": [
+    {
+      "key": "saved-places",
+      "kind": "screen",
+      "title": "Saved places",
+      "sourceDigest": "sha256:05e8669bfc6d770949aefe04412c1ce175d2a3d24ff6a2ec3a4d59fa2b9883ee",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-saved-places",
+      "designs": {
+        "light": {
+          "locator": "design/web/rider-saved-places.png",
+          "digest": "sha256:05e8669bfc6d770949aefe04412c1ce175d2a3d24ff6a2ec3a4d59fa2b9883ee",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "list-item": 3,
+        "button": 1,
+        "text": 8
+      }
+    }
+  ],
+  "ui.appsriderbookride.afb67668189d": [
+    {
+      "key": "saved-places",
+      "kind": "screen",
+      "title": "Saved places",
+      "sourceDigest": "sha256:2ff22974a84355bdf6de4b9214a9a33b9caae95fdafc0c9945d2d837afc16ada",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-saved-places",
+      "designs": {
+        "light": {
+          "locator": "design/mobile/rider-saved-places.png",
+          "digest": "sha256:2ff22974a84355bdf6de4b9214a9a33b9caae95fdafc0c9945d2d837afc16ada",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "list-item": 3,
+        "button": 1,
+        "text": 8
+      }
+    }
+  ],
+  "ui.appsriderbookride.036ca3d63509": [
+    {
+      "key": "notifications",
+      "kind": "screen",
+      "title": "Notifications",
+      "sourceDigest": "sha256:0d77d17959cd6413633d3c59bd4834490184a3227cf19be018d992fead636992",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-notifications",
+      "designs": {
+        "light": {
+          "locator": "design/mobile/rider-notifications.png",
+          "digest": "sha256:0d77d17959cd6413633d3c59bd4834490184a3227cf19be018d992fead636992",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "list-item": 3,
+        "text": 6
+      }
+    }
+  ],
+  "ui.appsriderbookride.6f1ace5a480f": [
+    {
+      "key": "where-to",
+      "kind": "checkpoint",
+      "title": "Where to",
+      "sourceDigest": "sha256:30303dda70959852442047754088b17069f2bfe2db3b4be4e8d48df32ee949f8",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-where-to",
+      "designs": {
+        "light": {
+          "locator": "design/mobile/rider-where-to.png",
+          "digest": "sha256:30303dda70959852442047754088b17069f2bfe2db3b4be4e8d48df32ee949f8",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "text": 8,
+        "input": 2,
+        "list-item": 3,
+        "button": 1
+      },
+      "order": 1
+    },
+    {
+      "key": "pin-pickup",
+      "kind": "checkpoint",
+      "title": "Set pickup pin",
+      "sourceDigest": "sha256:018aef422bfb28b83e4d064077d6d0184052a59a5bad0c8143cd746f66cd61a2",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-pin-pickup",
+      "designs": {
+        "light": {
+          "locator": "design/mobile/rider-pin-pickup.png",
+          "digest": "sha256:018aef422bfb28b83e4d064077d6d0184052a59a5bad0c8143cd746f66cd61a2",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "button": 1,
+        "icon": 2,
+        "text": 5,
+        "image": 1
+      },
+      "order": 2
+    },
+    {
+      "key": "confirm-pickup",
+      "kind": "checkpoint",
+      "title": "Confirm pickup",
+      "sourceDigest": "sha256:67b439d7fb0825c5c529bb4507d59f2a1e8b64d8b771b1f824bab73e14b6ab0b",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "screen": "rider-confirm-pickup",
+      "designs": {
+        "light": {
+          "locator": "design/mobile/rider-confirm-pickup-v2.png",
+          "digest": "sha256:67b439d7fb0825c5c529bb4507d59f2a1e8b64d8b771b1f824bab73e14b6ab0b",
+          "thumbnail": true
+        }
+      },
+      "elements": {
+        "button": 1,
+        "input": 1,
+        "text": 7,
+        "icon": 2
+      },
+      "order": 3
+    }
+  ]
+}

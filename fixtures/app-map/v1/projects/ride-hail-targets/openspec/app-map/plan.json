@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "kind": "journey",
+      "proposedBy": "agent",
+      "id": "book-a-ride",
+      "title": "Book a ride",
+      "category": "booking",
+      "links": [
+        "req.appsriderbookride.aa5292b49211",
+        "scn.appsriderbookride.fd42ff87c5a6"
+      ],
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-10-05",
+        "digest": "sha256:291dc20913424d0fab8fbe93f447c9464c937abb2b5dfe43c4b6072c3030d78e",
+        "via": "agent-confirmed",
+        "decision": "sha256:50353197f8ad417de4cb9ae407e585d18751ce4de53c12f53bcc46af08e25150"
+      }
+    },
+    {
+      "kind": "journey",
+      "proposedBy": "agent",
+      "id": "print-a-receipt",
+      "title": "Print a receipt",
+      "category": "receipts",
+      "links": [
+        "req.appsridertripreceipts.0f914d2abc42",
+        "scn.appsridertripreceipts.5a16a203336d"
+      ],
+      "target": "web",
+      "approval": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-10-05",
+        "digest": "sha256:69cbed0458b5fc2fef5242f2dab8ccb2333d37eea0b9c1bb44e96da43dfd172b",
+        "via": "agent-confirmed",
+        "decision": "sha256:50353197f8ad417de4cb9ae407e585d18751ce4de53c12f53bcc46af08e25150"
+      }
+    },
+    {
+      "kind": "entry",
+      "proposedBy": "agent",
+      "app": "rider",
+      "screen": "rider-notifications",
+      "target": "web"
+    }
+  ]
+}

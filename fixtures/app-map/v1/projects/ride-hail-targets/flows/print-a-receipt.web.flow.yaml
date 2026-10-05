@@ -1,0 +1,8 @@
+# Replay script of the flow print-a-receipt on the web target (invented fixture).
+name: print-a-receipt
+target: web
+steps:
+  - screen: rider-driver-arriving
+    do: open the trip
+  - screen: rider-trip-receipt
+    do: choose View receipt

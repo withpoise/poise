@@ -57,6 +57,7 @@ func readAppMapCorpus(directory string) (appMapCorpus, error) {
 // scripted maps with the real composer.
 //
 // @implements req.appmap.efa906576b26
+// @implements req.appmap.f1fcbf8ae120
 func generateAppMaps(directory string) (map[string][]byte, error) {
 	fixtures, err := readAppMapCorpus(directory)
 	if err != nil {

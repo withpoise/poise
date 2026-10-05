@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "scope": "ui.appsriderbookride.6f1ace5a480f",
+  "provider": "file",
+  "providerVersion": "1.0.0",
+  "revision": "design v3",
+  "members": [
+    {
+      "key": "where-to",
+      "kind": "checkpoint",
+      "order": 1,
+      "title": "Where to",
+      "sourceDigest": "sha256:30303dda70959852442047754088b17069f2bfe2db3b4be4e8d48df32ee949f8",
+      "screen": "rider-where-to",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/mobile/rider-where-to.png",
+          "digest": "sha256:30303dda70959852442047754088b17069f2bfe2db3b4be4e8d48df32ee949f8"
+        }
+      },
+      "elements": {
+        "button": 1,
+        "input": 2,
+        "list-item": 3,
+        "text": 8
+      }
+    },
+    {
+      "key": "pin-pickup",
+      "kind": "checkpoint",
+      "order": 2,
+      "title": "Set pickup pin",
+      "sourceDigest": "sha256:018aef422bfb28b83e4d064077d6d0184052a59a5bad0c8143cd746f66cd61a2",
+      "screen": "rider-pin-pickup",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/mobile/rider-pin-pickup.png",
+          "digest": "sha256:018aef422bfb28b83e4d064077d6d0184052a59a5bad0c8143cd746f66cd61a2"
+        }
+      },
+      "elements": {
+        "button": 1,
+        "icon": 2,
+        "image": 1,
+        "text": 5
+      }
+    },
+    {
+      "key": "confirm-pickup",
+      "kind": "checkpoint",
+      "order": 3,
+      "title": "Confirm pickup",
+      "sourceDigest": "sha256:67b439d7fb0825c5c529bb4507d59f2a1e8b64d8b771b1f824bab73e14b6ab0b",
+      "screen": "rider-confirm-pickup",
+      "variants": {
+        "light": [
+          "render"
+        ]
+      },
+      "designs": {
+        "light": {
+          "locator": "design/mobile/rider-confirm-pickup-v2.png",
+          "digest": "sha256:67b439d7fb0825c5c529bb4507d59f2a1e8b64d8b771b1f824bab73e14b6ab0b"
+        }
+      },
+      "elements": {
+        "button": 1,
+        "icon": 2,
+        "input": 1,
+        "text": 7
+      }
+    }
+  ],
+  "digest": "sha256:9799acb7d0e0ababe0d24800a33614855da82138f4094254d5a4d9f105b11dfc"
+}
