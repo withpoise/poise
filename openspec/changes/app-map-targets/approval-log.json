@@ -1,0 +1,328 @@
+{
+  "schemaVersion": 3,
+  "decisions": [
+    {
+      "id": "sha256:13757123f7eec56af04589422563a5ec26d0835cb1d3f5752840258f1b301b1b",
+      "reviewer": "jensvansteen",
+      "email": "jensvansteen@gmail.com",
+      "date": "2026-10-05",
+      "via": "agent-confirmed",
+      "revision": "83104da20da264cdf4c3be8b5f8468939b81cc7a",
+      "scope": {
+        "kind": "change",
+        "id": "app-map-targets"
+      },
+      "reviewDigest": "sha256:d7fb7bd27dad185d4d0b7ec3fa3b042cb7b37338c345e6fcd557a86c6aa76f08",
+      "entries": [
+        {
+          "id": "scn.appmap.02ee44217bc2.integration",
+          "outcome": "approved",
+          "digest": "sha256:7ffe84b8d7dfa0c2a225cd6879034bb9cb220e9d042adde33e966583d81079b9",
+          "scenario": "scn.appmap.02ee44217bc2",
+          "level": "integration",
+          "rationale": "Replay runs a real child process through a stub runner program per target, which is the one outside tool the replay tests already use."
+        },
+        {
+          "id": "scn.appmap.0558f44ecd1b.integration",
+          "outcome": "approved",
+          "digest": "sha256:b2a86b6478f7b22800dfc5e50128e9d4cd9843a803702c6685e475fb0e162150",
+          "scenario": "scn.appmap.0558f44ecd1b",
+          "level": "integration",
+          "rationale": "The packed package is inspected with the real packer, as the first fixture's packaging scenario does."
+        },
+        {
+          "id": "scn.appmap.0cf143a80edc.unit",
+          "outcome": "approved",
+          "digest": "sha256:67afc7f7f5d5c5046224d0ffdf37f9d2f93c1916f180d2b1f98d9bd04d22158f",
+          "scenario": "scn.appmap.0cf143a80edc",
+          "level": "unit",
+          "rationale": "A one-target journey is the absence of a sibling, decided in process."
+        },
+        {
+          "id": "scn.appmap.1bfdea549c86.unit",
+          "outcome": "approved",
+          "digest": "sha256:a589b391a87e7e80a78486c733cdfbf54946ff29f4216cbb92fd6de3f4ad51f9",
+          "scenario": "scn.appmap.1bfdea549c86",
+          "level": "unit",
+          "rationale": "The sides, spread, and comparison aspects are composed from records, occurrences, and designs in process."
+        },
+        {
+          "id": "scn.appmap.324a18119660.unit",
+          "outcome": "approved",
+          "digest": "sha256:7871d3548515a29e3ca008dd65039935691f73829cbbbe5b7504b815f75d6867",
+          "scenario": "scn.appmap.324a18119660",
+          "level": "unit",
+          "rationale": "Diffing a change's target record against the current record of the same target is a comparison of parsed entries."
+        },
+        {
+          "id": "scn.appmap.37464dcdd342.unit",
+          "outcome": "approved",
+          "digest": "sha256:8438c9336d57ffe124bdb8c31df7d987777dc7541c94ba24c2ab29dd361fa0ef",
+          "scenario": "scn.appmap.37464dcdd342",
+          "level": "unit",
+          "rationale": "Overlay footprints and touches are counting over marks per target, computed in process from two plans."
+        },
+        {
+          "id": "scn.appmap.4083f2c6929f.unit",
+          "outcome": "approved",
+          "digest": "sha256:1da6d19ab7c102153789e826d1c30c45b7c28f9262f282857f76efbf8bb4dca7",
+          "scenario": "scn.appmap.4083f2c6929f",
+          "level": "unit",
+          "rationale": "A narrowed screen not being a gap is a pure rule over specified targets."
+        },
+        {
+          "id": "scn.appmap.41899aa07304.unit",
+          "outcome": "approved",
+          "digest": "sha256:f616fd9a36293e300f2ece7fc1f19b58b94e8f754281dcfdfa80a12fd7670960",
+          "scenario": "scn.appmap.41899aa07304",
+          "level": "unit",
+          "rationale": "Normalizing one target's file and leaving the other byte-identical is proved by comparing file bytes in a temporary project."
+        },
+        {
+          "id": "scn.appmap.4dd36f843ee3.unit",
+          "outcome": "approved",
+          "digest": "sha256:daaa0ed556c771e595304011b9a4d19fd646fe26cde03bc60e97e0fd58aab378",
+          "scenario": "scn.appmap.4dd36f843ee3",
+          "level": "unit",
+          "rationale": "Both findings are decided from the parsed record files and the app list."
+        },
+        {
+          "id": "scn.appmap.543e88994632.unit",
+          "outcome": "approved",
+          "digest": "sha256:cb86e490798fda066a3e34fcbddcaeeb2ce28f3c29922641e878926926150301",
+          "scenario": "scn.appmap.543e88994632",
+          "level": "unit",
+          "rationale": "Combining configured and declared targets and the absence of any added evidence requirement are computed in process; verify is compared in process with and without the configuration."
+        },
+        {
+          "id": "scn.appmap.66df68068d76.unit",
+          "outcome": "approved",
+          "digest": "sha256:fd0a41a3c363d54e647fc106288822bef60108c08e256ca9a856e1ba2b25e038",
+          "scenario": "scn.appmap.66df68068d76",
+          "level": "unit",
+          "rationale": "Configuration validation is a strict decode with exit code 2 and is proved in process like the other ui object problems."
+        },
+        {
+          "id": "scn.appmap.69aeece10ed0.integration",
+          "outcome": "approved",
+          "digest": "sha256:457e706a36d8b93dad3cf427352fe54f1368b80aa19dc05ac570e1e378402b2b",
+          "scenario": "scn.appmap.69aeece10ed0",
+          "level": "integration",
+          "rationale": "Route listing runs a real child process through a stub adapter; storage and comparison per target are observed in the temporary project."
+        },
+        {
+          "id": "scn.appmap.6ab3264f13a9.unit",
+          "outcome": "approved",
+          "digest": "sha256:b31fab8fe1bae999f4dfb512401c160c9bdac862c7208153e5d20b2d0495bf9b",
+          "scenario": "scn.appmap.6ab3264f13a9",
+          "level": "unit",
+          "rationale": "The per-target unrecorded rule is a comparison of specified screen keys with a record, computed in process."
+        },
+        {
+          "id": "scn.appmap.6b552db7c26e.integration",
+          "outcome": "approved",
+          "digest": "sha256:9c5b7d8c2bb8005b0737a03b175687c8133ed21783723c19fc5b3f31d0441f02",
+          "scenario": "scn.appmap.6b552db7c26e",
+          "level": "integration",
+          "rationale": "The target selection and its exit codes are the command line's contract; running the built command against a temporary project is the lowest level that reaches option parsing and exit codes together, as the existing CLI journey does."
+        },
+        {
+          "id": "scn.appmap.807d110bcbd7.unit",
+          "outcome": "approved",
+          "digest": "sha256:bce86a2edd2a440b690eabfed792a97c40d62ba9f686808f52f187768a111718",
+          "scenario": "scn.appmap.807d110bcbd7",
+          "level": "unit",
+          "rationale": "A recorded but unspecified side is a composition case with stubbed occurrences."
+        },
+        {
+          "id": "scn.appmap.8797bda4e187.unit",
+          "outcome": "approved",
+          "digest": "sha256:4e88fc4320b7d1c4aca148a0def463e108698664feaf0ab6c5f8bd3fea92bb3f",
+          "scenario": "scn.appmap.8797bda4e187",
+          "level": "unit",
+          "rationale": "The skeleton of an unrecorded target is derived from specified screens only, with no file read."
+        },
+        {
+          "id": "scn.appmap.9b8cfc908d55.unit",
+          "outcome": "approved",
+          "digest": "sha256:e09ef62b42280a5db81f42a96c2ff0dd2f76f5ef7cb1a1636f36c2db3e213999",
+          "scenario": "scn.appmap.9b8cfc908d55",
+          "level": "unit",
+          "rationale": "Byte identity of the untargeted map is the riskiest additive claim; comparing the canonical JSON and digest of the existing fixture project before and after proves it in process."
+        },
+        {
+          "id": "scn.appmap.b05a4438d8fc.unit",
+          "outcome": "approved",
+          "digest": "sha256:147961bc96a019d6052d1a2902529e4fc202d2ff8f5e2b918c82055522866380",
+          "scenario": "scn.appmap.b05a4438d8fc",
+          "level": "unit",
+          "rationale": "The scope list and occurrences are projections of the loaded UI model; component sets and inventory-less scopes are cases of the same projection."
+        },
+        {
+          "id": "scn.appmap.b11601c997ee.unit",
+          "outcome": "approved",
+          "digest": "sha256:6170f0869482b53f7a817c6aef547f7ebab92f53b9b71ac9d598f7b48971eda8",
+          "scenario": "scn.appmap.b11601c997ee",
+          "level": "unit",
+          "rationale": "The absence of approval and verdict fields is checked on the marshalled overlay of a model that has them."
+        },
+        {
+          "id": "scn.appmap.b33f4ef73de3.unit",
+          "outcome": "approved",
+          "digest": "sha256:46c59075e283bdd49b1fa0d09654bc18f3c5801c3e9fa7cb1ca7b708556f1559",
+          "scenario": "scn.appmap.b33f4ef73de3",
+          "level": "unit",
+          "rationale": "Entry approval binds canonical content and changes one target's skeleton; both are in process."
+        },
+        {
+          "id": "scn.appmap.b794030ec45a.unit",
+          "outcome": "approved",
+          "digest": "sha256:17523b290b045e25033c3225585acfdd7c57718bbdca34d2df3b1fb3cbc68669",
+          "scenario": "scn.appmap.b794030ec45a",
+          "level": "unit",
+          "rationale": "Spread and extent for a one-target screen are a pure function of the union of specified and recorded targets."
+        },
+        {
+          "id": "scn.appmap.c1c680e38069.unit",
+          "outcome": "approved",
+          "digest": "sha256:5764217a16cd5722dc765a0afe8cf7ba30b63110f94527ad230bf881b986292f",
+          "scenario": "scn.appmap.c1c680e38069",
+          "level": "unit",
+          "rationale": "Header and file name validation is a pure check over a record read from a temporary project."
+        },
+        {
+          "id": "scn.appmap.c3ba56ebf668.unit",
+          "outcome": "approved",
+          "digest": "sha256:e5088faa057e682640478df5d22da9193861c5422b950e4d80cb04c72b6fd907",
+          "scenario": "scn.appmap.c3ba56ebf668",
+          "level": "unit",
+          "rationale": "Reading target records and joining a screen by id is parsing and composition over files in a temporary project."
+        },
+        {
+          "id": "scn.appmap.d6a58db61a5c.unit",
+          "outcome": "approved",
+          "digest": "sha256:deff4bc364ed2ca611dd88c1651e11a6c56fe4cfa40352cc5662db92834b86dd",
+          "scenario": "scn.appmap.d6a58db61a5c",
+          "level": "unit",
+          "rationale": "Matching a source path against target globs reuses the in-process path matcher; no outside tool is involved."
+        },
+        {
+          "id": "scn.appmap.d7bdfc58bfd9.unit",
+          "outcome": "approved",
+          "digest": "sha256:c27130f58019c79422a904c20ae0e7e3878d8b7bfbdcfe2b3cd9d18161be97f5",
+          "scenario": "scn.appmap.d7bdfc58bfd9",
+          "level": "unit",
+          "rationale": "Target order is a deterministic fold over annotations read in path and change order; a temporary project with stub specifications proves it in process."
+        },
+        {
+          "id": "scn.appmap.dc2eb084a8c3.unit",
+          "outcome": "approved",
+          "digest": "sha256:85de7a99889b5b314f2ad10629102d2f05d1d1eb0e508a993d5663928ccfc517",
+          "scenario": "scn.appmap.dc2eb084a8c3",
+          "level": "unit",
+          "rationale": "Configuration validation is a strict decode with exit code 2, proved in process like the other ui.apps problems."
+        },
+        {
+          "id": "scn.appmap.dd0f81586e84.unit",
+          "outcome": "approved",
+          "digest": "sha256:358a843a33f6c845a63b9ce2ed649cda8485e76ad0e5e694b2edd61bc466eec0",
+          "scenario": "scn.appmap.dd0f81586e84",
+          "level": "unit",
+          "rationale": "Target discovery is a fold over parsed specification annotations and the configured targets; a temporary project with stub specifications is enough, with no outside tool."
+        },
+        {
+          "id": "scn.appmap.e2d2a7582f92.unit",
+          "outcome": "approved",
+          "digest": "sha256:d89f3c5fd1cd9dc9897e77987d5662075fdede4ee7df6a4a0116a8fa4f3fa940",
+          "scenario": "scn.appmap.e2d2a7582f92",
+          "level": "unit",
+          "rationale": "Which targets a screen is specified for is a pure rule over occurrences, their UI scopes, and the app's targets."
+        },
+        {
+          "id": "scn.appmap.e3038ca74795.integration",
+          "outcome": "approved",
+          "digest": "sha256:178dbefb9f1bb4188735564c9f41534ba0d890d13cafd2f7ead9ace021b7d2ab",
+          "scenario": "scn.appmap.e3038ca74795",
+          "level": "integration",
+          "rationale": "Generation builds a real Git repository for the fixture project, so Git is the one real outside tool involved, as for the first fixture."
+        },
+        {
+          "id": "scn.appmap.e4392e013d84.integration",
+          "outcome": "approved",
+          "digest": "sha256:d448503f102ec54ac7f539660bdcb99cbe159f169592777cc7b44ceefe8d33b4",
+          "scenario": "scn.appmap.e4392e013d84",
+          "level": "integration",
+          "rationale": "The scenario also states that stele verify and stele validate are unchanged, which is proved by running both against the same temporary project with and without the records, as the existing gap isolation case does with in-process reports; one real Git repository carries the project."
+        },
+        {
+          "id": "scn.appmap.ed5c24213869.unit",
+          "outcome": "approved",
+          "digest": "sha256:d5ad4cada0a6a4c6b1049108b605d22cccafbd679d2cb69bcbbc5b7ae37ab5d9",
+          "scenario": "scn.appmap.ed5c24213869",
+          "level": "unit",
+          "rationale": "The human summary and JSON are rendered by the in-process command."
+        },
+        {
+          "id": "scn.appmap.edc9ea48dbef.unit",
+          "outcome": "approved",
+          "digest": "sha256:bebdaeaa7521197c0b81382934a90c40d6285d59449a6b3079c66355a3fae8a2",
+          "scenario": "scn.appmap.edc9ea48dbef",
+          "level": "unit",
+          "rationale": "Two targets' marks and footprints are counted apart in process."
+        },
+        {
+          "id": "scn.appmap.f966f2a71126.unit",
+          "outcome": "approved",
+          "digest": "sha256:582f0276a47793cd532580c0c7467139ec96af086ac581b48f8d97de13d1d635",
+          "scenario": "scn.appmap.f966f2a71126",
+          "level": "unit",
+          "rationale": "Sibling grouping by first linked behavior or record id is a pure rule over composed flows."
+        },
+        {
+          "id": "scn.appmap.fedcab28c982.unit",
+          "outcome": "approved",
+          "digest": "sha256:362c006bacf568e955d4bc5595064c47acc4db98e7c61e0e9802e5343a6c37d8",
+          "scenario": "scn.appmap.fedcab28c982",
+          "level": "unit",
+          "rationale": "Skeleton computation per target reuses the breadth-first rules; its inputs are two parsed records."
+        }
+      ],
+      "scenarios": {
+        "scn.appmap.02ee44217bc2": "Replay each target with its own runner - **WHEN** a project configures one runner for target `a` and another for `b` and both records have a replayable flow - **THEN** each flow replays through its own target's runner with the target in its request, each result is stored under its target, and the exit code is `1` when either drifted",
+        "scn.appmap.0558f44ecd1b": "Ship the targeted fixture in the package - **WHEN** the packed `stele-spec` package is inspected - **THEN** it contains the targeted fixture's map and its fixture project beside the first",
+        "scn.appmap.0cf143a80edc": "Mark a journey that one target lacks - **WHEN** a flow scope with target `a` links behavior that no flow scope of target `b` links, in an app with the targets `a` and `b` - **THEN** its spread names `a` with extent `one` and it lists no sibling",
+        "scn.appmap.1bfdea549c86": "Describe a screen shared by two targets - **WHEN** screen K is recorded on targets `a` and `b` with the same states but a different edge out of K on each, and each target's UI scope presents it - **THEN** K lists a side for `a` and one for `b`, each specified and recorded with its own route, source file, edges, and design summary, its spread is `a` and `b` with extent `all`, and its comparison lists `leadsTo`",
+        "scn.appmap.324a18119660": "Compare against the same target's record - **WHEN** the change's record `record.a.jsonl` drops an edge that the current `record.b.jsonl` also has, and keeps the one in the current `record.a.jsonl` - **THEN** the overlay lists the dropped edge as removed on target `a` only, and nothing changes for `b`",
+        "scn.appmap.37464dcdd342": "Touch only one target of an app - **WHEN** an active change adds a screen and moves a step in a flow scope of target `a` and plans nothing for target `b`, in an app with targets `a` and `b` - **THEN** the overlay lists the app on target `a` with its footprint, lists nothing for `b`, and its `touches` names the app with the target `a` and extent `one`",
+        "scn.appmap.4083f2c6929f": "Keep a narrowed screen from being a gap - **WHEN** a screen is presented only by a UI scope of target `a` and target `b`'s record exists without it - **THEN** no gap names the screen for `b`",
+        "scn.appmap.41899aa07304": "Record one target without touching the other - **WHEN** an explorer rewrites `record.a.jsonl` and `stele ui map normalize --target a` runs, then runs again - **THEN** the first run writes the canonical form of `record.a.jsonl` only, leaves `record.b.jsonl` byte-identical, and the second run leaves both byte-identical",
+        "scn.appmap.4dd36f843ee3": "Report a record that is not split by target - **WHEN** `record.jsonl` holds a screen of an app that has targets, and a file `record.d.jsonl` exists although no app has the target `d` - **THEN** the check reports `APP_MAP_RECORD_TARGET_MISSING` for the screen and for the file, and exits with code `1`",
+        "scn.appmap.543e88994632": "Split an app by target in the configuration - **WHEN** `ui.apps.declare` gives the structural app `apps/first` the `targets` `b` and `a`, its specifications are untargeted, and another of its specifications declares `targets: c, a` - **THEN** the app's targets are `b`, `a`, `c`, each marked with whether the configuration, the specifications, or both name it, the untargeted specifications apply to all three, no `Targets:` line, plan entry, or evidence requirement is added to any specification, and `stele verify` reports what it reported without the configuration",
+        "scn.appmap.66df68068d76": "Reject an invalid target program - **WHEN** `ui.replay.targets` names a target the configuration does not define, or an entry with an empty command - **THEN** every command exits with code `2` naming the entry",
+        "scn.appmap.69aeece10ed0": "Store routes per target - **WHEN** `stele ui map routes --target a` runs with an adapter that lists three routes - **THEN** the list is stored for `a` only, the record of `b` is compared with no route list, and the next map lists as unrecorded the routes of `a` that the record of `a` does not name",
+        "scn.appmap.6ab3264f13a9": "Report a screen specified for one target and missing from its record - **WHEN** a UI scope of target `a` presents the screen key K, the record of target `a` lacks K, and the record of target `b` has K but no scope presents K for `b` - **THEN** the check reports `APP_MAP_SCREEN_UNRECORDED` naming K and target `a`, and none for `b`",
+        "scn.appmap.6b552db7c26e": "Select one target to check - **WHEN** the check runs with `--target a` in a project whose record for `b` has a stale source file, and then with `--target z` that no configuration names - **THEN** the first reports nothing for `b` and exits with code `0` for a consistent `a`, and the second exits with code `2` before checking anything",
+        "scn.appmap.807d110bcbd7": "Show a screen recorded where no specification places it - **WHEN** a screen is recorded on target `b` and only a UI scope of target `a` presents it - **THEN** its entry for `b` is recorded and not specified, its spread names `a` and `b`, and no finding or verdict changes",
+        "scn.appmap.8797bda4e187": "Show a target that has no record - **WHEN** an app has targets `a` and `b`, records only `a`, and specifications place screens P and Q on `b` - **THEN** the skeleton for `b` lists P and Q as unreachable with an inferred entry, and the skeleton for `a` is unaffected",
+        "scn.appmap.9b8cfc908d55": "Keep an untargeted project byte-identical - **WHEN** the map of a project whose specifications declare no target is composed before and after this change - **THEN** the canonical JSON and the digest are identical, and no field of this change appears in it",
+        "scn.appmap.b05a4438d8fc": "Reach every UI scope from the overlay - **WHEN** a change has a flow scope of target `a`, a surface set of target `b`, and a component set with no target and no inventory - **THEN** the overlay lists the three scopes with their kinds, targets, and presented screens and components, lists the component set with no inventory and no screens, and each overlay screen names the scope and member that present it",
+        "scn.appmap.b11601c997ee": "Keep approvals out of the overlay - **WHEN** one of the change's UI scopes is pending approval and another has a failed capture - **THEN** the overlay lists both scopes with identities and join keys only, and its JSON holds no approval or verdict of either",
+        "scn.appmap.b33f4ef73de3": "Approve an entry for one target - **WHEN** an agent proposes an `entry` for the app's target `a` and a person approves it - **THEN** the skeleton of `a` lists the approved entry instead of the recorded one, the skeleton of `b` keeps its own entries, and an `entry` for the same app without a target is reported as `APP_MAP_PLAN_INVALID`",
+        "scn.appmap.b794030ec45a": "Mark a screen that exists on one target - **WHEN** a screen is presented only by a UI scope of target `a` and recorded only in `record.a.jsonl`, in an app with the targets `a` and `b` - **THEN** its spread names `a` with extent `one`, its entry for `b` is absent, and it carries no comparison",
+        "scn.appmap.c1c680e38069": "Reject a target record that names the wrong target - **WHEN** `record.a.jsonl` has a header with the target `b`, and `record.jsonl` has a header with a target - **THEN** the check reports `APP_MAP_RECORD_INVALID` for each naming its file and line, composes no map from `record.a.jsonl`, and still composes the other targets' records",
+        "scn.appmap.c3ba56ebf668": "Read the records of two targets - **WHEN** a project has the records `record.a.jsonl` and `record.b.jsonl`, each with its header target, screens, edges, a flow, and entries of its own, and both record a screen with the same id - **THEN** the map states a record per target with its revision and explorer, lists the screen once with a side for each target, and lists each target's edges, flows, and entries apart",
+        "scn.appmap.d6a58db61a5c": "Report a recorded source file outside the target - **WHEN** a screen of `record.a.jsonl` names a source file that matches the paths of target `b` and not those of target `a`, and another screen of `record.b.jsonl` names a file that matches the paths of both - **THEN** the check reports `APP_MAP_SOURCE_OUTSIDE_TARGET` for the first naming the screen, the file, the target `a`, and its paths, reports nothing for the second, and exits with code `1`",
+        "scn.appmap.d7bdfc58bfd9": "Order the targets as the specifications declare them - **WHEN** the first specification of an app declares `targets: b, a`, a later specification declares `targets: a, c`, and `b`, `a`, and `c` are configured targets - **THEN** the app's targets are `b`, `a`, `c` in that order in the app, its records, its screens' sides, its flows, its skeletons, and an overlay's `touches`, and not in name order",
+        "scn.appmap.dc2eb084a8c3": "Reject invalid targets in the apps configuration - **WHEN** `ui.apps.declare` lists a target that `stele.config.json` does not configure, an `evidenceOnly` target, an empty list, or a repeated name, or lists targets in a project that configures none - **THEN** every command exits with code `2` naming the entry, and no map is composed",
+        "scn.appmap.dd0f81586e84": "List the targets of an app from its specifications - **WHEN** the specifications below an app declare the targets `a` and `b` and the specifications below another app declare none, and the project also configures an `evidenceOnly` target `c` that one of the first app's specifications declares - **THEN** the map lists the targets `a` and `b` for the first app and none for the second, lists no target `c`, gives each target its record state and counts, and the second app and the project's other lists are as before",
+        "scn.appmap.e2d2a7582f92": "Apply an untargeted specification to every target - **WHEN** an app has one specification declaring targets `a` and `b` and another untargeted specification whose behavior a screen presents - **THEN** the screen is specified for `a` and for `b`",
+        "scn.appmap.e3038ca74795": "Keep the targeted app map fixture current - **WHEN** the fixture generator runs twice and then checks a copy of the fixtures in which the targeted map was edited - **THEN** both runs produce the committed bytes, the first fixture is unchanged, and the check names the edited file and fails",
+        "scn.appmap.e4392e013d84": "Show where the specification covers a target and the recording lacks it - **WHEN** an app has targets `a` and `b`, a screen is specified for both, the record of `a` has it, the record of `b` exists without it, and a third target `c` of the app has no record - **THEN** the map lists `unrecorded-screen` for the screen on `b`, `unrecorded-target` for `c`, and nothing for `a`, and `stele verify` and `stele validate` report what they reported without the map",
+        "scn.appmap.ed5c24213869": "Print an app with two targets - **WHEN** `stele ui map` runs in a project with an app that has targets `a` and `b`, the first recorded and the second not - **THEN** the summary names both targets under the app with the first's record state and counts and the second as unrecorded, and `--json` lists the same targets",
+        "scn.appmap.edc9ea48dbef": "Touch both targets differently - **WHEN** a change adds a screen on target `a` and changes a design on target `b` - **THEN** the overlay lists the app once per target, each footprint counts only its own target's marks, and `touches` names `a` and `b` with extent `all`",
+        "scn.appmap.f966f2a71126": "Group the flows of one journey across targets - **WHEN** a flow scope of target `a` and a flow scope of target `b` link the same first requirement, and a recorded flow with the same title exists only on target `a` - **THEN** the two flow scopes are siblings, each lists the other with its target, both have spread `a` and `b` with extent `all`, and the recorded flow lists no sibling",
+        "scn.appmap.fedcab28c982": "Give each target its own entries and edges - **WHEN** target `a` records three entry screens and target `b` records one, with different edges between the screens they share - **THEN** the app has two skeletons, each with its own entries, depths, parents, and edge roles computed from its own record only, and neither lists the other's edges"
+      }
+    }
+  ]
+}
