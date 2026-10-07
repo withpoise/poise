@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:ea0bdd45473bb9fb547d4c62d8d6a47867a46b175aadcc1b97cd5c1689660209",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-06",
+      "via": "ui",
+      "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+      "scope": {
+        "kind": "change",
+        "id": "repository-plans"
+      },
+      "reviewDigest": "sha256:3850afdf2049af7a45c15f99d911ba36edffdbc504430b64b63e80a008b58282",
+      "entries": [
+        {
+          "id": "scn.repositoryplans.0f6a4f232f21.integration",
+          "outcome": "approved",
+          "digest": "sha256:05639f1769e1cea56364d51e3d18471b100aee96f1e4b5fde60e4f0ca23b7ac7",
+          "scenario": "scn.repositoryplans.0f6a4f232f21",
+          "level": "integration",
+          "rationale": "Proves offline discovery against a real Git repository with an unpushed branch and an unreachable, unauthenticated PR source stand-in; the network is never used."
+        },
+        {
+          "id": "scn.repositoryplans.10e5ae5b4f70.e2e",
+          "outcome": "approved",
+          "digest": "sha256:29b930675eaaee186effaef4dfa5358e1b4de26f3b8f5acbf566148885684a29",
+          "scenario": "scn.repositoryplans.10e5ae5b4f70",
+          "level": "e2e",
+          "rationale": "Only the installed executable proves route grants, session registry, navigation to the new read-only session and refusal of decisions end to end."
+        },
+        {
+          "id": "scn.repositoryplans.2290156c27bd.integration",
+          "outcome": "approved",
+          "digest": "sha256:82c077860edc9f157b71a14f6e19396345db62fd4789eafd1c0f6328333ef036",
+          "scenario": "scn.repositoryplans.2290156c27bd",
+          "level": "integration",
+          "rationale": "Branch, worktree and working-tree discovery depend on real Git in a temporary repository with linked worktrees is the outside tool whose behavior carries the risk; a stub would only restate assumptions about git output."
+        },
+        {
+          "id": "scn.repositoryplans.4665995ae966.integration",
+          "outcome": "approved",
+          "digest": "sha256:066be26fedecb2988494771ea79e2589cf568debd1cbe692f0b8460f476087b3",
+          "scenario": "scn.repositoryplans.4665995ae966",
+          "level": "integration",
+          "rationale": "Detecting an existing checkout of the branch and preserving its uncommitted edits relies on real git worktree state."
+        },
+        {
+          "id": "scn.repositoryplans.55045dd15420.integration",
+          "outcome": "approved",
+          "digest": "sha256:ef7a6c6b3f637daf9322b6a62118826b10f5c434bef2052cf1ce4bbc359bc603",
+          "scenario": "scn.repositoryplans.55045dd15420",
+          "level": "integration",
+          "rationale": "A local bare repository acting as the remote with refs/pull/N/head, plus planted hooks, proves the Stele-owned ref fetch and that nothing executes; only real Git shows hooks are disabled."
+        },
+        {
+          "id": "scn.repositoryplans.5614bf82f9b7.integration",
+          "outcome": "approved",
+          "digest": "sha256:8429c8b9aa5073e5e92c522b95762a764a4bd62c3f3c50953ab4f5d420b6df91",
+          "scenario": "scn.repositoryplans.5614bf82f9b7",
+          "level": "integration",
+          "rationale": "Ahead/behind/diverged classification and the unchanged branch must be proven on real commits."
+        },
+        {
+          "id": "scn.repositoryplans.56b808b0e140.unit",
+          "outcome": "approved",
+          "digest": "sha256:0f2b54c05febf66832d975a388eddb375f30e36489fa3c838d6f0747d7e9586e",
+          "scenario": "scn.repositoryplans.56b808b0e140",
+          "level": "unit",
+          "rationale": "Each failure is a deterministic stand-in outcome (missing executable, non-GitHub remote, auth error, 403, network error) mapped to a state; no real provider is contacted."
+        },
+        {
+          "id": "scn.repositoryplans.7388777bcf4d.integration",
+          "outcome": "approved",
+          "digest": "sha256:3227786074852352a4474905c41e4c3f82aefd6e8be2000f6546237603c21f44",
+          "scenario": "scn.repositoryplans.7388777bcf4d",
+          "level": "integration",
+          "rationale": "Real Git and a local bare remote prove revision checks, Stele-owned fetch refs, read-only review worktrees and safe tracking-branch creation without touching existing work. No network credentials or duplicate installed journey are needed."
+        },
+        {
+          "id": "scn.repositoryplans.76236f9276e4.unit",
+          "outcome": "approved",
+          "digest": "sha256:d25ac668c7ebd53a94ddb2be250ea1b660e0332ea38317123af4efdc9385885b",
+          "scenario": "scn.repositoryplans.76236f9276e4",
+          "level": "unit",
+          "rationale": "An in-process host with httptest and the remote-origin identity headers proves the guard decisions; a stub materializer records that nothing was attempted."
+        },
+        {
+          "id": "scn.repositoryplans.7fb45ae99a6b.integration",
+          "outcome": "approved",
+          "digest": "sha256:44658c09661edce08b7d07fae6fcb50408a65e56a9f6278f5b8135ff11f80d86",
+          "scenario": "scn.repositoryplans.7fb45ae99a6b",
+          "level": "integration",
+          "rationale": "Detached worktree creation and the before/after invariants (HEAD, index, status, stash list) require real Git in a temporary repository with linked worktrees is the outside tool whose behavior carries the risk."
+        },
+        {
+          "id": "scn.repositoryplans.81be662dd106.integration",
+          "outcome": "approved",
+          "digest": "sha256:8f97ae02b0b56317485db648f7d5f61e9ca433e0db75a62163fd45bd65b002b3",
+          "scenario": "scn.repositoryplans.81be662dd106",
+          "level": "integration",
+          "rationale": "Creating a tracking branch and worktree from a remote branch needs real Git against a local bare remote."
+        },
+        {
+          "id": "scn.repositoryplans.ac76a087876c.unit",
+          "outcome": "approved",
+          "digest": "sha256:8ad37cab61b5fb9c06aae3102a98fb9a66eb04326b17c54c8fd66b87333e03d3",
+          "scenario": "scn.repositoryplans.ac76a087876c",
+          "level": "unit",
+          "rationale": "Read counts are deterministic with a counting stand-in for the commit reader; wall time would be unstable on a shared machine."
+        },
+        {
+          "id": "scn.repositoryplans.c3af32de5082.unit",
+          "outcome": "approved",
+          "digest": "sha256:1ba92f2a6dac53accdbcb4615cd89fbbaa1ff3c6438df146d9b77205d3cce757",
+          "scenario": "scn.repositoryplans.c3af32de5082",
+          "level": "unit",
+          "rationale": "Composing snapshots in process with discovery stubbed on and off and comparing bytes proves the boundary directly."
+        },
+        {
+          "id": "scn.repositoryplans.d86a11f239b3.integration",
+          "outcome": "approved",
+          "digest": "sha256:70e3789ec30261948129b575cc4e5f15564ecc2d49da39f2f04bc4e0b469912f",
+          "scenario": "scn.repositoryplans.d86a11f239b3",
+          "level": "integration",
+          "rationale": "Moving a real branch after listing proves the head check refuses before any fetch or worktree is created."
+        },
+        {
+          "id": "scn.repositoryplans.e04e0679b049.unit",
+          "outcome": "approved",
+          "digest": "sha256:fb9d437a01d84082d7a57b66ebed174e39b196ad2fdbb8df490d725540925127",
+          "scenario": "scn.repositoryplans.e04e0679b049",
+          "level": "unit",
+          "rationale": "A recorded gh stand-in executable on PATH returns fixed JSON; parsing, fork flags, change-ID extraction and the not-fetched state are pure logic."
+        },
+        {
+          "id": "scn.repositoryplans.f3d7c23bd3a3.integration",
+          "outcome": "approved",
+          "digest": "sha256:2f936bc1ae0bcdae9881cb20ba6ba2644f59b42bc713ba9405377c5e9491a6ea",
+          "scenario": "scn.repositoryplans.f3d7c23bd3a3",
+          "level": "integration",
+          "rationale": "Removal without force and refusal of dirty or foreign worktrees depend on real git worktree behavior and the ownership record."
+        },
+        {
+          "id": "scn.repositoryplans.fac93118fa23.integration",
+          "outcome": "approved",
+          "digest": "sha256:cf936d150952b704ef5b626ffcc6a87066597d8b3e7664ad8d6e31eb5ce6059a",
+          "scenario": "scn.repositoryplans.fac93118fa23",
+          "level": "integration",
+          "rationale": "Real Git against a local bare remote proves branch discovery without fetching or mutating refs, and preserves local plans when remote access fails. A stub cannot prove those Git invariants."
+        },
+        {
+          "id": "scn.repositoryplans.fbf3076bce4c.integration",
+          "outcome": "approved",
+          "digest": "sha256:67be535964bf4dc0dab154e9daa4e839890a9e6ce4bc52d2089c39baeddf5a3d",
+          "scenario": "scn.repositoryplans.fbf3076bce4c",
+          "level": "integration",
+          "rationale": "Only real Git can show that HEAD, index, status and refs stay unchanged and that commit-backed reads trigger no hooks or adapter commands planted in the revision."
+        }
+      ],
+      "scenarios": {
+        "scn.repositoryplans.0f6a4f232f21": "Find unpushed local work without a network - **WHEN** the catalog is requested with no network access and no GitHub access, for a repository whose plan exists only on a local branch that has never been pushed - **THEN** that plan is listed with its branch and head, and the response reports the pull request source as unavailable or offline rather than failing",
+        "scn.repositoryplans.10e5ae5b4f70": "Open a plan through the installed workspace host - **WHEN** a user starts the installed `stele open --workspace --no-browser` in a repository with a plan on another local branch, reads `api/session`, lists `api/plans`, opens that item for review, and reads the new session's `api/session` and plan review - **THEN** both routes are granted, the catalog lists the item, the open answer names a new session path, the new session reports kind `review`, the branch, the head revision and read-only, its plan review is that revision's, its approval request is refused, and the original session's checkout is unchanged",
+        "scn.repositoryplans.2290156c27bd": "List plans across branches and worktrees - **WHEN** a repository has change A on its current branch, change B only on another local branch, change A modified on a branch checked out in a linked worktree, and an uncommitted edit to change A in the current checkout - **THEN** the catalog lists A at the current head, A as an uncommitted working-tree item, B at the other branch's head, and A at the linked worktree's head as separate items, each with its own revision, stage and approval counts, and names the linked worktree's path",
+        "scn.repositoryplans.4665995ae966": "Reuse the worktree where the branch is already checked out - **WHEN** a user starts work on an item whose branch is checked out in a linked worktree with uncommitted edits - **THEN** the session serves that worktree, its uncommitted edits are unchanged, and no new worktree or branch is created",
+        "scn.repositoryplans.55045dd15420": "Fetch and review a fork pull request safely - **WHEN** a reviewer opens for review a fork pull request whose head is not present locally and whose committed hooks path and configuration name commands that would write marker files - **THEN** the head is fetched only into a Stele-owned ref, no local branch or remote-tracking branch changes, the detached worktree is created at the head revision, no marker file exists, and its session refuses an approval request with a read-only error",
+        "scn.repositoryplans.5614bf82f9b7": "Refuse to overwrite a diverged local branch or a fork - **WHEN** a user starts work on a pull request whose local branch has a commit the pull request lacks, and then on a fork pull request - **THEN** the first is refused as diverged with both revisions named and the branch unchanged, and the second is refused as review-only, with no worktree created in either case",
+        "scn.repositoryplans.56b808b0e140": "Report every pull request source failure honestly - **WHEN** `gh` is not installed, the remote is not GitHub, `gh` is not authenticated, the request is denied, and the network is unreachable, in turn - **THEN** each catalog reports the matching `unavailable`, `unavailable`, `unauthenticated`, `denied` or `offline` state with a reason, still lists every local item, and never reports an empty `available` pull request list",
+        "scn.repositoryplans.7388777bcf4d": "Inspect and start work on a remote branch without a pull request - **WHEN** a user opens an unfetched remote branch for review, then starts work on its unchanged revision with no local branch of that name, and later tries to open the earlier revision after the remote head moves - **THEN** review fetches only into a Stele-owned ref and shows its plans in a read-only workspace; starting work creates a separate tracking branch and worktree; the moved-head request is refused before fetch or worktree creation; existing checkouts, uncommitted work and refs remain unchanged by review",
+        "scn.repositoryplans.76236f9276e4": "Refuse work and removal from a remote reviewer - **WHEN** a request through the configured remote origin asks to open an item for work and to remove a review worktree - **THEN** both are refused with nothing created, removed or fetched, while listing and opening for review are answered",
+        "scn.repositoryplans.7fb45ae99a6b": "Review another branch's plan beside uncommitted work - **WHEN** a reviewer with uncommitted edits in the current checkout opens for review a change at another local branch's head - **THEN** a detached worktree at that revision exists in the review location, a read-only session serves its plan review, the current checkout's HEAD, branch, index and working-tree content are unchanged, and no stash entry, reset or merge occurred",
+        "scn.repositoryplans.81be662dd106": "Create a work worktree for a pull request branch - **WHEN** a user starts work on a same-repository pull request whose branch does not exist locally - **THEN** a local branch at the pull request head tracking the remote branch and a worktree for it are created in the Stele-owned work location, the served checkout is unchanged, and the writable session's plan review shows that revision",
+        "scn.repositoryplans.ac76a087876c": "Reuse results for unchanged heads - **WHEN** the catalog is listed twice while no ref moves, then once more after one branch gains a commit - **THEN** the second listing reads no commit content again, and the third reads only the moved branch's revision",
+        "scn.repositoryplans.c3af32de5082": "Keep provider data out of canonical snapshots - **WHEN** a project snapshot and a review snapshot are composed with and without pull request discovery available - **THEN** both snapshots and their digests are byte for byte identical",
+        "scn.repositoryplans.d86a11f239b3": "Refuse to open a moved head - **WHEN** a reviewer opens an item for review whose branch gained a commit after the catalog was listed - **THEN** nothing is created or fetched and the refusal names the current head revision",
+        "scn.repositoryplans.e04e0679b049": "List open pull requests with their revisions - **WHEN** `gh` lists two open pull requests, one from a branch of the same repository and one from a fork, each changing files of one change - **THEN** both items carry number, title, URL, draft flag, base and head branch, head revision, fork flag and change ID, the fork is marked as a fork, and each is reported as not fetched until its head exists locally",
+        "scn.repositoryplans.f3d7c23bd3a3": "Remove a clean review worktree and refuse the rest - **WHEN** a user removes a clean Stele review worktree, a Stele work worktree with uncommitted edits, and a worktree the user created by hand - **THEN** only the clean review worktree is removed, its revision's commits and refs remain, and the other two are refused with reasons and left unchanged",
+        "scn.repositoryplans.fac93118fa23": "Discover a remote branch that has no pull request - **WHEN** the repository's remote advertises a branch with no PR whose head is not present locally, and remote access later fails - **THEN** the first listing shows that branch, remote and revision as not fetched with plans not inspected, without fetching or changing refs; the later listing reports the remote failure, labels any cached refs with freshness unknown and keeps local plans visible",
+        "scn.repositoryplans.fbf3076bce4c": "List another branch without touching any checkout - **WHEN** the catalog is listed for a repository with a dirty current checkout and a linked worktree, where a branch's committed configuration names a language adapter command that would write a marker file - **THEN** the current checkout's and the linked worktree's HEAD, index, branch and working-tree status are unchanged, no marker file exists, and no fetch occurred"
+      }
+    }
+  ]
+}
