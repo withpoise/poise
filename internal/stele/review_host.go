@@ -96,6 +96,12 @@ type reviewHostConfig struct {
 	// mediaStorage serves every medium from artifact storage first, and a
 	// local file only when the bucket lacks the object.
 	mediaStorage bool
+	// readOnly refuses every decision; checkout is the opened checkout of a
+	// plan session, nil for the served one, and originPath the URL path of
+	// the session that opened it.
+	readOnly   bool
+	checkout   *planOpened
+	originPath string
 }
 
 // reviewHost is a running host. done closes after it stopped, and reason
@@ -156,6 +162,9 @@ func startReviewHost(ctx context.Context, config reviewHostConfig) (*reviewHost,
 		bound.bindHost(requests)
 	}
 	handler := newReviewHostHandler(config, host.origin, host.token)
+	if handler.sessions != nil {
+		handler.sessions.context = requests
+	}
 	server := &http.Server{
 		Handler:           activity.track(handler),
 		ReadHeaderTimeout: 5 * time.Second,
@@ -240,13 +249,21 @@ type reviewHostHandler struct {
 	initialMu     sync.Mutex
 	// stored holds what the session fetched from artifact storage.
 	stored *reviewStoredMedia
+	// sessions is a workspace host's session registry, nil otherwise.
+	sessions *planSessions
 }
 
 func newReviewHostHandler(config reviewHostConfig, origin, token string) *reviewHostHandler {
-	return &reviewHostHandler{
+	handler := &reviewHostHandler{
 		config: config, origin: origin, address: origin[strings.Index(origin, "://")+3:], token: token,
 		initialDigest: config.initialDigest, stored: newReviewStoredMedia(),
 	}
+	if config.workspace && config.checkout == nil {
+		handler.sessions = newPlanSessions()
+		handler.sessions.served = handler
+		handler.sessions.register(handler)
+	}
+	return handler
 }
 
 // ServeHTTP sets the security headers of every response, rejects a request
@@ -261,6 +278,9 @@ func (host *reviewHostHandler) ServeHTTP(response http.ResponseWriter, request *
 	header.Set("Referrer-Policy", "no-referrer")
 	header.Set("X-Content-Type-Options", "nosniff")
 	header.Set("X-Frame-Options", "DENY")
+	if host.routeSession(response, request) {
+		return
+	}
 	path, authorized := host.authorize(request)
 	switch {
 	case !authorized && host.config.workspace:
