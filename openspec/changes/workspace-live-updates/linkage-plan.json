@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 2,
+  "changeId": "workspace-live-updates",
+  "scenarios": {
+    "scn.workspacefreshness.0e9481f8bcd3": {
+      "evidence": [
+        {
+          "id": "scn.workspacefreshness.0e9481f8bcd3.unit",
+          "level": "unit",
+          "rationale": "A barrier-controlled composition can remain blocked while the hint completes, proving it neither joins the flight nor installs a result, without depending on machine speed.",
+          "placement": "internal/stele/review_host_freshness_test.go, beside existing cache single-flight concurrency tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:8e780358bc86c9a8e234223d16d1e111c8de0ed213c4eeabee56c978b6ccde3f",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:8241a375c827754c5333569c5d2edf865e7df7f0a9e3f5b6567a038b5ca91e66"
+          }
+        }
+      ]
+    },
+    "scn.workspacefreshness.1a59c5ba8197": {
+      "evidence": [
+        {
+          "id": "scn.workspacefreshness.1a59c5ba8197.e2e",
+          "level": "e2e",
+          "rationale": "Only a packaged, installed CLI started through its user-facing workspace command proves distribution wiring, advertised capability, authenticated requests and post-edit hints together with legacy response compatibility.",
+          "placement": "tests/package_install_test.go, extending the external packed-package smoke journey with an owned workspace-host process and temporary generic project; share bounded host helpers with tests/cli.test.mts as appropriate",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:0b842618cb3b7fd723e653a3304db3c1016740cf0ae0606d635da13c83222669",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:8241a375c827754c5333569c5d2edf865e7df7f0a9e3f5b6567a038b5ca91e66"
+          }
+        }
+      ]
+    },
+    "scn.workspacefreshness.6ac105d4a579": {
+      "evidence": [
+        {
+          "id": "scn.workspacefreshness.6ac105d4a579.unit",
+          "level": "unit",
+          "rationale": "In-process checks over temporary files can cover edit, creation, deletion, rename and same-size replacement with restored modification time, proving invalidation without relying on a watcher.",
+          "placement": "internal/stele/review_host_freshness_test.go, reusing temporary-file and timestamp helpers from workspace_performance_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:3f111846cfa22148833f460ed89d87d0dcbe6a8ff017827fc47adbc55b56c1ff",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:8241a375c827754c5333569c5d2edf865e7df7f0a9e3f5b6567a038b5ca91e66"
+          }
+        }
+      ]
+    },
+    "scn.workspacefreshness.847c0a453de0": {
+      "evidence": [
+        {
+          "id": "scn.workspacefreshness.847c0a453de0.integration",
+          "level": "integration",
+          "rationale": "Git query invalidation depends on a real outside tool. A temporary real repository can move HEAD, edit the working tree and make a previously missing object available without assuming mocked query behavior.",
+          "placement": "internal/stele/review_host_freshness_test.go, beside existing real-Git workspace tests with isolated repository helpers",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:a8edf31f37be02b301fe94f4c81cd245afcce78371e149bde36df24ea9b15688",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:8241a375c827754c5333569c5d2edf865e7df7f0a9e3f5b6567a038b5ca91e66"
+          }
+        }
+      ]
+    },
+    "scn.workspacefreshness.8f12a6f8840e": {
+      "evidence": [
+        {
+          "id": "scn.workspacefreshness.8f12a6f8840e.unit",
+          "level": "unit",
+          "rationale": "Controlled cache state and validation failures directly prove cold, evicted, mismatched and uncertain entries yield refresh rather than a false current claim.",
+          "placement": "internal/stele/review_host_freshness_test.go, using explicit cache fixtures and a failing repository-input boundary",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:63f69c0f572d37471513da6d1ad59055f4f766427e39d2ac9f1b989757b82325",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:8241a375c827754c5333569c5d2edf865e7df7f0a9e3f5b6567a038b5ca91e66"
+          }
+        }
+      ]
+    },
+    "scn.workspacefreshness.c9a00b398220": {
+      "evidence": [
+        {
+          "id": "scn.workspacefreshness.c9a00b398220.unit",
+          "level": "unit",
+          "rationale": "Instrumented in-process repository and composer boundaries can count all work and detect any parsing, composition, adapter, execution, fetch or write; deterministic counts are more convincing than timing thresholds.",
+          "placement": "internal/stele/review_host_freshness_test.go, following counting fixtures in workspace_performance_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:79d656df43dd7fe65e056bb9ccf463422f0ec3f67c83d5222b7da1c16da8d57c",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:8241a375c827754c5333569c5d2edf865e7df7f0a9e3f5b6567a038b5ca91e66"
+          }
+        }
+      ]
+    },
+    "scn.workspacefreshness.f38f33bf2407": {
+      "evidence": [
+        {
+          "id": "scn.workspacefreshness.f38f33bf2407.unit",
+          "level": "unit",
+          "rationale": "Direct HTTP handler requests can exercise local and remote guards and query multiplicity while a counted input boundary proves every rejected request reaches no project data or write service.",
+          "placement": "internal/stele/review_host_freshness_test.go, reusing review_host_remote_test.go and review_host_workspace_test.go guard helpers",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:28dbb9d28b406595b5ccf7de6c5d078c83f73350063d4f3fda7ef74e7db4725d",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:8241a375c827754c5333569c5d2edf865e7df7f0a9e3f5b6567a038b5ca91e66"
+          }
+        }
+      ]
+    },
+    "scn.workspacefreshness.fb3d4da4ad11": {
+      "evidence": [
+        {
+          "id": "scn.workspacefreshness.fb3d4da4ad11.unit",
+          "level": "unit",
+          "rationale": "Direct backend and handler calls can prove matching retained identities produce the documented response without another composition; no outside service is involved.",
+          "placement": "internal/stele/review_host_freshness_test.go, beside workspace host tests, using the existing validated-cache fixture helpers",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:7dabdb8011d6a372aab64fc86edaa911280c492a67792a1ac1905216b5b721fd",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:8241a375c827754c5333569c5d2edf865e7df7f0a9e3f5b6567a038b5ca91e66"
+          }
+        }
+      ]
+    }
+  }
+}
