@@ -117,6 +117,9 @@ var startUIAdapter = runUIAdapterProcess
 // @implements req.uiverification.60bc8df8a692
 // @implements req.uiverification.8f771451a415
 func runUIAdapterProcess(process uiProcess) (int, error) {
+	if inertRoot(process.root) {
+		return 0, errInertRoot
+	}
 	arguments := append(append([]string{}, process.command[1:]...), "--request", process.request)
 	command := exec.Command(process.command[0], arguments...)
 	command.Dir = process.root
