@@ -489,6 +489,8 @@ type Config struct {
 	Agents json.RawMessage `json:"agents,omitempty"`
 	// GitHub selects what `stele github publish` publishes.
 	GitHub json.RawMessage `json:"github,omitempty"`
+	// RepositoryPlans sets where Stele creates the worktrees it opens plans in.
+	RepositoryPlans json.RawMessage `json:"repositoryPlans,omitempty"`
 	// DecisionKeys pins the ed25519 public keys whose proofs `stele decide`
 	// accepts.
 	DecisionKeys json.RawMessage `json:"decisionKeys,omitempty"`
