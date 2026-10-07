@@ -1,0 +1,330 @@
+{
+  "schemaVersion": 2,
+  "changeId": "repository-plans",
+  "scenarios": {
+    "scn.repositoryplans.0f6a4f232f21": {
+      "evidence": [
+        {
+          "id": "scn.repositoryplans.0f6a4f232f21.integration",
+          "level": "integration",
+          "rationale": "Proves offline discovery against a real Git repository with an unpushed branch and an unreachable, unauthenticated PR source stand-in; the network is never used.",
+          "placement": "internal/stele/repository_plans_git_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:05639f1769e1cea56364d51e3d18471b100aee96f1e4b5fde60e4f0ca23b7ac7",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:ea0bdd45473bb9fb547d4c62d8d6a47867a46b175aadcc1b97cd5c1689660209"
+          }
+        }
+      ]
+    },
+    "scn.repositoryplans.10e5ae5b4f70": {
+      "evidence": [
+        {
+          "id": "scn.repositoryplans.10e5ae5b4f70.e2e",
+          "level": "e2e",
+          "rationale": "Only the installed executable proves route grants, session registry, navigation to the new read-only session and refusal of decisions end to end.",
+          "placement": "tests/cli.test.mts, beside the existing stele open --workspace journeys",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:29b930675eaaee186effaef4dfa5358e1b4de26f3b8f5acbf566148885684a29",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:ea0bdd45473bb9fb547d4c62d8d6a47867a46b175aadcc1b97cd5c1689660209"
+          }
+        }
+      ]
+    },
+    "scn.repositoryplans.2290156c27bd": {
+      "evidence": [
+        {
+          "id": "scn.repositoryplans.2290156c27bd.integration",
+          "level": "integration",
+          "rationale": "Branch, worktree and working-tree discovery depend on real Git in a temporary repository with linked worktrees is the outside tool whose behavior carries the risk; a stub would only restate assumptions about git output.",
+          "placement": "internal/stele/repository_plans_git_test.go, co-located and using real Git in a temporary directory like the existing review Git tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:82c077860edc9f157b71a14f6e19396345db62fd4789eafd1c0f6328333ef036",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:ea0bdd45473bb9fb547d4c62d8d6a47867a46b175aadcc1b97cd5c1689660209"
+          }
+        }
+      ]
+    },
+    "scn.repositoryplans.4665995ae966": {
+      "evidence": [
+        {
+          "id": "scn.repositoryplans.4665995ae966.integration",
+          "level": "integration",
+          "rationale": "Detecting an existing checkout of the branch and preserving its uncommitted edits relies on real git worktree state.",
+          "placement": "internal/stele/repository_plans_git_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:066be26fedecb2988494771ea79e2589cf568debd1cbe692f0b8460f476087b3",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:ea0bdd45473bb9fb547d4c62d8d6a47867a46b175aadcc1b97cd5c1689660209"
+          }
+        }
+      ]
+    },
+    "scn.repositoryplans.55045dd15420": {
+      "evidence": [
+        {
+          "id": "scn.repositoryplans.55045dd15420.integration",
+          "level": "integration",
+          "rationale": "A local bare repository acting as the remote with refs/pull/N/head, plus planted hooks, proves the Stele-owned ref fetch and that nothing executes; only real Git shows hooks are disabled.",
+          "placement": "internal/stele/repository_plans_git_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:ef7a6c6b3f637daf9322b6a62118826b10f5c434bef2052cf1ce4bbc359bc603",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:ea0bdd45473bb9fb547d4c62d8d6a47867a46b175aadcc1b97cd5c1689660209"
+          }
+        }
+      ]
+    },
+    "scn.repositoryplans.5614bf82f9b7": {
+      "evidence": [
+        {
+          "id": "scn.repositoryplans.5614bf82f9b7.integration",
+          "level": "integration",
+          "rationale": "Ahead/behind/diverged classification and the unchanged branch must be proven on real commits.",
+          "placement": "internal/stele/repository_plans_git_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:8429c8b9aa5073e5e92c522b95762a764a4bd62c3f3c50953ab4f5d420b6df91",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:ea0bdd45473bb9fb547d4c62d8d6a47867a46b175aadcc1b97cd5c1689660209"
+          }
+        }
+      ]
+    },
+    "scn.repositoryplans.56b808b0e140": {
+      "evidence": [
+        {
+          "id": "scn.repositoryplans.56b808b0e140.unit",
+          "level": "unit",
+          "rationale": "Each failure is a deterministic stand-in outcome (missing executable, non-GitHub remote, auth error, 403, network error) mapped to a state; no real provider is contacted.",
+          "placement": "internal/stele/repository_plans_github_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:0f2b54c05febf66832d975a388eddb375f30e36489fa3c838d6f0747d7e9586e",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:ea0bdd45473bb9fb547d4c62d8d6a47867a46b175aadcc1b97cd5c1689660209"
+          }
+        }
+      ]
+    },
+    "scn.repositoryplans.7388777bcf4d": {
+      "evidence": [
+        {
+          "id": "scn.repositoryplans.7388777bcf4d.integration",
+          "level": "integration",
+          "rationale": "Real Git and a local bare remote prove revision checks, Stele-owned fetch refs, read-only review worktrees and safe tracking-branch creation without touching existing work. No network credentials or duplicate installed journey are needed.",
+          "placement": "internal/stele/repository_plans_git_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:3227786074852352a4474905c41e4c3f82aefd6e8be2000f6546237603c21f44",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:ea0bdd45473bb9fb547d4c62d8d6a47867a46b175aadcc1b97cd5c1689660209"
+          }
+        }
+      ]
+    },
+    "scn.repositoryplans.76236f9276e4": {
+      "evidence": [
+        {
+          "id": "scn.repositoryplans.76236f9276e4.unit",
+          "level": "unit",
+          "rationale": "An in-process host with httptest and the remote-origin identity headers proves the guard decisions; a stub materializer records that nothing was attempted.",
+          "placement": "internal/stele/review_host_plans_test.go, beside review_host_remote_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:d25ac668c7ebd53a94ddb2be250ea1b660e0332ea38317123af4efdc9385885b",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:ea0bdd45473bb9fb547d4c62d8d6a47867a46b175aadcc1b97cd5c1689660209"
+          }
+        }
+      ]
+    },
+    "scn.repositoryplans.7fb45ae99a6b": {
+      "evidence": [
+        {
+          "id": "scn.repositoryplans.7fb45ae99a6b.integration",
+          "level": "integration",
+          "rationale": "Detached worktree creation and the before/after invariants (HEAD, index, status, stash list) require real Git in a temporary repository with linked worktrees is the outside tool whose behavior carries the risk.",
+          "placement": "internal/stele/repository_plans_git_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:44658c09661edce08b7d07fae6fcb50408a65e56a9f6278f5b8135ff11f80d86",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:ea0bdd45473bb9fb547d4c62d8d6a47867a46b175aadcc1b97cd5c1689660209"
+          }
+        }
+      ]
+    },
+    "scn.repositoryplans.81be662dd106": {
+      "evidence": [
+        {
+          "id": "scn.repositoryplans.81be662dd106.integration",
+          "level": "integration",
+          "rationale": "Creating a tracking branch and worktree from a remote branch needs real Git against a local bare remote.",
+          "placement": "internal/stele/repository_plans_git_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:8f97ae02b0b56317485db648f7d5f61e9ca433e0db75a62163fd45bd65b002b3",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:ea0bdd45473bb9fb547d4c62d8d6a47867a46b175aadcc1b97cd5c1689660209"
+          }
+        }
+      ]
+    },
+    "scn.repositoryplans.ac76a087876c": {
+      "evidence": [
+        {
+          "id": "scn.repositoryplans.ac76a087876c.unit",
+          "level": "unit",
+          "rationale": "Read counts are deterministic with a counting stand-in for the commit reader; wall time would be unstable on a shared machine.",
+          "placement": "internal/stele/repository_plans_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:8ad37cab61b5fb9c06aae3102a98fb9a66eb04326b17c54c8fd66b87333e03d3",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:ea0bdd45473bb9fb547d4c62d8d6a47867a46b175aadcc1b97cd5c1689660209"
+          }
+        }
+      ]
+    },
+    "scn.repositoryplans.c3af32de5082": {
+      "evidence": [
+        {
+          "id": "scn.repositoryplans.c3af32de5082.unit",
+          "level": "unit",
+          "rationale": "Composing snapshots in process with discovery stubbed on and off and comparing bytes proves the boundary directly.",
+          "placement": "internal/stele/repository_plans_test.go, beside the canonical snapshot fixture tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:1ba92f2a6dac53accdbcb4615cd89fbbaa1ff3c6438df146d9b77205d3cce757",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:ea0bdd45473bb9fb547d4c62d8d6a47867a46b175aadcc1b97cd5c1689660209"
+          }
+        }
+      ]
+    },
+    "scn.repositoryplans.d86a11f239b3": {
+      "evidence": [
+        {
+          "id": "scn.repositoryplans.d86a11f239b3.integration",
+          "level": "integration",
+          "rationale": "Moving a real branch after listing proves the head check refuses before any fetch or worktree is created.",
+          "placement": "internal/stele/repository_plans_git_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:70e3789ec30261948129b575cc4e5f15564ecc2d49da39f2f04bc4e0b469912f",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:ea0bdd45473bb9fb547d4c62d8d6a47867a46b175aadcc1b97cd5c1689660209"
+          }
+        }
+      ]
+    },
+    "scn.repositoryplans.e04e0679b049": {
+      "evidence": [
+        {
+          "id": "scn.repositoryplans.e04e0679b049.unit",
+          "level": "unit",
+          "rationale": "A recorded gh stand-in executable on PATH returns fixed JSON; parsing, fork flags, change-ID extraction and the not-fetched state are pure logic.",
+          "placement": "internal/stele/repository_plans_github_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:fb9d437a01d84082d7a57b66ebed174e39b196ad2fdbb8df490d725540925127",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:ea0bdd45473bb9fb547d4c62d8d6a47867a46b175aadcc1b97cd5c1689660209"
+          }
+        }
+      ]
+    },
+    "scn.repositoryplans.f3d7c23bd3a3": {
+      "evidence": [
+        {
+          "id": "scn.repositoryplans.f3d7c23bd3a3.integration",
+          "level": "integration",
+          "rationale": "Removal without force and refusal of dirty or foreign worktrees depend on real git worktree behavior and the ownership record.",
+          "placement": "internal/stele/repository_plans_git_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:2f936bc1ae0bcdae9881cb20ba6ba2644f59b42bc713ba9405377c5e9491a6ea",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:ea0bdd45473bb9fb547d4c62d8d6a47867a46b175aadcc1b97cd5c1689660209"
+          }
+        }
+      ]
+    },
+    "scn.repositoryplans.fac93118fa23": {
+      "evidence": [
+        {
+          "id": "scn.repositoryplans.fac93118fa23.integration",
+          "level": "integration",
+          "rationale": "Real Git against a local bare remote proves branch discovery without fetching or mutating refs, and preserves local plans when remote access fails. A stub cannot prove those Git invariants.",
+          "placement": "internal/stele/repository_plans_git_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:cf936d150952b704ef5b626ffcc6a87066597d8b3e7664ad8d6e31eb5ce6059a",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:ea0bdd45473bb9fb547d4c62d8d6a47867a46b175aadcc1b97cd5c1689660209"
+          }
+        }
+      ]
+    },
+    "scn.repositoryplans.fbf3076bce4c": {
+      "evidence": [
+        {
+          "id": "scn.repositoryplans.fbf3076bce4c.integration",
+          "level": "integration",
+          "rationale": "Only real Git can show that HEAD, index, status and refs stay unchanged and that commit-backed reads trigger no hooks or adapter commands planted in the revision.",
+          "placement": "internal/stele/repository_plans_git_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:67be535964bf4dc0dab154e9daa4e839890a9e6ce4bc52d2089c39baeddf5a3d",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:ea0bdd45473bb9fb547d4c62d8d6a47867a46b175aadcc1b97cd5c1689660209"
+          }
+        }
+      ]
+    }
+  }
+}
