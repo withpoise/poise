@@ -80,6 +80,9 @@ func resolveLanguageAdapters(repo repoFiles, root string) (languageSet, error) {
 			continue
 		}
 		adapter := builtInAdapter(builtIn[name])
+		if entry.Command != nil && inertRoot(root) {
+			continue
+		}
 		if entry.Command != nil {
 			if adapter, err = configuredAdapter(repo, root, name, entry.Command); err != nil {
 				return languageSet{}, err
