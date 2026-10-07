@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:8241a375c827754c5333569c5d2edf865e7df7f0a9e3f5b6567a038b5ca91e66",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-06",
+      "via": "ui",
+      "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+      "scope": {
+        "kind": "change",
+        "id": "workspace-live-updates"
+      },
+      "reviewDigest": "sha256:5ed8f202c70227cddfb785a0664de3031c6e876fc016c754d2d91d4291b758c5",
+      "entries": [
+        {
+          "id": "scn.workspacefreshness.0e9481f8bcd3.unit",
+          "outcome": "approved",
+          "digest": "sha256:8e780358bc86c9a8e234223d16d1e111c8de0ed213c4eeabee56c978b6ccde3f",
+          "scenario": "scn.workspacefreshness.0e9481f8bcd3",
+          "level": "unit",
+          "rationale": "A barrier-controlled composition can remain blocked while the hint completes, proving it neither joins the flight nor installs a result, without depending on machine speed."
+        },
+        {
+          "id": "scn.workspacefreshness.1a59c5ba8197.e2e",
+          "outcome": "approved",
+          "digest": "sha256:0b842618cb3b7fd723e653a3304db3c1016740cf0ae0606d635da13c83222669",
+          "scenario": "scn.workspacefreshness.1a59c5ba8197",
+          "level": "e2e",
+          "rationale": "Only a packaged, installed CLI started through its user-facing workspace command proves distribution wiring, advertised capability, authenticated requests and post-edit hints together with legacy response compatibility."
+        },
+        {
+          "id": "scn.workspacefreshness.6ac105d4a579.unit",
+          "outcome": "approved",
+          "digest": "sha256:3f111846cfa22148833f460ed89d87d0dcbe6a8ff017827fc47adbc55b56c1ff",
+          "scenario": "scn.workspacefreshness.6ac105d4a579",
+          "level": "unit",
+          "rationale": "In-process checks over temporary files can cover edit, creation, deletion, rename and same-size replacement with restored modification time, proving invalidation without relying on a watcher."
+        },
+        {
+          "id": "scn.workspacefreshness.847c0a453de0.integration",
+          "outcome": "approved",
+          "digest": "sha256:a8edf31f37be02b301fe94f4c81cd245afcce78371e149bde36df24ea9b15688",
+          "scenario": "scn.workspacefreshness.847c0a453de0",
+          "level": "integration",
+          "rationale": "Git query invalidation depends on a real outside tool. A temporary real repository can move HEAD, edit the working tree and make a previously missing object available without assuming mocked query behavior."
+        },
+        {
+          "id": "scn.workspacefreshness.8f12a6f8840e.unit",
+          "outcome": "approved",
+          "digest": "sha256:63f69c0f572d37471513da6d1ad59055f4f766427e39d2ac9f1b989757b82325",
+          "scenario": "scn.workspacefreshness.8f12a6f8840e",
+          "level": "unit",
+          "rationale": "Controlled cache state and validation failures directly prove cold, evicted, mismatched and uncertain entries yield refresh rather than a false current claim."
+        },
+        {
+          "id": "scn.workspacefreshness.c9a00b398220.unit",
+          "outcome": "approved",
+          "digest": "sha256:79d656df43dd7fe65e056bb9ccf463422f0ec3f67c83d5222b7da1c16da8d57c",
+          "scenario": "scn.workspacefreshness.c9a00b398220",
+          "level": "unit",
+          "rationale": "Instrumented in-process repository and composer boundaries can count all work and detect any parsing, composition, adapter, execution, fetch or write; deterministic counts are more convincing than timing thresholds."
+        },
+        {
+          "id": "scn.workspacefreshness.f38f33bf2407.unit",
+          "outcome": "approved",
+          "digest": "sha256:28dbb9d28b406595b5ccf7de6c5d078c83f73350063d4f3fda7ef74e7db4725d",
+          "scenario": "scn.workspacefreshness.f38f33bf2407",
+          "level": "unit",
+          "rationale": "Direct HTTP handler requests can exercise local and remote guards and query multiplicity while a counted input boundary proves every rejected request reaches no project data or write service."
+        },
+        {
+          "id": "scn.workspacefreshness.fb3d4da4ad11.unit",
+          "outcome": "approved",
+          "digest": "sha256:7dabdb8011d6a372aab64fc86edaa911280c492a67792a1ac1905216b5b721fd",
+          "scenario": "scn.workspacefreshness.fb3d4da4ad11",
+          "level": "unit",
+          "rationale": "Direct backend and handler calls can prove matching retained identities produce the documented response without another composition; no outside service is involved."
+        }
+      ],
+      "scenarios": {
+        "scn.workspacefreshness.0e9481f8bcd3": "Check while a replacement is being composed - **WHEN** another request is composing a project snapshot and a freshness request cannot prove the caller's identity current from an already retained snapshot - **THEN** the freshness response is `refresh` without joining or waiting for that composition and without installing a new retained snapshot",
+        "scn.workspacefreshness.1a59c5ba8197": "Discover freshness through the installed workspace entry point - **WHEN** a user starts the installed `stele open --workspace --no-browser` command, reads its session, loads a project snapshot, checks its identities, saves a changed specification and checks again - **THEN** the session advertises `api/freshness`, the first hint is `unchanged`, the second is `refresh`, the ordinary project and review responses keep their existing canonical contracts, and the freshness requests record no approval or execution",
+        "scn.workspacefreshness.6ac105d4a579": "Notice a changed saved input - **WHEN** a file or directory the retained snapshot read or looked up is edited, replaced with different content of the same size and restored modification time, created, deleted or renamed before the caller checks its identities - **THEN** the response has `state: refresh`, including when the host has received no file notification",
+        "scn.workspacefreshness.847c0a453de0": "Notice a changed Git input - **WHEN** the retained snapshot's observed revision, working-tree change set or previously missing revision content changes before the caller checks its identities - **THEN** the response has `state: refresh` without deriving new review or approval states",
+        "scn.workspacefreshness.8f12a6f8840e": "Handle a missing or different retained identity - **WHEN** the host has no retained snapshot, the retained snapshot has been evicted, its inputs cannot be validated, or either supplied identity differs from the retained snapshot's identity - **THEN** the response has `state: refresh` and does not claim that the caller's displayed state is current",
+        "scn.workspacefreshness.c9a00b398220": "Check freshness without rebuilding the project - **WHEN** a caller requests freshness of a retained project snapshot, once before and once after a saved input changes - **THEN** neither request starts a composition, parser, adapter, OpenSpec process, evidence execution, remote fetch or project write, and each recorded Git query is run at most once per request",
+        "scn.workspacefreshness.f38f33bf2407": "Refuse untrusted or malformed freshness requests - **WHEN** a freshness request fails a workspace request guard or supplies missing, duplicate or malformed identity query values - **THEN** it is refused before project-input validation, returns no project content, starts no execution and records no decision, with malformed query values receiving `400` and a JSON error",
+        "scn.workspacefreshness.fb3d4da4ad11": "Recognize a retained unchanged identity - **WHEN** a caller checks the two identities of a retained complete project snapshot and all inputs that snapshot read are unchanged - **THEN** the response has `schemaVersion: 1` and `state: unchanged`"
+      }
+    }
+  ]
+}
