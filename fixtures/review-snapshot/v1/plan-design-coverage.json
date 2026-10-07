@@ -7,7 +7,7 @@
   },
   "selection": {},
   "revision": "e26be0e089610fd24e31906b38743e4a6eb286e2",
-  "digest": "sha256:567a2b8e9ab415f87d7be50583e8f4ffba52330b3cb2e8fb786d4e2d8e570a1f",
+  "digest": "sha256:e2751ee8c8e1377312e9b76ba30deb437db89fc69654eec46eaa85e67be22862",
   "repository": {
     "dirty": false
   },
@@ -116,7 +116,11 @@
               "scn.storefront.2b3c4d5e6f7a.unit"
             ]
           }
-        ]
+        ],
+        "statement": {
+          "digest": "sha256:d9542ecadcf2d3a1a790f8cf5c4a40124103ef62c034be5df76493f3f06ff243",
+          "state": "pending"
+        }
       },
       {
         "id": "req.storefront.3c4d5e6f7a8b",
@@ -168,7 +172,11 @@
               "scn.storefront.4d5e6f7a8b9c.unit"
             ]
           }
-        ]
+        ],
+        "statement": {
+          "digest": "sha256:5d01b097470263e65bb2047380ec917d982e3b7688f59a0d55aea295faef170b",
+          "state": "pending"
+        }
       }
     ],
     "scenarios": [

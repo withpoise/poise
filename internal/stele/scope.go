@@ -148,6 +148,7 @@ func loadChangePlan(root string, scope verificationScope) (LinkagePlan, []Diagno
 		refuseAgentApprovals(plan.Evidence)
 	}
 	markPolicyNotMet(root, scope, plan.Evidence)
+	markSpecStatements(func() (ParsedSpecs, error) { return scope.spec().ParseSpecs(root, scope) }, plan.Evidence)
 	return plan, nil
 }
 
@@ -184,6 +185,7 @@ func loadArchivedPlans(root string, scope verificationScope) (LinkagePlan, []Dia
 		if plan.SchemaVersion != evidencePlanVersion {
 			diagnostics = append(diagnostics, deprecatedPlanDiagnostic(plan.Source))
 		}
+		markSpecStatements(archivedSpecs(scope, root, file), plan.Evidence)
 		plans = append(plans, archivedPlan{
 			plan:  plan,
 			name:  filepath.Base(filepath.Dir(file)),
@@ -359,4 +361,12 @@ func readDeclaredIdentities(repo repoFiles, root string) (map[string]bool, map[s
 		}
 	}
 	return declared, retired, nil
+}
+
+// archivedSpecs parses the delta specifications archived with a plan, the
+// wording its joint approvals were made against.
+func archivedSpecs(scope verificationScope, root, planPath string) func() (ParsedSpecs, error) {
+	return func() (ParsedSpecs, error) {
+		return parseSpecFiles(scope.files(), root, scope.spec().ArchivedSpecFiles(root, planPath), "")
+	}
 }

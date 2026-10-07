@@ -7,7 +7,7 @@
   },
   "selection": {},
   "revision": "02d504e6021423e5d7f6cac4540b4a4314ca193a",
-  "digest": "sha256:8fbe721b76c521112ee4a5d36d86cf8884e0d76925bbe6b388f9b5f991091f9f",
+  "digest": "sha256:f4adb3d4607e1322f048da87eff1489d2cdc4b2cd9f2cd8b18b4b800c0f5e827",
   "repository": {
     "dirty": false
   },
@@ -170,7 +170,11 @@
             "sourceTitle": "Abandoned refactor branch",
             "reference": "hold_days (schema/shop/hold-config.ts)"
           }
-        ]
+        ],
+        "statement": {
+          "digest": "sha256:542fd2c1f1d12eae3d9e7f04be3c7ff62981337bb0524df35665d5366382f882",
+          "state": "pending"
+        }
       }
     ],
     "scenarios": [

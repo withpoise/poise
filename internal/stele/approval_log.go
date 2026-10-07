@@ -24,7 +24,11 @@ const (
 	// policy object, which a Stele that does not know them refuses instead
 	// of rewriting without them.
 	approvalLogPolicyVersion = 4
-	approvalLogFile          = "approval-log.json"
+	// approvalLogStatementVersion is the version of a log that holds a joint
+	// decision about statements, which a Stele that does not know statements
+	// refuses instead of rewriting a plan without its statement digests.
+	approvalLogStatementVersion = 5
+	approvalLogFile             = "approval-log.json"
 	// decisionKindUI marks a UI mapping decision, and decisionKindRating a
 	// person's override of a change's rating; a plan decision has no kind.
 	decisionKindUI     = "ui-mapping"
@@ -52,6 +56,18 @@ type DecidedEntry struct {
 	Level           string `json:"level,omitempty"`
 	Target          string `json:"target,omitempty"`
 	Rationale       string `json:"rationale,omitempty"`
+}
+
+// DecidedStatement is one statement of a joint decision: the requirement, the
+// outcome, the statement digest, the title and whitespace-normalized wording
+// the reviewer saw, and the reason of a rejection.
+type DecidedStatement struct {
+	RequirementID string `json:"requirementId"`
+	Outcome       string `json:"outcome"`
+	Digest        string `json:"digest"`
+	Title         string `json:"title"`
+	Text          string `json:"text"`
+	Reason        string `json:"reason,omitempty"`
 }
 
 // DecisionProof is the proof a service's decision carries: the ID of a pinned
@@ -94,6 +110,9 @@ type PlanDecision struct {
 	// Scenarios holds the whitespace-normalized wording of each decided
 	// entry's scenario, as the reviewer saw it.
 	Scenarios map[string]string `json:"scenarios,omitempty"`
+	// Statements are the statements a joint decision decided; an
+	// evidence-only decision has none.
+	Statements []DecidedStatement `json:"statements,omitempty"`
 }
 
 // ApprovalLog is the Stele-written decision history stored beside a plan.
@@ -127,10 +146,12 @@ func readApprovalLog(files repoFiles, path string) (ApprovalLog, error) {
 	}
 	if !slices.Contains([]int{
 		approvalLogSchemaVersion, approvalLogUIVersion, approvalLogIdentityVersion, approvalLogPolicyVersion,
+		approvalLogStatementVersion,
 	}, stored.SchemaVersion) {
-		return ApprovalLog{}, fmt.Errorf("unsupported approval log schema version %d in %s; expected %d, %d, %d, or %d",
+		return ApprovalLog{}, fmt.Errorf(
+			"unsupported approval log schema version %d in %s; expected %d, %d, %d, %d, or %d",
 			stored.SchemaVersion, filepath.ToSlash(path), approvalLogSchemaVersion, approvalLogUIVersion,
-			approvalLogIdentityVersion, approvalLogPolicyVersion)
+			approvalLogIdentityVersion, approvalLogPolicyVersion, approvalLogStatementVersion)
 	}
 	if stored.Decisions == nil {
 		stored.Decisions = []PlanDecision{}
@@ -138,15 +159,16 @@ func readApprovalLog(files repoFiles, path string) (ApprovalLog, error) {
 	return stored, nil
 }
 
-// stampLogVersion sets the schema version a log needs: version 4 once a
-// decision is a rating decision, is recorded with `via: policy`, or holds a
-// policy object, version 3 once a decision holds an email, a request
-// reference, or a proof, and otherwise the version it has. A log never goes
-// back to an earlier version, so a Stele that does not know the new fields
-// never rewrites a log that holds them.
+// stampLogVersion sets the schema version a log needs: version 5 once a
+// decision holds statements, version 4 once a decision is a rating decision,
+// is recorded with `via: policy`, or holds a policy object, version 3 once a
+// decision holds an email, a request reference, or a proof, and otherwise the
+// version it has. A log never goes back to an earlier version, so a Stele
+// that does not know the new fields never rewrites a log that holds them.
 //
 // @implements req.revieweridentity.a280f1d17867
 // @implements req.approvalpolicy.79f08861333d
+// @implements req.statementapproval.248a5a5f27e5
 func stampLogVersion(log *ApprovalLog) {
 	if slices.ContainsFunc(log.Decisions, func(decision PlanDecision) bool {
 		return decision.Email != "" || decision.RequestRef != "" || decision.Proof != nil
@@ -157,6 +179,9 @@ func stampLogVersion(log *ApprovalLog) {
 		return decision.Kind == decisionKindRating || decision.Via == viaPolicy || decision.Policy != nil
 	}) {
 		log.SchemaVersion = max(log.SchemaVersion, approvalLogPolicyVersion)
+	}
+	if slices.ContainsFunc(log.Decisions, func(decision PlanDecision) bool { return len(decision.Statements) > 0 }) {
+		log.SchemaVersion = max(log.SchemaVersion, approvalLogStatementVersion)
 	}
 }
 

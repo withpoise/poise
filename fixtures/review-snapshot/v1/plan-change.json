@@ -7,7 +7,7 @@
   },
   "selection": {},
   "revision": "9a9e381dfd2c7f7b995102eea9f987b3fb1c30d0",
-  "digest": "sha256:7ae8cab493c41fda5d5000e59e7e6b5b217ff4bd6e024c2ce50a5c391cabea58",
+  "digest": "sha256:2801610a5e846feab5b55b0ab2398f976dce98c4171357a7f82461d1ceed85ca",
   "repository": {
     "dirty": true
   },
@@ -181,7 +181,11 @@
             "path": "openspec/changes/checkout/specs/checkout/spec.md",
             "evidenceIds": []
           }
-        ]
+        ],
+        "statement": {
+          "digest": "sha256:842799b038281b00c5bee1a05f57ade330946596377f1d1c331da10b94de3cde",
+          "state": "pending"
+        }
       },
       {
         "id": "req.payment.5e6f7a8b9c0d",
@@ -238,7 +242,11 @@
               "scn.payment.6f7a8b9c0d1e.unit"
             ]
           }
-        ]
+        ],
+        "statement": {
+          "digest": "sha256:267324cbbd37cdcdbd64c162ebc0294cd367977067e1cca43eb6887483cec186",
+          "state": "pending"
+        }
       }
     ],
     "scenarios": [

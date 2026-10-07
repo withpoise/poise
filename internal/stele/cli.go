@@ -38,6 +38,8 @@ Usage:
                  --confirmed-in-chat --expect-digest DIGEST [--skip ID]...] [--start | --no-start] [--by NAME]
                 [--root PATH]
   stele approve --change ID --policy [--expect-digest DIGEST] [--start | --no-start] [--root PATH]
+  stele approve --change ID --requirement ID... --together [--show | --expect-digest DIGEST |
+                --confirmed-in-chat --expect-digest DIGEST] [--start | --no-start] [--by NAME] [--root PATH]
   stele approvals [--change ID | --specs] [--root PATH] [--json]
   stele decide --change ID --statement FILE [--root PATH] [--json]
   stele archive --change ID [--dry-run | --yes --expect-digest DIGEST |
@@ -113,6 +115,13 @@ requirement, scenario, level, or target) asks once per group in a terminal, and 
 per group. Each approval is one decision in approval-log.json beside the plan; stele approvals lists them with
 who decided (name and email) and how: ui, cli, or agent-confirmed. Earlier local-review, remote-review, and
 mcp-ui records read as ui.
+stele approve --requirement ID... --together approves each requirement together with its wording, every scenario,
+and every planned evidence entry, as one joint decision bound to the requirement's statement digest; --show prints
+the statements, their state, and the review digest, and --expect-digest approves exactly what was shown. It
+cannot be narrowed by --level, --target, --evidence, --scenario, --capability, or --skip. Disapproving a
+requirement, which needs a written reason, is done in the browser review. A joint approval becomes stale when
+the requirement's wording, a scenario, or the evidence set changes; a log holding a joint decision uses approval
+log version 5, which earlier Stele releases refuse.
 stele decide records one plan decision with via ui for a person a service names, from a statement file: the
 change, the review digest the person saw, their name and optionally email, a request reference, the entries to
 approve, reject, or skip, and the date. A repeated request reference records nothing. An ed25519 proof by a key
@@ -194,6 +203,9 @@ type options struct {
 	// start and noStart are the start-implementation intent of an approval,
 	// and policy selects an approval by the approval policy.
 	start, noStart, policy bool
+	// together decides the --requirement statements of stele approve as
+	// joint decisions, each with all of its evidence.
+	together bool
 	// backend is the specification backend selected by the adapter setting.
 	backend        specificationBackend
 	strictVersions bool
@@ -719,6 +731,8 @@ func registerCommandFlags(flags *flag.FlagSet, command string, parsed *options) 
 		flags.BoolVar(&parsed.allScopes, "all", false, "annotate the current specifications and every active change")
 	case "approve":
 		registerApproveFlags(flags, parsed)
+		flags.BoolVar(&parsed.together, "together", false,
+			"approve each --requirement together with all of its planned evidence")
 	case "approvals":
 	case "archive":
 		flags.BoolVar(&parsed.dryRun, "dry-run", false, "print the eligibility without archiving")

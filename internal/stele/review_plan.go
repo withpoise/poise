@@ -44,6 +44,9 @@ type ReviewPlanRequirement struct {
 	// Sources are the requirement's own source references, absent when
 	// empty.
 	Sources []ReviewSourceRef `json:"sources,omitempty"`
+	// Statement is the requirement's joint decision state, absent when its
+	// scenarios are not planned as evidence.
+	Statement *ReviewStatement `json:"statement,omitempty"`
 }
 
 // ReviewPlanArtifact is one planning artifact. Markdown prose is carried as
@@ -156,14 +159,20 @@ func composePlanReview(context reviewContext) (ReviewSnapshotV1, error) {
 		plan.Scenarios = append(plan.Scenarios, planned)
 		byRequirement[scenario.Requirement] = append(byRequirement[scenario.Requirement], planned)
 	}
+	records := planStatementRecords(context, linkagePlan)
 	for _, requirement := range context.index.Requirements {
-		plan.Requirements = append(plan.Requirements, ReviewPlanRequirement{
+		item := ReviewPlanRequirement{
 			ID: requirement.ID, Title: requirement.Title, Text: requirement.Text, Source: requirement.Source,
 			SourceRange: sourceRangeOf(requirement.Source, requirement.endLine),
 			Links:       links[requirement.ID], Scenarios: byRequirement[requirement.ID],
 			ReliesOn: requirement.ReliesOn, ReliedOnBy: requirement.ReliedOnBy, Impact: requirement.impact,
 			ReliesOnCapabilities: requirement.ReliesOnCapabilities,
-		})
+		}
+		if requirement.statement != "" {
+			item.Statement = reviewStatement(requirement.statement, requirementEntries(plan.Entries, requirement.ID),
+				records[requirement.ID])
+		}
+		plan.Requirements = append(plan.Requirements, item)
 	}
 	if plan.DesignCoverage, err = reviewDesignCoverage(context, reviewPhasePlan); err != nil {
 		return ReviewSnapshotV1{}, err
@@ -218,6 +227,29 @@ func reviewPlanArtifact(context reviewContext, artifact planArtifactPath) (Revie
 		item.Format = "json"
 	}
 	return item, nil
+}
+
+// planStatementRecords reads the joint decisions of the approval log beside a
+// change's v2 plan. An unreadable log reads as no decisions; approving
+// through the log reports it.
+func planStatementRecords(context reviewContext, linkagePlan LinkagePlan) map[string][]statementRecord {
+	if linkagePlan.Source == "" || linkagePlan.SchemaVersion != evidencePlanVersion {
+		return map[string][]statementRecord{}
+	}
+	log, _ := readApprovalLog(context.files,
+		approvalLogPath(filepath.Join(context.root, filepath.FromSlash(linkagePlan.Source))))
+	return statementRecords(log)
+}
+
+// requirementEntries are the plan review entries of one requirement.
+func requirementEntries(entries []ReviewPlanEntry, requirementID string) []ReviewPlanEntry {
+	result := make([]ReviewPlanEntry, 0)
+	for _, entry := range entries {
+		if entry.RequirementID == requirementID {
+			result = append(result, entry)
+		}
+	}
+	return result
 }
 
 func planEntryByID(entries []EvidenceEntry, id string) (EvidenceEntry, bool) {

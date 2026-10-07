@@ -215,6 +215,10 @@ type PlanApprovalRequest struct {
 	// StartImplementation is the approval's own choice whether an agent may
 	// start implementing; nil leaves it to the project default.
 	StartImplementation *bool
+	// Statements are joint decisions, each about one whole requirement and
+	// every evidence entry under it. A request with statements names no
+	// evidence IDs, skips, or filters.
+	Statements []StatementDecision
 }
 
 // ApprovePlanEntries records one decision about the selected pending or stale
@@ -272,8 +276,15 @@ func ApprovePlanEntries(request PlanApprovalRequest) (PlanApprovalResult, error)
 	if err != nil {
 		return approvalResult{}, err
 	}
-	candidates := decisionCandidates(loaded, approvableEvidence(current), filters)
-	outcomes, err := decisionOutcomes(request, current, candidates)
+	var candidates []pendingEntry
+	var outcomes map[string]string
+	var joint *jointDecision
+	if len(request.Statements) > 0 {
+		candidates, outcomes, joint, err = statementOutcomes(request, current, scope, loaded)
+	} else {
+		candidates = decisionCandidates(loaded, approvableEvidence(current), filters)
+		outcomes, err = decisionOutcomes(request, current, candidates)
+	}
 	if err != nil {
 		return approvalResult{}, err
 	}
@@ -286,7 +297,7 @@ func ApprovePlanEntries(request PlanApprovalRequest) (PlanApprovalResult, error)
 		Revision: current.Revision, Scope: current.Scope, Selection: current.Selection,
 		ReviewDigest: current.Digest, Note: strings.TrimSpace(request.Note), Policy: allowedBy,
 	}
-	result, err := writePlanDecision(files, candidates, outcomes, decision)
+	result, err := writePlanDecision(files, candidates, outcomes, decision, joint)
 	if err != nil || current.Scope.Kind != "change" || len(result.Decisions) == 0 {
 		return result, err
 	}
@@ -348,8 +359,11 @@ func validatePlanApprovalRequest(request PlanApprovalRequest) error {
 	if request.Via == viaPolicy && (request.Approver != policyReviewer || request.Email != "") {
 		return fmt.Errorf("an approval by the policy is recorded as %q, with no email", policyReviewer)
 	}
+	if len(request.Statements) > 0 {
+		return validateStatementRequest(request)
+	}
 	if !request.AllShown && len(request.EvidenceIDs) == 0 && len(request.Reject) == 0 {
-		return errors.New("at least one evidence entry is required")
+		return errors.New("at least one evidence entry or statement is required")
 	}
 	for _, level := range request.Levels {
 		if !slices.Contains(evidenceLevels, level) {
@@ -435,12 +449,17 @@ func decidedDocuments(
 
 // writePlanDecision writes one decision per plan document it decides: first the
 // approval logs, then the approvals. A decision without an approval or a
-// rejection writes nothing.
+// rejection writes nothing. A joint decision also records its statements and
+// binds or withdraws the approvals of their entries. It writes only the
+// approval logs and the plans: no test runs and no review record is written.
+//
+// @implements req.statementapproval.4f867ecdb4e1
 func writePlanDecision(
 	files repoFiles,
 	candidates []pendingEntry,
 	outcomes map[string]string,
 	template PlanDecision,
+	joint *jointDecision,
 ) (PlanApprovalResult, error) {
 	result := emptyApprovalResult()
 	order, byDocument := decidedDocuments(candidates, outcomes, &result)
@@ -453,7 +472,7 @@ func writePlanDecision(
 		if err != nil {
 			return emptyApprovalResult(), err
 		}
-		decision := documentDecision(template, byDocument[document], outcomes)
+		decision := documentDecision(joint.template(template), byDocument[document], outcomes)
 		log.Decisions = append(log.Decisions, decision)
 		stampLogVersion(&log)
 		logs[index] = log
@@ -465,7 +484,7 @@ func writePlanDecision(
 		}
 	}
 	for index, document := range order {
-		applyApprovals(byDocument[document], outcomes, template, result.Decisions[index].ID)
+		applyApprovals(byDocument[document], outcomes, template, result.Decisions[index].ID, joint)
 		if err := writePlanFile(document.path, document.file); err != nil {
 			return result, err
 		}
@@ -473,18 +492,32 @@ func writePlanDecision(
 	return result, nil
 }
 
-// applyApprovals records the approvals of one decision in its plan.
-func applyApprovals(entries []pendingEntry, outcomes map[string]string, template PlanDecision, decision string) {
+// applyApprovals records the approvals of one decision in its plan. A joint
+// approval also carries its statement digest, and a joint rejection withdraws
+// the entry's approval.
+//
+// @implements req.statementapproval.3e9fcb0ed0e5
+// @implements req.statementapproval.87fb56ea4d85
+func applyApprovals(
+	entries []pendingEntry,
+	outcomes map[string]string,
+	template PlanDecision,
+	decision string,
+	joint *jointDecision,
+) {
 	for _, entry := range entries {
 		evidence := entry.evidence()
-		if outcomes[evidence.ID] != outcomeApproved {
-			continue
+		switch {
+		case outcomes[evidence.ID] == outcomeRejected && joint != nil:
+			evidence.Approval = nil
+		case outcomes[evidence.ID] == outcomeApproved:
+			evidence.Approval = &EvidenceApproval{
+				Approver: template.Reviewer, Date: template.Date, Digest: evidenceDigest(entry.scenario, *evidence),
+				Via: template.Via, Revision: template.Revision, Decision: decision,
+				StatementDigest: joint.digestOf(evidence.ID),
+			}
+			evidence.approvalRefused = false
 		}
-		evidence.Approval = &EvidenceApproval{
-			Approver: template.Reviewer, Date: template.Date, Digest: evidenceDigest(entry.scenario, *evidence),
-			Via: template.Via, Revision: template.Revision, Decision: decision,
-		}
-		evidence.approvalRefused = false
 	}
 }
 
@@ -550,6 +583,7 @@ func loadApprovalDocuments(root string, scope verificationScope) (approvalDocume
 			refuseAgentApprovals(evidence)
 		}
 		markPolicyNotMet(root, scope, evidence)
+		markPlanStatements(root, scope, parsed, path, evidence)
 		loaded.documents = append(loaded.documents, document)
 	}
 	if len(loaded.documents) == 0 {
@@ -558,6 +592,23 @@ func loadApprovalDocuments(root string, scope verificationScope) (approvalDocume
 		)
 	}
 	return loaded, nil
+}
+
+// markPlanStatements marks a plan's entries with their requirements' current
+// statement digests: a change's against its delta specifications, an
+// archived plan's against the delta specifications archived with it.
+func markPlanStatements(
+	root string,
+	scope verificationScope,
+	parsed ParsedSpecs,
+	path string,
+	evidence map[string][]EvidenceEntry,
+) {
+	if scope.currentSpecs {
+		markSpecStatements(archivedSpecs(scope, root, path), evidence)
+		return
+	}
+	markStatementDigests(parsed.Requirements, evidence)
 }
 
 func readPlanDocumentFrom(files repoFiles, path string, skipV1 bool) (*planDocument, error) {

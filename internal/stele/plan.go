@@ -192,11 +192,16 @@ func evidenceDigest(scenario Scenario, entry EvidenceEntry) string {
 
 // approvalState returns "approved", "unapproved", or "stale" for an entry. A
 // current approval that the human-only policy refuses counts as unapproved.
+// An approval made together with its requirement is also stale once the
+// requirement's statement digest changed; an evidence-only approval never is.
+//
+// @implements req.statementapproval.80f14c756674
+// @implements req.statementapproval.248a5a5f27e5
 func approvalState(scenario Scenario, entry EvidenceEntry) string {
 	switch {
 	case entry.Approval == nil:
 		return "unapproved"
-	case entry.Approval.Digest != evidenceDigest(scenario, entry):
+	case entry.Approval.Digest != evidenceDigest(scenario, entry), statementMoved(entry):
 		return "stale"
 	case entry.approvalRefused, entry.policyNotMet != "":
 		return "unapproved"

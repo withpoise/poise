@@ -833,6 +833,47 @@ void test("approves exactly what the summary showed", async (context: TestContex
   assert.doesNotMatch(unchanged, /approval/v);
 });
 
+// @verifies scn.statementapproval.d81b9525267e.e2e
+void test("approves a requirement together with its evidence", async (context: TestContext): Promise<void> => {
+  const root: string = await pendingPlanProject(context, "stele-cli-together-");
+  const scope: readonly string[] = ["--root", root, "--change", "todo-basics"];
+  const requirement = "req.todo.0123456789ab";
+  const together: readonly string[] = [...scope, "--requirement", requirement, "--together"];
+  const shown: SpawnSyncReturns<string> = cli(["approve", ...together, "--show"]);
+  assert.equal(shown.status, 0, shown.stderr);
+  assert.match(shown.stdout, /Requirement: Add a todo \(req\.todo\.0123456789ab\)/v);
+  assert.match(shown.stdout, /Statement: pending · sha256:[0-9a-f]{64}/v);
+  assert.match(shown.stdout, /scn\.todo\.abcdef012345\.unit · unit · unapproved/v);
+  assert.match(shown.stdout, /scn\.todo\.abcdef012345\.e2e · e2e · unapproved/v);
+  const digest: string = shownDigest(shown.stdout);
+  assert.match(shown.stdout, new RegExp(
+    `stele approve --change todo-basics --requirement ${requirement} --together --expect-digest ${digest}`, "v",
+  ));
+
+  const narrowed: SpawnSyncReturns<string> = cli(["approve", ...together, "--level", "unit", "--expect-digest", digest]);
+  assert.equal(narrowed.status, 2, narrowed.stdout);
+  assert.match(narrowed.stderr, /--together decides whole requirements and cannot be combined with --level/v);
+
+  const approved: SpawnSyncReturns<string> = cli(["approve", ...together, "--expect-digest", digest, "--by", "Tester"]);
+  assert.equal(approved.status, 0, approved.stderr);
+  assert.match(approved.stdout, /approved req\.todo\.0123456789ab together with its evidence by Tester \(via cli\)/v);
+  assert.match(approved.stdout, /Recorded decision sha256:[0-9a-f]{64} in approval-log\.json/v);
+  const log: string = await fs.readFile(path.join(root, "openspec/changes/todo-basics/approval-log.json"), "utf8");
+  assert.match(log, /"schemaVersion": 5/v);
+  assert.equal(log.match(/"reviewDigest"/gv)?.length, 1, log);
+  assert.match(log, /"statements": \[\s*\{\s*"requirementId": "req\.todo\.0123456789ab",\s*"outcome": "approved"/v);
+
+  const audit: SpawnSyncReturns<string> = cli(["approvals", ...scope, "--json"]);
+  assert.equal(audit.status, 0, audit.stderr);
+  assert.match(audit.stdout,
+    /"statements":\s*\[\s*\{\s*"requirementId":\s*"req\.todo\.0123456789ab",\s*"outcome":\s*"approved",[^\}]*"state":\s*"current"/v);
+
+  const verified: SpawnSyncReturns<string> = cli(["verify", ...scope, "--stage", "proposal", "--json"]);
+  assert.doesNotMatch(verified.stdout, /PLAN_UNAPPROVED|PLAN_APPROVAL_STALE/v);
+  const statements: SpawnSyncReturns<string> = cli(["approve", ...scope, "--show"]);
+  assert.match(statements.stdout, /approved\s+req\.todo\.0123456789ab\s+sha256:[0-9a-f]{64}\s+Add a todo/v);
+});
+
 // @verifies scn.verificationtargets.db222c63967d.e2e
 void test("checks one target in CI", async (context: TestContext): Promise<void> => {
   const root: string = await fs.mkdtemp(path.join(os.tmpdir(), "stele-cli-target-"));

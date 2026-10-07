@@ -1,0 +1,696 @@
+{
+  "schemaVersion": 1,
+  "phase": "plan",
+  "scope": {
+    "kind": "change",
+    "id": "pin-notes"
+  },
+  "selection": {},
+  "revision": "2f97f65e5a10b52ee26e11092a32c933a1e1db40",
+  "digest": "sha256:7714ad00dfd387a21ed43ffec878cecd4a3a9404861730249ade186dc643b154",
+  "repository": {
+    "dirty": true
+  },
+  "status": {
+    "planApproval": "stale",
+    "linkage": "not-applicable",
+    "execution": "not-applicable",
+    "humanReview": "not-reviewed"
+  },
+  "plan": {
+    "markdownVersion": 1,
+    "artifacts": [
+      {
+        "kind": "proposal",
+        "path": "openspec/changes/pin-notes/proposal.md",
+        "presence": "present",
+        "format": "markdown",
+        "digest": "sha256:b505eb20525ed7cb801b4cd68d0f9227fbcee9ef2adeda3cebd03dfd6203e755",
+        "text": "## Why\n\nPeople keep a few notes in view while they work through the rest.\n\n## What Changes\n\n- Pin and unpin notes, keep pinned notes first, limit how many are pinned, and show the pin count.\n"
+      },
+      {
+        "kind": "specification",
+        "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+        "presence": "present",
+        "format": "markdown",
+        "digest": "sha256:47437aa1dc71cf2bf0de274c712dafb5bd96fdc534daccca827289e71009cb4b",
+        "text": "\u003c!-- stele: spec v1 --\u003e\n## ADDED Requirements\n\n### Requirement: Pin a note\nVerification-ID: req.notes.1a2b3c4d5e6f\n\nThe app SHALL let a person pin a note.\n\n#### Scenario: Pin a note from its menu\nVerification-ID: scn.notes.2b3c4d5e6f7a\n\n- **WHEN** the person chooses Pin in a note's menu or presses the pin shortcut\n- **THEN** the note is marked as pinned\n\n### Requirement: Unpin a note\nVerification-ID: req.notes.3c4d5e6f7a8b\n\nThe app SHALL let a person unpin a pinned note.\n\n#### Scenario: Unpin a pinned note\nVerification-ID: scn.notes.4d5e6f7a8b9c\n\n- **WHEN** the person chooses Unpin in a pinned note's menu\n- **THEN** the note is no longer marked as pinned\n\n### Requirement: Keep pinned notes first\nVerification-ID: req.notes.5e6f7a8b9c0d\n\nThe app SHALL list pinned notes before the other notes, the most recently pinned first.\n\n#### Scenario: List a pinned note first\nVerification-ID: scn.notes.6f7a8b9c0d1e\n\n- **WHEN** a list holds two notes and the second is pinned\n- **THEN** the pinned note is listed first\n\n### Requirement: Limit pinned notes\nVerification-ID: req.notes.7a8b9c0d1e2f\n\nThe app SHALL refuse to pin more than three notes.\n\n#### Scenario: Refuse a fourth pin\nVerification-ID: scn.notes.8b9c0d1e2f3a\n\n- **WHEN** three notes are pinned and the person pins a fourth\n- **THEN** the fourth note stays unpinned and the app says why\n\n### Requirement: Show the pin count\nVerification-ID: req.notes.9c0d1e2f3a4b\n\nThe app SHALL show how many notes are pinned.\n\n#### Scenario: Count pinned notes\nVerification-ID: scn.notes.0d1e2f3a4b5c\n\n- **WHEN** two notes are pinned\n- **THEN** the list header shows 2 pinned\n"
+      },
+      {
+        "kind": "design",
+        "path": "openspec/changes/pin-notes/design.md",
+        "presence": "present",
+        "format": "markdown",
+        "digest": "sha256:18e56b71de26a571979284c670333c01ac11a233e7ef4b186861a1e60bef8fe8",
+        "text": "## Decisions\n\n### Store the pin on the note\n\nA pinned note carries the time it was pinned; the list sorts by it.\n"
+      },
+      {
+        "kind": "tasks",
+        "path": "openspec/changes/pin-notes/tasks.md",
+        "presence": "present",
+        "format": "markdown",
+        "digest": "sha256:703a413c215c82858971ed71a05bcfda4b89d37ae9efeba99403b4901c0b7722",
+        "text": "## 1. Pins\n\n- [ ] 1.1 Pin and unpin a note and verify the note tests pass\n- [ ] 1.2 Order, limit, and count pinned notes and verify the list tests pass\n"
+      },
+      {
+        "kind": "verification-plan",
+        "path": "openspec/changes/pin-notes/linkage-plan.json",
+        "presence": "present",
+        "format": "json",
+        "digest": "sha256:a6471347c082430567c9805be95f9c19ceceb16f6630f7d1d76f82fe7e4edb11"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "req.notes.1a2b3c4d5e6f",
+        "title": "Pin a note",
+        "text": "The app SHALL let a person pin a note.",
+        "source": {
+          "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+          "line": 4
+        },
+        "sourceRange": {
+          "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+          "startLine": 4,
+          "endLine": 13
+        },
+        "scenarios": [
+          {
+            "id": "scn.notes.2b3c4d5e6f7a",
+            "title": "Pin a note from its menu",
+            "text": "- **WHEN** the person chooses Pin in a note's menu or presses the pin shortcut\n- **THEN** the note is marked as pinned",
+            "steps": [
+              {
+                "keyword": "WHEN",
+                "text": "the person chooses Pin in a note's menu or presses the pin shortcut"
+              },
+              {
+                "keyword": "THEN",
+                "text": "the note is marked as pinned"
+              }
+            ],
+            "source": {
+              "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+              "line": 9
+            },
+            "sourceRange": {
+              "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+              "startLine": 9,
+              "endLine": 13
+            },
+            "requirementId": "req.notes.1a2b3c4d5e6f",
+            "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+            "evidenceIds": [
+              "scn.notes.2b3c4d5e6f7a.unit"
+            ]
+          }
+        ],
+        "statement": {
+          "digest": "sha256:a4bd5ac978dcffe343cb0f5e58a09b2f359f73a3f71a41a6e569eb5367417792",
+          "state": "pending",
+          "history": [
+            {
+              "id": "sha256:97115f8575b58a436fa71c77aef31247b7f25d5d418201c2b19ebe694df5b599",
+              "outcome": "rejected",
+              "reviewer": "Fixture Reviewer",
+              "date": "2026-10-06",
+              "via": "ui",
+              "reason": "Say how a note without a menu is pinned."
+            }
+          ]
+        }
+      },
+      {
+        "id": "req.notes.3c4d5e6f7a8b",
+        "title": "Unpin a note",
+        "text": "The app SHALL let a person unpin a pinned note.",
+        "source": {
+          "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+          "line": 15
+        },
+        "sourceRange": {
+          "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+          "startLine": 15,
+          "endLine": 24
+        },
+        "scenarios": [
+          {
+            "id": "scn.notes.4d5e6f7a8b9c",
+            "title": "Unpin a pinned note",
+            "text": "- **WHEN** the person chooses Unpin in a pinned note's menu\n- **THEN** the note is no longer marked as pinned",
+            "steps": [
+              {
+                "keyword": "WHEN",
+                "text": "the person chooses Unpin in a pinned note's menu"
+              },
+              {
+                "keyword": "THEN",
+                "text": "the note is no longer marked as pinned"
+              }
+            ],
+            "source": {
+              "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+              "line": 20
+            },
+            "sourceRange": {
+              "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+              "startLine": 20,
+              "endLine": 24
+            },
+            "requirementId": "req.notes.3c4d5e6f7a8b",
+            "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+            "evidenceIds": [
+              "scn.notes.4d5e6f7a8b9c.unit"
+            ]
+          }
+        ],
+        "statement": {
+          "digest": "sha256:e3485019887fda9ef18dce71054ef0b538593a8648a8905d95c9d863cf8aef97",
+          "state": "approved",
+          "decision": {
+            "id": "sha256:97115f8575b58a436fa71c77aef31247b7f25d5d418201c2b19ebe694df5b599",
+            "outcome": "approved",
+            "reviewer": "Fixture Reviewer",
+            "date": "2026-10-06",
+            "via": "ui"
+          }
+        }
+      },
+      {
+        "id": "req.notes.5e6f7a8b9c0d",
+        "title": "Keep pinned notes first",
+        "text": "The app SHALL list pinned notes before the other notes, the most recently pinned first.",
+        "source": {
+          "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+          "line": 26
+        },
+        "sourceRange": {
+          "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+          "startLine": 26,
+          "endLine": 35
+        },
+        "scenarios": [
+          {
+            "id": "scn.notes.6f7a8b9c0d1e",
+            "title": "List a pinned note first",
+            "text": "- **WHEN** a list holds two notes and the second is pinned\n- **THEN** the pinned note is listed first",
+            "steps": [
+              {
+                "keyword": "WHEN",
+                "text": "a list holds two notes and the second is pinned"
+              },
+              {
+                "keyword": "THEN",
+                "text": "the pinned note is listed first"
+              }
+            ],
+            "source": {
+              "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+              "line": 31
+            },
+            "sourceRange": {
+              "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+              "startLine": 31,
+              "endLine": 35
+            },
+            "requirementId": "req.notes.5e6f7a8b9c0d",
+            "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+            "evidenceIds": [
+              "scn.notes.6f7a8b9c0d1e.unit"
+            ]
+          }
+        ],
+        "statement": {
+          "digest": "sha256:b286872ecc85146da04200dbcaa02e72ac46d27bd3b47f37c245746b57d699c1",
+          "state": "stale",
+          "decision": {
+            "id": "sha256:97115f8575b58a436fa71c77aef31247b7f25d5d418201c2b19ebe694df5b599",
+            "outcome": "approved",
+            "reviewer": "Fixture Reviewer",
+            "date": "2026-10-06",
+            "via": "ui"
+          },
+          "approvedAs": {
+            "title": "Keep pinned notes first",
+            "text": "The app SHALL list pinned notes before the other notes."
+          }
+        }
+      },
+      {
+        "id": "req.notes.7a8b9c0d1e2f",
+        "title": "Limit pinned notes",
+        "text": "The app SHALL refuse to pin more than three notes.",
+        "source": {
+          "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+          "line": 37
+        },
+        "sourceRange": {
+          "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+          "startLine": 37,
+          "endLine": 46
+        },
+        "scenarios": [
+          {
+            "id": "scn.notes.8b9c0d1e2f3a",
+            "title": "Refuse a fourth pin",
+            "text": "- **WHEN** three notes are pinned and the person pins a fourth\n- **THEN** the fourth note stays unpinned and the app says why",
+            "steps": [
+              {
+                "keyword": "WHEN",
+                "text": "three notes are pinned and the person pins a fourth"
+              },
+              {
+                "keyword": "THEN",
+                "text": "the fourth note stays unpinned and the app says why"
+              }
+            ],
+            "source": {
+              "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+              "line": 42
+            },
+            "sourceRange": {
+              "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+              "startLine": 42,
+              "endLine": 46
+            },
+            "requirementId": "req.notes.7a8b9c0d1e2f",
+            "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+            "evidenceIds": [
+              "scn.notes.8b9c0d1e2f3a.unit"
+            ]
+          }
+        ],
+        "statement": {
+          "digest": "sha256:e28203892b9670b62fcfd1f62393b7248be1bac0dadebf81d3b1b870cdfdc1b5",
+          "state": "rejected",
+          "decision": {
+            "id": "sha256:97115f8575b58a436fa71c77aef31247b7f25d5d418201c2b19ebe694df5b599",
+            "outcome": "rejected",
+            "reviewer": "Fixture Reviewer",
+            "date": "2026-10-06",
+            "via": "ui",
+            "reason": "Explain why the limit is three, or make it a setting."
+          }
+        }
+      },
+      {
+        "id": "req.notes.9c0d1e2f3a4b",
+        "title": "Show the pin count",
+        "text": "The app SHALL show how many notes are pinned.",
+        "source": {
+          "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+          "line": 48
+        },
+        "sourceRange": {
+          "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+          "startLine": 48,
+          "endLine": 57
+        },
+        "scenarios": [
+          {
+            "id": "scn.notes.0d1e2f3a4b5c",
+            "title": "Count pinned notes",
+            "text": "- **WHEN** two notes are pinned\n- **THEN** the list header shows 2 pinned",
+            "steps": [
+              {
+                "keyword": "WHEN",
+                "text": "two notes are pinned"
+              },
+              {
+                "keyword": "THEN",
+                "text": "the list header shows 2 pinned"
+              }
+            ],
+            "source": {
+              "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+              "line": 53
+            },
+            "sourceRange": {
+              "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+              "startLine": 53,
+              "endLine": 57
+            },
+            "requirementId": "req.notes.9c0d1e2f3a4b",
+            "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+            "evidenceIds": [
+              "scn.notes.0d1e2f3a4b5c.unit"
+            ]
+          }
+        ],
+        "statement": {
+          "digest": "sha256:7aca48cb8f24557db8b13c581c9c3fb6fb1c523a625ba2fef34d70aa9fddf096",
+          "state": "test-plan-approved"
+        }
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "scn.notes.2b3c4d5e6f7a",
+        "title": "Pin a note from its menu",
+        "text": "- **WHEN** the person chooses Pin in a note's menu or presses the pin shortcut\n- **THEN** the note is marked as pinned",
+        "steps": [
+          {
+            "keyword": "WHEN",
+            "text": "the person chooses Pin in a note's menu or presses the pin shortcut"
+          },
+          {
+            "keyword": "THEN",
+            "text": "the note is marked as pinned"
+          }
+        ],
+        "source": {
+          "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+          "line": 9
+        },
+        "sourceRange": {
+          "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+          "startLine": 9,
+          "endLine": 13
+        },
+        "requirementId": "req.notes.1a2b3c4d5e6f",
+        "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+        "evidenceIds": [
+          "scn.notes.2b3c4d5e6f7a.unit"
+        ]
+      },
+      {
+        "id": "scn.notes.4d5e6f7a8b9c",
+        "title": "Unpin a pinned note",
+        "text": "- **WHEN** the person chooses Unpin in a pinned note's menu\n- **THEN** the note is no longer marked as pinned",
+        "steps": [
+          {
+            "keyword": "WHEN",
+            "text": "the person chooses Unpin in a pinned note's menu"
+          },
+          {
+            "keyword": "THEN",
+            "text": "the note is no longer marked as pinned"
+          }
+        ],
+        "source": {
+          "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+          "line": 20
+        },
+        "sourceRange": {
+          "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+          "startLine": 20,
+          "endLine": 24
+        },
+        "requirementId": "req.notes.3c4d5e6f7a8b",
+        "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+        "evidenceIds": [
+          "scn.notes.4d5e6f7a8b9c.unit"
+        ]
+      },
+      {
+        "id": "scn.notes.6f7a8b9c0d1e",
+        "title": "List a pinned note first",
+        "text": "- **WHEN** a list holds two notes and the second is pinned\n- **THEN** the pinned note is listed first",
+        "steps": [
+          {
+            "keyword": "WHEN",
+            "text": "a list holds two notes and the second is pinned"
+          },
+          {
+            "keyword": "THEN",
+            "text": "the pinned note is listed first"
+          }
+        ],
+        "source": {
+          "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+          "line": 31
+        },
+        "sourceRange": {
+          "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+          "startLine": 31,
+          "endLine": 35
+        },
+        "requirementId": "req.notes.5e6f7a8b9c0d",
+        "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+        "evidenceIds": [
+          "scn.notes.6f7a8b9c0d1e.unit"
+        ]
+      },
+      {
+        "id": "scn.notes.8b9c0d1e2f3a",
+        "title": "Refuse a fourth pin",
+        "text": "- **WHEN** three notes are pinned and the person pins a fourth\n- **THEN** the fourth note stays unpinned and the app says why",
+        "steps": [
+          {
+            "keyword": "WHEN",
+            "text": "three notes are pinned and the person pins a fourth"
+          },
+          {
+            "keyword": "THEN",
+            "text": "the fourth note stays unpinned and the app says why"
+          }
+        ],
+        "source": {
+          "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+          "line": 42
+        },
+        "sourceRange": {
+          "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+          "startLine": 42,
+          "endLine": 46
+        },
+        "requirementId": "req.notes.7a8b9c0d1e2f",
+        "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+        "evidenceIds": [
+          "scn.notes.8b9c0d1e2f3a.unit"
+        ]
+      },
+      {
+        "id": "scn.notes.0d1e2f3a4b5c",
+        "title": "Count pinned notes",
+        "text": "- **WHEN** two notes are pinned\n- **THEN** the list header shows 2 pinned",
+        "steps": [
+          {
+            "keyword": "WHEN",
+            "text": "two notes are pinned"
+          },
+          {
+            "keyword": "THEN",
+            "text": "the list header shows 2 pinned"
+          }
+        ],
+        "source": {
+          "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+          "line": 53
+        },
+        "sourceRange": {
+          "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+          "startLine": 53,
+          "endLine": 57
+        },
+        "requirementId": "req.notes.9c0d1e2f3a4b",
+        "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+        "evidenceIds": [
+          "scn.notes.0d1e2f3a4b5c.unit"
+        ]
+      }
+    ],
+    "entries": [
+      {
+        "evidenceId": "scn.notes.2b3c4d5e6f7a.unit",
+        "scenarioId": "scn.notes.2b3c4d5e6f7a",
+        "requirementId": "req.notes.1a2b3c4d5e6f",
+        "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+        "level": "unit",
+        "rationale": "Marking a note is pure state logic.",
+        "placement": "tests/pin.test.ts",
+        "approval": "unapproved",
+        "suggestion": true
+      },
+      {
+        "evidenceId": "scn.notes.4d5e6f7a8b9c.unit",
+        "scenarioId": "scn.notes.4d5e6f7a8b9c",
+        "requirementId": "req.notes.3c4d5e6f7a8b",
+        "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+        "level": "unit",
+        "rationale": "Clearing the mark is pure state logic.",
+        "placement": "tests/pin.test.ts",
+        "approval": "approved",
+        "suggestion": false,
+        "approvalRecord": {
+          "approver": "Fixture Reviewer",
+          "date": "2026-10-06",
+          "digest": "sha256:2979cb5d169565f0df80256b4a5f555ea543cfcb2144f22260c14f97afc0aa6c",
+          "via": "ui",
+          "revision": "2f97f65e5a10b52ee26e11092a32c933a1e1db40",
+          "decision": "sha256:97115f8575b58a436fa71c77aef31247b7f25d5d418201c2b19ebe694df5b599",
+          "statementDigest": "sha256:e3485019887fda9ef18dce71054ef0b538593a8648a8905d95c9d863cf8aef97"
+        }
+      },
+      {
+        "evidenceId": "scn.notes.6f7a8b9c0d1e.unit",
+        "scenarioId": "scn.notes.6f7a8b9c0d1e",
+        "requirementId": "req.notes.5e6f7a8b9c0d",
+        "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+        "level": "unit",
+        "rationale": "Sorting is pure logic over the stored pins.",
+        "placement": "tests/list.test.ts",
+        "approval": "stale",
+        "suggestion": true,
+        "approvalRecord": {
+          "approver": "Fixture Reviewer",
+          "date": "2026-10-06",
+          "digest": "sha256:cf8c6fa39c93d021b92dcf26748f14a6606caa5b01700809af085b10036534fc",
+          "via": "ui",
+          "revision": "2f97f65e5a10b52ee26e11092a32c933a1e1db40",
+          "decision": "sha256:97115f8575b58a436fa71c77aef31247b7f25d5d418201c2b19ebe694df5b599",
+          "statementDigest": "sha256:6a86b020ecb11819ebb781bacee83000f00f8e5f91ade695aa949fda5d447638"
+        },
+        "approvedAs": {
+          "decision": "sha256:97115f8575b58a436fa71c77aef31247b7f25d5d418201c2b19ebe694df5b599",
+          "level": "unit",
+          "rationale": "Sorting is pure logic over the stored pins.",
+          "scenarioText": "List a pinned note first - **WHEN** a list holds two notes and the second is pinned - **THEN** the pinned note is listed first"
+        }
+      },
+      {
+        "evidenceId": "scn.notes.8b9c0d1e2f3a.unit",
+        "scenarioId": "scn.notes.8b9c0d1e2f3a",
+        "requirementId": "req.notes.7a8b9c0d1e2f",
+        "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+        "level": "unit",
+        "rationale": "The limit is a pure check before the pin is stored.",
+        "placement": "tests/pin.test.ts",
+        "approval": "unapproved",
+        "suggestion": true
+      },
+      {
+        "evidenceId": "scn.notes.0d1e2f3a4b5c.unit",
+        "scenarioId": "scn.notes.0d1e2f3a4b5c",
+        "requirementId": "req.notes.9c0d1e2f3a4b",
+        "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+        "level": "unit",
+        "rationale": "Counting pins is pure logic over the list.",
+        "placement": "tests/list.test.ts",
+        "approval": "approved",
+        "suggestion": false,
+        "approvalRecord": {
+          "approver": "Fixture Reviewer",
+          "date": "2026-10-06",
+          "digest": "sha256:6def60f1dad3b243a513557405b8a9106fccb258acd06d80fd38ae6bdd26ee2f",
+          "via": "ui",
+          "revision": "2f97f65e5a10b52ee26e11092a32c933a1e1db40",
+          "decision": "sha256:bd702fa1f41059cb15df9d52f21bae0ac8b806189f45f2daf1c08fbb6092fc1f"
+        }
+      }
+    ]
+  },
+  "specChanges": [
+    {
+      "capability": "notes",
+      "requirements": [
+        {
+          "id": "req.notes.1a2b3c4d5e6f",
+          "title": "Pin a note",
+          "kind": "added",
+          "after": "### Requirement: Pin a note\n\nThe app SHALL let a person pin a note.\n\n#### Scenario: Pin a note from its menu\n\n- **WHEN** the person chooses Pin in a note's menu or presses the pin shortcut\n- **THEN** the note is marked as pinned"
+        },
+        {
+          "id": "req.notes.3c4d5e6f7a8b",
+          "title": "Unpin a note",
+          "kind": "added",
+          "after": "### Requirement: Unpin a note\n\nThe app SHALL let a person unpin a pinned note.\n\n#### Scenario: Unpin a pinned note\n\n- **WHEN** the person chooses Unpin in a pinned note's menu\n- **THEN** the note is no longer marked as pinned"
+        },
+        {
+          "id": "req.notes.5e6f7a8b9c0d",
+          "title": "Keep pinned notes first",
+          "kind": "added",
+          "after": "### Requirement: Keep pinned notes first\n\nThe app SHALL list pinned notes before the other notes, the most recently pinned first.\n\n#### Scenario: List a pinned note first\n\n- **WHEN** a list holds two notes and the second is pinned\n- **THEN** the pinned note is listed first"
+        },
+        {
+          "id": "req.notes.7a8b9c0d1e2f",
+          "title": "Limit pinned notes",
+          "kind": "added",
+          "after": "### Requirement: Limit pinned notes\n\nThe app SHALL refuse to pin more than three notes.\n\n#### Scenario: Refuse a fourth pin\n\n- **WHEN** three notes are pinned and the person pins a fourth\n- **THEN** the fourth note stays unpinned and the app says why"
+        },
+        {
+          "id": "req.notes.9c0d1e2f3a4b",
+          "title": "Show the pin count",
+          "kind": "added",
+          "after": "### Requirement: Show the pin count\n\nThe app SHALL show how many notes are pinned.\n\n#### Scenario: Count pinned notes\n\n- **WHEN** two notes are pinned\n- **THEN** the list header shows 2 pinned"
+        }
+      ]
+    }
+  ],
+  "attention": [
+    {
+      "class": "staleness",
+      "code": "plan-approval-stale",
+      "reason": "The approval of scn.notes.6f7a8b9c0d1e.unit no longer matches the entry or its scenario",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.notes.6f7a8b9c0d1e.unit",
+        "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+        "requirementId": "req.notes.5e6f7a8b9c0d",
+        "scenarioId": "scn.notes.6f7a8b9c0d1e"
+      }
+    },
+    {
+      "class": "pending-decision",
+      "code": "human-review-pending",
+      "reason": "No reviewer has signed off on this review yet",
+      "target": {
+        "kind": "change",
+        "id": "pin-notes"
+      }
+    },
+    {
+      "class": "suggestion",
+      "code": "evidence-suggested",
+      "reason": "Proposed unit evidence scn.notes.2b3c4d5e6f7a.unit awaits explicit plan approval",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.notes.2b3c4d5e6f7a.unit",
+        "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+        "requirementId": "req.notes.1a2b3c4d5e6f",
+        "scenarioId": "scn.notes.2b3c4d5e6f7a"
+      }
+    },
+    {
+      "class": "suggestion",
+      "code": "evidence-suggested",
+      "reason": "Proposed unit evidence scn.notes.8b9c0d1e2f3a.unit awaits explicit plan approval",
+      "target": {
+        "kind": "evidence",
+        "id": "scn.notes.8b9c0d1e2f3a.unit",
+        "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+        "requirementId": "req.notes.7a8b9c0d1e2f",
+        "scenarioId": "scn.notes.8b9c0d1e2f3a"
+      }
+    }
+  ],
+  "attentionTotal": 4,
+  "humanReview": {
+    "status": "not-reviewed"
+  },
+  "actions": [
+    {
+      "kind": "approve-plan",
+      "scope": {
+        "kind": "change",
+        "id": "pin-notes"
+      },
+      "evidenceIds": [
+        "scn.notes.2b3c4d5e6f7a.unit",
+        "scn.notes.6f7a8b9c0d1e.unit",
+        "scn.notes.8b9c0d1e2f3a.unit"
+      ]
+    },
+    {
+      "kind": "record-review",
+      "scope": {
+        "kind": "change",
+        "id": "pin-notes"
+      },
+      "decisions": [
+        "approved",
+        "changes-requested"
+      ]
+    }
+  ]
+}

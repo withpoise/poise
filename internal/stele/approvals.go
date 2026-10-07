@@ -52,6 +52,22 @@ type AuditDecision struct {
 	Rejected   int             `json:"rejected"`
 	Skipped    int             `json:"skipped"`
 	Entries    []AuditEntry    `json:"entries"`
+	// Statements are a joint decision's statements with their state now; an
+	// evidence-only decision has none.
+	Statements []AuditStatement `json:"statements,omitempty"`
+}
+
+// AuditStatement is one statement of a joint decision: the requirement, the
+// outcome, the statement digest decided, the title, a rejection's reason, and
+// its state now: current while the requirement's statement digest still
+// matches, stale after it changed, or removed.
+type AuditStatement struct {
+	RequirementID string `json:"requirementId"`
+	Outcome       string `json:"outcome"`
+	Digest        string `json:"digest"`
+	Title         string `json:"title"`
+	Reason        string `json:"reason,omitempty"`
+	State         string `json:"state"`
 }
 
 // AuditProof is the proof a decision carries and whether it verifies against
@@ -218,7 +234,30 @@ func auditDecision(
 		}
 		result.Entries = append(result.Entries, AuditEntry{ID: decided.ID, Outcome: decided.Outcome, State: state})
 	}
+	result.Statements = auditStatements(loaded, decision)
 	return result
+}
+
+// auditStatements states each statement of a joint decision now.
+//
+// @implements req.statementapproval.33508610226e
+func auditStatements(loaded approvalDocuments, decision PlanDecision) []AuditStatement {
+	if len(decision.Statements) == 0 {
+		return nil
+	}
+	evidence := approvalEvidence(loaded)
+	statements := make([]AuditStatement, 0, len(decision.Statements))
+	for _, decided := range decision.Statements {
+		state := "removed"
+		if requirement, known := loaded.requirements[decided.RequirementID]; known {
+			state = choose(statementDigest(requirement, evidence) == decided.Digest, "current", "stale")
+		}
+		statements = append(statements, AuditStatement{
+			RequirementID: decided.RequirementID, Outcome: decided.Outcome, Digest: decided.Digest,
+			Title: decided.Title, Reason: decided.Reason, State: state,
+		})
+	}
+	return statements
 }
 
 // auditProof states the proof a decision carries against the keys pinned now:
@@ -317,7 +356,7 @@ func decidedUIState(ui *uiModel, decision PlanDecision, decided DecidedEntry, la
 // @implements req.approvalpolicy.3b7dfa683de5
 func approvalCurrency(scenario Scenario, entry EvidenceEntry) string {
 	switch {
-	case entry.Approval.Digest != evidenceDigest(scenario, entry):
+	case entry.Approval.Digest != evidenceDigest(scenario, entry), statementMoved(entry):
 		return "stale"
 	case entry.policyNotMet != "":
 		return "not-met"
@@ -459,6 +498,7 @@ func renderApprovalAudit(output io.Writer, audit ApprovalAuditV1) {
 		if decision.Note != "" {
 			_, _ = fmt.Fprintf(output, "  Note: %s\n", decision.Note)
 		}
+		renderAuditStatements(output, decision)
 		for _, entry := range decision.Entries {
 			_, _ = fmt.Fprintf(output, "  %-9s %s  %s\n", entry.Outcome, entry.ID, entry.State)
 		}
@@ -473,6 +513,18 @@ func renderApprovalAudit(output io.Writer, audit ApprovalAuditV1) {
 		}
 		_, _ = fmt.Fprintf(output, "%s  %s  via %s\n  %s\n", group.Date, group.Approver, group.Via,
 			strings.Join(ids, "\n  "))
+	}
+}
+
+// renderAuditStatements prints a joint decision's statements with their
+// state now and a rejection's reason.
+func renderAuditStatements(output io.Writer, decision AuditDecision) {
+	for _, statement := range decision.Statements {
+		_, _ = fmt.Fprintf(output, "  statement %s %s  %s  %s\n", statement.Outcome, statement.RequirementID,
+			statement.State, statement.Title)
+		if statement.Reason != "" {
+			_, _ = fmt.Fprintf(output, "    Reason: %s\n", statement.Reason)
+		}
 	}
 }
 

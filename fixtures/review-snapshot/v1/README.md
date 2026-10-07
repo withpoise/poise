@@ -2,7 +2,8 @@
 
 These snapshots are composed by Stele's real review composer from the committed
 `projects/checkout`, `projects/checkout-ui`, `projects/share`,
-`projects/revise`, and `projects/sources` fixture projects, as `fixture.json` scripts them. They are the shared contract between open Stele and
+`projects/revise`, `projects/sources`, and `projects/statements` fixture
+projects, as `fixture.json` scripts them. They are the shared contract between open Stele and
 every review renderer, and they ship in the `@jensvansteen/stele-spec` package.
 
 - `plan-change.json`, `plan-scenario.json`: plan-phase reviews of the change and
@@ -38,6 +39,15 @@ every review renderer, and they ship in the `@jensvansteen/stele-spec` package.
   entries with excerpts,
   the drifted one with its observed excerpt, and their attention holds a
   `source-drift` and a `source-unresolved` item.
+
+- `plan-statements.json`: the plan-phase review of `pin-notes`, whose five
+  requirements carry every `statement` state, decided through the joint
+  decision service: one `pending` after a rejection and a later scenario edit,
+  with the rejection and its reason in `history`; one `approved` together with
+  its evidence; one `stale`, approved together and then reworded, with the
+  approved title and wording in `approvedAs`; one `rejected` with its reason;
+  and one `test-plan-approved` by an evidence-only approval. Every plan
+  snapshot carries `statement` on each requirement planned as evidence.
 
 Regenerate with `go run ./tools/reviewfixtures`, check with
 `go run ./tools/reviewfixtures --check`, and prepare the fixture project for a
