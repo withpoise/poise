@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "20261006T112426.095Z-2ff854a498cc",
+  "at": "2026-10-06T11:24:26.095Z",
+  "kind": "plan.approved",
+  "change": "repository-plans",
+  "actor": {
+    "via": "ui",
+    "name": "jensvansteen"
+  },
+  "digest": "sha256:3850afdf2049af7a45c15f99d911ba36edffdbc504430b64b63e80a008b58282",
+  "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+  "data": {
+    "decision": "sha256:ea0bdd45473bb9fb547d4c62d8d6a47867a46b175aadcc1b97cd5c1689660209",
+    "approved": [
+      "scn.repositoryplans.0f6a4f232f21.integration",
+      "scn.repositoryplans.10e5ae5b4f70.e2e",
+      "scn.repositoryplans.2290156c27bd.integration",
+      "scn.repositoryplans.4665995ae966.integration",
+      "scn.repositoryplans.55045dd15420.integration",
+      "scn.repositoryplans.5614bf82f9b7.integration",
+      "scn.repositoryplans.56b808b0e140.unit",
+      "scn.repositoryplans.7388777bcf4d.integration",
+      "scn.repositoryplans.76236f9276e4.unit",
+      "scn.repositoryplans.7fb45ae99a6b.integration",
+      "scn.repositoryplans.81be662dd106.integration",
+      "scn.repositoryplans.ac76a087876c.unit",
+      "scn.repositoryplans.c3af32de5082.unit",
+      "scn.repositoryplans.d86a11f239b3.integration",
+      "scn.repositoryplans.e04e0679b049.unit",
+      "scn.repositoryplans.f3d7c23bd3a3.integration",
+      "scn.repositoryplans.fac93118fa23.integration",
+      "scn.repositoryplans.fbf3076bce4c.integration"
+    ],
+    "startImplementation": false
+  }
+}
