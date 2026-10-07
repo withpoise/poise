@@ -41,9 +41,13 @@ var outsideCompositions = map[string]string{
 	"annotation.go": "command", "annotations.go": "command", "anchors.go": "command",
 	"events.go": "event feed, which no snapshot reads", "github_checks.go": "command",
 	"github_cli.go": "command", "decide_cli.go": "command", "github_comments.go": "command",
-	"github_labels.go":          "command",
-	"reviewer_notes.go":         "reviewer annotations, which no snapshot reads",
-	"reviewer_notes_resolve.go": "reviewer annotations, which no snapshot reads",
+	"github_labels.go":              "command",
+	"reviewer_notes.go":             "reviewer annotations, which no snapshot reads",
+	"reviewer_notes_resolve.go":     "reviewer annotations, which no snapshot reads",
+	"repository_plans.go":           "the repository plan catalog, which no snapshot reads",
+	"repository_plans_commit.go":    "the repository plan catalog, which no snapshot reads",
+	"repository_plans_github.go":    "the repository plan catalog, which no snapshot reads",
+	"repository_plans_worktrees.go": "the repository plan catalog, which no snapshot reads",
 }
 
 // throughTheLayer are the functions that reach the disk on behalf of the
