@@ -2,8 +2,6 @@ package stele
 
 import (
 	"fmt"
-	"path/filepath"
-	"strings"
 )
 
 // Lifecycle stages of an active change, in ladder order.
@@ -136,20 +134,7 @@ func (composition *projectComposition) planProblem(id string) string {
 // changeTasks counts the checked and unchecked task checkboxes of a change's
 // tasks, the lines OpenSpec's apply phase tracks.
 func (composition *projectComposition) changeTasks(id string) ProjectTasks {
-	path := filepath.Join(composition.root, "openspec", "changes", id, "tasks.md")
-	content, _ := composition.files.readFile(path)
-	var tasks ProjectTasks
-	for line := range strings.SplitSeq(string(content), "\n") {
-		trimmed := strings.TrimSpace(line)
-		switch {
-		case strings.HasPrefix(trimmed, "- [x]"), strings.HasPrefix(trimmed, "- [X]"):
-			tasks.Done++
-			tasks.Total++
-		case strings.HasPrefix(trimmed, "- [ ]"):
-			tasks.Total++
-		}
-	}
-	return tasks
+	return countChangeTasks(composition.files, composition.root, id)
 }
 
 func unreadableChange(change ProjectChange, reason string) ProjectChange {
@@ -174,17 +159,29 @@ func reviewCounts(review ReviewSnapshotV1) ProjectChangeCounts {
 func planApprovalOf(review ReviewSnapshotV1) ProjectPlanApproval {
 	var approval ProjectPlanApproval
 	for _, evidence := range reviewEvidenceOf(review) {
-		switch evidence.Approval {
-		case "approved":
-			approval.Approved++
-		case "stale":
-			approval.Stale++
-		case "unapproved":
-		default:
-			continue
-		}
-		approval.Total++
+		countApproval(&approval, evidence.Approval)
 	}
+	settleApprovalStatus(&approval)
+	return approval
+}
+
+// countApproval counts one planned evidence entry by its approval state; an
+// entry without a state is not counted.
+func countApproval(approval *ProjectPlanApproval, state string) {
+	switch state {
+	case "approved":
+		approval.Approved++
+	case "stale":
+		approval.Stale++
+	case "unapproved":
+	default:
+		return
+	}
+	approval.Total++
+}
+
+// settleApprovalStatus sets the status the counts of a plan give.
+func settleApprovalStatus(approval *ProjectPlanApproval) {
 	switch {
 	case approval.Approved == approval.Total:
 		approval.Status = "approved"
@@ -193,7 +190,6 @@ func planApprovalOf(review ReviewSnapshotV1) ProjectPlanApproval {
 	default:
 		approval.Status = "unapproved"
 	}
-	return approval
 }
 
 // anchoredReview reports whether any requirement or evidence of a change
