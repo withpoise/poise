@@ -168,6 +168,10 @@ type EvidenceApproval struct {
 	// Decision is the ID of the recorded decision that approved the entry,
 	// in the approval log beside the plan; empty for earlier approvals.
 	Decision string `json:"decision,omitempty"`
+	// StatementDigest is the statement digest of the entry's requirement when
+	// a joint decision approved the entry together with its requirement;
+	// empty for an evidence-only approval.
+	StatementDigest string `json:"statementDigest,omitempty"`
 }
 
 // EvidenceEntry is one planned kind of evidence for a scenario.
@@ -186,6 +190,10 @@ type EvidenceEntry struct {
 	// policyNotMet is why the approval policy no longer allows the entry's
 	// approval, empty while it does; such an entry counts as unapproved.
 	policyNotMet string
+	// statement is the current statement digest of the entry's requirement,
+	// set when the plan is read with its specifications; an approval that
+	// carries another statement digest is stale.
+	statement string
 }
 
 // ScenarioEvidence lists the planned evidence of one scenario in a v2 plan.

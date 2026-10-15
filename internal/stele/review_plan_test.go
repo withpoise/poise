@@ -2,6 +2,7 @@ package stele
 
 import (
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -467,5 +468,137 @@ func TestPlanReviewKeepsAHistoricalDesignTableAsProse(t *testing.T) {
 	}
 	if holders != 1 || strings.Count(mustCanonical(t, snapshot), "integration") != 1 {
 		t.Fatalf("the table leaked beyond the design text (%d holders)", holders)
+	}
+}
+
+// fiveStatementSpec has five requirements, each with one scenario.
+func fiveStatementSpec(wordings [5]string) string {
+	var spec strings.Builder
+	spec.WriteString("<!-- stele: spec v1 -->\n## ADDED Requirements\n")
+	for index, wording := range wordings {
+		number := index + 1
+		_, _ = fmt.Fprintf(&spec, "\n### Requirement: Rule %d\nVerification-ID: req.demo.%012x\n\n%s\n\n"+
+			"#### Scenario: Rule %d holds\nVerification-ID: scn.demo.%012x\n\n- **WHEN** case %d happens\n"+
+			"- **THEN** rule %d holds\n", number, 0xa0+number, wording, number, 0xb0+number, number, number)
+	}
+	return spec.String()
+}
+
+// @verifies scn.statementapproval.0afa99a4693b.unit
+func TestPlanReviewReportsEveryStatementState(t *testing.T) {
+	root := evidenceFixture(t)
+	wordings := [5]string{
+		"The system SHALL keep rule 1.", "The system SHALL keep rule 2.", "The system SHALL keep rule 3.",
+		"The system SHALL keep rule 4.", "The system SHALL keep rule 5.",
+	}
+	writeFixture(t, root, demoSpecPath, fiveStatementSpec(wordings))
+	requirement := func(number int) string { return fmt.Sprintf("req.demo.%012x", 0xa0+number) }
+	plan := map[string][]EvidenceEntry{}
+	for number := 1; number <= 5; number++ {
+		scenario := fmt.Sprintf("scn.demo.%012x", 0xb0+number)
+		plan[scenario] = []EvidenceEntry{entry(scenario, "unit", "Pure logic.")}
+	}
+	writeEvidencePlan(t, root, plan)
+	decide(t, root, approveTogether(requirement(2)), approveTogether(requirement(3)),
+		rejectTogether(requirement(4), "Rule 4 needs an example."))
+	if _, err := ApprovePlanEntries(PlanApprovalRequest{
+		Root: root, Review: planReviewRequest, EvidenceIDs: []string{fmt.Sprintf("scn.demo.%012x.unit", 0xb5)},
+		Approver: "Ada", Date: "2026-10-05", Via: viaCLI, ExpectedDigest: planDigest(t, root),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	wordings[2] = "The system SHALL keep rule 3 at all times."
+	writeFixture(t, root, demoSpecPath, fiveStatementSpec(wordings))
+
+	snapshot, err := ComposeReviewSnapshot(root, planReviewRequest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	states := map[string]*ReviewStatement{}
+	for _, item := range snapshot.Plan.Requirements {
+		if item.Statement == nil || !strings.HasPrefix(item.Statement.Digest, "sha256:") {
+			t.Fatalf("requirement %s statement = %#v", item.ID, item.Statement)
+		}
+		states[item.ID] = item.Statement
+	}
+	want := map[int]string{
+		1: statementPending, 2: statementApproved, 3: statementStale, 4: statementRejected,
+		5: statementTestPlanApproved,
+	}
+	for number, state := range want {
+		if states[requirement(number)].State != state {
+			t.Fatalf("rule %d is %s, want %s", number, states[requirement(number)].State, state)
+		}
+	}
+	for _, number := range []int{2, 3, 4} {
+		decision := states[requirement(number)].Decision
+		if decision == nil || decision.Reviewer != "Jens" || decision.Date != "2026-10-06" || decision.Via != viaUI {
+			t.Fatalf("rule %d decision = %#v", number, decision)
+		}
+	}
+	if states[requirement(4)].Decision.Reason != "Rule 4 needs an example." ||
+		states[requirement(2)].Decision.Reason != "" {
+		t.Fatalf("reasons = %#v, %#v", states[requirement(4)].Decision, states[requirement(2)].Decision)
+	}
+	if approvedAs := states[requirement(3)].ApprovedAs; approvedAs == nil || approvedAs.Title != "Rule 3" ||
+		approvedAs.Text != "The system SHALL keep rule 3." {
+		t.Fatalf("approved as = %#v", approvedAs)
+	}
+	if states[requirement(1)].Decision != nil || states[requirement(5)].Decision != nil ||
+		states[requirement(2)].ApprovedAs != nil {
+		t.Fatalf("pending %#v, test-plan-approved %#v", states[requirement(1)], states[requirement(5)])
+	}
+	for name, change := range map[string]func(*ReviewStatement){
+		"state":       func(statement *ReviewStatement) { statement.State = statementApproved },
+		"reason":      func(statement *ReviewStatement) { statement.Decision.Reason = "Other." },
+		"approved as": func(statement *ReviewStatement) { statement.ApprovedAs.Text = "Other." },
+		"digest":      func(statement *ReviewStatement) { statement.Digest = "sha256:other" },
+	} {
+		changed := snapshot
+		plan := *snapshot.Plan
+		plan.Requirements = slices.Clone(plan.Requirements)
+		for index := range plan.Requirements {
+			copied := *plan.Requirements[index].Statement
+			if copied.Decision != nil {
+				decision := *copied.Decision
+				copied.Decision = &decision
+			}
+			if copied.ApprovedAs != nil {
+				approvedAs := *copied.ApprovedAs
+				copied.ApprovedAs = &approvedAs
+			}
+			plan.Requirements[index].Statement = &copied
+		}
+		changed.Plan = &plan
+		target := map[string]int{"state": 0, "reason": 3, "approved as": 2, "digest": 4}[name]
+		change(plan.Requirements[target].Statement)
+		if reviewSnapshotDigest(changed) == snapshot.Digest {
+			t.Fatalf("the review digest ignores the statement %s", name)
+		}
+	}
+}
+
+// @verifies scn.statementapproval.05b7fb2118cd.unit
+func TestReopenARejectedStatementAfterItIsRevised(t *testing.T) {
+	root := threeEntryPlan(t)
+	const reason = "Say what is returned when two values were stored."
+	decide(t, root, rejectTogether(firstRequirementID, reason))
+	writeFixture(t, root, demoSpecPath, strings.Replace(evidenceSpec, "**THEN** it is returned",
+		"**THEN** the value is returned unchanged", 1))
+	state := statementOf(t, root, firstRequirementID)
+	if state.State != statementPending || state.Decision != nil || len(state.History) != 1 ||
+		state.History[0].Outcome != outcomeRejected || state.History[0].Reason != reason ||
+		state.History[0].Reviewer != "Jens" {
+		t.Fatalf("statement = %#v", state)
+	}
+	decide(t, root, approveTogether(firstRequirementID))
+	state = statementOf(t, root, firstRequirementID)
+	if state.State != statementApproved || len(state.History) != 1 || state.History[0].Reason != reason {
+		t.Fatalf("approved again = %#v", state)
+	}
+	decide(t, root, rejectTogether(firstRequirementID, "Not yet."))
+	if state := statementOf(t, root, firstRequirementID); state.State != statementRejected ||
+		len(state.History) != 2 || state.History[0].Outcome != outcomeApproved {
+		t.Fatalf("rejected again = %#v", state)
 	}
 }

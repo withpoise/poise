@@ -621,3 +621,73 @@ func TestHumanOnlyProjectReportsAgentConfirmedApprovals(t *testing.T) {
 		t.Fatalf("archived approvals were reported: %#v", found)
 	}
 }
+
+// @verifies scn.statementapproval.ebbeccb7ee72.unit
+func TestKeepAJointApprovalThroughWhitespaceAndPlacementEdits(t *testing.T) {
+	root := threeEntryPlan(t)
+	parsed, err := ParseSpecs(root, "example")
+	if err != nil {
+		t.Fatal(err)
+	}
+	requirement := parsed.Requirements[0]
+	evidence := map[string][]EvidenceEntry{}
+	for id, planned := range readEvidencePlan(t, root, changePlanPath).Scenarios {
+		evidence[id] = planned.Evidence
+	}
+	digest := statementDigest(requirement, evidence)
+	if !strings.HasPrefix(digest, "sha256:") || len(digest) != len("sha256:")+64 {
+		t.Fatalf("digest = %q", digest)
+	}
+	reordered := requirement
+	reordered.Scenarios = slices.Clone(requirement.Scenarios)
+	slices.Reverse(reordered.Scenarios)
+	reordered.Title, reordered.Text = "  Return\tvalue ", "The system SHALL\n\nreturn  the stored value.\n"
+	moved := map[string][]EvidenceEntry{}
+	for id, entries := range evidence {
+		moved[id] = slices.Clone(entries)
+		slices.Reverse(moved[id])
+		for index := range moved[id] {
+			moved[id][index].Placement = "tests/elsewhere.test.mts"
+		}
+	}
+	if statementDigest(reordered, moved) != digest {
+		t.Fatal("order, whitespace, or placement changed the statement digest")
+	}
+	for name, change := range map[string]func(*Requirement, map[string][]EvidenceEntry){
+		"title":     func(r *Requirement, _ map[string][]EvidenceEntry) { r.Title = "Return a value" },
+		"wording":   func(r *Requirement, _ map[string][]EvidenceEntry) { r.Text = firstRequirementNew },
+		"rationale": func(_ *Requirement, e map[string][]EvidenceEntry) { e[otherScenarioID][0].Rationale = "Other." },
+		"target":    func(_ *Requirement, e map[string][]EvidenceEntry) { e[otherScenarioID][0].Target = "ios" },
+		"level":     func(_ *Requirement, e map[string][]EvidenceEntry) { e[otherScenarioID][0].Level = "e2e" },
+		"removed": func(_ *Requirement, e map[string][]EvidenceEntry) {
+			e[evidenceScenarioID] = e[evidenceScenarioID][:1]
+		},
+	} {
+		changed, entries := requirement, map[string][]EvidenceEntry{}
+		for id, planned := range evidence {
+			entries[id] = slices.Clone(planned)
+		}
+		change(&changed, entries)
+		if statementDigest(changed, entries) == digest {
+			t.Fatalf("%s left the statement digest unchanged", name)
+		}
+	}
+
+	decide(t, root, approveTogether(firstRequirementID))
+	writeFixture(t, root, demoSpecPath, strings.Replace(evidenceSpec, firstRequirementOld,
+		"The system SHALL return\n\nthe stored\nvalue.", 1))
+	plan := readEvidencePlan(t, root, changePlanPath)
+	placed := plan.Scenarios[otherScenarioID].Evidence
+	placed[0].Placement = "tests/value.test.mts"
+	writeEvidencePlan(t, root, map[string][]EvidenceEntry{
+		evidenceScenarioID: plan.Scenarios[evidenceScenarioID].Evidence, otherScenarioID: placed,
+	})
+	if state := statementOf(t, root, firstRequirementID).State; state != statementApproved {
+		t.Fatalf("state = %s", state)
+	}
+	for _, found := range verifyFixture(t, root, "proposal").Diagnostics {
+		if strings.HasPrefix(found.Code, "PLAN_") {
+			t.Fatalf("finding %s %s", found.Code, found.Message)
+		}
+	}
+}

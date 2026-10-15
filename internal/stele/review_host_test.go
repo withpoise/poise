@@ -1072,3 +1072,72 @@ func TestReviewHostRefusesAnAmbiguousDecision(t *testing.T) {
 		t.Fatalf("approved entry = %d %s", response.Code, response.Body.String())
 	}
 }
+
+// @verifies scn.statementapproval.b22cfc53c0bf.unit
+func TestWorkspaceHostDecidesStatements(t *testing.T) {
+	root := twoStatementPlan(t)
+	_, page := diskWorkspaceHost(t, root)
+	shownSnapshot := func() ReviewSnapshotV1 {
+		t.Helper()
+		status, body := hostGet(t, page, "api/snapshot?change=example&phase=plan")
+		var shown ReviewSnapshotV1
+		if status != http.StatusOK || json.Unmarshal(body, &shown) != nil {
+			t.Fatalf("plan snapshot %d %s", status, body)
+		}
+		return shown
+	}
+	shown := shownSnapshot()
+	digests := map[string]string{}
+	for _, requirement := range shown.Plan.Requirements {
+		digests[requirement.ID] = requirement.Statement.Digest
+	}
+	statements := []map[string]any{
+		{"requirementId": firstRequirementID, "outcome": "approved", "statementDigest": digests[firstRequirementID]},
+		{
+			"requirementId": secondRequirementID, "outcome": "rejected",
+			"statementDigest": digests[secondRequirementID], "reason": "Say what clearing an empty store does.",
+		},
+	}
+	status, body := hostPost(t, page, "api/approve", hostAction(shown, map[string]any{
+		"statements": statements, "reviewer": "Jens",
+	}))
+	var refreshed approvalResponse
+	if status != http.StatusOK || json.Unmarshal(body, &refreshed) != nil {
+		t.Fatalf("approve %d %s", status, body)
+	}
+	states := map[string]string{}
+	for _, requirement := range refreshed.Plan.Requirements {
+		states[requirement.ID] = requirement.Statement.State
+	}
+	if states[firstRequirementID] != statementApproved || states[secondRequirementID] != statementRejected ||
+		refreshed.Digest == shown.Digest {
+		t.Fatalf("refreshed states = %v", states)
+	}
+	log := readChangeLog(t, root)
+	if len(log.Decisions) != 1 || log.Decisions[0].Via != viaUI || log.Decisions[0].Reviewer != "Jens" ||
+		len(log.Decisions[0].Statements) != 2 ||
+		log.Decisions[0].Statements[1].Reason != "Say what clearing an empty store does." {
+		t.Fatalf("log = %#v", log)
+	}
+	for _, value := range firstRequirementEntries(t, root) {
+		if value.Approval == nil || value.Approval.Via != viaUI || value.Approval.StatementDigest == "" {
+			t.Fatalf("entry %s approval = %#v", value.ID, value.Approval)
+		}
+	}
+
+	shown = shownSnapshot()
+	before := planAndLog(t, root)
+	status, body = hostPost(t, page, "api/approve", hostAction(shown, map[string]any{
+		"statements": []map[string]any{{
+			"requirementId": secondRequirementID, "outcome": "approved",
+			"statementDigest": digests[secondRequirementID],
+		}},
+		"evidenceIds": []string{secondScenarioID + ".unit"}, "reviewer": "Jens",
+	}))
+	if status != http.StatusBadRequest || workspaceErrorCode(t, body) != "bad_request" {
+		t.Fatalf("mixed request %d %s", status, body)
+	}
+	if planAndLog(t, root) != before {
+		t.Fatal("a mixed request wrote files")
+	}
+}

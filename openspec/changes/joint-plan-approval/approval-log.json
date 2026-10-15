@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:7dd62eee9f6947d54d3511750ed022a8da36a732c0cdf305da2e5286226ee12e",
+      "reviewer": "jensvansteen",
+      "date": "2026-10-06",
+      "via": "ui",
+      "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+      "scope": {
+        "kind": "change",
+        "id": "joint-plan-approval"
+      },
+      "reviewDigest": "sha256:f6408ed92ce26cbacfc874da83203d270559041a959251a67b827ce5046f1dec",
+      "entries": [
+        {
+          "id": "scn.statementapproval.05b7fb2118cd.unit",
+          "outcome": "approved",
+          "digest": "sha256:ae0144e6dee37e5937d0ce69e6dfd6428a74760e2588ea13f85a1d84a818c868",
+          "scenario": "scn.statementapproval.05b7fb2118cd",
+          "level": "unit",
+          "rationale": "Composing the review after a rejection and an edit proves the pending state and the rejection history from the log."
+        },
+        {
+          "id": "scn.statementapproval.0afa99a4693b.unit",
+          "outcome": "approved",
+          "digest": "sha256:a5ff10c3001a18fd224116b1dfdf8fb17788ce8250e09a7802e7f1a1cedf1ecd",
+          "scenario": "scn.statementapproval.0afa99a4693b",
+          "level": "unit",
+          "rationale": "Composing a plan review over a fixture with all five states proves the snapshot fields and that the digest depends on them; this also regenerates the canonical fixture."
+        },
+        {
+          "id": "scn.statementapproval.39524624b650.unit",
+          "outcome": "approved",
+          "digest": "sha256:0d44800dc50f4a43b953e69f942d3416374432d42e95b709ee90cccad32399e2",
+          "scenario": "scn.statementapproval.39524624b650",
+          "level": "unit",
+          "rationale": "The rejection record, absent approvals, derived state and absence of notes are all visible in the temporary project's files and composed review."
+        },
+        {
+          "id": "scn.statementapproval.67e188fb7556.unit",
+          "outcome": "approved",
+          "digest": "sha256:15e5a743f75dbfc3aa617092c486ca5e61756ebb337501cfeb2c9617ed7e1be3",
+          "scenario": "scn.statementapproval.67e188fb7556",
+          "level": "unit",
+          "rationale": "A fixture plan with approvals lacking a statement digest proves that rewording does not stale them and that the derived state is test-plan-approved."
+        },
+        {
+          "id": "scn.statementapproval.72063414679c.unit",
+          "outcome": "approved",
+          "digest": "sha256:b31a6206f213dfd178dd5b894b66edd0c016a61f4dcb43d60b324752d5b35752",
+          "scenario": "scn.statementapproval.72063414679c",
+          "level": "unit",
+          "rationale": "Comparing the untouched statement's plan entries and the decision record proves a selection never decides an unnamed statement."
+        },
+        {
+          "id": "scn.statementapproval.76279498bf4e.unit",
+          "outcome": "approved",
+          "digest": "sha256:abd74b41c6e04df35bdfabd1383849ca802a70e8a83d51537d480470484ff4e8",
+          "scenario": "scn.statementapproval.76279498bf4e",
+          "level": "unit",
+          "rationale": "Adding an entry to the plan file and verifying in process proves both the new unapproved entry and the stale siblings."
+        },
+        {
+          "id": "scn.statementapproval.7acba873c806.unit",
+          "outcome": "approved",
+          "digest": "sha256:35265a208e48bd273d1de2c2e91b5fc1065b9aff635f5a668d9d63c55ff0007f",
+          "scenario": "scn.statementapproval.7acba873c806",
+          "level": "unit",
+          "rationale": "Writing both kinds of decisions to two temporary logs and comparing bytes proves the version stamping without needing an older binary."
+        },
+        {
+          "id": "scn.statementapproval.902f5a932727.unit",
+          "outcome": "approved",
+          "digest": "sha256:fe8a629931486b205fd10a7ba6d0d81c3a9b04da0c9b1cc3f6606eca6407e447",
+          "scenario": "scn.statementapproval.902f5a932727",
+          "level": "unit",
+          "rationale": "An in-process evidence-only decision followed by a joint one proves rewriting approvals, retaining the earlier log decision and the state change."
+        },
+        {
+          "id": "scn.statementapproval.b05a73c73a96.unit",
+          "outcome": "approved",
+          "digest": "sha256:a8d49312da6d89972a8a5ff9f2f535d7d93c7aa828d37a4ea38b924b10c57630",
+          "scenario": "scn.statementapproval.b05a73c73a96",
+          "level": "unit",
+          "rationale": "Request validation is pure logic before any write; table cases cover mixed IDs, skips, filters, repeats and a scenario without entries."
+        },
+        {
+          "id": "scn.statementapproval.b22cfc53c0bf.unit",
+          "outcome": "approved",
+          "digest": "sha256:3449d95c48f603df39b3b91134cf0336172ab9c0100764b164dd932c79fb24d1",
+          "scenario": "scn.statementapproval.b22cfc53c0bf",
+          "level": "unit",
+          "rationale": "An in-process workspace host handler with httptest proves request mapping, provenance, the refreshed response and refusal of mixed requests without a browser."
+        },
+        {
+          "id": "scn.statementapproval.bd80dc6ef913.unit",
+          "outcome": "approved",
+          "digest": "sha256:cd6a59fb3fc387f06e8030d3b19c1b484e4a5bbcb989d0acca35c1660f502aee",
+          "scenario": "scn.statementapproval.bd80dc6ef913",
+          "level": "unit",
+          "rationale": "Approving then rejecting in process and running proposal verification in process proves withdrawal and the returned PLAN_UNAPPROVED findings."
+        },
+        {
+          "id": "scn.statementapproval.c00d5505d257.unit",
+          "outcome": "approved",
+          "digest": "sha256:94c0dfa2ae7c9d692d91cd4a6e8d73acd4aec11732d2ad1a31afa9cbd2b4abd3",
+          "scenario": "scn.statementapproval.c00d5505d257",
+          "level": "unit",
+          "rationale": "Reason validation happens before files are read; comparing plan and log bytes before and after proves nothing was written."
+        },
+        {
+          "id": "scn.statementapproval.c3221504b788.unit",
+          "outcome": "approved",
+          "digest": "sha256:364675c145420dd98c5264fe9aa8f1f821779f9c60e2a6aaa01a4a8730ed9cdc",
+          "scenario": "scn.statementapproval.c3221504b788",
+          "level": "unit",
+          "rationale": "Rewording the requirement in a temporary project and verifying in process proves the statement-digest staleness rule and the approvedAs content; the digest is pure logic."
+        },
+        {
+          "id": "scn.statementapproval.c5aac939c6b8.unit",
+          "outcome": "approved",
+          "digest": "sha256:d70fd632c9ff14e61d7ea071b95f36db5f889337d324a87d72f4fa354efcb4f9",
+          "scenario": "scn.statementapproval.c5aac939c6b8",
+          "level": "unit",
+          "rationale": "Recording execution and review state before and after a joint approval in process proves nothing outside plan records changed; no evidence runner is invoked."
+        },
+        {
+          "id": "scn.statementapproval.ca11e14bea75.unit",
+          "outcome": "approved",
+          "digest": "sha256:2bb5925a3a6412b052c2e02098398945b1bd828b66b0a4f0d97135bafbef90ea",
+          "scenario": "scn.statementapproval.ca11e14bea75",
+          "level": "unit",
+          "rationale": "The statement digest, the per-entry approval records and the single decision record are computed and written in process over a temporary project; no outside tool adds risk."
+        },
+        {
+          "id": "scn.statementapproval.d3f916730f03.unit",
+          "outcome": "approved",
+          "digest": "sha256:20304e1b31d6b2db020f14ac1e757a95bef7f2c67398620590b6de2bb3235cd0",
+          "scenario": "scn.statementapproval.d3f916730f03",
+          "level": "unit",
+          "rationale": "Editing the delta spec in a temporary project and calling the decision service with the old digests proves the recompose-and-refuse rule and that no file changes."
+        },
+        {
+          "id": "scn.statementapproval.d81b9525267e.e2e",
+          "outcome": "approved",
+          "digest": "sha256:0aaaf9029b17bf42c2f274aa879b42dc13382a4d3e6c995af24bcde6637bea39",
+          "scenario": "scn.statementapproval.d81b9525267e",
+          "level": "e2e",
+          "rationale": "Only the installed executable proves flag parsing, the confirmation flow with the printed digest, and that audit and verification agree end to end."
+        },
+        {
+          "id": "scn.statementapproval.ebbeccb7ee72.unit",
+          "outcome": "approved",
+          "digest": "sha256:8a1173b7d90ff8fffef585dc5a60375119de22f1fc9c23f0062fc0d9d01d13f2",
+          "scenario": "scn.statementapproval.ebbeccb7ee72",
+          "level": "unit",
+          "rationale": "Digest normalization and the excluded placement are pure logic; one in-process verification confirms no finding."
+        }
+      ],
+      "scenarios": {
+        "scn.statementapproval.05b7fb2118cd": "Reopen a rejected statement after it is revised - **WHEN** a statement was rejected and its scenario wording is then edited - **THEN** the statement's state is `pending`, the review lists the earlier rejection with its reason as history, and the statement can be approved or rejected again",
+        "scn.statementapproval.0afa99a4693b": "Report every statement state in the plan review - **WHEN** a change has one pending, one approved, one stale, one rejected and one test-plan-approved statement and its plan review is composed - **THEN** each requirement carries its statement digest and state, the deciding decision's reviewer, date, provenance and any reason, the stale one carries the approved title and wording, and the review digest changes when any of those states changes",
+        "scn.statementapproval.39524624b650": "Record a disapproval with its reason - **WHEN** a reviewer rejects a pending statement with a reason R - **THEN** the approval log holds one decision listing the statement as `rejected` with reason R and each of its entries as `rejected`, no approval record is written, the statement's state is `rejected` with the reviewer, date and R, and no reviewer note is created",
+        "scn.statementapproval.67e188fb7556": "Present earlier approvals as evidence-only - **WHEN** a change's entries were all approved before joint decisions existed and the requirement wording is then edited - **THEN** the entries stay approved with no finding, and the statement's state is `test-plan-approved`, never `approved`",
+        "scn.statementapproval.72063414679c": "Leave unselected statements undecided - **WHEN** a change has statements A and B, and a decision approves only A - **THEN** B's entries, approval records and state are unchanged and the decision record does not mention B",
+        "scn.statementapproval.76279498bf4e": "Stale a joint approval when its evidence set grows - **WHEN** a statement was approved and an evidence entry is then added to one of its scenarios - **THEN** the new entry is reported as `PLAN_UNAPPROVED`, every earlier entry of the statement is reported as `PLAN_APPROVAL_STALE`, and the statement's state is `stale`",
+        "scn.statementapproval.7acba873c806": "Version the log only when it holds a statement - **WHEN** one change's log receives only evidence-only decisions and another change's log receives a joint decision - **THEN** the first log keeps its earlier schema version byte for byte apart from the appended decision, and the second log is written with the statement-aware schema version",
+        "scn.statementapproval.902f5a932727": "Approve a statement whose entries were approved one by one - **WHEN** every entry of a statement has a current approval recorded by an earlier evidence-only decision, and the reviewer approves the statement - **THEN** every entry's approval is rewritten with the statement digest and the new decision ID, the earlier decision stays in the log unchanged, and the statement's state changes from `test-plan-approved` to `approved`",
+        "scn.statementapproval.b05a73c73a96": "Refuse a partial or mixed joint decision - **WHEN** a joint decision also names an evidence ID, a skip or a level filter, names one requirement twice, or names a requirement whose scenario has no planned evidence entry - **THEN** each request is refused with a client error before any plan or log file changes",
+        "scn.statementapproval.b22cfc53c0bf": "Decide statements through the workspace host - **WHEN** the browser posts `api/approve` to the workspace host with the displayed digest and a `statements` list approving one statement and rejecting another with a reason - **THEN** one decision with `via` recorded as for other browser decisions lists both statements, the response is the refreshed snapshot with one statement `approved` and one `rejected`, and the same request with evidence IDs added is refused with nothing written",
+        "scn.statementapproval.bd80dc6ef913": "Withdraw approval when an approved statement is disapproved - **WHEN** a reviewer rejects, with a reason, a statement whose entries are all currently approved - **THEN** the entries no longer carry approval records, proposal verification reports `PLAN_UNAPPROVED` for each, and the earlier approving decision remains in the log",
+        "scn.statementapproval.c00d5505d257": "Refuse a disapproval without a reason - **WHEN** a reviewer rejects a statement with an empty reason and then with a reason of only spaces - **THEN** both requests are refused with a client error and no plan or log file changes",
+        "scn.statementapproval.c3221504b788": "Stale a joint approval when the requirement is reworded - **WHEN** a statement was approved and its requirement wording is then edited without changing any scenario or entry - **THEN** the statement's state is `stale`, proposal verification reports `PLAN_APPROVAL_STALE` for each of its entries, and the review shows the wording that was approved beside the current wording",
+        "scn.statementapproval.c5aac939c6b8": "Approve a statement without touching execution or implementation review - **WHEN** a reviewer approves a statement of a change whose evidence has never run and whose implementation review is pending - **THEN** no evidence runs, every execution state and the implementation review are unchanged, no human review record is written, and the snapshot reports the statement `approved` beside unchanged execution states",
+        "scn.statementapproval.ca11e14bea75": "Approve one statement with all of its evidence - **WHEN** a reviewer approves a statement of a change whose requirement has two scenarios with three pending evidence entries, naming the current review digest and statement digest - **THEN** all three entries get current approval records carrying the evidence digest, the statement digest and the same decision ID, the approval log holds one decision listing the three entries as `approved` and the statement with its digest, title and wording, the statement's state is `approved`, and proposal verification reports no `PLAN_UNAPPROVED` for those entries",
+        "scn.statementapproval.d3f916730f03": "Refuse a joint decision on content that changed since it was shown - **WHEN** after the review was shown the statement's requirement wording is edited, and the reviewer approves the statement with the earlier review digest and statement digest - **THEN** nothing is written to the plan or the approval log, and the refusal names the current review digest",
+        "scn.statementapproval.d81b9525267e": "Approve a statement from the installed command line - **WHEN** a user runs the installed `stele approve --change C --requirement R --together --show`, then confirms with the printed digest, then runs `stele approvals --change C --json` and `stele verify --stage proposal --change C` - **THEN** the show output lists R's statement and its entries, the approval writes one decision with R's statement, the audit lists the statement outcome, and verification reports no unapproved or stale entry for R",
+        "scn.statementapproval.ebbeccb7ee72": "Keep a joint approval through whitespace and placement edits - **WHEN** an approved statement's requirement gains extra line breaks and one entry's placement is changed - **THEN** the statement's state stays `approved` and proposal verification reports no finding for its entries"
+      }
+    }
+  ]
+}

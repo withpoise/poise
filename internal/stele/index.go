@@ -151,6 +151,24 @@ type IndexRequirement struct {
 	sources []SourceRef
 	// endLine is the last line of the requirement's block.
 	endLine int
+	// statement is the requirement's current statement digest when its
+	// scenarios are planned as evidence, for plan reviews.
+	statement string
+}
+
+// indexReliance is a requirement's `Relies on:` links to requirements and to
+// capabilities.
+func indexReliance(requirement Requirement) ([]IndexSpecLink, []IndexCapabilityLink) {
+	return indexReliesOn(requirement), indexReliesOnCapabilities(requirement)
+}
+
+// indexStatement is a requirement's statement digest when its scenarios are
+// planned as evidence, and empty otherwise.
+func indexStatement(plan LinkagePlan, requirement Requirement) string {
+	if !plan.requirementUsesEvidence(requirement) {
+		return ""
+	}
+	return statementDigest(requirement, plan.Evidence)
 }
 
 // IndexSpecLink is one `Relies on:` link: the named ID, the title written on
@@ -302,8 +320,8 @@ func BuildIndex(input IndexInput) Index {
 			}
 			entry.DeclaredTargets, entry.ApplicableTargets = indexItemTargets(requirement.Targeted,
 				requirement.targetsDeclared, requirement.DeclaredTargets, requirement.Targets)
-			entry.ReliesOn = indexReliesOn(requirement)
-			entry.ReliesOnCapabilities = indexReliesOnCapabilities(requirement)
+			entry.ReliesOn, entry.ReliesOnCapabilities = indexReliance(requirement)
+			entry.statement = indexStatement(scope.Plan, requirement)
 			entry.ReliedOnBy = withDependents(reliedOnBy[specLinkKey(scope.Scope.ID, requirement.ID)],
 				scope.Parsed.changes, scope.Scope.ID, requirement.ID)
 			entry.impact = indexLinkEnds(scope.Parsed.links.impact[requirement.ID])

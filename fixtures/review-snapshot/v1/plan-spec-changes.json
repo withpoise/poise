@@ -7,7 +7,7 @@
   },
   "selection": {},
   "revision": "913984058c2b28ebde4f952588bc5c7404dc5a6b",
-  "digest": "sha256:be446919f6a9f0add8b07558262d755f6c6b229c54fe04732d7524ec4bcad881",
+  "digest": "sha256:74c1ea2763deab82479b9cc901a748786955f99cad2bbb5864b4b426f8aacdf6",
   "repository": {
     "dirty": false
   },
@@ -101,7 +101,11 @@
               "scn.list.9c0d1e2f3a4b.unit"
             ]
           }
-        ]
+        ],
+        "statement": {
+          "digest": "sha256:c48b36296584654333e62b07b9aa0efaf028b42a1c6a32df164fb1889c428598",
+          "state": "pending"
+        }
       },
       {
         "id": "req.list.1a2b3c4d5e6f",
@@ -146,7 +150,11 @@
               "scn.list.2b3c4d5e6f7a.unit"
             ]
           }
-        ]
+        ],
+        "statement": {
+          "digest": "sha256:cdc97e5cdfa059baf2b11f4c1409f8a3d4d08267490e0664fac00bd8579d54fa",
+          "state": "pending"
+        }
       },
       {
         "id": "req.list.6f7a8b9c0d1e",
@@ -191,7 +199,11 @@
               "scn.list.7a8b9c0d1e2f.unit"
             ]
           }
-        ]
+        ],
+        "statement": {
+          "digest": "sha256:8cf32ec1680a68ad889f6ce2f3b0ca32226e38c19620cfac44fa195e7f5fa0ac",
+          "state": "pending"
+        }
       }
     ],
     "scenarios": [

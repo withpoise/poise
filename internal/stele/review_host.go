@@ -466,10 +466,16 @@ type hostActionInput struct {
 	// StartImplementation asks an agent to start implementing after a plan
 	// approval; absent leaves it to the project default.
 	StartImplementation *bool `json:"startImplementation"`
+	// Statements are joint decisions about whole requirements, never mixed
+	// with evidence IDs, rejections, or skips.
+	Statements []StatementDecision `json:"statements"`
 }
 
 // action routes a granted action for the host's own scope and selection to
-// the shared service. Plan approvals record the local review provenance.
+// the shared service. Plan approvals record the local review provenance;
+// joint decisions about statements take the same route.
+//
+// @implements req.statementapproval.33508610226e
 func (host *reviewHostHandler) action(response http.ResponseWriter, request *http.Request, path string) {
 	if request.Method != http.MethodPost {
 		host.methodNotAllowed(response)
@@ -506,6 +512,7 @@ func (host *reviewHostHandler) action(response http.ResponseWriter, request *htt
 			Phase: input.Phase, Scope: input.Scope, Selection: input.Selection, EvidenceIDs: input.EvidenceIDs,
 			Reviewer: reviewer, Email: email, ExpectedDigest: input.ExpectedDigest, Via: viaUI,
 			Reject: input.Reject, Skip: input.Skip, Note: input.Note, StartImplementation: input.StartImplementation,
+			Statements: input.Statements,
 		})
 		payload = approvalResponse{
 			ReviewSnapshotV1: approved.Snapshot, StartImplementation: approved.StartImplementation,

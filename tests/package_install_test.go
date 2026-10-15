@@ -507,7 +507,8 @@ func TestPublicSourceAndPackageContainNoProductPresentation(t *testing.T) {
 	for _, path := range []string{
 		"internal/stele/review.go", "tools/reviewfixtures/main.go",
 		"fixtures/review-snapshot/v1/plan-change.json", "fixtures/review-snapshot/v1/implementation-change.json",
-		"fixtures/review-snapshot/v1/plan-targets.json", "internal/stele/project.go", "tools/reviewfixtures/project.go",
+		"fixtures/review-snapshot/v1/plan-targets.json", "fixtures/review-snapshot/v1/plan-statements.json",
+		"internal/stele/project.go", "tools/reviewfixtures/project.go",
 		"fixtures/project-snapshot/v1/project.json", "fixtures/app-map/v1/app-map.json",
 		"fixtures/app-map/v1/app-map-targets.json", "tools/reviewfixtures/appmap.go",
 	} {

@@ -96,6 +96,9 @@ type mcpApprovePlanInput struct {
 	Reject []string `json:"-"`
 	Skip   []string `json:"-"`
 	Note   string   `json:"-"`
+	// Statements are a review host's joint decisions; the MCP tool stays
+	// evidence-only and never carries them.
+	Statements []StatementDecision `json:"-"`
 	// StartImplementation is the approval's start-implementation intent.
 	StartImplementation *bool `json:"startImplementation,omitempty"`
 }
@@ -523,7 +526,7 @@ func (backend *diskMCPReviewBackend) ApprovePlan(
 		Approver: input.Reviewer, Email: input.Email, Via: choose(input.Via == "", viaUI, input.Via),
 		Agent: input.Via == "", Unattended: input.Via == "",
 		ExpectedDigest: input.ExpectedDigest, Reject: input.Reject, Skip: input.Skip, Note: input.Note,
-		StartImplementation: input.StartImplementation,
+		StartImplementation: input.StartImplementation, Statements: input.Statements,
 	})
 	if err != nil {
 		return mcpApprovedPlan{}, err

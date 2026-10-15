@@ -9,7 +9,7 @@
     "scenarioId": "scn.checkout.2b3c4d5e6f7a"
   },
   "revision": "9a9e381dfd2c7f7b995102eea9f987b3fb1c30d0",
-  "digest": "sha256:b7382398c087d5f5a27fec6be36180f98f3e2f0c33d32b2094ddade61eb7d544",
+  "digest": "sha256:c6ac565c01392a3f7388aa1b1e4c1836f00a4d68a6357b5233756f3b04ed497f",
   "repository": {
     "dirty": true
   },
@@ -127,7 +127,11 @@
               "scn.checkout.2b3c4d5e6f7a.e2e"
             ]
           }
-        ]
+        ],
+        "statement": {
+          "digest": "sha256:842799b038281b00c5bee1a05f57ade330946596377f1d1c331da10b94de3cde",
+          "state": "pending"
+        }
       }
     ],
     "scenarios": [

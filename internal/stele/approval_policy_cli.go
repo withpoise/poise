@@ -163,6 +163,7 @@ func refusePolicyCombination(parsed options) error {
 		{"--capability", len(parsed.capabilities) > 0},
 		{"--target", len(parsed.approveTargets) > 0},
 		{"--by", parsed.approver != ""},
+		{"--together", parsed.together},
 	}
 	for _, option := range combined {
 		if option.set {

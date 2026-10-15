@@ -51,9 +51,9 @@ type corpus struct {
 	Projects []script `json:"projects"`
 }
 
-// script is one fixture project: the project to copy and the approvals, runs,
-// UI commands, decisions, and snapshots the generator applies and composes,
-// in order.
+// script is one fixture project: the project to copy and the approvals, joint
+// decisions, edits, runs, UI commands, decisions, and snapshots the generator
+// applies and composes, in order.
 type script struct {
 	Project string       `json:"project"`
 	Change  string       `json:"change"`
@@ -63,6 +63,24 @@ type script struct {
 		Date        string   `json:"date"`
 		EvidenceIDs []string `json:"evidenceIds"`
 	} `json:"approve"`
+	// Statements are joint decisions about whole requirements, each recorded
+	// through the decision service at the statement digests then current.
+	Statements []struct {
+		Approver string `json:"approver"`
+		Date     string `json:"date"`
+		Decide   []struct {
+			RequirementID string `json:"requirementId"`
+			Outcome       string `json:"outcome"`
+			Reason        string `json:"reason"`
+		} `json:"decide"`
+	} `json:"statements"`
+	// Edits replace text in a project file after the decisions, so a
+	// snapshot can show what changed since a decision.
+	Edits []struct {
+		Path    string `json:"path"`
+		Find    string `json:"find"`
+		Replace string `json:"replace"`
+	} `json:"edits"`
 	Runs []struct {
 		Path          string `json:"path"`
 		Selector      string `json:"selector"`
@@ -300,6 +318,12 @@ func prepare(directory string, fixture script, root string) error {
 	if err := approve(root, scope, fixture); err != nil {
 		return err
 	}
+	if err := decideStatements(root, scope, fixture); err != nil {
+		return err
+	}
+	if err := applyEdits(root, fixture); err != nil {
+		return err
+	}
 	if err := writeRuns(root, revision, fixture); err != nil {
 		return err
 	}
@@ -408,6 +432,58 @@ func approve(root string, scope stele.ReviewScope, fixture script) error {
 		Date: fixture.Approve.Date, Via: "ui", ExpectedDigest: current.Digest,
 	})
 	return err
+}
+
+// decideStatements records the scripted joint decisions, each at the review
+// digest and statement digests the plan review shows at that moment.
+func decideStatements(root string, scope stele.ReviewScope, fixture script) error {
+	for _, scripted := range fixture.Statements {
+		review := stele.ReviewRequest{Phase: "plan", Scope: scope}
+		current, err := stele.ComposeReviewSnapshot(root, review)
+		if err != nil {
+			return err
+		}
+		digests := map[string]string{}
+		for _, requirement := range current.Plan.Requirements {
+			if requirement.Statement != nil {
+				digests[requirement.ID] = requirement.Statement.Digest
+			}
+		}
+		statements := make([]stele.StatementDecision, 0, len(scripted.Decide))
+		for _, decided := range scripted.Decide {
+			statements = append(statements, stele.StatementDecision{
+				RequirementID: decided.RequirementID, Outcome: decided.Outcome,
+				StatementDigest: digests[decided.RequirementID], Reason: decided.Reason,
+			})
+		}
+		if _, err := stele.ApprovePlanEntries(stele.PlanApprovalRequest{
+			Root: root, Review: review, Approver: scripted.Approver, Date: scripted.Date, Via: "ui",
+			ExpectedDigest: current.Digest, Statements: statements,
+		}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// applyEdits replaces the scripted text in project files; text that is not
+// found is an error, so a stale script never passes silently.
+func applyEdits(root string, fixture script) error {
+	for _, edit := range fixture.Edits {
+		path := filepath.Join(root, filepath.FromSlash(edit.Path))
+		content, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		if !bytes.Contains(content, []byte(edit.Find)) {
+			return fmt.Errorf("edit of %s: %q is not in the file", edit.Path, edit.Find)
+		}
+		content = bytes.Replace(content, []byte(edit.Find), []byte(edit.Replace), 1)
+		if err := os.WriteFile(path, content, 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // writeRuns stores the scripted test runs as the evidence of one run at the

@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -37,7 +38,7 @@ func TestCommittedFixturesAreCurrent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(first) != 11 {
+	if len(first) != 12 {
 		t.Fatalf("snapshots = %d", len(first))
 	}
 	for name, content := range first {
@@ -475,5 +476,54 @@ func TestAppMapFixtureProjectIsMaterializedAndItsScriptIsChecked(t *testing.T) {
 	}
 	if _, err := generateAppMaps(directory); err == nil {
 		t.Fatal("a missing project was generated")
+	}
+}
+
+// TestStatementFixtureCarriesEveryState requires the canonical statement
+// fixture to show each statement state a renderer must present, decided
+// through the joint decision service.
+func TestStatementFixtureCarriesEveryState(t *testing.T) {
+	snapshots, err := generate(filepath.Join("..", "..", filepath.FromSlash(fixtureDirectory)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var snapshot struct {
+		Plan struct {
+			Requirements []struct {
+				Statement *struct {
+					State      string            `json:"state"`
+					ApprovedAs *json.RawMessage  `json:"approvedAs"`
+					History    []json.RawMessage `json:"history"`
+				} `json:"statement"`
+			} `json:"requirements"`
+		} `json:"plan"`
+	}
+	if err := json.Unmarshal(snapshots["plan-statements.json"], &snapshot); err != nil {
+		t.Fatal(err)
+	}
+	states := make([]string, 0)
+	for _, requirement := range snapshot.Plan.Requirements {
+		states = append(states, requirement.Statement.State)
+	}
+	want := []string{"pending", "approved", "stale", "rejected", "test-plan-approved"}
+	if !slices.Equal(states, want) || len(snapshot.Plan.Requirements[0].Statement.History) != 1 ||
+		snapshot.Plan.Requirements[2].Statement.ApprovedAs == nil {
+		t.Fatalf("statements = %#v", snapshot.Plan.Requirements)
+	}
+}
+
+func TestStatementScriptsRefuseAnEditThatDoesNotApply(t *testing.T) {
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "spec.md"), []byte("text\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	fixture := script{}
+	fixture.Edits = append(fixture.Edits, struct {
+		Path    string `json:"path"`
+		Find    string `json:"find"`
+		Replace string `json:"replace"`
+	}{"spec.md", "absent", "present"})
+	if err := applyEdits(root, fixture); err == nil {
+		t.Fatal("an edit that does not apply passed")
 	}
 }

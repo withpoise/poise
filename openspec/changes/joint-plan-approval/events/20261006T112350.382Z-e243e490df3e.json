@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "20261006T112350.382Z-e243e490df3e",
+  "at": "2026-10-06T11:23:50.382Z",
+  "kind": "plan.approved",
+  "change": "joint-plan-approval",
+  "actor": {
+    "via": "ui",
+    "name": "jensvansteen"
+  },
+  "digest": "sha256:f6408ed92ce26cbacfc874da83203d270559041a959251a67b827ce5046f1dec",
+  "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+  "data": {
+    "decision": "sha256:7dd62eee9f6947d54d3511750ed022a8da36a732c0cdf305da2e5286226ee12e",
+    "approved": [
+      "scn.statementapproval.05b7fb2118cd.unit",
+      "scn.statementapproval.0afa99a4693b.unit",
+      "scn.statementapproval.39524624b650.unit",
+      "scn.statementapproval.67e188fb7556.unit",
+      "scn.statementapproval.72063414679c.unit",
+      "scn.statementapproval.76279498bf4e.unit",
+      "scn.statementapproval.7acba873c806.unit",
+      "scn.statementapproval.902f5a932727.unit",
+      "scn.statementapproval.b05a73c73a96.unit",
+      "scn.statementapproval.b22cfc53c0bf.unit",
+      "scn.statementapproval.bd80dc6ef913.unit",
+      "scn.statementapproval.c00d5505d257.unit",
+      "scn.statementapproval.c3221504b788.unit",
+      "scn.statementapproval.c5aac939c6b8.unit",
+      "scn.statementapproval.ca11e14bea75.unit",
+      "scn.statementapproval.d3f916730f03.unit",
+      "scn.statementapproval.d81b9525267e.e2e",
+      "scn.statementapproval.ebbeccb7ee72.unit"
+    ],
+    "startImplementation": false
+  }
+}

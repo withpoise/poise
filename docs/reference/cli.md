@@ -21,6 +21,7 @@ stele classify --change ID [--print-input] [--root PATH] [--json]
 stele classify --change ID --override high|routine --reason TEXT [--by NAME] [--root PATH] [--json]
 stele approve [--change ID | --specs] [--evidence ID]... [--scenario ID]... [--requirement ID]... [--level LEVEL]... [--capability NAME]... [--target NAME]... [--show [--group KEY] | --group KEY | --all [--yes | --expect-digest DIGEST] [--skip ID]... | --confirmed-in-chat --expect-digest DIGEST [--skip ID]...] [--start | --no-start] [--by NAME] [--root PATH]
 stele approve --change ID --policy [--expect-digest DIGEST] [--start | --no-start] [--root PATH]
+stele approve --change ID --requirement ID... --together [--show | --expect-digest DIGEST | --confirmed-in-chat --expect-digest DIGEST] [--start | --no-start] [--by NAME] [--root PATH]
 stele approvals [--change ID | --specs] [--root PATH] [--json]
 stele plan migrate [--change ID | --specs] [--root PATH]
 stele ui ids [--change ID] [--check] [--root PATH] [--json]
@@ -762,6 +763,7 @@ Records approvals for the pending and stale evidence entries of a version 2 plan
 | `--evidence ID`, `--scenario ID`, `--requirement ID`, `--level LEVEL`, `--capability NAME`, `--target NAME` | Limit the selection; repeat the option or separate values with commas. An entry is selected when it matches one value of every option given. `--capability` also selects the capabilities below it, such as `catalog/search` for `catalog`; `--target` selects the entries planned for that target. A capability or target the scope does not have exits with code `2`. |
 | `--by NAME` | Approver name; defaults to `git config user.name` |
 | `--specs` | Approve entries in the version 2 plans of archived changes |
+| `--requirement ID --together` | Approve each named requirement together with its complete test plan, as one [joint decision](#approve-a-requirement-together-with-its-test-plan). |
 
 Without a terminal, `--all --yes`, `--all --expect-digest`, or `--confirmed-in-chat`, the command approves nothing and exits with code `2`. It also exits with code `2` when no approver name is known, the plan is still version 1, or the plan changed since the summary with the expected digest was shown; the message names the current digest. Rejected and skipped entries stay unapproved and are offered again next time.
 
@@ -812,6 +814,59 @@ Review digest: sha256:…
 Approve exactly these entries: stele approve --change shop --all --expect-digest sha256:…
 ```
 
+Under the entries, `stele approve --show` lists every statement of the change with its state and statement digest (see [joint decisions](#approve-a-requirement-together-with-its-test-plan)), for every requirement or for the `--requirement` ones.
+
+### Approve a requirement together with its test plan
+
+```bash
+stele approve --change ID --requirement ID... --together [--show | --expect-digest DIGEST | --confirmed-in-chat --expect-digest DIGEST]
+```
+
+A **statement** is one requirement of the change: its title and wording, every scenario under it, and every planned evidence entry of those scenarios, each with its ID, target, level, and rationale. A joint decision decides a statement whole. Approving it approves every entry under it, including entries that are already approved or stale. The decision is bound to the requirement's **statement digest**: `sha256:` over the requirement ID, title, and wording, the scenario IDs and wording, and the entries, each sorted by ID with runs of whitespace collapsed. Advisory placement is not part of the digest.
+
+| Option | Meaning |
+|---|---|
+| `--show` | Print each named requirement with its statement state and digest, its wording, every scenario with all of its entries, and the review digest. Writes nothing. |
+| `--expect-digest DIGEST` | Approve the named requirements together with their evidence, exactly as the summary with this digest showed them, with `via: cli`. |
+| `--confirmed-in-chat --expect-digest DIGEST` | Record a human's confirmation given in an agent conversation, with `via: agent-confirmed`. The [approval policy](#approval-policy) and [human-only approval](#human-only-approval) gate it as they gate every other confirmation. |
+| (none) | In an interactive terminal, print the summary and ask once. |
+
+`--together` needs `--change` and at least one `--requirement`. It cannot be narrowed: `--level`, `--target`, `--evidence`, `--scenario`, `--capability`, `--skip`, `--group`, `--all`, `--yes`, `--specs`, and `--policy` exit with code `2`. A requirement the change does not have, a scenario with no planned entry, an invalid entry, and a plan changed since the summary are all refused with nothing written. For partial decisions, use the evidence-level options; they never write a statement digest.
+
+Each approval of a joint decision records the evidence digest, the statement digest, and the decision ID. The approval stays current only while both digests match. Rewording the requirement's title or text, rewording a scenario, or adding, removing, or changing an entry makes every joint approval of the requirement stale, and verification reports `PLAN_APPROVAL_STALE` for each. Whitespace-only edits and placement changes keep the approvals current. Earlier evidence-only approvals keep their own rules: rewording a requirement does not make them stale and does not turn them into joint approvals.
+
+Disapproving a requirement needs written feedback, so it is made in the browser review (see [below](#joint-decisions-through-a-review-host)). There is no command-line disapproval. A disapproval records the reason and every entry as `rejected`, and withdraws every current approval of those entries in the same write. The entries are pending again and verification reports `PLAN_UNAPPROVED`. A rejection reason is never added as a reviewer note.
+
+A plan review shows each requirement's `statement`:
+
+| `state` | Meaning |
+|---|---|
+| `pending` | Not every entry is approved, and no current rejection exists. A rejection followed by a revision of the statement is listed in `history` with its reason. |
+| `approved` | Every entry is approved together with the current statement. |
+| `test-plan-approved` | Every entry is approved, but at least one only by an evidence-level decision. |
+| `stale` | A joint approval no longer matches the statement. `approvedAs` holds the approved title and wording. |
+| `rejected` | The latest joint decision about the statement rejected it, with its `reason`, and the statement has not changed since. |
+
+`decision` names the joint decision behind the state: its ID, outcome, reviewer, date, `via`, and a rejection's reason. `history` lists the requirement's other joint decisions, newest first. The statement is part of the review digest. Approving or disapproving a statement changes only the plan's approvals and the approval log. It runs no test, changes no execution result, and records no implementation review.
+
+#### Joint decisions through a review host
+
+The review host and the workspace host take joint decisions on `POST api/approve`, with `statements` in place of `evidenceIds`:
+
+```json
+{
+  "phase": "plan", "scope": { "kind": "change", "id": "todo-basics" }, "selection": {},
+  "expectedDigest": "sha256:…",
+  "statements": [
+    { "requirementId": "req.todo.0123456789ab", "outcome": "approved", "statementDigest": "sha256:…" },
+    { "requirementId": "req.todo.1234567890ab", "outcome": "rejected", "statementDigest": "sha256:…",
+      "reason": "Say what happens to an empty todo." }
+  ]
+}
+```
+
+The host records the decision through the same service, with the same provenance and person as any other browser decision. The response is the refreshed snapshot. A request that mixes `statements` with `evidenceIds`, `reject`, or `skip` is refused with `400`, as are a repeated requirement, a rejection without a reason, and an unknown requirement. A moved review digest or statement digest is refused with `409` and the current digest. The MCP `stele_approve_plan` tool, `stele decide`, and services that queue decisions stay evidence-level and never record a statement.
+
 ### Decisions and the approval log
 
 Every approval surface records through one decision service: `stele approve`, the MCP `stele_approve_plan` tool, the browser review of [`stele open`](#stele-open) or `stele_open_full_review`, a remote workspace reviewer through Tailscale Serve, and [`stele decide`](#stele-decide) for a service. The service composes the review again under the project mutation lock and writes nothing when its digest differs from the one the reviewer was shown, when a named entry is not pending or stale in that review, or when an entry is named twice. Otherwise it appends one decision to `approval-log.json` beside the plan, then writes the approvals, each naming the decision:
@@ -841,7 +896,7 @@ Every approval surface records through one decision service: `stele approve`, th
 
 A decision's `id` is the digest of the rest of its content. A decision also carries `email` when the surface knows the person's email, and the `requestRef` and `proof` of a [`stele decide`](#stele-decide) decision; none is written when absent. Outcomes are `approved`, `rejected`, and `skipped`; a decision without an approval or a rejection is not recorded. Only Stele writes the log: a malformed log or an unknown schema version makes a decision fail and is never replaced.
 
-[UI mapping decisions](#ui-mapping-decisions) are recorded in the same log, with `"kind": "ui-mapping"`, the `phase` of the UI review, and per UI scope its outcome, mapping `digest`, and `inventoryDigest`. A log that holds one has `schemaVersion` `2`; Stele 0.1.0-rc.23 and older read only version `1` and refuse such a log instead of rewriting it without the UI fields. A log that holds a decision with an `email`, a `requestRef`, or a `proof` has `schemaVersion` `3`, which a Stele that does not know these fields refuses instead of rewriting the log without them; a log with only plan decisions without them stays version `1`, and a log never goes back to an earlier version. With `--specs`, a decision spanning several archived plans is recorded once per plan. Verification does not read the log; an approval is current while its digest matches, as before. Approvals recorded with `via` `ui`, `cli`, or `agent-confirmed`, or with the earlier values that read as `ui`, all verify; any other value is `PLAN_EVIDENCE_INVALID`.
+[UI mapping decisions](#ui-mapping-decisions) are recorded in the same log, with `"kind": "ui-mapping"`, the `phase` of the UI review, and per UI scope its outcome, mapping `digest`, and `inventoryDigest`. A log that holds one has `schemaVersion` `2`; Stele 0.1.0-rc.23 and older read only version `1` and refuse such a log instead of rewriting it without the UI fields. A log that holds a decision with an `email`, a `requestRef`, or a `proof` has `schemaVersion` `3`, which a Stele that does not know these fields refuses instead of rewriting the log without them; a log with only plan decisions without them stays version `1`, and a log never goes back to an earlier version. A [joint decision](#approve-a-requirement-together-with-its-test-plan) adds `statements` to its decision, each with the `requirementId`, `outcome`, `digest`, `title`, normalized `text`, and a rejection's `reason`. A log that holds one has `schemaVersion` `5`. A Stele release from before joint decisions refuses such a log rather than rewriting a plan without its statement digests, so do not downgrade a project that recorded joint decisions below the release that introduced them. That older release also does not compare statement digests, so it verifies joint approvals less strictly, never more strictly. Logs with only evidence-level decisions keep their version. With `--specs`, a decision spanning several archived plans is recorded once per plan. Verification does not read the log; an approval is current while its digest matches, as before. Approvals recorded with `via` `ui`, `cli`, or `agent-confirmed`, or with the earlier values that read as `ui`, all verify; any other value is `PLAN_EVIDENCE_INVALID`.
 
 #### Who decided and how
 
@@ -938,7 +993,7 @@ Lists every recorded decision of the scope's approval logs, plan and UI mapping 
 | `not-applied` | The decision approved the entry, but no approval names it. |
 | `not-met` | The entry's approval by an agent or the policy is no longer allowed by the [approval policy](#approval-policy). |
 
-A decision made under the approval policy lists its `policy` object (rating and source, the classifier's identity, the policy version, the rule), and each [rating override](#stele-classify) is listed with the person's name and email, how, the rating and reason, and whether it is still current. A decision whose ID no longer matches its content is marked `altered`. Approvals that name no recorded decision, such as those made before decisions existed, follow, grouped by approver, date, and `via`. `--json` prints the same as `ApprovalAuditV1`; identical files give identical output. An unknown scope or an unreadable log exits with code `2`.
+A [joint decision](#approve-a-requirement-together-with-its-test-plan) also lists its statements, each with the requirement, the outcome, the title, a rejection's reason, and its state now: `current` while the requirement's statement digest matches, `stale` after it changed, or `removed`. In `--json`, each decision carries them as `statements`. A decision made under the approval policy lists its `policy` object (rating and source, the classifier's identity, the policy version, the rule), and each [rating override](#stele-classify) is listed with the person's name and email, how, the rating and reason, and whether it is still current. A decision whose ID no longer matches its content is marked `altered`. Approvals that name no recorded decision, such as those made before decisions existed, follow, grouped by approver, date, and `via`. `--json` prints the same as `ApprovalAuditV1`; identical files give identical output. An unknown scope or an unreadable log exits with code `2`.
 
 ## `stele decide`
 

@@ -163,6 +163,66 @@
           "phase": "implementation"
         }
       ]
+    },
+    {
+      "project": "projects/statements",
+      "change": "pin-notes",
+      "commit": {
+        "author": "Stele Fixtures <fixtures@stele.invalid>",
+        "date": "2026-10-06T12:00:00Z",
+        "message": "Statements fixture"
+      },
+      "approve": {
+        "approver": "Fixture Reviewer",
+        "date": "2026-10-06",
+        "evidenceIds": [
+          "scn.notes.0d1e2f3a4b5c.unit"
+        ]
+      },
+      "statements": [
+        {
+          "approver": "Fixture Reviewer",
+          "date": "2026-10-06",
+          "decide": [
+            {
+              "requirementId": "req.notes.1a2b3c4d5e6f",
+              "outcome": "rejected",
+              "reason": "Say how a note without a menu is pinned."
+            },
+            {
+              "requirementId": "req.notes.3c4d5e6f7a8b",
+              "outcome": "approved"
+            },
+            {
+              "requirementId": "req.notes.5e6f7a8b9c0d",
+              "outcome": "approved"
+            },
+            {
+              "requirementId": "req.notes.7a8b9c0d1e2f",
+              "outcome": "rejected",
+              "reason": "Explain why the limit is three, or make it a setting."
+            }
+          ]
+        }
+      ],
+      "edits": [
+        {
+          "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+          "find": "- **WHEN** the person chooses Pin in a note's menu",
+          "replace": "- **WHEN** the person chooses Pin in a note's menu or presses the pin shortcut"
+        },
+        {
+          "path": "openspec/changes/pin-notes/specs/notes/spec.md",
+          "find": "The app SHALL list pinned notes before the other notes.",
+          "replace": "The app SHALL list pinned notes before the other notes, the most recently pinned first."
+        }
+      ],
+      "snapshots": [
+        {
+          "file": "plan-statements.json",
+          "phase": "plan"
+        }
+      ]
     }
   ]
 }

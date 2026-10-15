@@ -120,6 +120,9 @@ func approveCommand(parsed options, stdout, stderr io.Writer) int {
 		return policyApproveCommand(parsed, stdout, stderr)
 	}
 	mode, err := selectPlanApprovalMode(parsed)
+	if parsed.together {
+		mode, err = selectTogetherMode(parsed)
+	}
 	if err != nil {
 		return writeCommandError(stderr, err)
 	}
@@ -128,6 +131,9 @@ func approveCommand(parsed options, stdout, stderr io.Writer) int {
 		return writeCommandError(stderr, errors.New("no approver: set git config user.name or pass --by NAME"))
 	}
 	view, err := loadDecisionView(parsed)
+	if err == nil && parsed.together {
+		err = checkTogetherRequirements(parsed, view)
+	}
 	if err != nil {
 		return writeCommandError(stderr, err)
 	}
@@ -143,7 +149,11 @@ func approveCommand(parsed options, stdout, stderr io.Writer) int {
 		Unattended:          !inputIsTerminal(),
 		StartImplementation: startFlag(parsed),
 	}
-	if !prepareDecision(mode, parsed, view, &request, stdout) {
+	prepare := prepareDecision
+	if parsed.together {
+		prepare = prepareTogether
+	}
+	if !prepare(mode, parsed, view, &request, stdout) {
 		return 0
 	}
 	result, err := ApprovePlanEntries(request)
@@ -154,6 +164,7 @@ func approveCommand(parsed options, stdout, stderr io.Writer) int {
 	if err != nil {
 		return writeCommandError(stderr, err)
 	}
+	renderStatementResults(stdout, result, request.Via, approver)
 	renderApprovals(stdout, result, request.Via, approver)
 	if len(result.Decisions) > 0 {
 		if now, err := ComposeReviewSnapshot(parsed.root, view.review); err == nil {
@@ -190,6 +201,7 @@ func prepareDecision(
 			renderGroupOverview(stdout, parsed, view)
 		} else {
 			renderApprovalSummary(stdout, parsed, view)
+			renderStatementStates(stdout, parsed, view)
 		}
 		renderPolicyAssessment(stdout, parsed, view)
 		return false

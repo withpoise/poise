@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "changeId": "pin-notes",
+  "scenarios": {
+    "scn.notes.2b3c4d5e6f7a": {
+      "evidence": [
+        {
+          "id": "scn.notes.2b3c4d5e6f7a.unit",
+          "level": "unit",
+          "rationale": "Marking a note is pure state logic.",
+          "placement": "tests/pin.test.ts"
+        }
+      ]
+    },
+    "scn.notes.4d5e6f7a8b9c": {
+      "evidence": [
+        {
+          "id": "scn.notes.4d5e6f7a8b9c.unit",
+          "level": "unit",
+          "rationale": "Clearing the mark is pure state logic.",
+          "placement": "tests/pin.test.ts"
+        }
+      ]
+    },
+    "scn.notes.6f7a8b9c0d1e": {
+      "evidence": [
+        {
+          "id": "scn.notes.6f7a8b9c0d1e.unit",
+          "level": "unit",
+          "rationale": "Sorting is pure logic over the stored pins.",
+          "placement": "tests/list.test.ts"
+        }
+      ]
+    },
+    "scn.notes.8b9c0d1e2f3a": {
+      "evidence": [
+        {
+          "id": "scn.notes.8b9c0d1e2f3a.unit",
+          "level": "unit",
+          "rationale": "The limit is a pure check before the pin is stored.",
+          "placement": "tests/pin.test.ts"
+        }
+      ]
+    },
+    "scn.notes.0d1e2f3a4b5c": {
+      "evidence": [
+        {
+          "id": "scn.notes.0d1e2f3a4b5c.unit",
+          "level": "unit",
+          "rationale": "Counting pins is pure logic over the list.",
+          "placement": "tests/list.test.ts"
+        }
+      ]
+    }
+  }
+}

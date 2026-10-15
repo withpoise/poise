@@ -1,0 +1,330 @@
+{
+  "schemaVersion": 2,
+  "changeId": "joint-plan-approval",
+  "scenarios": {
+    "scn.statementapproval.05b7fb2118cd": {
+      "evidence": [
+        {
+          "id": "scn.statementapproval.05b7fb2118cd.unit",
+          "level": "unit",
+          "rationale": "Composing the review after a rejection and an edit proves the pending state and the rejection history from the log.",
+          "placement": "internal/stele/review_plan_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:ae0144e6dee37e5937d0ce69e6dfd6428a74760e2588ea13f85a1d84a818c868",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:7dd62eee9f6947d54d3511750ed022a8da36a732c0cdf305da2e5286226ee12e"
+          }
+        }
+      ]
+    },
+    "scn.statementapproval.0afa99a4693b": {
+      "evidence": [
+        {
+          "id": "scn.statementapproval.0afa99a4693b.unit",
+          "level": "unit",
+          "rationale": "Composing a plan review over a fixture with all five states proves the snapshot fields and that the digest depends on them; this also regenerates the canonical fixture.",
+          "placement": "internal/stele/review_plan_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:a5ff10c3001a18fd224116b1dfdf8fb17788ce8250e09a7802e7f1a1cedf1ecd",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:7dd62eee9f6947d54d3511750ed022a8da36a732c0cdf305da2e5286226ee12e"
+          }
+        }
+      ]
+    },
+    "scn.statementapproval.39524624b650": {
+      "evidence": [
+        {
+          "id": "scn.statementapproval.39524624b650.unit",
+          "level": "unit",
+          "rationale": "The rejection record, absent approvals, derived state and absence of notes are all visible in the temporary project's files and composed review.",
+          "placement": "internal/stele/approve_statement_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:0d44800dc50f4a43b953e69f942d3416374432d42e95b709ee90cccad32399e2",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:7dd62eee9f6947d54d3511750ed022a8da36a732c0cdf305da2e5286226ee12e"
+          }
+        }
+      ]
+    },
+    "scn.statementapproval.67e188fb7556": {
+      "evidence": [
+        {
+          "id": "scn.statementapproval.67e188fb7556.unit",
+          "level": "unit",
+          "rationale": "A fixture plan with approvals lacking a statement digest proves that rewording does not stale them and that the derived state is test-plan-approved.",
+          "placement": "internal/stele/approve_statement_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:15e5a743f75dbfc3aa617092c486ca5e61756ebb337501cfeb2c9617ed7e1be3",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:7dd62eee9f6947d54d3511750ed022a8da36a732c0cdf305da2e5286226ee12e"
+          }
+        }
+      ]
+    },
+    "scn.statementapproval.72063414679c": {
+      "evidence": [
+        {
+          "id": "scn.statementapproval.72063414679c.unit",
+          "level": "unit",
+          "rationale": "Comparing the untouched statement's plan entries and the decision record proves a selection never decides an unnamed statement.",
+          "placement": "internal/stele/approve_statement_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:b31a6206f213dfd178dd5b894b66edd0c016a61f4dcb43d60b324752d5b35752",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:7dd62eee9f6947d54d3511750ed022a8da36a732c0cdf305da2e5286226ee12e"
+          }
+        }
+      ]
+    },
+    "scn.statementapproval.76279498bf4e": {
+      "evidence": [
+        {
+          "id": "scn.statementapproval.76279498bf4e.unit",
+          "level": "unit",
+          "rationale": "Adding an entry to the plan file and verifying in process proves both the new unapproved entry and the stale siblings.",
+          "placement": "internal/stele/approve_statement_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:abd74b41c6e04df35bdfabd1383849ca802a70e8a83d51537d480470484ff4e8",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:7dd62eee9f6947d54d3511750ed022a8da36a732c0cdf305da2e5286226ee12e"
+          }
+        }
+      ]
+    },
+    "scn.statementapproval.7acba873c806": {
+      "evidence": [
+        {
+          "id": "scn.statementapproval.7acba873c806.unit",
+          "level": "unit",
+          "rationale": "Writing both kinds of decisions to two temporary logs and comparing bytes proves the version stamping without needing an older binary.",
+          "placement": "internal/stele/approval_log_test.go, a new co-located file for log versioning",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:35265a208e48bd273d1de2c2e91b5fc1065b9aff635f5a668d9d63c55ff0007f",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:7dd62eee9f6947d54d3511750ed022a8da36a732c0cdf305da2e5286226ee12e"
+          }
+        }
+      ]
+    },
+    "scn.statementapproval.902f5a932727": {
+      "evidence": [
+        {
+          "id": "scn.statementapproval.902f5a932727.unit",
+          "level": "unit",
+          "rationale": "An in-process evidence-only decision followed by a joint one proves rewriting approvals, retaining the earlier log decision and the state change.",
+          "placement": "internal/stele/approve_statement_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:fe8a629931486b205fd10a7ba6d0d81c3a9b04da0c9b1cc3f6606eca6407e447",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:7dd62eee9f6947d54d3511750ed022a8da36a732c0cdf305da2e5286226ee12e"
+          }
+        }
+      ]
+    },
+    "scn.statementapproval.b05a73c73a96": {
+      "evidence": [
+        {
+          "id": "scn.statementapproval.b05a73c73a96.unit",
+          "level": "unit",
+          "rationale": "Request validation is pure logic before any write; table cases cover mixed IDs, skips, filters, repeats and a scenario without entries.",
+          "placement": "internal/stele/approve_statement_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:a8d49312da6d89972a8a5ff9f2f535d7d93c7aa828d37a4ea38b924b10c57630",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:7dd62eee9f6947d54d3511750ed022a8da36a732c0cdf305da2e5286226ee12e"
+          }
+        }
+      ]
+    },
+    "scn.statementapproval.b22cfc53c0bf": {
+      "evidence": [
+        {
+          "id": "scn.statementapproval.b22cfc53c0bf.unit",
+          "level": "unit",
+          "rationale": "An in-process workspace host handler with httptest proves request mapping, provenance, the refreshed response and refusal of mixed requests without a browser.",
+          "placement": "internal/stele/review_host_test.go, beside the existing api/approve tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:3449d95c48f603df39b3b91134cf0336172ab9c0100764b164dd932c79fb24d1",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:7dd62eee9f6947d54d3511750ed022a8da36a732c0cdf305da2e5286226ee12e"
+          }
+        }
+      ]
+    },
+    "scn.statementapproval.bd80dc6ef913": {
+      "evidence": [
+        {
+          "id": "scn.statementapproval.bd80dc6ef913.unit",
+          "level": "unit",
+          "rationale": "Approving then rejecting in process and running proposal verification in process proves withdrawal and the returned PLAN_UNAPPROVED findings.",
+          "placement": "internal/stele/approve_statement_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:cd6a59fb3fc387f06e8030d3b19c1b484e4a5bbcb989d0acca35c1660f502aee",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:7dd62eee9f6947d54d3511750ed022a8da36a732c0cdf305da2e5286226ee12e"
+          }
+        }
+      ]
+    },
+    "scn.statementapproval.c00d5505d257": {
+      "evidence": [
+        {
+          "id": "scn.statementapproval.c00d5505d257.unit",
+          "level": "unit",
+          "rationale": "Reason validation happens before files are read; comparing plan and log bytes before and after proves nothing was written.",
+          "placement": "internal/stele/approve_statement_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:94c0dfa2ae7c9d692d91cd4a6e8d73acd4aec11732d2ad1a31afa9cbd2b4abd3",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:7dd62eee9f6947d54d3511750ed022a8da36a732c0cdf305da2e5286226ee12e"
+          }
+        }
+      ]
+    },
+    "scn.statementapproval.c3221504b788": {
+      "evidence": [
+        {
+          "id": "scn.statementapproval.c3221504b788.unit",
+          "level": "unit",
+          "rationale": "Rewording the requirement in a temporary project and verifying in process proves the statement-digest staleness rule and the approvedAs content; the digest is pure logic.",
+          "placement": "internal/stele/plan_test.go and approve_statement_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:364675c145420dd98c5264fe9aa8f1f821779f9c60e2a6aaa01a4a8730ed9cdc",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:7dd62eee9f6947d54d3511750ed022a8da36a732c0cdf305da2e5286226ee12e"
+          }
+        }
+      ]
+    },
+    "scn.statementapproval.c5aac939c6b8": {
+      "evidence": [
+        {
+          "id": "scn.statementapproval.c5aac939c6b8.unit",
+          "level": "unit",
+          "rationale": "Recording execution and review state before and after a joint approval in process proves nothing outside plan records changed; no evidence runner is invoked.",
+          "placement": "internal/stele/approve_statement_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:d70fd632c9ff14e61d7ea071b95f36db5f889337d324a87d72f4fa354efcb4f9",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:7dd62eee9f6947d54d3511750ed022a8da36a732c0cdf305da2e5286226ee12e"
+          }
+        }
+      ]
+    },
+    "scn.statementapproval.ca11e14bea75": {
+      "evidence": [
+        {
+          "id": "scn.statementapproval.ca11e14bea75.unit",
+          "level": "unit",
+          "rationale": "The statement digest, the per-entry approval records and the single decision record are computed and written in process over a temporary project; no outside tool adds risk.",
+          "placement": "internal/stele/approve_statement_test.go, beside approve_decision_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:2bb5925a3a6412b052c2e02098398945b1bd828b66b0a4f0d97135bafbef90ea",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:7dd62eee9f6947d54d3511750ed022a8da36a732c0cdf305da2e5286226ee12e"
+          }
+        }
+      ]
+    },
+    "scn.statementapproval.d3f916730f03": {
+      "evidence": [
+        {
+          "id": "scn.statementapproval.d3f916730f03.unit",
+          "level": "unit",
+          "rationale": "Editing the delta spec in a temporary project and calling the decision service with the old digests proves the recompose-and-refuse rule and that no file changes.",
+          "placement": "internal/stele/approve_statement_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:20304e1b31d6b2db020f14ac1e757a95bef7f2c67398620590b6de2bb3235cd0",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:7dd62eee9f6947d54d3511750ed022a8da36a732c0cdf305da2e5286226ee12e"
+          }
+        }
+      ]
+    },
+    "scn.statementapproval.d81b9525267e": {
+      "evidence": [
+        {
+          "id": "scn.statementapproval.d81b9525267e.e2e",
+          "level": "e2e",
+          "rationale": "Only the installed executable proves flag parsing, the confirmation flow with the printed digest, and that audit and verification agree end to end.",
+          "placement": "tests/cli.test.mts, beside the existing stele approve journeys",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:0aaaf9029b17bf42c2f274aa879b42dc13382a4d3e6c995af24bcde6637bea39",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:7dd62eee9f6947d54d3511750ed022a8da36a732c0cdf305da2e5286226ee12e"
+          }
+        }
+      ]
+    },
+    "scn.statementapproval.ebbeccb7ee72": {
+      "evidence": [
+        {
+          "id": "scn.statementapproval.ebbeccb7ee72.unit",
+          "level": "unit",
+          "rationale": "Digest normalization and the excluded placement are pure logic; one in-process verification confirms no finding.",
+          "placement": "internal/stele/plan_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-06",
+            "digest": "sha256:8a1173b7d90ff8fffef585dc5a60375119de22f1fc9c23f0062fc0d9d01d13f2",
+            "via": "ui",
+            "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+            "decision": "sha256:7dd62eee9f6947d54d3511750ed022a8da36a732c0cdf305da2e5286226ee12e"
+          }
+        }
+      ]
+    }
+  }
+}
