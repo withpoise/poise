@@ -423,6 +423,9 @@ func TestReleaseWorkflowPublishesOnlyToGitHubPackages(t *testing.T) {
 		broken.workflow = strings.Replace(files.workflow, old, replacement, 1)
 		return broken
 	}
+	// npm ci also reads GitHub Packages with the workflow token, so the
+	// mutation targets the publish step's token.
+	publishStep := "      - name: Publish to GitHub Packages\n        env:\n          "
 	visibilityStep := "      - name: Require every package to be private\n        env:\n" +
 		"          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n        " + visibilityRun + "\n"
 	for name, broken := range map[string]releaseFiles{
@@ -437,8 +440,9 @@ func TestReleaseWorkflowPublishesOnlyToGitHubPackages(t *testing.T) {
 		"on any self-hosted runner":     withWorkflow(macRunner, "runs-on: self-hosted"),
 		"without the platform packages": withWorkflow(platformPack, "true"),
 		"without the publish step":      withWorkflow(publishRun, "true"),
-		"without the workflow token":    withWorkflow(publishToken, "NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}"),
-		"without the visibility check":  withWorkflow(visibilityStep, ""),
+		"without the workflow token": withWorkflow(publishStep+publishToken,
+			publishStep+"NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}"),
+		"without the visibility check": withWorkflow(visibilityStep, ""),
 		"with a skippable visibility check": withWorkflow(visibilityRun,
 			visibilityRun+"\n        continue-on-error: true"),
 		"checking visibility after the release": {strings.Replace(files.workflow, visibilityStep, "", 1) +

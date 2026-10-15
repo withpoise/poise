@@ -45,7 +45,11 @@ jobs:
       - run: |
           npm install --global --prefix "$RUNNER_TEMP/npm" npm@11.13.0
           echo "$RUNNER_TEMP/npm/bin" >> "$GITHUB_PATH"
+      # The committed .npmrc points @jensvansteen at GitHub Packages, where the
+      # pinned published Stele comes from, and reads the token from NODE_AUTH_TOKEN.
       - run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # npm run verify expects golangci-lint on PATH; install the same pinned
       # version CI uses before running the complete gate.
       - uses: golangci/golangci-lint-action@v9
