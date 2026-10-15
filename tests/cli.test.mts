@@ -1035,7 +1035,7 @@ void test("produces the output of the previous release without targets", async (
     'void test("saves entered text", (): void => { assert.equal(addTodo("ship").text, "ship"); });',
     "",
   ]);
-  const published: string = path.join(ROOT, "node_modules/stele-published/dist/stele");
+  const published: string = path.join(ROOT, "node_modules/stele-published/bin/stele");
   const run = (binary: string, args: readonly string[]): SpawnSyncReturns<string> =>
     spawnSync(binary, [...args, "--root", root], { cwd: ROOT, encoding: "utf8", env: testEnvironment() });
   const approved: SpawnSyncReturns<string> = run(published, ["approve", "--specs", "--all", "--yes", "--by", "Tester"]);
@@ -1182,7 +1182,7 @@ void test("keeps a legacy link index byte-identical to the previous release", as
     'void test("shares one test", (): void => {});',
     "",
   ]);
-  const published: string = path.join(ROOT, "node_modules/stele-published/dist/stele");
+  const published: string = path.join(ROOT, "node_modules/stele-published/bin/stele");
   const run = (binary: string, args: readonly string[]): SpawnSyncReturns<string> =>
     spawnSync(binary, [...args, "--root", root], { cwd: ROOT, encoding: "utf8", env: testEnvironment() });
   const outputs = (binary: string): readonly string[] => {
@@ -1827,7 +1827,7 @@ void test("shows design coverage at plan review", async (context: TestContext): 
 // @verifies scn.uiverification.e0d99391f32f.e2e
 void test("produces the output of the previous release without a UI plan", async (context: TestContext): Promise<void> => {
   const root: string = await uiChangeFixture(context, "stele-cli-no-ui-");
-  const published: string = path.join(ROOT, "node_modules/stele-published/dist/stele");
+  const published: string = path.join(ROOT, "node_modules/stele-published/bin/stele");
   const run = (binary: string, args: readonly string[]): SpawnSyncReturns<string> =>
     spawnSync(binary, [...args, "--root", root], { cwd: ROOT, encoding: "utf8", env: testEnvironment() });
   const approved: SpawnSyncReturns<string> = run(published, ["approve", "--change", "checkout", "--all", "--yes", "--by", "Tester"]);
@@ -1998,7 +1998,7 @@ void test("keeps projects without artifact storage unchanged", async (context: T
   // Where the previous release runs the same commands, the output is the
   // same apart from the version.
   const plain: string = await uiChangeFixture(context, "stele-cli-no-storage-release-");
-  const published: string = path.join(ROOT, "node_modules/stele-published/dist/stele");
+  const published: string = path.join(ROOT, "node_modules/stele-published/bin/stele");
   const run = (binary: string, args: readonly string[]): string => {
     const result: SpawnSyncReturns<string> = spawnSync(binary, [...args, "--root", plain],
       { cwd: ROOT, encoding: "utf8", env: testEnvironment() });

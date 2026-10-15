@@ -9,6 +9,8 @@ on:
 
 permissions:
   contents: read
+  # npm ci installs the pinned published Stele from GitHub Packages.
+  packages: read
 
 # Every job runs on the maintainer's Mac (the self-hosted runners labelled
 # stele-mac), which costs no Actions minutes, as do the release and
@@ -37,7 +39,11 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      # The committed .npmrc points @jensvansteen at GitHub Packages, where the
+      # pinned published Stele comes from, and reads the token from NODE_AUTH_TOKEN.
       - run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Check branch, pull request, and commit conventions
         if: github.event_name == 'pull_request'
         env:
@@ -78,7 +84,11 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      # The committed .npmrc points @jensvansteen at GitHub Packages, where the
+      # pinned published Stele comes from, and reads the token from NODE_AUTH_TOKEN.
       - run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # Every build embeds the pinned stele-languages release, which the
       # token must be able to read.
       - name: Test, race-check, and enforce 100% core coverage
@@ -110,7 +120,11 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      # The committed .npmrc points @jensvansteen at GitHub Packages, where the
+      # pinned published Stele comes from, and reads the token from NODE_AUTH_TOKEN.
       - run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Prepare verified private renderer archive
         env:
           STELE_RELEASE_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}
@@ -143,7 +157,11 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      # The committed .npmrc points @jensvansteen at GitHub Packages, where the
+      # pinned published Stele comes from, and reads the token from NODE_AUTH_TOKEN.
       - run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Prepare pinned private renderer browser harness
         env:
           STELE_RELEASE_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}

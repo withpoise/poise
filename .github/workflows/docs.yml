@@ -11,6 +11,8 @@ on:
 
 permissions:
   contents: read
+  # npm ci installs the pinned published Stele from GitHub Packages.
+  packages: read
   pages: write
   id-token: write
 
@@ -31,7 +33,11 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      # The committed .npmrc points @jensvansteen at GitHub Packages, where the
+      # pinned published Stele comes from, and reads the token from NODE_AUTH_TOKEN.
       - run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: npm run docs:build
       - uses: actions/configure-pages@v6
         if: github.event_name == 'push' && github.event.repository.private == false
