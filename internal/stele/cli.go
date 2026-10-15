@@ -52,6 +52,8 @@ Usage:
   stele open --workspace [--port N] [--origin URL] [--renderer DIR] [--no-browser] [--idle-timeout DURATION]
              [--root PATH]
   stele project [--outline | --capability ID...] [--root PATH] [--output-file PATH] [--json]
+  stele plans [--root PATH] [--json]
+  stele plans remove PATH [--root PATH]
   stele advise --change ID [--phase plan|implementation] [--print-input] [--root PATH] [--json]
   stele advise --record FILE [--change ID] [--phase plan|implementation] [--root PATH] [--json]
   stele classify --change ID [--print-input] [--root PATH] [--json]
@@ -107,6 +109,9 @@ listens on 127.0.0.1:N, and --renderer DIR serves the renderer from a local @ste
 --origin https://machine.tailnet.ts.net:PORT accepts exactly that origin through Tailscale Serve, for the
 tailnet logins review.remote.people in stele.config.json maps to people; decisions record via ui and the person's
 name and email, never the tailnet login.
+stele plans lists the plans of every local branch, linked worktree, remote branch and open pull request
+without checking anything out, fetching, or running anything; pull requests come from the user's own gh.
+stele plans remove deletes a worktree Stele created for a plan, only when it has no uncommitted work.
 stele approve --show prints the pending and stale plan entries with the review digest and writes nothing;
 --all asks once after that summary in a terminal, --expect-digest approves exactly what a summary showed, and
 --skip leaves entries out; --confirmed-in-chat needs the --expect-digest of the summary the human confirmed.
@@ -335,7 +340,7 @@ func withVersionCheck(code int, parsed options, stderr io.Writer) int {
 var standaloneCommands = map[string]func(arguments []string, stdout, stderr io.Writer) int{
 	"lsp": languageServerCommand, "project": projectCommand, "language": languageCommand, "advise": adviseCommand,
 	"sources": sourcesCommand, "events": eventsCommand, "annotations": annotationsCommand,
-	"github": githubCommand, "decide": decideCommand, "classify": classifyCommand,
+	"github": githubCommand, "decide": decideCommand, "classify": classifyCommand, "plans": plansCommand,
 }
 
 // @implements req.verify.999a5d082295

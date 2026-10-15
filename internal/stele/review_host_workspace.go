@@ -103,8 +103,9 @@ var workspaceRouteAvailable = map[string]func(root string) bool{}
 
 // workspaceBuiltinRoutes are the routes every workspace host grants.
 var workspaceBuiltinRoutes = []string{
-	"api/approvals", "api/approve", "api/changes", "api/diff", "api/history", "api/media", "api/project", "api/record",
-	"api/run", "api/session", "api/snapshot", "api/source", "api/ui", "media",
+	"api/approvals", "api/approve", "api/changes", "api/diff", "api/history", "api/media", "api/plans",
+	"api/plans/open", "api/plans/remove", "api/project", "api/record", "api/run", "api/session", "api/snapshot",
+	"api/source", "api/ui", "media",
 }
 
 // checkReviewRenderer requires every entry file the host serves to be a
@@ -254,6 +255,9 @@ func writeWorkspaceConflict(response http.ResponseWriter, currentDigest string) 
 //
 // @implements req.workspacehost.f0f1862cd007
 func (host *reviewHostHandler) routeWorkspace(response http.ResponseWriter, request *http.Request, route string) {
+	if host.refuseReadOnly(response, request, route) {
+		return
+	}
 	switch {
 	case route == "":
 		host.serveText(response, request, "text/html; charset=utf-8", workspaceHTML)
@@ -281,6 +285,12 @@ func (host *reviewHostHandler) routeWorkspace(response http.ResponseWriter, requ
 		host.diff(response, request)
 	case route == "api/history":
 		host.history(response, request)
+	case route == "api/plans" && host.sessions != nil:
+		host.plans(response, request)
+	case route == "api/plans/open" && host.sessions != nil:
+		host.openPlan(response, request)
+	case route == "api/plans/remove" && host.sessions != nil:
+		host.removePlanWorktree(response, request)
 	case strings.HasPrefix(route, "media/"):
 		host.media(response, request, strings.TrimPrefix(route, "media/"))
 	case strings.HasPrefix(route, "api/media/"):
@@ -342,6 +352,8 @@ type workspaceSession struct {
 	Viewer        *workspaceViewer `json:"viewer,omitempty"`
 	Agents        *workspaceAgents `json:"agents,omitempty"`
 	Routes        []string         `json:"routes"`
+	// Checkout is the checkout the session serves.
+	Checkout *workspaceCheckout `json:"checkout"`
 }
 
 // workspaceAgents is the project's agent settings a renderer may show.
@@ -374,8 +386,11 @@ func (host *reviewHostHandler) session(response http.ResponseWriter, request *ht
 			routes = append(routes, route)
 		}
 	}
+	routes = host.grantedRoutes(routes)
 	sort.Strings(routes)
-	session := workspaceSession{SchemaVersion: 1, Mode: "workspace", Routes: routes}
+	session := workspaceSession{
+		SchemaVersion: 1, Mode: "workspace", Routes: routes, Checkout: host.sessionCheckout(),
+	}
 	if config, err := readConfig(host.config.root); err == nil {
 		if agents, err := parseAgentsConfig(config.Agents); err == nil {
 			session.Agents = &workspaceAgents{OnPlanApproved: agents.OnPlanApproved}

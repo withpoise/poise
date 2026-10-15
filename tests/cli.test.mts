@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { spawn, spawnSync, type ChildProcessWithoutNullStreams, type SpawnSyncReturns } from "node:child_process";
 import { createHash, createPrivateKey, createPublicKey, sign, type KeyObject } from "node:crypto";
 import { promises as fs } from "node:fs";
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { createServer, request as httpRequest, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -2536,7 +2536,9 @@ interface RunningHost {
 
 // startWorkspaceHost runs `stele open --workspace` over a project with a
 // local renderer build, and resolves with the page URL it printed.
-async function startWorkspaceHost(context: TestContext, root: string): Promise<RunningHost> {
+async function startWorkspaceHost(
+  context: TestContext, root: string, environment: NodeJS.ProcessEnv = testEnvironment(),
+): Promise<RunningHost> {
   const renderer: string = await fs.mkdtemp(path.join(os.tmpdir(), "stele-cli-renderer-"));
   context.after((): Promise<void> => fs.rm(renderer, { recursive: true }));
   for (const entry of ["full", "workspace"]) {
@@ -2547,7 +2549,7 @@ async function startWorkspaceHost(context: TestContext, root: string): Promise<R
   const child: ChildProcessWithoutNullStreams = spawn(
     "dist/stele",
     ["open", "--workspace", "--no-browser", "--root", root, "--renderer", renderer],
-    { cwd: ROOT, env: testEnvironment() },
+    { cwd: ROOT, env: environment },
   );
   let stderr = "";
   child.stderr.setEncoding("utf8").on("data", (chunk: string): void => {
@@ -2603,6 +2605,105 @@ void test("serves the edited project from a running workspace host", async (cont
     edited.stdout.trimEnd(),
     "the host gives the bytes of the command line",
   );
+  await host.stop();
+});
+
+// hostPost sends a same-origin JSON request to a host route, as the renderer
+// does, and resolves with its status and body.
+async function hostPost(address: string, route: string, payload: unknown): Promise<{ status: number; body: string }> {
+  const url = new URL(route, address);
+  const content: string = JSON.stringify(payload);
+  return new Promise((resolve: (answer: { status: number; body: string }) => void, reject: (error: Error) => void): void => {
+    const outgoing = httpRequest(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Origin": url.origin, "Content-Length": Buffer.byteLength(content) },
+    }, (incoming: IncomingMessage): void => {
+      let body = "";
+      incoming.setEncoding("utf8").on("data", (chunk: string): void => { body += chunk; });
+      incoming.on("end", (): void => { resolve({ status: incoming.statusCode ?? 0, body }); });
+    });
+    outgoing.on("error", reject);
+    outgoing.end(content);
+  });
+}
+
+function sessionCheckout(body: string): Record<string, unknown> {
+  const session: unknown = JSON.parse(body);
+  assert.ok(isRecord(session) && isRecord(session.checkout) && isArray(session.routes), body);
+  return { ...session.checkout, routes: session.routes };
+}
+
+// @verifies scn.repositoryplans.10e5ae5b4f70.e2e
+void test("opens another branch's plan read-only from the installed workspace host", async (context: TestContext): Promise<void> => {
+  const base: string = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "stele-cli-plans-")));
+  context.after((): Promise<void> => fs.rm(base, { recursive: true, force: true }));
+  const root: string = path.join(base, "repo");
+  await fs.mkdir(root);
+  fixtureGitRun(root, ["init", "--quiet", "--initial-branch=main"]);
+  await writeProjectFile(root, "package.json", ['{ "type": "module" }', ""]);
+  await writePendingPlanSpec(root, "the todo is saved");
+  fixtureGitRun(root, ["add", "--all"]);
+  fixtureGitRun(root, ["commit", "--quiet", "--message", "main"]);
+  fixtureGitRun(root, ["checkout", "--quiet", "-b", "other"]);
+  await writeProjectFile(root, "openspec/changes/todo-later/tasks.md", ["- [ ] 1.1 Later", ""]);
+  await writeProjectFile(root, "openspec/changes/todo-later/proposal.md", ["## Why", "", "Later work.", ""]);
+  await writeProjectFile(root, "openspec/changes/todo-later/specs/todo/spec.md", [
+    "## ADDED Requirements", "", "### Requirement: Keep todos", "<!-- id: req.todo.fedcba987654 -->", "",
+    "The app SHALL keep todos.", "", "#### Scenario: Keep a todo", "<!-- id: scn.todo.fedcba987655 -->", "",
+    "- **WHEN** a todo is added", "- **THEN** it is kept", "",
+  ]);
+  await writeProjectFile(root, "openspec/changes/todo-later/linkage-plan.json", [JSON.stringify({
+    schemaVersion: 2, changeId: "todo-later",
+    scenarios: { "scn.todo.fedcba987655": { evidence: [{ id: "scn.todo.fedcba987655.unit", level: "unit", rationale: "Pure logic." }] } },
+  }), ""]);
+  fixtureGitRun(root, ["add", "--all"]);
+  fixtureGitRun(root, ["commit", "--quiet", "--message", "other"]);
+  const other: string = fixtureGitRun(root, ["rev-parse", "HEAD"]);
+  fixtureGitRun(root, ["checkout", "--quiet", "main"]);
+  const main: string = fixtureGitRun(root, ["rev-parse", "HEAD"]);
+  const environment: NodeJS.ProcessEnv = { ...testEnvironment(), GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: os.devNull };
+
+  const listed: SpawnSyncReturns<string> = spawnSync("dist/stele", ["plans", "--json", "--root", root],
+    { cwd: ROOT, encoding: "utf8", env: environment });
+  assert.equal(listed.status, 0, listed.stderr);
+  assert.match(listed.stdout, /"changeId": "todo-later"/v);
+
+  const host: RunningHost = await startWorkspaceHost(context, root, environment);
+  const served: Record<string, unknown> = sessionCheckout(await hostBody(host.address, "api/session"));
+  assert.ok(isArray(served.routes) && served.routes.includes("api/plans") && served.routes.includes("api/plans/open"));
+  assert.equal(served.kind, "served");
+  assert.equal(served.head, main);
+  const catalog: unknown = JSON.parse(await hostBody(host.address, "api/plans"));
+  assert.ok(isRecord(catalog) && isArray(catalog.items));
+  const item: unknown = catalog.items.find((entry: unknown): boolean =>
+    isRecord(entry) && entry.source === "branch" && entry.branch === "other" && entry.changeId === "todo-later");
+  assert.ok(isRecord(item) && item.head === other, JSON.stringify(catalog.items));
+
+  const opened = await hostPost(host.address, "api/plans/open", {
+    item: { source: "branch", branch: "other", changeId: "todo-later" }, expectedHead: other, mode: "review",
+  });
+  assert.equal(opened.status, 200, opened.body);
+  const answer: unknown = JSON.parse(opened.body);
+  assert.ok(isRecord(answer) && typeof answer.path === "string", opened.body);
+  const review: string = new URL(answer.path, host.address).href;
+  assert.notEqual(review, host.address);
+  const checkout: Record<string, unknown> = sessionCheckout(await hostBody(review, "api/session"));
+  assert.equal(checkout.kind, "review");
+  assert.equal(checkout.branch, "other");
+  assert.equal(checkout.head, other);
+  assert.equal(checkout.readOnly, true);
+  assert.ok(isArray(checkout.routes) && !checkout.routes.includes("api/approve"));
+  const plan: unknown = JSON.parse(await hostBody(review, "api/snapshot?change=todo-later&phase=plan"));
+  assert.ok(isRecord(plan) && plan.revision === other, JSON.stringify(plan));
+  const approve = await hostPost(review, "api/approve", {});
+  assert.equal(approve.status, 403, approve.body);
+  assert.match(approve.body, /read_only/v);
+
+  const after: Record<string, unknown> = sessionCheckout(await hostBody(host.address, "api/session"));
+  assert.equal(after.kind, "served");
+  assert.equal(after.branch, "main");
+  assert.equal(after.head, main);
+  assert.equal(fixtureGitRun(root, ["status", "--porcelain"]), "");
   await host.stop();
 });
 

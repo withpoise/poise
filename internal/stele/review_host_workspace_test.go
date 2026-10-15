@@ -528,7 +528,8 @@ func TestWorkspaceRoutesRegisterBehindTheGuards(t *testing.T) {
 	if status != http.StatusOK || json.Unmarshal(body, &session) != nil ||
 		!slices.Equal(session.Routes, []string{
 			"api/approvals", "api/approve", "api/changes", "api/diff", "api/extra", "api/history", "api/media",
-			"api/project", "api/record", "api/run", "api/session", "api/snapshot", "api/source", "api/ui", "media",
+			"api/plans", "api/plans/open", "api/plans/remove", "api/project", "api/record", "api/run", "api/session",
+			"api/snapshot", "api/source", "api/ui", "media",
 		}) {
 		t.Fatalf("session = %d %s", status, body)
 	}

@@ -15,6 +15,8 @@ stele validate [--change ID | --specs | --all] [--root PATH] [--report-file PATH
 stele index [--change ID | --specs | --all] [--root PATH] [--output-file PATH] [--json]
 stele review [--change ID | --specs] [--phase plan|implementation] [--path SPEC] [--requirement ID | --scenario ID] [--root PATH] [--output-file PATH] [--json]
 stele project [--outline | --capability ID...] [--root PATH] [--output-file PATH] [--json]
+stele plans [--root PATH] [--json]
+stele plans remove PATH [--root PATH]
 stele advise --change ID [--phase plan|implementation] [--print-input] [--root PATH] [--json]
 stele advise --record FILE [--change ID] [--phase plan|implementation] [--root PATH] [--json]
 stele classify --change ID [--print-input] [--root PATH] [--json]
@@ -552,6 +554,33 @@ Prints the canonical [`ProjectSnapshotV1`](/reference/project-snapshot) of the w
 | `--capability ID` | Present this capability, a directory under `openspec/specs`, in full and the others as in the outline. Repeatable. |
 
 Every page carries the same digest for the same repository state. An unknown capability, `--outline` with `--capability`, and `--change`, `--specs`, or `--all` exit with code `2` and print no snapshot.
+
+## `stele plans`
+
+Lists every plan of the repository, not only the checkout you are in, as a version 1 plan catalog. `--json` prints the catalog; without it, one line per plan and the state of each optional source. Listing reads Git objects and refs only: it checks nothing out, fetches nothing, changes no checkout, index, or ref, and never runs a hook, a test, a language or source adapter, OpenSpec, or an advisor.
+
+| Source | What it lists |
+|---|---|
+| `checkout` | The active changes of the checkout's last commit. |
+| `working-tree` | The checkout's uncommitted work, one item per change whose files it touches, with `head: "working-tree"` and the commit it is on as `revision`. Uncommitted work is never shown as a commit. |
+| `worktree` | The changes at the head of every other linked worktree, with its `path` and whether it has `uncommitted` work. |
+| `branch` | The changes at the head of every local branch no worktree has checked out, including work that was never pushed. |
+| `remote-branch` | Every branch the remote advertises, with or without a pull request, asked with a bounded `git ls-remote` that fetches nothing. A head that is not in the local object store is one item with `inspection: "not-fetched"` and the note “not fetched — plans not inspected”: no change ID, stage, or approval counts are guessed. When the remote cannot be asked, the cached remote-tracking refs are listed with `cached: true` and `freshness: "unknown"`. |
+| `pull-request` | Every open pull request of the remote's base repository, listed through your own installed and authenticated `gh` (`gh pr list`, read-only). Each item carries the `pullRequest` number, title, URL, draft flag, base and head branch, head revision, fork flag, and the change IDs its files under `openspec/changes/` touch; its stage is shown only when the head is already present locally, and otherwise it says “not fetched”. |
+
+Each item names its `repository` (the common Git directory), `changeId`, `head`, and `source`. The same change on two heads is two items, and heads at the same revision share one reading of the plan files, which the workspace host keeps per revision. `stage` comes from the plan files alone: `planned` until every evidence entry is approved (with `planApproval` counts), `approved` until a task is checked (with `tasks` counts), then `implementing`. Verification and human review need the project's evidence, so they show once the plan is opened.
+
+`sources.remote` and `sources.pullRequests` each report `available`, `offline`, `unauthenticated`, `denied`, or `unavailable` with a `reason`; a failed source never looks like an empty list, and local plans are listed without a network, `gh`, or Stele Cloud. Stele stores no credential and prints none. Pull request data stays in the catalog: project and review snapshots and their digests do not change.
+
+`worktrees` lists the worktrees Stele created to open plans, with their `kind` (`review` or `work`), `path`, `revision`, `branch`, `created` time, and `uncommitted` status. Stele records them in `stele-worktrees.json` in the common Git directory, never in the repository tree, and creates them in a visible sibling folder `<repository>.stele-worktrees/{review,work}`, or below `repositoryPlans.worktreeRoot` in `stele.config.json` (relative to the project):
+
+```json
+{ "repositoryPlans": { "worktreeRoot": "../plan-worktrees" } }
+```
+
+`stele plans remove PATH` removes such a worktree only when Stele created it and it has no uncommitted work, without forcing anything; its branch and commits stay. A worktree you created yourself, or one with uncommitted work, is refused with its reason and exit code `2`. Stele never cleans up while listing, opening, or serving plans.
+
+Plans are opened from the [workspace host](/guide/mcp-review#review-in-the-browser) with `POST api/plans/open`.
 
 ## `stele advise`
 

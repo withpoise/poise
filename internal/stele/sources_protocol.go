@@ -78,6 +78,9 @@ var runSourceAdapter = func(root string, command []string, input []byte, timeout
 // exchangeSource runs one request and returns the adapter's standard output
 // when it exited with code 0 in time.
 func exchangeSource(root string, source sourceConfig, request any) ([]byte, error) {
+	if inertRoot(root) {
+		return nil, errInertRoot
+	}
 	// Requests hold only strings, numbers, and valid JSON, so they marshal.
 	input, _ := json.Marshal(request)
 	exchange, err := runSourceAdapter(root, source.Command, input, source.Timeout)
