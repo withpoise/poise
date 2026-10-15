@@ -115,6 +115,33 @@ func (cache *validatedCache) kept(key string) (any, bool) {
 	return nil, false
 }
 
+// observe reports whether the kept value of key is accepted by matches and
+// the project still gives everything it was composed from. It never starts,
+// joins or waits for a composition and keeps nothing: a missing or running
+// value, a refused value, and an entry replaced or dropped while the project
+// was compared are all answered false. A stale entry is forgotten as kept
+// forgets it.
+//
+// @implements req.workspacefreshness.52e3b5b23f36 Keep freshness checks read-only and bounded
+func (cache *validatedCache) observe(key string, matches func(value any) bool) bool {
+	cache.mutex.Lock()
+	entry := cache.entries[key]
+	cache.mutex.Unlock()
+	if entry == nil || !matches(entry.value) {
+		return false
+	}
+	current := entry.set.current()
+	cache.mutex.Lock()
+	defer cache.mutex.Unlock()
+	if cache.entries[key] != entry {
+		return false
+	}
+	if !current {
+		cache.forget(key)
+	}
+	return current
+}
+
 // join finds the composition of key that a request that starts now may wait
 // for, or starts one. A composition may be joined only while everything it
 // has read still holds: it then reads the rest at or after this moment.

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "20261006T090713.133Z-498f14ff4113",
+  "at": "2026-10-06T09:07:13.133Z",
+  "kind": "plan.approved",
+  "change": "workspace-live-updates",
+  "actor": {
+    "via": "ui",
+    "name": "jensvansteen"
+  },
+  "digest": "sha256:5ed8f202c70227cddfb785a0664de3031c6e876fc016c754d2d91d4291b758c5",
+  "revision": "a0c77608b126fa851be962b75904024c2cb08c83",
+  "data": {
+    "decision": "sha256:8241a375c827754c5333569c5d2edf865e7df7f0a9e3f5b6567a038b5ca91e66",
+    "approved": [
+      "scn.workspacefreshness.0e9481f8bcd3.unit",
+      "scn.workspacefreshness.1a59c5ba8197.e2e",
+      "scn.workspacefreshness.6ac105d4a579.unit",
+      "scn.workspacefreshness.847c0a453de0.integration",
+      "scn.workspacefreshness.8f12a6f8840e.unit",
+      "scn.workspacefreshness.c9a00b398220.unit",
+      "scn.workspacefreshness.f38f33bf2407.unit",
+      "scn.workspacefreshness.fb3d4da4ad11.unit"
+    ],
+    "startImplementation": false
+  }
+}

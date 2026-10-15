@@ -3,11 +3,14 @@
 package tests
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
+	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -32,6 +35,7 @@ type commandResult struct {
 // @verifies scn.terminalreport.cd40642c50e6.e2e
 // @verifies scn.validate.ddff25a243df.e2e
 // @verifies scn.languageadapters.553cf7dbd533.e2e @verifies scn.languageadapters.561dae8a096b.e2e
+// @verifies scn.workspacefreshness.1a59c5ba8197.e2e
 func TestPackedPackageInitializesAndValidatesSeparateConsumer(t *testing.T) {
 	repositoryRoot := testRepositoryRoot(t)
 	consumerRoot, packagedPaths := installPackedPackage(t)
@@ -145,6 +149,7 @@ func TestPackedPackageInitializesAndValidatesSeparateConsumer(t *testing.T) {
 	}
 
 	requirePackageVersion(t, repositoryRoot, runCommand(consumerRoot, testEnvironment(), steleExecutable, "--version"))
+	requireInstalledWorkspaceFreshness(t, consumerRoot, steleExecutable)
 	requireCheckGate(t, consumerRoot, validateEnvironment, steleExecutable)
 }
 
@@ -833,4 +838,178 @@ func removeEnvironmentVariable(environment []string, name string) []string {
 		}
 	}
 	return filtered
+}
+
+// workspaceHost is a `stele open --workspace` process this test owns.
+type workspaceHost struct {
+	address string
+}
+
+// startInstalledWorkspaceHost starts the installed command over a project with
+// a local renderer build and returns the page address it printed. It stops
+// only the process it started.
+func startInstalledWorkspaceHost(t *testing.T, root, steleExecutable string) workspaceHost {
+	t.Helper()
+	renderer := t.TempDir()
+	for _, entry := range []string{"full", "workspace"} {
+		mustCreateDirectory(t, filepath.Join(renderer, entry))
+		mustWriteFile(t, filepath.Join(renderer, entry, "index.js"), "export function mount() {}\n")
+		mustWriteFile(t, filepath.Join(renderer, entry, "stylex.css"), "body { margin: 0 }\n")
+	}
+	command := exec.Command(steleExecutable, "open", "--workspace", "--no-browser", "--root", root,
+		"--renderer", renderer)
+	command.Dir, command.Env = root, testEnvironment()
+	var stderr bytes.Buffer
+	command.Stderr = &stderr
+	stdout, err := command.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := command.Start(); err != nil {
+		t.Fatalf("start the workspace host: %v", err)
+	}
+	exited := make(chan struct{})
+	go func() {
+		_ = command.Wait()
+		close(exited)
+	}()
+	t.Cleanup(func() {
+		_ = command.Process.Signal(os.Interrupt)
+		select {
+		case <-exited:
+		case <-time.After(10 * time.Second):
+			_ = command.Process.Kill()
+			<-exited
+		}
+	})
+	lines := make(chan string, 1)
+	go func() {
+		line, _ := bufio.NewReader(stdout).ReadString('\n')
+		lines <- strings.TrimSpace(line)
+	}()
+	select {
+	case line := <-lines:
+		if !strings.HasPrefix(line, "http://127.0.0.1:") {
+			t.Fatalf("the workspace host printed %q, stderr: %s", line, stderr.String())
+		}
+		return workspaceHost{address: line}
+	case <-time.After(30 * time.Second):
+		t.Fatalf("the workspace host printed no address, stderr: %s", stderr.String())
+	}
+	return workspaceHost{}
+}
+
+// get requests a route of the host and returns the status and body.
+func (host workspaceHost) get(t *testing.T, route string) (int, string) {
+	t.Helper()
+	response, err := http.Get(host.address + route)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = response.Body.Close() }()
+	body, err := io.ReadAll(response.Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return response.StatusCode, string(body)
+}
+
+// projectFiles lists every file of a project with its content, so a test can
+// prove that requests wrote nothing.
+func projectFiles(t *testing.T, root string) map[string]string {
+	t.Helper()
+	files := map[string]string{}
+	err := filepath.WalkDir(root, func(path string, entry os.DirEntry, err error) error {
+		if err != nil || !entry.Type().IsRegular() {
+			return err
+		}
+		content, readErr := os.ReadFile(path)
+		files[path] = string(content)
+		return readErr
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return files
+}
+
+// requireInstalledWorkspaceFreshness starts the installed workspace host over
+// the consumer project, discovers the freshness route through its session,
+// checks the identities of the project it loaded before and after a saved
+// edit, and proves the hints leave the ordinary contracts and the project
+// files as they were.
+func requireInstalledWorkspaceFreshness(t *testing.T, consumerRoot, steleExecutable string) {
+	t.Helper()
+	host := startInstalledWorkspaceHost(t, consumerRoot, steleExecutable)
+	status, body := host.get(t, "api/session")
+	var session struct {
+		Routes []string `json:"routes"`
+	}
+	if status != http.StatusOK || json.Unmarshal([]byte(body), &session) != nil ||
+		!slices.Contains(session.Routes, "api/freshness") {
+		t.Fatalf("the installed session does not advertise api/freshness: %d %s", status, body)
+	}
+	status, project := host.get(t, "api/project")
+	var snapshot struct {
+		SchemaVersion int    `json:"schemaVersion"`
+		Digest        string `json:"digest"`
+		Repository    struct {
+			InputDigest string `json:"inputDigest"`
+		} `json:"repository"`
+	}
+	if status != http.StatusOK || json.Unmarshal([]byte(project), &snapshot) != nil || snapshot.Digest == "" ||
+		snapshot.Repository.InputDigest == "" {
+		t.Fatalf("project: %d %s", status, project)
+	}
+	cli := runCommand(consumerRoot, testEnvironment(), steleExecutable, "project", "--json", "--root", consumerRoot)
+	requireCommandSuccess(t, "print the project", cli)
+	if strings.TrimSpace(project) != strings.TrimSpace(cli.stdout) {
+		t.Fatal("the host's project bytes differ from the command line's")
+	}
+	status, review := host.get(t, "api/snapshot?change=example&phase=plan")
+	if status != http.StatusOK || !strings.Contains(review, `"schemaVersion":`) {
+		t.Fatalf("review snapshot: %d %s", status, review)
+	}
+	route := "api/freshness?digest=" + snapshot.Digest + "&inputDigest=" + snapshot.Repository.InputDigest
+	untouched := projectFiles(t, consumerRoot)
+	want := `{"schemaVersion":1,"state":"unchanged"}`
+	if status, body := host.get(t, route); status != http.StatusOK || strings.TrimSpace(body) != want {
+		t.Fatalf("first hint: %d %s", status, body)
+	}
+	requireSameFiles(t, untouched, projectFiles(t, consumerRoot), "an unchanged hint")
+	design := filepath.Join(consumerRoot, "openspec", "changes", "example", "specs", "example", "spec.md")
+	original, err := os.ReadFile(design)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mustWriteFile(t, design, string(original)+"\nA saved edit.\n")
+	edited := projectFiles(t, consumerRoot)
+	want = `{"schemaVersion":1,"state":"refresh"}`
+	if status, body := host.get(t, route); status != http.StatusOK || strings.TrimSpace(body) != want {
+		t.Fatalf("second hint: %d %s", status, body)
+	}
+	requireSameFiles(t, edited, projectFiles(t, consumerRoot), "a refresh hint")
+	if status, body := host.get(t, "api/freshness?digest=bad"); status != http.StatusBadRequest ||
+		!strings.Contains(body, `"error"`) {
+		t.Fatalf("malformed hint request: %d %s", status, body)
+	}
+	for _, name := range []string{"approval-log.json", "events"} {
+		if _, err := os.Stat(filepath.Join(consumerRoot, "openspec", "changes", "example", name)); err == nil {
+			t.Fatalf("a freshness request recorded %s", name)
+		}
+	}
+	mustWriteFile(t, design, string(original))
+}
+
+// requireSameFiles fails when a request created, removed or changed a file.
+func requireSameFiles(t *testing.T, before, after map[string]string, request string) {
+	t.Helper()
+	if len(before) != len(after) {
+		t.Fatalf("%s changed the number of project files from %d to %d", request, len(before), len(after))
+	}
+	for path, content := range before {
+		if after[path] != content {
+			t.Fatalf("%s wrote %s", request, path)
+		}
+	}
 }
