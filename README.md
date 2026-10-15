@@ -48,7 +48,7 @@ The agent writes the OpenSpec proposal, specifications with Verification-IDs (`s
 
 Prefer OpenSpec's own skills? They keep working: the `stele` schema adds the planning step to new changes. See [Use Stele with OpenSpec](docs/guide/openspec.md).
 
-The installed dependency pins Stele and its compatible OpenSpec CLI for both local use and CI; pin an exact version for reproducible builds. The older public `stele-spec` candidates rc.1 to rc.7 remain on npmjs.com unchanged, and no later version is published there. To test an unreleased checkout without publishing it, create and install a tarball as described in [Use a local package](docs/guide/local-package.md).
+The installed dependency pins Stele and its compatible OpenSpec CLI for both local use and CI; pin an exact version for reproducible builds. The older public `stele-spec` candidates rc.1 to rc.7 were removed from npmjs.com, and no version is published there. To test an unreleased checkout without publishing it, create and install a tarball as described in [Use a local package](docs/guide/local-package.md).
 
 The independent [`stele-examples`](https://github.com/jensvansteen/stele-examples) repository proves this package boundary with a Todo application. It imports no source files from this checkout.
 
