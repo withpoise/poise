@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 3,
+  "decisions": [
+    {
+      "id": "sha256:d52a5be7c5cedd4133855be01a2e1137165fb0e0bfb513180f313e7be5c64e72",
+      "reviewer": "jensvansteen",
+      "email": "jensvansteen@gmail.com",
+      "date": "2026-10-19",
+      "via": "agent-confirmed",
+      "revision": "8d9ba04a8fde748d9148c338f62ea35f9dd21cce",
+      "scope": {
+        "kind": "change",
+        "id": "archive-order-and-guidance"
+      },
+      "reviewDigest": "sha256:553c66ad0acbbb0f5e54c52671ac40fd4438867494205fb2d102c96fe4178523",
+      "entries": [
+        {
+          "id": "scn.changearchive.3c48d973026d.unit",
+          "outcome": "approved",
+          "digest": "sha256:a81865e33a627c2f6497485de38b08569f486f0d1399c7a18546139858cc1c96",
+          "scenario": "scn.changearchive.3c48d973026d",
+          "level": "unit",
+          "rationale": "The grouped text is pure rendering of an eligibility, and the empty list comes from an eligible fixture."
+        },
+        {
+          "id": "scn.lifecycle.08814fe1e646.unit",
+          "outcome": "approved",
+          "digest": "sha256:baa7fd52b5f2077ce19807b6dee21b90d8532187fd5fb09474611427ba8f4827",
+          "scenario": "scn.lifecycle.08814fe1e646",
+          "level": "unit",
+          "rationale": "The skill is a template; its ordered steps are checked as text after stele init installs it."
+        },
+        {
+          "id": "scn.lifecycle.5a216e97cca6.unit",
+          "outcome": "approved",
+          "digest": "sha256:7f56f0b32d10fb8dd608a2392061a06f2d23c38b56123212e03826f16aafafa5",
+          "scenario": "scn.lifecycle.5a216e97cca6",
+          "level": "unit",
+          "rationale": "Migrated from v1; review level and rationale."
+        },
+        {
+          "id": "scn.lifecycle.5df1b597ff80.unit",
+          "outcome": "approved",
+          "digest": "sha256:6cdd539f8c05b45bb66f7810c827897142478fdf41445deabadd8e752f99759c",
+          "scenario": "scn.lifecycle.5df1b597ff80",
+          "level": "unit",
+          "rationale": "Migrated from v1; review level and rationale."
+        },
+        {
+          "id": "scn.lifecycle.b91a6d6dd399.unit",
+          "outcome": "approved",
+          "digest": "sha256:5375acf6248a07ea36e3df6e69f809f7b24fb88ac93892babed387cb60b43c1d",
+          "scenario": "scn.lifecycle.b91a6d6dd399",
+          "level": "unit",
+          "rationale": "Migrated from v1; review level and rationale."
+        },
+        {
+          "id": "scn.specannotation.0020f5fc5ce4.integration",
+          "outcome": "approved",
+          "digest": "sha256:3deef6986595cd3c67b35edd9eb8ca59a28f6351569e39be05fafd3d91baa13c",
+          "scenario": "scn.specannotation.0020f5fc5ce4",
+          "level": "integration",
+          "rationale": "OpenSpec's archive rewrites current specifications, so targets could be lost, duplicated, or mangled. Only a real `openspec archive` shows the files that `--targets-from` must repair."
+        },
+        {
+          "id": "scn.specannotation.23d533778e10.integration",
+          "outcome": "approved",
+          "digest": "sha256:c3c63b6f3f5cde073f1570b5ecb8941bac2f0149db6a3753b794d04edcc5e076",
+          "scenario": "scn.specannotation.23d533778e10",
+          "level": "integration",
+          "rationale": "The merged archive guidance could lack `--targets-from`, or the merge could stop being idempotent. Runs openspec-extend.mjs with OpenSpec's yaml package."
+        },
+        {
+          "id": "scn.specannotation.3baa32066f7a.unit",
+          "outcome": "approved",
+          "digest": "sha256:54a4b11a5ec7c3ef04d656e6165c6bf3a6249a49b9941ac402d241ae495b520a",
+          "scenario": "scn.specannotation.3baa32066f7a",
+          "level": "unit",
+          "rationale": "The installed skill must leave the repair to stele archive; checked as text."
+        },
+        {
+          "id": "scn.specannotation.b7e05fe76741.integration",
+          "outcome": "approved",
+          "digest": "sha256:f487f546cc660556c33c6c0d6d1991abf586052ab724ef1687fea27f3dccc5b7",
+          "scenario": "scn.specannotation.b7e05fe76741",
+          "level": "integration",
+          "rationale": "Untargeted archive restoration could regress. Needs a real OpenSpec archive."
+        },
+        {
+          "id": "scn.speclinks.312c892f4663.unit",
+          "outcome": "approved",
+          "digest": "sha256:92f3e94c6023259cee3a5c72339cbaa7fd7d6859f3752f3fc1bb4f62584098a4",
+          "scenario": "scn.speclinks.312c892f4663",
+          "level": "unit",
+          "rationale": "The dependency is derived from saved files: a fixture with two active changes shows the edit in the graph and the blocker in the eligibility, without running OpenSpec."
+        }
+      ],
+      "scenarios": {
+        "scn.changearchive.3c48d973026d": "Group blockers and say what clears them - **WHEN** a change has one check finding and seven pieces of evidence without a stored run, and `stele archive --change c --dry-run` runs - **THEN** it prints `CHECK_FAILED ×1` with the `stele check --change c` line and its finding, then `EVIDENCE_NOT_RUN ×7` with the `stele test --change c` line, five of the seven, and `… 2 more (--json)`, and for an eligible change `--json` prints `\"blockers\": []`",
+        "scn.lifecycle.08814fe1e646": "Archive through Stele - **WHEN** an agent follows `stele-archive` - **THEN** it runs `stele archive --change \u003cchange\u003e --dry-run` and stops on blockers, archives only after the person's explicit yes with `stele archive --confirmed-in-chat --expect-digest`, which runs the archive that `openspec-archive-change` names, and finishes with `stele validate --specs`",
+        "scn.lifecycle.5a216e97cca6": "Propose through Stele - **WHEN** an agent follows `stele-propose` - **THEN** it uses `openspec-propose` to create the change, makes sure the Stele planning step ran (the Stele schema's `verification` artifact, or otherwise `stele ids`, the `stele-plan` step, and `stele verify --stage proposal`), and stops with \"Plan ready. Ask me to apply the change; I'll show the levels to confirm first.\"",
+        "scn.lifecycle.5df1b597ff80": "Keep lifecycle skills thin - **WHEN** the lifecycle skills are installed - **THEN** each is only an ordered list of steps that names the CLI commands, reference skills, and OpenSpec skills it uses, without plan-format details or copied OpenSpec text",
+        "scn.lifecycle.b91a6d6dd399": "Apply through Stele - **WHEN** an agent follows `stele-apply` - **THEN** it first shows the pending verification levels and asks the human to confirm them, records the confirmation only after an explicit yes as the approval step in `stele-plan` describes, then uses `openspec-apply-change`, and finishes with `stele validate --change`",
+        "scn.specannotation.0020f5fc5ce4": "Restore the targets of archived delta specs - **WHEN** OpenSpec archives a change whose new capability's delta spec declares `targets: api, web` and whose delta spec of an existing capability changes its targets from `ios` to `ios, android`, and `stele annotate --specs --targets-from` runs with the archive directory - **THEN** the new current specification starts with `\u003c!-- stele: spec v1; targets: api, web --\u003e`, the existing one's first line declares `targets: ios, android` with every other byte unchanged, and a second run changes nothing",
+        "scn.specannotation.23d533778e10": "Direct OpenSpec archiving names the repair step - **WHEN** `stele init` merges its guidance into `openspec/config.yaml` - **THEN** the archive guidance tells the agent to run `stele annotate --specs --targets-from` with the new archive directory before `stele validate --specs`",
+        "scn.specannotation.3baa32066f7a": "Archive through Stele restores the annotation - **WHEN** an agent follows `stele-archive` - **THEN** it archives with `stele archive`, which runs the annotation repair with the new archive directory, never archives with OpenSpec directly or runs the repair itself, and finishes with `stele validate --specs`",
+        "scn.specannotation.b7e05fe76741": "Restore the annotation on a new current specification - **WHEN** OpenSpec archives an annotated change that creates one new capability and modifies another whose current specification is annotated, and `stele annotate --specs` runs afterwards - **THEN** both current specifications start with exactly one `\u003c!-- stele: spec v1 --\u003e` line, and `stele validate --specs` reports no annotation diagnostic",
+        "scn.speclinks.312c892f4663": "Wait for the change that adds a removed requirement - **WHEN** the active change `rules` adds the requirement \"Keep values positive\" to the capability `rules`, which has no current specification, and the active change `example` removes a requirement of that name from `rules` - **THEN** `example` depends on `rules` with one edit `{ \"capability\": \"rules\", \"requirement\": \"Keep values positive\", \"operation\": \"removed\" }` and no links, and `stele archive --change example --dry-run` lists `UPSTREAM_UNARCHIVED` targeting `rules`, saying that the change removes \"Keep values positive\" of `rules`, which `rules` adds"
+      }
+    }
+  ]
+}
