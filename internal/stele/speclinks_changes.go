@@ -16,7 +16,17 @@ type ChangeDependency struct {
 	ChangeID string                 `json:"changeId"`
 	Stage    string                 `json:"stage"`
 	Links    []ChangeDependencyLink `json:"links,omitempty"`
+	Edits    []ChangeDependencyEdit `json:"edits,omitempty"`
 	Declared bool                   `json:"declared,omitempty"`
+}
+
+// ChangeDependencyEdit is one requirement that the relying change modifies,
+// removes, or renames, and that only the change it relies on adds: OpenSpec
+// archives the edit only once that requirement is current.
+type ChangeDependencyEdit struct {
+	Capability  string `json:"capability"`
+	Requirement string `json:"requirement"`
+	Operation   string `json:"operation"`
 }
 
 // ChangeDependencyLink is one link from a requirement of the relying change
@@ -34,6 +44,9 @@ type changeGraph struct {
 	// declares lists, per requirement ID, the requirements of active changes
 	// that declare it, in change ID order.
 	declares map[string][]specLinkEnd
+	// adds lists, per capability and requirement name, the active changes
+	// that add a requirement of that name to the capability.
+	adds map[string][]string
 	// edges holds the dependency of one change on another.
 	edges map[string]map[string]*ChangeDependency
 	// cycles maps every member of a dependency cycle to the cycle's members.
@@ -50,6 +63,9 @@ type changeNode struct {
 	// change.
 	dependsOn []declaredDependency
 	unknown   []declaredDependency
+	// edits lists the requirements the change modifies, removes, or renames
+	// that the current specifications do not have.
+	edits []ChangeDependencyEdit
 }
 
 // changeLinkRef is one link of an active change's requirement.
@@ -88,7 +104,7 @@ func readChangeGraph(root string, scope verificationScope) *changeGraph {
 	changes := slices.Sorted(slices.Values(backend.Changes(root)))
 	graph := &changeGraph{
 		changes: changes, nodes: map[string]*changeNode{}, declares: map[string][]specLinkEnd{},
-		edges: map[string]map[string]*ChangeDependency{}, cycles: map[string][]string{},
+		adds: map[string][]string{}, edges: map[string]map[string]*ChangeDependency{}, cycles: map[string][]string{},
 	}
 	for _, id := range changes {
 		graph.nodes[id] = graph.readChange(root, scope, id, current.Requirements)
@@ -103,6 +119,13 @@ func readChangeGraph(root string, scope verificationScope) *changeGraph {
 			if declaring := graph.declaring(link.id, id); len(declaring) == 1 {
 				graph.edge(id, declaring[0].Scope).Links = append(graph.edge(id, declaring[0].Scope).Links,
 					ChangeDependencyLink{Requirement: link.from.ID, ReliesOn: link.id})
+			}
+		}
+		for _, edit := range node.edits {
+			for _, adding := range graph.adds[edit.Capability+"\x00"+edit.Requirement] {
+				if adding != id {
+					graph.edge(id, adding).Edits = append(graph.edge(id, adding).Edits, edit)
+				}
 			}
 		}
 		for _, entry := range node.dependsOn {
@@ -149,8 +172,37 @@ func (graph *changeGraph) readChange(root string, scope verificationScope, id st
 			}
 		}
 	}
+	graph.readEdits(root, other, node, current)
 	node.dependsOn = proposalDependencies(scope.files(), root, id)
 	return node
+}
+
+// readEdits records, from a change's delta specs, the requirements it adds
+// and those it modifies, removes, or renames that the current specification
+// of their capability does not have.
+//
+// @implements req.speclinks.a2f6ba34444e
+func (graph *changeGraph) readEdits(root string, scope verificationScope, node *changeNode, current []Requirement) {
+	backend := scope.spec()
+	for _, file := range backend.SpecFiles(root, scope) {
+		capability := backend.Capability(scope, repositoryPath(root, file))
+		currentFile := repositoryPath(root, backend.CurrentSpecFile(root, capability))
+		for _, item := range deltaItems(readSpecText(scope.files(), file)) {
+			name := choose(item.kind == specChangeRenamed, item.from, item.title)
+			if item.kind == specChangeAdded {
+				key := capability + "\x00" + name
+				graph.adds[key] = append(graph.adds[key], scope.changeID)
+				continue
+			}
+			if !slices.ContainsFunc(current, func(requirement Requirement) bool {
+				return requirement.Source.Path == currentFile && requirement.Title == name
+			}) {
+				node.edits = append(node.edits, ChangeDependencyEdit{
+					Capability: capability, Requirement: name, Operation: item.kind,
+				})
+			}
+		}
+	}
 }
 
 // edge returns the dependency of one change on another, adding it when new.
@@ -214,6 +266,12 @@ func (graph *changeGraph) dependencies(id string, reverse bool, stages map[strin
 			return strings.Compare(left.Requirement+"\x00"+left.ReliesOn, right.Requirement+"\x00"+right.ReliesOn)
 		})
 		dependency.Links = slices.Compact(dependency.Links)
+		dependency.Edits = slices.Clone(edge.Edits)
+		slices.SortFunc(dependency.Edits, func(left, right ChangeDependencyEdit) int {
+			return strings.Compare(left.Capability+"\x00"+left.Requirement+"\x00"+left.Operation,
+				right.Capability+"\x00"+right.Requirement+"\x00"+right.Operation)
+		})
+		dependency.Edits = slices.Compact(dependency.Edits)
 		found = append(found, dependency)
 	}
 	if len(found) == 0 {
@@ -561,12 +619,21 @@ func attachProjectDependencies(snapshot *ProjectSnapshotV1, graph *changeGraph) 
 // active, and while it is part of a dependency cycle.
 //
 // @implements req.changearchive.db699e2916e6
+// editVerbs words the operation of a dependency edit.
+var editVerbs = map[string]string{
+	specChangeModified: "modifies", specChangeRemoved: "removes", specChangeRenamed: "renames",
+}
+
 func dependencyBlockers(graph *changeGraph, change string) []ArchiveBlocker {
 	blockers := make([]ArchiveBlocker, 0)
 	for _, dependency := range graph.dependencies(change, false, nil) {
 		reasons := make([]string, 0, len(dependency.Links)+1)
 		for _, link := range dependency.Links {
 			reasons = append(reasons, link.Requirement+" relies on "+link.ReliesOn)
+		}
+		for _, edit := range dependency.Edits {
+			reasons = append(reasons, fmt.Sprintf("it %s %q of %s, which %s adds", editVerbs[edit.Operation],
+				edit.Requirement, edit.Capability, dependency.ChangeID))
 		}
 		if dependency.Declared {
 			reasons = append(reasons, "its proposal's Depends on section names it")

@@ -142,30 +142,33 @@ func TestApplySkillConfirmsBeforeDelegating(t *testing.T) {
 }
 
 // @verifies scn.lifecycle.08814fe1e646.unit
-func TestArchiveSkillGatesOnValidation(t *testing.T) {
+func TestArchiveSkillGatesOnTheArchiveDryRun(t *testing.T) {
 	skill := installedSkill(t, "stele-archive")
 	assertOrdered(t, skill,
 		"name: stele-archive",
-		"`stele validate --change <change>`",
-		"If it fails, stop",
+		"`stele archive --change <change> --dry-run`",
+		"If it is blocked, report the blockers and stop",
+		"`stele open --change <change> --phase implementation`",
+		"Never approve the plan or the review yourself",
+		"Only after their explicit yes",
+		"`stele archive --change <change> --confirmed-in-chat --expect-digest <digest>`",
 		"`openspec-archive-change` skill",
-		"`stele annotate --specs --targets-from",
 		"`stele validate --specs`",
 	)
 }
 
 // @verifies scn.specannotation.3baa32066f7a.unit
-func TestArchiveSkillRestoresTheAnnotation(t *testing.T) {
+func TestArchiveSkillLeavesTheRepairToStele(t *testing.T) {
 	skill := installedSkill(t, "stele-archive")
 	assertOrdered(t, skill,
-		"1. Run `stele validate --change <change>`. If it fails, stop",
-		"2. Use the `openspec-archive-change` skill",
-		"3. Run `stele annotate --specs --targets-from openspec/changes/archive/<date>-<change>`",
-		"with the directory the archive just created",
+		"1. Run `stele archive --change <change> --dry-run`",
+		"3. When the dry run says the change can be archived",
+		"restores the annotation and targets with `stele annotate --specs --targets-from` itself",
+		"never archive with OpenSpec directly",
 		"4. Run `stele validate --specs`",
 	)
-	if strings.Count(skill, "stele annotate") != 1 || strings.Count(skill, "stele validate --specs") != 1 {
-		t.Fatalf("the repair step is not run exactly once between archiving and validation:\n%s", skill)
+	if strings.Count(skill, "stele validate --specs") != 1 || strings.Contains(skill, "Use the `openspec-archive-change`") {
+		t.Fatalf("the skill archives through OpenSpec or validates more than once:\n%s", skill)
 	}
 }
 

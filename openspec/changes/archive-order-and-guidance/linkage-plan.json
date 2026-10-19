@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 2,
+  "changeId": "archive-order-and-guidance",
+  "scenarios": {
+    "scn.speclinks.312c892f4663": {
+      "evidence": [
+        {
+          "id": "scn.speclinks.312c892f4663.unit",
+          "level": "unit",
+          "rationale": "The dependency is derived from saved files: a fixture with two active changes shows the edit in the graph and the blocker in the eligibility, without running OpenSpec.",
+          "placement": "internal/stele/archive_dependencies_test.go, beside the link-based upstream tests"
+        }
+      ]
+    },
+    "scn.changearchive.3c48d973026d": {
+      "evidence": [
+        {
+          "id": "scn.changearchive.3c48d973026d.unit",
+          "level": "unit",
+          "rationale": "The grouped text is pure rendering of an eligibility, and the empty list comes from an eligible fixture.",
+          "placement": "internal/stele/archive_cli_test.go, beside the dry-run test"
+        }
+      ]
+    },
+    "scn.lifecycle.08814fe1e646": {
+      "evidence": [
+        {
+          "id": "scn.lifecycle.08814fe1e646.unit",
+          "level": "unit",
+          "rationale": "The skill is a template; its ordered steps are checked as text after stele init installs it.",
+          "placement": "internal/stele/init_test.go"
+        }
+      ]
+    },
+    "scn.specannotation.3baa32066f7a": {
+      "evidence": [
+        {
+          "id": "scn.specannotation.3baa32066f7a.unit",
+          "level": "unit",
+          "rationale": "The installed skill must leave the repair to stele archive; checked as text.",
+          "placement": "internal/stele/init_test.go"
+        }
+      ]
+    },
+    "scn.lifecycle.b91a6d6dd399": {
+      "evidence": [
+        {
+          "id": "scn.lifecycle.b91a6d6dd399.unit",
+          "level": "unit",
+          "rationale": "Migrated from v1; review level and rationale."
+        }
+      ]
+    },
+    "scn.lifecycle.5df1b597ff80": {
+      "evidence": [
+        {
+          "id": "scn.lifecycle.5df1b597ff80.unit",
+          "level": "unit",
+          "rationale": "Migrated from v1; review level and rationale."
+        }
+      ]
+    },
+    "scn.lifecycle.5a216e97cca6": {
+      "evidence": [
+        {
+          "id": "scn.lifecycle.5a216e97cca6.unit",
+          "level": "unit",
+          "rationale": "Migrated from v1; review level and rationale."
+        }
+      ]
+    },
+    "scn.specannotation.23d533778e10": {
+      "evidence": [
+        {
+          "id": "scn.specannotation.23d533778e10.integration",
+          "level": "integration",
+          "rationale": "The merged archive guidance could lack `--targets-from`, or the merge could stop being idempotent. Runs openspec-extend.mjs with OpenSpec's yaml package.",
+          "placement": "internal/stele/workflowschema_test.go, beside TestMergeKeepsUserConfiguration (existing, updated)"
+        }
+      ]
+    },
+    "scn.specannotation.b7e05fe76741": {
+      "evidence": [
+        {
+          "id": "scn.specannotation.b7e05fe76741.integration",
+          "level": "integration",
+          "rationale": "Untargeted archive restoration could regress. Needs a real OpenSpec archive.",
+          "placement": "internal/stele/annotation_test.go (existing)"
+        }
+      ]
+    },
+    "scn.specannotation.0020f5fc5ce4": {
+      "evidence": [
+        {
+          "id": "scn.specannotation.0020f5fc5ce4.integration",
+          "level": "integration",
+          "rationale": "OpenSpec's archive rewrites current specifications, so targets could be lost, duplicated, or mangled. Only a real `openspec archive` shows the files that `--targets-from` must repair.",
+          "placement": "internal/stele/annotation_test.go, beside the existing archive restoration test"
+        }
+      ]
+    }
+  }
+}
