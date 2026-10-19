@@ -286,6 +286,10 @@ func TestUIPlanRejectsUnknownIdentities(t *testing.T) {
 				t.Fatalf("diagnostic names %s, not the scope", identityOf(item))
 			}
 			messages = append(messages, item.Message)
+			if item.detail == "" || strings.Contains(item.detail, uiFlowScope) {
+				t.Fatalf("%s: the report line of %q repeats the scope or says nothing: %q", stage, item.Message,
+					item.detail)
+			}
 		}
 		joined := strings.Join(messages, "\n")
 		for _, value := range []string{

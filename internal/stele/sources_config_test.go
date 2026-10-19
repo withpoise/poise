@@ -31,6 +31,7 @@ func TestReferenceToAnUndeclaredSourceIsAWarning(t *testing.T) {
 	}
 	if found == nil || found.Severity != "warning" || found.Source.Line != 10 ||
 		!strings.Contains(found.Message, "jira") || !strings.Contains(found.Message, "legacy, notion") ||
+		found.detail != "source jira is not declared; declared sources: legacy, notion" ||
 		len(codes(parsed.Diagnostics, "SOURCE_")) != 1 {
 		t.Fatalf("finding = %#v, codes = %v", found, codes(parsed.Diagnostics, "SOURCE_"))
 	}

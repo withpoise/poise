@@ -1407,7 +1407,7 @@ Every code belongs to one stage, and the report prints its meaning and fix:
 | `SCENARIO_MISSING` | Specifications | A requirement has no scenarios |
 | `SPEC_ANNOTATION_MISSING`, `SPEC_ANNOTATION_MISPLACED`, `SPEC_ANNOTATION_MALFORMED`, `SPEC_ANNOTATION_UNSUPPORTED`, `SPEC_ANNOTATION_FIELD_IGNORED` | Specifications | See [Specification format](/concepts/spec-format) |
 | `SPEC_METADATA_FORM` | Specifications | A Verification-ID or link is written in the other format version's form, such as a `Verification-ID:` line in a version 2 specification; run `stele ids --migrate` or `stele annotate`. See [Version 2](/concepts/spec-format#version-2-hidden-identities-and-links) |
-| `SPEC_REMOVED_UNMATCHED` | Specifications | A removed requirement name matches no current requirement |
+| `SPEC_REMOVED_UNMATCHED` | Specifications | A removed requirement name matches no current requirement; when another active change adds a requirement of that name, the message names that change, to archive first |
 | `SPEC_TARGETS_MALFORMED`, `SPEC_TARGET_UNKNOWN` | Specifications | A target list is empty, repeats a name, holds an invalid name, or names a target `stele.config.json` does not configure |
 | `SPEC_TARGETS_WIDENED`, `SPEC_TARGETS_MISPLACED`, `SPEC_TARGETS_UNDECLARED` | Specifications | A `Targets:` line widens its parent, is outside a heading's metadata block, or appears in a specification without a `targets` field |
 | `SPEC_TARGETS_MISMATCH`, `SPEC_TARGETS_CHANGE_UNCOVERED` | Specifications | A delta spec declares targets differently from its current specification, or changes them without listing every affected requirement; see [Targets](/guide/targets) |

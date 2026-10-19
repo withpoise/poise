@@ -224,7 +224,8 @@ var diagnosticGuides = map[string]diagnosticGuide{
 	"SPEC_REMOVED_UNMATCHED": {
 		stageSpecifications,
 		"A removed requirement name matches no current requirement, so nothing is checked.", "unmatched removal{s}",
-		"copy the exact name from openspec/specs/<capability>/spec.md, or remove the entry",
+		"copy the exact name from openspec/specs/<capability>/spec.md; when another active change adds the " +
+			"requirement, archive that change first; or remove the entry",
 	},
 	"PLAN_UNAPPROVED": {
 		stagePlan, "Planned evidence has no human approval yet.", "unapproved",

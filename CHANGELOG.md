@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Fix: the install says why the platform binary is missing.** npm skips an optional platform package it cannot download without saying why, so a token that could read `@jensvansteen/stele-spec` but not `@jensvansteen/stele-linux-x64` ended in "needs stele-linux-x64" and a list of guesses. The install script now reads the answer the registry gave from npm's debug log of the same run and leads with it: `401` (the token was refused), `403` (the token's account may not read that package; grant it read access under the package's Manage access, with the settings link), or `404` (not published at that version, or hidden from the account). Without a registry answer the message is the one it was.
+- **Fix: the terminal report shows what each finding is about.** A finding listed under a requirement or a UI scope showed only that identity and location, so the report hid which link or source was wrong: `UI_PLAN_UNKNOWN_ID` printed the same scope line once per unknown link, and `SOURCE_UNKNOWN` never named the source. Each unknown UI link, target, or evidence ID is now a line below its scope, and an undeclared source is named with the declared ones. A detail that every finding of a code shares, such as one undeclared source on many requirements, is printed once below the fix.
+- **Fix: a removal stacked on another change names that change.** When a change removes a requirement that another active change adds, `SPEC_REMOVED_UNMATCHED` said the name matched nothing and suggested copying the exact name. It now names the active change that adds the requirement and says to archive it first. The error and the verdict are unchanged.
+
 ## 0.1.0-rc.29 — Release candidate
 
 - The embedded review renderer is `@stele/review-ui` `0.1.0-rc.14`: a target switch for an app built for several targets with Map, Screens, Flows, and Report per target, spread markers, a shared screen's sides, gaps by target, and a change's footprint per target, and one App tab that replaces Visual design and App map on a change.
