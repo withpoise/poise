@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-rc.30 — Release candidate
 
 - **Fix: project locks work for every user of a machine.** Stele kept every project's lock file in one shared `stele-project-locks` folder in the temporary directory. The first user to create it owned it with mode 0700, so on a machine shared with a CI runner account, every other user's approve, decide, review, or run refresh failed with "open project lock: permission denied". Each user now has its own `stele-project-locks-<uid>` folder.
 - **Fix: archive order includes stacked edits.** A change that modifies, removes, or renames a requirement that only another active change adds now depends on that change: `stele archive --dry-run` lists `UPSTREAM_UNARCHIVED` naming the edited requirement, and `dependsOn`/`dependedOnBy` carry the new `edits` list. Before, such a change was reported as eligible and the archive then failed inside OpenSpec ("MODIFIED and RENAMED operations require an existing spec").
