@@ -340,8 +340,13 @@ func behaviorLookup(parsed ParsedSpecs) map[string][]string {
 // @implements req.uiverification.e6c41d679531
 func uiLinkDiagnostics(input uiLoadInput, state *uiScopeState) []Diagnostic {
 	scope := state.scope
+	// The report lists these findings under the scope's ID, so each one's
+	// own part is its detail: without it, a scope with several unknown links
+	// shows the same line once per link.
 	report := func(code, message string) Diagnostic {
-		return diagnostic(code, "error", message, state.source, scope.extra.line, scope.ID)
+		found := diagnostic(code, "error", message, state.source, scope.extra.line, scope.ID)
+		found.detail = strings.TrimPrefix(strings.TrimPrefix(message, "UI scope "+scope.ID+" "), "is invalid: ")
+		return found
 	}
 	diagnostics := make([]Diagnostic, 0)
 	lookup := behaviorLookup(input.parsed)
@@ -528,8 +533,13 @@ func uiApprovalState(state *uiScopeState) string {
 // @implements req.uiverification.54c3d4cf9e98
 func uiApprovalDiagnostics(state *uiScopeState) []Diagnostic {
 	scope := state.scope
+	// The report lists these findings under the scope's ID, so each one's
+	// own part is its detail: without it, a scope with several unknown links
+	// shows the same line once per link.
 	report := func(code, message string) Diagnostic {
-		return diagnostic(code, "error", message, state.source, scope.extra.line, scope.ID)
+		found := diagnostic(code, "error", message, state.source, scope.extra.line, scope.ID)
+		found.detail = strings.TrimPrefix(strings.TrimPrefix(message, "UI scope "+scope.ID+" "), "is invalid: ")
+		return found
 	}
 	diagnostics := make([]Diagnostic, 0)
 	if state.current == nil {

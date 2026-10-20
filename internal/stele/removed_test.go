@@ -125,6 +125,32 @@ func TestRemovedNameWithoutMatchIsRejected(t *testing.T) {
 	}
 }
 
+// A removal stacked on other active changes names the changes that add the
+// requirement, instead of suggesting the name is misspelled.
+func TestRemovedNameAddedByAnotherChangeNamesIt(t *testing.T) {
+	root := removedFixture(t, "### Requirement: Export all todos")
+	added := func(change string) {
+		writeFixture(t, root, "openspec/changes/"+change+"/specs/todo/spec.md", `<!-- stele: spec v1 -->
+## ADDED Requirements
+### Requirement: Export all todos
+Verification-ID: req.todo.ffffffffffff
+#### Scenario: Export everything
+Verification-ID: scn.todo.ababababab12
+`)
+	}
+	added("bulk")
+	found := codesOf(removedReport(t, root, "proposal"), "SPEC_REMOVED_UNMATCHED")
+	if len(found) != 1 || !strings.Contains(found[0].Message, "the active change bulk adds it. Archive bulk first") {
+		t.Fatalf("stacked removal on one change = %#v", found)
+	}
+	added("all")
+	found = codesOf(removedReport(t, root, "proposal"), "SPEC_REMOVED_UNMATCHED")
+	if len(found) != 1 ||
+		!strings.Contains(found[0].Message, "the active changes all, bulk add it. Archive all and bulk") {
+		t.Fatalf("stacked removal on two changes = %#v", found)
+	}
+}
+
 // @verifies scn.verify.ec83e3f24b0a.unit
 func TestMovedBehaviorIsNotRemoved(t *testing.T) {
 	root := removedFixture(t, "- `### Requirement: Export todos`")

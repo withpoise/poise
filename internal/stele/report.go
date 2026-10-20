@@ -870,28 +870,53 @@ func renderGroups(out *strings.Builder, title, severity string, groups []problem
 			out.WriteString("\n" + title + "\n")
 			first = false
 		}
-		fmt.Fprintf(out, "  %s ×%d  %s\n    → Fix: %s\n", group.code, len(group.items), group.meaning, group.fix)
-		shown := limited(len(group.items), style)
-		idWidth, titleWidth := 0, 0
-		for _, item := range group.items[:shown] {
-			idWidth = max(idWidth, utf8.RuneCountInString(item.id))
-			titleWidth = max(titleWidth, utf8.RuneCountInString(truncate(item.title, 48)))
-		}
-		for position, item := range group.items[:shown] {
-			line := "    " + style.dim(item.location) + "  " + item.title
-			if item.id != "" {
-				line = "    " + pad(item.id, idWidth) + "  " + pad(truncate(item.title, 48), titleWidth) + "  " +
-					style.dim(item.location)
-			}
-			if position == 0 || !sameFinding(group.items[position-1], item) {
-				out.WriteString(strings.TrimRight(line, " ") + "\n")
-			}
-			if item.detail != "" {
-				out.WriteString("      " + item.detail + "\n")
-			}
-		}
-		writeMore(out, len(group.items)-shown, "    ")
+		renderGroup(out, group, style)
 	}
+}
+
+// renderGroup prints one code's findings: the code with its meaning and fix,
+// a detail every finding shares once, then each finding with its own detail.
+func renderGroup(out *strings.Builder, group problemGroup, style reportStyle) {
+	fmt.Fprintf(out, "  %s ×%d  %s\n    → Fix: %s\n", group.code, len(group.items), group.meaning, group.fix)
+	shared := sharedDetail(group.items)
+	if shared != "" {
+		out.WriteString("    " + shared + "\n")
+	}
+	shown := limited(len(group.items), style)
+	idWidth, titleWidth := 0, 0
+	for _, item := range group.items[:shown] {
+		idWidth = max(idWidth, utf8.RuneCountInString(item.id))
+		titleWidth = max(titleWidth, utf8.RuneCountInString(truncate(item.title, 48)))
+	}
+	for position, item := range group.items[:shown] {
+		line := "    " + style.dim(item.location) + "  " + item.title
+		if item.id != "" {
+			line = "    " + pad(item.id, idWidth) + "  " + pad(truncate(item.title, 48), titleWidth) + "  " +
+				style.dim(item.location)
+		}
+		if position == 0 || !sameFinding(group.items[position-1], item) {
+			out.WriteString(strings.TrimRight(line, " ") + "\n")
+		}
+		if item.detail != "" && shared == "" {
+			out.WriteString("      " + item.detail + "\n")
+		}
+	}
+	writeMore(out, len(group.items)-shown, "    ")
+}
+
+// sharedDetail returns the detail of a group whose findings all have the
+// same one, such as one undeclared source named on many requirements, so
+// the report prints it once below the fix instead of under every finding.
+func sharedDetail(items []problemItem) string {
+	if len(items) < 2 {
+		return ""
+	}
+	for _, item := range items[1:] {
+		if item.detail != items[0].detail {
+			return ""
+		}
+	}
+	return items[0].detail
 }
 
 // sameFinding reports whether two findings with details belong under one

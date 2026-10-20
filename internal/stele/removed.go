@@ -2,7 +2,9 @@ package stele
 
 import (
 	"fmt"
+	"slices"
 	"sort"
+	"strings"
 )
 
 // removedIdentity is one identity that a change removes: the requirement's ID
@@ -41,8 +43,7 @@ func removedBehavior(root string, scope verificationScope, parsed ParsedSpecs) (
 			diagnostics = append(diagnostics, diagnostic(
 				"SPEC_REMOVED_UNMATCHED",
 				"error",
-				fmt.Sprintf("Removed requirement %q matches no requirement in the current %s specification, "+
-					"so nothing is checked for it.", item.Name, capability),
+				unmatchedRemovalMessage(item.Name, capability, addingChanges(root, scope, capability, item.Name)),
 				item.Source.Path,
 				item.Source.Line,
 				"",
@@ -55,6 +56,42 @@ func removedBehavior(root string, scope verificationScope, parsed ParsedSpecs) (
 		}
 	}
 	return removed, diagnostics
+}
+
+// unmatchedRemovalMessage explains a removed name that matches no current
+// requirement. When other active changes add a requirement of that name to
+// the capability, the removal is stacked on them rather than misspelled, so
+// the message names them and says to archive them first.
+func unmatchedRemovalMessage(name, capability string, adding []string) string {
+	if len(adding) == 0 {
+		return fmt.Sprintf("Removed requirement %q matches no requirement in the current %s specification, "+
+			"so nothing is checked for it.", name, capability)
+	}
+	subject := "the active change " + adding[0] + " adds"
+	if len(adding) > 1 {
+		subject = "the active changes " + strings.Join(adding, ", ") + " add"
+	}
+	return fmt.Sprintf("Removed requirement %q is not in the current %s specification yet: %s it. Archive %s "+
+		"first, then this removal applies; until then nothing is checked for it.", name, capability, subject,
+		strings.Join(adding, " and "))
+}
+
+// addingChanges lists, in ID order, the active changes other than the
+// scope's own whose delta specs declare a requirement of a name in a
+// capability.
+func addingChanges(root string, scope verificationScope, capability, name string) []string {
+	graph := loadChangeGraph(root, scope)
+	adding := make([]string, 0)
+	for _, ends := range graph.declares {
+		for _, end := range ends {
+			if end.Scope != scope.changeID && end.Capability == capability && end.Title == name &&
+				!slices.Contains(adding, end.Scope) {
+				adding = append(adding, end.Scope)
+			}
+		}
+	}
+	sort.Strings(adding)
+	return adding
 }
 
 func addRemoved(removed map[string]removedIdentity, declared map[string]bool, id string, identity removedIdentity) {

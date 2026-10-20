@@ -115,9 +115,14 @@ func (checker sourceChecker) check(use scopeSourceUse) []Diagnostic {
 	source, configured := checker.registry.sources[reference.Source]
 	switch {
 	case !configured && len(checker.registry.sources) > 0:
-		return []Diagnostic{at("SOURCE_UNKNOWN", "warning", fmt.Sprintf(
+		// The report lists the finding under its requirement, so the source
+		// name goes in the detail; findings of one name share it.
+		unknown := at("SOURCE_UNKNOWN", "warning", fmt.Sprintf(
 			"The source %s is not declared in stele.config.json, so the reference is attribution only; declared "+
-				"sources: %s.", reference.Source, declaredSourceNames(checker.registry)))}
+				"sources: %s.", reference.Source, declaredSourceNames(checker.registry)))
+		unknown.detail = fmt.Sprintf("source %s is not declared; declared sources: %s", reference.Source,
+			declaredSourceNames(checker.registry))
+		return []Diagnostic{unknown}
 	case reference.Locator == "":
 		return nil
 	case source.Adapter == "":

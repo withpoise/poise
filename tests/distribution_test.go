@@ -356,16 +356,21 @@ func mustWriteBinary(t *testing.T, path string, content []byte) {
 
 // startStandInRegistry serves the given platform tarballs like GitHub
 // Packages: packuments and tarballs, only to requests with the token.
-func startStandInRegistry(t *testing.T, tarballs map[string]string) string {
+func startStandInRegistry(t *testing.T, tarballs map[string]string, forbidden ...string) string {
 	t.Helper()
 	packuments := map[string][]byte{}
 	files := map[string][]byte{}
+	refused := map[string]bool{}
 	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		if request.Header.Get("Authorization") != "Bearer "+registryToken {
 			http.Error(writer, `{"error":"unauthenticated"}`, http.StatusUnauthorized)
 			return
 		}
 		path := strings.TrimPrefix(request.URL.Path, "/")
+		if refused[path] {
+			http.Error(writer, `{"error":"permission_denied"}`, http.StatusForbidden)
+			return
+		}
 		if content, found := files[path]; found {
 			writer.Header().Set("Content-Type", "application/octet-stream")
 			_, _ = writer.Write(content)
@@ -395,6 +400,7 @@ func startStandInRegistry(t *testing.T, tarballs map[string]string) string {
 		digest := sha512.Sum512(content)
 		file := "tarballs/" + filepath.Base(path)
 		files[file] = content
+		refused[file] = slices.Contains(forbidden, name)
 		manifest["dist"] = map[string]string{
 			"tarball":   server.URL + "/" + file,
 			"integrity": "sha512-" + base64.StdEncoding.EncodeToString(digest[:]),
@@ -509,9 +515,17 @@ func TestMissingPlatformPackage(t *testing.T) {
 	consumer, environment := newRegistryConsumer(t, startStandInRegistry(t, others))
 	install := runCommand(consumer, environment, "npm", "install", "--no-audit", "--no-fund", release.main)
 	if install.err == nil || !strings.Contains(install.stderr, missing) ||
-		!strings.Contains(install.stderr, "--omit=optional") ||
-		!strings.Contains(install.stderr, "npm.pkg.github.com") {
+		!strings.Contains(install.stderr, "the registry answered HTTP 404") {
 		t.Fatalf("install without %s: %v\nstderr:\n%s", missing, install.err, install.stderr)
+	}
+
+	// npm skips an optional package it may not download without saying why;
+	// the install names the refusal and where to grant access.
+	consumer, environment = newRegistryConsumer(t, startStandInRegistry(t, release.platforms, missing))
+	install = runCommand(consumer, environment, "npm", "install", "--no-audit", "--no-fund", release.main)
+	if install.err == nil || !strings.Contains(install.stderr, "the registry answered HTTP 403") ||
+		!strings.Contains(install.stderr, "Manage access at https://github.com/users/jensvansteen/packages/npm/") {
+		t.Fatalf("install with %s forbidden: %v\nstderr:\n%s", missing, install.err, install.stderr)
 	}
 
 	consumer, environment, install = installFromStandInRegistry(t, release, "--ignore-scripts", "--omit=optional")
