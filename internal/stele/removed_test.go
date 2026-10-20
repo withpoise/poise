@@ -145,7 +145,8 @@ Verification-ID: scn.todo.ababababab12
 	}
 	added("all")
 	found = codesOf(removedReport(t, root, "proposal"), "SPEC_REMOVED_UNMATCHED")
-	if len(found) != 1 || !strings.Contains(found[0].Message, "the active changes all, bulk add it. Archive all and bulk") {
+	if len(found) != 1 ||
+		!strings.Contains(found[0].Message, "the active changes all, bulk add it. Archive all and bulk") {
 		t.Fatalf("stacked removal on two changes = %#v", found)
 	}
 }
