@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Fix: project locks work for every user of a machine.** Stele kept every project's lock file in one shared `stele-project-locks` folder in the temporary directory. The first user to create it owned it with mode 0700, so on a machine shared with a CI runner account, every other user's approve, decide, review, or run refresh failed with "open project lock: permission denied". Each user now has its own `stele-project-locks-<uid>` folder.
+- **Fix: archive order includes stacked edits.** A change that modifies, removes, or renames a requirement that only another active change adds now depends on that change: `stele archive --dry-run` lists `UPSTREAM_UNARCHIVED` naming the edited requirement, and `dependsOn`/`dependedOnBy` carry the new `edits` list. Before, such a change was reported as eligible and the archive then failed inside OpenSpec ("MODIFIED and RENAMED operations require an existing spec").
+- **Fix: the archive dry run says what to do.** Blockers are grouped by code, at most five shown, each code with what clears it: plan approval, `stele test` on this machine, then the implementation review in `stele open`, which no terminal command records. An eligible change lists `"blockers": []` instead of `null`.
+- **Fix: the `stele-archive` skill archives through `stele archive`.** It ran `openspec archive` and the annotation repair itself, so agents never met Stele's archive checks or wrote `archived-by.json`. It now runs the dry run, stops on blockers, and archives with `--confirmed-in-chat --expect-digest` after the person's yes. `stele init` installs a skill only when it is missing, so remove `.agents/skills/stele-archive/SKILL.md` and run `stele init` again to adopt it.
+
 ## 0.1.0-rc.29 — Release candidate
 
 - The embedded review renderer is `@stele/review-ui` `0.1.0-rc.14`: a target switch for an app built for several targets with Map, Screens, Flows, and Report per target, spread markers, a shared screen's sides, gaps by target, and a change's footprint per target, and one App tab that replaces Visual design and App map on a change.

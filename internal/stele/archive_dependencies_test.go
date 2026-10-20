@@ -3,6 +3,7 @@ package stele
 import (
 	"encoding/json"
 	"errors"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -114,5 +115,40 @@ func TestArchiveRefusesAMemberOfACycle(t *testing.T) {
 			!strings.Contains(eligibility.Blockers[len(eligibility.Blockers)-1].Message, "example, rules") {
 			t.Fatalf("%s: blockers = %v", change, blockerCodes(eligibility))
 		}
+	}
+}
+
+// A change that removes, modifies, or renames a requirement that only another
+// active change adds depends on that change: OpenSpec archives the edit only
+// once the requirement is current, so the archive waits for it.
+//
+// @verifies scn.speclinks.312c892f4663.unit
+func TestArchiveWaitsForTheChangeThatAddsAnEditedRequirement(t *testing.T) {
+	stubArchiveOpenSpec(t)
+	root, _ := preparedArchiveFixture(t, "", func(root string) {
+		writeFixture(t, root, "openspec/changes/rules/specs/rules/spec.md", "<!-- stele: spec v1 -->\n"+
+			deltaLinkSpec("ADDED", linkRequirement("Keep values positive", rulesID, "keep values positive"))[len(
+				"<!-- stele: spec v1 -->\n"):])
+		writeFixture(t, root, "openspec/changes/rules/tasks.md", "## 1. Rules\n\n- [ ] 1.1 Keep values positive\n")
+		writeFixture(t, root, "openspec/changes/example/specs/rules/spec.md", "<!-- stele: spec v1 -->\n"+
+			"## RENAMED Requirements\n\n- FROM: `### Requirement: Keep values positive`\n"+
+			"- TO: `### Requirement: Keep values above zero`\n\n"+
+			"## REMOVED Requirements\n\n### Requirement: Keep values positive\n\n"+
+			"**Reason**: Values may be negative.\n**Migration**: None.\n")
+	})
+	eligibility := mustEligibility(t, root)
+	if !slices.Contains(blockerCodes(eligibility), "UPSTREAM_UNARCHIVED rules") || !slices.ContainsFunc(
+		eligibility.Blockers, func(blocker ArchiveBlocker) bool {
+			return strings.Contains(blocker.Message, `(it removes "Keep values positive" of rules, which rules adds; `+
+				`it renames "Keep values positive" of rules, which rules adds); archive rules first`)
+		}) {
+		t.Fatalf("eligibility = %#v", eligibility)
+	}
+	dependencies := loadChangeGraph(root, changeScope("example")).dependencies("example", false, nil)
+	if len(dependencies) != 1 || !slices.Equal(dependencies[0].Edits, []ChangeDependencyEdit{
+		{Capability: "rules", Requirement: "Keep values positive", Operation: specChangeRemoved},
+		{Capability: "rules", Requirement: "Keep values positive", Operation: specChangeRenamed},
+	}) || dependencies[0].Links != nil {
+		t.Fatalf("dependencies = %#v", dependencies)
 	}
 }

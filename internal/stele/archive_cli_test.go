@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -62,7 +63,9 @@ func TestArchiveDryRunShowsABlockedChange(t *testing.T) {
 	before := projectFiles(t, root)
 	code, stdout, _ := runCommand(t, "archive", "--root", root, "--change", "example", "--dry-run")
 	if code != 1 || !strings.Contains(stdout, "✗ example cannot be archived yet: 1 blocker") ||
-		!strings.Contains(stdout, "REVIEW_MISSING example\n    No human approved") ||
+		!strings.Contains(stdout, "REVIEW_MISSING ×1\n    → after the tests pass, a person approves the "+
+			"implementation review in the browser: `stele open --change example --phase implementation`") ||
+		!strings.Contains(stdout, "\n    example No human approved") ||
 		!strings.Contains(stdout, "Review digest: sha256:") {
 		t.Fatalf("code %d, stdout %s", code, stdout)
 	}
@@ -73,6 +76,33 @@ func TestArchiveDryRunShowsABlockedChange(t *testing.T) {
 	var eligibility ArchiveEligibility
 	if err := json.Unmarshal([]byte(stdout), &eligibility); err != nil || code != 1 || eligibility.Eligible {
 		t.Fatalf("json dry run: %d %s", code, stdout)
+	}
+}
+
+// Blockers of one code are grouped under it with what clears them, at most
+// five shown; an eligible change lists none as an empty list, not null.
+//
+// @verifies scn.changearchive.3c48d973026d.unit
+func TestArchiveDryRunGroupsBlockers(t *testing.T) {
+	blockers := []ArchiveBlocker{{Code: "CHECK_FAILED", Message: "m"}}
+	for index := range 7 {
+		blockers = append(blockers, ArchiveBlocker{
+			Code: "EVIDENCE_NOT_RUN", Target: fmt.Sprintf("e%d", index), Message: "has no stored run.",
+		})
+	}
+	var out strings.Builder
+	renderArchiveEligibility(&out, false, ArchiveEligibility{Change: "c", Blockers: blockers, Digest: "d"})
+	want := "✗ c cannot be archived yet: 8 blockers\n  CHECK_FAILED ×1\n    → `stele check --change c` lists these " +
+		"findings\n    - m\n  EVIDENCE_NOT_RUN ×7\n    → run `stele test --change c`"
+	tail := "    e4 has no stored run.\n    … 2 more (--json)\nReview digest: d\n"
+	if !strings.HasPrefix(out.String(), want) || !strings.Contains(out.String(), tail) ||
+		strings.Contains(out.String(), "e5") {
+		t.Fatalf("dry run:\n%s", out.String())
+	}
+	stubArchiveOpenSpec(t)
+	root, _ := archiveFixture(t)
+	if eligibility := mustEligibility(t, root); !eligibility.Eligible || eligibility.Blockers == nil {
+		t.Fatalf("eligible = %#v", eligibility)
 	}
 }
 
