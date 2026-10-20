@@ -121,13 +121,7 @@ func readChangeGraph(root string, scope verificationScope) *changeGraph {
 					ChangeDependencyLink{Requirement: link.from.ID, ReliesOn: link.id})
 			}
 		}
-		for _, edit := range node.edits {
-			for _, adding := range graph.adds[edit.Capability+"\x00"+edit.Requirement] {
-				if adding != id {
-					graph.edge(id, adding).Edits = append(graph.edge(id, adding).Edits, edit)
-				}
-			}
-		}
+		graph.addEditEdges(id, node)
 		for _, entry := range node.dependsOn {
 			_, active := graph.nodes[entry.name]
 			switch {
@@ -175,6 +169,18 @@ func (graph *changeGraph) readChange(root string, scope verificationScope, id st
 	graph.readEdits(root, other, node, current)
 	node.dependsOn = proposalDependencies(scope.files(), root, id)
 	return node
+}
+
+// addEditEdges makes a change depend on each other active change that adds a
+// requirement it modifies, removes, or renames.
+func (graph *changeGraph) addEditEdges(id string, node *changeNode) {
+	for _, edit := range node.edits {
+		for _, adding := range graph.adds[edit.Capability+"\x00"+edit.Requirement] {
+			if adding != id {
+				graph.edge(id, adding).Edits = append(graph.edge(id, adding).Edits, edit)
+			}
+		}
+	}
 }
 
 // readEdits records, from a change's delta specs, the requirements it adds

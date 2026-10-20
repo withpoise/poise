@@ -167,7 +167,8 @@ func TestArchiveSkillLeavesTheRepairToStele(t *testing.T) {
 		"never archive with OpenSpec directly",
 		"4. Run `stele validate --specs`",
 	)
-	if strings.Count(skill, "stele validate --specs") != 1 || strings.Contains(skill, "Use the `openspec-archive-change`") {
+	if strings.Count(skill, "stele validate --specs") != 1 ||
+		strings.Contains(skill, "Use the `openspec-archive-change`") {
 		t.Fatalf("the skill archives through OpenSpec or validates more than once:\n%s", skill)
 	}
 }

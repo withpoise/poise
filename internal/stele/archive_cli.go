@@ -109,7 +109,8 @@ func renderArchiveEligibility(stdout io.Writer, json bool, eligibility ArchiveEl
 		}
 		shown := min(len(group), reportItemLimit)
 		for _, blocker := range group[:shown] {
-			_, _ = fmt.Fprintf(stdout, "    %s %s\n", choose(blocker.Target == "", "-", blocker.Target), blocker.Message)
+			_, _ = fmt.Fprintf(stdout, "    %s %s\n", choose(blocker.Target == "", "-", blocker.Target),
+				blocker.Message)
 		}
 		if hidden := len(group) - shown; hidden > 0 {
 			_, _ = fmt.Fprintf(stdout, "    … %d more (--json)\n", hidden)
@@ -125,9 +126,10 @@ func renderArchiveEligibility(stdout io.Writer, json bool, eligibility ArchiveEl
 var archiveNextSteps = map[string]string{
 	blockerPlanUnapproved:    "a person approves the plan: `stele approve --change {change}`",
 	blockerPlanApprovalStale: "a person approves the plan again: `stele approve --change {change}`",
-	blockerEvidenceFailed:    "fix the code or test, then run `stele test --change {change}` (UI scopes: `stele ui capture --change {change}`)",
-	blockerEvidenceNotRun: "run `stele test --change {change}` (UI scopes: `stele ui capture --change {change}`) on this " +
-		"machine; runs are stored in artifacts/, which Git does not share",
+	blockerEvidenceFailed: "fix the code or test, then run `stele test --change {change}` " +
+		"(UI scopes: `stele ui capture --change {change}`)",
+	blockerEvidenceNotRun: "run `stele test --change {change}` (UI scopes: `stele ui capture --change {change}`) " +
+		"on this machine; runs are stored in artifacts/, which Git does not share",
 	blockerEvidenceStale: "run `stele test --change {change}` again",
 	blockerCheckFailed:   "`stele check --change {change}` lists these findings",
 	blockerReviewMissing: "after the tests pass, a person approves the implementation review in the browser: " +
