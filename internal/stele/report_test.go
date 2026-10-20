@@ -471,16 +471,15 @@ func TestReportPrintsASharedDetailOnce(t *testing.T) {
 		{id: "req.a.aaaaaaaaaaaa", title: "A", location: "a.md:1", detail: shared},
 		{id: "req.b.bbbbbbbbbbbb", title: "B", location: "b.md:1", detail: shared},
 	}
+	group := problemGroup{code: "SOURCE_UNKNOWN", severity: "warning", meaning: "m", fix: "f", items: items}
 	var out strings.Builder
-	renderGroups(&out, "Warnings", "warning", []problemGroup{{code: "SOURCE_UNKNOWN", severity: "warning",
-		meaning: "m", fix: "f", items: items}}, reportStyle{})
+	renderGroups(&out, "Warnings", "warning", []problemGroup{group}, reportStyle{})
 	if strings.Count(out.String(), shared) != 1 || !strings.Contains(out.String(), "→ Fix: f\n    "+shared+"\n") {
 		t.Fatalf("shared detail:\n%s", out.String())
 	}
 	items[1].detail = "source ticket is not declared; declared sources: notion"
 	out.Reset()
-	renderGroups(&out, "Warnings", "warning", []problemGroup{{code: "SOURCE_UNKNOWN", severity: "warning",
-		meaning: "m", fix: "f", items: items}}, reportStyle{})
+	renderGroups(&out, "Warnings", "warning", []problemGroup{group}, reportStyle{})
 	if !strings.Contains(out.String(), "a.md:1\n      "+shared+"\n") ||
 		!strings.Contains(out.String(), "b.md:1\n      "+items[1].detail+"\n") {
 		t.Fatalf("different details:\n%s", out.String())

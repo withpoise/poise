@@ -870,32 +870,38 @@ func renderGroups(out *strings.Builder, title, severity string, groups []problem
 			out.WriteString("\n" + title + "\n")
 			first = false
 		}
-		fmt.Fprintf(out, "  %s ×%d  %s\n    → Fix: %s\n", group.code, len(group.items), group.meaning, group.fix)
-		shared := sharedDetail(group.items)
-		if shared != "" {
-			out.WriteString("    " + shared + "\n")
-		}
-		shown := limited(len(group.items), style)
-		idWidth, titleWidth := 0, 0
-		for _, item := range group.items[:shown] {
-			idWidth = max(idWidth, utf8.RuneCountInString(item.id))
-			titleWidth = max(titleWidth, utf8.RuneCountInString(truncate(item.title, 48)))
-		}
-		for position, item := range group.items[:shown] {
-			line := "    " + style.dim(item.location) + "  " + item.title
-			if item.id != "" {
-				line = "    " + pad(item.id, idWidth) + "  " + pad(truncate(item.title, 48), titleWidth) + "  " +
-					style.dim(item.location)
-			}
-			if position == 0 || !sameFinding(group.items[position-1], item) {
-				out.WriteString(strings.TrimRight(line, " ") + "\n")
-			}
-			if item.detail != "" && shared == "" {
-				out.WriteString("      " + item.detail + "\n")
-			}
-		}
-		writeMore(out, len(group.items)-shown, "    ")
+		renderGroup(out, group, style)
 	}
+}
+
+// renderGroup prints one code's findings: the code with its meaning and fix,
+// a detail every finding shares once, then each finding with its own detail.
+func renderGroup(out *strings.Builder, group problemGroup, style reportStyle) {
+	fmt.Fprintf(out, "  %s ×%d  %s\n    → Fix: %s\n", group.code, len(group.items), group.meaning, group.fix)
+	shared := sharedDetail(group.items)
+	if shared != "" {
+		out.WriteString("    " + shared + "\n")
+	}
+	shown := limited(len(group.items), style)
+	idWidth, titleWidth := 0, 0
+	for _, item := range group.items[:shown] {
+		idWidth = max(idWidth, utf8.RuneCountInString(item.id))
+		titleWidth = max(titleWidth, utf8.RuneCountInString(truncate(item.title, 48)))
+	}
+	for position, item := range group.items[:shown] {
+		line := "    " + style.dim(item.location) + "  " + item.title
+		if item.id != "" {
+			line = "    " + pad(item.id, idWidth) + "  " + pad(truncate(item.title, 48), titleWidth) + "  " +
+				style.dim(item.location)
+		}
+		if position == 0 || !sameFinding(group.items[position-1], item) {
+			out.WriteString(strings.TrimRight(line, " ") + "\n")
+		}
+		if item.detail != "" && shared == "" {
+			out.WriteString("      " + item.detail + "\n")
+		}
+	}
+	writeMore(out, len(group.items)-shown, "    ")
 }
 
 // sharedDetail returns the detail of a group whose findings all have the
