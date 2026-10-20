@@ -13,8 +13,12 @@ import (
 var errRunInProgress = errors.New("an evidence run is already in progress for this project")
 
 // projectLockDirectory holds the advisory lock files of every project. It is
-// outside the project, so taking a lock never changes the reviewed inputs.
-var projectLockDirectory = func() string { return filepath.Join(os.TempDir(), "stele-project-locks") }
+// outside the project, so taking a lock never changes the reviewed inputs. It
+// is one per user: the first user to create a shared one owns it with mode
+// 0700, and every other user of the machine could then take no lock.
+var projectLockDirectory = func() string {
+	return filepath.Join(os.TempDir(), fmt.Sprintf("stele-project-locks-%d", os.Getuid()))
+}
 
 // lockFile applies an advisory lock; tests replace it to simulate failures.
 var lockFile = syscall.Flock

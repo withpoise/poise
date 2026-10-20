@@ -87,6 +87,10 @@ func archiveCommand(parsed options, stdout, stderr io.Writer) int {
 	return renderArchiveResult(stdout, stderr, parsed.json, result, err)
 }
 
+// renderArchiveEligibility prints the archive eligibility: blockers grouped
+// by code, each code with what clears it.
+//
+// @implements req.changearchive.3de4bafac5b3
 func renderArchiveEligibility(stdout io.Writer, json bool, eligibility ArchiveEligibility) {
 	if json {
 		writeMachineJSON(stdout, eligibility)
@@ -98,11 +102,59 @@ func renderArchiveEligibility(stdout io.Writer, json bool, eligibility ArchiveEl
 		_, _ = fmt.Fprintf(stdout, "✗ %s cannot be archived yet: %s\n", eligibility.Change,
 			plural(len(eligibility.Blockers), "blocker"))
 	}
-	for _, blocker := range eligibility.Blockers {
-		_, _ = fmt.Fprintf(stdout, "  %s %s\n    %s\n", blocker.Code, choose(blocker.Target == "", "-", blocker.Target),
-			blocker.Message)
+	for _, group := range archiveBlockerGroups(eligibility.Blockers) {
+		_, _ = fmt.Fprintf(stdout, "  %s ×%d\n", group[0].Code, len(group))
+		if next := archiveNextSteps[group[0].Code]; next != "" {
+			_, _ = fmt.Fprintf(stdout, "    → %s\n", strings.ReplaceAll(next, "{change}", eligibility.Change))
+		}
+		shown := min(len(group), reportItemLimit)
+		for _, blocker := range group[:shown] {
+			_, _ = fmt.Fprintf(stdout, "    %s %s\n", choose(blocker.Target == "", "-", blocker.Target),
+				blocker.Message)
+		}
+		if hidden := len(group) - shown; hidden > 0 {
+			_, _ = fmt.Fprintf(stdout, "    … %d more (--json)\n", hidden)
+		}
 	}
 	_, _ = fmt.Fprintf(stdout, "Review digest: %s\n", eligibility.Digest)
+}
+
+// archiveNextSteps says, per blocker code, what clears it. The tests and UI
+// captures run where the archive runs, because their results stay in the
+// gitignored artifacts directory; the implementation review comes after
+// them, because it covers their results.
+var archiveNextSteps = map[string]string{
+	blockerPlanUnapproved:    "a person approves the plan: `stele approve --change {change}`",
+	blockerPlanApprovalStale: "a person approves the plan again: `stele approve --change {change}`",
+	blockerEvidenceFailed: "fix the code or test, then run `stele test --change {change}` " +
+		"(UI scopes: `stele ui capture --change {change}`)",
+	blockerEvidenceNotRun: "run `stele test --change {change}` (UI scopes: `stele ui capture --change {change}`) " +
+		"on this machine; runs are stored in artifacts/, which Git does not share",
+	blockerEvidenceStale: "run `stele test --change {change}` again",
+	blockerCheckFailed:   "`stele check --change {change}` lists these findings",
+	blockerReviewMissing: "after the tests pass, a person approves the implementation review in the browser: " +
+		"`stele open --change {change} --phase implementation`; no terminal command records it",
+	blockerReviewStale: "the change or its results changed after the review; approve it again in " +
+		"`stele open --change {change} --phase implementation`",
+	blockerReviewChangesRequired: "address the requested changes, then approve the review again in `stele open`",
+	blockerWorktreeDirty:         "commit these paths",
+}
+
+// archiveBlockerGroups groups blockers by code, in the order the codes first
+// appear.
+func archiveBlockerGroups(blockers []ArchiveBlocker) [][]ArchiveBlocker {
+	groups := make([][]ArchiveBlocker, 0)
+	index := map[string]int{}
+	for _, blocker := range blockers {
+		position, seen := index[blocker.Code]
+		if !seen {
+			position = len(groups)
+			index[blocker.Code] = position
+			groups = append(groups, nil)
+		}
+		groups[position] = append(groups[position], blocker)
+	}
+	return groups
 }
 
 func renderArchiveResult(stdout, stderr io.Writer, json bool, result ArchiveResult, err error) int {
