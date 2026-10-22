@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "20261022T101847.680Z-3ce55d126216",
+  "at": "2026-10-22T10:18:47.680Z",
+  "kind": "plan.approved",
+  "change": "ignored-inputs",
+  "actor": {
+    "via": "agent-confirmed",
+    "name": "jensvansteen"
+  },
+  "digest": "sha256:57a27e2a6dddb90a9ba10a30fe4ecc066e4a1d646ff5c2d1ecd275b9592062e5",
+  "revision": "5d7966829abf27937a6b728937fd667c8ed15489",
+  "data": {
+    "decision": "sha256:fbbd36029da2b28577847c17cb20826e98acfb41f210bc0b85fcc35e746c9ff6",
+    "approved": [
+      "scn.execution.63aeda03fe76.integration",
+      "scn.execution.8d6db286a765.integration",
+      "scn.execution.a47182b6824d.unit"
+    ],
+    "startImplementation": false
+  }
+}

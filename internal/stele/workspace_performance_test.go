@@ -33,7 +33,9 @@ func TestGitProcessesDoNotDependOnTheNumberOfChanges(t *testing.T) {
 	if !slices.Equal(few, many) {
 		t.Fatalf("6 changes started %v, 12 changes started %v", few, many)
 	}
-	want := []string{"cat-file", "diff", "ls-files", "merge-base", "rev-parse", "status", "symbolic-ref"}
+	// ls-files twice: the untracked files, and the ignored files the repository
+	// input set leaves out.
+	want := []string{"cat-file", "diff", "ls-files", "ls-files", "merge-base", "rev-parse", "status", "symbolic-ref"}
 	if !slices.Equal(few, want) {
 		t.Fatalf("a composition started %v, want each query once and one read of the stored runs: %v", few, want)
 	}
