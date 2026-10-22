@@ -341,8 +341,43 @@ func inputFiles(repo repoFiles, root string, set languageSet) []string {
 			files = append(files, path)
 		}
 	}
+	ignored := gitIgnoredPaths(repo, root)
+	files = slices.DeleteFunc(files, func(file string) bool { return ignored.covers(repositoryPath(root, file)) })
 	sort.Strings(files)
 	return slices.Compact(files)
+}
+
+// ignoredPaths are the untracked files and folders Git ignores below a
+// root, relative to it; a folder ends with a slash and covers everything
+// below it.
+type ignoredPaths map[string]bool
+
+// gitIgnoredPaths asks Git which untracked files below the root it ignores.
+// Git lists a folder once when everything in it is ignored, so a folder of
+// test output or dependencies costs one entry. A root outside a Git
+// worktree, or a Git that cannot run, ignores nothing.
+//
+// @implements req.execution.2378720ec667 Leave files Git ignores out of the repository input set
+func gitIgnoredPaths(repo repoFiles, root string) ignoredPaths {
+	output, _ := repoGit(repo, root, "ls-files", "--others", "--ignored", "--exclude-standard", "--directory", "-z")
+	ignored := ignoredPaths{}
+	for path := range strings.SplitSeq(string(output), "\x00") {
+		ignored[path] = path != ""
+	}
+	return ignored
+}
+
+// covers reports whether Git ignores a file: the file itself, or a folder
+// above it, is ignored.
+func (ignored ignoredPaths) covers(relative string) bool {
+	for path := relative; ; path = path[:strings.LastIndex(path, "/")] {
+		if ignored[path] || ignored[path+"/"] {
+			return true
+		}
+		if !strings.Contains(path, "/") {
+			return false
+		}
+	}
 }
 
 // rootGoFiles lists Go files directly in the repository root, without recursing.

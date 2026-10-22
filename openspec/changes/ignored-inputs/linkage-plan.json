@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "changeId": "ignored-inputs",
+  "scenarios": {
+    "scn.execution.63aeda03fe76": {
+      "evidence": [
+        {
+          "id": "scn.execution.63aeda03fe76.integration",
+          "level": "integration",
+          "rationale": "Only Git knows which matching files it tracks, so the fixture commits one JSON file under an ignore pattern and leaves another untracked.",
+          "placement": "internal/stele/files_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-22",
+            "digest": "sha256:5ae82095e72dd4831e0add3d9903d851bd0bff8106dbb6e926577216d52b1afa",
+            "via": "agent-confirmed",
+            "revision": "5d7966829abf27937a6b728937fd667c8ed15489",
+            "decision": "sha256:fbbd36029da2b28577847c17cb20826e98acfb41f210bc0b85fcc35e746c9ff6"
+          }
+        }
+      ]
+    },
+    "scn.execution.8d6db286a765": {
+      "evidence": [
+        {
+          "id": "scn.execution.8d6db286a765.integration",
+          "level": "integration",
+          "rationale": "Staleness after a run depends on a real Git worktree answering what it ignores, so the test records an execution in a git-initialized fixture, rewrites the ignored state file, and verifies.",
+          "placement": "internal/stele/files_test.go, beside the input digest tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-22",
+            "digest": "sha256:c0606bc386bc387fdb8dd5587cc5d160740e1160a68e1edd0e036f020025ec3b",
+            "via": "agent-confirmed",
+            "revision": "5d7966829abf27937a6b728937fd667c8ed15489",
+            "decision": "sha256:fbbd36029da2b28577847c17cb20826e98acfb41f210bc0b85fcc35e746c9ff6"
+          }
+        }
+      ]
+    },
+    "scn.execution.a47182b6824d": {
+      "evidence": [
+        {
+          "id": "scn.execution.a47182b6824d.unit",
+          "level": "unit",
+          "rationale": "A temporary folder outside any worktree makes the Git query fail, which is the fallback to check.",
+          "placement": "internal/stele/files_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-22",
+            "digest": "sha256:aa92d99bf487dcafd16d219ce9b23660b02cd43636837a22a58d5cc859d072b8",
+            "via": "agent-confirmed",
+            "revision": "5d7966829abf27937a6b728937fd667c8ed15489",
+            "decision": "sha256:fbbd36029da2b28577847c17cb20826e98acfb41f210bc0b85fcc35e746c9ff6"
+          }
+        }
+      ]
+    }
+  }
+}

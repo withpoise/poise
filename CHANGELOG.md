@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Fix: files Git ignores are not test inputs.** The repository input set, which widened executions such as end-to-end tests without an `inputs` entry use, swept the test runners' folders without asking Git what it ignores, so a suite that writes ignored state (such as `e2e/.state/*.json`) made its own results stale the moment it finished. The set now leaves out every untracked file Git ignores. A tracked file stays even when an ignore pattern matches it, a project outside a Git worktree is unchanged, and scoped input sets keep every file they reach through imports or `inputs`. A widened execution recorded with such a file in its set is stale once.
+
 ## 0.1.0-rc.30 — Release candidate
 
 - **Fix: project locks work for every user of a machine.** Stele kept every project's lock file in one shared `stele-project-locks` folder in the temporary directory. The first user to create it owned it with mode 0700, so on a machine shared with a CI runner account, every other user's approve, decide, review, or run refresh failed with "open project lock: permission denied". Each user now has its own `stele-project-locks-<uid>` folder.

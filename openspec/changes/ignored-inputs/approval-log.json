@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 3,
+  "decisions": [
+    {
+      "id": "sha256:fbbd36029da2b28577847c17cb20826e98acfb41f210bc0b85fcc35e746c9ff6",
+      "reviewer": "jensvansteen",
+      "email": "jensvansteen@gmail.com",
+      "date": "2026-10-22",
+      "via": "agent-confirmed",
+      "revision": "5d7966829abf27937a6b728937fd667c8ed15489",
+      "scope": {
+        "kind": "change",
+        "id": "ignored-inputs"
+      },
+      "reviewDigest": "sha256:57a27e2a6dddb90a9ba10a30fe4ecc066e4a1d646ff5c2d1ecd275b9592062e5",
+      "entries": [
+        {
+          "id": "scn.execution.63aeda03fe76.integration",
+          "outcome": "approved",
+          "digest": "sha256:5ae82095e72dd4831e0add3d9903d851bd0bff8106dbb6e926577216d52b1afa",
+          "scenario": "scn.execution.63aeda03fe76",
+          "level": "integration",
+          "rationale": "Only Git knows which matching files it tracks, so the fixture commits one JSON file under an ignore pattern and leaves another untracked."
+        },
+        {
+          "id": "scn.execution.8d6db286a765.integration",
+          "outcome": "approved",
+          "digest": "sha256:c0606bc386bc387fdb8dd5587cc5d160740e1160a68e1edd0e036f020025ec3b",
+          "scenario": "scn.execution.8d6db286a765",
+          "level": "integration",
+          "rationale": "Staleness after a run depends on a real Git worktree answering what it ignores, so the test records an execution in a git-initialized fixture, rewrites the ignored state file, and verifies."
+        },
+        {
+          "id": "scn.execution.a47182b6824d.unit",
+          "outcome": "approved",
+          "digest": "sha256:aa92d99bf487dcafd16d219ce9b23660b02cd43636837a22a58d5cc859d072b8",
+          "scenario": "scn.execution.a47182b6824d",
+          "level": "unit",
+          "rationale": "A temporary folder outside any worktree makes the Git query fail, which is the fallback to check."
+        }
+      ],
+      "scenarios": {
+        "scn.execution.63aeda03fe76": "Keep a tracked file that an ignore pattern matches - **WHEN** `.gitignore` lists `*.json`, Git tracks `tests/fixtures/cart.json` and not `tests/fixtures/local.json`, and a widened execution was recorded - **THEN** the repository input set holds `tests/fixtures/cart.json` and not `tests/fixtures/local.json`, and a change to `tests/fixtures/cart.json` makes the execution `stale`",
+        "scn.execution.8d6db286a765": "Keep end-to-end evidence current when the run writes ignored state - **WHEN** a Playwright test in `e2e/` with `e2e` evidence and no matching `inputs` entry runs with `stele test`, the project's `.gitignore` lists `e2e/.state/`, and the run writes `e2e/.state/session.json` - **THEN** the execution has scope `repository`, its input set holds no file below `e2e/.state/`, and `stele verify` reports it current after the run writes the file again with other content",
+        "scn.execution.a47182b6824d": "Keep the set unchanged outside Git - **WHEN** the project root is not inside a Git worktree and holds `.gitignore` listing `e2e/.state/` and the file `e2e/.state/session.json` - **THEN** the repository input set holds `e2e/.state/session.json`"
+      }
+    }
+  ]
+}
