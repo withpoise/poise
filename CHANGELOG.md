@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-rc.31 — Release candidate
 
 - **Fix: files Git ignores are not test inputs.** The repository input set, which widened executions such as end-to-end tests without an `inputs` entry use, swept the test runners' folders without asking Git what it ignores, so a suite that writes ignored state (such as `e2e/.state/*.json`) made its own results stale the moment it finished. The set now leaves out every untracked file Git ignores. A tracked file stays even when an ignore pattern matches it, a project outside a Git worktree is unchanged, and scoped input sets keep every file they reach through imports or `inputs`. A widened execution recorded with such a file in its set is stale once.
 
