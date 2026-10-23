@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 2,
+  "changeId": "gradle-test-runner",
+  "scenarios": {
+    "scn.testrunners.55900629ded0": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.55900629ded0.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; strict decoding is pure over configuration text.",
+          "placement": "internal/stele/testrunners_test.go, the existing test"
+        }
+      ]
+    },
+    "scn.testrunners.b9068c34e4c9": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.b9068c34e4c9.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; the Swift field checks are pure validation.",
+          "placement": "internal/stele/testrunners_test.go, the existing test"
+        }
+      ]
+    },
+    "scn.testrunners.e81e6677843d": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.e81e6677843d.unit",
+          "level": "unit",
+          "rationale": "The task field's rules and the per-runner field check are pure validation over decoded entries; no process or file is involved.",
+          "placement": "internal/stele/testrunners_test.go, beside the Swift entry cases"
+        }
+      ]
+    },
+    "scn.testrunners.2ca4e0a80298": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.2ca4e0a80298.unit",
+          "level": "unit",
+          "rationale": "The Gradle root, project path, Android check, task choice, and selector are lexical over a temporary folder tree with stub adapter title paths; Gradle itself plays no part in naming.",
+          "placement": "internal/stele/gradlerunner_test.go, a new file beside swiftrunner_test.go"
+        }
+      ]
+    },
+    "scn.testrunners.d17763e1a3b5": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.d17763e1a3b5.unit",
+          "level": "unit",
+          "rationale": "The risk is the exact command line, the init script's placement, the batching of two projects, and the XML mapping; a stub gradlew that records its arguments and writes reports where the init script points proves them without Java, which keeps the coverage gate independent of a JDK.",
+          "placement": "internal/stele/gradlerunner_test.go, with the stub script under t.TempDir()"
+        }
+      ]
+    },
+    "scn.testrunners.0319a39ff110": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.0319a39ff110.unit",
+          "level": "unit",
+          "rationale": "The distinction between a finished task without the test and a task that never finished is decided by the report folder and the marker file; a stub gradlew writes exactly those, which a real build cannot reproduce deterministically.",
+          "placement": "internal/stele/gradlerunner_test.go"
+        }
+      ]
+    },
+    "scn.testrunners.8cdf09b2c446": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.8cdf09b2c446.integration",
+          "level": "integration",
+          "rationale": "The risk the stubs cannot cover is the contract with real Gradle: that the init script redirects JUnit XML, forces reruns, survives the configuration cache, and that Gradle's XML matches the reader; one real outside tool (the Gradle wrapper with Java) makes it integration.",
+          "placement": "internal/stele/gradlerunner_integration_test.go, beside swiftrunner_integration_test.go, with the fixture in internal/stele/testdata/gradle/project"
+        }
+      ]
+    },
+    "scn.languageadapters.864e5edfaa0a": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.864e5edfaa0a.unit",
+          "level": "unit",
+          "rationale": "Which folders a scan and the digest skip is decided by the walk over a temporary tree with a stub adapter; no Gradle is involved.",
+          "placement": "internal/stele/files_test.go, beside the Swift build-folder cases"
+        }
+      ]
+    }
+  }
+}
