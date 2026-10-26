@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -15,9 +16,19 @@ import (
 // resolve end to end through the real adapter.
 const kotlinAdapterVariable = "STELE_KOTLIN_ADAPTER"
 
+// requireJava skips a test where no Java runtime runs: macOS puts a java
+// stub on every path that only says it cannot locate one.
+func requireJava(t *testing.T) {
+	t.Helper()
+	requireTool(t, "java")
+	if output, err := exec.Command("java", "-version").CombinedOutput(); err != nil {
+		t.Skipf("java does not run: %v\n%s", err, output)
+	}
+}
+
 // @verifies scn.testrunners.8cdf09b2c446.integration
 func TestARealGradleProjectRuns(t *testing.T) {
-	requireTool(t, "java")
+	requireJava(t)
 	root := fixtureRoot(t)
 	if err := os.CopyFS(root, os.DirFS(filepath.Join("testdata", "gradle"))); err != nil {
 		t.Fatal(err)
@@ -45,6 +56,9 @@ func TestARealGradleProjectRuns(t *testing.T) {
 	}
 	writeFixture(t, root, "openspec/changes/example/specs/pricing/spec.md", spec.String())
 	outcomes, first, output := runnerOutcomes(t, root, 1)
+	if outcomes[":core:pricing/com.example.pricing.PriceTest/roundsCents"] != "passed:" {
+		t.Logf("stele test output:\n%s", output)
+	}
 	wantOutcomes(t, outcomes, map[string]string{
 		":core:pricing/com.example.pricing.PriceTest/roundsCents":             "passed:",
 		":core:pricing/com.example.pricing.PriceTest/failsOnPurpose":          "failed:test-process-failed",
