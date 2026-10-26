@@ -1,0 +1,345 @@
+package stele
+
+import (
+	"encoding/xml"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+)
+
+// gradleSettingsFiles mark a Gradle root, and gradleBuildFiles a Gradle
+// project's folder.
+var (
+	gradleSettingsFiles = []string{"settings.gradle.kts", "settings.gradle"}
+	gradleBuildFiles    = []string{"build.gradle.kts", "build.gradle"}
+)
+
+// gradleAndroidPlugin finds an Android Gradle plugin in a build file: a
+// plugin id such as com.android.library, or a version-catalog alias with an
+// android segment, such as libs.plugins.android.library.
+var gradleAndroidPlugin = regexp.MustCompile(`com\.android\.|\blibs\.plugins\.(?:[A-Za-z0-9_-]+\.)*android\b`)
+
+// gradleTaskName is the form of a gradle entry's task: no project path and
+// no whitespace.
+var gradleTaskName = regexp.MustCompile(`^[^:\s]+$`)
+
+// gradleRunnerProblem explains why the task of a runners entry is invalid:
+// set on another runner, empty, or not a plain task name.
+//
+// @implements req.testrunners.2aaaee13ec07 Validate the gradle task
+func gradleRunnerProblem(config TestRunnerConfig) string {
+	switch task := config.Task; {
+	case task == nil:
+		return ""
+	case config.Runner != gradleRunner:
+		return "task applies only to the gradle runner"
+	case strings.TrimSpace(*task) == "":
+		return "task must not be empty"
+	case !gradleTaskName.MatchString(*task):
+		return fmt.Sprintf(`task %q must be a task name without ":" or whitespace`, *task)
+	default:
+		return ""
+	}
+}
+
+// gradleEntry reports whether a runners entry runs Gradle tests.
+func gradleEntry(entry *testRunnerEntry) bool {
+	return entry != nil && entry.config.Runner == gradleRunner
+}
+
+// gradleRootDirectory is the Gradle root of a test file's batch: the root
+// for cwd root, the configured folder, or by default the nearest folder with
+// a settings file.
+func gradleRootDirectory(repo repoFiles, root string, entry *testRunnerEntry, file string) string {
+	switch cwd := entry.config.Cwd; cwd {
+	case runnerCwdRoot:
+		return root
+	case "", runnerCwdPackage:
+		markers := choose2(entry.config.Markers != nil, entry.config.Markers, gradleSettingsFiles)
+		return nearestMarkedFolder(repo, root, filepath.Dir(filepath.Join(root, filepath.FromSlash(file))), markers)
+	default:
+		return filepath.Join(root, filepath.FromSlash(cwd))
+	}
+}
+
+// gradleTest is how Gradle runs one test file: its Gradle root, its
+// project's path and folder, and the task, which is "" when the file has
+// none.
+type gradleTest struct {
+	root, project, folder, task string
+}
+
+// gradleTestOf finds a test file's Gradle root, its project, the nearest
+// folder with a build file up to the Gradle root, and its task: the entry's
+// task, or for a file below src/test/ the Android or JVM unit test task.
+//
+// @implements req.testrunners.dd8693c723cd Find the project and the task
+func gradleTestOf(repo repoFiles, root string, entry *testRunnerEntry, file string) gradleTest {
+	test := gradleTest{root: gradleRootDirectory(repo, root, entry, file)}
+	absolute := filepath.Join(root, filepath.FromSlash(file))
+	if relative, err := relativePath(test.root, absolute); err != nil || strings.HasPrefix(relative, "..") {
+		return gradleTest{}
+	}
+	test.folder = test.root
+	for current := filepath.Dir(absolute); current != test.root; current = filepath.Dir(current) {
+		if gradleBuildFile(repo, current) != "" {
+			test.folder = current
+			break
+		}
+	}
+	relative, _ := relativePath(test.root, test.folder)
+	relative = choose(relative == ".", "", filepath.ToSlash(relative))
+	test.project = ":" + strings.ReplaceAll(relative, "/", ":")
+	inFolder, _ := relativePath(test.folder, absolute)
+	switch {
+	case entry.config.Task != nil:
+		test.task = *entry.config.Task
+	case !strings.HasPrefix(filepath.ToSlash(inFolder), "src/test/"):
+	case gradleAndroidModule(repo, test.folder):
+		test.task = "testDebugUnitTest"
+	default:
+		test.task = "test"
+	}
+	return test
+}
+
+// gradleBuildFile returns the build file of a folder, or "".
+func gradleBuildFile(repo repoFiles, folder string) string {
+	for _, name := range gradleBuildFiles {
+		if file := filepath.Join(folder, name); repo.isFile(file) {
+			return file
+		}
+	}
+	return ""
+}
+
+// gradleAndroidModule reports whether a project's build file names an
+// Android Gradle plugin.
+func gradleAndroidModule(repo repoFiles, folder string) bool {
+	file := gradleBuildFile(repo, folder)
+	if file == "" {
+		return false
+	}
+	content, err := repo.readFile(file)
+	return err == nil && gradleAndroidPlugin.Match(content)
+}
+
+// gradleSelector names a Gradle test by its project, class, and method,
+// joined with `/`, or reports that it has none: without a task, or without
+// exactly a class and a method.
+//
+// @implements req.testrunners.dd8693c723cd Join the project, the class, and the method
+func gradleSelector(project string, titles []string) (string, bool) {
+	if project == "" || len(titles) != 2 {
+		return "", false
+	}
+	return project + "/" + titles[0] + "/" + titles[1], true
+}
+
+// gradleOptions are the task of each project of a gradle batch.
+type gradleOptions struct {
+	tasks map[string]string
+}
+
+// planGradleTest returns the batch of a Kotlin test file: one per Gradle root
+// and entry.
+func planGradleTest(root string, entry *testRunnerEntry, file string, command []string) testBatch {
+	test := gradleTestOf(diskFiles{}, root, entry, file)
+	relative, _ := relativePath(root, test.root)
+	batch := testBatch{
+		runner: gradleRunner, path: filepath.ToSlash(relative), directory: test.root, prefix: command,
+		env: entry.config.Env, root: root, file: filepath.Join(root, filepath.FromSlash(file)),
+		gradle: &gradleOptions{tasks: map[string]string{test.project: test.task}},
+	}
+	batch.key = fmt.Sprintf("%s\x00%d", batch.path, entry.index)
+	return batch
+}
+
+// gradleSelectorParts splits a selector into its project, class, and method.
+func gradleSelectorParts(selector string) (project, class, method string) {
+	project, rest, _ := strings.Cut(selector, "/")
+	class, method, _ = strings.Cut(rest, "/")
+	return project, class, method
+}
+
+// gradleProjects lists a batch's projects in order of their selectors.
+func gradleProjects(names []string) []string {
+	projects := make([]string, 0)
+	for _, name := range names {
+		project, _, _ := gradleSelectorParts(name)
+		projects = append(projects, project)
+	}
+	return slices.Compact(projects)
+}
+
+// gradleTaskPath is the task path of a project's task.
+func gradleTaskPath(project, task string) string {
+	return strings.TrimSuffix(project, ":") + ":" + task
+}
+
+// gradleReportFolder is the folder below the batch's reports where a
+// project's task writes its JUnit XML reports and its finished marker.
+func gradleReportFolder(reports, project, task string) string {
+	parts := append(strings.Split(strings.Trim(project, ":"), ":"), task)
+	return filepath.Join(append([]string{reports}, parts...)...)
+}
+
+// gradleFinishedMarker is the file the init script writes into a task's
+// report folder once the task finished.
+const gradleFinishedMarker = ".finished"
+
+// gradleInitScriptTemplate configures every test task of the build: JUnit
+// XML into the batch's temporary folder, no HTML report, no up-to-date or
+// cached result, no failure for a filter without tests or for a failing test,
+// and a marker once the task finished.
+const gradleInitScriptTemplate = `def steleReports = '%s'
+allprojects {
+    tasks.withType(Test).configureEach { task ->
+        def folder = new File(steleReports, task.path.substring(1).replace(':', '/'))
+        def marker = new File(folder, '%s')
+        task.reports.junitXml.outputLocation.set(folder)
+        task.reports.html.required.set(false)
+        task.filter.failOnNoMatchingTests = false
+        task.ignoreFailures = true
+        task.outputs.upToDateWhen { false }
+        task.outputs.cacheIf { false }
+        task.doLast { marker.text = '' }
+    }
+}
+`
+
+// gradleInitScript is the init script of a batch whose reports go to the
+// given folder.
+func gradleInitScript(reports string) string {
+	quoted := strings.NewReplacer(`\`, `\\`, `'`, `\'`).Replace(reports)
+	return fmt.Sprintf(gradleInitScriptTemplate, quoted, gradleFinishedMarker)
+}
+
+// gradleBatchCommand writes the batch's init script beside its reports and
+// runs the selected tests of every project with one task path and its
+// --tests filters each. A program starting with ./ is the Gradle root's.
+//
+// @implements req.testrunners.68ca5fe979dd Run one Gradle root's selected tests in one process
+func gradleBatchCommand(batch testBatch) *exec.Cmd {
+	script := filepath.Join(filepath.Dir(batch.report), "stele.init.gradle")
+	// A script that cannot be written makes Gradle fail, and every test fails
+	// with the batch's output.
+	_ = os.WriteFile(script, []byte(gradleInitScript(batch.report)), 0o600)
+	arguments := []string{"--console=plain", "--continue", "--init-script", script}
+	names := batch.names()
+	for _, project := range gradleProjects(names) {
+		arguments = append(arguments, gradleTaskPath(project, batch.gradle.tasks[project]))
+		for _, name := range names {
+			if selected, class, method := gradleSelectorParts(name); selected == project {
+				arguments = append(arguments, "--tests", class+"."+method)
+			}
+		}
+	}
+	if strings.HasPrefix(batch.prefix[0], "./") {
+		batch.prefix = append([]string{filepath.Join(batch.directory, batch.prefix[0])}, batch.prefix[1:]...)
+	}
+	return commandWith(batch, arguments...)
+}
+
+// gradleBatchReader reads a gradle batch's results from its JUnit XML
+// reports once the process ended; the output only feeds the report's tail.
+type gradleBatchReader struct {
+	batch testBatch
+	done  bool
+}
+
+func (reader *gradleBatchReader) read(line string) batchLine {
+	return batchLine{display: line, shown: true}
+}
+
+func (reader *gradleBatchReader) completed() bool {
+	return reader.done
+}
+
+// finish reads each project's reports. A selected test that a finished task
+// does not report did not run; one whose task never finished stays without a
+// result, so it fails with the batch's output.
+//
+// @implements req.testrunners.68ca5fe979dd Read the JUnit XML reports
+func (reader *gradleBatchReader) finish() []batchLine {
+	lines := make([]batchLine, 0)
+	reader.done = true
+	names := reader.batch.names()
+	for _, project := range gradleProjects(names) {
+		folder := gradleReportFolder(reader.batch.report, project, reader.batch.gradle.tasks[project])
+		finished := fileExists(filepath.Join(folder, gradleFinishedMarker))
+		reader.done = reader.done && finished
+		tests := readGradleReports(folder)
+		for _, name := range names {
+			selected, class, method := gradleSelectorParts(name)
+			status, found := tests[class+"\x00"+method]
+			switch {
+			case selected != project:
+			case found:
+				lines = append(lines, batchLine{name: name, found: true, result: statusResult(status)})
+			case finished:
+				lines = append(lines, batchLine{name: name, found: true})
+			}
+		}
+	}
+	return lines
+}
+
+// gradleReport is the part of a JUnit XML report that Stele reads.
+type gradleReport struct {
+	Cases []struct {
+		ClassName string    `xml:"classname,attr"`
+		Name      string    `xml:"name,attr"`
+		Failure   *struct{} `xml:"failure"`
+		Error     *struct{} `xml:"error"`
+		Skipped   *struct{} `xml:"skipped"`
+	} `xml:"testcase"`
+}
+
+// readGradleReports returns the statuses of a task's reports by class and
+// method. A parameterized case, the method's name followed by `[` or `(`,
+// also counts for the method, a failure over a pass over a skip.
+func readGradleReports(folder string) map[string]string {
+	tests := map[string]string{}
+	files, _ := filepath.Glob(filepath.Join(folder, "*.xml"))
+	for _, file := range files {
+		content, err := os.ReadFile(file)
+		var report gradleReport
+		if err != nil || xml.Unmarshal(content, &report) != nil {
+			continue
+		}
+		for _, test := range report.Cases {
+			status := reportPassed
+			switch {
+			case test.Failure != nil || test.Error != nil:
+				status = reportFailed
+			case test.Skipped != nil:
+				status = reportSkipped
+			}
+			names := []string{test.Name}
+			if cut := strings.IndexAny(test.Name, "[("); cut > 0 {
+				names = append(names, test.Name[:cut])
+			}
+			for _, name := range names {
+				key := test.ClassName + "\x00" + name
+				tests[key] = worseStatus(tests[key], status)
+			}
+		}
+	}
+	return tests
+}
+
+// gradleOutputFolder reports whether a folder is Gradle build output: a
+// build folder beside a Gradle build or settings file, whose siblings are
+// given.
+//
+// @implements req.languageadapters.0ff3e9d526a0 Skip a Gradle module's build folder
+func gradleOutputFolder(name string, siblings []string) bool {
+	return name == "build" && slices.ContainsFunc(siblings, func(sibling string) bool {
+		return slices.Contains(gradleBuildFiles, sibling) || slices.Contains(gradleSettingsFiles, sibling)
+	})
+}

@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -65,6 +66,8 @@ type testBatch struct {
 	// into batches instead of the path and build tags.
 	xcode *xcodeOptions
 	key   string
+	// gradle holds the task of each project of a gradle batch.
+	gradle *gradleOptions
 	// exclusive batches never run at the same time as each other; worker is
 	// the slot of the worker that runs the batch, and jobs how many workers
 	// the run has.
@@ -115,6 +118,8 @@ func (batch testBatch) command() *exec.Cmd {
 		return swiftBatchCommand(batch)
 	case xcodebuildRunner:
 		return xcodeBatchCommand(batch)
+	case gradleRunner:
+		return gradleBatchCommand(batch)
 	default:
 		return nodeBatchCommand(batch)
 	}
@@ -162,6 +167,9 @@ func planTestBatches(root string, groups []testGroup) batchPlan {
 			plan.batches = append(plan.batches, batch)
 		}
 		plan.batches[index].groups = append(plan.batches[index].groups, group)
+		if batch.gradle != nil {
+			maps.Copy(plan.batches[index].gradle.tasks, batch.gradle.tasks)
+		}
 		// A test that proves end-to-end evidence, or a scenario without a
 		// planned level, makes its batch exclusive.
 		plan.batches[index].exclusive = plan.batches[index].exclusive || endToEndEvidence(group.EvidenceIDs)
@@ -258,6 +266,8 @@ func newBatchReader(batch testBatch) batchReader {
 		return &swiftBatchReader{batch: batch, reported: map[string]bool{}}
 	case batch.runner == xcodebuildRunner:
 		return &xcodeBatchReader{batch: batch}
+	case batch.runner == gradleRunner:
+		return &gradleBatchReader{batch: batch}
 	case reportRunner(batch.runner):
 		return &reportBatchReader{batch: batch}
 	default:

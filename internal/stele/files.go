@@ -264,8 +264,15 @@ func (tree *walkTree) visit(path string, entry fs.DirEntry, list dirLister,
 		if ignoredScanDirectory(entry.Name()) {
 			return
 		}
-		for _, child := range list(path) {
-			tree.visit(filepath.Join(path, child.Name()), child, list, canonical)
+		children := list(path)
+		names := make([]string, 0, len(children))
+		for _, child := range children {
+			names = append(names, child.Name())
+		}
+		for _, child := range children {
+			if !child.IsDir() || !gradleOutputFolder(child.Name(), names) {
+				tree.visit(filepath.Join(path, child.Name()), child, list, canonical)
+			}
 		}
 		return
 	}
@@ -284,13 +291,14 @@ func fileExists(path string) bool {
 }
 
 // ignoredScanDirectory reports whether a folder is skipped by every scan:
-// version control, build output, dependencies, Swift build folders, and the
-// contents of Xcode project and workspace bundles.
+// version control, build output, dependencies, Swift build folders, Gradle
+// and Kotlin caches, and the contents of Xcode project and workspace bundles.
 //
 // @implements req.languageadapters.5bd27b3b579b Skip Swift build folders
+// @implements req.languageadapters.0ff3e9d526a0 Skip Gradle and Kotlin caches
 func ignoredScanDirectory(name string) bool {
 	switch name {
-	case ".git", "dist", "node_modules", ".build", ".swiftpm", "DerivedData":
+	case ".git", "dist", "node_modules", ".build", ".swiftpm", "DerivedData", ".gradle", ".kotlin":
 		return true
 	default:
 		return strings.HasSuffix(name, ".xcodeproj") || strings.HasSuffix(name, ".xcworkspace")

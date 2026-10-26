@@ -39,6 +39,11 @@ type anchorFile struct {
 	// named by swiftTarget and their title path.
 	swift       bool
 	swiftTarget string
+	// gradle is set for a file of a gradle entry, whose tests are named by
+	// gradleProject and their class and method; the project is "" for a file
+	// without a task.
+	gradle        bool
+	gradleProject string
 }
 
 // ScanAnchors finds explicit Stele annotations through the project's
@@ -108,6 +113,10 @@ func anchorFilesOf(repo repoFiles, root string, runners *testRunners, found map[
 		file := anchorFile{path: path, codeAllowed: found[path], titlePaths: titlePaths}
 		if entry := runners.entryFor(filepath.ToSlash(relative)); swiftEntry(entry) {
 			file.swift, file.swiftTarget = true, swiftTestTarget(repo, root, entry, filepath.ToSlash(relative))
+		}
+		if entry := runners.entryFor(filepath.ToSlash(relative)); gradleEntry(entry) {
+			test := gradleTestOf(repo, root, entry, filepath.ToSlash(relative))
+			file.gradle, file.gradleProject = true, choose(test.task == "", "", test.project)
 		}
 		files = append(files, file)
 	}
