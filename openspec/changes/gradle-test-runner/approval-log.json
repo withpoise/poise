@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 3,
+  "decisions": [
+    {
+      "id": "sha256:9784e1a63e9cfbae23f1f6ef0ed61feb4b4226a28097fbddb8e15931d6f28d06",
+      "reviewer": "jensvansteen",
+      "email": "jensvansteen@gmail.com",
+      "date": "2026-10-26",
+      "via": "agent-confirmed",
+      "revision": "673430bb8a02e764f01ee00f29659b07a7511214",
+      "scope": {
+        "kind": "change",
+        "id": "gradle-test-runner"
+      },
+      "reviewDigest": "sha256:8126c4699f481bc1b058108faa2a9cc2ca6de388396f4c331df03a82e844696a",
+      "entries": [
+        {
+          "id": "scn.languageadapters.864e5edfaa0a.unit",
+          "outcome": "approved",
+          "digest": "sha256:9c46f54a6bb23ad015cb7b5a383194d9c4190cbdb784677913199254adbf30bf",
+          "scenario": "scn.languageadapters.864e5edfaa0a",
+          "level": "unit",
+          "rationale": "Which folders a scan and the digest skip is decided by the walk over a temporary tree with a stub adapter; no Gradle is involved."
+        },
+        {
+          "id": "scn.testrunners.0319a39ff110.unit",
+          "outcome": "approved",
+          "digest": "sha256:04d983d6cb4205b1c6e1f6582224b483255d192fbaa38e85bc0d0f28c4c1df8e",
+          "scenario": "scn.testrunners.0319a39ff110",
+          "level": "unit",
+          "rationale": "The distinction between a finished task without the test and a task that never finished is decided by the report folder and the marker file; a stub gradlew writes exactly those, which a real build cannot reproduce deterministically."
+        },
+        {
+          "id": "scn.testrunners.2ca4e0a80298.unit",
+          "outcome": "approved",
+          "digest": "sha256:a486327b0691ceb44ea1bc57233f5fd57be5fe2508d5076b7939aad77c4f322a",
+          "scenario": "scn.testrunners.2ca4e0a80298",
+          "level": "unit",
+          "rationale": "The Gradle root, project path, Android check, task choice, and selector are lexical over a temporary folder tree with stub adapter title paths; Gradle itself plays no part in naming."
+        },
+        {
+          "id": "scn.testrunners.55900629ded0.unit",
+          "outcome": "approved",
+          "digest": "sha256:f204857c27d6bbafedfc40eb54266a4ed8ab2efef9957e37d50d264bb962c98b",
+          "scenario": "scn.testrunners.55900629ded0",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; strict decoding is pure over configuration text."
+        },
+        {
+          "id": "scn.testrunners.8cdf09b2c446.integration",
+          "outcome": "approved",
+          "digest": "sha256:c649bad9092b9c3bb5be0b5a1d4a0a89801db9e956f0cace6d760a8d3d50ca32",
+          "scenario": "scn.testrunners.8cdf09b2c446",
+          "level": "integration",
+          "rationale": "The risk the stubs cannot cover is the contract with real Gradle: that the init script redirects JUnit XML, forces reruns, survives the configuration cache, and that Gradle's XML matches the reader; one real outside tool (the Gradle wrapper with Java) makes it integration."
+        },
+        {
+          "id": "scn.testrunners.b9068c34e4c9.unit",
+          "outcome": "approved",
+          "digest": "sha256:9e8b28bc3254b51aba671ae71be300d0cd493a11d60bff35f6d596345d45d564",
+          "scenario": "scn.testrunners.b9068c34e4c9",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; the Swift field checks are pure validation."
+        },
+        {
+          "id": "scn.testrunners.d17763e1a3b5.unit",
+          "outcome": "approved",
+          "digest": "sha256:17f56477baaa155d8d1e9f123b705107974d645707041ae8cc89d6c664fa11d0",
+          "scenario": "scn.testrunners.d17763e1a3b5",
+          "level": "unit",
+          "rationale": "The risk is the exact command line, the init script's placement, the batching of two projects, and the XML mapping; a stub gradlew that records its arguments and writes reports where the init script points proves them without Java, which keeps the coverage gate independent of a JDK."
+        },
+        {
+          "id": "scn.testrunners.e81e6677843d.unit",
+          "outcome": "approved",
+          "digest": "sha256:e6012bcedd373b128dc006c0111c9525a6a2d627bd1296a185506033ea1b29f0",
+          "scenario": "scn.testrunners.e81e6677843d",
+          "level": "unit",
+          "rationale": "The task field's rules and the per-runner field check are pure validation over decoded entries; no process or file is involved."
+        }
+      ],
+      "scenarios": {
+        "scn.languageadapters.864e5edfaa0a": "Leave out a Gradle module's build output - **WHEN** a project with the Kotlin adapter enabled and a `gradle` entry holds `app/core/session/build.gradle.kts`, an anchored test `app/core/session/src/test/kotlin/SessionStoreTest.kt`, a generated `app/core/session/build/generated/Generated.kt` with an anchor, a copy below `app/.gradle`, and a source file `tools/build/Release.kt` with an anchor in a folder without a Gradle file - **THEN** the scanner records the anchors of the test file and of `tools/build/Release.kt` and none from the generated file or the copy, and editing the generated file changes neither the anchors nor the input digest",
+        "scn.testrunners.0319a39ff110": "Fail only the tests of a project that did not build - **WHEN** `stele test` selects one test in each of two projects of one Gradle root, and a stubbed `gradlew` finishes the first project's test task with a report that does not list its selected test, while the second project's task never finishes because its test sources do not compile - **THEN** the first test is recorded as not run, the second test fails with the batch's output, and the human report shows the end of the Gradle output",
+        "scn.testrunners.2ca4e0a80298": "Name tests of Android and JVM modules - **WHEN** a `gradle` entry matches `app/**/src/test/**/*.kt` in a Gradle root `app` with `settings.gradle.kts`, the module `app/core/session` has a `build.gradle.kts` that applies `alias(libs.plugins.android.library)` and holds a test file whose title path is `[com.example.session.SessionStoreTest, restoresSession]`, the module `app/core/model` has a `build.gradle.kts` that applies `kotlin(\"jvm\")` and holds a test `[com.example.model.PriceTest, roundsCents]`, and the module `app/feature/signin` holds a test below `src/androidTest/` - **THEN** the selectors are `:core:session/com.example.session.SessionStoreTest/restoresSession` with the task `testDebugUnitTest` and `:core:model/com.example.model.PriceTest/roundsCents` with the task `test`, the `src/androidTest/` test has no selector, and with `task` `testReleaseUnitTest` on the entry every test of the entry runs with `testReleaseUnitTest`",
+        "scn.testrunners.55900629ded0": "Reject an invalid runner entry - **WHEN** `stele.config.json` declares a runner entry with an unknown field, or a runner entry whose `runner` is `mocha` - **THEN** every command exits with code `2` before verifying and names the entry and the problem",
+        "scn.testrunners.8cdf09b2c446": "Run a real Gradle project - **WHEN** `stele test` runs the anchored JUnit tests of an invented two-module Kotlin Gradle project through its wrapper, one of whose tests fails and one of which is skipped, on a machine with `java` - **THEN** each anchored test records the result Gradle's report gives it, the failing test fails the scenario it verifies, a second run executes the tests again and produces the same evidence apart from timestamps, and the run leaves no report outside Gradle's own `build` folders; without `java` on the path, the test is skipped",
+        "scn.testrunners.b9068c34e4c9": "Reject invalid Swift runner entries - **WHEN** `stele.config.json` declares, in turn, an `xcodebuild` entry without `scheme`, one with both `project` and `workspace`, one whose `project` is `../Other.xcodeproj`, a `swift` entry with a `scheme`, a `vitest` entry with a `target`, and an `xcodebuild` entry whose `destination` is empty - **THEN** every command exits with code `2` before verifying, naming the entry and the problem each time",
+        "scn.testrunners.d17763e1a3b5": "Run selected tests of two projects in one Gradle process - **WHEN** `stele test` selects three tests of the project `:core:session` and one of `:feature:signin` in one Gradle root, and a stubbed `gradlew` writes reports in which the first test passed, the second failed, the third was skipped, an unselected test passed, and the fourth test passed in two parameterized cases and failed in a third - **THEN** one process runs from the Gradle root with `--console=plain`, `--continue`, an `--init-script` in a temporary folder, `:core:session:test` with three `--tests` arguments and `:feature:signin:test` with one, the evidence records `passed`, `failed`, a skipped result, and `failed` for the four tests and nothing for the unselected test, and the repository holds no report afterwards",
+        "scn.testrunners.e81e6677843d": "Reject invalid Gradle runner entries - **WHEN** `stele.config.json` declares, in turn, a `gradle` entry whose `task` is empty, one whose `task` is `:app:test`, one whose `task` contains a space, a `gradle` entry with a `target`, and a `vitest` entry with a `task` - **THEN** every command exits with code `2` before verifying, naming the entry and the problem each time"
+      }
+    }
+  ]
+}

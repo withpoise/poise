@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "20261026T052228.243Z-1f2d1d87ca87",
+  "at": "2026-10-26T05:22:28.243Z",
+  "kind": "plan.approved",
+  "change": "gradle-test-runner",
+  "actor": {
+    "via": "agent-confirmed",
+    "name": "jensvansteen"
+  },
+  "digest": "sha256:8126c4699f481bc1b058108faa2a9cc2ca6de388396f4c331df03a82e844696a",
+  "revision": "673430bb8a02e764f01ee00f29659b07a7511214",
+  "data": {
+    "decision": "sha256:9784e1a63e9cfbae23f1f6ef0ed61feb4b4226a28097fbddb8e15931d6f28d06",
+    "approved": [
+      "scn.languageadapters.864e5edfaa0a.unit",
+      "scn.testrunners.0319a39ff110.unit",
+      "scn.testrunners.2ca4e0a80298.unit",
+      "scn.testrunners.55900629ded0.unit",
+      "scn.testrunners.8cdf09b2c446.integration",
+      "scn.testrunners.b9068c34e4c9.unit",
+      "scn.testrunners.d17763e1a3b5.unit",
+      "scn.testrunners.e81e6677843d.unit"
+    ],
+    "startImplementation": false
+  }
+}

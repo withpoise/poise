@@ -1,6 +1,6 @@
 ## 1. Approval
 
-- [ ] 1.1 Confirm the verification levels with the human (`stele approve --change gradle-test-runner --show`), and verify the proposal check reports no `PLAN_UNAPPROVED`
+- [x] 1.1 Confirm the verification levels with the human (`stele approve --change gradle-test-runner --show`), and verify the proposal check reports no `PLAN_UNAPPROVED`
 
 ## 2. Configuration and selectors
 
