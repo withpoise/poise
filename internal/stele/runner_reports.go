@@ -15,7 +15,7 @@ import (
 // file instead of streaming them.
 func reportRunner(runner string) bool {
 	return runner == vitestRunner || runner == jestRunner || runner == playwrightRunner || runner == swiftRunner ||
-		runner == xcodebuildRunner
+		runner == xcodebuildRunner || runner == gradleRunner
 }
 
 // commandWith starts a batch's configured command with extra arguments.

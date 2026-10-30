@@ -180,6 +180,8 @@ func reportFileName(runner string) string {
 		return "report.xml"
 	case xcodebuildRunner:
 		return "result.xcresult"
+	case gradleRunner:
+		return "reports"
 	default:
 		return "report.json"
 	}

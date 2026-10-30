@@ -298,7 +298,7 @@ func (inputs *inputContext) packageFiles(relative string) []string {
 	for _, name := range directories {
 		child := path.Join(relative, name)
 		switch {
-		case ignoredScanDirectory(name), inputs.nestedProject(child):
+		case ignoredScanDirectory(name), gradleOutputFolder(name, files), inputs.nestedProject(child):
 		case name == "testdata" || strings.HasPrefix(name, "_") || strings.HasPrefix(name, "."):
 			result = append(result, inputs.tree(child)...)
 		case !inputs.goPackage(child):
@@ -324,7 +324,8 @@ func (inputs *inputContext) listTree(relative string, skipNested bool) []string 
 	}
 	for _, name := range directories {
 		child := path.Join(relative, name)
-		if !ignoredScanDirectory(name) && (!skipNested || !inputs.nestedProject(child)) {
+		if !ignoredScanDirectory(name) && !gradleOutputFolder(name, files) &&
+			(!skipNested || !inputs.nestedProject(child)) {
 			result = append(result, inputs.listTree(child, skipNested)...)
 		}
 	}

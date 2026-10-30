@@ -84,6 +84,12 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      # The Gradle runner's integration test builds an invented Kotlin
+      # project through its wrapper, which needs a JDK; the Mac has none.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
       # The committed .npmrc points @jensvansteen at GitHub Packages, where the
       # pinned published Stele comes from, and reads the token from NODE_AUTH_TOKEN.
       - run: npm ci
@@ -157,6 +163,12 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      # The Gradle runner's integration test builds an invented Kotlin
+      # project through its wrapper, which needs a JDK; the Mac has none.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
       # The committed .npmrc points @jensvansteen at GitHub Packages, where the
       # pinned published Stele comes from, and reads the token from NODE_AUTH_TOKEN.
       - run: npm ci

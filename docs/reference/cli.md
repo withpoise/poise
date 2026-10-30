@@ -1,6 +1,6 @@
 # CLI reference
 
-The npm package exposes the compiled Go executable directly as the `stele` command. Node remains part of the consumer toolchain because npm installs the package, OpenSpec runs on Node, and Stele executes exact named `.ts` and `.mts` tests through Node, or through Vitest, Jest, or Playwright, including `.tsx` tests, when `stele.config.json` configures [test runners](#test-runners), which also run Swift tests with `swift test` or `xcodebuild test`. Stele reads anchors through [language adapters](/reference/language-adapters): every executable embeds the TypeScript and JavaScript adapter, which runs on Node.js 24 or newer, and a Go adapter, and `stele.config.json` can add or replace adapters with [`languages`](/reference/language-adapters#configuring-adapters). Go consumers also need the Go toolchain to run exact Go tests through `go test`; reading Go anchors needs no toolchain.
+The npm package exposes the compiled Go executable directly as the `stele` command. Node remains part of the consumer toolchain because npm installs the package, OpenSpec runs on Node, and Stele executes exact named `.ts` and `.mts` tests through Node, or through Vitest, Jest, or Playwright, including `.tsx` tests, when `stele.config.json` configures [test runners](#test-runners), which also run Swift tests with `swift test` or `xcodebuild test` and Kotlin tests through a Gradle wrapper. Stele reads anchors through [language adapters](/reference/language-adapters): every executable embeds the TypeScript and JavaScript adapter, which runs on Node.js 24 or newer, and a Go adapter, and `stele.config.json` can add or replace adapters with [`languages`](/reference/language-adapters#configuring-adapters). Go consumers also need the Go toolchain to run exact Go tests through `go test`; reading Go anchors needs no toolchain.
 
 ## Global commands
 
@@ -284,10 +284,10 @@ Opt in only when your tests can share the machine. Tests that share a database, 
 
 | Field | Meaning |
 |---|---|
-| `runner` | `node`, `vitest`, `jest`, `playwright`, `swift`, or `xcodebuild`; required |
+| `runner` | `node`, `vitest`, `jest`, `playwright`, `swift`, `xcodebuild`, or `gradle`; required |
 | `match` | Required, non-empty list of repository-relative globs: `*` matches within a path segment, `**` any number of segments, `{a,b}` either alternative |
-| `command` | The program and leading arguments, run without a shell. Defaults: `["node", "--test"]`, `["npx", "vitest", "run"]`, `["npx", "jest"]`, `["npx", "playwright", "test"]`, `["swift", "test"]`, `["xcodebuild", "test"]` |
-| `cwd` | `root`, `package`, or a folder relative to the root. Defaults: `root` for Node, `package` for Vitest, Jest, Playwright, and Swift, and for `xcodebuild` the folder of its `project` or `workspace`, or the root without one |
+| `command` | The program and leading arguments, run without a shell. Defaults: `["node", "--test"]`, `["npx", "vitest", "run"]`, `["npx", "jest"]`, `["npx", "playwright", "test"]`, `["swift", "test"]`, `["xcodebuild", "test"]`, `["./gradlew"]` |
+| `cwd` | `root`, `package`, or a folder relative to the root. Defaults: `root` for Node, `package` for Vitest, Jest, Playwright, Swift, and Gradle, and for `xcodebuild` the folder of its `project` or `workspace`, or the root without one |
 | `markers` | With `cwd` `package` only: the file names that mark a package folder |
 | `env` | Environment variables for the runner's processes, as a map of names to strings. A name is a letter or underscore followed by letters, digits, or underscores, and cannot start with `STELE_` |
 | `exclusive` | `true` keeps the entry's batches from running at the same time as any other exclusive batch under [`--jobs`](#parallel-batches); default `false` |
@@ -295,14 +295,15 @@ Opt in only when your tests can share the machine. Tests that share a database, 
 | `scheme` | `xcodebuild` only, required: the scheme whose test action runs the tests |
 | `destination` | `xcodebuild` only: the destination specifier, by default `platform=macOS` |
 | `project`, `workspace` | `xcodebuild` only, at most one: the repository-relative `.xcodeproj` or `.xcworkspace` to build |
+| `task` | `gradle` only: the Gradle task that runs every file the entry matches, a task name without `:` or whitespace, instead of the task the [source set gives](#test-names-in-kotlin-files) |
 
 - **Precedence:** the first entry, in array order, with a glob that matches the test file's repository path runs the file.
-- **Working directory:** `package` is the nearest folder, from the test file's folder up to the root, that contains a marker, or the root when none does. The default markers are `package.json` for Node; `vitest.config.*`, `vite.config.*`, and `package.json` for Vitest; `jest.config.*` and `package.json` for Jest; and `playwright.config.*` for Playwright, so a journey folder with its own `package.json` still runs from its Playwright configuration's folder.
-- **Extensions:** Node runs `.ts` and `.mts`; Vitest, Jest, and Playwright also run `.tsx`; `swift` and `xcodebuild` run `.swift`. Another extension fails with `unsupported-test-extension`.
-- **Strict decoding:** an unknown field, an invalid `env` name or a value that is not a string, an unsupported runner, an empty `match`, an invalid glob, an empty `command`, an absolute or escaping `cwd`, `project`, or `workspace`, `markers` without `cwd` `package`, a Swift field on a runner that does not use it, an empty `target`, `scheme`, or `destination`, an `xcodebuild` entry without `scheme` or with both `project` and `workspace` makes every command exit with code `2`, naming the entry, such as `invalid runners in stele.config.json: runners[1]: unsupported runner "mocha"`.
+- **Working directory:** `package` is the nearest folder, from the test file's folder up to the root, that contains a marker, or the root when none does. The default markers are `package.json` for Node; `vitest.config.*`, `vite.config.*`, and `package.json` for Vitest; `jest.config.*` and `package.json` for Jest; `playwright.config.*` for Playwright; and `settings.gradle.kts` and `settings.gradle` for Gradle, so a journey folder with its own `package.json` still runs from its Playwright configuration's folder.
+- **Extensions:** Node runs `.ts` and `.mts`; Vitest, Jest, and Playwright also run `.tsx`; `swift` and `xcodebuild` run `.swift`; `gradle` runs `.kt`. Another extension fails with `unsupported-test-extension`.
+- **Strict decoding:** an unknown field, an invalid `env` name or a value that is not a string, an unsupported runner, an empty `match`, an invalid glob, an empty `command`, an absolute or escaping `cwd`, `project`, or `workspace`, `markers` without `cwd` `package`, a Swift field or `task` on a runner that does not use it, an empty `target`, `scheme`, `destination`, or `task`, a `task` with `:` or whitespace, an `xcodebuild` entry without `scheme` or with both `project` and `workspace` makes every command exit with code `2`, naming the entry, such as `invalid runners in stele.config.json: runners[1]: unsupported runner "mocha"`.
 - **Folders:** the literal folder of every glob, such as `apps` for `apps/**/*.test.tsx`, is scanned for anchors and fingerprinted as an input, like the folders of [targets](/guide/targets). Folders named `test-results`, `playwright-report`, `blob-report`, and `coverage` below it are skipped, so test output never makes evidence stale.
 
-The TypeScript runners start one process per test file, `swift` one per package, and `xcodebuild` one per entry, scheme, and destination, and Stele appends its own arguments to `command`:
+The TypeScript runners start one process per test file, `swift` one per package, `xcodebuild` one per entry, scheme, and destination, and `gradle` one per Gradle root and entry, and Stele appends its own arguments to `command`:
 
 | Runner | Arguments Stele appends |
 |---|---|
@@ -312,6 +313,7 @@ The TypeScript runners start one process per test file, `swift` one per package,
 | `playwright` | `'<file pattern>' --grep '<pattern>' --reporter=json`, with `PLAYWRIGHT_JSON_OUTPUT_FILE=<temporary report>` in the environment |
 | `swift` | `--filter '<pattern>' --xunit-output <temporary report>` |
 | `xcodebuild` | `-project <project>` or `-workspace <workspace>` when set, `-scheme <scheme> -destination <destination>`, one `-only-testing:<selector>` per test, `-resultBundlePath <temporary bundle>` |
+| `gradle` | `--console=plain --continue --init-script <temporary script>`, then per project `<project>:<task>` and one `--tests <class>.<method>` per test |
 
 The file is relative to the working directory, except for Playwright, whose file argument is a regular expression that matches exactly the file's absolute path. Stele writes each report to a temporary folder that it removes after the batch. A `command` may be a wrapper, such as a script that ensures the application stack is running before it starts `playwright test`: it must pass the appended arguments and the environment on unchanged. Every process of a configured runner also receives the entry's `env`, `STELE_TEST_FILE`, the repository-relative test file, and `STELE_TEST_NAMES`, a JSON array of the batch's exact selectors, so a wrapper can find the file and tests without parsing the runner's arguments. A relative program path resolves from the batch's working directory, so with the example above, where Playwright runs from `e2e/apps/<app>`, a wrapper in `e2e/tooling` is `["node", "--import", "tsx", "../../tooling/stele-playwright.mts"]`. Include `run` in a Vitest command, as `vitest` alone may start watch mode.
 
@@ -359,6 +361,35 @@ final class CartTests: XCTestCase {
 - **`xcodebuild`:** Stele reads the result bundle with `xcrun xcresulttool get test-results tests` and names each test case by its identifier after the scheme. `Passed` and `Expected Failure` pass, `Failed` fails, and any other result is a skip. A batch completes when the bundle can be read.
 - XCTest skips (`XCTSkip`) and Swift Testing skips fail with `test-skipped`, as other skips do. Reports and bundles go to a temporary folder that Stele removes, so a run never writes into the repository.
 
+#### Test names in Kotlin files
+
+A test that a `gradle` entry runs is selected by its Gradle project path, its fully qualified class, and its method, joined with `/`. The Kotlin adapter reports a JUnit test's title path as the class and the method:
+
+```kotlin
+// apps/android/core/session/src/test/kotlin/com/example/session/SessionStoreTest.kt
+package com.example.session
+
+class SessionStoreTest {
+    @Test fun restoresSession() {}     // :core:session/com.example.session.SessionStoreTest/restoresSession
+}
+```
+
+- **Gradle root:** the batch's working directory, by default the nearest folder with `settings.gradle.kts` or `settings.gradle`. Stele runs the root's own wrapper, `./gradlew`, never a Gradle on the path; set `command` to add arguments, such as `["./gradlew", "--offline"]`.
+- **Project:** the nearest folder with `build.gradle.kts` or `build.gradle` from the test file up to the Gradle root, relative to the root, with `:` for each folder (`:core:session`), and `:` for the root's project. This is Gradle's project path unless the settings file moves a project's `projectDir`; such a project needs its folder to match.
+- **Task:** the entry's `task`, or for a file below the project's `src/test/` folder `testDebugUnitTest` when the project's build file names an Android Gradle plugin (it contains `com.android.`, or a version-catalog alias with an `android` segment such as `libs.plugins.android.library`) and `test` otherwise. A build that applies Android through a convention plugin named otherwise sets `task`. A test in another source set, such as `src/androidTest/`, has no selector without `task`; instrumented tests do not run yet.
+- **Title path:** exactly a class and a method. A test with another title path, such as a method of a nested class, has no selector.
+- **Run:** all selected tests of a Gradle root run in one process, with `--continue` so one project that does not compile leaves the others running. Stele's init script sends every test task's JUnit XML reports to a temporary folder that Stele removes, turns off the HTML report, always runs the test tasks instead of taking them from the up-to-date check or a build cache, and keeps a failing test or a filter without tests from failing the task. Gradle's own `build` folders still receive what the build compiles.
+- **Results:** a test case with `failure` or `error` fails, one with `skipped` fails with `test-skipped`, and any other passes; the cases of a parameterized test (`method[0]`, `method(int)[1]`) count for their method, a failure over a pass over a skip. A selected test that a finished task does not report fails with `test-not-executed`; one whose task never finished, because its sources did not compile or the build failed first, fails with `test-process-failed` and the end of Gradle's output.
+
+This configuration runs the unit tests of an Android app whose Gradle root is `apps/android`:
+
+```json
+{
+  "runner": "gradle",
+  "match": ["apps/android/**/src/test/**/*.kt"]
+}
+```
+
 #### Attachments
 
 Executions of Playwright tests record the attachment files their reports list, such as videos, traces, and screenshots, as `attachments`: `{ "name", "contentType", "path" }` with the path relative to the repository root, in report order without duplicates. Attachments with an inline body or outside the repository are left out, and evidence never contains attachment content. Executions without attachments omit the field.
@@ -385,7 +416,7 @@ When the import graph cannot bound what a test reaches, the execution uses the *
 | `unanalyzed-file` | A member could not be analyzed |
 | `undeclared-e2e` | The evidence is `e2e`, or has no level, and no `inputs` entry matches the test file: such a test reaches the product through its entry point, not its imports |
 
-The repository input set holds the files below `bin`, `cmd`, `internal`, `pkg`, `src`, `public`, `tools`, `tests`, `scripts`, `Sources`, and `Tests`, the Swift files of [Xcode project folders](/reference/language-adapters#swift-folders), the target folders, and the test runners' folders, without test output and without `.build`, `.swiftpm`, `DerivedData`, `node_modules`, `dist`, and the contents of `.xcodeproj` and `.xcworkspace` bundles, and without [nested Stele projects](/reference/language-adapters#nested-stele-projects), whose extension an enabled language adapter handles (so `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, `.cjs`, and `.go` with the built-in adapters) or that are `.json`, `.yaml`, `.yml`, or `.md` files; the Go files and `server.mjs`, `package.json`, `package-lock.json`, `go.mod`, `go.sum`, `docs/.stele/config.toml`, and `stele.config.json` in the root; and every adapter that handles one of them. It never contains `openspec/`: a specification or plan edit changes no test result, and [plan approvals](#stele-approve) go stale on their own digest. Nor does it contain an untracked file Git ignores (through a `.gitignore` file, `.git/info/exclude`, or the global excludes file), such as the state or output a test run writes: a tracked file stays even when an ignore pattern matches it, and a project outside a Git worktree is not filtered. Scoped input sets keep every file they reach or declare, ignored or not. The report's `repository.inputDigest` is its digest.
+The repository input set holds the files below `bin`, `cmd`, `internal`, `pkg`, `src`, `public`, `tools`, `tests`, `scripts`, `Sources`, and `Tests`, the Swift files of [Xcode project folders](/reference/language-adapters#swift-folders), the target folders, and the test runners' folders, without test output and without `.build`, `.swiftpm`, `DerivedData`, `.gradle`, `.kotlin`, a `build` folder beside a Gradle build or settings file, `node_modules`, `dist`, and the contents of `.xcodeproj` and `.xcworkspace` bundles, and without [nested Stele projects](/reference/language-adapters#nested-stele-projects), whose extension an enabled language adapter handles (so `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, `.cjs`, and `.go` with the built-in adapters) or that are `.json`, `.yaml`, `.yml`, or `.md` files; the Go files and `server.mjs`, `package.json`, `package-lock.json`, `go.mod`, `go.sum`, `docs/.stele/config.toml`, and `stele.config.json` in the root; and every adapter that handles one of them. It never contains `openspec/`: a specification or plan edit changes no test result, and [plan approvals](#stele-approve) go stale on their own digest. Nor does it contain an untracked file Git ignores (through a `.gitignore` file, `.git/info/exclude`, or the global excludes file), such as the state or output a test run writes: a tracked file stays even when an ignore pattern matches it, and a project outside a Git worktree is not filtered. Scoped input sets keep every file they reach or declare, ignored or not. The report's `repository.inputDigest` is its digest.
 
 What Stele cannot see: protocol version 1 does not report a dependency whose specifier is not a literal (`import(name)`), files a test reads at runtime, processes it starts, or services it calls. Declare them.
 
@@ -1493,7 +1524,7 @@ A credential-like field, such as `secretAccessKey`, is rejected with a message t
 
 `execution` sets `jobs`, how many batches may run at once (see [Parallel batches](#parallel-batches)), and is decoded strictly.
 
-`runners` configures [test runners](#test-runners) for Vitest, Jest, Playwright, SwiftPM, Xcode, and custom Node commands and is decoded strictly: an unknown field or invalid value makes every command exit with code `2`.
+`runners` configures [test runners](#test-runners) for Vitest, Jest, Playwright, SwiftPM, Xcode, Gradle, and custom Node commands and is decoded strictly: an unknown field or invalid value makes every command exit with code `2`.
 
 `unannotatedSpecs` sets the severity of `SPEC_ANNOTATION_MISSING` and `SPEC_ANNOTATION_MISPLACED`: `warn` or `error`. Without it, Stele 0.1.x warns; **from 0.2.0 the default is `error`**. Any other value makes every command exit with code `2`. See [Specification format](/concepts/spec-format#the-unannotatedspecs-policy).
 

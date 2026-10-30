@@ -2,6 +2,7 @@ package stele
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"maps"
@@ -20,6 +21,7 @@ const (
 	jestRunner       = "jest"
 	swiftRunner      = "swift"
 	xcodebuildRunner = "xcodebuild"
+	gradleRunner     = "gradle"
 )
 
 // Working directory modes of a runners entry.
@@ -52,6 +54,8 @@ type TestRunnerConfig struct {
 	Destination *string `json:"destination,omitempty"`
 	Project     *string `json:"project,omitempty"`
 	Workspace   *string `json:"workspace,omitempty"`
+	// Task is the Gradle task that runs every file a gradle entry matches.
+	Task *string `json:"task,omitempty"`
 }
 
 // environmentNamePattern is the form of an environment variable name.
@@ -114,6 +118,12 @@ var runnerDefaults = map[string]struct {
 		cwd:        runnerCwdProject,
 		extensions: []string{".swift"},
 	},
+	gradleRunner: {
+		command:    []string{"./gradlew"},
+		cwd:        runnerCwdPackage,
+		markers:    gradleSettingsFiles,
+		extensions: []string{".kt"},
+	},
 }
 
 // configFileNames lists the configuration file names of a tool.
@@ -175,10 +185,10 @@ func decodeTestRunner(raw json.RawMessage) (TestRunnerConfig, string) {
 // testRunnerProblem explains why a decoded entry is invalid, or returns "".
 func testRunnerProblem(config TestRunnerConfig) string {
 	if _, supported := runnerDefaults[config.Runner]; !supported {
-		return fmt.Sprintf("unsupported runner %q; supported runners: jest, node, playwright, swift, vitest, "+
-			"xcodebuild", config.Runner)
+		return fmt.Sprintf("unsupported runner %q; supported runners: gradle, jest, node, playwright, swift, "+
+			"vitest, xcodebuild", config.Runner)
 	}
-	if problem := swiftRunnerProblem(config); problem != "" {
+	if problem := cmp.Or(swiftRunnerProblem(config), gradleRunnerProblem(config)); problem != "" {
 		return problem
 	}
 	switch {
@@ -269,7 +279,7 @@ func (runners *testRunners) entryFor(file string) *testRunnerEntry {
 // by their title path: files of a Vitest, Jest, or Playwright entry.
 func (runners *testRunners) titlePaths(file string) bool {
 	entry := runners.entryFor(file)
-	return entry != nil && entry.config.Runner != nodeRunner && !swiftEntry(entry)
+	return entry != nil && entry.config.Runner != nodeRunner && !swiftEntry(entry) && !gradleEntry(entry)
 }
 
 // scanRoots returns the folders below which the entries' globs lie: the
@@ -354,6 +364,9 @@ func planConfiguredTest(root string, entry *testRunnerEntry, file string) (testB
 	}
 	if swiftEntry(entry) {
 		return planSwiftTest(root, entry, file, command), exactResult{}, true
+	}
+	if gradleEntry(entry) {
+		return planGradleTest(root, entry, file, command), exactResult{}, true
 	}
 	markers := defaults.markers
 	if entry.config.Markers != nil {

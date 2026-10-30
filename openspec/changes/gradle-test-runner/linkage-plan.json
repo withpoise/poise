@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 2,
+  "changeId": "gradle-test-runner",
+  "scenarios": {
+    "scn.languageadapters.864e5edfaa0a": {
+      "evidence": [
+        {
+          "id": "scn.languageadapters.864e5edfaa0a.unit",
+          "level": "unit",
+          "rationale": "Which folders a scan and the digest skip is decided by the walk over a temporary tree with a stub adapter; no Gradle is involved.",
+          "placement": "internal/stele/files_test.go, beside the Swift build-folder cases",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-26",
+            "digest": "sha256:9c46f54a6bb23ad015cb7b5a383194d9c4190cbdb784677913199254adbf30bf",
+            "via": "agent-confirmed",
+            "revision": "673430bb8a02e764f01ee00f29659b07a7511214",
+            "decision": "sha256:9784e1a63e9cfbae23f1f6ef0ed61feb4b4226a28097fbddb8e15931d6f28d06"
+          }
+        }
+      ]
+    },
+    "scn.testrunners.0319a39ff110": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.0319a39ff110.unit",
+          "level": "unit",
+          "rationale": "The distinction between a finished task without the test and a task that never finished is decided by the report folder and the marker file; a stub gradlew writes exactly those, which a real build cannot reproduce deterministically.",
+          "placement": "internal/stele/gradlerunner_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-26",
+            "digest": "sha256:04d983d6cb4205b1c6e1f6582224b483255d192fbaa38e85bc0d0f28c4c1df8e",
+            "via": "agent-confirmed",
+            "revision": "673430bb8a02e764f01ee00f29659b07a7511214",
+            "decision": "sha256:9784e1a63e9cfbae23f1f6ef0ed61feb4b4226a28097fbddb8e15931d6f28d06"
+          }
+        }
+      ]
+    },
+    "scn.testrunners.2ca4e0a80298": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.2ca4e0a80298.unit",
+          "level": "unit",
+          "rationale": "The Gradle root, project path, Android check, task choice, and selector are lexical over a temporary folder tree with stub adapter title paths; Gradle itself plays no part in naming.",
+          "placement": "internal/stele/gradlerunner_test.go, a new file beside swiftrunner_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-26",
+            "digest": "sha256:a486327b0691ceb44ea1bc57233f5fd57be5fe2508d5076b7939aad77c4f322a",
+            "via": "agent-confirmed",
+            "revision": "673430bb8a02e764f01ee00f29659b07a7511214",
+            "decision": "sha256:9784e1a63e9cfbae23f1f6ef0ed61feb4b4226a28097fbddb8e15931d6f28d06"
+          }
+        }
+      ]
+    },
+    "scn.testrunners.55900629ded0": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.55900629ded0.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; strict decoding is pure over configuration text.",
+          "placement": "internal/stele/testrunners_test.go, the existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-26",
+            "digest": "sha256:f204857c27d6bbafedfc40eb54266a4ed8ab2efef9957e37d50d264bb962c98b",
+            "via": "agent-confirmed",
+            "revision": "673430bb8a02e764f01ee00f29659b07a7511214",
+            "decision": "sha256:9784e1a63e9cfbae23f1f6ef0ed61feb4b4226a28097fbddb8e15931d6f28d06"
+          }
+        }
+      ]
+    },
+    "scn.testrunners.8cdf09b2c446": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.8cdf09b2c446.integration",
+          "level": "integration",
+          "rationale": "The risk the stubs cannot cover is the contract with real Gradle: that the init script redirects JUnit XML, forces reruns, survives the configuration cache, and that Gradle's XML matches the reader; one real outside tool (the Gradle wrapper with Java) makes it integration.",
+          "placement": "internal/stele/gradlerunner_integration_test.go, beside swiftrunner_integration_test.go, with the fixture in internal/stele/testdata/gradle/project",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-26",
+            "digest": "sha256:c649bad9092b9c3bb5be0b5a1d4a0a89801db9e956f0cace6d760a8d3d50ca32",
+            "via": "agent-confirmed",
+            "revision": "673430bb8a02e764f01ee00f29659b07a7511214",
+            "decision": "sha256:9784e1a63e9cfbae23f1f6ef0ed61feb4b4226a28097fbddb8e15931d6f28d06"
+          }
+        }
+      ]
+    },
+    "scn.testrunners.b9068c34e4c9": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.b9068c34e4c9.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; the Swift field checks are pure validation.",
+          "placement": "internal/stele/testrunners_test.go, the existing test",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-26",
+            "digest": "sha256:9e8b28bc3254b51aba671ae71be300d0cd493a11d60bff35f6d596345d45d564",
+            "via": "agent-confirmed",
+            "revision": "673430bb8a02e764f01ee00f29659b07a7511214",
+            "decision": "sha256:9784e1a63e9cfbae23f1f6ef0ed61feb4b4226a28097fbddb8e15931d6f28d06"
+          }
+        }
+      ]
+    },
+    "scn.testrunners.d17763e1a3b5": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.d17763e1a3b5.unit",
+          "level": "unit",
+          "rationale": "The risk is the exact command line, the init script's placement, the batching of two projects, and the XML mapping; a stub gradlew that records its arguments and writes reports where the init script points proves them without Java, which keeps the coverage gate independent of a JDK.",
+          "placement": "internal/stele/gradlerunner_test.go, with the stub script under t.TempDir()",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-26",
+            "digest": "sha256:17f56477baaa155d8d1e9f123b705107974d645707041ae8cc89d6c664fa11d0",
+            "via": "agent-confirmed",
+            "revision": "673430bb8a02e764f01ee00f29659b07a7511214",
+            "decision": "sha256:9784e1a63e9cfbae23f1f6ef0ed61feb4b4226a28097fbddb8e15931d6f28d06"
+          }
+        }
+      ]
+    },
+    "scn.testrunners.e81e6677843d": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.e81e6677843d.unit",
+          "level": "unit",
+          "rationale": "The task field's rules and the per-runner field check are pure validation over decoded entries; no process or file is involved.",
+          "placement": "internal/stele/testrunners_test.go, beside the Swift entry cases",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-10-26",
+            "digest": "sha256:e6012bcedd373b128dc006c0111c9525a6a2d627bd1296a185506033ea1b29f0",
+            "via": "agent-confirmed",
+            "revision": "673430bb8a02e764f01ee00f29659b07a7511214",
+            "decision": "sha256:9784e1a63e9cfbae23f1f6ef0ed61feb4b4226a28097fbddb8e15931d6f28d06"
+          }
+        }
+      ]
+    }
+  }
+}

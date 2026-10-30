@@ -223,6 +223,10 @@ Swift is read by the Swift adapter of `stele-languages`, which a project enables
 
 `Sources` and `Tests` in the project root are conventional folders, like `src` and `tests`: code anchors bind in `Sources`, and only test anchors in `Tests` unless a runner's folder names it. The folder that holds an `.xcodeproj` or `.xcworkspace` bundle, in the project root or one of its direct subfolders, is a conventional folder for its Swift files, with anchors of any kind. Every scan and the input digest skip `.build`, `.swiftpm`, `DerivedData`, and the contents of `.xcodeproj` and `.xcworkspace` bundles, wherever they are.
 
+#### Gradle folders
+
+Every scan and the input digest skip `.gradle` and `.kotlin`, wherever they are, and a `build` folder whose parent holds `build.gradle.kts`, `build.gradle`, `settings.gradle.kts`, or `settings.gradle`, so generated sources and test output of a Gradle build are never anchors or inputs. A `build` folder anywhere else is scanned as before. Core runs Kotlin tests with the [`gradle` runner](/reference/cli#test-names-in-kotlin-files).
+
 #### External Swift modules
 
 A Swift import the adapter cannot resolve to a repository folder is external, so it does not widen an execution to the whole repository, when its module's first `.`-separated element:

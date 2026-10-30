@@ -32,8 +32,8 @@ func TestParseTestRunnersRejectsInvalidEntries(t *testing.T) {
 		{`[{"runner":"vitest","match":["a/*.ts"],"watch":true}]`, `runners[0]: unknown field "watch"`},
 		{
 			`[{"runner":"vitest","match":["a/*.ts"]},{"runner":"mocha","match":["b"]}]`,
-			`runners[1]: unsupported runner "mocha"; supported runners: jest, node, playwright, swift, vitest, ` +
-				"xcodebuild",
+			`runners[1]: unsupported runner "mocha"; supported runners: gradle, jest, node, playwright, swift, ` +
+				"vitest, xcodebuild",
 		},
 		{`[{"runner":"node"}]`, "runners[0]: match must list at least one glob pattern"},
 		{`[{"runner":"node","match":["a"],"command":[]}]`, "command must list the program and its arguments"},

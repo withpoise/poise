@@ -213,6 +213,7 @@ func runGenericLanguageStub(mode string, stdin io.Reader, stdout, stderr io.Writ
 var genericStubExtensions = map[string][]string{
 	"go":         {".go"},
 	"javascript": {".js"},
+	"kotlin":     {".kt"},
 	"python":     {".py"},
 	"swift":      {".swift"},
 	"typescript": {".ts", ".tsx"},
@@ -244,6 +245,10 @@ func genericStubFile(mode, root string, file LanguageRequestFile, languages []La
 	lines := strings.Split(text, "\n")
 	if result.Language == "swift" {
 		swiftStubFile(root, &result, lines)
+		return withStubAnnotations(result, lines)
+	}
+	if result.Language == "kotlin" {
+		kotlinStubFile(&result, lines)
 		return withStubAnnotations(result, lines)
 	}
 	for index, line := range lines {
