@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 2,
+  "changeId": "browser-implementation-approval",
+  "scenarios": {
+    "scn.reviewhost.18d54a4bdb77": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.18d54a4bdb77.e2e",
+          "level": "e2e",
+          "rationale": "The real installed host, pinned renderer, browser and disk record must agree through reload and archive; HTTP-only tests cannot detect a missing renderer request.",
+          "placement": "tests/review-ui/implementation-approval.mjs and tests/review_ui_package_test.go",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-04",
+            "digest": "sha256:1f67c460040681d8b7c9e302361f642b87ba256509f44d6ca5682d3c85fb6612",
+            "via": "agent-confirmed",
+            "revision": "84bed515aee8c04867236d019805d1b35412ffcb",
+            "decision": "sha256:4cdc6cbfc7b5afae287955ce7241b986f337b7ea4e0b472fef578f3388a904f3"
+          }
+        }
+      ]
+    },
+    "scn.reviewhost.4e6ab637e41d": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.4e6ab637e41d.e2e",
+          "level": "e2e",
+          "rationale": "A browser using the public origin forwarded to the real loopback host with simulated Tailscale headers proves the remote renderer and mapped identity reach the same approval and archive services. Actual Tailscale Serve remains manual verification.",
+          "placement": "tests/review-ui/implementation-approval.mjs and tests/review_ui_package_test.go",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-04",
+            "digest": "sha256:93636ec77b80e6c012521c5599ddf29605029f1b56f788ec9ceb5de84ba3d44a",
+            "via": "agent-confirmed",
+            "revision": "84bed515aee8c04867236d019805d1b35412ffcb",
+            "decision": "sha256:4cdc6cbfc7b5afae287955ce7241b986f337b7ea4e0b472fef578f3388a904f3"
+          }
+        }
+      ]
+    },
+    "scn.reviewhost.5118a9c3c1fb": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.5118a9c3c1fb.integration",
+          "level": "integration",
+          "rationale": "Execute the actual scoped bridge in Node with controlled fetch responses to prove error-body parsing and HTTP status reporting without browser timing.",
+          "placement": "internal/stele/review_host_bridge_test.go and testdata/review-host-bridge.mjs",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-04",
+            "digest": "sha256:1dd73a58c0b70e510e237b632561fc2f1646ec41769292eb86fec1cdc0fcf18d",
+            "via": "agent-confirmed",
+            "revision": "84bed515aee8c04867236d019805d1b35412ffcb",
+            "decision": "sha256:4cdc6cbfc7b5afae287955ce7241b986f337b7ea4e0b472fef578f3388a904f3"
+          }
+        },
+        {
+          "id": "scn.reviewhost.5118a9c3c1fb.e2e",
+          "level": "e2e",
+          "rationale": "Only a real browser with the released renderer and host proves a refused action produces visible useful feedback.",
+          "placement": "tests/review-ui/local-host.mjs and tests/review_ui_package_test.go",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-04",
+            "digest": "sha256:96a2751175ff4ee9b86308078656f9fff5bb62a92bbb967ca608bceedb6890e3",
+            "via": "agent-confirmed",
+            "revision": "84bed515aee8c04867236d019805d1b35412ffcb",
+            "decision": "sha256:4cdc6cbfc7b5afae287955ce7241b986f337b7ea4e0b472fef578f3388a904f3"
+          }
+        }
+      ]
+    },
+    "scn.reviewhost.aca32ff47970": {
+      "evidence": [
+        {
+          "id": "scn.reviewhost.aca32ff47970.integration",
+          "level": "integration",
+          "rationale": "Execute the actual bridge with controlled deferred requests and failed refreshes to prove stale guidance, duplicate suppression and rejection handling.",
+          "placement": "internal/stele/review_host_bridge_test.go and testdata/review-host-bridge.mjs",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-04",
+            "digest": "sha256:746309c53bbdfc181e62d076e2c19e4508a8de8cd8e42301699b8e0de8449de2",
+            "via": "agent-confirmed",
+            "revision": "84bed515aee8c04867236d019805d1b35412ffcb",
+            "decision": "sha256:4cdc6cbfc7b5afae287955ce7241b986f337b7ea4e0b472fef578f3388a904f3"
+          }
+        }
+      ]
+    }
+  }
+}

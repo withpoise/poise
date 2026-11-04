@@ -496,6 +496,7 @@ type hostActionInput struct {
 // joint decisions about statements take the same route.
 //
 // @implements req.statementapproval.33508610226e
+// @implements req.reviewhost.753af302e451
 func (host *reviewHostHandler) action(response http.ResponseWriter, request *http.Request, path string) {
 	if request.Method != http.MethodPost {
 		host.methodNotAllowed(response)
@@ -770,6 +771,7 @@ const localReviewHTML = `<!doctype html>
 <body><div id="host-status" role="status"></div><div id="review">Loading review…</div>
 <script type="module" src="./app.js"></script></body></html>`
 
+// @implements req.reviewhost.2a63156879be
 const localReviewJS = `import { mount } from './full/index.js';
 const base = new URL('.', import.meta.url);
 const root = document.getElementById('review');
@@ -781,8 +783,22 @@ let phaseRequest;
 const capabilities = ['review.navigatePhase', 'review.record', 'review.approvePlan', 'review.run', 'host.refresh'];
 async function request(path, options) {
   const response = await fetch(new URL(path, base), options);
-  const value = await response.json();
-  if (!response.ok) throw new Error(value.error || 'Review request failed.');
+  const text = await response.text();
+  let value;
+  try { value = JSON.parse(text); } catch {}
+  if (!response.ok) {
+    const plain = text.trim();
+    const isPlain = value === undefined && plain && !['<', '{', '['].includes(plain[0]);
+    const message = typeof value?.error === 'string' && value.error.trim() ? value.error :
+      typeof value?.error?.message === 'string' && value.error.message.trim() ? value.error.message :
+      isPlain ? plain.slice(0, 500) : 'Review request failed.';
+    const error = new Error('HTTP ' + response.status + ': ' + message);
+    error.status = response.status;
+    throw error;
+  }
+  if (value === undefined) {
+    throw new Error('HTTP ' + response.status + ': Invalid review response. Refresh before trying again.');
+  }
   return value;
 }
 function render() {
@@ -793,8 +809,16 @@ function render() {
 async function load(phase) {
   return request('api/snapshot?phase=' + encodeURIComponent(phase));
 }
+function showFailure(message) {
+  status.textContent = message;
+  requestAnimationFrame(() => status.scrollIntoView({ block: 'nearest' }));
+}
 async function send(intent) {
-  if (pending || !current || intent.digest !== current.digest) return;
+  if (pending || !current) return;
+  if (intent.digest !== current.digest) {
+    showFailure('Review changed. Refresh before trying again.');
+    return;
+  }
   pending = true;
   status.textContent = 'Updating review…';
   try {
@@ -822,9 +846,14 @@ async function send(intent) {
     status.textContent = 'Review updated from Stele.';
     render();
   } catch (error) {
-    phaseRequest = intent.kind === 'requestPhase' ? { pending: false, error: error.message } : undefined;
-    status.textContent = error.message;
-    if (error.message.includes('changed')) { current = await load(current.phase); render(); }
+    let message = error.message;
+    if (error.status === 409) {
+      try { current = await load(current.phase); render(); }
+      catch (refreshError) { message += ' Refresh failed: ' + refreshError.message; }
+    }
+    phaseRequest = intent.kind === 'requestPhase' ? { pending: false, error: message } : undefined;
+    showFailure(message);
+    if (intent.kind === 'requestPhase') render();
   } finally { pending = false; }
 }
 try {
@@ -832,5 +861,5 @@ try {
   current = await load(phase);
   render();
   status.textContent = 'Local review · changes are recorded in this project.';
-} catch (error) { status.textContent = error.message; }
+} catch (error) { showFailure(error.message); }
 `

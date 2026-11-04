@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Browser review errors keep the host's message.** The scoped review now brings failures into view and shows HTTP status and useful string, structured JSON, or plain-text messages instead of a parsing error or `[object Object]`. A stale click asks for a refresh, and a failed conflict refresh stays visible. Release browser tests cover whole-change implementation approval, reload, archive eligibility, and archive provenance locally and with simulated remote identity headers. The pilot failure reported in #171 has not been reproduced.
+
 - **Kotlin tests run in `stele test`.** A `runners` entry with `"runner": "gradle"` runs `.kt` tests through the Gradle root's own `./gradlew`: one process per Gradle root, with `--continue`, one `<project>:<task>` per project and a `--tests <class>.<method>` per selected test. A test is selected as `<project>/<class>/<method>` (`:core:session/com.example.session.SessionStoreTest/restoresSession`) from the Kotlin adapter's title path. The task is `testDebugUnitTest` for a `src/test/` file of an Android module, `test` for other modules, or the entry's new `task`. An init script in a temporary folder sends JUnit XML reports there and always reruns the test tasks, so Stele never writes reports into the repository and never records a cached result; a project that does not compile fails only its own tests, with Gradle's output. Instrumented tests (`src/androidTest`) do not run yet.
 - **Gradle output is never scanned.** Every scan and the input digest skip `.gradle`, `.kotlin`, and a `build` folder beside a Gradle build or settings file.
 

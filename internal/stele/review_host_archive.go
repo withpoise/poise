@@ -116,6 +116,7 @@ type archiveInput struct {
 // at the digest the browser showed.
 //
 // @implements req.reviewhost.984df45e3617
+// @implements req.reviewhost.753af302e451
 func serveArchive(context archiveRouteContext, response http.ResponseWriter, request *http.Request) {
 	switch request.Method {
 	case http.MethodGet, http.MethodHead:
