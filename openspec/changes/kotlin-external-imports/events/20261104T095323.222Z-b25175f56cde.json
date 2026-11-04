@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "20261104T095323.222Z-b25175f56cde",
+  "at": "2026-11-04T09:53:23.222Z",
+  "kind": "plan.approved",
+  "change": "kotlin-external-imports",
+  "actor": {
+    "via": "agent-confirmed",
+    "name": "jensvs"
+  },
+  "digest": "sha256:b34f556f1e98ee40536e1cba7ea7c275a803e0ff5588f8ddb93677883a783c48",
+  "revision": "84bed515aee8c04867236d019805d1b35412ffcb",
+  "data": {
+    "decision": "sha256:60d00896b8c51635e17dee49297202b434a2b4291299c397fa8e606025b03238",
+    "approved": [
+      "scn.execution.18b4e1a0c357.unit",
+      "scn.execution.9a7b21cd304e.unit"
+    ],
+    "startImplementation": false
+  }
+}

@@ -41,9 +41,11 @@ type goModule struct {
 // package a package.json of the file's directory or above declares, the Go
 // standard library, a Go module the root go.mod requires and nothing
 // redirects to a local directory, or a Swift module from Apple's SDK or a
-// declared product. Any other language has no such rule.
+// declared product, or a known Kotlin/JVM import prefix. Any other language
+// has no such rule.
 //
 // @implements req.execution.d85821ab7d86 Recognize external dependencies
+// @implements req.execution.c43e9a7d8120 Recognize external Kotlin imports
 func (inputs *inputContext) external(file, language, specifier string) bool {
 	if strings.HasPrefix(specifier, ".") || strings.HasPrefix(specifier, "/") {
 		return false
@@ -60,11 +62,22 @@ func (inputs *inputContext) external(file, language, specifier string) bool {
 			return true
 		}
 		return inputs.requiredModule(specifier)
+	case "kotlin":
+		return slices.ContainsFunc(kotlinExternalPrefixes, func(prefix string) bool {
+			return strings.HasPrefix(specifier, prefix)
+		})
 	case "swift":
 		return inputs.externalSwiftModule(file, specifier)
 	default:
 		return false
 	}
+}
+
+// kotlinExternalPrefixes are the Kotlin, JVM, Android, and test-library
+// namespaces that core recognizes when the adapter cannot resolve an import.
+var kotlinExternalPrefixes = []string{
+	"kotlin.", "kotlinx.", "java.", "javax.", "jdk.", "android.", "androidx.", "dalvik.",
+	"com.android.", "com.google.android.", "org.junit.", "junit.", "org.jetbrains.", "org.intellij.", "org.hamcrest.",
 }
 
 // packageName is the package part of a bare specifier: `name` or

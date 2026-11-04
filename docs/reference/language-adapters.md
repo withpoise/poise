@@ -239,6 +239,16 @@ A Swift import the adapter cannot resolve to a repository folder is external, so
 
 Any other unresolved Swift import widens the execution with `unresolved-dependency`. A module missing from the list is added in a documented change, never guessed.
 
+#### External Kotlin imports
+
+An unresolved import reported with language `kotlin` is external when its specifier starts with one of these case-sensitive prefixes (including the final dot):
+
+`kotlin.`, `kotlinx.`, `java.`, `javax.`, `jdk.`, `android.`, `androidx.`, `dalvik.`, `com.android.`, `com.google.android.`, `org.junit.`, `junit.`, `org.jetbrains.`, `org.intellij.`, `org.hamcrest.`.
+
+These imports do not widen an execution to the whole repository. Near-misses such as `kotlinfoo.Bar`, `javaxyz`, and `com.androidx` do not match. Resolved repository imports are always followed, even within these namespaces. The rule does not apply to other languages.
+
+Every other unresolved Kotlin import still widens the execution with `unresolved-dependency`, including in a Gradle build whose settings the adapter read. Settings alone do not establish complete local resolution; custom source roots, remapped project folders, and composite builds need a separate rule. Projects can declare additional build and dependency files through [`inputs`](./cli#declared-inputs).
+
 ## Built-in adapters
 
 Every Stele executable embeds the adapters of one pinned release of [`jensvansteen/stele-languages`](https://github.com/jensvansteen/stele-languages), named in the repository's `internal/stele/languages.pin.json`:

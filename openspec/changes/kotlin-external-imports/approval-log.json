@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:60d00896b8c51635e17dee49297202b434a2b4291299c397fa8e606025b03238",
+      "reviewer": "jensvs",
+      "date": "2026-11-04",
+      "via": "agent-confirmed",
+      "revision": "84bed515aee8c04867236d019805d1b35412ffcb",
+      "scope": {
+        "kind": "change",
+        "id": "kotlin-external-imports"
+      },
+      "reviewDigest": "sha256:b34f556f1e98ee40536e1cba7ea7c275a803e0ff5588f8ddb93677883a783c48",
+      "entries": [
+        {
+          "id": "scn.execution.18b4e1a0c357.unit",
+          "outcome": "approved",
+          "digest": "sha256:c9ff33874287d05cd9a5993b51036d8af9355a944bcdd86107c6e29a213252cb",
+          "scenario": "scn.execution.18b4e1a0c357",
+          "level": "unit",
+          "rationale": "Classification and graph traversal are core rules over dependency facts; no Gradle process is involved."
+        },
+        {
+          "id": "scn.execution.9a7b21cd304e.unit",
+          "outcome": "approved",
+          "digest": "sha256:86d5901b2a305b4d0c4fe114014e0c623b464847a053dae89a91d3677a61f201",
+          "scenario": "scn.execution.9a7b21cd304e",
+          "level": "unit",
+          "rationale": "Classification and graph traversal are core rules over dependency facts; no Gradle process is involved."
+        }
+      ],
+      "scenarios": {
+        "scn.execution.18b4e1a0c357": "Preserve local resolution and unknown-import widening - **WHEN** a Kotlin execution reaches a resolved repository import under a documented prefix and an unresolved known import - **THEN** core follows the resolved path without widening for the known unresolved import, and an additional unknown unresolved import still produces `unresolved-dependency`",
+        "scn.execution.9a7b21cd304e": "Recognize exact Kotlin namespaces only - **WHEN** unresolved imports are reported under each documented Kotlin prefix, alongside near-misses such as `kotlinfoo.Bar`, `javaxyz`, and `com.androidx`, or the same specifier is reported in another language - **THEN** only Kotlin imports matching the documented prefixes receive this external classification"
+      }
+    }
+  ]
+}
