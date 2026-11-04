@@ -98,3 +98,55 @@ func TestARealGradleProjectRuns(t *testing.T) {
 		t.Fatalf("the run left reports outside Gradle's build folders: %v", reports)
 	}
 }
+
+// @verifies scn.testrunners.177a00000002.integration
+func TestGradleInstrumentationCollectsFreshReports(t *testing.T) {
+	requireJava(t)
+	for _, fail := range []bool{false, true} {
+		t.Run(choose(fail, "failed-task", "successful-task"), func(t *testing.T) {
+			root := gradleProjectFixture(t, nil, nil)
+			wrapper := filepath.Join("testdata", "gradle", "project")
+			wrapperFiles := os.DirFS(filepath.Join(wrapper, "gradle"))
+			if err := os.CopyFS(filepath.Join(root, "app", "gradle"), wrapperFiles); err != nil {
+				t.Fatal(err)
+			}
+			writeFixture(t, root, "app/gradlew", readTestFile(t, wrapper, "gradlew"))
+			kotlinConfig(t, root, `[{"runner":"gradle","match":["app/**/src/androidTest/**/*.kt"],`+
+				`"command":["./gradlew","--offline"]}]`)
+			writeFixture(t, root, "openspec/changes/example/specs/demo/spec.md",
+				crashSpec(scenarioIdentity(1), scenarioIdentity(2)))
+			writeFixture(t, root, "app/core/session/src/androidTest/kotlin/DeviceTest.kt",
+				kotlinTest("com.example.session", "DeviceTest",
+					map[string]string{"fresh": scenarioIdentity(1), "stale": scenarioIdentity(2)}))
+			writeFixture(t, root, "app/feature/signin/build.gradle.kts", "")
+			writeFixture(t, root, "app/core/session/build.gradle.kts", "")
+			build := `tasks.register('fakeDevice') {
+    def results = layout.buildDirectory.dir('outputs/androidTest-results/managedDevice/debug/pixel')
+    outputs.dir(results)
+    doLast {
+        def file = new File(results.get().asFile, 'TEST-device.xml')
+        file.parentFile.mkdirs()
+        file.text = '<testsuite><testcase classname="com.example.session.DeviceTest" name="fresh"/></testsuite>'
+        FAIL_TASK
+    }
+}
+tasks.register('connectedDebugAndroidTest') { dependsOn('fakeDevice') }
+`
+			failure := choose(fail, "throw new GradleException('device failed')", "")
+			build = strings.ReplaceAll(build, "FAIL_TASK", failure)
+			writeFixture(t, root, "app/core/session/build.gradle", build)
+			stale := "app/core/session/build/outputs/androidTest-results/connected/debug/old/TEST-stale.xml"
+			writeFixture(t, root, stale,
+				`<testsuite><testcase classname="com.example.session.DeviceTest" name="stale"/></testsuite>`)
+			outcomes, _, output := runnerOutcomes(t, root, 1)
+			staleStatus := choose(fail, "failed:test-process-failed", "failed:test-not-executed")
+			wantOutcomes(t, outcomes, map[string]string{
+				":core:session/com.example.session.DeviceTest/fresh": "passed:",
+				":core:session/com.example.session.DeviceTest/stale": staleStatus,
+			})
+			if fileExists(filepath.Join(root, filepath.FromSlash(stale))) {
+				t.Fatalf("stale report survived:\n%s", output)
+			}
+		})
+	}
+}

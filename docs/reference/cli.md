@@ -313,7 +313,7 @@ The TypeScript runners start one process per test file, `swift` one per package,
 | `playwright` | `'<file pattern>' --grep '<pattern>' --reporter=json`, with `PLAYWRIGHT_JSON_OUTPUT_FILE=<temporary report>` in the environment |
 | `swift` | `--filter '<pattern>' --xunit-output <temporary report>` |
 | `xcodebuild` | `-project <project>` or `-workspace <workspace>` when set, `-scheme <scheme> -destination <destination>`, one `-only-testing:<selector>` per test, `-resultBundlePath <temporary bundle>` |
-| `gradle` | `--console=plain --continue --init-script <temporary script>`, then per project `<project>:<task>` and one `--tests <class>.<method>` per test |
+| `gradle` | `--console=plain --continue --init-script <temporary script>`, then per project `<project>:<task>` and one `--tests <class>.<method>` per JVM test; instrumentation instead adds `--rerun-tasks --no-build-cache --no-configuration-cache` and no `--tests` |
 
 The file is relative to the working directory, except for Playwright, whose file argument is a regular expression that matches exactly the file's absolute path. Stele writes each report to a temporary folder that it removes after the batch. A `command` may be a wrapper, such as a script that ensures the application stack is running before it starts `playwright test`: it must pass the appended arguments and the environment on unchanged. Every process of a configured runner also receives the entry's `env`, `STELE_TEST_FILE`, the repository-relative test file, and `STELE_TEST_NAMES`, a JSON array of the batch's exact selectors, so a wrapper can find the file and tests without parsing the runner's arguments. A relative program path resolves from the batch's working directory, so with the example above, where Playwright runs from `e2e/apps/<app>`, a wrapper in `e2e/tooling` is `["node", "--import", "tsx", "../../tooling/stele-playwright.mts"]`. Include `run` in a Vitest command, as `vitest` alone may start watch mode.
 
@@ -376,9 +376,9 @@ class SessionStoreTest {
 
 - **Gradle root:** the batch's working directory, by default the nearest folder with `settings.gradle.kts` or `settings.gradle`. Stele runs the root's own wrapper, `./gradlew`, never a Gradle on the path; set `command` to add arguments, such as `["./gradlew", "--offline"]`.
 - **Project:** the nearest folder with `build.gradle.kts` or `build.gradle` from the test file up to the Gradle root, relative to the root, with `:` for each folder (`:core:session`), and `:` for the root's project. This is Gradle's project path unless the settings file moves a project's `projectDir`; such a project needs its folder to match.
-- **Task:** the entry's `task`, or for a file below the project's `src/test/` folder `testDebugUnitTest` when the project's build file names an Android Gradle plugin (it contains `com.android.`, or a version-catalog alias with an `android` segment such as `libs.plugins.android.library`) and `test` otherwise. A build that applies Android through a convention plugin named otherwise sets `task`. A test in another source set, such as `src/androidTest/`, has no selector without `task`; instrumented tests do not run yet.
+- **Task:** the entry's `task`, or for a file below the project's `src/test/` folder `testDebugUnitTest` when the project's build file names an Android Gradle plugin (it contains `com.android.`, or a version-catalog alias with an `android` segment such as `libs.plugins.android.library`) and `test` otherwise. A build that applies Android through a convention plugin named otherwise sets `task`. A file below `src/androidTest/` defaults to `connectedDebugAndroidTest`; set `task` to `connectedAndroidTest`, a variant task, or a Gradle managed-device task such as `pixelApi35DebugAndroidTest`. Other source sets require `task`. Instrumentation mode is determined by `src/androidTest/`, including when a named task is set.
 - **Title path:** exactly a class and a method. A test with another title path, such as a method of a nested class, has no selector.
-- **Run:** all selected tests of a Gradle root run in one process, with `--continue` so one project that does not compile leaves the others running. Stele's init script sends every test task's JUnit XML reports to a temporary folder that Stele removes, turns off the HTML report, always runs the test tasks instead of taking them from the up-to-date check or a build cache, and keeps a failing test or a filter without tests from failing the task. Gradle's own `build` folders still receive what the build compiles.
+- **Run:** selected JVM tests and instrumentation tests use separate processes per Gradle root and runner entry, with `--continue` so one project that does not compile leaves the others running. For JVM tests, Stele's init script sends every test task's JUnit XML reports to a temporary folder that Stele removes, turns off the HTML report, always runs the test tasks instead of taking them from the up-to-date check or a build cache, and keeps a failing test or a filter without tests from failing the task. Gradle's own `build` folders still receive what the build compiles.
 - **Results:** a test case with `failure` or `error` fails, one with `skipped` fails with `test-skipped`, and any other passes; the cases of a parameterized test (`method[0]`, `method(int)[1]`) count for their method, a failure over a pass over a skip. A selected test that a finished task does not report fails with `test-not-executed`; one whose task never finished, because its sources did not compile or the build failed first, fails with `test-process-failed` and the end of Gradle's output.
 
 This configuration runs the unit tests of an Android app whose Gradle root is `apps/android`:
@@ -389,6 +389,37 @@ This configuration runs the unit tests of an Android app whose Gradle root is `a
   "match": ["apps/android/**/src/test/**/*.kt"]
 }
 ```
+
+For instrumented tests, add a separate entry (enable the `stele-kotlin` language adapter as for unit tests):
+
+```json
+{
+  "runner": "gradle",
+  "match": ["apps/android/**/src/androidTest/**/*.kt"],
+  "task": "connectedDebugAndroidTest"
+}
+```
+
+On a host with the Android SDK and the project's dependencies installed, start an emulator or connect a device, check `adb devices`, then run `stele test --change <change>`. To use Gradle managed devices, configure one in the Android module and replace `task` with its test task, for example `pixelApi35DebugAndroidTest`; Gradle provisions and starts it. Run `./gradlew :app:tasks --all` from the Android Gradle root to find the task name.
+
+Instrumentation runs the whole configured task; only selected anchored tests are recorded. Stele clears old XML under each selected module's `build/outputs/androidTest-results` before the task graph runs, disables task reuse, the build cache and configuration cache for that invocation, and copies fresh XML (including nested connected/managed-device folders) into its temporary reports at build completion. Failed tasks may still provide per-test results; tests absent from an unfinished task fail with the process output. Named tasks must write standard AGP JUnit XML there. Android build output remains in the module's `build` folder. Avoid simultaneous instrumentation runs against the same module. A runner `match` such as the one above also makes deeply nested native test folders discoverable; a passing native run alone does not resolve an anchor.
+
+For iOS XCTest and XCUITest, `destination` already supports iOS Simulator specifiers. Add entries for the relevant test targets to `runners`, for example:
+
+```json
+{
+  "runner": "xcodebuild",
+  "match": ["apps/ios/AppUITests/**/*.swift"],
+  "project": "apps/ios/App.xcodeproj",
+  "scheme": "App",
+  "target": "AppUITests",
+  "destination": "platform=iOS Simulator,id=YOUR-SIMULATOR-UDID"
+}
+```
+
+For XCTest use the corresponding `AppTests` match and target; for a workspace replace `project` with `workspace`. On a Mac with Xcode and an installed iOS Simulator runtime, find a destination with `xcrun simctl list devices available` or `xcodebuild -showdestinations -project apps/ios/App.xcodeproj -scheme App`. Replace the UDID above, ensure the shared scheme includes the test target, and run `stele test --change <change>`. A name/OS destination such as `platform=iOS Simulator,name=iPhone 17,OS=latest` also works when that device exists. The default remains `platform=macOS` when `destination` is omitted. Stele passes `-only-testing` selectors and reads per-test XCTest/XCUITest outcomes from the `.xcresult` bundle with `xcresulttool` (Xcode 16 or newer).
+
+The runner tests in `internal/stele/gradlerunner_test.go` and `internal/stele/swiftrunner_test.go` use fake commands and XML/result-bundle trees; they require no emulator or Simulator. These execution results do not produce native UI screenshots or replace `@captures`/`@presents` producers.
 
 #### Attachments
 

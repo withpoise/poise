@@ -95,7 +95,8 @@ func TestGradleTestsAreNamedByProjectClassAndMethod(t *testing.T) {
 			":core:model/com.example.model.PriceTest/roundsCents",
 		"app/core/session/src/test/kotlin/com/example/session/SessionStoreTest.kt " +
 			":core:session/com.example.session.SessionStoreTest/restoresSession",
-		"app/feature/signin/src/androidTest/kotlin/com/example/signin/SignInTest.kt ",
+		"app/feature/signin/src/androidTest/kotlin/com/example/signin/SignInTest.kt " +
+			":feature:signin/com.example.signin.SignInTest/signsIn",
 	}
 	got := anchorSelectors(t, root)
 	slices.Sort(got)
@@ -116,7 +117,7 @@ func TestGradleTestsAreNamedByProjectClassAndMethod(t *testing.T) {
 		return found
 	}
 	if got := strings.Join(tasks(), ", "); got != ":core:session testDebugUnitTest, :core:model test, "+
-		":feature:signin " {
+		":feature:signin connectedDebugAndroidTest" {
 		t.Fatalf("tasks = %s", got)
 	}
 	kotlinConfig(t, root, `[{"runner":"gradle","match":["app/**/*.kt"],"task":"testReleaseUnitTest"}]`)
@@ -143,6 +144,10 @@ while [ $# -gt 0 ]; do
   if [ "$1" = "--init-script" ]; then script="$2"; fi
   shift
 done
+if [ -n "$STELE_FAKE_INSTRUMENTED_ARGS" ] && sed -n '/gradle.buildFinished/p' "$script" | head -1 | read -r line; then
+  cp "$STELE_FAKE_ARGS" "$STELE_FAKE_INSTRUMENTED_ARGS"
+  cp "$script" "$STELE_FAKE_INSTRUMENTED_SCRIPT"
+fi
 reports=$(sed -n "1s/^def steleReports = '\(.*\)'$/\1/p" "$script")
 for entry in $GRADLE_FAKE_REPORTS; do
   folder="$reports/${entry%%=*}"
@@ -153,7 +158,7 @@ for entry in $GRADLE_FAKE_REPORTS; do
   fi
   mkdir -p "$folder"
   cp "$source" "$folder/TEST-report.xml"
-  : > "$folder/.finished"
+  if [ "$GRADLE_FAKE_UNFINISHED" != "1" ]; then : > "$folder/.finished"; fi
 done
 echo "BUILD SUCCESSFUL"
 `
@@ -317,4 +322,95 @@ func TestGradleBuildOutputIsLeftOut(t *testing.T) {
 	if after, _ := computeInputDigest(diskFiles{}, root); after != before {
 		t.Fatal("a file below a Gradle build folder changed the input digest")
 	}
+}
+
+// @verifies scn.testrunners.177a00000002.unit
+func TestGradleInstrumentationTasks(t *testing.T) {
+	for _, task := range []string{"", "connectedAndroidTest", "pixelApi35DebugAndroidTest"} {
+		t.Run(task, func(t *testing.T) {
+			methods := map[string]string{
+				"passes": scenarioIdentity(1), "fails": scenarioIdentity(2),
+				"skips": scenarioIdentity(3), "missing": scenarioIdentity(4),
+			}
+			root := gradleProjectFixture(t, map[string]string{"unit": scenarioIdentity(5)}, nil)
+			writeFixture(t, root, "openspec/changes/example/specs/demo/spec.md", crashSpec(
+				scenarioIdentity(1), scenarioIdentity(2), scenarioIdentity(3),
+				scenarioIdentity(4), scenarioIdentity(5)))
+			config := `[{"runner":"gradle","match":["app/**/*.kt"]`
+			if task != "" {
+				config += `,"task":"` + task + `"`
+			}
+			kotlinConfig(t, root, config+`}]`)
+			writeFixture(t, root, "app/core/session/src/androidTest/kotlin/DeviceTest.kt",
+				kotlinTest("com.example.session", "DeviceTest", methods))
+			selectedTask := task
+			if selectedTask == "" {
+				selectedTask = "connectedDebugAndroidTest"
+			}
+			report := gradleReportFile(t, "com.example.session.DeviceTest",
+				`<testcase name="passes" classname="com.example.session.DeviceTest"/>`,
+				`<testcase name="fails" classname="com.example.session.DeviceTest"><failure/></testcase>`,
+				`<testcase name="skips" classname="com.example.session.DeviceTest"><skipped/></testcase>`,
+				`<testcase name="extra" classname="com.example.session.DeviceTest"/>`)
+			t.Setenv("GRADLE_FAKE_REPORTS", "core/session/"+selectedTask+"="+report)
+			arguments := filepath.Join(t.TempDir(), "arguments")
+			t.Setenv("STELE_FAKE_ARGS", arguments)
+			instrumentArgs := filepath.Join(t.TempDir(), "instrument-args")
+			instrumentScript := filepath.Join(t.TempDir(), "instrument-script")
+			t.Setenv("STELE_FAKE_INSTRUMENTED_ARGS", instrumentArgs)
+			t.Setenv("STELE_FAKE_INSTRUMENTED_SCRIPT", instrumentScript)
+			processes := countBatchProcesses(t)
+			outcomes, _, _ := runnerOutcomes(t, root, 1)
+			if *processes != 2 {
+				t.Fatalf("mixed sources ran in %d batches, want 2", *processes)
+			}
+			unitStatus := "failed:test-not-executed"
+			if task == "" {
+				unitStatus = "failed:test-process-failed"
+			}
+			wantOutcomes(t, outcomes, map[string]string{
+				":core:session/com.example.session.DeviceTest/passes":  "passed:",
+				":core:session/com.example.session.DeviceTest/fails":   "failed:test-process-failed",
+				":core:session/com.example.session.DeviceTest/skips":   "failed:test-skipped",
+				":core:session/com.example.session.DeviceTest/missing": "failed:test-not-executed",
+				":core:session/com.example.session.CaseTest/unit":      unitStatus,
+			})
+			args := readTestFile(t, filepath.Dir(instrumentArgs), filepath.Base(instrumentArgs))
+			if strings.Contains(args, "--tests") || !strings.Contains(args, ":core:session:"+selectedTask+"\n") ||
+				!strings.Contains(args, "--rerun-tasks\n--no-build-cache\n--no-configuration-cache") {
+				t.Fatalf("instrumented arguments = %s", args)
+			}
+			script := readTestFile(t, filepath.Dir(instrumentScript), filepath.Base(instrumentScript))
+			for _, required := range []string{
+				"gradle.taskGraph.whenReady", "module.delete", "**/*.xml",
+				"gradle.buildFinished", "selected.state.failure == null",
+			} {
+				if !strings.Contains(script, required) {
+					t.Errorf("missing %s in init script", required)
+				}
+			}
+		})
+	}
+}
+
+// @verifies scn.testrunners.177a00000002.unit
+func TestGradleInstrumentationKeepsPartialResults(t *testing.T) {
+	root := gradleProjectFixture(t, map[string]string{
+		"passes": scenarioIdentity(1), "missing": scenarioIdentity(2),
+	}, nil)
+	module := filepath.Join(root, "app", "core", "session", "src")
+	if err := os.Rename(filepath.Join(module, "test"), filepath.Join(module, "androidTest")); err != nil {
+		t.Fatal(err)
+	}
+	kotlinConfig(t, root, `[{"runner":"gradle","match":["app/**/src/androidTest/**/*.kt"]}]`)
+	report := gradleReportFile(t, "com.example.session.CaseTest",
+		`<testcase name="passes" classname="com.example.session.CaseTest"/>`)
+	t.Setenv("GRADLE_FAKE_REPORTS", "core/session/connectedDebugAndroidTest="+report)
+	t.Setenv("GRADLE_FAKE_UNFINISHED", "1")
+	t.Setenv("STELE_FAKE_ARGS", filepath.Join(t.TempDir(), "arguments"))
+	outcomes, _, _ := runnerOutcomes(t, root, 1)
+	wantOutcomes(t, outcomes, map[string]string{
+		":core:session/com.example.session.CaseTest/passes":  "passed:",
+		":core:session/com.example.session.CaseTest/missing": "failed:test-process-failed",
+	})
 }

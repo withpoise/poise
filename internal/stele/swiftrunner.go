@@ -155,6 +155,7 @@ func swiftBatchCommand(batch testBatch) *exec.Cmd {
 // and writes a result bundle.
 //
 // @implements req.testrunners.e6cd2676575a Run one scheme's selected tests in one process
+// @implements req.testrunners.177a00000003 Forward Simulator destinations for XCTest and XCUITest
 func xcodeBatchCommand(batch testBatch) *exec.Cmd {
 	arguments := make([]string, 0)
 	options := batch.xcode
