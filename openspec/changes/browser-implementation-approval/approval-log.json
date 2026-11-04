@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:4cdc6cbfc7b5afae287955ce7241b986f337b7ea4e0b472fef578f3388a904f3",
+      "reviewer": "jensvs",
+      "date": "2026-11-04",
+      "via": "agent-confirmed",
+      "revision": "84bed515aee8c04867236d019805d1b35412ffcb",
+      "scope": {
+        "kind": "change",
+        "id": "browser-implementation-approval"
+      },
+      "reviewDigest": "sha256:f2a7653de86e7ed31d0fd717c4c260d633e699e98cc7c895e795f717afaacf65",
+      "entries": [
+        {
+          "id": "scn.reviewhost.18d54a4bdb77.e2e",
+          "outcome": "approved",
+          "digest": "sha256:1f67c460040681d8b7c9e302361f642b87ba256509f44d6ca5682d3c85fb6612",
+          "scenario": "scn.reviewhost.18d54a4bdb77",
+          "level": "e2e",
+          "rationale": "The real installed host, pinned renderer, browser and disk record must agree through reload and archive; HTTP-only tests cannot detect a missing renderer request."
+        },
+        {
+          "id": "scn.reviewhost.4e6ab637e41d.e2e",
+          "outcome": "approved",
+          "digest": "sha256:93636ec77b80e6c012521c5599ddf29605029f1b56f788ec9ceb5de84ba3d44a",
+          "scenario": "scn.reviewhost.4e6ab637e41d",
+          "level": "e2e",
+          "rationale": "A browser using the public origin forwarded to the real loopback host with simulated Tailscale headers proves the remote renderer and mapped identity reach the same approval and archive services. Actual Tailscale Serve remains manual verification."
+        },
+        {
+          "id": "scn.reviewhost.5118a9c3c1fb.integration",
+          "outcome": "approved",
+          "digest": "sha256:1dd73a58c0b70e510e237b632561fc2f1646ec41769292eb86fec1cdc0fcf18d",
+          "scenario": "scn.reviewhost.5118a9c3c1fb",
+          "level": "integration",
+          "rationale": "Execute the actual scoped bridge in Node with controlled fetch responses to prove error-body parsing and HTTP status reporting without browser timing."
+        },
+        {
+          "id": "scn.reviewhost.5118a9c3c1fb.e2e",
+          "outcome": "approved",
+          "digest": "sha256:96a2751175ff4ee9b86308078656f9fff5bb62a92bbb967ca608bceedb6890e3",
+          "scenario": "scn.reviewhost.5118a9c3c1fb",
+          "level": "e2e",
+          "rationale": "Only a real browser with the released renderer and host proves a refused action produces visible useful feedback."
+        },
+        {
+          "id": "scn.reviewhost.aca32ff47970.integration",
+          "outcome": "approved",
+          "digest": "sha256:746309c53bbdfc181e62d076e2c19e4508a8de8cd8e42301699b8e0de8449de2",
+          "scenario": "scn.reviewhost.aca32ff47970",
+          "level": "integration",
+          "rationale": "Execute the actual bridge with controlled deferred requests and failed refreshes to prove stale guidance, duplicate suppression and rejection handling."
+        }
+      ],
+      "scenarios": {
+        "scn.reviewhost.18d54a4bdb77": "Record and archive a local browser approval - **WHEN** a reviewer confirms the whole-change implementation review in a local scoped or workspace browser session and all other archive conditions hold - **THEN** the approval persists after reload, archive eligibility no longer reports `REVIEW_MISSING`, and Stele archives the same change with provenance",
+        "scn.reviewhost.4e6ab637e41d": "Record and archive a mapped remote browser approval - **WHEN** a mapped remote reviewer confirms the whole-change implementation review through the configured public origin and all other archive conditions hold - **THEN** the served project's approval names the mapped person and persists after reload, archive eligibility no longer reports `REVIEW_MISSING`, and Stele archives the change with provenance",
+        "scn.reviewhost.5118a9c3c1fb": "Display host failure responses - **WHEN** an action receives a string JSON error, a structured JSON error, plain text, or an empty or unrecognized response with an unsuccessful HTTP status - **THEN** the browser displays the status and a useful error message without replacing it with a JSON parsing error or an object string",
+        "scn.reviewhost.aca32ff47970": "Explain stale actions and contain refresh failures - **WHEN** an action names a digest different from the displayed snapshot, or an action receives a conflict and the subsequent refresh fails - **THEN** a mismatched action sends no request and asks for a refresh, and a failed conflict refresh displays its failure without an unhandled rejection; duplicate actions while pending are suppressed"
+      }
+    }
+  ]
+}

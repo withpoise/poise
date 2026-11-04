@@ -151,7 +151,7 @@ try {
   }
   if (withRenderer && process.exitCode === undefined) {
     const installedPattern = process.env.STELE_VERIFY_RENDERER_FIXTURES === "1"
-      ? "^TestInstalled(?:EmbeddedReviewWorksWithoutNPMOrNetwork|EmbeddedWorkspaceWorksWithoutNPMOrNetwork|MCPAppsJourney)$"
+      ? "^TestInstalled(?:EmbeddedReviewWorksWithoutNPMOrNetwork|EmbeddedWorkspaceWorksWithoutNPMOrNetwork|MCPAppsJourney|OpenJourney|LocalImplementationApprovalJourney|RemoteImplementationApprovalJourney)$"
       : "^TestInstalledEmbedded(?:Review|Workspace)WorksWithoutNPMOrNetwork$";
     const installed: SpawnSyncReturns<Buffer> = spawnSync(
       "go", ["test", "-tags=integration", "-run", installedPattern, "-count=1", "./tests"],

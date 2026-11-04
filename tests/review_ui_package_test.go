@@ -378,6 +378,7 @@ func decodeInstalledResult(t *testing.T, result *mcp.CallToolResult, destination
 	}
 }
 
+// @verifies scn.reviewhost.5118a9c3c1fb.e2e
 // @verifies scn.reviewhost.ed442b41c924.e2e
 // @verifies scn.reviewhost.d429b65141dd.e2e
 // @verifies scn.reviewhost.b57e5a087589.e2e
@@ -434,6 +435,7 @@ func TestInstalledOpenJourney(t *testing.T) {
 		"verified stele open handed the system browser its loopback URL",
 		"verified stele open serves Inter to the single-review page",
 		"verified plan approval from the browser full review",
+		"verified scoped browser displays the real forbidden response without recording a decision",
 		"verified stele open stops on interrupt",
 	} {
 		if !strings.Contains(journey.stdout, expected) {
@@ -557,4 +559,73 @@ func TestInstalledEmbeddedWorkspaceWorksWithoutNPMOrNetwork(t *testing.T) {
 	if fonts == 0 {
 		t.Fatal("the pinned workspace entry lists no font")
 	}
+}
+
+// @verifies scn.reviewhost.18d54a4bdb77.e2e
+func TestInstalledLocalImplementationApprovalJourney(t *testing.T) {
+	requireImplementationBrowserJourney(t)
+	for _, mode := range []string{"scoped", "workspace"} {
+		t.Run(mode, func(t *testing.T) { installedImplementationApprovalJourney(t, mode) })
+	}
+}
+
+// @verifies scn.reviewhost.4e6ab637e41d.e2e
+func TestInstalledRemoteImplementationApprovalJourney(t *testing.T) {
+	requireImplementationBrowserJourney(t)
+	installedImplementationApprovalJourney(t, "remote")
+}
+
+func requireImplementationBrowserJourney(t *testing.T) {
+	t.Helper()
+	if os.Getenv("STELE_VERIFY_RENDERER_FIXTURES") != "1" {
+		t.Skip("release-only implementation approval journey")
+	}
+	if os.Getenv("STELE_UI_SOURCE_CHECKOUT") == "" {
+		t.Fatal("implementation approval journey needs pinned browser tooling")
+	}
+}
+
+func installedImplementationApprovalJourney(t *testing.T, mode string) {
+	t.Helper()
+	consumer := installedImplementationConsumer(t)
+	binary := packageExecutable(consumer, "stele")
+	environment := setEnvironmentVariable(testEnvironment(), "STELE_INSTALLED_BINARY", binary)
+	environment = setEnvironmentVariable(environment, "STELE_PROJECT_ROOT", consumer)
+	requireCommandSuccess(t, "initialize implementation approval fixture",
+		runCommand(consumer, environment, binary, "init"))
+	writeInstalledReviewProject(t, consumer)
+	mustWriteFile(t, filepath.Join(consumer, ".gitignore"), "node_modules/\nartifacts/\n")
+	mustWriteFile(t, filepath.Join(consumer, "stele.config.json"), `{
+ "schemaVersion": 1, "adapter": "openspec", "review": {
+ "remote": { "people": { "reviewer@example.com": "Remote reviewer" } }
+ } }`)
+	journey := runCommand(testRepositoryRoot(t), environment, "node",
+		"tests/review-ui/implementation-approval.mjs", mode)
+	requireCommandSuccess(t, "record implementation review and archive from "+mode, journey)
+	expected := "verified " + mode + " implementation approval, reload, eligibility and archive provenance"
+	if !strings.Contains(journey.stdout, expected) {
+		t.Fatalf("implementation journey did not finish:\n%s", journey.stdout)
+	}
+}
+
+// installedImplementationConsumer packs the already-built release, so a release
+// build can run this journey without recursively starting another build.
+func installedImplementationConsumer(t *testing.T) string {
+	t.Helper()
+	root := testRepositoryRoot(t)
+	working := t.TempDir()
+	environment := setEnvironmentVariable(testEnvironment(), "NPM_CONFIG_CACHE", filepath.Join(working, "npm-cache"))
+	pack := runCommand(root, environment, "npm", "pack", "--ignore-scripts", "--json", "--pack-destination", working)
+	requireCommandSuccess(t, "pack built implementation approval release", pack)
+	var inventory []struct {
+		Filename string `json:"filename"`
+	}
+	if err := json.Unmarshal([]byte(pack.stdout), &inventory); err != nil || len(inventory) != 1 {
+		t.Fatalf("decode implementation approval package: %v\n%s", err, pack.stdout)
+	}
+	consumer := filepath.Join(working, "consumer")
+	mustCreateDirectory(t, consumer)
+	mustWriteFile(t, filepath.Join(consumer, "package.json"), "{\"name\":\"consumer\",\"private\":true}\n")
+	installWithHostPlatform(t, consumer, environment, working, filepath.Join(working, inventory[0].Filename))
+	return consumer
 }

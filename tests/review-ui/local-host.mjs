@@ -60,6 +60,31 @@ try {
     response.headers()["content-type"] === "font/woff2" && /\/full\/assets\/Inter[A-Za-z-]*\.woff2$/u.test(response.url())),
   `the host must serve the Inter fonts: ${fontResponses.map((response) => `${response.status()} ${response.url()}`)}`);
   process.stdout.write("verified stele open serves Inter to the single-review page\n");
+  // A real guard refusal must remain useful to the person recording a decision.
+  await page.route("**/api/record", (route) => {
+    const url = new URL(route.request().url());
+    url.pathname = url.pathname.replace(/^\/[^/]+\//u, "/invalid-token/");
+    return route.continue({ url: url.href });
+  });
+  await page.locator('[data-stele-decision="approved"]').first().click();
+  await page.locator('[data-stele-input="reviewer"]').fill("Browser journey");
+  const refusal = page.waitForResponse((response) => response.url().endsWith("/api/record"));
+  await page.getByRole("button", { name: "Approve review", exact: true }).click();
+  assert.equal((await refusal).status(), 403);
+  await page.waitForFunction(() => {
+    const status = document.getElementById("host-status");
+    const rect = status.getBoundingClientRect();
+    return status.textContent === "HTTP 403: Forbidden" && rect.top >= 0 && rect.bottom <= innerHeight;
+  });
+  // The dialog has restored focus before the failure is brought into view.
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert.ok(await page.locator("#host-status").evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    return rect.top >= 0 && rect.bottom <= innerHeight;
+  }), "the error must remain in the viewport after the confirmation dialog closes");
+  await page.unroute("**/api/record");
+  assert.equal(await readFile(path.join(project, "artifacts/review.json"), "utf8").catch(() => ""), "");
+  process.stdout.write("verified scoped browser displays the real forbidden response without recording a decision\n");
   const before = await page.locator("[data-stele-ready]").first().getAttribute("data-stele-ready");
   await page.locator('[data-stele-decision="approve-plan"]').first().click();
   await page.getByRole("button", { name: "Choose approval" }).click();
