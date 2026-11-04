@@ -42,7 +42,7 @@
           },
           "designs": {
             "type": "object",
-            "description": "The design of each listed variant: a design reference, or why the variant needs no design of its own. A member-wide design counts for every listed variant without a declaration.",
+            "description": "Optional: a planned member may omit both design and designs to report missing designs for every listed variant. The design of each listed variant: a design reference, or why the variant needs no design of its own. A member-wide design counts for every listed variant without a declaration.",
             "additionalProperties": { "$ref": "#/$defs/designCell" }
           },
           "elements": {

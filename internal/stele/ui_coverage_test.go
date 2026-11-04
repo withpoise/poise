@@ -386,3 +386,53 @@ func TestDesignCoverageIsCarriedInTheVerificationReport(t *testing.T) {
 		t.Fatalf("unavailable coverage gained rows: %#v", unavailable)
 	}
 }
+
+// @verifies scn.designcoverage.e445097a5d17.unit
+func TestPlannedScreenWithoutAnyDesign(t *testing.T) {
+	root := uiFixture(t)
+	scope := threeVariantComponents(t, root, &UiDesignCoveragePolicy{
+		Missing: "required", Variants: map[string]string{"mobile": "optional"},
+	})
+	scope.Kind, scope.Entrypoint.Kind = "surface-set", "web-app"
+	writeUIPlan(t, root, UiPlan{SchemaVersion: 1, ChangeID: "checkout", Scopes: []UiScope{scope}})
+	member := UiInventoryMember{
+		Key: "planned", Kind: "screen", Title: "Still to design", SourceDigest: digestOf("planned"),
+		Variants: map[string][]string{"light": {"render"}, "dark": {"render"}, "mobile": {"render"}},
+	}
+	if problem := uiMemberProblem(member, scope, map[string]bool{}); problem != "" {
+		t.Fatal(problem)
+	}
+	writeCurrentInventory(t, root, inventoryOf(uiComponentScope, "file", []UiInventoryMember{member}))
+	_, model := uiContext(t, root)
+	state := model.scopes[uiComponentScope]
+	for _, phase := range []string{reviewPhasePlan, reviewPhaseImplementation} {
+		coverage := designCoverage(state, model.config, phase, nil)
+		want := []string{"planned: light=missing-required dark=missing-required mobile=missing-optional"}
+		if got := cellStates(coverage); !reflect.DeepEqual(got, want) {
+			t.Fatal(got)
+		}
+		snapshot := checkoutReview(t, root, phase, ReviewSelection{})
+		encoded := mustCanonical(t, snapshot)
+		if !strings.Contains(encoded, "Still to design") || !strings.Contains(encoded, "missing-required") {
+			t.Fatal("snapshot lost planned screen", encoded)
+		}
+	}
+	if got := designMissingDiagnostics(state, model.config); len(got) != 2 {
+		t.Fatalf("diagnostics = %#v", got)
+	}
+	stubUIApproval(t)
+	code, stdout, stderr := runUI(t, root, "approve", "--change", "checkout", "--confirmed-in-chat",
+		"--expect-digest", planUIDigest(t, root))
+	if code != 0 {
+		t.Fatalf("approve = %d: %s%s", code, stdout, stderr)
+	}
+	_, model = uiContext(t, root)
+	approved := model.scopes[uiComponentScope].approved
+	if len(approved.Members) != 1 || approved.Members[0].Key != "planned" {
+		t.Fatal(approved)
+	}
+	member.Designs = map[string]UiDesignCell{"light": designFile(t, root, "design/planned.png")}
+	if got := coverageCell(member, UiCoverageVariant{Key: "light", Policy: "required"}); got.State != coveragePresent {
+		t.Fatal(got)
+	}
+}

@@ -236,3 +236,26 @@ func TestReviewHostUIRoutesWithoutAPlanOrData(t *testing.T) {
 		}
 	}
 }
+
+// @verifies scn.designcoverage.ea83cb60ee6a.unit
+func TestUIReviewNamesInvalidPlanFields(t *testing.T) {
+	for _, version := range []int{1, 99} {
+		root := uiFixture(t)
+		scope := componentScope(root)
+		scope.Design.Digest = "sha256:placeholder"
+		writeUIPlan(t, root, UiPlan{SchemaVersion: version, ChangeID: "checkout", Scopes: []UiScope{scope}})
+		backend, err := newDiskMCPReviewBackend(root)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = backend.UIReview(context.Background(), mcpReviewInput{
+			Phase: reviewPhasePlan, Scope: ReviewScope{Kind: "change", ID: "checkout"},
+		})
+		if err == nil || !strings.Contains(err.Error(), "fix the UI plan") {
+			t.Fatalf("error = %v", err)
+		}
+		if version == 1 && !strings.Contains(err.Error(), "design.digest") {
+			t.Fatal(err)
+		}
+	}
+}

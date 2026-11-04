@@ -388,3 +388,9 @@ Two more operations use the same request. `routes` asks the adapter for the rout
 ## Review hosts
 
 A trusted review host, such as an editor extension or a local review server, may offer discovery and capture as actions in its UI. It calls the same core service as the command line, grants each action explicitly, and requires the selected identities and the digest of the `UiReviewV1` view it showed; a stale digest is refused before the adapter runs. The browser side receives only the refreshed `UiReviewV1`, never the adapter command or provider credentials. `stele ui show --json` prints the same `UiReviewV1` contract.
+
+### Screens still to design
+
+An inventory member can omit both `design` and `designs` while listing every planned variant in `variants`. Stele retains the member in mapping approval and review snapshots and marks each listed variant `missing-required` or `missing-optional` according to the coverage policy. Required cells emit `UI_DESIGN_MISSING`; optional gaps remain visible without failing verification. A scope design source does not make these cells present. Adding a real per-variant design later uses the normal mapping change and approval workflow.
+
+Paper and Figma screen mappings can represent this with `paper: {}` or `figma: {}` respectively; the mapping format belongs to the adapter, while the inventory contract belongs to Stele.

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 2,
+  "changeId": "planned-screens",
+  "scenarios": {
+    "scn.designcoverage.e445097a5d17": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.e445097a5d17.unit",
+          "level": "unit",
+          "rationale": "Direct composition or validation with local fixtures proves the state and message without an external service.",
+          "placement": "internal/stele/ui_coverage_test.go and review_host_media_test.go"
+        }
+      ]
+    },
+    "scn.designcoverage.ea83cb60ee6a": {
+      "evidence": [
+        {
+          "id": "scn.designcoverage.ea83cb60ee6a.unit",
+          "level": "unit",
+          "rationale": "Direct composition or validation with local fixtures proves the state and message without an external service.",
+          "placement": "internal/stele/ui_coverage_test.go and review_host_media_test.go"
+        }
+      ]
+    }
+  }
+}

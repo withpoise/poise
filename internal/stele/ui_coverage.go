@@ -129,6 +129,7 @@ func coveragePolicy(config *UiConfig, scope UiScope, variant string) (string, st
 // the judged captures into the cells without changing their states. A
 // member selection narrows the rows and drops the recording row.
 //
+// @implements req.designcoverage.ead23c685814
 // @implements req.designcoverage.5fbdc4497a24
 func designCoverage(state *uiScopeState, config *UiConfig, phase string, members map[string]bool) UiDesignCoverage {
 	scope := state.scope

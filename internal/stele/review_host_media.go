@@ -3,6 +3,7 @@ package stele
 import (
 	"context"
 	"errors"
+	"fmt"
 	"path"
 	"path/filepath"
 	"strings"
@@ -13,6 +14,7 @@ var errReviewMediaNotFound = errors.New("no stored record of this scope referenc
 // UIReview composes the UI review of a scope for a phase from stored state,
 // without running the UI adapter.
 //
+// @implements req.designcoverage.ead23c685814
 // @implements req.reviewhost.1c321682351e
 func (backend *diskMCPReviewBackend) UIReview(ctx context.Context, input mcpReviewInput) (UiReviewV1, error) {
 	if err := backend.validateReview(ctx, input); err != nil {
@@ -28,6 +30,11 @@ func (backend *diskMCPReviewBackend) UIReview(ctx context.Context, input mcpRevi
 	}
 	if model == nil {
 		return UiReviewV1{}, errNoUIPlan
+	}
+	for _, item := range model.diagnostics {
+		if item.Code == "UI_PLAN_INVALID" || item.Code == "UI_PLAN_UNSUPPORTED" {
+			return UiReviewV1{}, fmt.Errorf("fix the UI plan before reviewing visual changes: %s", item.Message)
+		}
 	}
 	return composeUIReview(report, model, scope, input.Phase, uiReviewSelection{}), nil
 }
