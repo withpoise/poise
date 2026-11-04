@@ -71,11 +71,13 @@ func gradleRootDirectory(repo repoFiles, root string, entry *testRunnerEntry, fi
 // none.
 type gradleTest struct {
 	root, project, folder, task string
+	instrumented                bool
 }
 
 // gradleTestOf finds a test file's Gradle root, its project, the nearest
 // folder with a build file up to the Gradle root, and its task: the entry's
-// task, or for a file below src/test/ the Android or JVM unit test task.
+// task, connectedDebugAndroidTest for src/androidTest/, or the Android or
+// JVM unit test task for src/test/.
 //
 // @implements req.testrunners.dd8693c723cd Find the project and the task
 func gradleTestOf(repo repoFiles, root string, entry *testRunnerEntry, file string) gradleTest {
@@ -95,9 +97,12 @@ func gradleTestOf(repo repoFiles, root string, entry *testRunnerEntry, file stri
 	relative = choose(relative == ".", "", filepath.ToSlash(relative))
 	test.project = ":" + strings.ReplaceAll(relative, "/", ":")
 	inFolder, _ := relativePath(test.folder, absolute)
+	test.instrumented = strings.HasPrefix(filepath.ToSlash(inFolder), "src/androidTest/")
 	switch {
 	case entry.config.Task != nil:
 		test.task = *entry.config.Task
+	case test.instrumented:
+		test.task = "connectedDebugAndroidTest"
 	case !strings.HasPrefix(filepath.ToSlash(inFolder), "src/test/"):
 	case gradleAndroidModule(repo, test.folder):
 		test.task = "testDebugUnitTest"
@@ -142,20 +147,21 @@ func gradleSelector(project string, titles []string) (string, bool) {
 
 // gradleOptions are the task of each project of a gradle batch.
 type gradleOptions struct {
-	tasks map[string]string
+	tasks        map[string]string
+	instrumented bool
 }
 
 // planGradleTest returns the batch of a Kotlin test file: one per Gradle root
-// and entry.
+// and entry, with instrumentation separate from JVM tests.
 func planGradleTest(root string, entry *testRunnerEntry, file string, command []string) testBatch {
 	test := gradleTestOf(diskFiles{}, root, entry, file)
 	relative, _ := relativePath(root, test.root)
 	batch := testBatch{
 		runner: gradleRunner, path: filepath.ToSlash(relative), directory: test.root, prefix: command,
 		env: entry.config.Env, root: root, file: filepath.Join(root, filepath.FromSlash(file)),
-		gradle: &gradleOptions{tasks: map[string]string{test.project: test.task}},
+		gradle: &gradleOptions{tasks: map[string]string{test.project: test.task}, instrumented: test.instrumented},
 	}
-	batch.key = fmt.Sprintf("%s\x00%d", batch.path, entry.index)
+	batch.key = fmt.Sprintf("%s\x00%d\x00%t", batch.path, entry.index, test.instrumented)
 	return batch
 }
 
@@ -219,22 +225,73 @@ func gradleInitScript(reports string) string {
 	return fmt.Sprintf(gradleInitScriptTemplate, quoted, gradleFinishedMarker)
 }
 
+// gradleInstrumentedScript collects standard AGP reports after the selected
+// task, including reports written before a failing task stops. Clear XML before
+// any dependencies run, so an aggregate task cannot reuse old device results.
+// @implements req.testrunners.177a00000001
+func gradleInstrumentedScript(batch testBatch) string {
+	var script strings.Builder
+	for _, project := range gradleProjects(batch.names()) {
+		task := batch.gradle.tasks[project]
+		folder := gradleReportFolder(batch.report, project, task)
+		quote := func(value string) string {
+			return "'" + strings.NewReplacer(`\`, `\\`, "'", `\'`).Replace(value) + "'"
+		}
+		fmt.Fprintf(&script, `
+gradle.projectsEvaluated {
+    def module = gradle.rootProject.project(%s)
+    def selected = module.tasks.named(%s).get()
+    def source = module.layout.buildDirectory.dir('outputs/androidTest-results').get().asFile
+    def folder = new File(%s)
+    def scheduled = false
+    gradle.taskGraph.whenReady { graph ->
+        if (graph.hasTask(selected)) {
+            scheduled = true
+            module.delete(module.fileTree(source) { include '**/*.xml' })
+        }
+    }
+    gradle.buildFinished {
+        if (scheduled) {
+            folder.mkdirs()
+            module.fileTree(source) { include '**/*.xml' }.files.sort().eachWithIndex { file, index ->
+                new File(folder, "TEST-${index}.xml").bytes = file.bytes
+            }
+            if (selected.state.executed && selected.state.failure == null &&
+                (!selected.state.skipped || selected.state.skipMessage == 'UP-TO-DATE')) {
+                new File(folder, '.finished').text = ''
+            }
+        }
+    }
+}
+`, quote(project), quote(task), quote(folder))
+	}
+	return script.String()
+}
+
 // gradleBatchCommand writes the batch's init script beside its reports and
 // runs the selected tests of every project with one task path and its
-// --tests filters each. A program starting with ./ is the Gradle root's.
+// --tests filters each for JVM tests. Instrumentation runs the whole task.
+// A program starting with ./ is the Gradle root's.
 //
 // @implements req.testrunners.68ca5fe979dd Run one Gradle root's selected tests in one process
 func gradleBatchCommand(batch testBatch) *exec.Cmd {
 	script := filepath.Join(filepath.Dir(batch.report), "stele.init.gradle")
 	// A script that cannot be written makes Gradle fail, and every test fails
 	// with the batch's output.
-	_ = os.WriteFile(script, []byte(gradleInitScript(batch.report)), 0o600)
+	content := gradleInitScript(batch.report)
+	if batch.gradle.instrumented {
+		content += gradleInstrumentedScript(batch)
+	}
+	_ = os.WriteFile(script, []byte(content), 0o600)
 	arguments := []string{"--console=plain", "--continue", "--init-script", script}
+	if batch.gradle.instrumented {
+		arguments = append(arguments, "--rerun-tasks", "--no-build-cache", "--no-configuration-cache")
+	}
 	names := batch.names()
 	for _, project := range gradleProjects(names) {
 		arguments = append(arguments, gradleTaskPath(project, batch.gradle.tasks[project]))
 		for _, name := range names {
-			if selected, class, method := gradleSelectorParts(name); selected == project {
+			if selected, class, method := gradleSelectorParts(name); selected == project && !batch.gradle.instrumented {
 				arguments = append(arguments, "--tests", class+"."+method)
 			}
 		}

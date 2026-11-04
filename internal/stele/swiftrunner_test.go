@@ -236,17 +236,36 @@ const recordedResultTree = `{"devices":[{"platform":"macOS"}],"testNodes":[{"nam
  "nodeIdentifierURL":"test://com.apple.xcode/Ledger/LedgerTests/LedgerTests/testUnselected"}]}]}]}]}`
 
 // @verifies scn.testrunners.23c08d8a2d22.unit
+// @verifies scn.testrunners.177a00000004.unit
 func TestXcodeTestsRunInOneBatch(t *testing.T) {
+	for _, target := range []string{"LedgerTests", "LedgerUITests"} {
+		for _, destination := range []string{
+			"platform=macOS", "platform=iOS Simulator,id=11111111-2222-3333-4444-555555555555",
+		} {
+			t.Run(target+"/"+destination, func(t *testing.T) { testXcodeDestination(t, target, destination) })
+		}
+	}
+}
+
+func testXcodeDestination(t *testing.T, target, destination string) {
+	t.Helper()
 	identities := []string{scenarioIdentity(1), scenarioIdentity(2)}
 	root := fixtureRoot(t)
-	swiftConfig(t, root, `[{"runner":"xcodebuild","match":["App/LedgerTests/**/*.swift"],"scheme":"Ledger",`+
-		`"project":"App/Ledger.xcodeproj","command":["sh","../fake-xcodebuild.sh","test"]}]`)
+	rawConfig := `[{"runner":"xcodebuild","match":["App/LedgerTests/**/*.swift"],"scheme":"Ledger",` +
+		`"project":"App/Ledger.xcodeproj","command":["sh","../fake-xcodebuild.sh","test"],` +
+		`"destination":"` + destination + `"}]`
+	swiftConfig(t, root, strings.ReplaceAll(rawConfig, "LedgerTests", target))
 	writeFixture(t, root, "openspec/changes/example/specs/demo/spec.md", crashSpec(identities...))
 	writeFixture(t, root, "App/Ledger.xcodeproj/project.pbxproj", "// !$*UTF8*$!\n{}\n")
-	writeFixture(t, root, "App/LedgerTests/LedgerTests.swift", "import XCTest\n\n"+
-		"final class LedgerTests: XCTestCase {\n"+
-		"    // @verifies "+identities[0]+"\n    func testBooksAnAmount() {}\n"+
-		"    // @verifies "+identities[1]+"\n    func testFailsOnPurpose() {}\n}\n")
+	source := "import XCTest\n\n" +
+		"final class LedgerTests: XCTestCase {\n" +
+		"    // @verifies " + identities[0] + "\n    func testBooksAnAmount() {}\n" +
+		"    // @verifies " + identities[1] + "\n    func testFailsOnPurpose() {}\n}\n"
+	if target == "LedgerUITests" {
+		source = strings.ReplaceAll(source, "func testBooksAnAmount() {}",
+			"func testBooksAnAmount() { XCUIApplication().launch() }")
+	}
+	writeFixture(t, root, "App/"+target+"/"+target+".swift", strings.ReplaceAll(source, "LedgerTests", target))
 	writeFixture(t, root, "fake-xcodebuild.sh", "#!/bin/sh\nprintf '%s\\n' \"$@\" > \"$STELE_FAKE_ARGS\"\n"+
 		"while [ $# -gt 0 ]; do\n  if [ \"$1\" = \"-resultBundlePath\" ]; then mkdir -p \"$2\"; fi\n"+
 		"  shift\ndone\nexit 65\n")
@@ -257,7 +276,7 @@ func TestXcodeTestsRunInOneBatch(t *testing.T) {
 	bundles := []string{}
 	readResultBundle = func(bundle string) ([]byte, error) {
 		bundles = append(bundles, bundle)
-		return []byte(recordedResultTree), nil
+		return []byte(strings.ReplaceAll(recordedResultTree, "LedgerTests", target)), nil
 	}
 	processes := countBatchProcesses(t)
 	outcomes, _, _ := runnerOutcomes(t, root, 1)
@@ -265,14 +284,14 @@ func TestXcodeTestsRunInOneBatch(t *testing.T) {
 		t.Fatalf("processes = %d, bundles = %v", *processes, bundles)
 	}
 	wantOutcomes(t, outcomes, map[string]string{
-		"LedgerTests/LedgerTests/testBooksAnAmount":  "passed:",
-		"LedgerTests/LedgerTests/testFailsOnPurpose": "failed:test-process-failed",
+		target + "/" + target + "/testBooksAnAmount":  "passed:",
+		target + "/" + target + "/testFailsOnPurpose": "failed:test-process-failed",
 	})
 	recorded := strings.Split(strings.TrimSpace(readTestFile(t, filepath.Dir(arguments), "arguments")), "\n")
 	want := []string{
 		"test", "-project", filepath.Join(root, "App", "Ledger.xcodeproj"), "-scheme", "Ledger",
-		"-destination", "platform=macOS", "-only-testing:LedgerTests/LedgerTests/testBooksAnAmount",
-		"-only-testing:LedgerTests/LedgerTests/testFailsOnPurpose", "-resultBundlePath", bundles[0],
+		"-destination", destination, "-only-testing:" + target + "/" + target + "/testBooksAnAmount",
+		"-only-testing:" + target + "/" + target + "/testFailsOnPurpose", "-resultBundlePath", bundles[0],
 	}
 	if strings.Join(recorded, "\n") != strings.Join(want, "\n") || !strings.HasSuffix(bundles[0], "/result.xcresult") {
 		t.Fatalf("arguments = %q", recorded)
