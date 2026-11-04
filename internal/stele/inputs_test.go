@@ -537,3 +537,66 @@ func TestResolvedFoldersLeaveOutNestedProjects(t *testing.T) {
 		t.Fatal("declared inputs no longer see nested projects")
 	}
 }
+
+// @verifies scn.execution.9a7b21cd304e.unit
+func TestKotlinExternalImports(t *testing.T) {
+	inputs := &inputContext{}
+	for _, specifier := range []string{
+		"kotlin.collections.List", "kotlinx.coroutines.*", "java.util.List", "javax.inject.Inject",
+		"jdk.internal.misc.Unsafe", "android.app.Activity", "androidx.compose.runtime.Composable",
+		"dalvik.system.PathClassLoader", "com.android.tools.Example", "com.google.android.material.Button",
+		"org.junit.Test", "junit.framework.TestCase", "org.jetbrains.annotations.Nullable",
+		"org.intellij.lang.annotations.Language", "org.hamcrest.Matcher",
+	} {
+		if !inputs.external("app/src/test/kotlin/CartTest.kt", "kotlin", specifier) {
+			t.Errorf("%q is not external", specifier)
+		}
+	}
+	for _, specifier := range []string{
+		"kotlinfoo.Bar", "javaxyz", "com.androidx", "com.google.androidx.Button", "org.junitx.Test",
+		"kotlin", "java", "Kotlin.collections.List", "example.Cart", "./kotlin.List", "/java.List", "",
+	} {
+		if inputs.external("CartTest.kt", "kotlin", specifier) {
+			t.Errorf("%q is external", specifier)
+		}
+	}
+	for _, language := range []string{"swift", "python", "java", "typescript"} {
+		root := t.TempDir()
+		context, err := newInputContext(diskFiles{}, root)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if context.external("Test.kt", language, "kotlin.collections.List") {
+			t.Errorf("Kotlin prefix applied to %s", language)
+		}
+	}
+}
+
+// @verifies scn.execution.18b4e1a0c357.unit
+func TestKotlinResolvedImportsRemainReachable(t *testing.T) {
+	root := t.TempDir()
+	writeFixture(t, root, "CartTest.kt", "test")
+	writeFixture(t, root, "local/List.kt", "local implementation")
+	inputs, err := newInputContext(diskFiles{}, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resolved := "local/List.kt"
+	inputs.nodes["CartTest.kt"] = inputNode{result: LanguageFileResult{
+		Language: "kotlin", Dependencies: []LanguageDependency{
+			{Specifier: "kotlin.collections.List", Resolved: &resolved},
+			{Specifier: "org.junit.Test"},
+		},
+	}}
+	members, widened := inputs.reach([]string{"CartTest.kt"})
+	if len(widened) != 0 || !members[resolved] || !members["CartTest.kt"] {
+		t.Fatalf("reach = %v, widened = %v", members, widened)
+	}
+	inputs.nodes["CartTest.kt"] = inputNode{result: LanguageFileResult{
+		Language: "kotlin", Dependencies: []LanguageDependency{{Specifier: "example.Unknown", Line: 3}},
+	}}
+	if got := inputs.unbounded("CartTest.kt"); len(got) != 1 || got[0].Code != wideningUnresolved ||
+		got[0].Specifier != "example.Unknown" {
+		t.Fatalf("unknown import widening = %#v", got)
+	}
+}

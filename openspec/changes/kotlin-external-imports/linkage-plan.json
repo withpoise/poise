@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 2,
+  "changeId": "kotlin-external-imports",
+  "scenarios": {
+    "scn.execution.18b4e1a0c357": {
+      "evidence": [
+        {
+          "id": "scn.execution.18b4e1a0c357.unit",
+          "level": "unit",
+          "rationale": "Classification and graph traversal are core rules over dependency facts; no Gradle process is involved.",
+          "placement": "internal/stele/inputs_test.go: TestKotlinResolvedImportsRemainReachable",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-04",
+            "digest": "sha256:c9ff33874287d05cd9a5993b51036d8af9355a944bcdd86107c6e29a213252cb",
+            "via": "agent-confirmed",
+            "revision": "84bed515aee8c04867236d019805d1b35412ffcb",
+            "decision": "sha256:60d00896b8c51635e17dee49297202b434a2b4291299c397fa8e606025b03238"
+          }
+        }
+      ]
+    },
+    "scn.execution.9a7b21cd304e": {
+      "evidence": [
+        {
+          "id": "scn.execution.9a7b21cd304e.unit",
+          "level": "unit",
+          "rationale": "Classification and graph traversal are core rules over dependency facts; no Gradle process is involved.",
+          "placement": "internal/stele/inputs_test.go: TestKotlinExternalImports",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-04",
+            "digest": "sha256:86d5901b2a305b4d0c4fe114014e0c623b464847a053dae89a91d3677a61f201",
+            "via": "agent-confirmed",
+            "revision": "84bed515aee8c04867236d019805d1b35412ffcb",
+            "decision": "sha256:60d00896b8c51635e17dee49297202b434a2b4291299c397fa8e606025b03238"
+          }
+        }
+      ]
+    }
+  }
+}

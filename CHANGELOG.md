@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Known Kotlin and JVM imports stay scoped.** Unresolved Kotlin imports under the documented Kotlin, JVM, Android, and test-library prefixes no longer make an execution depend on the whole repository. Resolved imports are still followed; unknown prefixes still widen the execution.
+
 - **Kotlin tests run in `stele test`.** A `runners` entry with `"runner": "gradle"` runs `.kt` tests through the Gradle root's own `./gradlew`: one process per Gradle root, with `--continue`, one `<project>:<task>` per project and a `--tests <class>.<method>` per selected test. A test is selected as `<project>/<class>/<method>` (`:core:session/com.example.session.SessionStoreTest/restoresSession`) from the Kotlin adapter's title path. The task is `testDebugUnitTest` for a `src/test/` file of an Android module, `test` for other modules, or the entry's new `task`. An init script in a temporary folder sends JUnit XML reports there and always reruns the test tasks, so Stele never writes reports into the repository and never records a cached result; a project that does not compile fails only its own tests, with Gradle's output. Instrumented tests (`src/androidTest`) do not run yet.
 - **Gradle output is never scanned.** Every scan and the input digest skip `.gradle`, `.kotlin`, and a `build` folder beside a Gradle build or settings file.
 
