@@ -89,9 +89,10 @@ func hasUncommittedPaths(status []byte, prefix string) bool {
 }
 
 type linkageValidationInput struct {
-	Mode    string
-	Parsed  ParsedSpecs
-	Anchors []Anchor
+	DiscoveryHints map[string]string
+	Mode           string
+	Parsed         ParsedSpecs
+	Anchors        []Anchor
 	// FlowInvalid holds the anchors with a malformed step, which Anchors
 	// leaves out.
 	FlowInvalid []Anchor
@@ -289,17 +290,18 @@ func scopeVerifyInput(root string, scope verificationScope, mode string, shared 
 	return verifyInput{
 		ui: ui,
 		linkage: linkageValidationInput{
-			Mode:        mode,
-			Parsed:      parsed,
-			Anchors:     shared.anchors,
-			FlowInvalid: shared.flowInvalid,
-			Plan:        plan,
-			Declared:    shared.declared,
-			Removed:     removed,
-			Retired:     retired,
-			Targets:     scope.targets,
-			Selection:   scope.selected,
-			NestedPaths: shared.nestedPaths,
+			Mode:           mode,
+			Parsed:         parsed,
+			Anchors:        shared.anchors,
+			FlowInvalid:    shared.flowInvalid,
+			Plan:           plan,
+			Declared:       shared.declared,
+			Removed:        removed,
+			Retired:        retired,
+			Targets:        scope.targets,
+			Selection:      scope.selected,
+			NestedPaths:    shared.nestedPaths,
+			DiscoveryHints: evidenceDiscoveryHints(scope.files(), root, mode, plan, shared.anchors),
 		},
 		root:        root,
 		changeID:    scope.changeID,

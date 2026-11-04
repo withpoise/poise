@@ -28,7 +28,8 @@ func evidenceDiagnostics(input linkageValidationInput, scenario Scenario) []Diag
 		missing := diagnostic(
 			"LINK_EVIDENCE_MISSING",
 			"error",
-			fmt.Sprintf("No test anchor resolves for evidence %s (%s).", entry.ID, entry.Level),
+			fmt.Sprintf("No test anchor resolves for evidence %s (%s).", entry.ID, entry.Level)+
+				input.DiscoveryHints[entry.ID],
 			scenario.Source.Path,
 			scenario.Source.Line,
 			entry.ID,

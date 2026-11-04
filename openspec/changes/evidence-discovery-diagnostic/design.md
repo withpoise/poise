@@ -1,0 +1,9 @@
+## Approach
+Compute advisory hints while loading verification input, leaving validation and report composition free of I/O. For unresolved approved evidence only, inspect explicit file paths in placement and search enabled-adapter source files within the project for literal @verifies annotations. Candidate text never resolves an anchor. Sort and deduplicate paths. Existing resolved evidence ignores stale placements.
+
+For each candidate distinguish: missing file, no enabled adapter claiming the extension, file absent from discoverAnchorFiles, or discovered file without a resolvable matching test anchor. Name the path and suggest enabling an adapter, adding a runner folder or target paths scan roots, or attaching the exact annotation to a named compatible test and configuring its runner. Placements remain advisory and do not change verdicts. Without a candidate, explain the available fixes without inventing a path.
+
+Use projectWalk for candidate annotation search so ignored build/dependency output and nested Stele projects remain excluded. Do not send additional files to adapters or execute runners. Diagnostic-only reads do not alter execution input digests.
+
+## Nested native modules
+Defer recursive Gradle and Xcode auto-discovery. Current Xcode discovery also contributes input digests; recursively finding bundles and Gradle manifests would expand scans and execution invalidation and needs shared discovery with nested-project and generated-output exclusions. Explicit runner match folders or target paths scan roots are the small, supported fix today. A follow-up should discover native module source roots once and share them between anchor and digest scans, testing nested projects, symlinks and generated output. This change does not alter macOS runner destinations or provide native UI captures.
