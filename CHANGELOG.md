@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-rc.33 — Release candidate
 
 - UI plans accept `platform` (`web`, `ios`, or `android`) on defaults and variants, forwarding the resolved value to adapter capture requests. Explicit platform changes invalidate mapping approval and prior captures; plans omitting it retain their existing digests. Native screen capture hooks remain in stele-adapters.
 
