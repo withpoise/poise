@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-rc.32 — Release candidate
 
 - **Known Kotlin and JVM imports stay scoped.** Unresolved Kotlin imports under the documented Kotlin, JVM, Android, and test-library prefixes no longer make an execution depend on the whole repository. Resolved imports are still followed; unknown prefixes still widen the execution.
 
