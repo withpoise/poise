@@ -525,6 +525,7 @@ func environmentText(environment UiEnvironment) string {
 		{"device", environment.Device},
 		{"locale", environment.Locale},
 		{"fixture", environment.Fixture},
+		{"platform", environment.Platform},
 	} {
 		if field.value != "" {
 			parts = append(parts, field.name+" "+field.value)

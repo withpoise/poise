@@ -18,6 +18,7 @@ const (
 var (
 	uiScopeKinds   = []string{"flow", "surface-set", "component-set"}
 	uiCaptureKinds = []string{"render", "recording", "accessibility", "interaction"}
+	uiPlatforms    = []string{"web", "ios", "android"}
 	uiBaselines    = []string{"generated", "committed"}
 	// uiIdentityPattern is the form of a UI scope identity.
 	uiIdentityPattern = regexp.MustCompile(`^ui\.[a-z0-9]+\.[a-f0-9]{12}$`)
@@ -58,8 +59,8 @@ type UiViewport struct {
 }
 
 // UiEnvironment is the capture environment of a variant: the scope's
-// defaults with the variant's overrides, and for results the target and the
-// platform the provider used.
+// defaults with the variant's overrides and the scope target. Platform may
+// be planned explicitly; results report the platform the provider used.
 type UiEnvironment struct {
 	Target   string      `json:"target,omitempty"`
 	Theme    string      `json:"theme,omitempty"`
@@ -77,6 +78,7 @@ type UiDefaults struct {
 	Device   string      `json:"device,omitempty"`
 	Locale   string      `json:"locale,omitempty"`
 	Fixture  string      `json:"fixture,omitempty"`
+	Platform string      `json:"platform,omitempty"`
 }
 
 // UiVariant is one planned environment of a scope.
@@ -87,6 +89,7 @@ type UiVariant struct {
 	Device   string      `json:"device,omitempty"`
 	Locale   string      `json:"locale,omitempty"`
 	Fixture  string      `json:"fixture,omitempty"`
+	Platform string      `json:"platform,omitempty"`
 }
 
 // UiApproval records the human approval of a UI mapping and its inventory.
@@ -310,6 +313,10 @@ func uiScopeProblem(scope UiScope) string {
 			scope.Defaults != nil && scope.Defaults.Viewport != nil && scope.Defaults.Device != "",
 			"field defaults sets both viewport and device",
 		},
+		{
+			scope.Defaults != nil && scope.Defaults.Platform != "" && !contains(uiPlatforms, scope.Defaults.Platform),
+			"field defaults.platform must be web, ios, or android",
+		},
 		{len(scope.Variants) == 0, "field variants must list at least one variant"},
 	}
 	for _, check := range checks {
@@ -380,6 +387,8 @@ func uiVariantsProblem(scope UiScope) string {
 	seen := make(map[string]bool)
 	for _, variant := range scope.Variants {
 		switch {
+		case variant.Platform != "" && !contains(uiPlatforms, variant.Platform):
+			return fmt.Sprintf("variant %s field platform must be web, ios, or android", variant.Key)
 		case !uiKeyPattern.MatchString(variant.Key):
 			return fmt.Sprintf("variant key %q must use lowercase letters, digits, and hyphens", variant.Key)
 		case seen[variant.Key]:
@@ -414,17 +423,20 @@ func uiApprovalProblem(approval *UiApproval) string {
 // environment returns a variant's environment: the scope defaults with the
 // variant's overrides and the scope's target. A variant's viewport replaces
 // a default device and the other way around.
+// @implements req.uiverification.4ec46d0ae456
 func (scope UiScope) environment(variant UiVariant) UiEnvironment {
 	environment := UiEnvironment{Target: scope.Target}
 	if defaults := scope.Defaults; defaults != nil {
 		environment.Theme, environment.Viewport, environment.Device = defaults.Theme, defaults.Viewport, defaults.Device
 		environment.Locale, environment.Fixture = defaults.Locale, defaults.Fixture
+		environment.Platform = defaults.Platform
 	}
 	override := func(field *string, value string) {
 		if value != "" {
 			*field = value
 		}
 	}
+	override(&environment.Platform, variant.Platform)
 	override(&environment.Theme, variant.Theme)
 	override(&environment.Locale, variant.Locale)
 	override(&environment.Fixture, variant.Fixture)

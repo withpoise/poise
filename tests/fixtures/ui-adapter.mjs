@@ -45,7 +45,7 @@ const captures = request.captures.map((capture) => {
   const entry = { capture: capture.id, scope: capture.scope, member: capture.member,
     status: mode === "mismatched" ? "mismatched" : "matched", inventoryDigest: capture.inventoryDigest,
     designDigest: capture.designDigest, inputDigest: capture.inputDigest, revision: request.revision,
-    environment: { ...capture.environment, platform: "synthetic" } };
+    environment: { ...capture.environment, platform: capture.environment.platform ?? "synthetic" } };
   if (capture.kind === "render") {
     const size = { width: 390, height: 844 };
     entry.expected = media(base + ".expected.png", png(1), "image/png", size);

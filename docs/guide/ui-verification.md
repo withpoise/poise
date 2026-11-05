@@ -50,6 +50,36 @@ The built-in `file` provider needs no configuration: its locator is a workspace-
 }
 ```
 
+### Capture platform
+
+Scope `defaults` and each variant accept optional `platform`: `web`, `ios`, or
+`android`. A variant overrides the default. Use flat fields in the plan:
+
+```json
+{
+  "defaults": { "platform": "ios", "theme": "light" },
+  "variants": [
+    { "key": "ios-light" },
+    { "key": "android-light", "platform": "android" },
+    { "key": "web-light", "platform": "web", "viewport": { "width": 1440, "height": 900 } }
+  ]
+}
+```
+
+Stele resolves these fields into `environment.platform` in the adapter request.
+A nested variant `environment` object is invalid. Native screen capture requires
+an external adapter with iOS or Android capture hooks, such as stele-adapters;
+Stele core supplies the contract and validates the results.
+
+Omitting platform from both defaults and variants leaves it absent in requests
+and preserves existing mapping and capture input digests and approvals. Adding
+or changing an effective platform changes the mapping digest, makes its approval
+and prior captures stale, and requires renewed mapping approval and capture.
+When platform is planned, a result reporting another platform (or omitting it)
+fails with `UI_RESULT_ENVIRONMENT_MISMATCH`. Without a planned platform, providers
+can continue reporting their platform as before. Platform selects capture;
+`target` still identifies the linked behavior's verification target.
+
 `stele.config.json` names the adapter as an argument list, run without a shell:
 
 ```json
