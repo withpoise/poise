@@ -1,13 +1,13 @@
 {
   "repository": "jensvansteen/stele-languages",
-  "tag": "languages-v0.1.0-rc.3",
-  "asset": "stele-languages-0.1.0-rc.3.tgz",
-  "assetSha256": "0530ccc5fba7fa4565dbb1550ad827f5218d68af19d8986e34bf93821535b80a",
+  "tag": "languages-v0.1.0-rc.4",
+  "asset": "stele-languages-0.1.0-rc.4.tgz",
+  "assetSha256": "1042c52805933819a9306f69d760f9a2e24b35f7442cc44b0abfdf12e2a9c619",
   "manifest": {
     "schemaVersion": 1,
     "package": "@stele/languages",
-    "version": "0.1.0-rc.3",
-    "buildRevision": "6e0cb4b9c0ad9ac5b63cbeecbc19fc0c5b1fa6df",
+    "version": "0.1.0-rc.4",
+    "buildRevision": "100b70b03596841e28bc65315b7fe953dfca0d71",
     "conformedTo": "0.1.0-rc.14",
     "protocolVersions": [
       1
