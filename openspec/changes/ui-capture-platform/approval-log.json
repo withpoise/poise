@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 3,
+  "decisions": [
+    {
+      "id": "sha256:a057c2cbf905531b4cb9830742563d56d23f84b6942081339fa050b046250575",
+      "reviewer": "jensvansteen",
+      "email": "jensvansteen@gmail.com",
+      "date": "2026-11-05",
+      "via": "agent-confirmed",
+      "revision": "ee81b29de72ebc33d631e8b851417c297054205c",
+      "scope": {
+        "kind": "change",
+        "id": "ui-capture-platform"
+      },
+      "reviewDigest": "sha256:ef5cb42ef202da97752fb030ad90fdb55ec8efd0eaf551ca2b19e1985f359082",
+      "entries": [
+        {
+          "id": "scn.uiverification.03107224c826.unit",
+          "outcome": "approved",
+          "digest": "sha256:579fa84af1a7510e75da753bec265423baa4663f82a57f11a1e8b86df0d79429",
+          "scenario": "scn.uiverification.03107224c826",
+          "level": "unit",
+          "rationale": "Inheritance and overrides are deterministic in-process merges; no outside tool is needed."
+        },
+        {
+          "id": "scn.uiverification.45fc678f5ec8.unit",
+          "outcome": "approved",
+          "digest": "sha256:117693f6d0b4799c258a0dc77586a0510a11140090659e5d75628752fe402dd4",
+          "scenario": "scn.uiverification.45fc678f5ec8",
+          "level": "unit",
+          "rationale": "Strict plan parsing can reject invalid values directly without external tools."
+        },
+        {
+          "id": "scn.uiverification.603fde07dfaa.unit",
+          "outcome": "approved",
+          "digest": "sha256:eede45e9658ca14f6b532a2d8ec3260d23cbe22a5d4b0d2b9347daa581118f98",
+          "scenario": "scn.uiverification.603fde07dfaa",
+          "level": "unit",
+          "rationale": "Frozen rc.32 digests and absent JSON fields prove compatibility without external tools."
+        },
+        {
+          "id": "scn.uiverification.7c773675325c.unit",
+          "outcome": "approved",
+          "digest": "sha256:2072c7c6a060421a93a7664dd26fe63b1c379fcaa65ec93dbb3f497e631b1ff1",
+          "scenario": "scn.uiverification.7c773675325c",
+          "level": "unit",
+          "rationale": "Digest changes, stale approval and environment validation can be proved directly with existing fixture helpers."
+        },
+        {
+          "id": "scn.uiverification.efdbfba360fc.integration",
+          "outcome": "approved",
+          "digest": "sha256:cfbe56d88add9a826c7c3694be3f3003377c01514ed1488b8c19e3e1c5c537fd",
+          "scenario": "scn.uiverification.efdbfba360fc",
+          "level": "integration",
+          "rationale": "An actual external adapter command must receive the serialized ios environment, covering the process boundary."
+        }
+      ],
+      "scenarios": {
+        "scn.uiverification.03107224c826": "Resolve platform inheritance and overrides - **WHEN** defaults specify `ios` and variants omit platform or override it with `android` or `web` - **THEN** the resolved platforms are respectively `ios`, `android`, and `web`",
+        "scn.uiverification.45fc678f5ec8": "Reject unsupported planned platforms - **WHEN** a default or variant specifies a platform outside `web`, `ios`, and `android` - **THEN** plan validation reports `UI_PLAN_INVALID` naming the invalid field",
+        "scn.uiverification.603fde07dfaa": "Preserve legacy platform omission - **WHEN** a plan omits platform from defaults and variants - **THEN** platform stays absent in capture requests, mapping and input digests retain their pre-change values, existing approvals remain valid, and provider-reported platform remains unconstrained",
+        "scn.uiverification.7c773675325c": "Bind explicit platform changes to approval and results - **WHEN** an approved mapping's planned platform changes - **THEN** its mapping digest changes, approval and prior captures become stale, and a newly submitted result with a different platform fails with `UI_RESULT_ENVIRONMENT_MISMATCH`",
+        "scn.uiverification.efdbfba360fc": "Deliver an iOS platform to the adapter - **WHEN** capture runs for a variant specifying `platform: \"ios\"` - **THEN** the external adapter receives `environment.platform` equal to `ios` for that variant's captures"
+      }
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "20261105T113321.268Z-46a27fc11a8c",
+  "at": "2026-11-05T11:33:21.268Z",
+  "kind": "plan.approved",
+  "change": "ui-capture-platform",
+  "actor": {
+    "via": "agent-confirmed",
+    "name": "jensvansteen"
+  },
+  "digest": "sha256:ef5cb42ef202da97752fb030ad90fdb55ec8efd0eaf551ca2b19e1985f359082",
+  "revision": "ee81b29de72ebc33d631e8b851417c297054205c",
+  "data": {
+    "decision": "sha256:a057c2cbf905531b4cb9830742563d56d23f84b6942081339fa050b046250575",
+    "approved": [
+      "scn.uiverification.03107224c826.unit",
+      "scn.uiverification.45fc678f5ec8.unit",
+      "scn.uiverification.603fde07dfaa.unit",
+      "scn.uiverification.7c773675325c.unit",
+      "scn.uiverification.efdbfba360fc.integration"
+    ],
+    "startImplementation": false
+  }
+}

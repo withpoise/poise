@@ -263,6 +263,7 @@ func environmentDifference(planned, observed UiEnvironment) string {
 		{"device", planned.Device, observed.Device},
 		{"locale", planned.Locale, observed.Locale},
 		{"fixture", planned.Fixture, observed.Fixture},
+		{"platform", planned.Platform, observed.Platform},
 	} {
 		if field.planned != "" && field.planned != field.observed {
 			differences = append(differences, fmt.Sprintf("%s %s instead of the planned %s", field.name,

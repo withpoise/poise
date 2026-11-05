@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 2,
+  "changeId": "ui-capture-platform",
+  "scenarios": {
+    "scn.uiverification.03107224c826": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.03107224c826.unit",
+          "level": "unit",
+          "rationale": "Inheritance and overrides are deterministic in-process merges; no outside tool is needed.",
+          "placement": "internal/stele/ui_plan_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-11-05",
+            "digest": "sha256:579fa84af1a7510e75da753bec265423baa4663f82a57f11a1e8b86df0d79429",
+            "via": "agent-confirmed",
+            "revision": "ee81b29de72ebc33d631e8b851417c297054205c",
+            "decision": "sha256:a057c2cbf905531b4cb9830742563d56d23f84b6942081339fa050b046250575"
+          }
+        }
+      ]
+    },
+    "scn.uiverification.45fc678f5ec8": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.45fc678f5ec8.unit",
+          "level": "unit",
+          "rationale": "Strict plan parsing can reject invalid values directly without external tools.",
+          "placement": "internal/stele/ui_plan_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-11-05",
+            "digest": "sha256:117693f6d0b4799c258a0dc77586a0510a11140090659e5d75628752fe402dd4",
+            "via": "agent-confirmed",
+            "revision": "ee81b29de72ebc33d631e8b851417c297054205c",
+            "decision": "sha256:a057c2cbf905531b4cb9830742563d56d23f84b6942081339fa050b046250575"
+          }
+        }
+      ]
+    },
+    "scn.uiverification.603fde07dfaa": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.603fde07dfaa.unit",
+          "level": "unit",
+          "rationale": "Frozen rc.32 digests and absent JSON fields prove compatibility without external tools.",
+          "placement": "internal/stele/ui_plan_test.go and internal/stele/ui_capture_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-11-05",
+            "digest": "sha256:eede45e9658ca14f6b532a2d8ec3260d23cbe22a5d4b0d2b9347daa581118f98",
+            "via": "agent-confirmed",
+            "revision": "ee81b29de72ebc33d631e8b851417c297054205c",
+            "decision": "sha256:a057c2cbf905531b4cb9830742563d56d23f84b6942081339fa050b046250575"
+          }
+        }
+      ]
+    },
+    "scn.uiverification.7c773675325c": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.7c773675325c.unit",
+          "level": "unit",
+          "rationale": "Digest changes, stale approval and environment validation can be proved directly with existing fixture helpers.",
+          "placement": "internal/stele/ui_approve_test.go and internal/stele/ui_manifest_test.go",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-11-05",
+            "digest": "sha256:2072c7c6a060421a93a7664dd26fe63b1c379fcaa65ec93dbb3f497e631b1ff1",
+            "via": "agent-confirmed",
+            "revision": "ee81b29de72ebc33d631e8b851417c297054205c",
+            "decision": "sha256:a057c2cbf905531b4cb9830742563d56d23f84b6942081339fa050b046250575"
+          }
+        }
+      ]
+    },
+    "scn.uiverification.efdbfba360fc": {
+      "evidence": [
+        {
+          "id": "scn.uiverification.efdbfba360fc.integration",
+          "level": "integration",
+          "rationale": "An actual external adapter command must receive the serialized ios environment, covering the process boundary.",
+          "placement": "internal/stele/ui_capture_test.go with a synthetic adapter fixture",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-11-05",
+            "digest": "sha256:cfbe56d88add9a826c7c3694be3f3003377c01514ed1488b8c19e3e1c5c537fd",
+            "via": "agent-confirmed",
+            "revision": "ee81b29de72ebc33d631e8b851417c297054205c",
+            "decision": "sha256:a057c2cbf905531b4cb9830742563d56d23f84b6942081339fa050b046250575"
+          }
+        }
+      ]
+    }
+  }
+}
