@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-rc.34 — Release candidate
+
+- **Fix: read nested AGP JUnit reports.** Android instrumentation reports with a `testsuites` container, including AGP 9.4.1 output and nested suites, now record each selected test's actual result instead of `test-not-executed`. Standalone suites and parameterized outcome aggregation remain supported; failed, skipped, missing, and malformed results never become passes.
+
 ## 0.1.0-rc.33 — Release candidate
 
 - UI plans accept `platform` (`web`, `ios`, or `android`) on defaults and variants, forwarding the resolved value to adapter capture requests. Explicit platform changes invalidate mapping approval and prior captures; plans omitting it retain their existing digests. Native screen capture hooks remain in stele-adapters.

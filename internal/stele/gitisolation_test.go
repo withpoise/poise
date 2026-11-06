@@ -7,6 +7,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -68,16 +70,29 @@ func TestFixtureGitNeverReachesTheInheritedRepository(t *testing.T) {
 				t.Fatalf("%s did not pass under the %s environment:\n%s", test, name, output)
 			}
 		}
-		if after := treeDigest(t, sentinel); after != before {
+		if after := treeDigest(t, sentinel); !reflect.DeepEqual(after, before) {
+			var changed []string
+			for path, digest := range before {
+				if after[path] != digest {
+					changed = append(changed, path)
+				}
+			}
+			for path := range after {
+				if _, exists := before[path]; !exists {
+					changed = append(changed, path)
+				}
+			}
+			slices.Sort(changed)
+			t.Logf("changed sentinel paths: %v", changed)
 			t.Fatalf("fixture tests changed the sentinel repository the %s environment named:\n%s", name, output)
 		}
 	}
 }
 
 // treeDigest hashes the path, mode, and content of every file under root.
-func treeDigest(t *testing.T, root string) string {
+func treeDigest(t *testing.T, root string) map[string]string {
 	t.Helper()
-	hash := sha256.New()
+	digests := map[string]string{}
 	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
@@ -86,6 +101,7 @@ func treeDigest(t *testing.T, root string) string {
 		if err != nil {
 			return err
 		}
+		hash := sha256.New()
 		relative, _ := filepath.Rel(root, path)
 		hash.Write([]byte(relative + "\x00" + info.Mode().String() + "\x00"))
 		if entry.Type().IsRegular() {
@@ -95,11 +111,11 @@ func treeDigest(t *testing.T, root string) string {
 			}
 			hash.Write(content)
 		}
-		hash.Write([]byte{0})
+		digests[relative] = hex.EncodeToString(hash.Sum(nil))
 		return nil
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	return hex.EncodeToString(hash.Sum(nil))
+	return digests
 }
