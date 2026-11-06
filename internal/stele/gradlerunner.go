@@ -348,13 +348,26 @@ func (reader *gradleBatchReader) finish() []batchLine {
 
 // gradleReport is the part of a JUnit XML report that Stele reads.
 type gradleReport struct {
-	Cases []struct {
-		ClassName string    `xml:"classname,attr"`
-		Name      string    `xml:"name,attr"`
-		Failure   *struct{} `xml:"failure"`
-		Error     *struct{} `xml:"error"`
-		Skipped   *struct{} `xml:"skipped"`
-	} `xml:"testcase"`
+	Cases  []gradleCase   `xml:"testcase"`
+	Suites []gradleReport `xml:"testsuite"`
+}
+
+type gradleCase struct {
+	ClassName string    `xml:"classname,attr"`
+	Name      string    `xml:"name,attr"`
+	Failure   *struct{} `xml:"failure"`
+	Error     *struct{} `xml:"error"`
+	Skipped   *struct{} `xml:"skipped"`
+}
+
+// allCases accepts both JVM testsuite reports and AGP testsuites containers,
+// including nested suites, without changing per-case outcome aggregation.
+func (report gradleReport) allCases() []gradleCase {
+	cases := report.Cases
+	for _, suite := range report.Suites {
+		cases = append(cases, suite.allCases()...)
+	}
+	return cases
 }
 
 // readGradleReports returns the statuses of a task's reports by class and
@@ -369,7 +382,7 @@ func readGradleReports(folder string) map[string]string {
 		if err != nil || xml.Unmarshal(content, &report) != nil {
 			continue
 		}
-		for _, test := range report.Cases {
+		for _, test := range report.allCases() {
 			status := reportPassed
 			switch {
 			case test.Failure != nil || test.Error != nil:

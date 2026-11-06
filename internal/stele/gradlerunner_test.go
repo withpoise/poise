@@ -352,6 +352,13 @@ func TestGradleInstrumentationTasks(t *testing.T) {
 				`<testcase name="fails" classname="com.example.session.DeviceTest"><failure/></testcase>`,
 				`<testcase name="skips" classname="com.example.session.DeviceTest"><skipped/></testcase>`,
 				`<testcase name="extra" classname="com.example.session.DeviceTest"/>`)
+			if task == "connectedAndroidTest" {
+				// AGP 9.4 writes a testsuites root around its suite reports.
+				content := readTestFile(t, filepath.Dir(report), filepath.Base(report))
+				content = strings.Replace(content, "<testsuite ", "<testsuites><testsuite ", 1)
+				content = strings.Replace(content, "</testsuite>", "</testsuite></testsuites>", 1)
+				writeFixture(t, filepath.Dir(report), filepath.Base(report), content)
+			}
 			t.Setenv("GRADLE_FAKE_REPORTS", "core/session/"+selectedTask+"="+report)
 			arguments := filepath.Join(t.TempDir(), "arguments")
 			t.Setenv("STELE_FAKE_ARGS", arguments)
