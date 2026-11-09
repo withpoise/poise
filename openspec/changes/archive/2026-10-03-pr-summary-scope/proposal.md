@@ -1,6 +1,6 @@
 ## Why
 
-The first real pull request summary (the comment on jensvansteen/stele#81) led with `adapter-contracts`, a change the pull request never touched, and buried the pull request's own change, `design-coverage`, among eleven others (jensvansteen/stele#82). The summary covers every scope the run checks, and the gate checks every active change, so every pull request gets every change in full. A reviewer needs the pull request's own behavior change first, and only the verdict of the rest.
+The first real pull request summary (the comment on stele-build/stele#81) led with `adapter-contracts`, a change the pull request never touched, and buried the pull request's own change, `design-coverage`, among eleven others (stele-build/stele#82). The summary covers every scope the run checks, and the gate checks every active change, so every pull request gets every change in full. A reviewer needs the pull request's own behavior change first, and only the verdict of the rest.
 
 ## What Changes
 

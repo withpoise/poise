@@ -80,7 +80,7 @@ jobs:
         run: |
           test -n "$STELE_RELEASE_TOKEN"
           revision=$(node -p "JSON.parse(require('fs').readFileSync('internal/stele/review-ui.pin.json')).manifest.buildRevision")
-          GH_TOKEN="$STELE_RELEASE_TOKEN" gh repo clone jensvansteen/stele-ui "$RUNNER_TEMP/stele-ui-source" -- --quiet
+          GH_TOKEN="$STELE_RELEASE_TOKEN" gh repo clone stele-build/stele-ui "$RUNNER_TEMP/stele-ui-source" -- --quiet
           git -C "$RUNNER_TEMP/stele-ui-source" checkout --detach "$revision"
           cd "$RUNNER_TEMP/stele-ui-source/packages/review-ui"
           npm ci

@@ -1,6 +1,6 @@
 ## Why
 
-A reviewer can only see the full Plan Review or Implementation Review through an MCP Apps host today: the release build embeds the pinned `@stele/review-ui` renderer, but the loopback full review starts only from the `stele_open_full_review` MCP tool, and the local host behind it is compiled only into renderer builds and the `localreview` development tool. Someone working from a terminal has no way to open the review they are asked to approve. Approvals the host records must also pass verification afterwards, which they do not today: approvals recorded through MCP carry `via: mcp-ui`, which plan validation rejects (jensvansteen/stele#77).
+A reviewer can only see the full Plan Review or Implementation Review through an MCP Apps host today: the release build embeds the pinned `@stele/review-ui` renderer, but the loopback full review starts only from the `stele_open_full_review` MCP tool, and the local host behind it is compiled only into renderer builds and the `localreview` development tool. Someone working from a terminal has no way to open the review they are asked to approve. Approvals the host records must also pass verification afterwards, which they do not today: approvals recorded through MCP carry `via: mcp-ui`, which plan validation rejects (stele-build/stele#77).
 
 ## What Changes
 
@@ -27,5 +27,5 @@ A reviewer can only see the full Plan Review or Implementation Review through an
 - New command `stele open`; `stele review` is unchanged. The help text, `docs/reference/cli.md`, `docs/guide/mcp-review.md` and a new guide section for the browser review, and `CHANGELOG.md`.
 - `internal/stele`: the host moves out of the `localreview || reviewui` build tags and serves the renderer from the embedded file system instead of temporary copies; `stele_open_full_review` reuses it; `tools/review-local` keeps serving a local renderer directory through it. Standard library only.
 - Plan validation accepts two more `via` values; existing plans are unaffected.
-- Depends on jensvansteen/stele#76 (`project-snapshot`, which adds `ComposeProjectSnapshot` and `stele project`): implementation merges `main` after #76 lands. Archive after `mcp-review-interface`, which modifies the same `verification-strategy` requirement, and after `embed-review-ui`, whose full-review host this change reuses.
+- Depends on stele-build/stele#76 (`project-snapshot`, which adds `ComposeProjectSnapshot` and `stele project`): implementation merges `main` after #76 lands. Archive after `mcp-review-interface`, which modifies the same `verification-strategy` requirement, and after `embed-review-ui`, whose full-review host this change reuses.
 - No hosted review, remote access, UI discovery or capture from the browser, or project view in the renderer.

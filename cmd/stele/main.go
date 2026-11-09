@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/jensvansteen/stele/internal/stele"
+	"github.com/stele-build/stele/internal/stele"
 )
 
 func main() {

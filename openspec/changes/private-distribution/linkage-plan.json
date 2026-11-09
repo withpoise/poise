@@ -10,12 +10,12 @@
           "rationale": "Only a real npm pack runs prepack and postpack and shows the manifests npm actually puts in the tarballs, including that the repository's package.json is restored.",
           "placement": "tests/package_install_test.go, beside the existing packed-package test",
           "approval": {
-            "approver": "jensvansteen",
-            "date": "2026-10-01",
-            "digest": "sha256:5f6ce5e7a4f19ace2129ee3149f0202bd862c5c61cfcaa6581f901afd796b9e8",
+            "approver": "jensvs",
+            "date": "2026-11-09",
+            "digest": "sha256:0070a70995bd7daeb9cc5c07004d8e9de91aa0a3a77b47b7b795afa3c925c1da",
             "via": "agent-confirmed",
-            "revision": "a4a675ac08946f9ab48096d63cf1468f440d451a",
-            "decision": "sha256:bae4520dde81ebfa5a3b3dc56417ecf6fe321b34945712a1e03a1993cf43d931"
+            "revision": "86d786f56684848ce69c6995f6041068bca7c77f",
+            "decision": "sha256:c0360053ab06756778073f58b211a096da77d542815ed372e4735f7c466cd60a"
           }
         }
       ]

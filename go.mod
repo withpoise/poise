@@ -1,4 +1,4 @@
-module github.com/jensvansteen/stele
+module github.com/stele-build/stele
 
 go 1.24
 

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "20261109T142230.033Z-2f0ad26958a2",
+  "at": "2026-11-09T14:22:30.033Z",
+  "kind": "plan.approved",
+  "change": "stele-build-owner",
+  "actor": {
+    "via": "agent-confirmed",
+    "name": "jensvs"
+  },
+  "digest": "sha256:c7411bedb0749a5ddb77b896990b05c36ab801bdcdec59ccab9bf3b0469ed302",
+  "revision": "86d786f56684848ce69c6995f6041068bca7c77f",
+  "data": {
+    "decision": "sha256:dcad49c24c1272ba09147655405c7bda75b9144c59bff215717be3d8d0b31562",
+    "approved": [
+      "scn.repositoryownership.5b5d31315bbd.unit",
+      "scn.repositoryownership.5b5d31315bbd.unit.2"
+    ],
+    "startImplementation": false
+  }
+}

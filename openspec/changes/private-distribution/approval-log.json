@@ -104,6 +104,31 @@
       "scenarios": {
         "scn.distribution.553b0099d9cc": "The release workflow publishes only to GitHub Packages - **WHEN** the release workflow guard reads `.github/workflows/release.yml` - **THEN** it passes, and it rejects a copy that requests `id-token: write`, publishes without `--registry https://npm.pkg.github.com` or to any other registry, publishes the main package before a platform package, maps a prerelease to `latest`, lacks `packages: write`, lacks the visibility check after the last publish or lets it fail without failing the job, or runs on any runner but the maintainer's self-hosted Mac"
       }
+    },
+    {
+      "id": "sha256:c0360053ab06756778073f58b211a096da77d542815ed372e4735f7c466cd60a",
+      "reviewer": "jensvs",
+      "date": "2026-11-09",
+      "via": "agent-confirmed",
+      "revision": "86d786f56684848ce69c6995f6041068bca7c77f",
+      "scope": {
+        "kind": "change",
+        "id": "private-distribution"
+      },
+      "reviewDigest": "sha256:86b7595169e42489bc0b38a47e381e6a113810c02eb725202791b0096a46aa90",
+      "entries": [
+        {
+          "id": "scn.distribution.0a23b5e3486f.e2e",
+          "outcome": "approved",
+          "digest": "sha256:0070a70995bd7daeb9cc5c07004d8e9de91aa0a3a77b47b7b795afa3c925c1da",
+          "scenario": "scn.distribution.0a23b5e3486f",
+          "level": "e2e",
+          "rationale": "Only a real npm pack runs prepack and postpack and shows the manifests npm actually puts in the tarballs, including that the repository's package.json is restored."
+        }
+      ],
+      "scenarios": {
+        "scn.distribution.0a23b5e3486f": "Packed manifests target GitHub Packages - **WHEN** a maintainer packs the main package and the four platform packages - **THEN** each packed `package.json` has its `@jensvansteen/` name, the repository's version, `publishConfig.registry` `https://npm.pkg.github.com`, a `repository` linking to `stele-build/stele`, and no `private`, and the repository's `package.json` is byte for byte what it was before packing"
+      }
     }
   ]
 }

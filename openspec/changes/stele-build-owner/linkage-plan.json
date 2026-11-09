@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "changeId": "stele-build-owner",
+  "scenarios": {
+    "scn.repositoryownership.5b5d31315bbd": {
+      "evidence": [
+        {
+          "id": "scn.repositoryownership.5b5d31315bbd.unit",
+          "level": "unit",
+          "rationale": "The language pin validator is an in-process trust boundary; accepting the committed owner and rejecting another owner needs no network.",
+          "placement": "tests/languages-release.test.mts beside existing pin tests",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-09",
+            "digest": "sha256:bb16ad18f8b3680cece11ceff2cfe960aeffa36ff9cdb6c98235c06bb2b29ec3",
+            "via": "agent-confirmed",
+            "revision": "86d786f56684848ce69c6995f6041068bca7c77f",
+            "decision": "sha256:dcad49c24c1272ba09147655405c7bda75b9144c59bff215717be3d8d0b31562"
+          }
+        },
+        {
+          "id": "scn.repositoryownership.5b5d31315bbd.unit.2",
+          "level": "unit",
+          "rationale": "The renderer pin has a separate validator; direct acceptance and rejection checks cover its independent owner restriction.",
+          "placement": "tests/review-ui-release.test.mts beside existing pin tests",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-09",
+            "digest": "sha256:5b47b3f529225a07332d693c209737ee76053eb9962ac397cbc0345bb0f23b27",
+            "via": "agent-confirmed",
+            "revision": "86d786f56684848ce69c6995f6041068bca7c77f",
+            "decision": "sha256:dcad49c24c1272ba09147655405c7bda75b9144c59bff215717be3d8d0b31562"
+          }
+        }
+      ]
+    }
+  }
+}

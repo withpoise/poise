@@ -249,7 +249,7 @@ func TestPackedPackageShipsTheUIContractWithoutAConcreteAdapter(t *testing.T) {
 		if adapter := namesUIAdapter(importPath); adapter != "" {
 			t.Errorf("the stele binary links the %s adapter %s", adapter, importPath)
 		}
-		if module != "" && module != "github.com/jensvansteen/stele" && !required[module] {
+		if module != "" && module != "github.com/stele-build/stele" && !required[module] {
 			t.Errorf("the stele binary links %s from the unpinned module %s", importPath, module)
 		}
 	}

@@ -71,9 +71,9 @@ export default defineConfig({
         ],
       },
     ],
-    socialLinks: [{ icon: "github", link: "https://github.com/jensvansteen/stele" }],
+    socialLinks: [{ icon: "github", link: "https://github.com/stele-build/stele" }],
     editLink: {
-      pattern: "https://github.com/jensvansteen/stele/edit/main/docs/:path",
+      pattern: "https://github.com/stele-build/stele/edit/main/docs/:path",
       text: "Edit this page",
     },
     footer: {

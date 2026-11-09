@@ -1,6 +1,6 @@
 ## Why
 
-The Swift language adapter of `stele-languages` reads Swift: it binds `@implements` and `@verifies` anchors to Swift declarations, XCTest test methods, and Swift Testing `@Test` functions. Core cannot run those tests. `stele test` knows the Go runner, the built-in Node runner, and Vitest, Jest, and Playwright, so a Swift project's evidence never runs, and the native Mac app cannot be verified end to end (jensvansteen/stele#68).
+The Swift language adapter of `stele-languages` reads Swift: it binds `@implements` and `@verifies` anchors to Swift declarations, XCTest test methods, and Swift Testing `@Test` functions. Core cannot run those tests. `stele test` knows the Go runner, the built-in Node runner, and Vitest, Jest, and Playwright, so a Swift project's evidence never runs, and the native Mac app cannot be verified end to end (stele-build/stele#68).
 
 Three more gaps make Swift evidence unreliable even once it runs. Core discovers anchors and inputs only in its conventional folders (`src`, `tests`, and the like), not in SwiftPM's `Sources` and `Tests` or an Xcode project's target folders. It walks into `.build`, `.swiftpm`, and `DerivedData`, which hold build products. And it treats every Swift import that the adapter cannot resolve to a repository folder as unknown, so an `import Foundation` makes every Swift execution depend on the whole repository.
 
@@ -34,5 +34,5 @@ None.
 
 ## Sources
 
-- Source: github jensvansteen/stele#68 — Swift support: SwiftSyntax adapter, XCTest and Swift Testing, `swift test` and `xcodebuild` runners, SwiftPM dependencies.
+- Source: github stele-build/stele#68 — Swift support: SwiftSyntax adapter, XCTest and Swift Testing, `swift test` and `xcodebuild` runners, SwiftPM dependencies.
 - Source: stele-languages openspec/changes/swift-adapter/design.md — "What core still needs": the two runners, Swift folders, and external Swift imports.
