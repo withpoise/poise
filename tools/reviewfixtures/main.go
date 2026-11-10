@@ -28,7 +28,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/jensvansteen/stele/internal/stele"
+	"github.com/stele-build/stele/internal/stele"
 )
 
 const (

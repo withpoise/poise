@@ -53,6 +53,10 @@ func TestFixtureGitNeverReachesTheInheritedRepository(t *testing.T) {
 	sentinel := t.TempDir()
 	writeFixture(t, sentinel, "tracked.txt", "sentinel\n")
 	fixtureGit(t, sentinel, "init", "--quiet")
+	// The setup commit can start detached maintenance, whose transient lock
+	// changes the sentinel independently of the fixture tests. Keep maintenance
+	// off here so every later file or mode change still fails the comparison.
+	fixtureGit(t, sentinel, "config", "maintenance.auto", "false")
 	fixtureGit(t, sentinel, "add", ".")
 	fixtureGit(t, sentinel, "commit", "--quiet", "--message", "sentinel")
 	before := treeDigest(t, sentinel)

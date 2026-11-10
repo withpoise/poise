@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/jensvansteen/stele/internal/stele"
+	"github.com/stele-build/stele/internal/stele"
 )
 
 const appMapFixtureDirectory = "fixtures/app-map/v1"

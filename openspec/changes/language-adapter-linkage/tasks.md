@@ -1,6 +1,6 @@
 ## 1. Preconditions
 
-- [x] 1.1 Confirm that `jensvansteen/stele-languages` has published a `languages-v<version>` release with the contents listed in design Decision 1: the asset and its `.sha256`, `manifest.json` with `package` `@stele/languages`, the `stele-go` and `stele-typescript` entries whose files carry `platform` and `executable`, the four static Go binaries, the TypeScript bundle, and the license notices, a conformance run against the Stele release that freezes protocol v1, and describe output equal to the manifest. Verify by downloading it with `gh release download` and checking the manifest by hand.
+- [x] 1.1 Confirm that `stele-build/stele-languages` has published a `languages-v<version>` release with the contents listed in design Decision 1: the asset and its `.sha256`, `manifest.json` with `package` `@stele/languages`, the `stele-go` and `stele-typescript` entries whose files carry `platform` and `executable`, the four static Go binaries, the TypeScript bundle, and the license notices, a conformance run against the Stele release that freezes protocol v1, and describe output equal to the manifest. Verify by downloading it with `gh release download` and checking the manifest by hand.
 - [x] 1.2 Show the verification levels and get the human's explicit approval as the `stele-plan` skill describes. Verify that the proposal-stage check passes.
 
 ## 2. Pin, download, and embed the adapters

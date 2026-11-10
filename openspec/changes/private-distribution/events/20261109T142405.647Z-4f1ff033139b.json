@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "20261109T142405.647Z-4f1ff033139b",
+  "at": "2026-11-09T14:24:05.647Z",
+  "kind": "plan.approved",
+  "change": "private-distribution",
+  "actor": {
+    "via": "agent-confirmed",
+    "name": "jensvs"
+  },
+  "digest": "sha256:86b7595169e42489bc0b38a47e381e6a113810c02eb725202791b0096a46aa90",
+  "revision": "86d786f56684848ce69c6995f6041068bca7c77f",
+  "data": {
+    "decision": "sha256:c0360053ab06756778073f58b211a096da77d542815ed372e4735f7c466cd60a",
+    "approved": [
+      "scn.distribution.0a23b5e3486f.e2e"
+    ],
+    "startImplementation": false
+  }
+}

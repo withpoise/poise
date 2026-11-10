@@ -220,7 +220,7 @@ The `stele-verify` skill and the CLI reference recommend `stele check --change <
 
 ### 10. The version from `package.json`
 
-`Version` becomes `var Version = "0.0.0-dev"` in a new `version.go`, because `-X` works only on variables. `scripts/build-go.mts` reads `package.json` and passes `-ldflags "-s -w -X github.com/jensvansteen/stele/internal/stele.Version=<version>"` to every target. `prepack` and `release.yml` already go through `npm run build`, so released binaries always carry the package version. Go tests keep the default, and unit tests set the variable when they need a specific value.
+`Version` becomes `var Version = "0.0.0-dev"` in a new `version.go`, because `-X` works only on variables. `scripts/build-go.mts` reads `package.json` and passes `-ldflags "-s -w -X github.com/stele-build/stele/internal/stele.Version=<version>"` to every target. `prepack` and `release.yml` already go through `npm run build`, so released binaries always carry the package version. Go tests keep the default, and unit tests set the variable when they need a specific value.
 
 *Alternatives:*
 

@@ -21,7 +21,7 @@ function readPackageVersion(): string {
 }
 
 const packageVersion: string = readPackageVersion();
-const linkerFlags = `-s -w -X github.com/jensvansteen/stele/internal/stele.Version=${packageVersion}`;
+const linkerFlags = `-s -w -X github.com/stele-build/stele/internal/stele.Version=${packageVersion}`;
 const hostArchitecture: string = process.arch === "x64" ? "amd64" : process.arch;
 const targets: readonly (readonly [string, string])[] = [
   ["darwin", "arm64"],

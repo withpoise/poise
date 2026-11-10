@@ -23,7 +23,7 @@ const requiredCoverage = 100
 // corePackage is the Go verifier core, which must be fully covered. The
 // coverage run tests every Go package once, with the race detector, and
 // counts only the core's statements.
-const corePackage = "github.com/jensvansteen/stele/internal/stele/"
+const corePackage = "github.com/stele-build/stele/internal/stele/"
 
 // coveragePackages are the packages the coverage run tests besides the core,
 // whose tests run in shards.

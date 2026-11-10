@@ -2,7 +2,7 @@
 
 - [x] 1.1 Rename to `@jensvansteen/stele-spec` in `package.json` and `package-lock.json`, set `bin` to `bin/stele` and `files` to `bin/` instead of `dist/`, keep `private` and the refusing `prepublishOnly`
 - [x] 1.2 Extend `scripts/pack-manifest.mts strip` to remove `private` and `devDependencies` and add `publishConfig.registry` and the four exact-version `optionalDependencies`; keep only `postinstall`; restore unchanged
-- [x] 1.3 Add `scripts/platform-packages.mts <destination>` staging and packing the four platform packages from `dist/stele-<os>-<goarch>` with `os`, `cpu`, version, license, readme, `repository` linking to `jensvansteen/stele`, and `publishConfig`; refuse a missing binary
+- [x] 1.3 Add `scripts/platform-packages.mts <destination>` staging and packing the four platform packages from `dist/stele-<os>-<goarch>` with `os`, `cpu`, version, license, readme, `repository` linking to `stele-build/stele`, and `publishConfig`; refuse a missing binary
 
 ## 2. Install
 
