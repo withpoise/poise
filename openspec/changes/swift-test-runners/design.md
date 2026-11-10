@@ -1,6 +1,6 @@
 ## Context
 
-See proposal.md for the problem; the request is jensvansteen/stele#68 and the "What core still needs" section of the `swift-adapter` design in `stele-languages`. The current state that shapes the approach:
+See proposal.md for the problem; the request is stele-build/stele#68 and the "What core still needs" section of the `swift-adapter` design in `stele-languages`. The current state that shapes the approach:
 
 - **Runners are batches of exact names.** `planTestBatches` (`batch.go`) puts each selected test in one batch keyed by path and build tags; a batch has a command, a working directory, and a reader. Go reads `go test -json` line by line; Vitest, Jest, and Playwright write a JSON report that `reportBatchReader` reads after the process ends. `testrunners.go` validates `runners` strictly and resolves `cwd` and markers.
 - **Selectors come from the adapter's title paths.** `testSelectorFor` (`language_anchors.go`) joins the full title path with spaces for title-path runners and takes the last title otherwise. The Swift adapter reports Swift Testing titles as `sumsPrices()` and XCTest titles as `testAddsItem`, each test's title path starting with its enclosing suites, as both runners select them.

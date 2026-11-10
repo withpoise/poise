@@ -9,7 +9,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/jensvansteen/stele/internal/stele"
+	"github.com/stele-build/stele/internal/stele"
 )
 
 // projectScript is the project corpus's fixture.json: the project to copy,

@@ -258,7 +258,7 @@ func TestPackedManifestsTargetGitHubPackages(t *testing.T) {
 		}
 		if !strings.HasPrefix(manifest.Name, "@jensvansteen/") || manifest.Version != repository.Version ||
 			manifest.PublishConfig.Registry != githubPackages || manifest.Private != nil ||
-			manifest.Repository.URL != "git+https://github.com/jensvansteen/stele.git" {
+			manifest.Repository.URL != "git+https://github.com/stele-build/stele.git" {
 			t.Errorf("%s has the manifest %+v", filepath.Base(path), manifest)
 		}
 	}

@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/jensvansteen/stele/internal/stele"
+	"github.com/stele-build/stele/internal/stele"
 )
 
 // TestMain clears every GIT_ variable, as main does, and lets the test binary

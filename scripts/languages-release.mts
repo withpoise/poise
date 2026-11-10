@@ -86,9 +86,10 @@ function validateAdapter(adapter: LanguageAdapter, seen: Set<string>): void {
 }
 
 /** Checks the committed pin: the release's identity and every adapter's files. */
+// @implements req.repositoryownership.6e365191024b
 export function validatePin(pin: LanguagePin): LanguagePin {
   const manifest = pin.manifest;
-  if (pin.repository !== "jensvansteen/stele-languages" || manifest.schemaVersion !== 1 ||
+  if (pin.repository !== "stele-build/stele-languages" || manifest.schemaVersion !== 1 ||
     manifest.package !== "@stele/languages" || typeof manifest.version !== "string" ||
     pin.tag !== `languages-v${manifest.version}` || pin.asset !== `stele-languages-${manifest.version}.tgz` ||
     !digest(pin.assetSha256) || !/^[a-f0-9]{40}$/u.test(manifest.buildRevision) ||

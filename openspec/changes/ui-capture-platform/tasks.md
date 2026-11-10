@@ -14,10 +14,10 @@
 ## 3. Landing and release
 
 - [ ] 3.1 Push and open the fix PR, wait for every CI gate including renderer, merge using the recent PR method and record URL and merge SHA.
-- [ ] 3.2 Poll gh release view languages-v0.1.0-rc.4 --repo jensvansteen/stele-languages before release preparation; after three hours absent, send STELE-PM: stuck and stop.
+- [ ] 3.2 Poll gh release view languages-v0.1.0-rc.4 --repo stele-build/stele-languages before release preparation; after three hours absent, send STELE-PM: stuck and stop.
 - [ ] 3.3 Prepare rc.33 like #183 with version/changelog updates and verified rc.4 pin, run verification, land the release-prep PR after green CI and record its merge SHA.
 - [ ] 3.4 Tag rc.33, watch release.yml, confirm GitHub Packages @jensvansteen/stele-spec@0.1.0-rc.33, and report PR, merge SHA, tag, release URL and workflow run ID.
 
-Adapter documentation follow-up: https://github.com/jensvansteen/stele-adapters/pull/27 merged as d551f4f16bb3f6aac3ffe1d3e98d7e238c6c95b8 after all CI passed. Native dispatch already reads environment.platform; runtime code is unchanged.
+Adapter documentation follow-up: https://github.com/stele-build/stele-adapters/pull/27 merged as d551f4f16bb3f6aac3ffe1d3e98d7e238c6c95b8 after all CI passed. Native dispatch already reads environment.platform; runtime code is unchanged.
 
 Local validation: npm run verify passes (core statement coverage 24320/24320, CLI tests and packed-package tests pass); npm run docs:build passes; stele validate --change ui-capture-platform passes all five evidence tests. npm run verify:self runs 551 tests: 550 pass; the sole non-pass is the known release-only renderer test-skipped. PR CI is the required renderer gate, as authorized.

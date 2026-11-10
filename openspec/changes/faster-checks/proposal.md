@@ -62,6 +62,6 @@ None.
 
 ## Sources
 
-- Source: github jensvansteen/stele#57 — Faster, resumable full checks: skip current results, run unit and integration batches in parallel, and show overall progress.
-- Source: github jensvansteen/stele#87 — The core Go test suite runs close to Go's ten-minute default timeout.
+- Source: github stele-build/stele#57 — Faster, resumable full checks: skip current results, run unit and integration batches in parallel, and show overall progress.
+- Source: github stele-build/stele#87 — The core Go test suite runs close to Go's ten-minute default timeout.
 - Source: stele openspec/changes/archive/2026-09-19-fast-runs/design.md — "Deferred (future change)": `--jobs`, execution groups, worker identity, and splitting large batches.
