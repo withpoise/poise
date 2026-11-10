@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 2,
+  "changeId": "archive-dirty-freshness",
+  "scenarios": {
+    "scn.execution.5865df450ce3": {
+      "evidence": [
+        {
+          "id": "scn.execution.5865df450ce3.integration",
+          "level": "integration",
+          "rationale": "Real Git status and fixture runner prove revision provenance.",
+          "placement": "internal/stele/runner_test.go, beside existing Go regression tests"
+        }
+      ]
+    },
+    "scn.execution.a7d508e9a6ea": {
+      "evidence": [
+        {
+          "id": "scn.execution.a7d508e9a6ea.integration",
+          "level": "integration",
+          "rationale": "Real Git and composed reviews prove recorded-source precedence and archive blockers.",
+          "placement": "internal/stele/review_test.go, beside existing Go regression tests"
+        }
+      ]
+    },
+    "scn.execution.b0799a623b03": {
+      "evidence": [
+        {
+          "id": "scn.execution.b0799a623b03.unit",
+          "level": "unit",
+          "rationale": "Direct sourceRun calls isolate legacy and revisionless fallbacks.",
+          "placement": "internal/stele/archive_freshness_test.go, beside existing Go regression tests"
+        }
+      ]
+    }
+  }
+}

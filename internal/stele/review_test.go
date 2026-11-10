@@ -875,3 +875,49 @@ func TestReviewSnapshotPresentsTestAttachments(t *testing.T) {
 		t.Fatal("a plan snapshot presents attachments")
 	}
 }
+
+// A run on a dirty worktree records its exact source in its input set even
+// when its tested revision names the last commit.
+// @verifies scn.execution.a7d508e9a6ea.integration
+func TestReviewComparesTestSourceAgainstRecordedDirtyInputs(t *testing.T) {
+	root := reviewFixture(t)
+	writeFixture(t, root, ".gitignore", "artifacts/\n")
+	revision := gitCommit(t, root)
+	path := "tests/value.test.mts"
+	writeFixture(t, root, path, readTestFile(t, root, path)+"// dirty before test run\n")
+	digest := mustChangeReview(t, root, ReviewSelection{}).Repository.InputDigest
+	writeStoredRuns(t, root, digest, revision, storedRun(path, "returns the value", "passed", digest))
+	unit := func() ReviewEvidence {
+		snapshot := mustChangeReview(t, root, ReviewSelection{ScenarioID: evidenceScenarioID})
+		evidence := scenarioEvidence(t, snapshot.Implementation.Specifications[0].Requirements[0].Scenarios[0], "unit")
+		blocked := false
+		for _, blocker := range evidenceBlockers(snapshot) {
+			if blocker.Target == evidence.ID && blocker.Code == blockerEvidenceStale {
+				blocked = true
+			}
+		}
+		wantBlocked := evidence.Execution.Freshness == "stale" || evidence.SourceComparison.Status == "changed"
+		if blocked != wantBlocked {
+			t.Fatalf("archive stale blocker = %v, want %v", blocked, wantBlocked)
+		}
+		return evidence
+	}
+	if got := unit().SourceComparison.Status; got != "unchanged" {
+		t.Fatalf("dirty source as run = %s, want unchanged", got)
+	}
+	writeFixture(t, root, path, readTestFile(t, root, path)+"// changed after test run\n")
+	if got := unit().SourceComparison.Status; got != "changed" {
+		t.Fatalf("changed source = %s, want changed", got)
+	}
+
+	if err := os.Remove(filepath.Join(root, path)); err != nil {
+		t.Fatal(err)
+	}
+	snapshot := mustChangeReview(t, root, ReviewSelection{})
+	for _, blocker := range evidenceBlockers(snapshot) {
+		if blocker.Target == evidenceScenarioID+".unit" && blocker.Code == blockerEvidenceNotRun {
+			return
+		}
+	}
+	t.Fatal("missing test source did not block archive")
+}
