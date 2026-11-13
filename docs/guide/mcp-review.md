@@ -120,7 +120,7 @@ Besides the page, the renderer files, and the review actions, the host serves re
 | Route | Result |
 |---|---|
 | `api/snapshot?phase=` | The `ReviewSnapshotV1` of the host's scope and selection. |
-| `api/ui?phase=` | The scope's `UiReviewV1`, or `404` when the scope has no UI verification plan. |
+| `api/ui?phase=` | The scope's `UiReviewV1`; `404` with a no-plan reason when no UI verification plan exists; `400` with the plan diagnostic naming an invalid field such as `design.digest` when the plan is invalid or unsupported. Invalid plans never return a successful empty review. |
 | `api/approvals` | The scope's approval audit, `ApprovalAuditV1`: the same bytes as [`stele approvals --json`](/reference/cli#stele-approvals), plan and UI mapping decisions alike. |
 | `api/project` | The project's canonical [`ProjectSnapshotV1`](/reference/project-snapshot), the same bytes as `stele project --json`. `outline=1` returns the outline and each `capability=ID` presents that capability in full; an unknown capability is rejected with no snapshot. No renderer view uses it yet. |
 | `api/archive?change=` | The change's [archive eligibility](/reference/cli#stele-archive): the same bytes as `stele archive --change ID --dry-run --json`. |
@@ -181,7 +181,7 @@ The page loads `workspace/stylex.css` and a host-written module that calls `moun
 | `POST api/plans/remove` | `{ path }` removes a clean worktree Stele created, as `stele plans remove` does; anything else is `409` `refused`. |
 | `api/changes` | `{ revision, dirty, changes: [{ id, stage, tasks: { done, total }, archived: false }], archived: [{ id, archivedAs, date, capabilities }] }`: the active changes of the project snapshot by identity and the folders under `openspec/changes/archive/`, newest first. |
 | `api/snapshot?change=ID&phase=` | The `ReviewSnapshotV1` of a change, or of the current specifications with `specs=1`, with optional `path`, `requirement`, or `scenario`. `path` is a specification file, or a capability folder such as `domain/deals`, which selects every specification of the scope at or below it on a segment boundary. |
-| `api/ui?change=ID&phase=` | The change's `UiReviewV1`. |
+| `api/ui?change=ID&phase=` | The change's `UiReviewV1`, with absent-plan `404` (`unavailable`) and invalid-plan `400` (`bad_request`) responses. The latter names the invalid field. |
 | `media/<sha256 hex>?change=ID` | A medium the named change (or, with `specs=1`, the current specifications) references, from the workspace or [artifact storage](#media-from-artifact-storage), as for a review host: captures, previews, thumbnails, baselines, design images, and attachments. |
 | `api/media/<sha256 hex>?change=ID` | Where the host serves that medium from, or why it cannot, as for a review host. |
 | `api/project` | The project snapshot, as for a review host. |
@@ -201,7 +201,7 @@ The page loads `workspace/stylex.css` and a host-written module that calls `moun
 
 A session opened for review is read-only: its `api/session` lists no decision, approval, record, run, archive, or note-writing route, and every such request, and every request other than `GET` and `HEAD`, is `403` with code `read_only` before any file is read. It never runs a repository-configured command: language and source adapters and the UI adapter that the revision's `stele.config.json` configures are not started there, so its implementation review is `422` `unsupported` when that configuration names a command. A remote reviewer may list plans and open them for review, but `work` and removal are `403` `local_only`: they create writable state on the host's machine.
 
-Workspace errors are JSON `{ "error": { "code", "message" } }`. A change that does not exist, an unsupported phase, or a change without a UI plan is `404` with code `unavailable`; a stale digest is `409` with code `stale` and `currentDigest`; a refused guard is `403` with code `forbidden`. A review host started for one scope keeps its own responses.
+Workspace errors are JSON `{ "error": { "code", "message" } }`. A change that does not exist, an unsupported phase, or a change without a UI plan is `404` with code `unavailable`; a stale digest is `409` with code `stale` and `currentDigest`; a refused guard is `403` with code `forbidden`. An invalid or unsupported UI plan is `400` with code `bad_request` and its field diagnostic; it is never a successful empty UI review. A review host started for one scope keeps its legacy `{ "error": "message" }` envelope and the same HTTP status/diagnostic.
 
 ### What the workspace host keeps
 

@@ -51,6 +51,11 @@ func TestFixtureGitNeverReachesTheInheritedRepository(t *testing.T) {
 	sentinel := t.TempDir()
 	writeFixture(t, sentinel, "tracked.txt", "sentinel\n")
 	fixtureGit(t, sentinel, "init", "--quiet")
+	// The sentinel must be idle after its initial commit. Git's detached
+	// maintenance otherwise races the full-tree hash independently of the
+	// child processes whose Git isolation this test checks.
+	fixtureGit(t, sentinel, "config", "maintenance.auto", "false")
+	fixtureGit(t, sentinel, "config", "gc.auto", "0")
 	fixtureGit(t, sentinel, "add", ".")
 	fixtureGit(t, sentinel, "commit", "--quiet", "--message", "sentinel")
 	before := treeDigest(t, sentinel)

@@ -32,3 +32,23 @@ Logs are under `/tmp/stele-build-owner-*.log`; the verified renderer asset and s
 - Review the pre-existing npm dependency audit findings separately.
 
 Only a normal-hook commit, push of `codex/stele-build-owner`, and PR against `main` are authorized. No merge, tag, release or publication is authorized.
+
+---
+
+# Host validation — planned-screens
+
+Run from this core worktree in a normal interactive zsh. Never print credentials. NODE_AUTH_TOKEN is loaded by ~/.zshrc.
+
+```sh
+export MISE_GO_VERSION=1.24.13 MISE_GOLANGCI_LINT_VERSION=2.13.2
+npm ci
+npm run lint
+npm run docs:build
+./dist/stele check --change planned-screens
+git add CHANGELOG.md docs/guide/mcp-review.md internal/stele/review_host_media_test.go internal/stele/gitisolation_test.go HOST-VALIDATION.md openspec/changes/planned-screens
+git commit -m "docs(ui): record planned-screen approval and release sequence"
+# The enabled pre-commit hook runs npm test; lint + hook completes npm run verify.
+git push origin HEAD:refs/heads/feat/planned-screens
+```
+
+Push is authorised only for this task. Never use --no-verify or a force push. Do not tag, merge, open PRs or publish packages. Release-only commands are documentation for jensvs in the change's release-plan.md, not part of this gate.

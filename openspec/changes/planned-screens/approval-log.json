@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:9cbff6dfa68f214f72548467a10719bb91a16b2b0a73fac9c80985f1e3ba488b",
+      "reviewer": "jensvs",
+      "date": "2026-11-13",
+      "via": "agent-confirmed",
+      "revision": "860055a0fd922907db9d7b797e8d5565f008e090",
+      "scope": {
+        "kind": "change",
+        "id": "planned-screens"
+      },
+      "reviewDigest": "sha256:d0a954bda1d89e793bfe706a8dfae5e0e4d90b2d5fa6e37e60b4c610f59dc81f",
+      "entries": [
+        {
+          "id": "scn.designcoverage.e445097a5d17.unit",
+          "outcome": "approved",
+          "digest": "sha256:ae4d6d4458ea98d9f92bb7f213d052db0e84e5a123e076af546c36156b306255",
+          "scenario": "scn.designcoverage.e445097a5d17",
+          "level": "unit",
+          "rationale": "Direct composition or validation with local fixtures proves the state and message without an external service."
+        },
+        {
+          "id": "scn.designcoverage.ea83cb60ee6a.unit",
+          "outcome": "approved",
+          "digest": "sha256:70f1df4844eebad698bd4d1f1b3dd52ad28a8330d13e62d9fe456296cfe84946",
+          "scenario": "scn.designcoverage.ea83cb60ee6a",
+          "level": "unit",
+          "rationale": "Direct composition or validation with local fixtures proves the state and message without an external service."
+        }
+      ],
+      "scenarios": {
+        "scn.designcoverage.e445097a5d17": "Review a wholly undesigned member - **WHEN** a screen is planned with an empty design reference - **THEN** it remains visible as missing in each applicable variant according to scope policy",
+        "scn.designcoverage.ea83cb60ee6a": "Explain an invalid UI plan - **WHEN** a UI plan has an invalid design.digest or unsupported version - **THEN** the review host returns the plan diagnostic instead of a successful empty review"
+      }
+    }
+  ]
+}

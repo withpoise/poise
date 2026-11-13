@@ -259,3 +259,26 @@ func TestUIReviewNamesInvalidPlanFields(t *testing.T) {
 		}
 	}
 }
+
+// @verifies scn.designcoverage.ea83cb60ee6a.unit
+func TestReviewHostInvalidPlanNamesTheField(t *testing.T) {
+	root := uiFixture(t)
+	scope := componentScope(root)
+	scope.Design.Digest = "sha256:placeholder"
+	writeUIPlan(t, root, UiPlan{SchemaVersion: 1, ChangeID: "checkout", Scopes: []UiScope{scope}})
+	backend, err := newDiskMCPReviewBackend(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, page := startTestHost(t, backend, reviewHostConfig{scope: ReviewScope{Kind: "change", ID: "checkout"}})
+	status, body := hostGet(t, page, "api/ui?phase=plan")
+	if status != http.StatusBadRequest || !strings.Contains(string(body), "design.digest") {
+		t.Fatalf("invalid plan: status %d, body %s", status, body)
+	}
+	workspace := startWorkspaceHost(t, backend, root, workspaceRendererDir(t, "", nil))
+	status, body = hostGet(t, workspace, "api/ui?change=checkout&phase=plan")
+	if status != http.StatusBadRequest || workspaceErrorCode(t, body) != "bad_request" ||
+		!strings.Contains(string(body), "design.digest") {
+		t.Fatalf("invalid workspace plan: status %d, body %s", status, body)
+	}
+}

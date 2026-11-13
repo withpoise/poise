@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Planned screens without member designs remain in design coverage, mapping approval and review snapshots. Each applicable variant is missing-required or missing-optional according to scope policy; required gaps emit `UI_DESIGN_MISSING`. Paper and Figma discovery accept empty screen design maps in the adapter update.
+- **Review host behaviour change:** an invalid or unsupported UI verification plan returns an error instead of a successful review with no UI scopes. `GET api/ui` returns HTTP 400 with the invalid field, for example `design.digest`; workspace hosts use code `bad_request`, while scoped hosts keep their legacy error-string envelope. An absent plan remains HTTP 404.
+
 ## 0.1.0-rc.33 — Release candidate
 
 - UI plans accept `platform` (`web`, `ios`, or `android`) on defaults and variants, forwarding the resolved value to adapter capture requests. Explicit platform changes invalidate mapping approval and prior captures; plans omitting it retain their existing digests. Native screen capture hooks remain in stele-adapters.

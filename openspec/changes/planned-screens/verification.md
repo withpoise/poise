@@ -1,3 +1,15 @@
+# Rebase/approval follow-up — 13 November 2026
+
+- Rebased onto origin/main debe572, retaining the approved invalid-plan error behaviour. New HTTP regression covers both the scoped host's legacy error-string envelope and workspace host's bad_request envelope, each returning 400 and naming design.digest.
+- jensvs's supplied approval was recorded through Stele's normal digest-bound approval command. Both unit evidence entries are current; see approval-records.md for the review and decision digests and the 13 November approximately 12:56 authorisation.
+- npm ci, npm run lint, npm run docs:build, focused planned-screen/invalid-plan tests and stele check --change planned-screens pass on the rebased sources. The check runs 3 linked tests with 2/2 evidence entries approved.
+- HOST-VALIDATION.md records the exact host commands. The normal core commit hook runs npm test before accepting the commit; normal push retains the pre-push branch checks. No hook bypass, tag, release, PR, merge or package publication is authorised here.
+- Initial attempts encountered host ENOSPC and a shared lint lock. The disk recovered before successful retries; no unrelated worktrees were deleted.
+- The first enabled commit hook exposed a pre-existing sentinel-isolation test race: Git detached automatic maintenance changed the sentinel after its setup commit. The sentinel now disables automatic maintenance/GC before that commit; the assertion still hashes every file and no test is skipped. This is fixture setup only, not a production Git setting. The isolation and HTTP regressions pass twice with the race detector after that setup change.
+- Release handoff is in release-plan.md. Core's new-renderer pin is intentionally deferred until the private UI release's immutable archive, SHA-256 and actual manifest revision exist. All current production pins remain valid.
+
+---
+
 # Verification — 4 November 2026
 
 - PASS: exact Go verifier core statement coverage, **100.0% (24,258/24,258)**. All 1,576 core tests pass across four race-enabled shards, followed by the tooling package tests.

@@ -8,7 +8,15 @@
           "id": "scn.designcoverage.e445097a5d17.unit",
           "level": "unit",
           "rationale": "Direct composition or validation with local fixtures proves the state and message without an external service.",
-          "placement": "internal/stele/ui_coverage_test.go and review_host_media_test.go"
+          "placement": "internal/stele/ui_coverage_test.go and review_host_media_test.go",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-13",
+            "digest": "sha256:ae4d6d4458ea98d9f92bb7f213d052db0e84e5a123e076af546c36156b306255",
+            "via": "agent-confirmed",
+            "revision": "860055a0fd922907db9d7b797e8d5565f008e090",
+            "decision": "sha256:9cbff6dfa68f214f72548467a10719bb91a16b2b0a73fac9c80985f1e3ba488b"
+          }
         }
       ]
     },
@@ -18,7 +26,15 @@
           "id": "scn.designcoverage.ea83cb60ee6a.unit",
           "level": "unit",
           "rationale": "Direct composition or validation with local fixtures proves the state and message without an external service.",
-          "placement": "internal/stele/ui_coverage_test.go and review_host_media_test.go"
+          "placement": "internal/stele/ui_coverage_test.go and review_host_media_test.go",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-13",
+            "digest": "sha256:70f1df4844eebad698bd4d1f1b3dd52ad28a8330d13e62d9fe456296cfe84946",
+            "via": "agent-confirmed",
+            "revision": "860055a0fd922907db9d7b797e8d5565f008e090",
+            "decision": "sha256:9cbff6dfa68f214f72548467a10719bb91a16b2b0a73fac9c80985f1e3ba488b"
+          }
         }
       ]
     }

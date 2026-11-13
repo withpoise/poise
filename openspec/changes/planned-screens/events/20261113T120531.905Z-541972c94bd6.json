@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "20261113T120531.905Z-541972c94bd6",
+  "at": "2026-11-13T12:05:31.905Z",
+  "kind": "plan.approved",
+  "change": "planned-screens",
+  "actor": {
+    "via": "agent-confirmed",
+    "name": "jensvs"
+  },
+  "digest": "sha256:d0a954bda1d89e793bfe706a8dfae5e0e4d90b2d5fa6e37e60b4c610f59dc81f",
+  "revision": "860055a0fd922907db9d7b797e8d5565f008e090",
+  "data": {
+    "decision": "sha256:9cbff6dfa68f214f72548467a10719bb91a16b2b0a73fac9c80985f1e3ba488b",
+    "approved": [
+      "scn.designcoverage.e445097a5d17.unit",
+      "scn.designcoverage.ea83cb60ee6a.unit"
+    ],
+    "startImplementation": false
+  }
+}
