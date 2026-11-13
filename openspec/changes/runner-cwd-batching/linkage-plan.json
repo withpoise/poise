@@ -1,0 +1,276 @@
+{
+  "schemaVersion": 2,
+  "changeId": "runner-cwd-batching",
+  "scenarios": {
+    "scn.execution.bce9246e1444": {
+      "evidence": [
+        {
+          "id": "scn.execution.bce9246e1444.integration",
+          "level": "integration",
+          "rationale": "A single selected Node test could run other tests of its file once it goes through the batch path. Needs the real node --test runner.",
+          "placement": "internal/stele/runner_test.go (existing test, re-pointed to the batch runner)"
+        }
+      ]
+    },
+    "scn.execution.8371d74b5134": {
+      "evidence": [
+        {
+          "id": "scn.execution.8371d74b5134.integration",
+          "level": "integration",
+          "rationale": "A completed batch could report a missing Node name as passed or crashed instead of test-not-executed. Needs real node --test TAP output.",
+          "placement": "internal/stele/runner_test.go (existing test, re-pointed to the batch runner)"
+        }
+      ]
+    },
+    "scn.execution.a9dde959cf57": {
+      "evidence": [
+        {
+          "id": "scn.execution.a9dde959cf57.unit",
+          "level": "unit",
+          "rationale": "Batch planning could drop or misroute a file without a runner. Pure planning, in process.",
+          "placement": "internal/stele/runner_test.go (existing test)"
+        }
+      ]
+    },
+    "scn.execution.cecc5bcea368": {
+      "evidence": [
+        {
+          "id": "scn.execution.cecc5bcea368.integration",
+          "level": "integration",
+          "rationale": "Real Vitest execution proves the accepted over-selection actually occurs while evidence excludes extra file-selector pairs.",
+          "placement": "internal/stele/runner_integration_test.go"
+        }
+      ]
+    },
+    "scn.testrunners.55900629ded0": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.55900629ded0.unit",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; decoding and the exit code are in-process logic.",
+          "placement": "internal/stele/testrunners_test.go, the existing table"
+        }
+      ]
+    },
+    "scn.testrunners.b9068c34e4c9": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.b9068c34e4c9.unit",
+          "level": "unit",
+          "rationale": "Each invalid Swift field combination is a decoding case with an exact message; no toolchain is involved.",
+          "placement": "internal/stele/testrunners_test.go, table-driven beside the existing cases"
+        }
+      ]
+    },
+    "scn.testrunners.e81e6677843d": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.e81e6677843d.unit",
+          "level": "unit",
+          "rationale": "The task field's rules and the per-runner field check are pure validation over decoded entries; no process or file is involved.",
+          "placement": "internal/stele/testrunners_test.go, beside the Swift entry cases"
+        }
+      ]
+    },
+    "scn.testrunners.11274956e5d9": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.11274956e5d9.unit",
+          "level": "unit",
+          "rationale": "The contract is the planned command's environment.",
+          "placement": "internal/stele/adoption_test.go"
+        }
+      ]
+    },
+    "scn.testrunners.5d7228d6822a": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.5d7228d6822a.unit",
+          "level": "unit",
+          "rationale": "Decoding and exit code run in process.",
+          "placement": "internal/stele/adoption_test.go"
+        }
+      ]
+    },
+    "scn.testrunners.8e82f90ad770": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.8e82f90ad770.integration",
+          "level": "integration",
+          "rationale": "The risk is the real Vitest CLI and report contract; only running Vitest proves the pattern and report reading.",
+          "placement": "internal/stele/runner_integration_test.go"
+        }
+      ]
+    },
+    "scn.testrunners.2eeaa8c95cda": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.2eeaa8c95cda.integration",
+          "level": "integration",
+          "rationale": "TSX support depends on Vitest's transform; it needs the real tool.",
+          "placement": "internal/stele/runner_integration_test.go"
+        }
+      ]
+    },
+    "scn.testrunners.7f8f957a31af": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.7f8f957a31af.integration",
+          "level": "integration",
+          "rationale": "The completion rule depends on the real report of a failed import.",
+          "placement": "internal/stele/runner_integration_test.go"
+        }
+      ]
+    },
+    "scn.testrunners.1a4a2a9243f5": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.1a4a2a9243f5.integration",
+          "level": "integration",
+          "rationale": "The risk is the real Jest CLI flags, name filter, and report contract; a pinned Jest 29.7, the version the Expo pilot uses, runs JavaScript-compatible TypeScript tests without a transformer.",
+          "placement": "internal/stele/runner_integration_test.go"
+        }
+      ]
+    },
+    "scn.testrunners.88d817ac5249": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.88d817ac5249.integration",
+          "level": "integration",
+          "rationale": "The completion rule depends on the real report of a file that fails to load.",
+          "placement": "internal/stele/runner_integration_test.go"
+        }
+      ]
+    },
+    "scn.testrunners.0d3f2710fdfd": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.0d3f2710fdfd.unit",
+          "level": "unit",
+          "rationale": "The repository's presentation boundary forbids a Playwright dependency, so the batch runs a stand-in process that records its arguments and replays a JSON report captured from Playwright 1.63 for the same journeys. It covers the command, working directory, and report reading end to end; `STELE_PLAYWRIGHT_BIN` runs the same test against a real Playwright.",
+          "placement": "internal/stele/runner_integration_test.go"
+        }
+      ]
+    },
+    "scn.testrunners.9ad39f3ab13d": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.9ad39f3ab13d.unit",
+          "level": "unit",
+          "rationale": "The contract is the exact arguments and environment given to the wrapper.",
+          "placement": "internal/stele/testrunners_test.go"
+        }
+      ]
+    },
+    "scn.testrunners.93c8b324bedb": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.93c8b324bedb.unit",
+          "level": "unit",
+          "rationale": "Report parsing and path filtering over fixture reports cover body, outside, duplicate, and symlinked-root cases deterministically.",
+          "placement": "internal/stele/testrunners_test.go"
+        }
+      ]
+    },
+    "scn.testrunners.f95d3d33ee98": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.f95d3d33ee98.unit",
+          "level": "unit",
+          "rationale": "Strict decoding and runner compatibility are pure configuration behavior; temporary fixtures can assert indexed errors without a runner.",
+          "placement": "internal/stele/testrunners_test.go"
+        }
+      ]
+    },
+    "scn.testrunners.7fee7c024aa7": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.7fee7c024aa7.unit",
+          "level": "unit",
+          "rationale": "Planning and marker resolution can be checked directly over a temporary tree, including shuffled input and deduplication.",
+          "placement": "internal/stele/testrunners_test.go"
+        }
+      ]
+    },
+    "scn.testrunners.815cf619e3d3": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.815cf619e3d3.unit",
+          "level": "unit",
+          "rationale": "Controlled reports prove opposite outcomes and attachment isolation for identical selectors without an external runner.",
+          "placement": "internal/stele/batch_test.go"
+        }
+      ]
+    },
+    "scn.testrunners.d16b2037927c": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.d16b2037927c.unit",
+          "level": "unit",
+          "rationale": "Controlled partial reports and process results isolate completion and fallback behavior deterministically.",
+          "placement": "internal/stele/testrunners_test.go and internal/stele/jest_runner_test.go"
+        }
+      ]
+    },
+    "scn.testrunners.8c1f5ca71b25": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.8c1f5ca71b25.unit",
+          "level": "unit",
+          "rationale": "Report fixtures and temporary symlinks expose path ambiguity across projects without requiring Playwright.",
+          "placement": "internal/stele/testrunners_test.go"
+        }
+      ]
+    },
+    "scn.testrunners.33cba1b53aa1": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.33cba1b53aa1.unit",
+          "level": "unit",
+          "rationale": "Exact environment values and inherited-variable removal can be asserted on constructed commands.",
+          "placement": "internal/stele/testrunners_test.go"
+        }
+      ]
+    },
+    "scn.testrunners.f3625785bf9f": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.f3625785bf9f.unit",
+          "level": "unit",
+          "rationale": "Existing planner and worker stubs prove unchanged defaults and deterministic file-qualified evidence under different worker counts.",
+          "placement": "internal/stele/batch_test.go"
+        }
+      ]
+    },
+    "scn.testrunners.c122eff46e2e": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.c122eff46e2e.unit",
+          "level": "unit",
+          "rationale": "A stand-in records every invocation and replays a multi-file report, proving dispatch and evidence without adding a Playwright dependency.",
+          "placement": "internal/stele/runner_integration_test.go"
+        }
+      ]
+    },
+    "scn.testrunners.429e5870a427": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.429e5870a427.integration",
+          "level": "integration",
+          "rationale": "The pinned real Vitest is needed to prove multi-file CLI filtering and JSON report behavior together.",
+          "placement": "internal/stele/runner_integration_test.go"
+        }
+      ]
+    },
+    "scn.testrunners.2c77f0628ffc": {
+      "evidence": [
+        {
+          "id": "scn.testrunners.2c77f0628ffc.integration",
+          "level": "integration",
+          "rationale": "The pinned real Jest is needed to prove multi-file runTestsByPath and its report contract.",
+          "placement": "internal/stele/runner_integration_test.go"
+        }
+      ]
+    }
+  }
+}

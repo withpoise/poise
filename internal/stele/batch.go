@@ -39,9 +39,12 @@ type exactResult struct {
 
 // testBatch is the selected tests that share one test process: the tests of
 // one Go package with one set of build tags, or of one Node, Vitest, or
-// Playwright test file.
+// Playwright test file, or a configured entry and working directory.
 type testBatch struct {
 	runner string
+	// files is non-nil only for opted-in cwd batches.
+	files []batchFile
+	entry int
 	// path is the package directory or the test file, relative to the root.
 	path string
 	tags []string
@@ -78,6 +81,9 @@ type testBatch struct {
 
 // label names the batch in progress and in the human report.
 func (batch testBatch) label() string {
+	if batch.files != nil {
+		return batch.cwdLabel()
+	}
 	if len(batch.tags) == 0 {
 		return batch.path
 	}
@@ -166,6 +172,9 @@ func planTestBatches(root string, groups []testGroup) batchPlan {
 			indexes[key] = index
 			plan.batches = append(plan.batches, batch)
 		}
+		if found {
+			plan.batches[index].files = append(plan.batches[index].files, batch.files...)
+		}
 		plan.batches[index].groups = append(plan.batches[index].groups, group)
 		if batch.gradle != nil {
 			maps.Copy(plan.batches[index].gradle.tasks, batch.gradle.tasks)
@@ -174,10 +183,16 @@ func planTestBatches(root string, groups []testGroup) batchPlan {
 		// planned level, makes its batch exclusive.
 		plan.batches[index].exclusive = plan.batches[index].exclusive || endToEndEvidence(group.EvidenceIDs)
 	}
+	for index := range plan.batches {
+		plan.batches[index].sortFiles()
+	}
 	sort.Slice(plan.batches, func(i, j int) bool {
 		left, right := plan.batches[i], plan.batches[j]
 		if left.path != right.path {
 			return left.path < right.path
+		}
+		if left.files != nil || right.files != nil {
+			return left.key < right.key
 		}
 		return strings.Join(left.tags, ",") < strings.Join(right.tags, ",")
 	})
@@ -695,7 +710,7 @@ func executeBatch(batch testBatch, executions *batchExecutions, reporter groupRe
 	stopWatching := watchBatch(reporter, label)
 	outcome := runCancellableBatch(reporter.cancel, batch, func(name string, result exactResult) {
 		for _, group := range batch.groups {
-			if group.Key.Selector == name {
+			if batch.resultName(group.Key) == name {
 				record(group, result)
 			}
 		}
@@ -708,7 +723,7 @@ func executeBatch(batch testBatch, executions *batchExecutions, reporter groupRe
 			unreported = append(unreported, group)
 			continue
 		}
-		if attachments := outcome.attachments[group.Key.Selector]; len(attachments) > 0 {
+		if attachments := outcome.attachments[batch.resultName(group.Key)]; len(attachments) > 0 {
 			execution.Attachments = attachments
 			executions.set(group.Key, execution)
 		}
@@ -719,7 +734,7 @@ func executeBatch(batch testBatch, executions *batchExecutions, reporter groupRe
 	}
 	reporter.batchEnded(event)
 	for _, group := range unreported {
-		record(group, outcome.resultOf(group.Key.Selector))
+		record(group, outcome.resultOf(batch.resultName(group.Key)))
 	}
 	return event
 }

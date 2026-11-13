@@ -1,34 +1,65 @@
-# Host validation: Stele repository owner migration
+# Host validation for issue #172
 
-Branch: `codex/stele-build-owner`. jensvs authorized adding only the `codex` branch prefix, normal-hook commit, pushing this branch only, and opening a PR against `stele-build/stele:main` on 2026-11-09 15:30 Europe/Brussels, as relayed by Stele PM. No other naming rules were changed; no hook bypass is authorized.
+Run in a normal interactive zsh on the Mac mini. `NODE_AUTH_TOKEN`, a classic
+token with `read:packages`, is loaded by `~/.zshrc`; do not print or store it.
 
-## Approval
+```sh
+cd ~/Projects/stele/worktrees/stele-validate-batch-172
+export MISE_GO_VERSION=1.24.13 MISE_GOLANGCI_LINT_VERSION=2.13.2
+git branch --show-current
+npm ci
+npm run lint
+npm run docs:build
+npm run verify:self
+npm run check:changes
+npm run stele -- validate --change runner-cwd-batching
+```
 
-The user relayed jensvs's explicit approval from 2026-11-09 15:19 Europe/Brussels: “yes start with that”, and authorized recording it. Stele recorded the two unit evidence entries for `stele-build-owner` with `--confirmed-in-chat --by jensvs`. The existing private-distribution packed-manifest scenario changed only its repository owner; its e2e level and rationale were retained and its approval was refreshed through Stele with the same supplied authorization. Previous approval-log entries were preserved. No implementation-review or archive approval was recorded.
+`check:changes` and change validation require jensvs to record the OpenSpec
+approvals in Codex Desktop. This implementation intentionally runs no approval
+command and creates no approval log. Optional real Playwright coverage requires
+`STELE_PLAYWRIGHT_BIN`; the normal gate runs the report-replay stand-in.
 
-## Commands and results
+The initial child `gh` invocation did not inherit the interactive organization
+wrapper. Its exact archive was copied from the local `stele-build-owner`
+worktree cache. `npm run languages:stage` verified its committed SHA-256, manifest,
+and every adapter file before staging it; no pin or authentication configuration
+was changed. The interactive wrapper now selects `svc-c` for `stele-build`; child
+release commands can receive that existing scoped token through
+`STELE_RELEASE_TOKEN` without printing or storing its value.
 
-All validation ran through interactive `zsh -ic` with `MISE_GO_VERSION=1.24.13` and `MISE_GOLANGCI_LINT_VERSION=2.13.2`.
+After the checks, commit locally with hooks if a commit is still needed:
 
-- `npm ci`: passed. npm reported 22 dependency vulnerabilities (6 low, 13 moderate, 3 high); no dependency changes were made.
-- Fresh pinned language release download from `stele-build/stele-languages` through the interactive GitHub wrapper, then `npm run languages:stage`: passed, including pinned integrity verification. The initial child-gh download failed authentication; the wrapper provided the configured organization access without changing credentials or authentication configuration.
-- `npm run verify`: passed before and after the authorized `codex` prefix addition. Go core race-enabled coverage was exactly 100% (24,324/24,324 statements); lint, formatting, vet, TypeScript checking and 100% type coverage, native build, Node tests and packed-package integration tests passed.
-- `npm run docs:build`: passed.
-- `openspec validate stele-build-owner --strict`: passed.
-- Proposal verification for `stele-build-owner`, `language-adapter-linkage` and the refreshed `private-distribution`: passed.
-- `npm run stele -- validate --change stele-build-owner`: passed, both selected unit entries passed.
-- `npm run verify:self`: final run passed, 551/551 selected tests (550 current passing results reused). The initial run failed one release-only test because it skipped without renderer inputs; the final run supplied the pinned verified renderer archive and embedding flags used by CI.
-- `npm run check:changes`: passed all 43 active changes, with the pinned renderer checkout/browser harness and CI renderer flags enabled.
-- `git diff --check`: passed. Pin versions, asset digests and manifest data are unchanged; npm lockfile, scope and registry settings are unchanged. The only retained old moved-repository reference is in an immutable historical approval snapshot.
-- The initial branch-convention check rejected `codex/stele-build-owner`. After jensvs authorized the prefix addition, the branch passed; negative checks retain rejection of unknown prefixes and malformed branch names. Commit-message conventions are unchanged.
+```sh
+git status --short
+git diff --cached --check
+git commit -m 'feat(runners): batch selected test files by working directory (#172)'
+```
 
-The checkout had no HOST-VALIDATION.md initially. The host handoffs in the adjacent adapter-discovery and android-instrumented worktrees were read; their relevant full-gate, docs, strict OpenSpec and Stele validation checks were covered above. Their branch-specific amend instructions were not applied to this branch.
+The pre-commit hook runs `npm test`; together with `npm run lint` this is the
+`npm run verify` gate. Never bypass hooks. Do not push or open a PR.
 
-Logs are under `/tmp/stele-build-owner-*.log`; the verified renderer asset and source harness are also under `/tmp`, outside this checkout. No generated build or evidence output is staged for commit.
+## Results during implementation
 
-## Follow-ups
-
-- jensvs: review publishing and package-visibility access from the new organization repository to the existing user-owned GitHub Packages. `release.yml` publishing authentication still uses `GITHUB_TOKEN` unchanged.
-- Review the pre-existing npm dependency audit findings separately.
-
-Only a normal-hook commit, push of `codex/stele-build-owner`, and PR against `main` are authorized. No merge, tag, release or publication is authorized.
+- Rebased `feat/validate-batch-172` onto `origin/main` at `debe572`.
+- `npm ci`, lint, Go vet, TypeScript checking, 100% TypeScript type coverage,
+  native build, docs build, and focused race-enabled runner tests passed.
+- Local change validation: all 27 selected evidence tests passed; strict
+  OpenSpec validation and linkage passed. Its remaining verdict is
+  `PLAN_UNAPPROVED` for 27 entries, deliberately left for jensvs.
+- The initial coverage and build attempts hit host disk exhaustion. They were
+  retried after free space recovered. That coverage attempt still contained
+  fixture failures from the earlier disk exhaustion; the normal commit hook
+  runs the full gate again. No unrelated caches or worktrees were deleted.
+- Initial `verify:self`: 491/551 passed. Early failures occurred during disk
+  exhaustion; two affected core tests passed on direct rerun. The installed
+  renderer test needs CI's release inputs and embedding flags. The release
+  archive used to diagnose that prerequisite was independently verified against
+  `internal/stele/review-ui.pin.json`.
+- Initial `check:changes` stopped at the unrelated `advisory-assessment` CLI
+  test. That exact Node test passed on direct rerun. No unrelated code was
+  changed to alter those gate results.
+- `npm run test:node`: 68 passed, 2 release-only skips, 0 failures.
+- The final local commit is guarded by the normal pre-commit `npm test` hook;
+  the commit is not created if any part of that gate fails.
+- `npm run test:package`: passed with the race detector (207 seconds).
