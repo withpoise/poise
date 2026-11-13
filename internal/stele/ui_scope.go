@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -166,6 +167,10 @@ func loadUIModel(input uiLoadInput) (*uiModel, error) {
 		loaded := &uiLoadedPlan{path: path, source: repositoryPath(input.root, path)}
 		var findings []Diagnostic
 		loaded.plan, findings = parseUIPlan(content, loaded.source)
+		findings = selectUIPlan(input, loaded, findings)
+		if len(input.scope.paths) > 0 && len(loaded.plan.Scopes) == 0 && len(findings) == 0 {
+			continue
+		}
 		model.diagnostics = append(model.diagnostics, findings...)
 		model.plans = append(model.plans, loaded)
 		model.addScopes(input, loaded)
@@ -197,6 +202,31 @@ func loadUIModel(input uiLoadInput) (*uiModel, error) {
 	}
 	model.implementation = append(model.implementation, trackedMediaDiagnostics(repo, input.root, model)...)
 	return model, nil
+}
+
+// selectUIPlan keeps shared UI scopes when any of their behavior is selected.
+func selectUIPlan(input uiLoadInput, loaded *uiLoadedPlan, findings []Diagnostic) []Diagnostic {
+	if len(input.scope.paths) > 0 {
+		selected := knownIdentities(input.parsed)
+		excluded := map[string]bool{}
+		loaded.plan.Scopes = slices.DeleteFunc(loaded.plan.Scopes, func(scope UiScope) bool {
+			links := scope.linkedBehavior()
+			unrelated := len(links) > 0
+			for _, id := range links {
+				if selected[id] || !input.declared[id] {
+					unrelated = false
+				}
+			}
+			if unrelated {
+				excluded[scope.ID] = true
+			}
+			return unrelated
+		})
+		findings = slices.DeleteFunc(findings, func(d Diagnostic) bool {
+			return d.IdentityID != nil && excluded[*d.IdentityID]
+		})
+	}
+	return findings
 }
 
 // addScopes validates a plan's scopes against the scope and adds the valid
@@ -250,6 +280,11 @@ func (model *uiModel) loadScope(input uiLoadInput, state *uiScopeState, results 
 	}
 	model.loadInventories(input, state)
 	texts := behaviorTexts(input.parsed)
+	if len(input.scope.paths) > 0 {
+		all := input.scope
+		all.paths, all.specFiles = nil, nil
+		texts = identityTexts(input.scope.files(), input.root, all.spec().SpecFiles(input.root, all))
+	}
 	state.mapping = uiMappingDigest(state.scope, texts, inventoryDigestOf(state.current))
 	state.approval = uiApprovalState(state)
 	if state.selected {
@@ -353,6 +388,9 @@ func uiLinkDiagnostics(input uiLoadInput, state *uiScopeState) []Diagnostic {
 	targeted := false
 	for _, id := range scope.linkedBehavior() {
 		targets, known := lookup[id]
+		if len(input.scope.paths) > 0 && !known && input.declared[id] {
+			continue
+		}
 		removed, isRemoved := input.removed[id]
 		switch {
 		case isRemoved:
@@ -372,6 +410,10 @@ func uiLinkDiagnostics(input uiLoadInput, state *uiScopeState) []Diagnostic {
 		}
 	}
 	for _, id := range scope.Links.BehaviorEvidence {
+		if len(input.scope.paths) > 0 && !knownIdentities(input.parsed)[pathBehaviorID(id)] &&
+			input.declared[pathBehaviorID(id)] {
+			continue
+		}
 		if !plannedEvidenceID(input.plan, id) {
 			diagnostics = append(diagnostics, report("UI_PLAN_UNKNOWN_ID",
 				fmt.Sprintf("UI scope %s links to behavioral evidence %s, which the linkage plan does not list.",

@@ -168,6 +168,9 @@ func resolveSpecLinks(root string, scope verificationScope, parsed *ParsedSpecs)
 			resolver.view[requirement.ID] = linkEnd(scope, scopeID, requirement)
 		}
 	}
+	if scope.currentSpecs && len(scope.paths) > 0 {
+		resolver.loadCurrent()
+	}
 	if !scope.currentSpecs {
 		resolver.loadCurrent()
 		resolver.changes = loadChangeGraph(root, scope)
@@ -216,6 +219,7 @@ type linkResolver struct {
 func (resolver *linkResolver) loadCurrent() {
 	specs := resolver.scope
 	specs.currentSpecs, specs.changeID = true, ""
+	specs.paths, specs.specFiles = nil, nil
 	backend := resolver.scope.spec()
 	current, _ := parseCurrentSpecs(resolver.scope.files(), resolver.root, backend.SpecFiles(resolver.root, specs))
 	resolver.current = current.Requirements

@@ -152,6 +152,7 @@ func runScopeTests(request testRequest) (testRun, error) {
 	if err != nil {
 		return testRun{}, err
 	}
+	parsed = pathTargetSpecs(request.scope, parsed)
 	anchors, err := scanScenarioAnchors(root)
 	if err != nil {
 		return testRun{}, err
@@ -162,7 +163,9 @@ func runScopeTests(request testRequest) (testRun, error) {
 	}
 	scopeTests := selectScenarioTests(parsed, anchors)
 	groups := groupScenarioTests(scopeTests)
-	run := testRun{targeted: len(request.selections) > 0 || request.scope.selected.active()}
+	run := testRun{
+		targeted: len(request.selections) > 0 || request.scope.selected.active() || len(request.scope.paths) > 0,
+	}
 	selectedGroups := groups
 	if run.targeted {
 		if selectedGroups, err = selectedTestGroups(request, parsed, scopeTests, groups); err != nil {
@@ -179,7 +182,6 @@ func runScopeTests(request testRequest) (testRun, error) {
 	}
 	inputDigest := inputs.repositorySet().Digest
 	toRun, kept := keepCurrent(request, selectedGroups, recorded, observer)
-	run.kept = len(kept)
 	ran, incomplete := executeCancellableGroups(request.cancel, root, toRun, inputDigest, observer, parsed,
 		request.jobs)
 	if request.cancel != nil && request.cancel.Err() != nil {
@@ -193,11 +195,14 @@ func runScopeTests(request testRequest) (testRun, error) {
 		digestAttachments(root, ran)
 	}
 	executions := mergeKept(selectedGroups, ran, kept)
-	run.parsed, run.incomplete = parsed, incomplete
+	run.kept, run.parsed, run.incomplete = len(kept), parsed, incomplete
 	if run.targeted {
 		run.selected = executions
 	}
 	run.evidence.LanguageAdapters = adapters
+	if len(request.scope.paths) > 0 {
+		groups = selectedGroups
+	}
 	run, err = storeRun(request, inputs, run, groups, executions, recorded)
 	if err == nil && request.evidencePath != "" {
 		run.storage = uploadRecorded(root, request.evidencePath, request.scope.storage,
@@ -869,4 +874,20 @@ func pointerValue(value *string) string {
 
 func stringPointer(value string) *string {
 	return &value
+}
+
+// pathTargetSpecs restricts scenario outcomes to the selected path/target intersection.
+func pathTargetSpecs(scope verificationScope, parsed ParsedSpecs) ParsedSpecs {
+	if len(scope.paths) > 0 && scope.selected.active() {
+		parsed.Requirements = slices.DeleteFunc(parsed.Requirements, func(req Requirement) bool {
+			return !scope.selected.appliesTo(req.Targeted, req.Targets)
+		})
+		for i := range parsed.Requirements {
+			req := &parsed.Requirements[i]
+			req.Scenarios = slices.DeleteFunc(req.Scenarios, func(scn Scenario) bool {
+				return !scope.selected.appliesTo(scn.Targeted, scn.Targets)
+			})
+		}
+	}
+	return parsed
 }

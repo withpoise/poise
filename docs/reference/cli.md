@@ -11,7 +11,7 @@ stele annotate [--change ID | --specs | --all] [--check] [--root PATH] [--json]
 stele check [--change ID | --specs | --all] [--root PATH] [--report-file PATH] [--evidence-file PATH] [--json] [--strict-versions] [SUMMARY] [OUTPUT]
 stele verify [--stage proposal|implementation] [--change ID | --specs | --all] [--root PATH] [--report-file PATH] [--json] [--strict-versions] [SUMMARY] [OUTPUT]
 stele test [targets...] [--change ID | --specs | --all] [--root PATH] [--evidence-file PATH] [--json] [OUTPUT]
-stele validate [--change ID | --specs | --all] [--root PATH] [--report-file PATH] [--evidence-file PATH] [--json] [--strict-versions] [SUMMARY] [OUTPUT]
+stele validate [--change ID | --specs [--path PATH]... | --all] [--root PATH] [--report-file PATH] [--evidence-file PATH] [--json] [--strict-versions] [SUMMARY] [OUTPUT]
 stele index [--change ID | --specs | --all] [--root PATH] [--output-file PATH] [--json]
 stele review [--change ID | --specs] [--phase plan|implementation] [--path SPEC] [--requirement ID | --scenario ID] [--root PATH] [--output-file PATH] [--json]
 stele project [--outline | --capability ID...] [--root PATH] [--output-file PATH] [--json]
@@ -492,6 +492,18 @@ With [`artifactStorage`](#artifact-storage) configured, each attachment of an ex
 ## `stele validate`
 
 Runs OpenSpec strict validation, scenario tests, and implementation verification as one gate. Default outputs are `artifacts/test-results.json` and `artifacts/verification-report.json`; `--evidence-file` and `--report-file` choose others. The implementation verification uses the evidence of this run. Its JSON output has the same `verdicts` as the report.
+
+Use repeatable `--path` with explicit `--specs` to validate selected capabilities:
+
+```sh
+stele validate --specs --path domain/deals --path catalog
+```
+
+A capability folder is relative to `openspec/specs/` and includes every specification at or below it. Nested folders match on path segments, so `domain/deals` excludes `domain/deals-archive`. As in review, you can also pass an exact project-relative specification file or a contained absolute specification file. Trailing slashes are normalized. Repeated and overlapping paths select a union, running each linked test once; `--target` further narrows applicable evidence.
+
+Strict OpenSpec validation, execution, and verification cover only that selection. Human reports and Markdown/step summaries name the selected paths. Unrelated stored evidence is retained, current passing results can be reused, and `--force` reruns selected tests. Findings solely attributable to unselected capabilities are excluded; fatal shared-input failures remain fatal.
+
+Every path must match. Empty, unknown, or outside-project paths exit with `2` before gate stages or output writes, even when another supplied path is valid. `--path` cannot be combined with `--change` or `--all`, or used without explicit `--specs`. Without `--path`, output and behavior are unchanged.
 
 The fast stages run first: OpenSpec strict validation, then a check of the specifications, plan approval, and linkage without evidence, whose result appears in the progress output, so an unapproved plan shows before the tests start. The tests run next, and the final verification uses their evidence. The files written and the exit code do not depend on this order. The report lists warnings as well as errors.
 

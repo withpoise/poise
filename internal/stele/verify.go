@@ -179,14 +179,16 @@ func verifyScope(request verifyRequest) (Report, error) {
 // verifyInput is everything one scope's verification reads, loaded from the
 // repository files, so the check itself does no I/O.
 type verifyInput struct {
-	linkage     linkageValidationInput
-	root        string
-	changeID    string
-	inputDigest string
-	evidence    *Evidence
-	freshness   inputFreshness
-	revision    string
-	dirty       bool
+	pathSelected map[string]bool
+	pathDeclared map[string]bool
+	linkage      linkageValidationInput
+	root         string
+	changeID     string
+	inputDigest  string
+	evidence     *Evidence
+	freshness    inputFreshness
+	revision     string
+	dirty        bool
 	// ui is the scope's UI verification, nil without a UI plan.
 	ui *uiModel
 }
@@ -266,6 +268,7 @@ func loadSharedVerifyInput(root string, scope verificationScope, saved repoFiles
 
 // scopeVerifyInput reads one scope's specifications, removed behavior, and
 // plan, and combines them with the shared input.
+// @implements req.verificationscope.2739c432dc09
 func scopeVerifyInput(root string, scope verificationScope, mode string, shared sharedVerifyInput) (verifyInput,
 	error,
 ) {
@@ -287,7 +290,15 @@ func scopeVerifyInput(root string, scope verificationScope, mode string, shared 
 	if err != nil {
 		return verifyInput{}, err
 	}
+	var selected map[string]bool
+	if len(scope.paths) > 0 {
+		selected, err = scope.pathIdentities(root)
+		if err != nil {
+			return verifyInput{}, err
+		}
+	}
 	return verifyInput{
+		pathSelected: selected, pathDeclared: shared.declared,
 		ui: ui,
 		linkage: linkageValidationInput{
 			Mode:           mode,
@@ -319,6 +330,9 @@ func verifyLoaded(input verifyInput) Report {
 		sort.Slice(diagnostics, func(i, j int) bool {
 			return diagnosticKey(diagnostics[i]) < diagnosticKey(diagnostics[j])
 		})
+	}
+	if input.pathSelected != nil {
+		diagnostics = pathDiagnostics(diagnostics, input.pathDeclared, input.pathSelected)
 	}
 	return buildReport(reportBuildInput{
 		UI:          input.ui,

@@ -1,0 +1,302 @@
+{
+  "schemaVersion": 2,
+  "changeId": "validate-capability-paths",
+  "scenarios": {
+    "scn.prsummary.a3cc3880bf88": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.a3cc3880bf88.unit",
+          "level": "unit",
+          "rationale": "Separate Markdown and step-summary sinks capture the exact selected labels and behavior counts, including unchanged no-path fixtures.",
+          "placement": "internal/stele/summary_test.go and summary_markdown_test.go"
+        }
+      ]
+    },
+    "scn.terminalreport.3a79dfa215cc": {
+      "evidence": [
+        {
+          "id": "scn.terminalreport.3a79dfa215cc.unit",
+          "level": "unit",
+          "rationale": "Render equivalent selections with fixed report inputs and compare exact labels, order, deduplication, and target text.",
+          "placement": "internal/stele/report_test.go"
+        }
+      ]
+    },
+    "scn.terminalreport.8aef26ab4208": {
+      "evidence": [
+        {
+          "id": "scn.terminalreport.8aef26ab4208.unit",
+          "level": "unit",
+          "rationale": "A failed selected-evidence report exposes generated commands directly; assertions ensure path flags appear only on supported validation commands.",
+          "placement": "internal/stele/report_test.go"
+        }
+      ]
+    },
+    "scn.validate.47ad81710237": {
+      "evidence": [
+        {
+          "id": "scn.validate.47ad81710237.unit",
+          "level": "unit",
+          "rationale": "An in-process CLI fixture can prove the complete scope handoff with a strict-validation spy and real selected test execution; a failing unrelated test detects accidental selection.",
+          "placement": "internal/stele/validate_paths_test.go, beside existing validation CLI fixtures"
+        }
+      ]
+    },
+    "scn.validate.e010bae03bd4": {
+      "evidence": [
+        {
+          "id": "scn.validate.e010bae03bd4.unit",
+          "level": "unit",
+          "rationale": "Temporary specification trees prove recursive inventory selection and the scope passed to all stages without an outside service.",
+          "placement": "internal/stele/validate_paths_test.go"
+        }
+      ]
+    },
+    "scn.validate.599034c2c47f": {
+      "evidence": [
+        {
+          "id": "scn.validate.599034c2c47f.unit",
+          "level": "unit",
+          "rationale": "Sibling and prefix-collision fixtures expose incorrect string-prefix matching in process.",
+          "placement": "internal/stele/validate_paths_test.go and review_folders_test.go"
+        }
+      ]
+    },
+    "scn.validate.ee6962bb8bdf": {
+      "evidence": [
+        {
+          "id": "scn.validate.ee6962bb8bdf.unit",
+          "level": "unit",
+          "rationale": "An instrumented fixture runner counts shared-test invocations and compares the selected union; no external system is needed.",
+          "placement": "internal/stele/validate_paths_test.go"
+        }
+      ]
+    },
+    "scn.validate.9b695e1e3d9c": {
+      "evidence": [
+        {
+          "id": "scn.validate.9b695e1e3d9c.unit",
+          "level": "unit",
+          "rationale": "Temporary paths and direct helper/CLI calls prove lexical normalization, exact-file selection, and parity with review.",
+          "placement": "internal/stele/validate_paths_test.go and review_folders_test.go"
+        }
+      ]
+    },
+    "scn.validate.0dee33ed5365": {
+      "evidence": [
+        {
+          "id": "scn.validate.0dee33ed5365.unit",
+          "level": "unit",
+          "rationale": "Existing target fixtures can assert selected evidence IDs and untargeted behavior in process, exposing union-versus-intersection mistakes.",
+          "placement": "internal/stele/validate_paths_test.go, reusing target fixture helpers"
+        }
+      ]
+    },
+    "scn.validate.45083ae2883d": {
+      "evidence": [
+        {
+          "id": "scn.validate.45083ae2883d.unit",
+          "level": "unit",
+          "rationale": "Stage and writer spies prove exit code 2, the offending path, and absence of downstream work or output writes.",
+          "placement": "internal/stele/validate_paths_test.go"
+        }
+      ]
+    },
+    "scn.validate.5e4f7ab0db0e": {
+      "evidence": [
+        {
+          "id": "scn.validate.5e4f7ab0db0e.unit",
+          "level": "unit",
+          "rationale": "Table-driven CLI fixtures cover valid-plus-unknown, empty, relative traversal, and outside absolute paths while stage spies detect premature execution.",
+          "placement": "internal/stele/validate_paths_test.go"
+        }
+      ]
+    },
+    "scn.validate.f96303658ddc": {
+      "evidence": [
+        {
+          "id": "scn.validate.f96303658ddc.unit",
+          "level": "unit",
+          "rationale": "Parser and routing spies expose invalid combinations before all-scope dispatch or configured default-change resolution.",
+          "placement": "internal/stele/validate_paths_test.go"
+        }
+      ]
+    },
+    "scn.validate.1647c2b31e0b": {
+      "evidence": [
+        {
+          "id": "scn.validate.1647c2b31e0b.unit",
+          "level": "unit",
+          "rationale": "Fixed clocks and deterministic CLI fixtures compare existing no-path output bytes, strict arguments, machine schemas, and scope dispatch directly.",
+          "placement": "internal/stele/cli_test.go and report_test.go, extending existing fixtures"
+        }
+      ]
+    },
+    "scn.validate.321fd074c488": {
+      "evidence": [
+        {
+          "id": "scn.validate.321fd074c488.unit",
+          "level": "unit",
+          "rationale": "Stored execution/input-set fixtures and invocation counters prove reuse and forced reruns without an outside tool contract.",
+          "placement": "internal/stele/validate_paths_test.go and runner tests"
+        }
+      ]
+    },
+    "scn.validate.43eba3a7e6a9": {
+      "evidence": [
+        {
+          "id": "scn.validate.43eba3a7e6a9.integration",
+          "level": "integration",
+          "rationale": "Only the real pinned OpenSpec 1.13.0 CLI can prove nested capability IDs, the spec discriminator, and selected/unselected malformed-spec behavior.",
+          "placement": "internal/stele/scope_test.go, beside TestRunOpenSpecValidatesCurrentSpecs"
+        }
+      ]
+    },
+    "scn.verificationscope.8b577e9712e7": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.8b577e9712e7.unit",
+          "level": "unit",
+          "rationale": "Archived evidence and resolved anchors prove that the default current-specification scope still uses its archived plan. In-process fixture verification is the lowest convincing level.",
+          "placement": "internal/stele/scope_test.go, extend the existing scenario test"
+        },
+        {
+          "id": "scn.verificationscope.8b577e9712e7.e2e",
+          "level": "e2e",
+          "rationale": "Preserve the existing installed-CLI proof of current archived behavior alongside the in-process scope regression; only the executable boundary proves packaging and command dispatch.",
+          "placement": "tests/cli.test.mts, the existing current-specification CLI test"
+        }
+      ]
+    },
+    "scn.verificationscope.70c3ee060846": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.70c3ee060846.unit",
+          "level": "unit",
+          "rationale": "Competing archived entries expose incorrect archive ordering without an outside dependency. In-process fixture verification is the lowest convincing level.",
+          "placement": "internal/stele/scope_test.go, extend the existing scenario test"
+        }
+      ]
+    },
+    "scn.verificationscope.4ad1b478a310": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.4ad1b478a310.unit",
+          "level": "unit",
+          "rationale": "Same-day archived wording fixtures expose a regression from text-aware winner selection to simple lexical order. In-process fixture verification is the lowest convincing level.",
+          "placement": "internal/stele/scope_test.go, extend the existing scenario test"
+        }
+      ]
+    },
+    "scn.verificationscope.1c6a44335f91": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.1c6a44335f91.unit",
+          "level": "unit",
+          "rationale": "Same-day conflicting plan fixtures prove the warning and deterministic fallback winner. In-process fixture verification is the lowest convincing level.",
+          "placement": "internal/stele/scope_test.go, extend the existing scenario test"
+        }
+      ]
+    },
+    "scn.verificationscope.f8ab6e2e1812": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.f8ab6e2e1812.integration",
+          "level": "integration",
+          "rationale": "The existing real bundled-OpenSpec fixture proves the unfiltered strict-validation branch still accepts valid and rejects malformed specifications.",
+          "placement": "internal/stele/scope_test.go, TestRunOpenSpecValidatesCurrentSpecs"
+        }
+      ]
+    },
+    "scn.verificationscope.79a83cf82aba": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.79a83cf82aba.unit",
+          "level": "unit",
+          "rationale": "Parser calls prove specs/change conflicts still exit with code 2 before routing. In-process fixture verification is the lowest convincing level.",
+          "placement": "internal/stele/scope_test.go, extend the existing scenario test"
+        }
+      ]
+    },
+    "scn.verificationscope.ee5d7b261d62": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.ee5d7b261d62.unit",
+          "level": "unit",
+          "rationale": "Known declarations in another change prove global identity knowledge still suppresses unrelated anchor findings. In-process fixture verification is the lowest convincing level.",
+          "placement": "internal/stele/scope_test.go, extend the existing scenario test"
+        }
+      ]
+    },
+    "scn.verificationscope.101e06b07f39": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.101e06b07f39.unit",
+          "level": "unit",
+          "rationale": "An undeclared-anchor fixture proves global integrity findings are not silently discarded without attribution. In-process fixture verification is the lowest convincing level.",
+          "placement": "internal/stele/scope_test.go, extend the existing scenario test"
+        }
+      ]
+    },
+    "scn.verificationscope.9c3ef2025b56": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.9c3ef2025b56.unit",
+          "level": "unit",
+          "rationale": "An archived removal fixture proves the existing unfiltered retired-anchor error remains intact. In-process fixture verification is the lowest convincing level.",
+          "placement": "internal/stele/scope_test.go, extend the existing scenario test"
+        }
+      ]
+    },
+    "scn.verificationscope.c282bdd1100c": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.c282bdd1100c.unit",
+          "level": "unit",
+          "rationale": "Broken unrelated archive entries, source references, and UI scopes beside valid selected evidence expose diagnostic leakage in process.",
+          "placement": "internal/stele/validate_paths_test.go with scope, source, and UI fixture helpers"
+        }
+      ]
+    },
+    "scn.verificationscope.f6b2bbf5958b": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.f6b2bbf5958b.unit",
+          "level": "unit",
+          "rationale": "Archived delta fixtures map removed identities to capability paths and distinguish selected removal errors from unrelated anchors.",
+          "placement": "internal/stele/validate_paths_test.go and removed behavior tests"
+        }
+      ]
+    },
+    "scn.verificationscope.8456ce4cfc55": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.8456ce4cfc55.unit",
+          "level": "unit",
+          "rationale": "Unreadable declaration and malformed required shared-data fixtures prove that isolation does not suppress fatal input failures.",
+          "placement": "internal/stele/validate_paths_test.go"
+        }
+      ]
+    },
+    "scn.verificationscope.4f6060d706b7": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.4f6060d706b7.unit",
+          "level": "unit",
+          "rationale": "Cross-capability links and a UI plan presenting both scopes prove readable references and relevant shared UI checks without executing unrelated tests.",
+          "placement": "internal/stele/validate_paths_test.go with spec-link and UI fixture helpers"
+        }
+      ]
+    },
+    "scn.verificationscope.312ebd0e221a": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.312ebd0e221a.unit",
+          "level": "unit",
+          "rationale": "Two scoped fixture runs against one evidence file can assert retained executions/input sets, stale inputs, and a verdict independent of unrelated failures.",
+          "placement": "internal/stele/validate_paths_test.go and runner evidence tests"
+        }
+      ]
+    }
+  }
+}

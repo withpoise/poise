@@ -32,3 +32,35 @@ Logs are under `/tmp/stele-build-owner-*.log`; the verified renderer asset and s
 - Review the pre-existing npm dependency audit findings separately.
 
 Only a normal-hook commit, push of `codex/stele-build-owner`, and PR against `main` are authorized. No merge, tag, release or publication is authorized.
+
+---
+
+# Issue #173 host validation
+
+Worktree: `/Users/m1/Projects/stele/worktrees/stele-validate-path-173`
+Branch: `feat/validate-path-173`
+
+Run from a normal interactive zsh on the Mac mini:
+
+```sh
+cd /Users/m1/Projects/stele/worktrees/stele-validate-path-173
+export MISE_GO_VERSION=1.24.13 MISE_GOLANGCI_LINT_VERSION=2.13.2
+npm ci
+npm run lint
+npm run docs:build
+git commit -m 'feat(validate): select current capabilities with --path'
+```
+
+`npm ci` needs the existing `NODE_AUTH_TOKEN` from `~/.zshrc` (classic `read:packages`). The commit's pre-commit hook runs `npm test`; lint plus that hook completes `npm run verify`. Never bypass hooks. Do not push.
+
+Additional Stele gates after jensvs records the OpenSpec approvals in Codex Desktop:
+
+```sh
+npm run verify:self
+npm run check:changes
+npm run stele -- check --change validate-capability-paths
+```
+
+No approval command or approval-log entry is part of this implementation. The unapproved draft evidence plan intentionally prevents a clean change gate until jensvs takes over.
+
+Implementation validation: focused path-selection tests, real bundled OpenSpec integration, native build, and docs build passed. Full verification attempts encountered transient disk exhaustion while other Mac checks were running; check the final thread summary for the latest hook result.
