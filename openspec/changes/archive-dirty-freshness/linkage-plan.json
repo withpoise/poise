@@ -8,7 +8,15 @@
           "id": "scn.execution.5865df450ce3.integration",
           "level": "integration",
           "rationale": "Real Git status and fixture runner prove revision provenance.",
-          "placement": "internal/stele/runner_test.go, beside existing Go regression tests"
+          "placement": "internal/stele/runner_test.go, beside existing Go regression tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-11-13",
+            "digest": "sha256:83bddb3b841001d9c1b5eddccaa30718dbb750c2ff9b54a64a9a649c6781a7d5",
+            "via": "agent-confirmed",
+            "revision": "d3b1d01b6a8186550c76752186bb2b54b0c86230",
+            "decision": "sha256:e505208bd66419e47c3fef10f18647ef6d5009766d870c9c4cc1c6ab5a3b86f6"
+          }
         }
       ]
     },
@@ -18,7 +26,15 @@
           "id": "scn.execution.a7d508e9a6ea.integration",
           "level": "integration",
           "rationale": "Real Git and composed reviews prove recorded-source precedence and archive blockers.",
-          "placement": "internal/stele/review_test.go, beside existing Go regression tests"
+          "placement": "internal/stele/review_test.go, beside existing Go regression tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-11-13",
+            "digest": "sha256:13018e038d694ce10fd3f2c9cbefeaae63cfbaf934124708c75662cf68360ec5",
+            "via": "agent-confirmed",
+            "revision": "d3b1d01b6a8186550c76752186bb2b54b0c86230",
+            "decision": "sha256:e505208bd66419e47c3fef10f18647ef6d5009766d870c9c4cc1c6ab5a3b86f6"
+          }
         }
       ]
     },
@@ -28,7 +44,15 @@
           "id": "scn.execution.b0799a623b03.unit",
           "level": "unit",
           "rationale": "Direct sourceRun calls isolate legacy and revisionless fallbacks.",
-          "placement": "internal/stele/archive_freshness_test.go, beside existing Go regression tests"
+          "placement": "internal/stele/archive_freshness_test.go, beside existing Go regression tests",
+          "approval": {
+            "approver": "jensvansteen",
+            "date": "2026-11-13",
+            "digest": "sha256:fed9a82a6cf0492d70a14d276179bf108ebd5941b04554b9538c3ee17d477308",
+            "via": "agent-confirmed",
+            "revision": "d3b1d01b6a8186550c76752186bb2b54b0c86230",
+            "decision": "sha256:e505208bd66419e47c3fef10f18647ef6d5009766d870c9c4cc1c6ab5a3b86f6"
+          }
         }
       ]
     }
