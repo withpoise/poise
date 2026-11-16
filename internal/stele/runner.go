@@ -185,7 +185,10 @@ func runScopeTests(request testRequest) (testRun, error) {
 	if request.cancel != nil && request.cancel.Err() != nil {
 		return testRun{}, errRunCancelled
 	}
-	revision, _ := gitState(root)
+	revision, dirty := gitStateWithUntracked(diskFiles{}, root, "no")
+	if dirty {
+		revision = "uncommitted"
+	}
 	for index := range ran {
 		recorded.stamp(&ran[index], revision)
 	}
@@ -712,7 +715,10 @@ func assembleEvidence(
 	freshness inputFreshness,
 ) Evidence {
 	scenarios := scenarioOutcomes(parsed, groups, executions, freshness)
-	revision, _ := gitState(root)
+	revision, dirty := gitStateWithUntracked(diskFiles{}, root, "no")
+	if dirty {
+		revision = "uncommitted"
+	}
 	return Evidence{
 		SchemaVersion:    evidenceSchemaVersion,
 		Runner:           "stele-go/exact-scenario",

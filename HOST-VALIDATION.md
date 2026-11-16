@@ -32,3 +32,34 @@ Logs are under `/tmp/stele-build-owner-*.log`; the verified renderer asset and s
 - Review the pre-existing npm dependency audit findings separately.
 
 Only a normal-hook commit, push of `codex/stele-build-owner`, and PR against `main` are authorized. No merge, tag, release or publication is authorized.
+
+---
+
+# Host validation
+
+Run from this worktree in interactive zsh. This session has unrestricted host access; these are also the commands for a maintainer rerun.
+
+```sh
+export MISE_GO_VERSION=1.24.13 MISE_GOLANGCI_LINT_VERSION=2.13.2
+npm ci
+npm run lint
+npm run verify
+npx openspec validate archive-dirty-freshness --strict
+# npm run verify includes the exact 100% core coverage and packed-package end-to-end gates.
+# Commit normally: the pre-commit hook runs npm test again.
+git commit -m "fix: compare archive evidence with recorded working-tree inputs"
+```
+
+Implementation review and plan approvals remain pending; no approval records may be written by this task. Do not push or publish.
+
+Archive freshness review findings:
+- `gitState` includes untracked files and excludes ignored files. The adapted patch uses tracked-only status for execution provenance; archive's all-path worktree policy is preserved.
+- Recorded input hashes take precedence over revision blobs, including rc.33 records with incorrect HEAD provenance. Legacy evidence keeps blob fallback. Empty revisions still serialize without a revision field.
+- Regressions cover clean/dirty run revisions, unrelated untracked/ignored output, changed/missing sources, legacy/revisionless comparison, and archive rejection. All three selected scenarios and linkage checks passed.
+- Stele validation intentionally remains blocked by three `PLAN_UNAPPROVED` entries. No approval command or approval-log write was performed.
+- Strict OpenSpec validation passed for this change and all 74 project items. Docs build passed.
+- The first full gate failed only in the existing two-second adapter timeout test (`TestConformanceStopsAnAdapterThatDoesNotAnswer`, empty JSON under heavy concurrent host load). That test passed on its isolated race-enabled retry; the full gate was rerun without modifying it.
+- The full retry reached 100% core coverage (24,336/24,336 statements) and a successful build. Two CLI compatibility snapshots then required the intended `unknown` to `unchanged` source comparison update and corresponding digest updates. Three fixture files changed; no revision field was added. The rerun CLI suite passed (68 passed, two release-only renderer checks skipped by the standard gate).
+- `npm ci` passed with the existing 22 dependency audit findings; dependencies were not changed. The pinned adapter archive was fetched with the configured interactive GitHub wrapper and checksum-verified by the build, without changing authentication.
+- `npm run test:package` passed after the snapshot updates. Together with the passing lint, formatting, vet, TypeScript checks, exact core coverage, build and CLI suite, all full-gate components passed. The normal commit hook reruns `npm test` on the final staged files.
+- No push, PR, approval or release is authorized by this task. Logs: `/tmp/stele-archive-*.log`.
