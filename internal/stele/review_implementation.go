@@ -19,6 +19,7 @@ import (
 // run's revision.
 type reviewRuns struct {
 	executions map[testGroupKey]TestExecution
+	inputSets  map[string]InputSet
 	// revision and latestInput are the revision and digest of the evidence
 	// file's latest run, for executions recorded before they carried their
 	// own revision.
@@ -46,6 +47,7 @@ func composeImplementationReview(context reviewContext) (ReviewSnapshotV1, error
 	var evidence Evidence
 	if readJSONFrom(context.files, filepath.Join(context.root, defaultEvidencePath), &evidence) {
 		runs.latestInput = evidence.InputDigest
+		runs.inputSets = setsByDigest(evidence.InputSets)
 		if evidence.TestedRevision != "uncommitted" {
 			runs.revision = evidence.TestedRevision
 		}
@@ -228,8 +230,9 @@ func reviewTestSummary(level string, location IndexLocation) string {
 // sourceRun is a test's last stored run and, as a separate fact, whether its
 // source changed since. The run's revision is known when the execution
 // records it, or, for evidence that does not, when it belongs to the
-// evidence file's latest run; only then is its source at that revision
-// known.
+// evidence file's latest run. Recorded input hashes describe the actual
+// source that ran; revision blobs are a fallback for older evidence.
+// @implements req.execution.f2b867fa79b8
 func (runs reviewRuns) sourceRun(location IndexLocation) *ReviewSourceRun {
 	execution, found := runs.executions[testGroupKey{Path: location.Path, Selector: pointerValue(location.Selector)}]
 	if !found {
@@ -239,10 +242,20 @@ func (runs reviewRuns) sourceRun(location IndexLocation) *ReviewSourceRun {
 		Outcome: execution.Outcome, Comparison: "unknown", Attachments: reviewAttachments(execution.Attachments),
 	}
 	revision := runs.revisionOf(execution)
+	run.Revision = revision
+	// The recorded input set describes the actual working tree that ran, even
+	// when it had uncommitted changes absent from the recorded Git revision.
+	if set, found := runs.inputSets[execution.InputDigest]; found {
+		if expected, found := set.Files[location.Path]; found {
+			current, err := runs.files.readFile(filepath.Join(runs.root, filepath.FromSlash(location.Path)))
+			matches := err == nil && strings.TrimPrefix(contentDigest(current), "sha256:") == expected
+			run.Comparison = choose(matches, "unchanged", "changed")
+			return run
+		}
+	}
 	if revision == "" {
 		return run
 	}
-	run.Revision = revision
 	if earlier, known := runs.atRevision[revision+"\x00"+location.Path]; known {
 		current, err := runs.files.readFile(filepath.Join(runs.root, filepath.FromSlash(location.Path)))
 		run.Comparison = choose(err == nil && bytes.Equal(current, earlier), "unchanged", "changed")

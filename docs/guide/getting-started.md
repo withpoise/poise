@@ -29,7 +29,7 @@ Stele is published privately to GitHub Packages, the npm registry of the `jensva
 //npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
 ```
 
-The token comes from the environment, never from the file: locally, export `NODE_AUTH_TOKEN` as a classic personal access token with the `read:packages` scope from an account that can read the packages; in GitHub Actions, the workflow's `GITHUB_TOKEN` with `packages: read`, for repositories granted access to the packages (see [Continuous integration](/guide/continuous-integration#github-actions)).
+The token comes from the environment, never from the file: locally, export `NODE_AUTH_TOKEN` as a classic personal access token with the `read:packages` scope from an account that can read the packages; in GitHub Actions, store that classic PAT as `STELE_PACKAGES_TOKEN` and pass it as `NODE_AUTH_TOKEN`; the `stele-build` repository's `GITHUB_TOKEN` cannot read the user-owned `@jensvansteen` packages (see [Continuous integration](/guide/continuous-integration#github-actions)).
 
 Then run the setup from the root of the project:
 

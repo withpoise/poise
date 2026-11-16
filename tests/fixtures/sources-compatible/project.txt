@@ -8,7 +8,7 @@
     "dirty": true,
     "inputDigest": "sha256:e39393f2534a3b2736b385738220cfd604b293252d791bdebb56d444e9738bf3"
   },
-  "digest": "sha256:381fc7417d92c90cb3b00bcbdd099d4a0f233b5249ebbef9b98b31959390be8b",
+  "digest": "sha256:432a2c775c7b45c6320f7d9673592829570fade31b5e7ff391f501f51fa49822",
   "selection": {},
   "capabilities": [
     {
@@ -87,7 +87,7 @@
                     "freshness": "current"
                   },
                   "sourceComparison": {
-                    "status": "unknown"
+                    "status": "unchanged"
                   },
                   "tests": [
                     {
@@ -98,7 +98,7 @@
                       "digest": "sha256:b5be7bc19e85ca525524ff80dbc70d4bc2583772614c791fac51f9bebe3ca739",
                       "run": {
                         "outcome": "passed",
-                        "comparison": "unknown"
+                        "comparison": "unchanged"
                       }
                     }
                   ],

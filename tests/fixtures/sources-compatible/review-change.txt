@@ -7,7 +7,7 @@
     "id": "todo-edit"
   },
   "selection": {},
-  "digest": "sha256:a6702153144a78e6e47e51a5833e76f2ab111352291471ff18a94fcdb0573e1f",
+  "digest": "sha256:2a61438b89f7136349b7f7016bd881daa6d16c22cd3b8719b8892a9b87bc28ce",
   "repository": {
     "dirty": true,
     "inputDigest": "sha256:5ae911f28104fc6a603fa716a1081557ed827c3ccc9c7dc6960008b43d1b968e"
@@ -101,7 +101,7 @@
                       "freshness": "current"
                     },
                     "sourceComparison": {
-                      "status": "unknown"
+                      "status": "unchanged"
                     },
                     "tests": [
                       {
@@ -112,7 +112,7 @@
                         "digest": "sha256:b5be7bc19e85ca525524ff80dbc70d4bc2583772614c791fac51f9bebe3ca739",
                         "run": {
                           "outcome": "passed",
-                          "comparison": "unknown"
+                          "comparison": "unchanged"
                         },
                         "excerpt": {
                           "availability": "available",
