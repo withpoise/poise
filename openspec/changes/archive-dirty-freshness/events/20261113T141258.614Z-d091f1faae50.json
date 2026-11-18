@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "20261113T141258.614Z-d091f1faae50",
+  "at": "2026-11-13T14:12:58.614Z",
+  "kind": "plan.approved",
+  "change": "archive-dirty-freshness",
+  "actor": {
+    "via": "agent-confirmed",
+    "name": "jensvansteen"
+  },
+  "digest": "sha256:5720aab8191fe609fdc2ac32c78c147c7297ac040c0a80ceab189144fab93404",
+  "revision": "d3b1d01b6a8186550c76752186bb2b54b0c86230",
+  "data": {
+    "decision": "sha256:e505208bd66419e47c3fef10f18647ef6d5009766d870c9c4cc1c6ab5a3b86f6",
+    "approved": [
+      "scn.execution.5865df450ce3.integration",
+      "scn.execution.a7d508e9a6ea.integration",
+      "scn.execution.b0799a623b03.unit"
+    ],
+    "startImplementation": false
+  }
+}

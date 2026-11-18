@@ -10,7 +10,7 @@ npx stele check --all
 
 ## GitHub Actions
 
-Stele is installed from GitHub Packages, so the repository needs the `.npmrc` from [Getting started](/guide/getting-started#set-up-a-project), and read access to the five Stele packages: an owner of the packages adds the repository under "Manage Actions access" in each package's settings, for `@jensvansteen/stele-spec` and its platform packages `@jensvansteen/stele-darwin-arm64`, `-darwin-x64`, `-linux-arm64`, and `-linux-x64`. The workflow's own `GITHUB_TOKEN` with `packages: read` then installs them.
+Stele is installed from GitHub Packages, so the repository needs the `.npmrc` from [Getting started](/guide/getting-started#set-up-a-project) and a classic PAT with `read:packages` and access to all five packages: `@jensvansteen/stele-spec` and its platform packages `@jensvansteen/stele-darwin-arm64`, `-darwin-x64`, `-linux-arm64`, and `-linux-x64`. Store that token in `STELE_PACKAGES_TOKEN` and supply it as `NODE_AUTH_TOKEN` for npm installs. The packages remain under the `jensvansteen` user even though the source repositories moved to `stele-build`; the organization repository's `GITHUB_TOKEN` does not provide that cross-owner package access. Stele's own release workflow uses a classic PAT with both `read:packages` and `write:packages`, also supplied as `GH_TOKEN` for package-visibility checks. See [release secrets](https://github.com/stele-build/stele/blob/main/CONTRIBUTING.md#releases) for the separate package and private-source tokens.
 
 Copy this workflow to `.github/workflows/stele.yml`:
 
@@ -51,7 +51,7 @@ jobs:
       # the token from NODE_AUTH_TOKEN.
       - run: npm ci
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.STELE_PACKAGES_TOKEN }}
       # Projects with browser e2e evidence, such as Playwright:
       # - uses: actions/cache@v6
       #   with:
@@ -155,7 +155,7 @@ Turn the step summary off with `--step-summary=never`. See [Pull request summary
           node-version: 24
       - run: npm ci
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.STELE_PACKAGES_TOKEN }}
       - uses: actions/download-artifact@v8
         with:
           name: stele-gate
