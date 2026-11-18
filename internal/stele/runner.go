@@ -187,7 +187,7 @@ func runScopeTests(request testRequest) (testRun, error) {
 	if request.cancel != nil && request.cancel.Err() != nil {
 		return testRun{}, errRunCancelled
 	}
-	revision, _ := gitState(root)
+	revision := executionRevision(root)
 	for index := range ran {
 		recorded.stamp(&ran[index], revision)
 	}
@@ -717,7 +717,7 @@ func assembleEvidence(
 	freshness inputFreshness,
 ) Evidence {
 	scenarios := scenarioOutcomes(parsed, groups, executions, freshness)
-	revision, _ := gitState(root)
+	revision := executionRevision(root)
 	return Evidence{
 		SchemaVersion:    evidenceSchemaVersion,
 		Runner:           "stele-go/exact-scenario",
@@ -890,4 +890,10 @@ func pathTargetSpecs(scope verificationScope, parsed ParsedSpecs) ParsedSpecs {
 		}
 	}
 	return parsed
+}
+
+// executionRevision marks tracked working-tree edits without counting unrelated output.
+func executionRevision(root string) string {
+	revision, dirty := gitStateWithUntracked(diskFiles{}, root, "no")
+	return choose(dirty, "uncommitted", revision)
 }

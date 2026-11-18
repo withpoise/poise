@@ -977,3 +977,27 @@ func TestATargetedRunKeepsUntouchedOutcomesCurrent(t *testing.T) {
 		}
 	}
 }
+
+// @verifies scn.execution.5865df450ce3.integration
+func TestTestRunRecordsDirtyWorktreeAsUncommitted(t *testing.T) {
+	root := behaviorFixture(t)
+	writeFixture(t, root, ".gitignore", "artifacts/\nignored/\n")
+	revision := gitCommit(t, root)
+	writeFixture(t, root, "notes.txt", "untracked\n")
+	writeFixture(t, root, "ignored/output.txt", "ignored\n")
+	recordTests(t)
+	runTargets(t, root, "scn.demo.bbbbbbbbbbbb.e2e")
+	clean := storedEvidence(t, root)
+	if clean.TestedRevision != revision || len(clean.Executions) != 1 ||
+		clean.Executions[0].TestedRevision != revision {
+		t.Fatalf("clean run revision = %q, executions = %#v", clean.TestedRevision, clean.Executions)
+	}
+	path := "tests/e2e/b.test.mts"
+	writeFixture(t, root, path, readTestFile(t, root, path)+"// dirty source\n")
+	runTargets(t, root, "scn.demo.bbbbbbbbbbbb.e2e")
+	dirty := storedEvidence(t, root)
+	if dirty.TestedRevision != "uncommitted" || len(dirty.Executions) != 1 ||
+		dirty.Executions[0].TestedRevision != "uncommitted" {
+		t.Fatalf("dirty run revision = %q, executions = %#v", dirty.TestedRevision, dirty.Executions)
+	}
+}

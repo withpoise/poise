@@ -23,7 +23,7 @@ const (
 	fullHistory       = "fetch-depth: 0"
 	guideNodeLine     = "node-version: 24"
 	guidePackages     = "packages: read"
-	guideInstallToken = "NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}"
+	guideInstallToken = "NODE_AUTH_TOKEN: ${{ secrets.STELE_PACKAGES_TOKEN }}"
 	linuxRunner       = "runs-on: ubuntu-latest"
 	selfGateJob       = "  self-verify:"
 	changeGateJob     = "  check-changes:"
@@ -396,7 +396,7 @@ const (
 	visibilityRun  = "run: node scripts/package-visibility.mts"
 	platformPack   = "node scripts/platform-packages.mts release"
 	releaseCreate  = `gh release create "$GITHUB_REF_NAME" \`
-	publishToken   = "NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}"
+	publishToken   = "NODE_AUTH_TOKEN: ${{ secrets.STELE_PACKAGES_TOKEN }}"
 	registryLine   = `export const registry = "https://npm.pkg.github.com";`
 	publishOrder   = "export const packageNames: readonly string[] = [...platforms.map(platformPackage), mainPackage];"
 	tagMapping     = `const tag = version.includes("-") ? "next" : "latest";`
@@ -423,11 +423,11 @@ func TestReleaseWorkflowPublishesOnlyToGitHubPackages(t *testing.T) {
 		broken.workflow = strings.Replace(files.workflow, old, replacement, 1)
 		return broken
 	}
-	// npm ci also reads GitHub Packages with the workflow token, so the
+	// npm ci also reads GitHub Packages with the package token, so the
 	// mutation targets the publish step's token.
 	publishStep := "      - name: Publish to GitHub Packages\n        env:\n          "
 	visibilityStep := "      - name: Require every package to be private\n        env:\n" +
-		"          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n        " + visibilityRun + "\n"
+		"          GH_TOKEN: ${{ secrets.STELE_PACKAGES_TOKEN }}\n        " + visibilityRun + "\n"
 	for name, broken := range map[string]releaseFiles{
 		"requesting an OIDC token": withWorkflow("  packages: write\n", "  packages: write\n  id-token: write\n"),
 		"without packages: write":  withWorkflow("  packages: write\n", "  packages: read\n"),
@@ -440,7 +440,9 @@ func TestReleaseWorkflowPublishesOnlyToGitHubPackages(t *testing.T) {
 		"on any self-hosted runner":     withWorkflow(macRunner, "runs-on: self-hosted"),
 		"without the platform packages": withWorkflow(platformPack, "true"),
 		"without the publish step":      withWorkflow(publishRun, "true"),
-		"without the workflow token": withWorkflow(publishStep+publishToken,
+		"with the org job token": withWorkflow(publishStep+publishToken,
+			publishStep+"NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}"),
+		"without the package token": withWorkflow(publishStep+publishToken,
 			publishStep+"NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}"),
 		"without the visibility check": withWorkflow(visibilityStep, ""),
 		"with a skippable visibility check": withWorkflow(visibilityRun,
@@ -503,7 +505,7 @@ func releaseProblems(files releaseFiles) []string {
 			}
 		}
 		if containsLine(step, publishRun) && !containsLine(step, publishToken) {
-			problems = append(problems, "the publish step does not use the workflow token")
+			problems = append(problems, "the publish step does not use the package token")
 		}
 	}
 	order := []string{platformPack, publishRun, visibilityRun, releaseCreate}

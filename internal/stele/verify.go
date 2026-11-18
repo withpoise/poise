@@ -57,13 +57,18 @@ func gitState(root string) (string, bool) {
 // gitStateFrom is gitState over the files of a composition, which ask Git
 // once.
 func gitStateFrom(files repoFiles, root string) (string, bool) {
+	return gitStateWithUntracked(files, root, "all")
+}
+
+// gitStateWithUntracked lets execution provenance ignore unrelated untracked files.
+func gitStateWithUntracked(files repoFiles, root, untracked string) (string, bool) {
 	revisionBytes, ok := repoGit(files, root, "rev-parse", "HEAD", "--show-prefix")
 	if !ok {
 		return "uncommitted", true
 	}
 	revision, prefix, _ := strings.Cut(string(revisionBytes), "\n")
 	statusBytes, statusOK := repoGit(
-		files, root, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames",
+		files, root, "status", "--porcelain=v1", "-z", "--untracked-files="+untracked, "--no-renames",
 	)
 	return strings.TrimSpace(revision), !statusOK || hasUncommittedPaths(statusBytes, strings.TrimSpace(prefix))
 }
