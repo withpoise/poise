@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872",
+      "reviewer": "jensvs",
+      "date": "2026-11-18",
+      "via": "agent-confirmed",
+      "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+      "scope": {
+        "kind": "change",
+        "id": "validate-capability-paths"
+      },
+      "reviewDigest": "sha256:07ab15351e932e7ebb52a31961be0f1c6792958219bdd73bffc50a83c44b191d",
+      "entries": [
+        {
+          "id": "scn.prsummary.a3cc3880bf88.unit",
+          "outcome": "approved",
+          "digest": "sha256:ceddfddb6b94c438219e7172711d57a7085363f5164fd86dc000df0ffe54c471",
+          "scenario": "scn.prsummary.a3cc3880bf88",
+          "level": "unit",
+          "rationale": "Separate Markdown and step-summary sinks capture the exact selected labels and behavior counts, including unchanged no-path fixtures."
+        },
+        {
+          "id": "scn.terminalreport.3a79dfa215cc.unit",
+          "outcome": "approved",
+          "digest": "sha256:c3b8efc971d8381d1b64661369f782fa87b74d988b1c779f420bfffd652dbcdc",
+          "scenario": "scn.terminalreport.3a79dfa215cc",
+          "level": "unit",
+          "rationale": "Render equivalent selections with fixed report inputs and compare exact labels, order, deduplication, and target text."
+        },
+        {
+          "id": "scn.terminalreport.8aef26ab4208.unit",
+          "outcome": "approved",
+          "digest": "sha256:114d28fd88d3f9e20225079bbce273052a57ca0d861988d08525434ac03058be",
+          "scenario": "scn.terminalreport.8aef26ab4208",
+          "level": "unit",
+          "rationale": "A failed selected-evidence report exposes generated commands directly; assertions ensure path flags appear only on supported validation commands."
+        },
+        {
+          "id": "scn.validate.0dee33ed5365.unit",
+          "outcome": "approved",
+          "digest": "sha256:22347da566f354d2ebf9e8b745c2732bf265f616ab29d1f92336499f1d06aae4",
+          "scenario": "scn.validate.0dee33ed5365",
+          "level": "unit",
+          "rationale": "Existing target fixtures can assert selected evidence IDs and untargeted behavior in process, exposing union-versus-intersection mistakes."
+        },
+        {
+          "id": "scn.validate.1647c2b31e0b.unit",
+          "outcome": "approved",
+          "digest": "sha256:a58caecbd4d24f5d09b28c66487f88b7ddf8f5e1044515b279d378abc85aeeff",
+          "scenario": "scn.validate.1647c2b31e0b",
+          "level": "unit",
+          "rationale": "Fixed clocks and deterministic CLI fixtures compare existing no-path output bytes, strict arguments, machine schemas, and scope dispatch directly."
+        },
+        {
+          "id": "scn.validate.321fd074c488.unit",
+          "outcome": "approved",
+          "digest": "sha256:f8ce5ecf0017f9643c343a0f7320fb41ceff3c6944120c0481f756905e7f7f5f",
+          "scenario": "scn.validate.321fd074c488",
+          "level": "unit",
+          "rationale": "Stored execution/input-set fixtures and invocation counters prove reuse and forced reruns without an outside tool contract."
+        },
+        {
+          "id": "scn.validate.43eba3a7e6a9.integration",
+          "outcome": "approved",
+          "digest": "sha256:10bf9310f8e6a78f75ff5b5a3cb4a2a59336012018fc22610aef3f450e74e06f",
+          "scenario": "scn.validate.43eba3a7e6a9",
+          "level": "integration",
+          "rationale": "Only the real pinned OpenSpec 1.13.0 CLI can prove nested capability IDs, the spec discriminator, and selected/unselected malformed-spec behavior."
+        },
+        {
+          "id": "scn.validate.45083ae2883d.unit",
+          "outcome": "approved",
+          "digest": "sha256:fa4071d39045adf8445492a982a3808e0916f5d3118b4d48827b889a68c8b849",
+          "scenario": "scn.validate.45083ae2883d",
+          "level": "unit",
+          "rationale": "Stage and writer spies prove exit code 2, the offending path, and absence of downstream work or output writes."
+        },
+        {
+          "id": "scn.validate.47ad81710237.unit",
+          "outcome": "approved",
+          "digest": "sha256:307fab179d2008fbbb2b4e3317e392aef21ff006b561cdad4a22d361242a6277",
+          "scenario": "scn.validate.47ad81710237",
+          "level": "unit",
+          "rationale": "An in-process CLI fixture can prove the complete scope handoff with a strict-validation spy and real selected test execution; a failing unrelated test detects accidental selection."
+        },
+        {
+          "id": "scn.validate.599034c2c47f.unit",
+          "outcome": "approved",
+          "digest": "sha256:fc45546aebdb335c2c2bbb7dc730a40612369f3c64faf6b5dfe3de9e4d158a3b",
+          "scenario": "scn.validate.599034c2c47f",
+          "level": "unit",
+          "rationale": "Sibling and prefix-collision fixtures expose incorrect string-prefix matching in process."
+        },
+        {
+          "id": "scn.validate.5e4f7ab0db0e.unit",
+          "outcome": "approved",
+          "digest": "sha256:0bfd9f496d80088ec13a27983d8e5074ad97d77b6c658816ab90cf6c01da839f",
+          "scenario": "scn.validate.5e4f7ab0db0e",
+          "level": "unit",
+          "rationale": "Table-driven CLI fixtures cover valid-plus-unknown, empty, relative traversal, and outside absolute paths while stage spies detect premature execution."
+        },
+        {
+          "id": "scn.validate.9b695e1e3d9c.unit",
+          "outcome": "approved",
+          "digest": "sha256:4a90b39407e50209ddcef0c26c6c05f65d4d8449e260a310d4d0d2864f14d413",
+          "scenario": "scn.validate.9b695e1e3d9c",
+          "level": "unit",
+          "rationale": "Temporary paths and direct helper/CLI calls prove lexical normalization, exact-file selection, and parity with review."
+        },
+        {
+          "id": "scn.validate.e010bae03bd4.unit",
+          "outcome": "approved",
+          "digest": "sha256:07a91c41ebd4bba4e03672f8ea7bc6e824ab8c42963bd46daaf8b1af4d150c2d",
+          "scenario": "scn.validate.e010bae03bd4",
+          "level": "unit",
+          "rationale": "Temporary specification trees prove recursive inventory selection and the scope passed to all stages without an outside service."
+        },
+        {
+          "id": "scn.validate.ee6962bb8bdf.unit",
+          "outcome": "approved",
+          "digest": "sha256:fcee6e13fe1b236c544c6c0e1637242fa6bc6df0132e87473b233e56705a1fa6",
+          "scenario": "scn.validate.ee6962bb8bdf",
+          "level": "unit",
+          "rationale": "An instrumented fixture runner counts shared-test invocations and compares the selected union; no external system is needed."
+        },
+        {
+          "id": "scn.validate.f96303658ddc.unit",
+          "outcome": "approved",
+          "digest": "sha256:535638bc2a0fba04c118a1655fef7b075e7e593c72c3883e30b5dfe0db4e7a55",
+          "scenario": "scn.validate.f96303658ddc",
+          "level": "unit",
+          "rationale": "Parser and routing spies expose invalid combinations before all-scope dispatch or configured default-change resolution."
+        },
+        {
+          "id": "scn.verificationscope.101e06b07f39.unit",
+          "outcome": "approved",
+          "digest": "sha256:c458ce4e32aa429359247060f57bf09caa46b8d2d11b18fed295e2d0250403bb",
+          "scenario": "scn.verificationscope.101e06b07f39",
+          "level": "unit",
+          "rationale": "An undeclared-anchor fixture proves global integrity findings are not silently discarded without attribution. In-process fixture verification is the lowest convincing level."
+        },
+        {
+          "id": "scn.verificationscope.1c6a44335f91.unit",
+          "outcome": "approved",
+          "digest": "sha256:34c2af41cc833f82af37ec790cdf49ea1c3165a103242f8e3f32126398d3826b",
+          "scenario": "scn.verificationscope.1c6a44335f91",
+          "level": "unit",
+          "rationale": "Same-day conflicting plan fixtures prove the warning and deterministic fallback winner. In-process fixture verification is the lowest convincing level."
+        },
+        {
+          "id": "scn.verificationscope.312ebd0e221a.unit",
+          "outcome": "approved",
+          "digest": "sha256:27b260f1dd00abc8e1e732c3bf1289140b497ab462e20ecf0afb5d6d30243428",
+          "scenario": "scn.verificationscope.312ebd0e221a",
+          "level": "unit",
+          "rationale": "Two scoped fixture runs against one evidence file can assert retained executions/input sets, stale inputs, and a verdict independent of unrelated failures."
+        },
+        {
+          "id": "scn.verificationscope.4ad1b478a310.unit",
+          "outcome": "approved",
+          "digest": "sha256:726aa8837de8f75d96fafc61344dbc617d0b2aa6ce53e4938c71d883271e547a",
+          "scenario": "scn.verificationscope.4ad1b478a310",
+          "level": "unit",
+          "rationale": "Same-day archived wording fixtures expose a regression from text-aware winner selection to simple lexical order. In-process fixture verification is the lowest convincing level."
+        },
+        {
+          "id": "scn.verificationscope.4f6060d706b7.unit",
+          "outcome": "approved",
+          "digest": "sha256:618abfd176d04738d985d484fc74fed81499b090b9524fcdf4b9e893a158de88",
+          "scenario": "scn.verificationscope.4f6060d706b7",
+          "level": "unit",
+          "rationale": "Cross-capability links and a UI plan presenting both scopes prove readable references and relevant shared UI checks without executing unrelated tests."
+        },
+        {
+          "id": "scn.verificationscope.70c3ee060846.unit",
+          "outcome": "approved",
+          "digest": "sha256:2b828785419652f06eb13490aeae1d96fcfcfff5fa101f128cd68dbc05e64530",
+          "scenario": "scn.verificationscope.70c3ee060846",
+          "level": "unit",
+          "rationale": "Competing archived entries expose incorrect archive ordering without an outside dependency. In-process fixture verification is the lowest convincing level."
+        },
+        {
+          "id": "scn.verificationscope.79a83cf82aba.unit",
+          "outcome": "approved",
+          "digest": "sha256:289b08a9138ec2e2a8a9c4af85ad4bb6e774bdbe1d683f35e0384a5056f1595c",
+          "scenario": "scn.verificationscope.79a83cf82aba",
+          "level": "unit",
+          "rationale": "Parser calls prove specs/change conflicts still exit with code 2 before routing. In-process fixture verification is the lowest convincing level."
+        },
+        {
+          "id": "scn.verificationscope.8456ce4cfc55.unit",
+          "outcome": "approved",
+          "digest": "sha256:faf4441a3e11d08db44540e3a4a859d47eacb1c999f52f6838929bdfe5468d9d",
+          "scenario": "scn.verificationscope.8456ce4cfc55",
+          "level": "unit",
+          "rationale": "Unreadable declaration and malformed required shared-data fixtures prove that isolation does not suppress fatal input failures."
+        },
+        {
+          "id": "scn.verificationscope.8b577e9712e7.unit",
+          "outcome": "approved",
+          "digest": "sha256:d36036511dde060c880bd22f9f7fb43bc8d16091105d1a49fa6aa34babd4b9b5",
+          "scenario": "scn.verificationscope.8b577e9712e7",
+          "level": "unit",
+          "rationale": "Archived evidence and resolved anchors prove that the default current-specification scope still uses its archived plan. In-process fixture verification is the lowest convincing level."
+        },
+        {
+          "id": "scn.verificationscope.8b577e9712e7.e2e",
+          "outcome": "approved",
+          "digest": "sha256:7dff0aa348dc8671add55a3f24dc348c5ae5475050d1ed1c12110bd829b7c8de",
+          "scenario": "scn.verificationscope.8b577e9712e7",
+          "level": "e2e",
+          "rationale": "Preserve the existing installed-CLI proof of current archived behavior alongside the in-process scope regression; only the executable boundary proves packaging and command dispatch."
+        },
+        {
+          "id": "scn.verificationscope.9c3ef2025b56.unit",
+          "outcome": "approved",
+          "digest": "sha256:f71fbd49cc3558cb5fea559c5b463d4f8a99e1d0a6b9c89349992f047d20826a",
+          "scenario": "scn.verificationscope.9c3ef2025b56",
+          "level": "unit",
+          "rationale": "An archived removal fixture proves the existing unfiltered retired-anchor error remains intact. In-process fixture verification is the lowest convincing level."
+        },
+        {
+          "id": "scn.verificationscope.c282bdd1100c.unit",
+          "outcome": "approved",
+          "digest": "sha256:1aaaa838b96cff1630afabc94e97a61d0abbe0c3e286e0b49f39b855ea30a8de",
+          "scenario": "scn.verificationscope.c282bdd1100c",
+          "level": "unit",
+          "rationale": "Broken unrelated archive entries, source references, and UI scopes beside valid selected evidence expose diagnostic leakage in process."
+        },
+        {
+          "id": "scn.verificationscope.ee5d7b261d62.unit",
+          "outcome": "approved",
+          "digest": "sha256:6a1e8342a09337d6e1dce5f234fb1941a7d183e95acc80d61853cfeb41e98aa4",
+          "scenario": "scn.verificationscope.ee5d7b261d62",
+          "level": "unit",
+          "rationale": "Known declarations in another change prove global identity knowledge still suppresses unrelated anchor findings. In-process fixture verification is the lowest convincing level."
+        },
+        {
+          "id": "scn.verificationscope.f6b2bbf5958b.unit",
+          "outcome": "approved",
+          "digest": "sha256:32b83eda6dd39536c7f24934271e5e73b50fb4eb900cb3170844f6b90efbb13e",
+          "scenario": "scn.verificationscope.f6b2bbf5958b",
+          "level": "unit",
+          "rationale": "Archived delta fixtures map removed identities to capability paths and distinguish selected removal errors from unrelated anchors."
+        },
+        {
+          "id": "scn.verificationscope.f8ab6e2e1812.integration",
+          "outcome": "approved",
+          "digest": "sha256:362a0d78264733b2214451501761d4b51bcf0e56f6c6055274aaedf7de4162c2",
+          "scenario": "scn.verificationscope.f8ab6e2e1812",
+          "level": "integration",
+          "rationale": "The existing real bundled-OpenSpec fixture proves the unfiltered strict-validation branch still accepts valid and rejects malformed specifications."
+        }
+      ],
+      "scenarios": {
+        "scn.prsummary.a3cc3880bf88": "Label a partial validation summary - **WHEN** path-scoped validation writes a Markdown summary and a GitHub step summary - **THEN** both name the selected paths and summarize only the selected behavior",
+        "scn.terminalreport.3a79dfa215cc": "Identify selected paths deterministically - **WHEN** equivalent path selections are supplied in different orders and with duplicates, together with a target selection - **THEN** the report names the normalized paths once in deterministic order and names the selected target",
+        "scn.terminalreport.8aef26ab4208": "Preserve selected rerun guidance - **WHEN** a path-scoped validation report recommends rerunning validation for failed selected evidence - **THEN** its validation command retains the selected paths and does not suggest unsupported path options on other commands",
+        "scn.validate.0dee33ed5365": "Combine paths with targets - **WHEN** selected capabilities have evidence for several configured targets and `--target` selects one - **THEN** only applicable selected-capability evidence runs, with untargeted behavior retaining the existing target rules",
+        "scn.validate.1647c2b31e0b": "Preserve an unfiltered run - **WHEN** validation runs without path flags against the same inputs and fixed duration as before this change - **THEN** the same scope and strict-validation arguments are used and human and machine output are byte-identical",
+        "scn.validate.321fd074c488": "Reuse current results and honor force - **WHEN** path-scoped validation runs with current passing selected executions, then runs with `--force` - **THEN** the first run reuses the executions and the second reruns every selected test",
+        "scn.validate.43eba3a7e6a9": "Strictly validate selected nested capabilities - **WHEN** a nested capability is selected while an unselected capability is malformed - **THEN** bundled OpenSpec strict validation checks the selected capability and passes if it is valid - **AND** malformed selected specifications fail the gate, with failures from every selected capability reported",
+        "scn.validate.45083ae2883d": "Reject an unknown path - **WHEN** `validate --specs --path` names no current specification - **THEN** the command exits with `2`, names the path, and invokes no downstream stage or output write",
+        "scn.validate.47ad81710237": "Validate one folder - **WHEN** a selected capability has valid strict specifications and passing linked evidence, and another capability has failing evidence - **THEN** the gate passes and runs only tests linked to the selected capability",
+        "scn.validate.599034c2c47f": "Exclude siblings and similarly prefixed folders - **WHEN** a nested folder is selected and specifications also exist in its sibling and in a folder sharing only its textual prefix - **THEN** only specifications at or below the selected folder are covered",
+        "scn.validate.5e4f7ab0db0e": "Reject a valid path followed by an invalid path - **WHEN** one supplied path matches and another is unknown, empty, or outside the project - **THEN** the command exits with `2` before downstream stages or output writes and identifies the invalid selection",
+        "scn.validate.9b695e1e3d9c": "Normalize supported path forms - **WHEN** a capability folder with a trailing slash, an exact project-relative specification file, and its contained absolute file path are selected in separate runs - **THEN** each run covers the same specification when those paths identify it",
+        "scn.validate.e010bae03bd4": "Include direct and deeper specifications - **WHEN** a selected parent folder contains a specification directly and specifications in deeper folders - **THEN** strict validation, execution, and verification cover all of them",
+        "scn.validate.ee6962bb8bdf": "Union repeated and overlapping paths - **WHEN** repeated paths include distinct folders, duplicate folders, and overlapping parent and child folders with a shared linked test - **THEN** the gate covers the union and executes each selected linked test at most once",
+        "scn.validate.f96303658ddc": "Reject incompatible scope combinations - **WHEN** `validate --path` is used without explicit `--specs`, with `--change`, or with `--all` - **THEN** each invocation exits with `2` before downstream work and explains the unsupported combination",
+        "scn.verificationscope.101e06b07f39": "Report an anchor that no specification declares - **WHEN** an anchor names an identity that appears in no specification under `openspec/` - **THEN** verification fails with `ANCHOR_DANGLING`",
+        "scn.verificationscope.1c6a44335f91": "Warn when the archive order cannot be decided - **WHEN** two changes archived on the same date both declare a scenario with its current text and plan different entries for it - **THEN** `--specs` verification uses the entries of the change whose name sorts last and reports a `PLAN_ARCHIVE_ORDER_AMBIGUOUS` warning naming both plans",
+        "scn.verificationscope.312ebd0e221a": "Retain evidence across successive selections - **WHEN** validation runs for one capability and then another using the same evidence file - **THEN** both capabilities' stored executions and referenced input sets remain available, with freshness judged correctly - **AND** the second run's verdict and report cover only its own selection even if retained unrelated evidence failed",
+        "scn.verificationscope.4ad1b478a310": "Prefer the plan whose specification matches on the same day - **WHEN** changes `alpha` and `beta` were archived on the same date, both plan the same scenario, and only the archived delta spec of `alpha` has the scenario's current text - **THEN** `--specs` verification uses the entries of `alpha`, although `beta` sorts after it",
+        "scn.verificationscope.4f6060d706b7": "Resolve references and shared UI behavior - **WHEN** selected behavior references a requirement outside the selection and a UI scope links both selected and unselected behavior - **THEN** the reference resolves and the shared UI scope is checked for the selected behavior without selecting unrelated tests",
+        "scn.verificationscope.70c3ee060846": "Prefer the most recent archived plan - **WHEN** two archived changes plan different targets for the same identity - **THEN** `--specs` verification uses the target from the change archived last",
+        "scn.verificationscope.79a83cf82aba": "Reject a conflicting selection - **WHEN** `--specs` and `--change` are passed together - **THEN** the command exits with `2` and explains that they cannot be combined",
+        "scn.verificationscope.8456ce4cfc55": "Fail on fatal shared inputs - **WHEN** shared declarations or shared data required to judge the selected scope cannot be loaded or interpreted reliably - **THEN** the selected gate fails and reports the shared-input failure",
+        "scn.verificationscope.8b577e9712e7": "Verify archived behavior - **WHEN** a change with a linkage plan has been archived and its anchors resolve to the planned targets - **THEN** `stele verify --specs` passes for the requirements now in `openspec/specs/`",
+        "scn.verificationscope.9c3ef2025b56": "Report anchors to behavior removed by an archived change - **WHEN** `stele verify --specs` runs after a change that removed a requirement was archived, and a test still has `@verifies` for an evidence ID of one of its scenarios, which only archived changes declare - **THEN** verification reports a `LINK_REMOVED_BEHAVIOR_ANCHORED` error with the test's path and line, and fails",
+        "scn.verificationscope.c282bdd1100c": "Ignore unrelated archived evidence and findings - **WHEN** selected behavior is valid and unrelated capabilities have invalid archived plan entries, failing source references, or failing UI scopes - **THEN** those unrelated findings do not affect the selected gate or appear as selected requirements",
+        "scn.verificationscope.ee5d7b261d62": "Ignore anchors of another active change - **WHEN** change `a` is verified and an anchor names an identity declared only by change `b` - **THEN** the report for `a` has no diagnostic for that anchor",
+        "scn.verificationscope.f6b2bbf5958b": "Retain selected retired-behavior checks - **WHEN** anchors remain for retired behavior historically declared in selected and unselected capability paths - **THEN** only the selected retired behavior produces removed-behavior findings for the scoped gate",
+        "scn.verificationscope.f8ab6e2e1812": "Run OpenSpec validation for the current specifications - **WHEN** `stele validate --specs` runs without `--path` - **THEN** it runs OpenSpec strict validation of all specifications and fails when that validation fails"
+      }
+    }
+  ]
+}

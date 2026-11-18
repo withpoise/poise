@@ -51,9 +51,9 @@ npm run docs:build
 git commit -m 'feat(validate): select current capabilities with --path'
 ```
 
-`npm ci` needs the existing `NODE_AUTH_TOKEN` from `~/.zshrc` (classic `read:packages`). The commit's pre-commit hook runs `npm test`; lint plus that hook completes `npm run verify`. Never bypass hooks. Do not push.
+`npm ci` needs the existing `NODE_AUTH_TOKEN` from `~/.zshrc` (classic `read:packages`). The commit's pre-commit hook runs `npm test`; lint plus that hook completes `npm run verify`. Never bypass hooks. The user subsequently authorized pushing this branch and opening a PR.
 
-Additional Stele gates after jensvs records the OpenSpec approvals in Codex Desktop:
+Additional repository-wide Stele gates for CI:
 
 ```sh
 npm run verify:self
@@ -61,6 +61,6 @@ npm run check:changes
 npm run stele -- check --change validate-capability-paths
 ```
 
-No approval command or approval-log entry is part of this implementation. The unapproved draft evidence plan intentionally prevents a clean change gate until jensvs takes over.
+The user explicitly approved the plan and authorized pushing to a PR. Stele recorded all 30 evidence entries via agent-confirmed, attributed to jensvs, against review digest `sha256:07ab15351e932e7ebb52a31961be0f1c6792958219bdd73bffc50a83c44b191d`. The local change gate passes: strict OpenSpec validation, 8 requirements and 29 scenarios linked, 30/30 evidence entries approved, and 21/21 selected tests passed. No archive, merge, or release is authorized.
 
-Implementation validation: focused path-selection tests, real bundled OpenSpec integration, native build, and docs build passed. Full verification attempts encountered transient disk exhaustion while other Mac checks were running; check the final thread summary for the latest hook result.
+Implementation validation passed: lint, focused race tests, real bundled OpenSpec integration, docs build, and the normal implementation commit hook (`npm test`), including 100% Go core coverage (24,460/24,460), Node CLI tests, and packed-package integration tests. Early attempts encountered transient disk exhaustion; the final hook passed. The approval-record commit also uses the normal hooks.

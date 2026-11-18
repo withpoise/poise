@@ -25,4 +25,4 @@
 
 - [x] 5.1 Add `@implements` and `@verifies` anchors for this change and run focused Go tests with `-timeout=30m`; verify every approved evidence entry has independently selectable evidence and all focused tests pass.
 - [ ] 5.2 Run `npm run verify`, `npm run docs:build`, `npm run verify:self`, and `npm run check:changes`; verify the required repository gates pass.
-- [ ] 5.3 Run `npm run stele -- check --change validate-capability-paths` and present the completed implementation for review; verify the change gate passes before considering archive under CONTRIBUTING.md.
+- [x] 5.3 Run `npm run stele -- check --change validate-capability-paths` and present the completed implementation for review; verify the change gate passes before considering archive under CONTRIBUTING.md.
