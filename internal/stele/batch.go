@@ -25,6 +25,11 @@ import (
 // never reported the end of its run.
 var errBatchIncomplete = errors.New("test process did not complete")
 
+var errBatchTimeout = errors.New("test process timed out")
+
+// batchProcessTimeout limits one runner invocation. Tests replace it.
+var batchProcessTimeout = 5 * time.Minute
+
 // batchTailLines is how many of a batch's last output lines the human report
 // shows when the batch did not complete.
 const batchTailLines = 20
@@ -227,7 +232,7 @@ type batchOutcome struct {
 	// attachments are the attachment files of each reported test.
 	attachments map[string][]TestAttachment
 	completed   bool
-	// status is the exit status, or why the process did not start.
+	// status describes how the process ended or why it could not start.
 	status string
 	// tail is the last output lines, for the human report only.
 	tail []string
@@ -479,17 +484,19 @@ func runBatchProcess(
 	outcome := batchOutcome{results: map[string]exactResult{}, attachments: map[string][]TestAttachment{}}
 	var stderr bytes.Buffer
 	command := withWorker(batch.command(), batch)
-	if cancel != nil {
-		command.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
-	}
+	command.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	process, err := startBatchProcess(command, &stderr)
 	if err != nil {
 		outcome.status = err.Error()
 		return outcome
 	}
-	if cancel != nil {
-		defer stopOnCancel(cancel, process.pid)()
+	if cancel == nil {
+		cancel = context.Background()
 	}
+	limit := batchProcessTimeout
+	deadline, release := context.WithTimeoutCause(cancel, limit, errBatchTimeout)
+	defer release()
+	stop := stopOnCancel(deadline, process.pid)
 	reader := newBatchReader(batch)
 	tail := outputTail(make([]string, 0, batchTailLines))
 	buffered := bufio.NewReader(process.output)
@@ -507,6 +514,11 @@ func runBatchProcess(
 		}
 	}
 	outcome.status = exitStatus(process.wait())
+	stop()
+	timedOut := errors.Is(context.Cause(deadline), errBatchTimeout)
+	if timedOut {
+		outcome.status = errBatchTimeout.Error() + " after " + limit.String()
+	}
 	for line := range strings.SplitSeq(strings.TrimRight(stderr.String(), "\n"), "\n") {
 		if line != "" {
 			tail.keep(line)
@@ -517,7 +529,7 @@ func runBatchProcess(
 			outcome.take(read, onResult)
 		}
 	}
-	outcome.completed, outcome.tail = reader.completed(), tail
+	outcome.completed, outcome.tail = !timedOut && reader.completed(), tail
 	return outcome
 }
 

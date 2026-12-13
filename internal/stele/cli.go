@@ -307,9 +307,18 @@ var (
 	currentWorkingDirectory = os.Getwd
 	absolutePath            = filepath.Abs
 	verifyProject           = verifyScope
-	runProjectScenarios     = runScopeTests
 	validateProjectOpenSpec = validateScopeSpecs
 	checkScopeSpecs         = requireScopeSpecs
+	runProjectScenarios     = func(request testRequest) (testRun, error) {
+		if request.cancel != nil {
+			return runScopeTests(request)
+		}
+		// Forward terminal interrupts to the batches' process groups.
+		cancel, stop := openSignalContext()
+		defer stop()
+		request.cancel = cancel
+		return runScopeTests(request)
+	}
 )
 
 // validateScopeSpecs runs the backend's strict validation for a scope.
