@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 )
 
@@ -49,6 +50,23 @@ func runBundledOpenSpec(root string, arguments ...string) (string, error) {
 }
 
 func runOpenSpec(root string, scope verificationScope) (bool, error) {
+	if len(scope.paths) > 0 {
+		capabilities := []string{}
+		for _, file := range scope.specFiles {
+			capabilities = append(capabilities, capabilityOf(repositoryPath(root, file)))
+		}
+		slices.Sort(capabilities)
+		failures := []error{}
+		for _, capability := range slices.Compact(capabilities) {
+			output, err := runBundledOpenSpec(root,
+				"validate", capability, "--type", "spec", "--strict", "--no-interactive")
+			if err != nil {
+				failures = append(failures, fmt.Errorf(
+					"OpenSpec validation failed for %s: %s: %w", capability, output, err))
+			}
+		}
+		return len(failures) == 0, errors.Join(failures...)
+	}
 	arguments := []string{"validate", scope.changeID, "--strict", "--no-interactive"}
 	if scope.currentSpecs {
 		arguments = []string{"validate", "--specs", "--strict", "--no-interactive"}

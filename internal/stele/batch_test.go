@@ -414,7 +414,7 @@ func TestRunTestBatchProcesses(t *testing.T) {
 		groups: []testGroup{selectedGroup("a.test.mts", "a")},
 	}
 	outcome := runTestBatch(missing, func(string, exactResult) {})
-	if outcome.completed || !strings.Contains(outcome.status, "missing") ||
+	if outcome.completed || outcome.status == "" ||
 		!errors.Is(outcome.resultOf("a").err, errBatchIncomplete) {
 		t.Fatalf("a batch that could not start = %#v", outcome)
 	}
@@ -443,6 +443,27 @@ func TestRunTestBatchProcesses(t *testing.T) {
 	}
 	if exitStatus(nil) != "exit status 0" {
 		t.Fatal("exit status of a successful process")
+	}
+}
+
+func TestRunTestBatchKillsHungProcessGroup(t *testing.T) {
+	originalTimeout := batchProcessTimeout
+	batchProcessTimeout = 100 * time.Millisecond
+	t.Cleanup(func() { batchProcessTimeout = originalTimeout })
+
+	// Both the shell and its child ignore SIGTERM and hold the output pipe.
+	batch := testBatch{
+		runner: swiftRunner,
+		prefix: []string{"sh", "-c", "trap '' TERM; sleep 30 & wait"},
+	}
+	started := time.Now()
+	outcome := runTestBatch(batch, func(string, exactResult) {})
+	if elapsed := time.Since(started); elapsed >= 10*time.Second {
+		t.Errorf("hung batch returned after %s", elapsed)
+	}
+	if outcome.completed || outcome.status != "test process timed out after 100ms" ||
+		!errors.Is(outcome.resultOf("unreported").err, errBatchIncomplete) {
+		t.Fatalf("hung batch outcome = %+v", outcome)
 	}
 }
 

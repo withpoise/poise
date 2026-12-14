@@ -29,7 +29,7 @@ Usage:
                [--root PATH] [--report-file PATH] [--json] [--strict-versions] [SUMMARY] [OUTPUT]
   stele test [selections...] [--change ID | --specs | --all] [--target NAME]... [--root PATH]
              [--evidence-file PATH] [--json] [OUTPUT]
-  stele validate [--change ID | --specs | --all] [--target NAME]... [--root PATH] [--report-file PATH]
+  stele validate [--change ID | --specs [--path PATH]... | --all] [--target NAME]... [--root PATH] [--report-file PATH]
                  [--evidence-file PATH] [--json] [--strict-versions] [SUMMARY] [OUTPUT]
   stele index [--change ID | --specs | --all] [--target NAME]... [--root PATH] [--output-file PATH] [--json]
   stele approve [--change ID | --specs] [--evidence ID]... [--scenario ID]... [--requirement ID]... [--level LEVEL]...
@@ -173,6 +173,7 @@ Exit codes:
 `
 
 type options struct {
+	paths    []string
 	root     string
 	changeID string
 	// mapFlow is the recorded flow `ui map replay --flow` names, and mapChange
@@ -307,9 +308,18 @@ var (
 	currentWorkingDirectory = os.Getwd
 	absolutePath            = filepath.Abs
 	verifyProject           = verifyScope
-	runProjectScenarios     = runScopeTests
 	validateProjectOpenSpec = validateScopeSpecs
 	checkScopeSpecs         = requireScopeSpecs
+	runProjectScenarios     = func(request testRequest) (testRun, error) {
+		if request.cancel != nil {
+			return runScopeTests(request)
+		}
+		// Forward terminal interrupts to the batches' process groups.
+		cancel, stop := openSignalContext()
+		defer stop()
+		request.cancel = cancel
+		return runScopeTests(request)
+	}
 )
 
 // validateScopeSpecs runs the backend's strict validation for a scope.
@@ -561,6 +571,12 @@ func parseOptions(command string, arguments []string) (options, error) {
 	flags.StringVar(&parsed.stage, "stage", parsed.stage, "verification stage")
 	flags.BoolVar(&parsed.json, "json", false, "JSON output")
 	registerCommandFlags(flags, command, &parsed)
+	if command == "validate" {
+		flags.Func("path", "capability folder or specification file (repeatable)", func(value string) error {
+			parsed.paths = append(parsed.paths, value)
+			return nil
+		})
+	}
 	registerOutputFlags(flags, command, &parsed)
 	if err := parseArguments(flags, command, arguments, &parsed); err != nil {
 		return options{}, err
@@ -579,6 +595,9 @@ func parseOptions(command string, arguments []string) (options, error) {
 	parsed.root = absolute
 	if err := selectMigrationScope(&parsed); err != nil {
 		return options{}, err
+	}
+	if len(parsed.paths) > 0 && (!parsed.specs || parsed.changeID != "" || parsed.allScopes) {
+		return options{}, errors.New("--path requires --specs and cannot be combined with --change or --all")
 	}
 	if parsed.specs && parsed.changeID != "" {
 		return options{}, errConflictingScope
@@ -1108,9 +1127,13 @@ func selectedPassed(executions []TestExecution) bool {
 // uses their evidence.
 //
 // @implements req.validate.56cc774dc871
+// @implements req.validate.221d878d8cf6
 func validateCommand(parsed options, stdout, stderr io.Writer) int {
 	setDefaultOutputPaths(&parsed)
-	scope := resolveScope(parsed)
+	scope, pathErr := resolveSpecPaths(parsed.root, resolveScope(parsed), parsed.paths)
+	if pathErr != nil {
+		return writeCommandError(stderr, pathErr)
+	}
 	if err := checkScopeSpecs(parsed.root, scope); err != nil {
 		return writeCommandError(stderr, err)
 	}
@@ -1314,9 +1337,15 @@ func everyScope(root string, base verificationScope) []verificationScope {
 }
 
 // scopeName returns a scope's name, kind, and human label.
+// @implements req.terminalreport.a056460c36c7
+// @implements req.prsummary.b6ff4e6f0c49
 func scopeName(scope verificationScope) (string, string, string) {
 	if scope.currentSpecs {
-		return "specs", "specs", "current specifications"
+		label := "current specifications"
+		if len(scope.paths) > 0 {
+			label += " · paths " + strings.Join(scope.paths, ", ")
+		}
+		return "specs", "specs", label
 	}
 	return scope.changeID, "change", "change " + scope.changeID
 }

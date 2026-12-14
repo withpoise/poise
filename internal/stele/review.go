@@ -462,26 +462,7 @@ func validateReviewSelection(root string, index Index, selection ReviewSelection
 }
 
 func validatedReviewPath(root string, specFiles []IndexSpecFile, selected string) (string, error) {
-	if selected == "" {
-		return "", nil
-	}
-	path := filepath.ToSlash(filepath.Clean(selected))
-	if filepath.IsAbs(selected) {
-		relative, err := relativePath(root, selected)
-		if err != nil || relative == ".." || strings.HasPrefix(relative, ".."+string(filepath.Separator)) {
-			return "", fmt.Errorf("review path %q is outside the project", selected)
-		}
-		path = filepath.ToSlash(relative)
-	}
-	if path == ".." || strings.HasPrefix(path, "../") {
-		return "", fmt.Errorf("review path %q is outside the project", selected)
-	}
-	for _, file := range specFiles {
-		if reviewPathCovers(path, file.Path) {
-			return path, nil
-		}
-	}
-	return "", fmt.Errorf("review path %q is outside the selected scope", selected)
+	return validatedSpecPath(root, specFiles, selected, "review")
 }
 
 // isReviewFolder reports whether a selected review path names a capability

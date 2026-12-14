@@ -18,6 +18,8 @@ var errConflictingScope = errors.New("--specs cannot be combined with --change")
 // verificationScope selects what a command verifies: one OpenSpec change, or the
 // current specifications in openspec/specs.
 type verificationScope struct {
+	paths        []string
+	specFiles    []string
 	changeID     string
 	currentSpecs bool
 	backend      specificationBackend
@@ -181,6 +183,9 @@ func loadArchivedPlans(root string, scope verificationScope) (LinkagePlan, []Dia
 		if err != nil {
 			continue
 		}
+		if len(scope.paths) > 0 && !planCoversCurrent(plan, current) {
+			continue
+		}
 		plan.Source = repositoryPath(root, file)
 		if plan.SchemaVersion != evidencePlanVersion {
 			diagnostics = append(diagnostics, deprecatedPlanDiagnostic(plan.Source))
@@ -194,6 +199,9 @@ func loadArchivedPlans(root string, scope verificationScope) (LinkagePlan, []Dia
 	}
 	sort.Slice(plans, func(i, j int) bool { return plans[i].name < plans[j].name })
 	for _, id := range plannedIdentities(plans) {
+		if len(scope.paths) > 0 && current[id] == "" {
+			continue
+		}
 		winner, runnerUp := archivedCandidates(plans, id, current[id])
 		entry := winner.plan
 		switch {
@@ -369,4 +377,11 @@ func archivedSpecs(scope verificationScope, root, planPath string) func() (Parse
 	return func() (ParsedSpecs, error) {
 		return parseSpecFiles(scope.files(), root, scope.spec().ArchivedSpecFiles(root, planPath), "")
 	}
+}
+
+func planCoversCurrent(plan LinkagePlan, current map[string]string) bool {
+	return slices.ContainsFunc(plannedIdentities([]archivedPlan{{plan: plan}}), func(id string) bool {
+		_, found := current[id]
+		return found
+	})
 }

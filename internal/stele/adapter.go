@@ -172,6 +172,9 @@ func (openSpecBackend) specsRoot(root string, scope verificationScope) string {
 }
 
 func (backend openSpecBackend) SpecFiles(root string, scope verificationScope) []string {
+	if len(scope.paths) > 0 {
+		return scope.specFiles
+	}
 	return specFilesBelow(backend.repo(), backend.specsRoot(root, scope))
 }
 

@@ -368,6 +368,9 @@ func (renderer *summaryRenderer) writeFooter(document summaryDocument) {
 
 // fullReportCommand names the command that shows a scope in full.
 func fullReportCommand(scope summaryScope) string {
+	if scope.validationCommand != "" {
+		return summaryCode(scope.validationCommand)
+	}
 	if scope.kind == "specs" {
 		return "`stele check --specs`"
 	}
@@ -376,6 +379,9 @@ func fullReportCommand(scope summaryScope) string {
 
 func scopeHeading(scope summaryScope) string {
 	if scope.kind == "specs" {
+		if scope.validationCommand != "" {
+			return summaryHTML(scope.label)
+		}
 		return "current specifications"
 	}
 	return "change " + summaryCode(scope.name)
