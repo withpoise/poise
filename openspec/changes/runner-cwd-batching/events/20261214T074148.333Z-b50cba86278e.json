@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "20261214T074148.333Z-b50cba86278e",
+  "at": "2026-12-14T07:41:48.333Z",
+  "kind": "plan.approved",
+  "change": "runner-cwd-batching",
+  "actor": {
+    "via": "agent-confirmed",
+    "name": "jensvs"
+  },
+  "digest": "sha256:e8fac189b043a15d4df999b377fc45c8d4aa914e2e1067fe7d7451f574de0500",
+  "revision": "fccbbcbc3fe00cc4c61ce52b54c4f8204aced44a",
+  "data": {
+    "decision": "sha256:809cbc50d843a56fdeb983629701bf2c93681271da3dee6b710fb960e31c22fa",
+    "approved": [
+      "scn.execution.8371d74b5134.integration",
+      "scn.execution.a9dde959cf57.unit",
+      "scn.execution.bce9246e1444.integration",
+      "scn.execution.cecc5bcea368.integration",
+      "scn.testrunners.0d3f2710fdfd.unit",
+      "scn.testrunners.11274956e5d9.unit",
+      "scn.testrunners.1a4a2a9243f5.integration",
+      "scn.testrunners.2c77f0628ffc.integration",
+      "scn.testrunners.2eeaa8c95cda.integration",
+      "scn.testrunners.33cba1b53aa1.unit",
+      "scn.testrunners.429e5870a427.integration",
+      "scn.testrunners.55900629ded0.unit",
+      "scn.testrunners.5d7228d6822a.unit",
+      "scn.testrunners.7f8f957a31af.integration",
+      "scn.testrunners.7fee7c024aa7.unit",
+      "scn.testrunners.815cf619e3d3.unit",
+      "scn.testrunners.88d817ac5249.integration",
+      "scn.testrunners.8c1f5ca71b25.unit",
+      "scn.testrunners.8e82f90ad770.integration",
+      "scn.testrunners.93c8b324bedb.unit",
+      "scn.testrunners.9ad39f3ab13d.unit",
+      "scn.testrunners.b9068c34e4c9.unit",
+      "scn.testrunners.c122eff46e2e.unit",
+      "scn.testrunners.d16b2037927c.unit",
+      "scn.testrunners.e81e6677843d.unit",
+      "scn.testrunners.f3625785bf9f.unit",
+      "scn.testrunners.f95d3d33ee98.unit"
+    ],
+    "startImplementation": false
+  }
+}

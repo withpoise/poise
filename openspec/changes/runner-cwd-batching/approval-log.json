@@ -1,0 +1,264 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "sha256:809cbc50d843a56fdeb983629701bf2c93681271da3dee6b710fb960e31c22fa",
+      "reviewer": "jensvs",
+      "date": "2026-12-14",
+      "via": "agent-confirmed",
+      "revision": "fccbbcbc3fe00cc4c61ce52b54c4f8204aced44a",
+      "scope": {
+        "kind": "change",
+        "id": "runner-cwd-batching"
+      },
+      "reviewDigest": "sha256:e8fac189b043a15d4df999b377fc45c8d4aa914e2e1067fe7d7451f574de0500",
+      "entries": [
+        {
+          "id": "scn.execution.8371d74b5134.integration",
+          "outcome": "approved",
+          "digest": "sha256:a6238e30d73cd0cd7c529de8b2cb00efe12740712cf19b55fade85505ab1d22c",
+          "scenario": "scn.execution.8371d74b5134",
+          "level": "integration",
+          "rationale": "A completed batch could report a missing Node name as passed or crashed instead of test-not-executed. Needs real node --test TAP output."
+        },
+        {
+          "id": "scn.execution.a9dde959cf57.unit",
+          "outcome": "approved",
+          "digest": "sha256:6e4e7fa43659895a64e515240ec38682479f13087b9a25930131a57bc981d640",
+          "scenario": "scn.execution.a9dde959cf57",
+          "level": "unit",
+          "rationale": "Batch planning could drop or misroute a file without a runner. Pure planning, in process."
+        },
+        {
+          "id": "scn.execution.bce9246e1444.integration",
+          "outcome": "approved",
+          "digest": "sha256:ead1ec39172600d7d68699d7d6254b9b2a4a3e80b608ed4b23459342e32b143f",
+          "scenario": "scn.execution.bce9246e1444",
+          "level": "integration",
+          "rationale": "A single selected Node test could run other tests of its file once it goes through the batch path. Needs the real node --test runner."
+        },
+        {
+          "id": "scn.execution.cecc5bcea368.integration",
+          "outcome": "approved",
+          "digest": "sha256:ff98a9bf329e01ba57d6011873556cb80d8d30f02c4fda168112485c6a7d9bde",
+          "scenario": "scn.execution.cecc5bcea368",
+          "level": "integration",
+          "rationale": "Real Vitest execution proves the accepted over-selection actually occurs while evidence excludes extra file-selector pairs."
+        },
+        {
+          "id": "scn.testrunners.0d3f2710fdfd.unit",
+          "outcome": "approved",
+          "digest": "sha256:2ea8b4e9bbc1b891bff8c83e315daa4c8f40e50ad783230ea1d0d26eab7bfdfc",
+          "scenario": "scn.testrunners.0d3f2710fdfd",
+          "level": "unit",
+          "rationale": "The repository's presentation boundary forbids a Playwright dependency, so the batch runs a stand-in process that records its arguments and replays a JSON report captured from Playwright 1.63 for the same journeys. It covers the command, working directory, and report reading end to end; `STELE_PLAYWRIGHT_BIN` runs the same test against a real Playwright."
+        },
+        {
+          "id": "scn.testrunners.11274956e5d9.unit",
+          "outcome": "approved",
+          "digest": "sha256:fb05eefd8fe07c158e1ca534e1a53b5fb9f6e505d33333d569440b68d9ecdf0b",
+          "scenario": "scn.testrunners.11274956e5d9",
+          "level": "unit",
+          "rationale": "The contract is the planned command's environment."
+        },
+        {
+          "id": "scn.testrunners.1a4a2a9243f5.integration",
+          "outcome": "approved",
+          "digest": "sha256:6225f65ad971ce4f63c8b55a40ee0c1c2233dac9dc32de6de5c3276d8b2d3c39",
+          "scenario": "scn.testrunners.1a4a2a9243f5",
+          "level": "integration",
+          "rationale": "The risk is the real Jest CLI flags, name filter, and report contract; a pinned Jest 29.7, the version the Expo pilot uses, runs JavaScript-compatible TypeScript tests without a transformer."
+        },
+        {
+          "id": "scn.testrunners.2c77f0628ffc.integration",
+          "outcome": "approved",
+          "digest": "sha256:1c962c32cd6fdf308c8507612c3f0c77e382420644a05bda579ac5ac62083cf0",
+          "scenario": "scn.testrunners.2c77f0628ffc",
+          "level": "integration",
+          "rationale": "The pinned real Jest is needed to prove multi-file runTestsByPath and its report contract."
+        },
+        {
+          "id": "scn.testrunners.2eeaa8c95cda.integration",
+          "outcome": "approved",
+          "digest": "sha256:0d9a9d05ce741710f6a17058c4096f60b1dc63fc21d7b19a7e2c64341b4b4146",
+          "scenario": "scn.testrunners.2eeaa8c95cda",
+          "level": "integration",
+          "rationale": "TSX support depends on Vitest's transform; it needs the real tool."
+        },
+        {
+          "id": "scn.testrunners.33cba1b53aa1.unit",
+          "outcome": "approved",
+          "digest": "sha256:1050b17a021f1c5dccbe16729c5d5111e454543d5a1f3dd74e3c8be519ea3df7",
+          "scenario": "scn.testrunners.33cba1b53aa1",
+          "level": "unit",
+          "rationale": "Exact environment values and inherited-variable removal can be asserted on constructed commands."
+        },
+        {
+          "id": "scn.testrunners.429e5870a427.integration",
+          "outcome": "approved",
+          "digest": "sha256:46a1803dc004ec3d599f5adddf00a6898f6c73cd37412c6f8e418b73011c9254",
+          "scenario": "scn.testrunners.429e5870a427",
+          "level": "integration",
+          "rationale": "The pinned real Vitest is needed to prove multi-file CLI filtering and JSON report behavior together."
+        },
+        {
+          "id": "scn.testrunners.55900629ded0.unit",
+          "outcome": "approved",
+          "digest": "sha256:5ffdd8e9d76eb2669d7421c5ecfa0e80eec847bd36a2f0ed8236a22e97f206d6",
+          "scenario": "scn.testrunners.55900629ded0",
+          "level": "unit",
+          "rationale": "Unchanged scenario of the modified requirement; decoding and the exit code are in-process logic."
+        },
+        {
+          "id": "scn.testrunners.5d7228d6822a.unit",
+          "outcome": "approved",
+          "digest": "sha256:e567107ce3cadad6717270af5d6283fed63102e4a85a35f4144db7bc16d5052b",
+          "scenario": "scn.testrunners.5d7228d6822a",
+          "level": "unit",
+          "rationale": "Decoding and exit code run in process."
+        },
+        {
+          "id": "scn.testrunners.7f8f957a31af.integration",
+          "outcome": "approved",
+          "digest": "sha256:16f8f9801ee6f552895524b077a6b2671fb755135d20af3bd2cae6427d8574f7",
+          "scenario": "scn.testrunners.7f8f957a31af",
+          "level": "integration",
+          "rationale": "The completion rule depends on the real report of a failed import."
+        },
+        {
+          "id": "scn.testrunners.7fee7c024aa7.unit",
+          "outcome": "approved",
+          "digest": "sha256:7d45a1c92c587387ad9f9314ac9ef8625355783279f4170c7e663dbbfc708c1b",
+          "scenario": "scn.testrunners.7fee7c024aa7",
+          "level": "unit",
+          "rationale": "Planning and marker resolution can be checked directly over a temporary tree, including shuffled input and deduplication."
+        },
+        {
+          "id": "scn.testrunners.815cf619e3d3.unit",
+          "outcome": "approved",
+          "digest": "sha256:03ecbddd34ce4760b4e289a1ea6e528b7236ffc7bd00292aae8f9f336ba94455",
+          "scenario": "scn.testrunners.815cf619e3d3",
+          "level": "unit",
+          "rationale": "Controlled reports prove opposite outcomes and attachment isolation for identical selectors without an external runner."
+        },
+        {
+          "id": "scn.testrunners.88d817ac5249.integration",
+          "outcome": "approved",
+          "digest": "sha256:7ac2f07cd5097fce2c9c0ee94cb1bf7a46aaba50b79637f6fd27f07e2f14eb5b",
+          "scenario": "scn.testrunners.88d817ac5249",
+          "level": "integration",
+          "rationale": "The completion rule depends on the real report of a file that fails to load."
+        },
+        {
+          "id": "scn.testrunners.8c1f5ca71b25.unit",
+          "outcome": "approved",
+          "digest": "sha256:9e5996ac58f045310b06927b31b1ed99ccd4093b7b98dea80822ab4bb632fa16",
+          "scenario": "scn.testrunners.8c1f5ca71b25",
+          "level": "unit",
+          "rationale": "Report fixtures and temporary symlinks expose path ambiguity across projects without requiring Playwright."
+        },
+        {
+          "id": "scn.testrunners.8e82f90ad770.integration",
+          "outcome": "approved",
+          "digest": "sha256:9419ac845f6370d7311a73c39a3b99e99dd37921c598244d2ef3ef54dc9ca823",
+          "scenario": "scn.testrunners.8e82f90ad770",
+          "level": "integration",
+          "rationale": "The risk is the real Vitest CLI and report contract; only running Vitest proves the pattern and report reading."
+        },
+        {
+          "id": "scn.testrunners.93c8b324bedb.unit",
+          "outcome": "approved",
+          "digest": "sha256:a19022aa6ade21ba3f04d9b3b84a0eb5701fa04ad185a7abf0d41bef42279a76",
+          "scenario": "scn.testrunners.93c8b324bedb",
+          "level": "unit",
+          "rationale": "Report parsing and path filtering over fixture reports cover body, outside, duplicate, and symlinked-root cases deterministically."
+        },
+        {
+          "id": "scn.testrunners.9ad39f3ab13d.unit",
+          "outcome": "approved",
+          "digest": "sha256:967ef8d20867789563a8d6cb25eb7b126997426758622daf26243232966a083f",
+          "scenario": "scn.testrunners.9ad39f3ab13d",
+          "level": "unit",
+          "rationale": "The contract is the exact arguments and environment given to the wrapper."
+        },
+        {
+          "id": "scn.testrunners.b9068c34e4c9.unit",
+          "outcome": "approved",
+          "digest": "sha256:715ae29a57858ae5e1613f7516de890d027d24a0c8fc34b33ee9f8dc7dd9a16f",
+          "scenario": "scn.testrunners.b9068c34e4c9",
+          "level": "unit",
+          "rationale": "Each invalid Swift field combination is a decoding case with an exact message; no toolchain is involved."
+        },
+        {
+          "id": "scn.testrunners.c122eff46e2e.unit",
+          "outcome": "approved",
+          "digest": "sha256:b55049fb035b0df63def4972d77e6346cc2962c542340855ec522a4968db3281",
+          "scenario": "scn.testrunners.c122eff46e2e",
+          "level": "unit",
+          "rationale": "A stand-in records every invocation and replays a multi-file report, proving dispatch and evidence without adding a Playwright dependency."
+        },
+        {
+          "id": "scn.testrunners.d16b2037927c.unit",
+          "outcome": "approved",
+          "digest": "sha256:ca317252e99133945a099aebb85965783068b37093654050e029b22325f1bcc2",
+          "scenario": "scn.testrunners.d16b2037927c",
+          "level": "unit",
+          "rationale": "Controlled partial reports and process results isolate completion and fallback behavior deterministically."
+        },
+        {
+          "id": "scn.testrunners.e81e6677843d.unit",
+          "outcome": "approved",
+          "digest": "sha256:e6012bcedd373b128dc006c0111c9525a6a2d627bd1296a185506033ea1b29f0",
+          "scenario": "scn.testrunners.e81e6677843d",
+          "level": "unit",
+          "rationale": "The task field's rules and the per-runner field check are pure validation over decoded entries; no process or file is involved."
+        },
+        {
+          "id": "scn.testrunners.f3625785bf9f.unit",
+          "outcome": "approved",
+          "digest": "sha256:da12fa3a0df4a313a93c88f02c685bde50e6f914d449c8f39f16b9e891bab816",
+          "scenario": "scn.testrunners.f3625785bf9f",
+          "level": "unit",
+          "rationale": "Existing planner and worker stubs prove unchanged defaults and deterministic file-qualified evidence under different worker counts."
+        },
+        {
+          "id": "scn.testrunners.f95d3d33ee98.unit",
+          "outcome": "approved",
+          "digest": "sha256:7f2a7c558dee249cb832abb2766e1b14dcecef9d9f7070349cb67264a25dd3d0",
+          "scenario": "scn.testrunners.f95d3d33ee98",
+          "level": "unit",
+          "rationale": "Strict decoding and runner compatibility are pure configuration behavior; temporary fixtures can assert indexed errors without a runner."
+        }
+      ],
+      "scenarios": {
+        "scn.execution.8371d74b5134": "Fail a scenario whose test did not run - **WHEN** the test process succeeds but the named test was not executed - **THEN** the scenario is recorded as failed with reason `test-not-executed`",
+        "scn.execution.a9dde959cf57": "Reject unsupported test files - **WHEN** a scenario anchor points into a test file type without a runner - **THEN** the scenario is recorded as failed with reason `unsupported-test-extension`",
+        "scn.execution.bce9246e1444": "Select one named TypeScript test - **WHEN** a scenario anchor resolves to a named test in a `.mts` or `.ts` file - **THEN** the runner executes only that test and records the scenario as passed when it passes",
+        "scn.execution.cecc5bcea368": "Filter evidence after union selection - **WHEN** an opted-in batch selects different selectors in two files and a selector for one also matches an unselected test in the other - **THEN** extra matching tests may execute, but evidence contains only the selected file and selector pairs with their own results",
+        "scn.testrunners.0d3f2710fdfd": "Batch the tests of one Playwright file - **WHEN** scenarios link four selectors in one Playwright `.spec.ts` file: a passing test, a failing test, a skipped test, and a name no test has - **THEN** one Playwright process runs, and the scenarios are recorded as passed, failed with `test-process-failed`, failed with `test-skipped`, and failed with `test-not-executed`",
+        "scn.testrunners.11274956e5d9": "Give a wrapper its environment - **WHEN** a `playwright` entry sets `env` to `{\"E2E_STACK\": \"disposable\"}` and a batch selects `pays` and `Wallet` in `e2e/journeys/checkout.spec.ts` - **THEN** the batch's process has `E2E_STACK=disposable`, `STELE_TEST_FILE=e2e/journeys/checkout.spec.ts`, and `STELE_TEST_NAMES=[\"Wallet\",\"pays\"]`",
+        "scn.testrunners.1a4a2a9243f5": "Batch the tests of one Jest file - **WHEN** scenarios link five selectors in one Jest `.test.ts` file: a passing test nested in a describe block, a failing test, a skipped test, a name no test has, and a describe block - **THEN** one Jest process runs, and the scenarios are recorded as passed, failed with `test-process-failed`, failed with `test-skipped`, failed with `test-not-executed`, and passed",
+        "scn.testrunners.2c77f0628ffc": "Run several Jest files in one invocation - **WHEN** an opted-in Jest entry selects several files with identical titles and opposite outcomes - **THEN** one runner invocation receives every selected file and records independent per-file outcomes",
+        "scn.testrunners.2eeaa8c95cda": "Run a Vitest test in a TSX file - **WHEN** a scenario links a passing test in a `.test.tsx` file that renders JSX - **THEN** the Vitest batch runs it and the scenario is recorded as passed",
+        "scn.testrunners.33cba1b53aa1": "Give opted-in wrappers plural metadata - **WHEN** an opted-in batch selects files and selectors in unsorted order, or selects just one file, and inherits `STELE_TEST_FILE` - **THEN** the wrapper receives sorted `STELE_TEST_FILES`, file-qualified `STELE_TEST_SELECTIONS`, the union `STELE_TEST_NAMES`, and no `STELE_TEST_FILE`",
+        "scn.testrunners.429e5870a427": "Run several Vitest files in one invocation - **WHEN** an opted-in Vitest entry selects several files with identical titles and opposite outcomes - **THEN** one runner invocation receives every selected file and records independent per-file outcomes",
+        "scn.testrunners.55900629ded0": "Reject an invalid runner entry - **WHEN** `stele.config.json` declares a runner entry with an unknown field, or a runner entry whose `runner` is `mocha` - **THEN** every command exits with code `2` before verifying and names the entry and the problem",
+        "scn.testrunners.5d7228d6822a": "Reject an invalid environment - **WHEN** a runner entry's `env` has the name `STELE_TEST_FILE`, the name `1BAD`, or a numeric value - **THEN** every command exits with code `2` and names the entry",
+        "scn.testrunners.7f8f957a31af": "Fail the tests of a Vitest file that cannot load - **WHEN** a linked Vitest test file throws while it is imported - **THEN** the batch is reported as not completed and its tests fail with `test-process-failed`",
+        "scn.testrunners.7fee7c024aa7": "Group files only within an entry and working directory - **WHEN** selected files use opted-in entries with matching commands but different entry indexes or resolved directories, including package markers and explicit directories - **THEN** only files sharing both entry and directory merge, arguments are sorted without duplicates, and first-match precedence is preserved",
+        "scn.testrunners.815cf619e3d3": "Keep file-qualified results and attachments - **WHEN** two selected files report the same selector with opposite outcomes and different attachments - **THEN** each selected file retains its own outcome and attachments, including after a nonzero process exit",
+        "scn.testrunners.88d817ac5249": "Fail the tests of a Jest file that cannot run - **WHEN** a linked Jest test file throws while it is loaded - **THEN** the batch is reported as not completed and its tests fail with `test-process-failed`",
+        "scn.testrunners.8c1f5ca71b25": "Match report files without ambiguous suffixes - **WHEN** Playwright reports selected files with overlapping relative suffixes under a symlinked repository root - **THEN** results and attachments are assigned only to the matching selected file across projects",
+        "scn.testrunners.8e82f90ad770": "Batch the tests of one Vitest file - **WHEN** scenarios link four selectors in one Vitest `.test.ts` file: a passing test nested in a describe block, a failing test, a skipped test, and a name no test has - **THEN** one Vitest process runs, and the scenarios are recorded as passed, failed with `test-process-failed`, failed with `test-skipped`, and failed with `test-not-executed`",
+        "scn.testrunners.93c8b324bedb": "Record Playwright attachments in evidence - **WHEN** a linked Playwright test attaches a file below the repository root and a text body - **THEN** its execution lists the file's name, content type, and repository-relative path, and not the body",
+        "scn.testrunners.9ad39f3ab13d": "Run Playwright through a wrapper command - **WHEN** a `playwright` entry sets `command` to a wrapper script and its arguments - **THEN** the batch starts the wrapper with the configured arguments followed by the file pattern, `--grep`, the pattern, and `--reporter=json`, and with `PLAYWRIGHT_JSON_OUTPUT_FILE` in its environment",
+        "scn.testrunners.b9068c34e4c9": "Reject invalid Swift runner entries - **WHEN** `stele.config.json` declares, in turn, an `xcodebuild` entry without `scheme`, one with both `project` and `workspace`, one whose `project` is `../Other.xcodeproj`, a `swift` entry with a `scheme`, a `vitest` entry with a `target`, and an `xcodebuild` entry whose `destination` is empty - **THEN** every command exits with code `2` before verifying, naming the entry and the problem each time",
+        "scn.testrunners.c122eff46e2e": "Run several Playwright files in one invocation - **WHEN** an opted-in Playwright entry selects several files with identical titles and opposite outcomes - **THEN** one runner invocation receives every selected file pattern and records independent per-file outcomes and attachments",
+        "scn.testrunners.d16b2037927c": "Isolate incomplete files and other batches - **WHEN** one Vitest or Jest file completes without a selected selector, a sibling cannot load, and another batch passes - **THEN** the missing selector fails with `test-not-executed`, the incomplete file's unresolved selector fails with `test-process-failed`, reported results survive, and the other batch passes",
+        "scn.testrunners.e81e6677843d": "Reject invalid Gradle runner entries - **WHEN** `stele.config.json` declares, in turn, a `gradle` entry whose `task` is empty, one whose `task` is `:app:test`, one whose `task` contains a space, a `gradle` entry with a `target`, and a `vitest` entry with a `task` - **THEN** every command exits with code `2` before verifying, naming the entry and the problem each time",
+        "scn.testrunners.f3625785bf9f": "Preserve default batches and exclusive scheduling - **WHEN** files run without `batch`, and opted-in batches run with different worker counts and mixed evidence levels - **THEN** default arguments, environment, labels and output are unchanged, merged exclusivity includes every selected group, and scheduling preserves deterministic per-file evidence",
+        "scn.testrunners.f95d3d33ee98": "Reject invalid batch configuration - **WHEN** a runner entry sets `batch` to null, an empty string, a non-string, an unsupported mode, or sets it on Node, Swift, Xcode, or Gradle - **THEN** every command exits with code `2` and identifies the entry and problem"
+      }
+    }
+  ]
+}
