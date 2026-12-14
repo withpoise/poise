@@ -36,11 +36,12 @@ const (
 // TestRunnerConfig is one entry of the runners array of stele.config.json:
 // which runner executes the test files its globs match, and how.
 type TestRunnerConfig struct {
-	Runner  string   `json:"runner"`
-	Match   []string `json:"match"`
-	Command []string `json:"command,omitempty"`
-	Cwd     string   `json:"cwd,omitempty"`
-	Markers []string `json:"markers,omitempty"`
+	Runner  string          `json:"runner"`
+	Match   []string        `json:"match"`
+	Command []string        `json:"command,omitempty"`
+	Cwd     string          `json:"cwd,omitempty"`
+	Batch   runnerBatchMode `json:"batch,omitempty"`
+	Markers []string        `json:"markers,omitempty"`
 	// Env adds environment variables to the runner's processes.
 	Env map[string]string `json:"env,omitempty"`
 	// Exclusive keeps the entry's batches from running at the same time as
@@ -192,6 +193,9 @@ func testRunnerProblem(config TestRunnerConfig) string {
 		return problem
 	}
 	switch {
+	case config.Batch != "" && config.Runner != playwrightRunner &&
+		config.Runner != vitestRunner && config.Runner != jestRunner:
+		return `batch is supported only for playwright, vitest, and jest`
 	case len(config.Match) == 0:
 		return "match must list at least one glob pattern"
 	case config.Command != nil && (len(config.Command) == 0 || strings.TrimSpace(config.Command[0]) == ""):
@@ -382,7 +386,7 @@ func planConfiguredTest(root string, entry *testRunnerEntry, file string) (testB
 		directory = filepath.Join(root, filepath.FromSlash(cwd))
 	}
 	target, _ := relativePath(directory, absolute)
-	return testBatch{
+	batch := testBatch{
 		runner:    entry.config.Runner,
 		path:      file,
 		directory: directory,
@@ -391,7 +395,11 @@ func planConfiguredTest(root string, entry *testRunnerEntry, file string) (testB
 		env:       entry.config.Env,
 		root:      root,
 		file:      absolute,
-	}, exactResult{}, true
+	}
+	if entry.config.Batch != "" {
+		batch = cwdTestBatch(batch, entry.index)
+	}
+	return batch, exactResult{}, true
 }
 
 // nearestMarkedDirectory returns the nearest directory from a folder up to

@@ -96,6 +96,100 @@ Archive freshness review findings:
 - `npm run test:package` passed after the snapshot updates. Together with the passing lint, formatting, vet, TypeScript checks, exact core coverage, build and CLI suite, all full-gate components passed. The normal commit hook reruns `npm test` on the final staged files.
 - No push, PR, approval or release is authorized by this task. Logs: `/tmp/stele-archive-*.log`.
 
+---
+
+# Host validation for issue #172
+
+Run in a normal interactive zsh on the Mac mini. `NODE_AUTH_TOKEN`, a classic
+token with `read:packages`, is loaded by `~/.zshrc`; do not print or store it.
+
+```sh
+cd ~/Projects/stele/worktrees/stele-validate-batch-172
+export MISE_GO_VERSION=1.24.13 MISE_GOLANGCI_LINT_VERSION=2.13.2
+git branch --show-current
+npm ci
+npm run lint
+npm run docs:build
+npm run verify:self
+npm run check:changes
+npm run stele -- validate --change runner-cwd-batching
+```
+
+`check:changes` and change validation require jensvs to record the OpenSpec
+approvals in Codex Desktop. This implementation intentionally runs no approval
+command and creates no approval log. Optional real Playwright coverage requires
+`STELE_PLAYWRIGHT_BIN`; the normal gate runs the report-replay stand-in.
+
+The initial child `gh` invocation did not inherit the interactive organization
+wrapper. Its exact archive was copied from the local `stele-build-owner`
+worktree cache. `npm run languages:stage` verified its committed SHA-256, manifest,
+and every adapter file before staging it; no pin or authentication configuration
+was changed. The interactive wrapper now selects `svc-c` for `stele-build`; child
+release commands can receive that existing scoped token through
+`STELE_RELEASE_TOKEN` without printing or storing its value.
+
+After the checks, commit locally with hooks if a commit is still needed:
+
+```sh
+git status --short
+git diff --cached --check
+git commit -m 'feat(runners): batch selected test files by working directory (#172)'
+```
+
+The pre-commit hook runs `npm test`; together with `npm run lint` this is the
+`npm run verify` gate. Never bypass hooks. The user authorized pushing this branch and PR #190; do not merge or release.
+
+## Results during implementation
+
+- Rebased `feat/validate-batch-172` onto `origin/main` at `debe572`.
+- `npm ci`, lint, Go vet, TypeScript checking, 100% TypeScript type coverage,
+  native build, docs build, and focused race-enabled runner tests passed.
+- Local change validation: all 27 selected evidence tests passed; strict
+  OpenSpec validation and linkage passed. Its remaining verdict is
+  `PLAN_UNAPPROVED` for 27 entries, deliberately left for jensvs.
+- The initial coverage and build attempts hit host disk exhaustion. They were
+  retried after free space recovered. That coverage attempt still contained
+  fixture failures from the earlier disk exhaustion; the normal commit hook
+  runs the full gate again. No unrelated caches or worktrees were deleted.
+- Initial `verify:self`: 491/551 passed. Early failures occurred during disk
+  exhaustion; two affected core tests passed on direct rerun. The installed
+  renderer test needs CI's release inputs and embedding flags. The release
+  archive used to diagnose that prerequisite was independently verified against
+  `internal/stele/review-ui.pin.json`.
+- Initial `check:changes` stopped at the unrelated `advisory-assessment` CLI
+  test. That exact Node test passed on direct rerun. No unrelated code was
+  changed to alter those gate results.
+- `npm run test:node`: 68 passed, 2 release-only skips, 0 failures.
+- The final local commit is guarded by the normal pre-commit `npm test` hook;
+  the commit is not created if any part of that gate fails.
+- `npm run test:package`: passed with the race detector (207 seconds).
+
+## PR #190 CI follow-up
+
+GitHub reported no workflow runs while the PR conflicted with current main.
+Merge `origin/main` (`7d94ccd`) without rewriting the published feature commit.
+The sole conflict was this shared host handoff document; preserve both upstream
+handoffs and the #172 results. No runner implementation conflict occurred.
+OpenSpec approvals remain jensvs's responsibility; do not alter approval logs
+or weaken gates to hide missing approvals.
+
 ## Issue #173 integration with current main
 
 PR #191 initially reported a conflict with main at `7d94ccd`. Both host-validation sections were retained. The runner's repeated revision lookup was extracted into `executionRevision` to accommodate main's archive-freshness changes without exceeding the function-size lint limit; its behavior is unchanged. Lint and the approved change gate passed on rc.34 (21/21 tests). The merge commit uses the normal full pre-commit hook before the branch is updated, without a force push.
+
+
+## PR #190 approval and integration, 2026-12-14
+
+The user explicitly authorized recording the 27 pending OpenSpec plan approvals.
+Stele recorded them by `jensvs` with `agent-confirmed` provenance, decision
+`sha256:809cbc50d843a56fdeb983629701bf2c93681271da3dee6b710fb960e31c22fa`.
+The plan content is unchanged apart from its generated approval fields. Proposal
+verification and change validation passed, including all 27 selected tests.
+Approval commit `660af22` was pushed with normal hooks passing at exactly 100%
+core coverage (24,467/24,467 statements).
+
+GitHub then reported a conflict with main at `5e51ce8`. Merge main without
+rewriting history, retaining both this handoff and issue #173's handoff. Runner
+code and the already shared deadline fix merged automatically. Keep the existing
+approval records intact and use the normal commit hook for the merge. No
+implementation-review or archive approval was recorded.

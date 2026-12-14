@@ -36,6 +36,9 @@ func configuredEnvironment(batch testBatch) []string {
 	for _, name := range slices.Sorted(maps.Keys(batch.env)) {
 		environment = append(environment, name+"="+batch.env[name])
 	}
+	if batch.files != nil {
+		return batch.cwdEnvironment(environment)
+	}
 	names, _ := json.Marshal(batch.names())
 	return append(environment, "STELE_TEST_FILE="+batch.path, "STELE_TEST_NAMES="+string(names))
 }
@@ -45,8 +48,9 @@ func configuredEnvironment(batch testBatch) []string {
 //
 // @implements req.testrunners.2f5502b6599c
 func vitestBatchCommand(batch testBatch) *exec.Cmd {
-	return commandWith(batch, batch.target, "-t", vitestNamePattern(batch.names()),
+	arguments := append(batch.fileArguments(), "-t", vitestNamePattern(batch.names()),
 		"--reporter=json", "--outputFile="+batch.report)
+	return commandWith(batch, arguments...)
 }
 
 // vitestTitleSeparator matches where Vitest joins titles in the full name it
@@ -80,8 +84,10 @@ func quotedWords(name, separator string) string {
 //
 // @implements req.testrunners.c4fe4e659212
 func jestBatchCommand(batch testBatch) *exec.Cmd {
-	return commandWith(batch, "--runTestsByPath", batch.target, "--testNamePattern", jestNamePattern(batch.names()),
+	arguments := append([]string{"--runTestsByPath"}, batch.fileArguments()...)
+	arguments = append(arguments, "--testNamePattern", jestNamePattern(batch.names()),
 		"--json", "--outputFile", batch.report, "--ci", "--watchAll=false")
+	return commandWith(batch, arguments...)
 }
 
 // jestNamePattern matches every test whose full name, its describe titles
@@ -99,8 +105,15 @@ func jestNamePattern(names []string) string {
 //
 // @implements req.testrunners.a99f6574e9e0
 func playwrightBatchCommand(batch testBatch) *exec.Cmd {
-	command := commandWith(batch, playwrightFilePattern(batch.file), "--grep", playwrightGrepPattern(batch.names()),
-		"--reporter=json")
+	files := []string{playwrightFilePattern(batch.file)}
+	if batch.files != nil {
+		files = nil
+		for _, file := range batch.files {
+			files = append(files, playwrightFilePattern(file.absolute))
+		}
+	}
+	files = append(files, "--grep", playwrightGrepPattern(batch.names()), "--reporter=json")
+	command := commandWith(batch, files...)
 	command.Env = append(command.Env, "PLAYWRIGHT_JSON_OUTPUT_FILE="+batch.report)
 	return command
 }
@@ -163,6 +176,9 @@ func (reader *reportBatchReader) finish() []batchLine {
 	content, err := os.ReadFile(reader.batch.report)
 	if err != nil {
 		return nil
+	}
+	if reader.batch.files != nil {
+		return reader.finishCwd(content)
 	}
 	var tests []reportedTest
 	switch reader.batch.runner {
@@ -245,6 +261,10 @@ func readVitestReport(content []byte, file string) ([]reportedTest, bool) {
 	if json.Unmarshal(content, &report) != nil {
 		return nil, false
 	}
+	return report.fileTests(file)
+}
+
+func (report vitestReport) fileTests(file string) ([]reportedTest, bool) {
 	for _, result := range report.TestResults {
 		if !sameFile(result.Name, file) {
 			continue
@@ -284,6 +304,10 @@ func readJestReport(content []byte, file string) ([]reportedTest, bool) {
 	if json.Unmarshal(content, &report) != nil {
 		return nil, false
 	}
+	return report.fileTests(file)
+}
+
+func (report jestReport) fileTests(file string) ([]reportedTest, bool) {
 	for _, result := range report.TestResults {
 		if !sameFile(result.Name, file) {
 			continue
@@ -347,6 +371,9 @@ type playwrightSuite struct {
 
 // playwrightReport is the part of Playwright's JSON report that Stele reads.
 type playwrightReport struct {
+	Config struct {
+		RootDir string `json:"rootDir"`
+	} `json:"config"`
 	Suites []playwrightSuite `json:"suites"`
 	Errors []struct {
 		Message string `json:"message"`
@@ -361,6 +388,10 @@ func readPlaywrightReport(content []byte, batch testBatch) ([]reportedTest, bool
 	if json.Unmarshal(content, &report) != nil {
 		return nil, false
 	}
+	return report.fileTests(batch)
+}
+
+func (report playwrightReport) fileTests(batch testBatch) ([]reportedTest, bool) {
 	completed := true
 	for _, reportError := range report.Errors {
 		if !strings.HasPrefix(reportError.Message, "Error: No tests found") {
@@ -373,7 +404,7 @@ func readPlaywrightReport(content []byte, batch testBatch) ([]reportedTest, bool
 	}
 	tests := make([]reportedTest, 0)
 	for _, suite := range report.Suites {
-		if suite.File != "" && strings.HasSuffix(filepath.ToSlash(batch.file), "/"+suite.File) {
+		if batch.matchesPlaywrightFile(report.Config.RootDir, suite.File) {
 			tests = appendPlaywrightTests(tests, suite, nil, roots)
 		}
 	}
