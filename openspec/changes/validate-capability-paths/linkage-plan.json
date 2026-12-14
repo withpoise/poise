@@ -1,0 +1,542 @@
+{
+  "schemaVersion": 2,
+  "changeId": "validate-capability-paths",
+  "scenarios": {
+    "scn.prsummary.a3cc3880bf88": {
+      "evidence": [
+        {
+          "id": "scn.prsummary.a3cc3880bf88.unit",
+          "level": "unit",
+          "rationale": "Separate Markdown and step-summary sinks capture the exact selected labels and behavior counts, including unchanged no-path fixtures.",
+          "placement": "internal/stele/summary_test.go and summary_markdown_test.go",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:ceddfddb6b94c438219e7172711d57a7085363f5164fd86dc000df0ffe54c471",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        }
+      ]
+    },
+    "scn.terminalreport.3a79dfa215cc": {
+      "evidence": [
+        {
+          "id": "scn.terminalreport.3a79dfa215cc.unit",
+          "level": "unit",
+          "rationale": "Render equivalent selections with fixed report inputs and compare exact labels, order, deduplication, and target text.",
+          "placement": "internal/stele/report_test.go",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:c3b8efc971d8381d1b64661369f782fa87b74d988b1c779f420bfffd652dbcdc",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        }
+      ]
+    },
+    "scn.terminalreport.8aef26ab4208": {
+      "evidence": [
+        {
+          "id": "scn.terminalreport.8aef26ab4208.unit",
+          "level": "unit",
+          "rationale": "A failed selected-evidence report exposes generated commands directly; assertions ensure path flags appear only on supported validation commands.",
+          "placement": "internal/stele/report_test.go",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:114d28fd88d3f9e20225079bbce273052a57ca0d861988d08525434ac03058be",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        }
+      ]
+    },
+    "scn.validate.0dee33ed5365": {
+      "evidence": [
+        {
+          "id": "scn.validate.0dee33ed5365.unit",
+          "level": "unit",
+          "rationale": "Existing target fixtures can assert selected evidence IDs and untargeted behavior in process, exposing union-versus-intersection mistakes.",
+          "placement": "internal/stele/validate_paths_test.go, reusing target fixture helpers",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:22347da566f354d2ebf9e8b745c2732bf265f616ab29d1f92336499f1d06aae4",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        }
+      ]
+    },
+    "scn.validate.1647c2b31e0b": {
+      "evidence": [
+        {
+          "id": "scn.validate.1647c2b31e0b.unit",
+          "level": "unit",
+          "rationale": "Fixed clocks and deterministic CLI fixtures compare existing no-path output bytes, strict arguments, machine schemas, and scope dispatch directly.",
+          "placement": "internal/stele/cli_test.go and report_test.go, extending existing fixtures",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:a58caecbd4d24f5d09b28c66487f88b7ddf8f5e1044515b279d378abc85aeeff",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        }
+      ]
+    },
+    "scn.validate.321fd074c488": {
+      "evidence": [
+        {
+          "id": "scn.validate.321fd074c488.unit",
+          "level": "unit",
+          "rationale": "Stored execution/input-set fixtures and invocation counters prove reuse and forced reruns without an outside tool contract.",
+          "placement": "internal/stele/validate_paths_test.go and runner tests",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:f8ce5ecf0017f9643c343a0f7320fb41ceff3c6944120c0481f756905e7f7f5f",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        }
+      ]
+    },
+    "scn.validate.43eba3a7e6a9": {
+      "evidence": [
+        {
+          "id": "scn.validate.43eba3a7e6a9.integration",
+          "level": "integration",
+          "rationale": "Only the real pinned OpenSpec 1.13.0 CLI can prove nested capability IDs, the spec discriminator, and selected/unselected malformed-spec behavior.",
+          "placement": "internal/stele/scope_test.go, beside TestRunOpenSpecValidatesCurrentSpecs",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:10bf9310f8e6a78f75ff5b5a3cb4a2a59336012018fc22610aef3f450e74e06f",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        }
+      ]
+    },
+    "scn.validate.45083ae2883d": {
+      "evidence": [
+        {
+          "id": "scn.validate.45083ae2883d.unit",
+          "level": "unit",
+          "rationale": "Stage and writer spies prove exit code 2, the offending path, and absence of downstream work or output writes.",
+          "placement": "internal/stele/validate_paths_test.go",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:fa4071d39045adf8445492a982a3808e0916f5d3118b4d48827b889a68c8b849",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        }
+      ]
+    },
+    "scn.validate.47ad81710237": {
+      "evidence": [
+        {
+          "id": "scn.validate.47ad81710237.unit",
+          "level": "unit",
+          "rationale": "An in-process CLI fixture can prove the complete scope handoff with a strict-validation spy and real selected test execution; a failing unrelated test detects accidental selection.",
+          "placement": "internal/stele/validate_paths_test.go, beside existing validation CLI fixtures",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:307fab179d2008fbbb2b4e3317e392aef21ff006b561cdad4a22d361242a6277",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        }
+      ]
+    },
+    "scn.validate.599034c2c47f": {
+      "evidence": [
+        {
+          "id": "scn.validate.599034c2c47f.unit",
+          "level": "unit",
+          "rationale": "Sibling and prefix-collision fixtures expose incorrect string-prefix matching in process.",
+          "placement": "internal/stele/validate_paths_test.go and review_folders_test.go",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:fc45546aebdb335c2c2bbb7dc730a40612369f3c64faf6b5dfe3de9e4d158a3b",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        }
+      ]
+    },
+    "scn.validate.5e4f7ab0db0e": {
+      "evidence": [
+        {
+          "id": "scn.validate.5e4f7ab0db0e.unit",
+          "level": "unit",
+          "rationale": "Table-driven CLI fixtures cover valid-plus-unknown, empty, relative traversal, and outside absolute paths while stage spies detect premature execution.",
+          "placement": "internal/stele/validate_paths_test.go",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:0bfd9f496d80088ec13a27983d8e5074ad97d77b6c658816ab90cf6c01da839f",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        }
+      ]
+    },
+    "scn.validate.9b695e1e3d9c": {
+      "evidence": [
+        {
+          "id": "scn.validate.9b695e1e3d9c.unit",
+          "level": "unit",
+          "rationale": "Temporary paths and direct helper/CLI calls prove lexical normalization, exact-file selection, and parity with review.",
+          "placement": "internal/stele/validate_paths_test.go and review_folders_test.go",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:4a90b39407e50209ddcef0c26c6c05f65d4d8449e260a310d4d0d2864f14d413",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        }
+      ]
+    },
+    "scn.validate.e010bae03bd4": {
+      "evidence": [
+        {
+          "id": "scn.validate.e010bae03bd4.unit",
+          "level": "unit",
+          "rationale": "Temporary specification trees prove recursive inventory selection and the scope passed to all stages without an outside service.",
+          "placement": "internal/stele/validate_paths_test.go",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:07a91c41ebd4bba4e03672f8ea7bc6e824ab8c42963bd46daaf8b1af4d150c2d",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        }
+      ]
+    },
+    "scn.validate.ee6962bb8bdf": {
+      "evidence": [
+        {
+          "id": "scn.validate.ee6962bb8bdf.unit",
+          "level": "unit",
+          "rationale": "An instrumented fixture runner counts shared-test invocations and compares the selected union; no external system is needed.",
+          "placement": "internal/stele/validate_paths_test.go",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:fcee6e13fe1b236c544c6c0e1637242fa6bc6df0132e87473b233e56705a1fa6",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        }
+      ]
+    },
+    "scn.validate.f96303658ddc": {
+      "evidence": [
+        {
+          "id": "scn.validate.f96303658ddc.unit",
+          "level": "unit",
+          "rationale": "Parser and routing spies expose invalid combinations before all-scope dispatch or configured default-change resolution.",
+          "placement": "internal/stele/validate_paths_test.go",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:535638bc2a0fba04c118a1655fef7b075e7e593c72c3883e30b5dfe0db4e7a55",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        }
+      ]
+    },
+    "scn.verificationscope.101e06b07f39": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.101e06b07f39.unit",
+          "level": "unit",
+          "rationale": "An undeclared-anchor fixture proves global integrity findings are not silently discarded without attribution. In-process fixture verification is the lowest convincing level.",
+          "placement": "internal/stele/scope_test.go, extend the existing scenario test",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:c458ce4e32aa429359247060f57bf09caa46b8d2d11b18fed295e2d0250403bb",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        }
+      ]
+    },
+    "scn.verificationscope.1c6a44335f91": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.1c6a44335f91.unit",
+          "level": "unit",
+          "rationale": "Same-day conflicting plan fixtures prove the warning and deterministic fallback winner. In-process fixture verification is the lowest convincing level.",
+          "placement": "internal/stele/scope_test.go, extend the existing scenario test",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:34c2af41cc833f82af37ec790cdf49ea1c3165a103242f8e3f32126398d3826b",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        }
+      ]
+    },
+    "scn.verificationscope.312ebd0e221a": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.312ebd0e221a.unit",
+          "level": "unit",
+          "rationale": "Two scoped fixture runs against one evidence file can assert retained executions/input sets, stale inputs, and a verdict independent of unrelated failures.",
+          "placement": "internal/stele/validate_paths_test.go and runner evidence tests",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:27b260f1dd00abc8e1e732c3bf1289140b497ab462e20ecf0afb5d6d30243428",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        }
+      ]
+    },
+    "scn.verificationscope.4ad1b478a310": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.4ad1b478a310.unit",
+          "level": "unit",
+          "rationale": "Same-day archived wording fixtures expose a regression from text-aware winner selection to simple lexical order. In-process fixture verification is the lowest convincing level.",
+          "placement": "internal/stele/scope_test.go, extend the existing scenario test",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:726aa8837de8f75d96fafc61344dbc617d0b2aa6ce53e4938c71d883271e547a",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        }
+      ]
+    },
+    "scn.verificationscope.4f6060d706b7": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.4f6060d706b7.unit",
+          "level": "unit",
+          "rationale": "Cross-capability links and a UI plan presenting both scopes prove readable references and relevant shared UI checks without executing unrelated tests.",
+          "placement": "internal/stele/validate_paths_test.go with spec-link and UI fixture helpers",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:618abfd176d04738d985d484fc74fed81499b090b9524fcdf4b9e893a158de88",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        }
+      ]
+    },
+    "scn.verificationscope.70c3ee060846": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.70c3ee060846.unit",
+          "level": "unit",
+          "rationale": "Competing archived entries expose incorrect archive ordering without an outside dependency. In-process fixture verification is the lowest convincing level.",
+          "placement": "internal/stele/scope_test.go, extend the existing scenario test",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:2b828785419652f06eb13490aeae1d96fcfcfff5fa101f128cd68dbc05e64530",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        }
+      ]
+    },
+    "scn.verificationscope.79a83cf82aba": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.79a83cf82aba.unit",
+          "level": "unit",
+          "rationale": "Parser calls prove specs/change conflicts still exit with code 2 before routing. In-process fixture verification is the lowest convincing level.",
+          "placement": "internal/stele/scope_test.go, extend the existing scenario test",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:289b08a9138ec2e2a8a9c4af85ad4bb6e774bdbe1d683f35e0384a5056f1595c",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        }
+      ]
+    },
+    "scn.verificationscope.8456ce4cfc55": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.8456ce4cfc55.unit",
+          "level": "unit",
+          "rationale": "Unreadable declaration and malformed required shared-data fixtures prove that isolation does not suppress fatal input failures.",
+          "placement": "internal/stele/validate_paths_test.go",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:faf4441a3e11d08db44540e3a4a859d47eacb1c999f52f6838929bdfe5468d9d",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        }
+      ]
+    },
+    "scn.verificationscope.8b577e9712e7": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.8b577e9712e7.unit",
+          "level": "unit",
+          "rationale": "Archived evidence and resolved anchors prove that the default current-specification scope still uses its archived plan. In-process fixture verification is the lowest convincing level.",
+          "placement": "internal/stele/scope_test.go, extend the existing scenario test",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:d36036511dde060c880bd22f9f7fb43bc8d16091105d1a49fa6aa34babd4b9b5",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        },
+        {
+          "id": "scn.verificationscope.8b577e9712e7.e2e",
+          "level": "e2e",
+          "rationale": "Preserve the existing installed-CLI proof of current archived behavior alongside the in-process scope regression; only the executable boundary proves packaging and command dispatch.",
+          "placement": "tests/cli.test.mts, the existing current-specification CLI test",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:7dff0aa348dc8671add55a3f24dc348c5ae5475050d1ed1c12110bd829b7c8de",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        }
+      ]
+    },
+    "scn.verificationscope.9c3ef2025b56": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.9c3ef2025b56.unit",
+          "level": "unit",
+          "rationale": "An archived removal fixture proves the existing unfiltered retired-anchor error remains intact. In-process fixture verification is the lowest convincing level.",
+          "placement": "internal/stele/scope_test.go, extend the existing scenario test",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:f71fbd49cc3558cb5fea559c5b463d4f8a99e1d0a6b9c89349992f047d20826a",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        }
+      ]
+    },
+    "scn.verificationscope.c282bdd1100c": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.c282bdd1100c.unit",
+          "level": "unit",
+          "rationale": "Broken unrelated archive entries, source references, and UI scopes beside valid selected evidence expose diagnostic leakage in process.",
+          "placement": "internal/stele/validate_paths_test.go with scope, source, and UI fixture helpers",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:1aaaa838b96cff1630afabc94e97a61d0abbe0c3e286e0b49f39b855ea30a8de",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        }
+      ]
+    },
+    "scn.verificationscope.ee5d7b261d62": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.ee5d7b261d62.unit",
+          "level": "unit",
+          "rationale": "Known declarations in another change prove global identity knowledge still suppresses unrelated anchor findings. In-process fixture verification is the lowest convincing level.",
+          "placement": "internal/stele/scope_test.go, extend the existing scenario test",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:6a1e8342a09337d6e1dce5f234fb1941a7d183e95acc80d61853cfeb41e98aa4",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        }
+      ]
+    },
+    "scn.verificationscope.f6b2bbf5958b": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.f6b2bbf5958b.unit",
+          "level": "unit",
+          "rationale": "Archived delta fixtures map removed identities to capability paths and distinguish selected removal errors from unrelated anchors.",
+          "placement": "internal/stele/validate_paths_test.go and removed behavior tests",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:32b83eda6dd39536c7f24934271e5e73b50fb4eb900cb3170844f6b90efbb13e",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        }
+      ]
+    },
+    "scn.verificationscope.f8ab6e2e1812": {
+      "evidence": [
+        {
+          "id": "scn.verificationscope.f8ab6e2e1812.integration",
+          "level": "integration",
+          "rationale": "The existing real bundled-OpenSpec fixture proves the unfiltered strict-validation branch still accepts valid and rejects malformed specifications.",
+          "placement": "internal/stele/scope_test.go, TestRunOpenSpecValidatesCurrentSpecs",
+          "approval": {
+            "approver": "jensvs",
+            "date": "2026-11-18",
+            "digest": "sha256:362a0d78264733b2214451501761d4b51bcf0e56f6c6055274aaedf7de4162c2",
+            "via": "agent-confirmed",
+            "revision": "4ca4508251041730a3f886a65e5afc4bda189588",
+            "decision": "sha256:14aed6f87e59e05bc2e5d61c58dedc97d3cda5280919d70f1d6c67ce60fb5872"
+          }
+        }
+      ]
+    }
+  }
+}

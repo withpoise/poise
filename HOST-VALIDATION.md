@@ -35,6 +35,38 @@ Only a normal-hook commit, push of `codex/stele-build-owner`, and PR against `ma
 
 ---
 
+# Issue #173 host validation
+
+Worktree: `/Users/m1/Projects/stele/worktrees/stele-validate-path-173`
+Branch: `feat/validate-path-173`
+
+Run from a normal interactive zsh on the Mac mini:
+
+```sh
+cd /Users/m1/Projects/stele/worktrees/stele-validate-path-173
+export MISE_GO_VERSION=1.24.13 MISE_GOLANGCI_LINT_VERSION=2.13.2
+npm ci
+npm run lint
+npm run docs:build
+git commit -m 'feat(validate): select current capabilities with --path'
+```
+
+`npm ci` needs the existing `NODE_AUTH_TOKEN` from `~/.zshrc` (classic `read:packages`). The commit's pre-commit hook runs `npm test`; lint plus that hook completes `npm run verify`. Never bypass hooks. The user subsequently authorized pushing this branch and opening a PR.
+
+Additional repository-wide Stele gates for CI:
+
+```sh
+npm run verify:self
+npm run check:changes
+npm run stele -- check --change validate-capability-paths
+```
+
+The user explicitly approved the plan and authorized pushing to a PR. Stele recorded all 30 evidence entries via agent-confirmed, attributed to jensvs, against review digest `sha256:07ab15351e932e7ebb52a31961be0f1c6792958219bdd73bffc50a83c44b191d`. The local change gate passes: strict OpenSpec validation, 8 requirements and 29 scenarios linked, 30/30 evidence entries approved, and 21/21 selected tests passed. No archive, PR merge, or release is authorized.
+
+Implementation validation passed: lint, focused race tests, real bundled OpenSpec integration, docs build, and the normal implementation commit hook (`npm test`), including 100% Go core coverage (24,460/24,460), Node CLI tests, and packed-package integration tests. Early attempts encountered transient disk exhaustion; the final hook passed. The approval-record commit also uses the normal hooks.
+
+---
+
 # Host validation
 
 Run from this worktree in interactive zsh. This session has unrestricted host access; these are also the commands for a maintainer rerun.
@@ -140,3 +172,24 @@ The sole conflict was this shared host handoff document; preserve both upstream
 handoffs and the #172 results. No runner implementation conflict occurred.
 OpenSpec approvals remain jensvs's responsibility; do not alter approval logs
 or weaken gates to hide missing approvals.
+
+## Issue #173 integration with current main
+
+PR #191 initially reported a conflict with main at `7d94ccd`. Both host-validation sections were retained. The runner's repeated revision lookup was extracted into `executionRevision` to accommodate main's archive-freshness changes without exceeding the function-size lint limit; its behavior is unchanged. Lint and the approved change gate passed on rc.34 (21/21 tests). The merge commit uses the normal full pre-commit hook before the branch is updated, without a force push.
+
+
+## PR #190 approval and integration, 2026-12-14
+
+The user explicitly authorized recording the 27 pending OpenSpec plan approvals.
+Stele recorded them by `jensvs` with `agent-confirmed` provenance, decision
+`sha256:809cbc50d843a56fdeb983629701bf2c93681271da3dee6b710fb960e31c22fa`.
+The plan content is unchanged apart from its generated approval fields. Proposal
+verification and change validation passed, including all 27 selected tests.
+Approval commit `660af22` was pushed with normal hooks passing at exactly 100%
+core coverage (24,467/24,467 statements).
+
+GitHub then reported a conflict with main at `5e51ce8`. Merge main without
+rewriting history, retaining both this handoff and issue #173's handoff. Runner
+code and the already shared deadline fix merged automatically. Keep the existing
+approval records intact and use the normal commit hook for the merge. No
+implementation-review or archive approval was recorded.

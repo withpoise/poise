@@ -129,6 +129,7 @@ func (resolver *linkResolver) capabilityView() map[string]capabilityTarget {
 	backend := resolver.scope.spec()
 	specs := resolver.scope
 	specs.currentSpecs, specs.changeID = true, ""
+	specs.paths, specs.specFiles = nil, nil
 	for _, file := range backend.SpecFiles(resolver.root, specs) {
 		path := repositoryPath(resolver.root, file)
 		capability := capabilityOf(path)

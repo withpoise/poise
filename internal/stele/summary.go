@@ -170,6 +170,7 @@ func appendFile(path, content string) error {
 // summaryScope is what the summary shows of one scope.
 type summaryScope struct {
 	name, kind, label string
+	validationCommand string
 	passed            bool
 	// verdict is the reason text after the verdict, as the terminal verdict
 	// line gives it.
@@ -243,10 +244,11 @@ func newSummaryScope(root string, input humanReportInput) summaryScope {
 	name, kind, label := scopeName(input.scope)
 	scope := summaryScope{
 		name: name, kind: kind, label: label, passed: input.passed,
-		verdict:  strings.TrimPrefix(human.verdict, choose(input.passed, "PASSED  ", "FAILED  ")+label),
-		revision: choose(report.Repository.Revision == "uncommitted", "", report.Repository.Revision),
-		dirty:    report.Repository.Dirty,
-		anchored: anchoredFiles(report),
+		validationCommand: scopedValidationCommand(input.scope),
+		verdict:           strings.TrimPrefix(human.verdict, choose(input.passed, "PASSED  ", "FAILED  ")+label),
+		revision:          choose(report.Repository.Revision == "uncommitted", "", report.Repository.Revision),
+		dirty:             report.Repository.Dirty,
+		anchored:          anchoredFiles(report),
 	}
 	index := newReportIndex(input)
 	tests := classifyTests(input, index)
@@ -513,4 +515,20 @@ func mapsKeysInt(values map[string]int) []string {
 	}
 	sort.Strings(keys)
 	return keys
+}
+
+// scopedValidationCommand preserves a partial gate when a summary links to its full report.
+func scopedValidationCommand(scope verificationScope) string {
+	if len(scope.paths) == 0 {
+		return ""
+	}
+	var command strings.Builder
+	command.WriteString("stele validate --specs")
+	for _, path := range scope.paths {
+		command.WriteString(" --path '" + strings.ReplaceAll(path, "'", "'\"'\"'") + "'")
+	}
+	for _, target := range scope.selected {
+		command.WriteString(" --target '" + strings.ReplaceAll(target, "'", "'\"'\"'") + "'")
+	}
+	return command.String()
 }
