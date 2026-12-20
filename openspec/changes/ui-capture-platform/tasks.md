@@ -8,7 +8,7 @@
 ## 2. Documentation and verification
 
 - [x] 2.1 Update core plan documentation and fixtures; verify npm run docs:build.
-- [x] 2.2 Inspect adapter README at a86cd9d; if necessary correct examples in a separate worktree under ~/Projects/stele/worktrees, run adapter checks and land a separate green PR; otherwise document why no adapter change is required.
+- [x] 2.2 Inspect adapter README at a86cd9d; if necessary correct examples in a separate worktree, run adapter checks and land a separate green PR; otherwise document why no adapter change is required.
 - [x] 2.3 Add implementation/evidence anchors, run stele validate, npm run verify and npm run verify:self with pinned tool versions; verify required gates and document the known local renderer skip.
 
 ## 3. Landing and release

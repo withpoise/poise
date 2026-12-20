@@ -43,7 +43,7 @@ void test("the build refuses a pinned release it cannot download or verify", () 
     const unauthenticated = fakeGh(temporary, "echo 'HTTP 404: Not Found' >&2; exit 1");
     assert.throws(() => download(path.join(temporary, "a"), pin, unauthenticated), (error: unknown) => {
       const message = error instanceof Error ? error.message : "";
-      return message.includes("HTTP 404") && message.includes("stele-build/stele-languages languages-v") &&
+      return message.includes("HTTP 404") && message.includes("withpoise/stele-languages languages-v") &&
         message.includes("gh auth login") && message.includes("STELE_RELEASE_TOKEN");
     });
 
@@ -117,6 +117,6 @@ void test("the pin names one executable per adapter and platform", () => {
 // @verifies scn.repositoryownership.5b5d31315bbd.unit
 void test("release pin accepts the organization and rejects another owner", () => {
   const pin = readPin();
-  assert.equal(validatePin(pin).repository, "stele-build/stele-languages");
+  assert.equal(validatePin(pin).repository, "withpoise/stele-languages");
   assert.throws(() => validatePin({ ...pin, repository: "other-owner/stele-languages" }), /invalid committed/u);
 });

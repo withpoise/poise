@@ -21,12 +21,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Pull requests build the documentation in CI's verify job, so this runs
-  # only after a merge, on the maintainer's Mac. Both jobs publish only while
-  # the repository is public. upload-pages-artifact packs with GNU tar (gtar)
-  # on macOS, so the Mac needs it (brew install gnu-tar) before that happens.
+  # The hosted macOS image includes GNU tar for upload-pages-artifact.
   build:
-    runs-on: [self-hosted, stele-mac]
+    runs-on: macos-26
     env:
       # Packages remain under jensvs's user scope, outside this org's job token.
       NODE_AUTH_TOKEN: ${{ secrets.STELE_PACKAGES_TOKEN }}
@@ -58,9 +55,7 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    # deploy-pages only calls the Pages API with the job's OIDC token, which a
-    # self-hosted runner can do as well.
-    runs-on: [self-hosted, stele-mac]
+    runs-on: macos-26
     needs: build
     steps:
       - name: Deploy to GitHub Pages

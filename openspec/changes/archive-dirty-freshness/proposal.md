@@ -14,4 +14,4 @@ Archive can report passed evidence as stale after tests run on modified tracked 
 Go runner, implementation review composition, and regression tests. No approval or archive policy changes.
 
 ## Sources
-- Source: handoff colochousing/platform #286, copied archive freshness handoff and rc.33 patch
+- Source: handoff archive freshness regression and rc.33 patch

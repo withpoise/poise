@@ -6,7 +6,7 @@ This page defines **protocol version 1**, which is **frozen**: its requests, res
 
 Stele reads every anchor through language adapters; core has no language scanner of its own. Every Stele executable embeds the first-party adapters for TypeScript and JavaScript, and for Go, and a project can add or replace adapters in `stele.config.json`. See [Built-in adapters](#built-in-adapters), [Configuring adapters](#configuring-adapters), and [How Stele uses an analysis](#how-stele-uses-an-analysis).
 
-- The JSON Schemas are [`request.schema.json`](https://github.com/stele-build/stele/blob/main/fixtures/language-adapter/v1/request.schema.json) and [`response.schema.json`](https://github.com/stele-build/stele/blob/main/fixtures/language-adapter/v1/response.schema.json) in `fixtures/language-adapter/v1/` of the package.
+- The JSON Schemas are [`request.schema.json`](https://github.com/withpoise/stele/blob/main/fixtures/language-adapter/v1/request.schema.json) and [`response.schema.json`](https://github.com/withpoise/stele/blob/main/fixtures/language-adapter/v1/response.schema.json) in `fixtures/language-adapter/v1/` of the package.
 - The canonical conformance cases are in `fixtures/language-adapter/v1/cases/`, and `stele language conformance` runs them. See [Conformance](#conformance).
 
 Stele validates every response strictly. Anything this page does not allow is rejected; a finding names the file and the field.
@@ -251,7 +251,7 @@ Every other unresolved Kotlin import still widens the execution with `unresolved
 
 ## Built-in adapters
 
-Every Stele executable embeds the adapters of one pinned release of [`stele-build/stele-languages`](https://github.com/stele-build/stele-languages), named in the repository's `internal/stele/languages.pin.json`:
+Every Stele executable embeds the adapters of one pinned release of [`withpoise/stele-languages`](https://github.com/withpoise/stele-languages), named in the repository's `internal/stele/languages.pin.json`:
 
 | Adapter | Languages | Runs as |
 |---|---|---|

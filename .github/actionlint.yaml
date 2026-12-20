@@ -1,3 +1,0 @@
-self-hosted-runner:
-  # The maintainer's Mac, registered as a self-hosted runner for this repository.
-  labels: [stele-mac]

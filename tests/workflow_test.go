@@ -43,7 +43,7 @@ const (
 	summaryDownload   = "uses: actions/download-artifact@v8"
 	summaryArtifact   = "name: stele-pr-summary"
 	summaryOptOut     = "--step-summary=never"
-	macRunner         = "runs-on: [self-hosted, stele-mac]"
+	macRunner         = "runs-on: macos-26"
 	summaryPermission = "pull-requests: write"
 	summaryOrdering   = `for file in "${files[@]}"; do if grep -q '^### ' "$file"; then cat "$file"; echo; fi; done`
 	scriptBase        = "--summary-base"
@@ -61,7 +61,7 @@ func TestContinuousIntegrationRunsBothGates(t *testing.T) {
 		"without the check step": strings.Replace(workflow, changeGateRun, "run: true", 1),
 		"without the self job":   strings.Replace(workflow, selfGateJob, "  other:", 1),
 		"without the check job":  strings.Replace(workflow, changeGateJob, "  other:", 1),
-		"on GitHub's macOS":      replaceInJob(workflow, changeGateJob, macRunner, "runs-on: macos-14"),
+		"on a local runner":      replaceInJob(workflow, changeGateJob, macRunner, "runs-on: [self-hosted, stele-mac]"),
 		"on GitHub's Linux":      replaceInJob(workflow, selfGateJob, macRunner, linuxRunner),
 		"in a matrix":            replaceInJob(workflow, selfGateJob, macRunner, "runs-on: ${{ matrix.os }}"),
 		"with a weaker job condition": replaceInJob(workflow, changeGateJob, trustedPRGuard,
@@ -155,7 +155,7 @@ func replaceInJob(workflow, job, old, replacement string) string {
 }
 
 // ciGateProblems lists what is missing from the two gates of ci.yml: each
-// runs in its own job on the maintainer's Mac for trusted pull requests and
+// runs in its own job on GitHub-hosted macOS for trusted pull requests and
 // pushes to main.
 // Forked PRs cannot receive the private renderer token, and the gate steps
 // cannot be skipped or allowed to fail without failing their jobs.
@@ -179,7 +179,7 @@ func ciGateProblems(workflow string) []string {
 			continue
 		}
 		if !containsLine(job, macRunner) || strings.Contains(job, "matrix") {
-			problems = append(problems, gate.name+" does not run on the Mac only")
+			problems = append(problems, gate.name+" does not run on hosted macOS only")
 		}
 		found := false
 		for _, step := range jobSteps(job) {
@@ -216,7 +216,7 @@ func ciGateProblems(workflow string) []string {
 }
 
 // githubJobProblems lists what is missing from the job that publishes to
-// GitHub: it runs on the Mac after check-changes for trusted pull requests,
+// GitHub: it runs on hosted macOS after check-changes for trusted pull requests,
 // with only the job token and the permissions its publications need, and
 // never with a repository secret.
 func githubJobProblems(jobs string) []string {
@@ -228,7 +228,7 @@ func githubJobProblems(jobs string) []string {
 	if !containsLine(job, macRunner) || !containsLine(job, "needs: check-changes") || !containsLine(job,
 		githubJobGuard) {
 		problems = append(problems,
-			"the stele-github job does not run on the Mac after check-changes for trusted pull requests")
+			"the stele-github job does not run on hosted macOS after check-changes for trusted pull requests")
 	}
 	permissions := strings.TrimSpace(block(job, "    permissions:"))
 	if permissions != "permissions:\n      checks: write\n      contents: read\n      issues: write\n"+
@@ -238,6 +238,10 @@ func githubJobProblems(jobs string) []string {
 	if strings.Contains(job, "secrets.") || !strings.Contains(job, "GITHUB_TOKEN: ${{ github.token }}") {
 		problems = append(problems, "the stele-github job does not use only the job token")
 	}
+	if strings.Contains(jobs, "name: stele-binary") ||
+		!containsLine(job, `run: go build -trimpath -o "$RUNNER_TEMP/stele" ./cmd/stele`) {
+		problems = append(problems, "the publishing job must build locally without sharing the embedded renderer")
+	}
 	if !strings.Contains(job, "github publish --from") {
 		problems = append(problems, "the stele-github job does not publish")
 	}
@@ -245,7 +249,7 @@ func githubJobProblems(jobs string) []string {
 }
 
 // summaryJobProblems lists what is missing from the job that posts the pull
-// request summary: it runs on the Mac for trusted, non-draft pull requests,
+// request summary: it runs on hosted macOS for trusted, non-draft pull requests,
 // after check-changes uploads the summaries, with only the job token and the
 // permission to comment, and never with a repository secret.
 func summaryJobProblems(jobs string) []string {
@@ -262,7 +266,7 @@ func summaryJobProblems(jobs string) []string {
 		return append(problems, "no pr-summary job")
 	}
 	if !containsLine(job, macRunner) || !containsLine(job, "needs: check-changes") {
-		problems = append(problems, "the pr-summary job does not run on the Mac after check-changes")
+		problems = append(problems, "the pr-summary job does not run on hosted macOS after check-changes")
 	}
 	if !containsLine(job, summaryJobGuard) {
 		problems = append(problems, "the pr-summary job lacks the trusted, non-draft pull request guard")
@@ -434,7 +438,7 @@ func TestReleaseWorkflowPublishesOnlyToGitHubPackages(t *testing.T) {
 		"publishing to npmjs": withWorkflow(publishRun,
 			publishRun+"\n          npm publish release/x.tgz --registry https://registry.npmjs.org"),
 		"staging on npm":                withWorkflow(publishRun, publishRun+"\n          npm stage publish"),
-		"on GitHub's macOS":             withWorkflow(macRunner, "runs-on: macos-15"),
+		"on older macOS":                withWorkflow(macRunner, "runs-on: macos-15"),
 		"on GitHub's Linux":             withWorkflow(macRunner, linuxRunner),
 		"in a matrix":                   withWorkflow(macRunner, "runs-on: ${{ matrix.os }}"),
 		"on any self-hosted runner":     withWorkflow(macRunner, "runs-on: self-hosted"),
@@ -477,12 +481,12 @@ func TestReleaseWorkflowPublishesOnlyToGitHubPackages(t *testing.T) {
 
 // releaseProblems lists how the release could publish anywhere but GitHub
 // Packages, out of order, under the wrong tag, from a runner other than the
-// maintainer's Mac, or without checking that every package is private before
+// GitHub-hosted macOS, or without checking that every package is private before
 // the GitHub Release exists.
 func releaseProblems(files releaseFiles) []string {
 	problems := make([]string, 0)
 	workflow := files.workflow
-	for _, forbidden := range []string{"id-token", "registry.npmjs.org", "npm publish", "npm stage", "macos"} {
+	for _, forbidden := range []string{"id-token", "registry.npmjs.org", "npm publish", "npm stage", "self-hosted"} {
 		if strings.Contains(workflow, forbidden) {
 			problems = append(problems, "the workflow contains "+forbidden)
 		}
@@ -491,7 +495,7 @@ func releaseProblems(files releaseFiles) []string {
 		problems = append(problems, "the workflow lacks packages: write")
 	}
 	if !runsOnlyOn(workflow, macRunner) {
-		problems = append(problems, "the workflow does not run only on the Mac runner")
+		problems = append(problems, "the workflow does not run only on hosted macOS")
 	}
 	position := map[string]int{}
 	for index, step := range jobSteps(block(workflow, "jobs:")) {

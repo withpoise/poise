@@ -13,10 +13,10 @@
   "author": "Jens Van Steen <jensvansteen@icloud.com>",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/stele-build/stele.git"
+    "url": "git+https://github.com/withpoise/stele.git"
   },
-  "homepage": "https://stele-build.github.io/stele/",
-  "bugs": "https://github.com/stele-build/stele/issues",
+  "homepage": "https://withpoise.github.io/stele/",
+  "bugs": "https://github.com/withpoise/stele/issues",
   "keywords": [
     "openspec",
     "specification",

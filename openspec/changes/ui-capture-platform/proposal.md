@@ -28,7 +28,7 @@ None.
 
 - Source: user 2026-11-05 native capture platform fix and rc.33 release instructions.
 - Source: adapter stele-adapters a86cd9d packages/web-capture/src/capture.ts — dispatch reads environment.platform for ios and android.
-- Source: repro ~/Projects/stele/.stele-pm/repros/coloc-286/stele-rc32-native-platform-repro.json — rc.32 rejects variant environment.
+- Source: repro native capture on rc.32 — rc.32 rejects variant environment.
 
 ## Depends on
 

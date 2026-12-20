@@ -12,12 +12,8 @@ permissions:
   # npm ci installs the pinned published Stele from GitHub Packages.
   packages: read
 
-# Every job runs on the maintainer's Mac (the self-hosted runners labelled
-# stele-mac), which costs no Actions minutes, as do the release and
-# documentation workflows, so no workflow runs Stele on Linux. Draft pull
-# requests skip lint and verify, a new push cancels the run it supersedes,
-# and a forked pull request never runs on the Mac. The two Stele gates run
-# as their own jobs, side by side.
+# Use fresh GitHub-hosted runners. Keep checks that require private dependencies
+# restricted to trusted branches and pull requests from this repository.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -25,7 +21,7 @@ concurrency:
 jobs:
   lint:
     if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft)
-    runs-on: [self-hosted, stele-mac]
+    runs-on: macos-26
     env:
       # Packages remain under jensvs's user scope, outside this org's job token.
       NODE_AUTH_TOKEN: ${{ secrets.STELE_PACKAGES_TOKEN }}
@@ -42,7 +38,6 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-          # The Mac already holds these; restoring a cache would write into its home.
           cache: false
       - uses: actions/setup-node@v7
         with:
@@ -79,7 +74,7 @@ jobs:
   verify:
     name: verify (mac)
     if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft)
-    runs-on: [self-hosted, stele-mac]
+    runs-on: macos-26
     env:
       # Packages remain under jensvs's user scope, outside this org's job token.
       NODE_AUTH_TOKEN: ${{ secrets.STELE_PACKAGES_TOKEN }}
@@ -94,14 +89,13 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-          # The Mac already holds these; restoring a cache would write into its home.
           cache: false
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           package-manager-cache: false
       # The Gradle runner's integration test builds an invented Kotlin
-      # project through its wrapper, which needs a JDK; the Mac has none.
+      # project through its wrapper, which needs a JDK.
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -122,14 +116,14 @@ jobs:
           STELE_RELEASE_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}
         run: npm pack --dry-run
 
-  # The two Stele gates run as their own jobs on the Mac, in parallel with
+  # The two Stele gates run as their own jobs on hosted macOS, in parallel with
   # the tests: neither needs the other's result.
   self-verify:
     name: Verify archived behavior with the published Stele
     # A fork must never receive the private renderer read token. Forked PRs
     # need maintainer review before this release-only evidence can run.
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, stele-mac]
+    runs-on: macos-26
     env:
       # Packages remain under jensvs's user scope, outside this org's job token.
       NODE_AUTH_TOKEN: ${{ secrets.STELE_PACKAGES_TOKEN }}
@@ -169,7 +163,7 @@ jobs:
   check-changes:
     name: Check active changes with the Stele built from this commit
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, stele-mac]
+    runs-on: macos-26
     env:
       # Packages remain under jensvs's user scope, outside this org's job token.
       NODE_AUTH_TOKEN: ${{ secrets.STELE_PACKAGES_TOKEN }}
@@ -194,7 +188,7 @@ jobs:
           node-version: 24
           package-manager-cache: false
       # The Gradle runner's integration test builds an invented Kotlin
-      # project through its wrapper, which needs a JDK; the Mac has none.
+      # project through its wrapper, which needs a JDK.
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -208,7 +202,7 @@ jobs:
         run: |
           test -n "$STELE_RELEASE_TOKEN"
           revision=$(node -p "JSON.parse(require('fs').readFileSync('internal/stele/review-ui.pin.json')).manifest.buildRevision")
-          GH_TOKEN="$STELE_RELEASE_TOKEN" gh repo clone stele-build/stele-ui "$RUNNER_TEMP/stele-ui-source" -- --quiet
+          GH_TOKEN="$STELE_RELEASE_TOKEN" gh repo clone withpoise/stele-ui "$RUNNER_TEMP/stele-ui-source" -- --quiet
           git -C "$RUNNER_TEMP/stele-ui-source" checkout --detach "$revision"
           cd "$RUNNER_TEMP/stele-ui-source/packages/review-ui"
           npm ci
@@ -235,25 +229,15 @@ jobs:
           path: artifacts/pr-summary/
           if-no-files-found: ignore
           retention-days: 7
-      # The publishing job runs this commit's Stele without building it, so
-      # it never needs the token that reads the language adapters.
-      - name: Keep the built Stele for publishing
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: stele-binary
-          path: dist/stele
-          if-no-files-found: ignore
-          retention-days: 1
 
   # Posts or updates one pull request comment with the summaries that
-  # check-changes wrote. It runs on the Mac, holds only the job token with
+  # check-changes wrote. It runs on hosted macOS, holds only the job token with
   # pull-requests: write, and never receives a repository secret.
   pr-summary:
     name: Post the Stele summary on the pull request
     needs: check-changes
     if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft }}
-    runs-on: [self-hosted, stele-mac]
+    runs-on: macos-26
     permissions:
       contents: read
       pull-requests: write
@@ -297,13 +281,13 @@ jobs:
 
   # Publishes the check runs, the review comment mapping, and the stele:
   # labels from what check-changes wrote, with this commit's Stele. It runs
-  # on the Mac for trusted pull requests, drafts included (a plan is a draft
+  # on hosted macOS for trusted pull requests, drafts included (a plan is a draft
   # pull request), holds only the job token, and never a repository secret.
   stele-github:
     name: Publish Stele to GitHub
     needs: check-changes
     if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
-    runs-on: [self-hosted, stele-mac]
+    runs-on: macos-26
     permissions:
       checks: write
       contents: read
@@ -322,13 +306,15 @@ jobs:
           pattern: stele-pr-summary
           path: ${{ runner.temp }}/stele-gate
           merge-multiple: true
-      - uses: actions/download-artifact@v8
+      # Build without the private renderer. Never upload an embedded binary as a PR artifact.
+      - uses: actions/setup-go@v7
         with:
-          name: stele-binary
-          path: ${{ runner.temp }}/stele-binary
+          go-version-file: go.mod
+          cache: false
+      - name: Build the publisher
+        run: go build -trimpath -o "$RUNNER_TEMP/stele" ./cmd/stele
       - name: Publish check runs, review comment mapping, and labels
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          chmod +x "$RUNNER_TEMP/stele-binary/stele"
-          "$RUNNER_TEMP/stele-binary/stele" github publish --from "$RUNNER_TEMP/stele-gate"
+          "$RUNNER_TEMP/stele" github publish --from "$RUNNER_TEMP/stele-gate"

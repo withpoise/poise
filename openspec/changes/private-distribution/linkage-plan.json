@@ -10,12 +10,12 @@
           "rationale": "Only a real npm pack runs prepack and postpack and shows the manifests npm actually puts in the tarballs, including that the repository's package.json is restored.",
           "placement": "tests/package_install_test.go, beside the existing packed-package test",
           "approval": {
-            "approver": "jensvs",
-            "date": "2026-11-09",
-            "digest": "sha256:0070a70995bd7daeb9cc5c07004d8e9de91aa0a3a77b47b7b795afa3c925c1da",
+            "approver": "jensvansteen",
+            "date": "2026-12-20",
+            "digest": "sha256:cfe80b6b55cebf24c2b59ac6fc23895c7da88897930e1529683f6135bbc6ebc9",
             "via": "agent-confirmed",
-            "revision": "86d786f56684848ce69c6995f6041068bca7c77f",
-            "decision": "sha256:c0360053ab06756778073f58b211a096da77d542815ed372e4735f7c466cd60a"
+            "revision": "5e51ce870c35d5cf3d5b36cd6cfeff8c274afb8a",
+            "decision": "sha256:96c3853c4ee83b71271620f936016395f226f797e03cb24a38885038e332c829"
           }
         }
       ]
@@ -101,11 +101,11 @@
           "placement": "tests/workflow_test.go, beside the ci.yml and guide guards",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-10-02",
-            "digest": "sha256:8ec9d62b6ca7bfc09794efe0856145def64c8efc73494d31100b72b7f08dad64",
+            "date": "2026-12-20",
+            "digest": "sha256:754fdb70f178870632f5646fde46571f42a77960552087cfe9a84d3c6ff3e62e",
             "via": "agent-confirmed",
-            "revision": "1fd2cff99d22a318a4e98e00530bc99dfcd4d059",
-            "decision": "sha256:0f29a5a4cd48d178f2a3bcdb70cd07784cc000fb0de55f779baab6fd6646fb6e"
+            "revision": "5e51ce870c35d5cf3d5b36cd6cfeff8c274afb8a",
+            "decision": "sha256:96c3853c4ee83b71271620f936016395f226f797e03cb24a38885038e332c829"
           }
         }
       ]
