@@ -9,8 +9,6 @@ on:
 
 permissions:
   contents: read
-  # npm ci installs the pinned published Stele from GitHub Packages.
-  packages: read
 
 # Use fresh GitHub-hosted runners. Keep checks that require private dependencies
 # restricted to trusted branches and pull requests from this repository.
@@ -22,16 +20,7 @@ jobs:
   lint:
     if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft)
     runs-on: macos-26
-    env:
-      # Packages remain under jensvs's user scope, outside this org's job token.
-      NODE_AUTH_TOKEN: ${{ secrets.STELE_PACKAGES_TOKEN }}
     steps:
-      - name: Require GitHub Packages token
-        run: |
-          if [ -z "${NODE_AUTH_TOKEN:-}" ]; then
-            echo "::error::STELE_PACKAGES_TOKEN is required to access @jensvansteen packages (classic PAT with read:packages and write:packages)."
-            exit 1
-          fi
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
@@ -43,9 +32,10 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      # The committed .npmrc points @jensvansteen at GitHub Packages, where the
-      # pinned published Stele comes from, and reads the token from NODE_AUTH_TOKEN.
-      - run: npm ci
+      - name: Install locked dependencies
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/install-ci.sh
       - name: Check branch, pull request, and commit conventions
         if: github.event_name == 'pull_request'
         env:
@@ -75,16 +65,7 @@ jobs:
     name: verify (mac)
     if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft)
     runs-on: macos-26
-    env:
-      # Packages remain under jensvs's user scope, outside this org's job token.
-      NODE_AUTH_TOKEN: ${{ secrets.STELE_PACKAGES_TOKEN }}
     steps:
-      - name: Require GitHub Packages token
-        run: |
-          if [ -z "${NODE_AUTH_TOKEN:-}" ]; then
-            echo "::error::STELE_PACKAGES_TOKEN is required to access @jensvansteen packages (classic PAT with read:packages and write:packages)."
-            exit 1
-          fi
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
@@ -100,9 +81,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      # The committed .npmrc points @jensvansteen at GitHub Packages, where the
-      # pinned published Stele comes from, and reads the token from NODE_AUTH_TOKEN.
-      - run: npm ci
+      - name: Install locked dependencies
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/install-ci.sh
       # Every build embeds the pinned stele-languages release, which the
       # token must be able to read.
       - name: Test, race-check, and enforce 100% core coverage
@@ -124,16 +106,7 @@ jobs:
     # need maintainer review before this release-only evidence can run.
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: macos-26
-    env:
-      # Packages remain under jensvs's user scope, outside this org's job token.
-      NODE_AUTH_TOKEN: ${{ secrets.STELE_PACKAGES_TOKEN }}
     steps:
-      - name: Require GitHub Packages token
-        run: |
-          if [ -z "${NODE_AUTH_TOKEN:-}" ]; then
-            echo "::error::STELE_PACKAGES_TOKEN is required to access @jensvansteen packages (classic PAT with read:packages and write:packages)."
-            exit 1
-          fi
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
@@ -143,9 +116,10 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      # The committed .npmrc points @jensvansteen at GitHub Packages, where the
-      # pinned published Stele comes from, and reads the token from NODE_AUTH_TOKEN.
-      - run: npm ci
+      - name: Install locked dependencies
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/install-ci.sh
       - name: Prepare verified private renderer archive
         env:
           STELE_RELEASE_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}
@@ -164,16 +138,7 @@ jobs:
     name: Check active changes with the Stele built from this commit
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: macos-26
-    env:
-      # Packages remain under jensvs's user scope, outside this org's job token.
-      NODE_AUTH_TOKEN: ${{ secrets.STELE_PACKAGES_TOKEN }}
     steps:
-      - name: Require GitHub Packages token
-        run: |
-          if [ -z "${NODE_AUTH_TOKEN:-}" ]; then
-            echo "::error::STELE_PACKAGES_TOKEN is required to access @jensvansteen packages (classic PAT with read:packages and write:packages)."
-            exit 1
-          fi
       # The pull request summaries compare with the base branch, which
       # needs the history back to the merge base.
       - uses: actions/checkout@v7
@@ -193,9 +158,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      # The committed .npmrc points @jensvansteen at GitHub Packages, where the
-      # pinned published Stele comes from, and reads the token from NODE_AUTH_TOKEN.
-      - run: npm ci
+      - name: Install locked dependencies
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/install-ci.sh
       - name: Prepare pinned private renderer browser harness
         env:
           STELE_RELEASE_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}

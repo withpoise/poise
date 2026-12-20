@@ -11,10 +11,6 @@ on:
 
 permissions:
   contents: read
-  # npm ci installs the pinned published Stele from GitHub Packages.
-  packages: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -23,25 +19,20 @@ concurrency:
 jobs:
   # The hosted macOS image includes GNU tar for upload-pages-artifact.
   build:
+    permissions:
+      contents: read
+      pages: read
     runs-on: macos-26
-    env:
-      # Packages remain under jensvs's user scope, outside this org's job token.
-      NODE_AUTH_TOKEN: ${{ secrets.STELE_PACKAGES_TOKEN }}
     steps:
-      - name: Require GitHub Packages token
-        run: |
-          if [ -z "${NODE_AUTH_TOKEN:-}" ]; then
-            echo "::error::STELE_PACKAGES_TOKEN is required to access @jensvansteen packages (classic PAT with read:packages and write:packages)."
-            exit 1
-          fi
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           package-manager-cache: false
-      # The committed .npmrc points @jensvansteen at GitHub Packages, where the
-      # pinned published Stele comes from, and reads the token from NODE_AUTH_TOKEN.
-      - run: npm ci
+      - name: Install locked dependencies
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/install-ci.sh
       - run: npm run docs:build
       - uses: actions/configure-pages@v6
         if: github.event_name == 'push' && github.event.repository.private == false
@@ -51,6 +42,10 @@ jobs:
           path: docs/.vitepress/dist
 
   deploy:
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     if: github.event_name == 'push' && github.event.repository.private == false
     environment:
       name: github-pages
