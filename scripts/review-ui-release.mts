@@ -29,7 +29,7 @@ function digest(value: string): boolean { return /^[a-f0-9]{64}$/u.test(value); 
 
 // @implements req.repositoryownership.6e365191024b
 export function validatePin(pin: Pin): Pin {
-  if (pin.repository !== "stele-build/stele-ui" ||
+  if (pin.repository !== "withpoise/stele-ui" ||
     !/^review-ui-v\d+\.\d+\.\d+-rc\.\d+$/u.test(pin.tag) ||
     pin.asset !== `stele-review-ui-${pin.manifest.version}.tgz` ||
     pin.tag !== `review-ui-v${pin.manifest.version}` || !digest(pin.assetSha256) ||

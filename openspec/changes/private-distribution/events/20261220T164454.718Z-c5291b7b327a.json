@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "20261220T164454.718Z-c5291b7b327a",
+  "at": "2026-12-20T16:44:54.718Z",
+  "kind": "plan.approved",
+  "change": "private-distribution",
+  "actor": {
+    "via": "agent-confirmed",
+    "name": "jensvansteen"
+  },
+  "digest": "sha256:440234e8cfe375190d7c49795e9efa9d530017196b878ba2ab272d0e57982f8e",
+  "revision": "5e51ce870c35d5cf3d5b36cd6cfeff8c274afb8a",
+  "data": {
+    "decision": "sha256:96c3853c4ee83b71271620f936016395f226f797e03cb24a38885038e332c829",
+    "approved": [
+      "scn.distribution.0a23b5e3486f.e2e",
+      "scn.distribution.553b0099d9cc.unit"
+    ],
+    "startImplementation": false
+  }
+}

@@ -30,4 +30,4 @@ Projects do not choose their OpenSpec version separately; a new OpenSpec version
 2. Re-run the schema experiment: `openspec schema fork spec-driven`, the Stele patch, `openspec new change`, `openspec status`, and `openspec instructions` for the `verification` artifact and for apply and archive.
 3. Re-check the forked schema patch, the configuration guidance, the lifecycle skills (`stele-propose`, `stele-apply`, `stele-archive`) against the regenerated OpenSpec skills, and this repository's own `.agents/skills`.
 4. Regenerate this repository's OpenSpec skills with `npx openspec update` and its schema with `npm run stele -- init --refresh-schema`.
-5. Run `npm run verify`, `npm run docs:build`, and `npm run verify:self`, then release as described in [Contributing](https://github.com/stele-build/stele/blob/main/CONTRIBUTING.md#releases).
+5. Run `npm run verify`, `npm run docs:build`, and `npm run verify:self`, then release as described in [Contributing](https://github.com/withpoise/stele/blob/main/CONTRIBUTING.md#releases).

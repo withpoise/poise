@@ -1,6 +1,6 @@
 ## Why
 
-Stele still understands code with two scanners built into core: a line-based TypeScript lexer and a `go/parser` scanner. The `language-adapter-protocol` change defined protocol version 1 and deferred wiring adapters into verification until version 1 is frozen. The maintainer has decided that core ships no built-in language scanner, Go included. First-party adapters come from `stele-build/stele-languages`: `stele-typescript`, a Node program for TypeScript and JavaScript bundled into one `.cjs` file that needs Node.js 24 or newer, and `stele-go`, a dependency-free Go executable. This change switches every anchor Stele reads over to those adapters, lets a project add or replace adapters, records which adapter produced the linkage, and freezes protocol version 1.
+Stele still understands code with two scanners built into core: a line-based TypeScript lexer and a `go/parser` scanner. The `language-adapter-protocol` change defined protocol version 1 and deferred wiring adapters into verification until version 1 is frozen. The maintainer has decided that core ships no built-in language scanner, Go included. First-party adapters come from `withpoise/stele-languages`: `stele-typescript`, a Node program for TypeScript and JavaScript bundled into one `.cjs` file that needs Node.js 24 or newer, and `stele-go`, a dependency-free Go executable. This change switches every anchor Stele reads over to those adapters, lets a project add or replace adapters, records which adapter produced the linkage, and freezes protocol version 1.
 
 ## What Changes
 
@@ -33,7 +33,7 @@ None. `language-adapters` is created by the active `language-adapter-protocol` c
 
 ## Impact
 
-- **Dependency:** implementation waits for the first `languages-v<version>` release of `stele-build/stele-languages`, which that repository's own change sets up. Its contents are listed under Decision 1 in `design.md`.
+- **Dependency:** implementation waits for the first `languages-v<version>` release of `withpoise/stele-languages`, which that repository's own change sets up. Its contents are listed under Decision 1 in `design.md`.
 - **Code:** `internal/stele` gains the pin, the embedded files, adapter runtime and extraction, `languages` configuration, routing, analysis-to-anchor mapping, the language server's overlay cache, and evidence version 4. It loses `anchors.go`'s lexer, `title_paths.go`, and `goanchors.go`. Discovery and the anchor grammar stay.
 - **Build and CI:** `scripts/build-go.mts` and a new `scripts/languages-release.mts` download, verify, and stage the pinned release. The committed pin is `internal/stele/languages.pin.json`, and the download cache is gitignored. Every CI job that builds needs the release token or `gh` authentication.
 - **Package:** each platform executable grows by the gzip-compressed TypeScript bundle and one Go adapter binary.

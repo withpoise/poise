@@ -1,7 +1,7 @@
 {
   "config": {
     "argv": [
-      "/Users/m1/.local/share/mise/installs/node/24.21.0/bin/node",
+      "/usr/local/bin/node",
       "{root}/node_modules/.bin/playwright",
       "test",
       "^{root}/e2e/journeys/checkout\\.spec\\.ts$",

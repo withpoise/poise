@@ -3,7 +3,7 @@
 
 ### Requirement: First-party release repository ownership
 <!-- id: req.repositoryownership.6e365191024b -->
-The build SHALL accept committed first-party language and review renderer release pins only for stele-build/stele-languages and stele-build/stele-ui respectively. Pinned versions, asset digests and package identities SHALL remain unchanged by the repository transfer.
+The build SHALL accept committed first-party language and review renderer release pins only for withpoise/stele-languages and withpoise/stele-ui respectively. Pinned versions, asset digests and package identities SHALL remain unchanged by the repository transfer.
 
 #### Scenario: Validate release repository owners
 <!-- id: scn.repositoryownership.5b5d31315bbd -->

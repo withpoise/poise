@@ -2,14 +2,14 @@
 
 Stele lets teams describe and maintain a codebase in plain English, then deterministically checks that every described behavior stays connected to implemented code and current, passing evidence.
 
-[Read the published Stele documentation](https://stele-build.github.io/stele/)
+[Read the published Stele documentation](https://withpoise.github.io/stele/)
 
 [OpenSpec](https://github.com/Fission-AI/OpenSpec) is Stele's first specification foundation. Stele extends its requirements and scenarios with stable identities, planned code and test targets, exact execution, and reproducible evidence for CI and review. OpenSpec owns the behavioral source of truth; Stele verifies the evidence graph around it.
 
 The verifier is written in Go and distributed through an npm package. npm handles installation and pins the bundled OpenSpec CLI; the installed `stele` command invokes the native binary directly.
 Each binary, for macOS and Linux on ARM64 and x64, is its own platform package, such as `@jensvansteen/stele-linux-x64`; npm installs only the one for the machine.
 
-[OpenSpec](https://github.com/Fission-AI/OpenSpec) can describe a codebase in any programming language. Stele integrates deterministically with TypeScript and Go: it resolves anchors in `.ts`, `.tsx`, `.mts`, and `.go` source, executes exact named `.ts` and `.mts` tests through Node, runs exact Go tests through `go test`, and, when `stele.config.json` configures [test runners](https://stele-build.github.io/stele/reference/cli#test-runners), runs `.ts`, `.mts`, and `.tsx` tests through Vitest, Jest, or Playwright. Additional execution environments will arrive through later adapters.
+[OpenSpec](https://github.com/Fission-AI/OpenSpec) can describe a codebase in any programming language. Stele integrates deterministically with TypeScript and Go: it resolves anchors in `.ts`, `.tsx`, `.mts`, and `.go` source, executes exact named `.ts` and `.mts` tests through Node, runs exact Go tests through `go test`, and, when `stele.config.json` configures [test runners](https://withpoise.github.io/stele/reference/cli#test-runners), runs `.ts`, `.mts`, and `.tsx` tests through Vitest, Jest, or Playwright. Additional execution environments will arrive through later adapters.
 
 ```text
 OpenSpec requirement and scenarios

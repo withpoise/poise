@@ -14,7 +14,7 @@ Use existing mapping and capture digest paths; inspect each canonical payload an
 
 Use an external synthetic adapter test to inspect serialized capture requests; no simulator is necessary to prove the core boundary. Freeze pre-change digest values in regression tests. Keep co-located Go tests in internal/stele and add anchors for the new requirement and scenarios.
 
-Check adapter README at a86cd9d and update its plan example to flat platform in a separate worktree under ~/Projects/stele/worktrees if needed. No dispatch change is indicated by the inspected code.
+Check adapter README at a86cd9d and update its plan example to flat platform in a separate worktree if needed. No dispatch change is indicated by the inspected code.
 
 ## Risks / Trade-offs
 

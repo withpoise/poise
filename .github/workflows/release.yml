@@ -18,10 +18,7 @@ jobs:
     # ever changed. Packages go only to GitHub Packages; the repository's
     # package.json stays private, so a checkout cannot be published.
     if: github.event.repository.private == true
-    # The maintainer's Mac (the self-hosted runners labelled stele-mac), like
-    # every CI job, which costs no Actions minutes. The Go build cross-compiles
-    # the Linux binaries there, but no job runs Stele on Linux any more.
-    runs-on: [self-hosted, stele-mac]
+    runs-on: macos-26
     env:
       # Packages remain under jensvs's user scope, outside this org's job token.
       NODE_AUTH_TOKEN: ${{ secrets.STELE_PACKAGES_TOKEN }}
@@ -38,7 +35,6 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-          # The Mac already holds these; restoring a cache would write into its home.
           cache: false
       - uses: actions/setup-node@v7
         with:
@@ -87,7 +83,7 @@ jobs:
         run: |
           test -n "$STELE_RELEASE_TOKEN"
           revision=$(node -p "JSON.parse(require('fs').readFileSync('internal/stele/review-ui.pin.json')).manifest.buildRevision")
-          GH_TOKEN="$STELE_RELEASE_TOKEN" gh repo clone stele-build/stele-ui "$RUNNER_TEMP/stele-ui-source" -- --quiet
+          GH_TOKEN="$STELE_RELEASE_TOKEN" gh repo clone withpoise/stele-ui "$RUNNER_TEMP/stele-ui-source" -- --quiet
           git -C "$RUNNER_TEMP/stele-ui-source" checkout --detach "$revision"
           cd "$RUNNER_TEMP/stele-ui-source/packages/review-ui"
           npm ci
@@ -116,7 +112,7 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.STELE_PACKAGES_TOKEN }}
         run: |
           printf '%s\n' '@jensvansteen:registry=https://npm.pkg.github.com' \
-            '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' > "$RUNNER_TEMP/publish.npmrc"
+            "//npm.pkg.github.com/:_authToken=\${NODE_AUTH_TOKEN}" > "$RUNNER_TEMP/publish.npmrc"
           NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/publish.npmrc" node scripts/publish-packages.mts release
       - name: Require every package to be private
         env:
@@ -132,4 +128,4 @@ jobs:
             --verify-tag \
             --title "$GITHUB_REF_NAME" \
             --generate-notes \
-            $RELEASE_FLAG
+            ${RELEASE_FLAG:+"$RELEASE_FLAG"}

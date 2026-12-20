@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 3,
   "decisions": [
     {
       "id": "sha256:bae4520dde81ebfa5a3b3dc56417ecf6fe321b34945712a1e03a1993cf43d931",
@@ -128,6 +128,41 @@
       ],
       "scenarios": {
         "scn.distribution.0a23b5e3486f": "Packed manifests target GitHub Packages - **WHEN** a maintainer packs the main package and the four platform packages - **THEN** each packed `package.json` has its `@jensvansteen/` name, the repository's version, `publishConfig.registry` `https://npm.pkg.github.com`, a `repository` linking to `stele-build/stele`, and no `private`, and the repository's `package.json` is byte for byte what it was before packing"
+      }
+    },
+    {
+      "id": "sha256:96c3853c4ee83b71271620f936016395f226f797e03cb24a38885038e332c829",
+      "reviewer": "jensvansteen",
+      "email": "jensvansteen@gmail.com",
+      "date": "2026-12-20",
+      "via": "agent-confirmed",
+      "revision": "5e51ce870c35d5cf3d5b36cd6cfeff8c274afb8a",
+      "scope": {
+        "kind": "change",
+        "id": "private-distribution"
+      },
+      "reviewDigest": "sha256:440234e8cfe375190d7c49795e9efa9d530017196b878ba2ab272d0e57982f8e",
+      "entries": [
+        {
+          "id": "scn.distribution.0a23b5e3486f.e2e",
+          "outcome": "approved",
+          "digest": "sha256:cfe80b6b55cebf24c2b59ac6fc23895c7da88897930e1529683f6135bbc6ebc9",
+          "scenario": "scn.distribution.0a23b5e3486f",
+          "level": "e2e",
+          "rationale": "Only a real npm pack runs prepack and postpack and shows the manifests npm actually puts in the tarballs, including that the repository's package.json is restored."
+        },
+        {
+          "id": "scn.distribution.553b0099d9cc.unit",
+          "outcome": "approved",
+          "digest": "sha256:754fdb70f178870632f5646fde46571f42a77960552087cfe9a84d3c6ff3e62e",
+          "scenario": "scn.distribution.553b0099d9cc",
+          "level": "unit",
+          "rationale": "The risk is a workflow edit that reopens a public publication path, reorders publishing, or drops the visibility check; reading release.yml and mutating it in process proves the guard catches each such edit, and a real release run cannot be exercised without publishing."
+        }
+      ],
+      "scenarios": {
+        "scn.distribution.0a23b5e3486f": "Packed manifests target GitHub Packages - **WHEN** a maintainer packs the main package and the four platform packages - **THEN** each packed `package.json` has its `@jensvansteen/` name, the repository's version, `publishConfig.registry` `https://npm.pkg.github.com`, a `repository` linking to `withpoise/stele`, and no `private`, and the repository's `package.json` is byte for byte what it was before packing",
+        "scn.distribution.553b0099d9cc": "The release workflow publishes only to GitHub Packages - **WHEN** the release workflow guard reads `.github/workflows/release.yml` - **THEN** it passes, and it rejects a copy that requests `id-token: write`, publishes without `--registry https://npm.pkg.github.com` or to any other registry, publishes the main package before a platform package, maps a prerelease to `latest`, lacks `packages: write`, lacks the visibility check after the last publish or lets it fail without failing the job, or runs on any runner but GitHub-hosted macOS 26"
       }
     }
   ]
