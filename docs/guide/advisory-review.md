@@ -32,7 +32,7 @@ The input is `{ schemaVersion: 1, change, phase, snapshot, diffs }`: the whole-c
 
 ### The example Claude Code advisor
 
-The package ships an example advisor in [`scripts/advisory/`](https://github.com/withpoise/stele/tree/main/scripts/advisory): `claude-advisor.mjs` and its prompt, `advisory-prompt.md`. It runs the [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) CLI non-interactively (`claude -p --output-format json --tools ""`) with the prompt and the input, takes the JSON object from the reply, and prints it as an AdvisoryV1 document; a reply that is not one exits non-zero with a message. Point the command at the installed copy, or copy both files into your project to adapt them:
+The package ships an example advisor in [`scripts/advisory/`](https://github.com/withpoise/poise/tree/main/scripts/advisory): `claude-advisor.mjs` and its prompt, `advisory-prompt.md`. It runs the [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) CLI non-interactively (`claude -p --output-format json --tools ""`) with the prompt and the input, takes the JSON object from the reply, and prints it as an AdvisoryV1 document; a reply that is not one exits non-zero with a message. Point the command at the installed copy, or copy both files into your project to adapt them:
 
 ```json
 {

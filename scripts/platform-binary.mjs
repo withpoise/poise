@@ -40,7 +40,7 @@ function missingPackage(name) {
     "Likely causes: Stele has no binary for this platform (it supports macOS and Linux on arm64 and x64); " +
     "optional dependencies were omitted (--omit=optional or --no-optional); or the @jensvansteen scope " +
     "does not point at https://npm.pkg.github.com with a token that can read packages. Configure .npmrc " +
-    "as https://withpoise.github.io/stele/guide/getting-started describes and install again.";
+    "as https://github.com/withpoise/poise/blob/main/docs/guide/getting-started.md describes and install again.";
 }
 
 /**

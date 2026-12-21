@@ -11,11 +11,11 @@
           "placement": "tests/package_install_test.go, beside the existing packed-package test",
           "approval": {
             "approver": "jensvansteen",
-            "date": "2026-12-20",
-            "digest": "sha256:cfe80b6b55cebf24c2b59ac6fc23895c7da88897930e1529683f6135bbc6ebc9",
+            "date": "2026-12-21",
+            "digest": "sha256:b3534a6c8189d3776ed580964cec24d5194cebc980aecdae77bac01528eb24e0",
             "via": "agent-confirmed",
-            "revision": "5e51ce870c35d5cf3d5b36cd6cfeff8c274afb8a",
-            "decision": "sha256:96c3853c4ee83b71271620f936016395f226f797e03cb24a38885038e332c829"
+            "revision": "9ab6d71f735d00b0c57693d346140818412a6469",
+            "decision": "sha256:0f3b86ee279e5e9f86621a7093752fe6c62d5dc3716c8f8dab179cc3674043a3"
           }
         }
       ]
