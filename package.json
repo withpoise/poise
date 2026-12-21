@@ -13,10 +13,10 @@
   "author": "Jens Van Steen <jensvansteen@icloud.com>",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/withpoise/stele.git"
+    "url": "git+https://github.com/withpoise/poise.git"
   },
-  "homepage": "https://withpoise.github.io/stele/",
-  "bugs": "https://github.com/withpoise/stele/issues",
+  "homepage": "https://github.com/withpoise/poise/tree/main/docs",
+  "bugs": "https://github.com/withpoise/poise/issues",
   "keywords": [
     "openspec",
     "specification",

@@ -1,14 +1,14 @@
 import { defineConfig } from "vitepress";
 
 export default defineConfig({
-  base: "/stele/",
+  base: "/poise/",
   lang: "en-US",
   title: "Stele",
   description: "Deterministic evidence for plain-English software specifications.",
   cleanUrls: true,
   lastUpdated: true,
   head: [
-    ["link", { rel: "icon", type: "image/svg+xml", href: "/stele/stele.svg" }],
+    ["link", { rel: "icon", type: "image/svg+xml", href: "/poise/stele.svg" }],
     ["meta", { name: "theme-color", content: "#0d1117" }],
   ],
   themeConfig: {
@@ -71,9 +71,9 @@ export default defineConfig({
         ],
       },
     ],
-    socialLinks: [{ icon: "github", link: "https://github.com/withpoise/stele" }],
+    socialLinks: [{ icon: "github", link: "https://github.com/withpoise/poise" }],
     editLink: {
-      pattern: "https://github.com/withpoise/stele/edit/main/docs/:path",
+      pattern: "https://github.com/withpoise/poise/edit/main/docs/:path",
       text: "Edit this page",
     },
     footer: {

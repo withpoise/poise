@@ -121,6 +121,6 @@ void test("renderer release pin carries the fonts of the single-review and works
 // @verifies scn.repositoryownership.5b5d31315bbd.unit.2
 void test("release pin accepts the organization and rejects another owner", async () => {
   const pin = await readPin();
-  assert.equal(validatePin(pin).repository, "withpoise/stele-ui");
+  assert.equal(validatePin(pin).repository, "withpoise/ui");
   assert.throws(() => validatePin({ ...pin, repository: "other-owner/stele-ui" }), /invalid committed/u);
 });
