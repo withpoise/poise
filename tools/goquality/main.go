@@ -195,9 +195,12 @@ func testNames(listed string) []string {
 	return names
 }
 
-// shardCount is how many shards the core's tests run in: four, or half the
-// processors on a machine with fewer than eight, and at least one.
+// Use half the processors, up to four shards. A three-core hosted Mac needs
+// two shards to finish the race-enabled suite within the per-shard timeout.
 func shardCount(processors int) int {
+	if processors == 3 {
+		return 2
+	}
 	if processors >= 8 {
 		return 4
 	}

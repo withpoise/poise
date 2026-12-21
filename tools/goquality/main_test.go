@@ -83,7 +83,7 @@ func TestShardsDealTestsRoundRobin(t *testing.T) {
 	if shards := shardTests(names[:1], 4); len(shards) != 1 {
 		t.Fatalf("an empty shard was kept: %v", shards)
 	}
-	for processors, want := range map[int]int{1: 1, 2: 1, 6: 3, 8: 4, 16: 4} {
+	for processors, want := range map[int]int{1: 1, 2: 1, 3: 2, 4: 2, 6: 3, 8: 4, 16: 4} {
 		if got := shardCount(processors); got != want {
 			t.Fatalf("shardCount(%d) = %d, want %d", processors, got, want)
 		}
