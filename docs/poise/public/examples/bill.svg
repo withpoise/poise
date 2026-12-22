@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="398" viewBox="0 0 760 398" fill="none" font-family="system-ui,sans-serif" aria-labelledby="title description">
+  <title id="title">Bill details for Leo</title>
+  <desc id="description">An example design for a shared hotel bill. Leo owes €3.34, including the last cent because he organised the trip.</desc>
+  <rect width="760" height="398" rx="18" fill="#e1e6dd"/>
+  <g stroke="#c1cabe">
+    <ellipse cx="380" cy="199" rx="372" ry="101" transform="rotate(18 380 199)"/>
+    <ellipse cx="380" cy="199" rx="372" ry="101" transform="rotate(-18 380 199)"/>
+  </g>
+  <circle cx="26" cy="84" r="5" fill="#5e9c8a"/>
+  <circle cx="734" cy="314" r="5" fill="#5e9c8a"/>
+  <rect x="155" y="34" width="450" height="342" rx="18" fill="#2f5f52" opacity=".07"/>
+  <rect x="155" y="28" width="450" height="342" rx="18" stroke="#cbcbbf" fill="#faf9f5"/>
+  <path d="M155 90H605M181 230H579" stroke="#dad7ce"/>
+  <path d="M195 53l-7 7 7 7m-6-7h16" stroke="#171b1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="561" cy="59" r="17" fill="#cfe3d9"/>
+  <g fill="#171b1a" font-size="17">
+    <text x="380" y="65" text-anchor="middle" font-weight="600">Bill details</text>
+    <text x="561" y="65" text-anchor="middle" font-weight="600" fill="#2f5f52">L</text>
+    <text x="380" y="124" text-anchor="middle" fill="#5e6360">Your share</text>
+    <text x="380" y="178" text-anchor="middle" font-size="49" font-weight="600" letter-spacing="-2">€3.34</text>
+    <text x="380" y="207" text-anchor="middle" font-size="15" fill="#2f5f52">Includes €0.01 as the trip organiser</text>
+    <text x="182" y="265" font-weight="550">Hotel room</text>
+    <text x="578" y="265" text-anchor="end" font-weight="550">€10.00</text>
+    <text x="182" y="302" fill="#5e6360">Paid by</text>
+    <text x="578" y="302" text-anchor="end">Maya</text>
+    <text x="182" y="339" fill="#5e6360">Split between</text>
+    <text x="578" y="339" text-anchor="end">Ari, Maya and you</text>
+  </g>
+</svg>

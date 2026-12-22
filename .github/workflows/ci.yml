@@ -91,8 +91,10 @@ jobs:
         env:
           STELE_RELEASE_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}
         run: npm test
-      - name: Build documentation
-        run: npm run docs:build
+      - name: Install documentation dependencies
+        run: npm ci --prefix docs --ignore-scripts
+      - name: Build Poise documentation
+        run: npm run build --prefix docs
       - name: Verify packed npm boundary
         env:
           STELE_RELEASE_TOKEN: ${{ secrets.STELE_RELEASE_TOKEN }}
