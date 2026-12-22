@@ -1,0 +1,43 @@
+name: Poise CLI next
+on:
+  pull_request:
+    paths:
+      - 'poise/**'
+      - 'internal/stele/**'
+      - 'go.mod'
+      - 'go.sum'
+      - '.github/workflows/poise-next.yml'
+  push:
+    branches: [next]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: poise
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm test
+      - run: npm run pack:cli -- --reuse-native
+      - run: npm publish ./dist/withpoise-cli-*.tgz --dry-run --access public --tag next --ignore-scripts
+      - run: node ci/trial.mjs dist/withpoise-cli-*.tgz
+      - run: npm run starter
+      - run: node ci/test-starter.mjs

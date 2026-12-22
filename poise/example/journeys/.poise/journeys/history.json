@@ -1,0 +1,5 @@
+{
+  "id":"history","name":"Check a previous bill",
+  "steps":[{"id":"open_previous","action":"Maya opens yesterday’s bill and sees €3.33","check":"reader"}],
+  "test":{"runner":"node","path":"tests/trips.test.mjs","name":"Maya checks a previous bill"}
+}

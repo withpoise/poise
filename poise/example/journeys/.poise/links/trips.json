@@ -1,0 +1,86 @@
+{
+  "documents": [
+    {
+      "id": "guide",
+      "path": "docs/trips.md"
+    }
+  ],
+  "rules": [
+    {
+      "id": "rounding",
+      "name": "Rounding",
+      "anchor": {
+        "inline": true,
+        "paragraph": "sha256:5b8533bd76c4908ac2dcd1492084818e91ffa9091d57daad2104eca02a99ad99"
+      }
+    },
+    {
+      "id": "own_share",
+      "name": "Opening a bill",
+      "anchor": {
+        "inline": true,
+        "paragraph": "sha256:fa0403e828ca3275f690c8aee34d747c47e1b6d8d5f08131d3226c25d3f040eb"
+      }
+    }
+  ],
+  "features": [
+    {
+      "id": "expenses",
+      "name": "Shared expenses",
+      "rules": [
+        "rounding"
+      ]
+    },
+    {
+      "id": "chat",
+      "name": "Group chat",
+      "rules": [
+        "own_share"
+      ]
+    }
+  ],
+  "symbols": [
+    {
+      "id": "split",
+      "path": "src/trips.mjs",
+      "export": "splitBill"
+    },
+    {
+      "id": "open",
+      "path": "src/trips.mjs",
+      "export": "openBill"
+    }
+  ],
+  "implements": [
+    {
+      "symbol": "split",
+      "rule": "rounding"
+    },
+    {
+      "symbol": "open",
+      "rule": "own_share"
+    }
+  ],
+  "checks": [
+    {
+      "id": "extra_cent",
+      "rule": "rounding",
+      "required": true,
+      "test": {
+        "runner": "node",
+        "path": "tests/trips.test.mjs",
+        "name": "organiser covers the cent"
+      }
+    },
+    {
+      "id": "reader",
+      "rule": "own_share",
+      "required": true,
+      "test": {
+        "runner": "node",
+        "path": "tests/trips.test.mjs",
+        "name": "readers see their share"
+      }
+    }
+  ]
+}

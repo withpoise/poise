@@ -1,0 +1,26 @@
+{
+  "id": "bill",
+  "name": "Bill details",
+  "parent": "trip",
+  "visits": [
+    {
+      "step": "split_cost",
+      "platform": "web",
+      "cue": "split"
+    },
+    {
+      "step": "open_message",
+      "platform": "web",
+      "cue": "opened"
+    },
+    {
+      "step": "open_message",
+      "platform": "ios",
+      "cue": "opened"
+    },
+    {
+      "step": "open_previous",
+      "platform": "web"
+    }
+  ]
+}

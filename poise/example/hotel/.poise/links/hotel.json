@@ -1,0 +1,18 @@
+{
+  "documents": [
+    {"id":"adr","path":"docs/adr-001.md"},
+    {"id":"previous","path":"docs/background.md"}
+  ],
+  "rules": [
+    {"id":"rounding","name":"One cent left","document":"adr",
+     "anchor":{"paragraph":"sha256:8593cf79b727f0c64fa4e6863ea5484f6b34284e2912332fc4bad4d9fa5e9a16"}}
+  ],
+  "features": [{"id":"hotel_bill","name":"Split a hotel bill","rules":["rounding"]}],
+  "references": [{"from":"rounding","to":"previous","note":"Previous payer policy"}],
+  "symbols": [{"id":"split","path":"src/hotel.mts","export":"splitHotelBill"}],
+  "implements": [{"rule":"rounding","symbol":"split"}],
+  "checks": [
+    {"id":"different_roles","rule":"rounding","required":true,
+     "test":{"runner":"node","path":"tests/hotel.test.mts","name":"Leo covers the extra cent when Maya pays for three guests"}}
+  ]
+}

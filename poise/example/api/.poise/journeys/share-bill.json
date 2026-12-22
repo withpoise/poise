@@ -1,0 +1,9 @@
+{
+  "id": "j_5",
+  "name": "Maya shares the bill and Leo checks his balance",
+  "steps": [
+    { "id": "step_1", "action": "Maya shares €10 among three friends", "check": "c_9" },
+    { "id": "step_2", "action": "Leo opens the same expense", "check": "c_10" }
+  ],
+  "test": { "runner": "node", "path": "tests/expenses.test.mts", "name": "shared bill reaches Leo" }
+}

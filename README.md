@@ -1,4 +1,20 @@
-# Stele
+# Poise CLI · v1 preview
+
+Poise links a rule in Markdown to the code, tests and user journeys behind it. Try the hotel bill example in an empty directory with Node.js 24 and npm.
+
+```sh
+npm init -y
+npm install --save-dev --save-exact --ignore-scripts @withpoise/cli@next
+npx --no-install poise init --example anchors
+npx --no-install poise check --save
+npx --no-install poise show --rule a7f3 --last
+```
+
+[Walk through a regression and repair](poise/CLI.md) or [build the preview from source](poise/HOST-VALIDATION.md). The preview lives in `poise/`.
+
+## Stele CLI
+
+The rest of this guide describes the earlier Stele CLI.
 
 Stele lets teams describe and maintain a codebase in plain English, then deterministically checks that every described behavior stays connected to implemented code and current, passing evidence.
 

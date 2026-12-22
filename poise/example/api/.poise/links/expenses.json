@@ -1,0 +1,16 @@
+{
+  "symbols": [
+    { "id": "s_1", "path": "src/expenses.mts", "export": "splitExpense" },
+    { "id": "s_2", "path": "src/expenses.mts", "export": "balance" }
+  ],
+  "implements": [
+    { "symbol": "s_1", "rule": "product/r_17" },
+    { "symbol": "s_2", "rule": "product/r_18" }
+  ],
+  "checks": [
+    { "id": "c_9", "rule": "product/r_17", "required": true,
+      "test": { "runner": "node", "path": "tests/expenses.test.mts", "name": "payer second covers the extra cent" } },
+    { "id": "c_10", "rule": "product/r_18", "required": true,
+      "test": { "runner": "node", "path": "tests/expenses.test.mts", "name": "Leo sees his share of this bill" } }
+  ]
+}

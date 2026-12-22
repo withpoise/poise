@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "repo": "repo_api",
+  "imports": {
+    "product": { "repo": "repo_product", "snapshot": "sha256:7995ddef049ac2afe6cf4ac9897682f9f20b4fc4167251c21f2360f87755b6d5" }
+  }
+}

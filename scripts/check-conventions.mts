@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-const branchPattern = /^(?:main|(?:feat|fix|docs|refactor|perf|test|build|ci|chore|codex)\/[a-z0-9]+(?:-[a-z0-9]+)*|release\/\d+\.\d+\.\d+(?:-[a-z0-9]+(?:\.[a-z0-9]+)*)?)$/;
+const branchPattern = /^(?:main|next|(?:feat|fix|docs|refactor|perf|test|build|ci|chore|codex)\/[a-z0-9]+(?:-[a-z0-9]+)*|release\/\d+\.\d+\.\d+(?:-[a-z0-9]+(?:\.[a-z0-9]+)*)?)$/;
 const commitPattern = /^(?:feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(?:\([a-z0-9][a-z0-9-]*\))?!?: \S.+$/;
 
 function check(value: string, pattern: RegExp, label: string): void {

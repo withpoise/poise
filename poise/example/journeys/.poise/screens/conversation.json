@@ -1,0 +1,11 @@
+{
+  "id": "conversation",
+  "name": "Group chat",
+  "parent": "trip",
+  "visits": [
+    {
+      "step": "open_message",
+      "platform": "ios"
+    }
+  ]
+}

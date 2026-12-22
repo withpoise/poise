@@ -1,0 +1,17 @@
+{
+  "documents": [
+    { "id": "d_1", "path": "docs/expenses.md" },
+    { "id": "d_2", "path": "docs/adr-012.md" }
+  ],
+  "rules": [
+    { "id": "r_17", "name": "Rounding", "document": "d_1", "anchor": { "paragraph": "sha256:c6628a3d3f3e0ef1fe27f90cf6d37721ae77c9219076092c657666756fdcc371" } },
+    { "id": "r_18", "name": "Participant balance", "document": "d_1", "anchor": { "paragraph": "sha256:89eedf0ec9da09acc1bae5ed56a65bcc2492e96ce070dedae41395ecaf2ed169" } }
+  ],
+  "features": [
+    { "id": "f_1", "name": "Expenses", "rules": ["r_17"] },
+    { "id": "f_2", "name": "Balances", "rules": ["r_18"] }
+  ],
+  "references": [
+    { "from": "r_17", "to": "d_2", "note": "Why the payer covers the extra cent" }
+  ]
+}

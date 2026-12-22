@@ -1,0 +1,19 @@
+{
+  "documents": [
+    {"id":"adr","path":"docs/adr-001.md"},
+    {"id":"policy","path":"docs/policy.md"},
+    {"id":"previous","path":"docs/background.md"}
+  ],
+  "rules": [
+    {"id":"a7f3","name":"One cent left",
+     "anchor":{"inline":true,"paragraph":"sha256:8593cf79b727f0c64fa4e6863ea5484f6b34284e2912332fc4bad4d9fa5e9a16"}}
+  ],
+  "features": [{"id":"hotel_bill","name":"Split a hotel bill","rules":["a7f3"]}],
+  "references": [{"from":"a7f3","to":"previous","note":"Previous payer policy"}],
+  "symbols": [{"id":"split","path":"src/hotel.mts","export":"splitHotelBill"}],
+  "implements": [{"rule":"a7f3","symbol":"split"}],
+  "checks": [
+    {"id":"different_roles","rule":"a7f3","required":true,
+     "test":{"runner":"node","path":"tests/hotel.test.mts","name":"Leo covers the extra cent when Maya pays for three guests"}}
+  ]
+}

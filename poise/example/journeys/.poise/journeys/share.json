@@ -1,0 +1,8 @@
+{
+  "id":"share","name":"Share a hotel bill",
+  "steps":[
+    {"id":"split_cost","action":"Maya splits €10 among three guests","check":"extra_cent"},
+    {"id":"open_message","action":"Leo opens the bill from chat and sees €3.34","check":"reader"}
+  ],
+  "test":{"runner":"node","path":"tests/trips.test.mjs","name":"Leo opens the bill Maya shared"}
+}

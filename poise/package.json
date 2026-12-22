@@ -1,0 +1,91 @@
+{
+  "name": "@withpoise/cli",
+  "private": true,
+  "license": "MIT",
+  "homepage": "https://withpoise.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/withpoise/poise.git",
+    "directory": "poise"
+  },
+  "bugs": {
+    "url": "https://github.com/withpoise/poise/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node build-native.mjs",
+    "test": "node --test --test-concurrency=2 *.test.mjs",
+    "pack:cli": "node pack-cli.mjs",
+    "starter": "node ci/starter.mjs"
+  },
+  "version": "1.0.0-next.0",
+  "bin": {
+    "poise": "cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "inspect.mjs",
+    "show.mjs",
+    "screens.mjs",
+    "deps.mjs",
+    "passages.mjs",
+    "reconcile.mjs",
+    "reporter.mjs",
+    "vitest-detail.mjs",
+    "runner.mjs",
+    "sources.mjs",
+    "targets.mjs",
+    "markers.mjs",
+    "project.mjs",
+    "stele-bridge.mjs",
+    "ci/poise.yml",
+    "playwright-adapter.mjs",
+    "example/hotel/.poise/config.json",
+    "example/hotel/.poise/links/hotel.json",
+    "example/hotel/docs/adr-001.md",
+    "example/hotel/docs/background.md",
+    "example/hotel/src/hotel.mts",
+    "example/hotel/tests/hotel.test.mts",
+    "example/anchors/.poise/config.json",
+    "example/anchors/.poise/links/hotel.json",
+    "example/anchors/docs/adr-001.md",
+    "example/anchors/docs/background.md",
+    "example/anchors/docs/policy.md",
+    "example/anchors/src/hotel.mts",
+    "example/anchors/tests/hotel.test.mts",
+    "example/journeys/.poise/config.json",
+    "example/journeys/.poise/journeys/history.json",
+    "example/journeys/.poise/journeys/share.json",
+    "example/journeys/.poise/links/trips.json",
+    "example/journeys/.poise/screens/bill.json",
+    "example/journeys/.poise/screens/conversation.json",
+    "example/journeys/.poise/screens/trip.json",
+    "example/journeys/docs/trips.md",
+    "example/journeys/src/trips.mjs",
+    "example/journeys/tests/trips.test.mjs",
+    "schema/config.schema.json",
+    "schema/journey.schema.json",
+    "schema/links.schema.json",
+    "schema/screen.schema.json",
+    "native/manifest.json",
+    "native/darwin-arm64",
+    "native/linux-x64",
+    "native/linux-arm64",
+    "native/darwin-x64"
+  ],
+  "dependencies": {
+    "ajv": "6.15.0",
+    "typescript": "6.0.3"
+  },
+  "description": "Connect a Markdown rule to its implementation and tests.",
+  "bundleDependencies": [
+    "ajv",
+    "typescript"
+  ],
+  "devDependencies": {
+    "vitest": "5.0.1"
+  }
+}
