@@ -164,11 +164,20 @@ export function queryScreens(args){
     features:[...groups].sort().map(key=>({key,name:graph.locations[key].name})),screens:result};
 }
 
+// Display a source label without fetching a frame or changing the saved URL.
+export function designLabel(url){
+  const host=new URL(url).hostname;
+  if(host==='figma.com'||host==='www.figma.com')return 'Figma';
+  if(host==='paper.design'||host==='app.paper.design')return 'Paper';
+  return 'Design';
+}
+
 export function printScreens(view){
   if(view.recording&&!view.recording.current)console.log('Recording is from a different snapshot. Seek times omitted.');
   if(!view.screens.length)console.log('No matching screens.');
   for(const s of view.screens){
     console.log(s.path.map(node=>node.name).join(' › ')+'  ['+s.key+']');
+    if(s.design)console.log('  '+designLabel(s.design)+' · '+s.design);
     for(const v of s.visits){
       console.log('  '+v.platform+' · '+v.journeyName+' · '+v.position+'. '+v.action+
         (v.rules.length?' · '+v.rules.join(', '):'')+(v.seconds===null?'':' · '+v.seconds+'s'));

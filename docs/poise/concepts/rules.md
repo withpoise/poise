@@ -12,7 +12,8 @@ A useful test makes Maya the payer and Leo the organiser. If Leo both paid and o
 | --- | --- |
 | Rule → source paragraph | Where the agreement lives |
 | Rule → exported function | Where to investigate the implementation |
-| Rule → check | Which test should provide evidence |
+| Rule → check | Which independent test checks this rule |
+| Rule → journey outcome | Which observation in a specific step demonstrates this rule |
 | Check → result | Whether that test passed for the recorded inputs |
 
 A function can still exist after the app stops calling it. Use the code link for navigation. Read the assertion and follow a [journey](/concepts/checks-and-journeys) to see how the behaviour reaches a user.

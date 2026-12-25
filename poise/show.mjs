@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import {dirname,join,relative,resolve} from 'node:path';
 import {lastRun} from './project.mjs';
+import {designLabel} from './screens.mjs';
 import {directory} from './sources.mjs';
 import {inspectSources,readDeclarations} from './inspect.mjs';
 import {indexDocument} from './passages.mjs';
@@ -173,7 +174,10 @@ function details(rule,md){
       item('Journey failure',explain(step.journeyFailure));
       explained.add(step.journey);
     }
-    for(const screen of step.screens)item('Screen · '+screen.platform,link(screen.name,screen.design,null,md));
+    for(const screen of step.screens){
+      const source=screen.design?' · '+designLabel(screen.design):'';
+      item('Screen · '+screen.platform+source,link(screen.name,screen.design,null,md));
+    }
     if(step.recording)item('Recording',link('Watch journey',step.recording,null,md));
   }
   return rows;
@@ -200,8 +204,10 @@ export function renderDocument(view,{expand=false,markdown=false}={}){
     for(const r of at.get(view.focus?view.rules[0].endLine:i+1)??[]){
       const open=expand||view.focus||markdown;
       const count=(n,s)=>n+' '+s+(n===1?'':'s');
+      const outcomes=r.steps.reduce((sum,step)=>sum+step.outcomes.length,0);
       const info=[r.id,r.review?'Review required':null,count(r.code.length,'implementation'),
-        count(r.checks.length,'test'),count(new Set(r.steps.map(s=>s.journey)).size,'journey')].filter(Boolean).join(' · ');
+        count(r.checks.length,outcomes?'standalone test':'test'),count(new Set(r.steps.map(s=>s.journey)).size,'journey'),
+        outcomes?count(outcomes,'outcome'):null].filter(Boolean).join(' · ');
       if(markdown)out.push('');
       out.push((markdown?'> ':'  ')+(open?'▾ ':'▸ ')+info);
       if(open)out.push(...details(r,markdown));

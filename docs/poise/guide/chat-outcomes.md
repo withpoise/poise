@@ -104,6 +104,36 @@ npx poise show --rule receipts --last
 
 Expect **3/3 rule checks**, **1/1 journey** and **5/5 outcomes**. The report in `.poise/.local/last-check.json` and the video under `artifacts/web/` stay local. Editing declared inputs hides the old results until you run the check again.
 
+## Let one journey cover two rules
+
+In this temporary example, keep only the independent receipt check. Leave the implementation links, test files and browser outcomes intact. Save the original link file so you can restore it.
+
+```sh
+backup=$(mktemp -d)
+cp .poise/links/chat.json "$backup/chat.json"
+node --input-type=module -e '
+  import fs from "node:fs"
+  const file = ".poise/links/chat.json"
+  const links = JSON.parse(fs.readFileSync(file, "utf8"))
+  links.checks = links.checks.filter(check => check.rule === "receipts")
+  fs.writeFileSync(file, JSON.stringify(links, null, 2) + "\n")
+'
+npx poise check --save
+npx poise show --rule reading_position --last
+npx poise show --rule receipts --last
+```
+
+Expect **1/1 rule check**, **1/1 journey** and **5/5 outcomes**. The browser supplies evidence for both reading position and the unread divider. The receipt rule still needs a separate check because none of these five observations demonstrates it. A failed receipt check still blocks the project even if the whole journey passes.
+
+This exercise changes which cases are covered. For example, the independent shortcut test also tried zero waiting messages. Keep that test if you require that case. Restore the original links before continuing.
+
+```sh
+cp "$backup/chat.json" .poise/links/chat.json
+npx poise check --save
+```
+
+To review the intended layout alongside the recording, [attach a Figma frame or Paper artboard](/guide/designs#attach-a-frame-or-mockup) to the `thread` screen and run the check again.
+
 ## Refactor without editing a fingerprint
 
 From the temporary chat example above, create a baseline and rename the local `divider` variable in both assertions. Use a fresh baseline directory outside the example.

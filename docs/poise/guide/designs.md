@@ -32,6 +32,13 @@ npx poise screen bill --design https://docs.withpoise.dev/examples/bill.svg
 npx poise screens --screen bill --journey share --platform web --json
 ```
 
+In `next.1`, run `npx poise screens --rule own_share` to see the source and URL under each screen. Other HTTPS links work too. These examples show the shape of the links. Replace the sample IDs with links copied from your own design.
+
+| Source | Example link |
+| --- | --- |
+| Figma frame | `https://www.figma.com/design/EXAMPLE/Trip?node-id=12-34` |
+| Paper artboard | `https://app.paper.design/file/EXAMPLE/p-1` |
+
 Inspect `.poise/screens/bill.json`. The URL is in `design` and the existing step links are under `visits`. Commit this file with the change. To replace a different URL later, edit the field directly and run `npx poise inspect`.
 
 ## Open the design from a rule
@@ -42,6 +49,19 @@ npx poise show --rule own_share --last --markdown
 ```
 
 Find **Share a hotel bill** in the output. Under step 2, **Bill details** is now a clickable link when you render the Markdown. The same link appears under **Check a previous bill**. An agent can read `rules[].steps[].screens[].design` on the rule in the JSON view.
+
+## Follow a design into a recorded journey
+
+In the [chat project](/guide/chat-outcomes), use the link to your own Conversation design in place of the sample URL.
+
+```sh
+npx poise screen thread --design 'https://app.paper.design/file/EXAMPLE/p-1'
+npx poise screens --journey read_history --platform web
+npx poise check --save
+npx poise show --rule unread_boundary --last --markdown
+```
+
+Look for the linked Conversation screen and the recording under the step where Anna catches up. Changing the link changes the saved inputs. Run the check again to see a current recording.
 
 ## What if mobile looks different?
 

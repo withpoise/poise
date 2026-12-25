@@ -118,6 +118,12 @@ export function inspectSources(sources) {
       const key=id+'/'+row.id;
       if(repo.locations.has(row.id))locations[key]=repo.locations.get(row.id);
       if(row.kind==='screens'){
+        if(row.design){
+          const url=URL.parse(row.design);
+          ensure(url && url.protocol==='https:' && !url.username && !url.password &&
+            !/[\x00-\x1f\x7f-\x9f\\]/.test(row.design),
+            'Expected an HTTPS design URL without embedded credentials for '+key);
+        }
         const parent=row.parent?target(row.parent,'screens').key:null;
         if(parent)edge(parent,'contains',key);
         const seen=new Set(), linked=new Set(), visits=[];

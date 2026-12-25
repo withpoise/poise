@@ -30,6 +30,8 @@ For example, the last outcome inside `catch_up.outcomes` is stored like this.
 
 Poise finds the unique expression with that fingerprint in the selected test. The browser reporter observes its current source location twice because the test loops over two widths. The local report stores the result under the journey key `<repo>/read_history` (find `repo` in `.poise/config.json`) and outcome ID `divider_cleared`. The absence of a divider cannot establish whether a receipt was delivered. The [separate receipts check](tests/rules.test.mjs) exercises duplicate handling.
 
+In `next.1` these five observations can supply all the evidence for `reading_position` and `unread_boundary`. The example also keeps independent checks for additional cases. The separate `receipts` check remains necessary. The [walkthrough](https://docs.withpoise.dev/guide/chat-outcomes#let-one-journey-cover-two-rules) shows how to try this with just one independent check.
+
 ## Run the example
 
 Use Node 24 and npm on macOS or Linux. This example uses direct Playwright and synthetic messages. For a local preview before publication, substitute the absolute path to `withpoise-cli-1.0.0-next.1.tgz` for `@withpoise/cli@1.0.0-next.1`.

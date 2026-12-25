@@ -22,7 +22,7 @@ function poise(args,exit=0,overrides={}){
     cwd,env:{...env,...overrides},encoding:'utf8',timeout:120_000
   });
   assert.equal(p.status,exit,[args.join(' '),p.error?.message,p.stderr,p.stdout].join('\n'));
-  return JSON.parse(p.stdout);
+  return JSON.parse(exit===2?p.stderr:p.stdout);
 }
 
 let repo;
@@ -58,8 +58,15 @@ try{
   repo=poise(['init','--example','chat']).repo;
   assert.ok(repo.startsWith('chat_'));
   console.log('Poise '+pkg.version+' · Playwright '+version+' · Chromium');
+  const design='https://app.paper.design/file/EXAMPLE/p-1?node=2-1#thread';
+  poise(['screen','thread','--design',design]);
   check(5);
-  console.log('Packaged example passed at both widths with a recording.');
+  const saved=poise(['show','--rule','unread_boundary','--last']);
+  const catchUp=saved.rules[0].steps.find(s=>s.step===repo+'/catch_up');
+  assert.equal(catchUp.screens[0].design,design);
+  assert.ok(fs.statSync(join(cwd,catchUp.recording)).size>0);
+  assert.equal(catchUp.outcomes[0].status,'passed');
+  console.log('Packaged example passed at both widths with the design and recording linked.');
 
   // Add a positive count alongside the existing visibility check. This gives
   // the same matcher two distinct expectations before extracting the helper.
@@ -118,6 +125,33 @@ try{
   assert.deepEqual(changed.files,[]);
   assert.equal(read(journey),links);
   console.log('Changed locator required review against the original baseline.');
+
+  // One journey supplies two rules. Relevance alone cannot replace the
+  // separate receipts test, and a passing journey cannot erase its failure.
+  write(spec,helpers);
+  const path='.poise/links/chat.json';
+  const definitions=JSON.parse(read(path));
+  definitions.checks=definitions.checks.filter(row=>row.rule==='receipts');
+  write(path,JSON.stringify(definitions));
+  const evidence=poise(['check','--save']);
+  assert.deepEqual(evidence.summary,{
+    ruleChecks:{passed:1,total:1},journeys:{passed:1,total:1},outcomes:{passed:6,total:6}
+  });
+  assert.equal(evidence.verifier.verdicts.overall,'pass');
+  const reading=poise(['show','--rule','reading_position','--last']).rules[0];
+  assert.equal(reading.checks.length,0);
+  assert.equal(reading.steps.flatMap(step=>step.outcomes).filter(o=>o.status==='passed').length,3);
+  write('src/chat.mjs',page.replace('if (sent.has(id)) return false;', 'if (sent.has(id)) return true;'));
+  const failed=poise(['check','--save'],1);
+  assert.deepEqual(failed.summary.ruleChecks,{passed:0,total:1});
+  assert.equal(failed.summary.journeys.passed,1);
+  assert.equal(failed.summary.outcomes.passed,6);
+  assert.equal(failed.verifier.verdicts.execution,'failed');
+  write('src/chat.mjs',page);
+  delete definitions.checks;
+  write(path,JSON.stringify(definitions));
+  assert.match(poise(['check'],2).error,/No evidence linked to .*\/receipts/);
+  console.log('One journey covered two rules. A related rule still needed independent evidence.');
 }finally{
   fs.rmSync(temp,{recursive:true,force:true});
 }

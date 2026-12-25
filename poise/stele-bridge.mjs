@@ -46,14 +46,42 @@ export function verifier(){
   if(actual!==version)throw Error('Verifier version mismatch. Expected '+version+', found '+actual+'.');
   return {path,version,platform,bundled};
 }
-export function verifyStele({graph,runs,snapshots},engine=verifier()){
-  // The native verifier consumes rule evidence only. Keep the original digests
-  // and all rule edges. Unknown executions must still reach its validation.
-  if(graph.journeys.length){
-    const journeys=new Set(graph.journeys.map(j=>j.key));
-    runs=runs.filter(run=>!journeys.has(run.key));
-    graph={...graph,journeys:[],edges:graph.edges.filter(([,rel])=>!['hasStep','covers','relatesTo'].includes(rel))};
+// A named outcome is one observation. Project it into one verifier scenario
+// per explicitly linked rule without changing the user-facing check totals.
+function ruleEvidence(graph,runs){
+  const journeys=new Set(graph.journeys.map(j=>j.key));
+  const evidence=runs.filter(run=>!journeys.has(run.key));
+  const independent=new Set(graph.checks.map(c=>c.key));
+  for(const run of evidence)if(!independent.has(run.key))throw Error('Unknown execution '+run.key);
+  const checks=graph.checks.slice(), locations={...graph.locations};
+  const edges=graph.edges.filter(([,rel])=>!['hasStep','covers','relatesTo'].includes(rel));
+  for(const journey of graph.journeys){
+    const attempts=runs.filter(run=>run.key===journey.key);
+    if(attempts.length>1)throw Error('Duplicate execution '+journey.key);
+    for(const outcome of journey.outcomes??[]){
+      const observations=attempts[0]?.outcomes?.filter(o=>o.id===outcome.id)??[];
+      const hit=observations.length===1?observations[0]:null;
+      const passed=hit?.status==='passed' && hit.observed===outcome.occurrences;
+      for(const rule of outcome.rules){
+        // '/' is outside the ID alphabet. No collision with independent checks.
+        const key=[journey.key,outcome.id,rule].join('/');
+        checks.push({key,rule});
+        locations[key]={path:journey.test.path,line:outcome.line??locations[journey.key]?.line,
+          name:journey.test.name+' / '+outcome.id};
+        edges.push([key,'verifies',rule]);
+        if(!outcome.review && (passed||hit?.status==='failed'))evidence.push({key,passed});
+      }
+    }
   }
+  const covered=new Set(checks.map(check=>check.rule));
+  for(const {key} of graph.rules){
+    if(!covered.has(key))throw Error('No evidence linked to '+key+'. Link a standalone check or a named journey outcome. A step reference alone does not count.');
+  }
+  return {graph:{...graph,journeys:[],edges,checks,locations},runs:evidence};
+}
+
+export function verifyStele({graph,runs,snapshots},engine=verifier()){
+  if(graph.journeys.length)({graph,runs}=ruleEvidence(graph,runs));
   return JSON.parse(execFileSync(engine.path,[],{input:JSON.stringify({graph,runs,snapshots}),
     encoding:'utf8',timeout:10000,maxBuffer:8*1024*1024,stdio:['pipe','pipe','pipe']}));
 }

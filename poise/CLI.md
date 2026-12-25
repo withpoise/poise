@@ -90,8 +90,14 @@ single repository the bundled verifier still checks every rule's implementation
 links and test evidence. A journey has its own test. Each step can reference
 several relevant rules, one rule, or none. Use an array of rule IDs in
 `rules`, including `[]` for navigation. Existing steps with one `check`
-keep working. Choose one of these two forms per step. A passing journey
-cannot supply missing rule evidence.
+keep working. Choose one of these two forms per step.
+
+In a single repository, one Playwright journey can supply the only test
+evidence for several rules. Name each observation in `step.outcomes` and
+list the rules it demonstrates in `outcome.rules`. A step reference or
+the overall journey result alone cannot satisfy a rule. Any separate
+checks you keep must still pass. Poise counts one observation once, even
+when it supports several rules.
 
 For example, save this as `.poise/journeys/dinner.json` in a project with an
 existing check named `read_count`. Substitute the actual check ID from the
@@ -263,6 +269,25 @@ Model a repeated visit on the same platform as another step. Use a simple
 platform ID such as `web`, `ios` or `android`. The CLI adds links idempotently.
 To move, rename or remove a link, edit its JSON file and run `poise inspect`.
 Broken references, repeated visits and parent cycles block inspection and checks.
+
+### Link a Figma frame or Paper artboard
+
+Copy the HTTPS link to the intended frame. In the Trips project, replace the
+example below with the copied URL. Quote the full link to keep its query and fragment.
+
+```sh
+poise screen bill --design 'https://www.figma.com/design/EXAMPLE/Trip?node-id=12-34' --dry-run
+poise screen bill --design 'https://www.figma.com/design/EXAMPLE/Trip?node-id=12-34'
+poise screens --rule own_share
+poise show --rule own_share --last --markdown
+```
+
+A Paper link such as `https://app.paper.design/file/EXAMPLE/p-1` works in
+the same field. Store one link per screen and reuse it across steps. Check
+who can see the URL before committing. Poise displays the design next to the
+step and any current recording. It does not fetch private files or judge
+visual parity. After editing a link, rerun `poise check --save` to refresh
+saved evidence.
 
 ### Build a view
 
