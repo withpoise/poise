@@ -16,7 +16,7 @@ npm install -D --save-exact --ignore-scripts @withpoise/cli@next
 npx poise doctor
 ```
 
-Look for **Matching bundled verifier**. These docs cover `1.0.0-next.0`. To reproduce this exact version, replace `@next` with `@1.0.0-next.0` in the install command.
+Look for **Matching bundled verifier**. Run `npx poise --version` to confirm your installed version. The [chat walkthrough](/guide/chat-outcomes) requires `1.0.0-next.1` and includes instructions for a local archive.
 
 ## Run the example
 

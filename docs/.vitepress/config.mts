@@ -28,6 +28,7 @@ export default defineConfig({
       { text: "Get started", items: [
         { text: "Your first check", link: "/guide/quickstart" },
         { text: "Link an existing project", link: "/guide/link" },
+        { text: "Chat journey walkthrough", link: "/guide/chat-outcomes" },
         { text: "Link a design", link: "/guide/designs" },
         { text: "Run in CI", link: "/guide/ci" },
       ] },

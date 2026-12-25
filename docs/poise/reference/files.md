@@ -18,7 +18,7 @@ Keep the rules, links and journey definitions in the repository with the code th
 
 ## Links
 
-The [Trips link file](https://github.com/withpoise/poise/blob/v1.0.0-next.0/poise/example/journeys/.poise/links/trips.json) groups related definitions.
+The [Trips link file](https://github.com/withpoise/poise/blob/next/poise/example/journeys/.poise/links/trips.json) groups related definitions.
 
 | Field | Role |
 | --- | --- |
@@ -29,7 +29,9 @@ The [Trips link file](https://github.com/withpoise/poise/blob/v1.0.0-next.0/pois
 | `checks` | Rule IDs and exact test selectors |
 | `references` | Optional context such as an earlier decision |
 
-A rule ID and its check ID are distinct. A journey step uses the **check ID**. Use `npx poise inspect --json` to find both.
+A rule ID and a check ID identify different things. The Trips example puts a check ID in `step.check`. The [chat walkthrough](/guide/chat-outcomes) uses `step.rules` to list zero or more rule IDs instead. Use `npx poise inspect --json` to find both.
+
+In `next.1`, `step.outcomes[]` can link observations to a subset of those rules. The fingerprint identifies an expression in the journey test. For [local helpers](/integrations/playwright#local-assertion-helpers), Poise substitutes literal arguments into the assertion before computing the fingerprint. Call-site coordinates last for one run. The expected count lives in `occurrences`. The saved result uses the journey key and outcome ID to report `status` and `observed`.
 
 ## Journeys and screens
 
@@ -43,4 +45,4 @@ Use unique IDs starting with a lowercase letter. Continue with lowercase letters
 
 `.poise/.local/last-check.json` can contain failure details and local recording paths. Add `.poise/.local/` to `.gitignore`. A saved run is replaced by the next `check --save`. The plain `check` command leaves it alone.
 
-The [preview schemas](https://github.com/withpoise/poise/tree/v1.0.0-next.0/poise/schema) describe the declaration formats.
+The [preview schemas](https://github.com/withpoise/poise/tree/next/poise/schema) describe the declaration formats.

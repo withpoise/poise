@@ -11,8 +11,10 @@ export MISE_GO_VERSION=1.24.13 MISE_GOLANGCI_LINT_VERSION=2.13.2
   npm run build
   npm test
   npm run pack:cli -- --reuse-native
-  node ci/trial.mjs dist/withpoise-cli-1.0.0-next.0.tgz
-  npm publish ./dist/withpoise-cli-1.0.0-next.0.tgz --dry-run --access public --tag next
+  node ci/trial.mjs dist/withpoise-cli-1.0.0-next.1.tgz
+  node ci/browser-trial.mjs dist/withpoise-cli-1.0.0-next.1.tgz 1.62.0
+  node ci/browser-trial.mjs dist/withpoise-cli-1.0.0-next.1.tgz 1.63.0
+  npm publish ./dist/withpoise-cli-1.0.0-next.1.tgz --dry-run --access public --tag next
   npm run starter
   node ci/test-starter.mjs
 )

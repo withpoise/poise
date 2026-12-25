@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import {dirname,join,relative,resolve} from 'node:path';
 import {lastRun} from './project.mjs';
+import {designLabel} from './screens.mjs';
 import {directory} from './sources.mjs';
 import {inspectSources,readDeclarations} from './inspect.mjs';
 import {indexDocument} from './passages.mjs';
@@ -78,9 +79,13 @@ export function showDocument(args,{root=process.cwd(),json=false}={}){
   };
   const locate=key=>({key,...locations[key]});
   const byRule=new Map();
-  const byStep=new Map();
+  const byStep=new Map(), relevant=new Map();
   for(const [a,rel,b] of edges){
     if(rel==='covers')byStep.set(a,b);
+    if(rel==='relatesTo'){
+      if(!relevant.has(a))relevant.set(a,[]);
+      relevant.get(a).push(b);
+    }
     const key=rel==='references'?a:b;
     if(!byRule.has(key))byRule.set(key,[]);
     byRule.get(key).push([rel,rel==='references'?b:a]);
@@ -93,10 +98,24 @@ export function showDocument(args,{root=process.cwd(),json=false}={}){
   const steps=new Map();
   for(const journey of graph.journeys)journey.steps.forEach((key,i)=>{
     const check=byStep.get(key);
-    if(!steps.has(check))steps.set(check,[]);
-    steps.get(check).push({journey:journey.key,name:journey.name,test:locate(journey.key),
-      step:key,position:i+1,action:locations[key].name,check,screens:visits.get(key)??[],
-      journeyResult:status(journey.key),journeyFailure:failure(journey.key),recording:evidence.clip?.(journey.key)??null});
+    const result=evidence.results?.get(journey.key);
+    for(const rule of relevant.get(key)??[]){
+      if(!steps.has(rule))steps.set(rule,[]);
+      const outcomes=(journey.outcomes??[]).filter(o=>o.step===key&&o.rules.includes(rule)).map(o=>{
+        const observations=result?.outcomes?.filter(item=>item.id===o.id)??[];
+        const hit=observations.length===1?observations[0]:null;
+        let state=null;
+        if(o.review)state='review';
+        else if(result){
+          state=hit?.status==='passed' && hit.observed===o.occurrences?'passed':
+            hit?.status==='failed'?'failed':'incomplete';
+        }
+        return {id:o.id,name:o.name,status:state,observed:hit?.observed,expected:o.occurrences};
+      });
+      steps.get(rule).push({journey:journey.key,name:journey.name,test:locate(journey.key),
+        step:key,position:i+1,action:locations[key].name,check,screens:visits.get(key)??[],outcomes,
+        journeyResult:status(journey.key),journeyFailure:failure(journey.key),recording:evidence.clip?.(journey.key)??null});
+    }
   });
   const lines=read(path).split('\n');
   const endLines=new Map();
@@ -110,7 +129,7 @@ export function showDocument(args,{root=process.cwd(),json=false}={}){
     const checks=linked('verifies').map(c=>({...c,result:status(c.key),failure:failure(c.key)}));
     return {...loc,id:rule.key.slice(prefix.length),text:rule.text,endLine,review:rule.review??false,
       features:linked('groups'),code:linked('implements'),checks,references:linked('references'),
-      steps:checks.flatMap(c=>steps.get(c.key)??[]).sort((a,b)=>a.journey.localeCompare(b.journey)||a.position-b.position)};
+      steps:(steps.get(rule.key)??[]).sort((a,b)=>a.journey.localeCompare(b.journey)||a.position-b.position)};
   }).sort((a,b)=>a.line-b.line);
   return {schema:1,path,snapshots,evidence:evidence.state,overall:evidence.overall??null,focus:focus?.key??null,
     text:focus?focus.text:lines.join('\n'),rules:focus?rules.filter(r=>r.key===focus.key):rules};
@@ -145,11 +164,20 @@ function details(rule,md){
   for(const step of rule.steps){
     item('Journey'+(step.journeyResult?' · '+step.journeyResult:''),link(step.name,step.test.path,step.test.line,md)
       +' · Step '+step.position+' · '+label(step.action));
+    if(!step.outcomes.length && !step.check)item('Related rule','No outcome is linked to this rule here.');
+    for(const o of step.outcomes){
+      const status=o.status==='review'?'review needed':o.status??'not run';
+      const count=status==='incomplete'?' ('+(o.observed??0)+' of '+o.expected+' observed)':'';
+      item('Outcome · '+status+count,label(o.name));
+    }
     if(step.journeyFailure&&!explained.has(step.journey)){
       item('Journey failure',explain(step.journeyFailure));
       explained.add(step.journey);
     }
-    for(const screen of step.screens)item('Screen · '+screen.platform,link(screen.name,screen.design,null,md));
+    for(const screen of step.screens){
+      const source=screen.design?' · '+designLabel(screen.design):'';
+      item('Screen · '+screen.platform+source,link(screen.name,screen.design,null,md));
+    }
     if(step.recording)item('Recording',link('Watch journey',step.recording,null,md));
   }
   return rows;
@@ -176,8 +204,10 @@ export function renderDocument(view,{expand=false,markdown=false}={}){
     for(const r of at.get(view.focus?view.rules[0].endLine:i+1)??[]){
       const open=expand||view.focus||markdown;
       const count=(n,s)=>n+' '+s+(n===1?'':'s');
+      const outcomes=r.steps.reduce((sum,step)=>sum+step.outcomes.length,0);
       const info=[r.id,r.review?'Review required':null,count(r.code.length,'implementation'),
-        count(r.checks.length,'test'),count(new Set(r.steps.map(s=>s.journey)).size,'journey')].filter(Boolean).join(' · ');
+        count(r.checks.length,outcomes?'standalone test':'test'),count(new Set(r.steps.map(s=>s.journey)).size,'journey'),
+        outcomes?count(outcomes,'outcome'):null].filter(Boolean).join(' · ');
       if(markdown)out.push('');
       out.push((markdown?'> ':'  ')+(open?'▾ ':'▸ ')+info);
       if(open)out.push(...details(r,markdown));

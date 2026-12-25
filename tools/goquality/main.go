@@ -132,10 +132,9 @@ func checkCoverage(stdout, stderr io.Writer) int {
 	return 0
 }
 
-// testCore builds the core's race-enabled, coverage-instrumented test binary
-// once, then runs its tests in shards at the same time, each writing its own
-// coverage profile. One package's tests run one at a time inside its test
-// binary, so the shards are what lets the core use more than one core.
+// Build the race-enabled binary once. Keep the four timed groups independent
+// of worker count. A small runner may need to run them one at a time, but it
+// should not have to finish the entire suite within a single shard timeout.
 func testCore(directory string, stdout, stderr io.Writer) ([]string, int) {
 	binary := filepath.Join(directory, "stele.test")
 	build := exec.Command("go", "test", "-c", "-race", "-cover", "-o", binary, corePackagePath)
@@ -149,7 +148,8 @@ func testCore(directory string, stdout, stderr io.Writer) ([]string, int) {
 	if err := list.Run(); err != nil {
 		return nil, commandExitCode(err)
 	}
-	shards := shardTests(testNames(listed.String()), shardCount(runtime.NumCPU()))
+	shards := shardTests(testNames(listed.String()), 4)
+	workers := make(chan struct{}, shardConcurrency(runtime.NumCPU()))
 	profiles := make([]string, len(shards))
 	codes := make([]int, len(shards))
 	outputs := make([]bytes.Buffer, len(shards))
@@ -159,6 +159,8 @@ func testCore(directory string, stdout, stderr io.Writer) ([]string, int) {
 		running.Add(1)
 		go func() {
 			defer running.Done()
+			workers <- struct{}{}
+			defer func() { <-workers }()
 			started := time.Now()
 			shard := exec.Command(binary, "-test.run", "^("+strings.Join(names, "|")+")$",
 				"-test.coverprofile", profiles[index], "-test.timeout", shardTimeout)
@@ -195,9 +197,8 @@ func testNames(listed string) []string {
 	return names
 }
 
-// shardCount is how many shards the core's tests run in: four, or half the
-// processors on a machine with fewer than eight, and at least one.
-func shardCount(processors int) int {
+// Limit concurrent shards to half the processors, with one to four workers.
+func shardConcurrency(processors int) int {
 	if processors >= 8 {
 		return 4
 	}

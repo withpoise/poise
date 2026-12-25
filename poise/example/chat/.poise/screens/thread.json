@@ -1,0 +1,9 @@
+{
+  "id": "thread",
+  "name": "Conversation",
+  "visits": [
+    { "step": "find_unread", "platform": "web" },
+    { "step": "stay_put", "platform": "web" },
+    { "step": "catch_up", "platform": "web" }
+  ]
+}

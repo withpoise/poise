@@ -36,8 +36,40 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run build
       - run: npm test
+      - name: Require a fresh package directory
+        run: test ! -e dist
       - run: npm run pack:cli -- --reuse-native
       - run: npm publish ./dist/withpoise-cli-*.tgz --dry-run --access public --tag next --ignore-scripts
       - run: node ci/trial.mjs dist/withpoise-cli-*.tgz
       - run: npm run starter
       - run: node ci/test-starter.mjs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: poise-browser-package
+          path: poise/dist/withpoise-cli-*.tgz
+          if-no-files-found: error
+          retention-days: 1
+
+  browser:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        playwright: ['1.62.0', '1.63.0']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: poise-browser-package
+          path: poise/dist
+      - name: Exercise packaged journey helpers in Chromium
+        working-directory: poise
+        run: node ci/browser-trial.mjs dist/withpoise-cli-*.tgz ${{ matrix.playwright }} --with-deps

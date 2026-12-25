@@ -13,7 +13,7 @@ const topics = [
   <main class="overview">
     <section class="intro">
       <div class="opening">
-        <a class="version" href="https://github.com/withpoise/poise/releases/tag/v1.0.0-next.0">CLI · v1 preview</a>
+        <a class="version" href="https://github.com/withpoise/poise/releases">CLI · v1 preview</a>
         <h1>Start with a<br><em>single rule.</em></h1>
         <p>Write what should happen in Markdown. Link it to the code and tests behind it, then use Poise to catch changes that break it.</p>
         <div class="actions">

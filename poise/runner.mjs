@@ -84,7 +84,8 @@ export function runChecks(paths,{capture=false,includeGraph=false}={}) {
     if(!runs.length) throw Error('No linked checks available. Run poise link to connect a rule to code and a test.');
     if(JSON.stringify(inspect(paths).snapshots)!==JSON.stringify(graph.snapshots)) throw Error('Inputs changed during verification');
     const review=graph.rules.filter(rule=>rule.review).map(rule=>rule.key);
-    return {runs,passed:!review.length && runs.every(r=>r.passed),...(review.length?{review}:{}),
+    const complete=runs.every(r=>!r.outcomes || r.outcomes.every(o=>o.status==='passed'));
+    return {runs,passed:complete && !review.length && runs.every(r=>r.passed),...(review.length?{review}:{}),
       snapshots:graph.snapshots,...(Object.keys(clips).length?{clips}:{}),...(capture?{recordings}:{}),...(includeGraph?{graph}:{})};
   } finally { fs.rmSync(tmp,{force:true,recursive:true}); }
 }

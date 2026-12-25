@@ -1,4 +1,5 @@
 // Only literal, locally discoverable targets. Source files are never imported here.
+import {localHelpers} from './local-helpers.mjs';
 import {ts} from './deps.mjs';
 import {sha} from './passages.mjs';
 
@@ -10,13 +11,23 @@ const callback = n => n && (ts.isFunctionExpression(n)||ts.isArrowFunction(n));
 
 // Exclude the exported name / test title. Include AST node boundaries, operator
 // kinds, identifiers and values. This is a repair hint, never a proof of behaviour.
-function fingerprint(file, roots, omit) {
+function fingerprint(file, roots, omit, edits) {
   const tokens=[];
-  function walk(node) {
+  function walk(node,args) {
+    if(args?.has(node))return walk(args.get(node));
     if(node === omit) return;
+    if(edits?.has(node)){
+      const replacement=edits.get(node);
+      if(typeof replacement==='string')tokens.push(replacement);
+      else if(replacement?.expr)walk(replacement.expr,replacement.args);
+      else if(replacement)walk(replacement,args);
+      return;
+    }
     tokens.push(node.kind);
+    // TypeScript stores these operators on the node rather than as children.
+    if(ts.isPrefixUnaryExpression(node)||ts.isPostfixUnaryExpression(node))tokens.push(node.operator);
     let leaf=true;
-    ts.forEachChild(node,child=>{ leaf=false; walk(child); });
+    ts.forEachChild(node,child=>{ leaf=false; walk(child,args); });
     if (leaf) tokens.push(node.getText(file));
     tokens.push(-1);
   }
@@ -24,7 +35,7 @@ function fingerprint(file, roots, omit) {
   return sha(JSON.stringify(tokens));
 }
 
-export function parseTargets(path,text) {
+export function parseTargets(path,text,normalize) {
   const file=ts.createSourceFile(path,text,ts.ScriptTarget.Latest,true);
   if(file.parseDiagnostics.length) throw Error('syntax error '+path);
   const items=[], bindings=new Map();
@@ -38,6 +49,37 @@ export function parseTargets(path,text) {
     if(namedBindings && ts.isNamedImports(namedBindings))
       for(const b of namedBindings.elements) if(!b.isTypeOnly)
         bindings.set(b.name.text,{runner,method:(b.propertyName??b.name).text});
+  }
+  // Visit supported calls in execution order. Never scan arbitrary callbacks.
+  function assertions(body,helpers,test) {
+    const found=[];
+    function walk(node){
+      if(ts.isFunctionLike(node))return;
+      const helper=helpers.get(node);
+      if(helper){
+        const {expr,args,shared}=helper;
+        const pos=file.getLineAndCharacterOfPosition(expr.expression.name.getStart(file));
+        const site=file.getLineAndCharacterOfPosition(node.getStart(file));
+        found.push({line:pos.line+1,column:pos.character+1,
+          fingerprint:fingerprint(file,[expr],undefined,args),source:node.getText(file),
+          helper:{line:site.line+1,column:site.character+1,shared,test,expression:expr.getText(file)}});
+        return;
+      }
+      if(ts.isCallExpression(node)&&ts.isPropertyAccessExpression(node.expression)){
+        const {expression:subject,name}=node.expression;
+        if(ts.isCallExpression(subject)&&ts.isIdentifier(subject.expression)){
+          const binding=bindings.get(subject.expression.text);
+          if(binding?.runner==='playwright' && binding.method==='expect'){
+            const pos=file.getLineAndCharacterOfPosition(name.getStart(file));
+            found.push({line:pos.line+1,column:pos.character+1,
+              fingerprint:fingerprint(file,[node]),source:node.getText(file)});
+          }
+        }
+      }
+      ts.forEachChild(node,walk);
+    }
+    walk(body);
+    return found;
   }
   function record(s,props,hash) {
     const start=s.getStart(file);
@@ -63,7 +105,17 @@ export function parseTargets(path,text) {
       if(method==='describe' && ts.isBlock(fn.body)) {
         visit(fn.body.statements,[...suite,title.text]);
       } else if(method==='test'||method==='it') {
-        record(s,{kind:'test',name:title.text,runner,suite},fingerprint(file,call.arguments.slice(1)));
+        const helpers=runner==='playwright'?localHelpers(fn,bindings,call.expression.text):null;
+        const edits=normalize?.(fn);
+        // Only reconciliation expands helper bodies. Full baseline review
+        // still fingerprints the original, unmodified test.
+        if(edits && helpers)for(const [site,helper] of helpers){
+          edits.set(helper.statement,null);
+          edits.set(site,helper);
+        }
+        record(s,{kind:'test',name:title.text,runner,suite,
+          ...(helpers?{assertions:assertions(fn.body,helpers,call.expression.text)}:{})},
+          fingerprint(file,call.arguments.slice(1),undefined,edits));
       }
     }
   }
@@ -111,7 +163,8 @@ function contract(bundle,row) {
     return [bundle.config.imports?.[alias]??null,alias,id];
   };
   if(row.kind==='checks') return [canonical(row.rule),row.required];
-  if(row.kind==='journeys') return row.steps.map(s=>[s.id,s.check,s.action]);
+  if(row.kind==='journeys') return row.steps.map(s=>[s.id,s.check,s.action,
+    s.rules?.map(canonical),s.outcomes?.map(o=>[o.id,o.name,o.rules.map(canonical),o.fingerprint,o.occurrences])]);
   return bundle.groups.flatMap(g=>g.implements??[]).filter(e=>e.symbol===row.id)
     .map(e=>JSON.stringify(canonical(e.rule))).sort();
 }

@@ -26,13 +26,19 @@ The journey test runs the two actions together. The step links tell you **which 
 
 Going the other way, the same `reader` check appears in **Check a previous bill**, when Maya opens yesterday’s split. Changing a rule can affect several journeys even though the rule is written once.
 
+## Can a journey satisfy a rule on its own?
+
+Yes. In `1.0.0-next.1`, one Playwright journey can supply evidence for several rules in a single repository. In the [chat example](/guide/chat-outcomes#let-one-journey-cover-two-rules), the browser measures whether Anna keeps her place and whether the divider disappears. Each observation is linked to the rule it demonstrates. Those two rules can use those observations as their only tests.
+
+The receipt rule also matters when Anna catches up. The browser never observes delivery, so it cannot satisfy that rule. A separate check verifies duplicate handling. If you keep an independent check, its failure still blocks the overall result.
+
 ## Can one pass while the other fails?
 
 Choose an example to compare the results. These are outcomes from running the Trips example with one change at a time.
 
 <CheckResults />
 
-`poise check` runs both groups and reports one overall outcome. Either kind of failure blocks the check. Broken links or a wording review can also block it. A journey reports one verdict for the whole flow. Read the assertion or recording to locate the problem.
+`poise check` runs both groups and reports one overall outcome. Either kind of failure blocks the check. Broken links or a wording review can also block it. Trips reports one verdict for the whole flow. In `next.1`, a Playwright journey can also report [individual outcomes linked to rules](/guide/chat-outcomes).
 
 ## Reproduce the results
 

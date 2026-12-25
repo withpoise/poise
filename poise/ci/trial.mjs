@@ -18,6 +18,7 @@ function run(dir,cmd,args,exit=0){
   return p.stdout||p.stderr;
 }
 const poise=(dir,exit,...args)=>JSON.parse(run(dir,'./node_modules/.bin/poise',[...args,'--json'],exit));
+const figma='https://www.figma.com/design/EXAMPLE/Trip?node-id=12-34&mode=design#bill';
 const doc='docs/policy.md',code='lib/bill.mts',test='test/bill.test.mts';
 const text='# Group trip\n\nThe trip organiser covers the extra cent.\n';
 const src=`export function splitBill(payer:string, organiser:string){
@@ -39,6 +40,10 @@ function exercise(dir){
   assert.deepEqual(commands,['npm ci --include=dev --ignore-scripts','./node_modules/.bin/poise doctor','./node_modules/.bin/poise check --json']);
   if(dir===ci)run(dir,'npm',commands[0].split(' ').slice(1));
   const engine=poise(dir,0,'doctor');
+  const chat=poise(dir,0,'init','--example','chat','chat');
+  assert.equal(poise(dir,0,'inspect','chat').journeys[0].outcomes.length,5);
+  assert.ok(chat.repo.startsWith('chat_'));
+  poise(dir,2,'init','--example','chat','chat');
   assert.equal(engine.version,engine.verifier);
   assert.equal(engine.bundled,true);
   assert.equal(run(dir,'./node_modules/.bin/poise',['doctor']).includes('Matching bundled verifier'),true);
@@ -46,6 +51,11 @@ function exercise(dir){
   assert.equal(screenView.screens.length,1);
   assert.equal(new Set(screenView.screens[0].visits.map(v=>v.journey)).size,2);
   assert.ok(screenView.screens[0].visits.every(v=>v.seconds===null));
+  assert.equal(screenView.screens[0].design,figma);
+  const tripsDir=join(dir,'trips'),cli='../node_modules/.bin/poise';
+  assert.ok(run(tripsDir,cli,['screens','--rule','own_share']).includes('Figma · '+figma));
+  const review=run(tripsDir,cli,['show','--rule','own_share','--markdown']);
+  assert.ok(review.includes('[Bill details]('+figma+')'));
   const trips=poise(dir,0,'check','trips');
   assert.deepEqual(trips.summary,{ruleChecks:{passed:2,total:2},journeys:{passed:2,total:2}});
   assert.equal(trips.verifier.verdicts.overall,'pass');
@@ -93,6 +103,7 @@ try{
   assert.ok(fs.existsSync(join(local,'node_modules/@withpoise/cli/LICENSE')));
   poise(local,0,'init','--ci');
   poise(local,0,'init','--example','journeys','trips');
+  run(join(local,'trips'),'../node_modules/.bin/poise',['screen','bill','--design',figma]);
   run(join(local,'trips'),'../node_modules/.bin/poise',['screen','receipt','--name','Receipt','--parent','trip',
     '--platform','web','--step','open_message']);
   assert.ok(fs.existsSync(join(local,'trips/.poise/screens/receipt.json')));

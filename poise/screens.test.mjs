@@ -69,6 +69,30 @@ test('screen edits validate before writing and preserve existing links',t=>{
   assert.ok(run(0,'check').passed);
 });
 
+test('design links preserve provider URLs and display once per screen without loading a frame',t=>{
+  const {root,link,query}=fixture(t);
+  for(const [id,url,label] of [
+    ['bill','https://www.figma.com/design/EXAMPLE/Trip?node-id=12-34&mode=design#bill','Figma'],
+    ['conversation','https://app.paper.design/file/EXAMPLE/p-1?node=2-1#thread','Paper'],
+    ['trip','https://figma.com.example.org/trip','Design']
+  ]){
+    const args=[id,'--design',url];
+    link(...args,'--dry-run');
+    assert.equal(query('--screen',id).screens[0].design,null);
+    link(...args);
+    assert.ok(link(...args).unchanged);
+    assert.equal(query('--screen',id).screens[0].design,url);
+    const p=spawnSync(process.execPath,[cli,'screens','--screen',id],{cwd:root,encoding:'utf8'});
+    assert.equal(p.status,0,p.stderr);
+    assert.equal(p.stdout.split(label+' · '+url).length,2);
+  }
+  assert.throws(()=>link('bill','--design','https://example.com/new'),/Conflicting design/);
+  for(const invalid of ['https://#missing-host','https://user:pass@example.org/file','https://example.org:bad']){
+    assert.throws(()=>link('other','--name','Other','--design',invalid),/HTTPS design URL/);
+    assert.ok(!fs.existsSync(join(root,'.poise/screens/other.json')));
+  }
+});
+
 test('recording cues only bind to the matching journey, platform and project snapshot',t=>{
   const {root,query,link}=fixture(t);
   const file=join(root,'run.json');

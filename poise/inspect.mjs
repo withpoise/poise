@@ -59,7 +59,7 @@ export function readDeclarations(source) {
 
 function openRepo(source) {
   const {config,entities,groups,journeys,read,files}=readDeclarations(source);
-  const targets = new Map(), locations=new Map();
+  const targets = new Map(), locations=new Map(), candidates=new Map();
   for (const row of entities.values()) {
     if (row.kind === 'documents') read(row.path);
     const target=locator(row);
@@ -69,11 +69,22 @@ function openRepo(source) {
     const matches=targets.get(path).find(target);
     ensure(matches.length===1,
       (row.test?'test selector':'symbol')+' unresolved '+row.id+' in '+path+' · '+target.name);
+    if(matches[0].assertions)candidates.set(row.id,matches[0].assertions);
     locations.set(row.id,{path,line:matches[0].line,name:target.name});
   }
   // Digest only the declared files in this small example, never the local cache.
   const snapshot = sha(JSON.stringify([...files.keys()].sort().map(p=>[p,sha(files.get(p))])));
-  return {config,entities,groups,journeys,read,snapshot,locations};
+  return {config,entities,groups,journeys,read,snapshot,locations,candidates};
+}
+
+// Discovery deliberately works while a previously mapped expression needs review.
+export function discoverOutcomes(root,id) {
+  const repo=openRepo(directory(root));
+  const options=repo.candidates.get(id);
+  if(!options)throw Error('Choose a Playwright journey ID.');
+  const {path,name}=repo.entities.get(id).test;
+  return {path,name,candidates:options.map(item=>({...item,
+    unique:options.filter(other=>other.fingerprint===item.fingerprint).length===1}))};
 }
 
 export function inspect(paths) {
@@ -107,6 +118,12 @@ export function inspectSources(sources) {
       const key=id+'/'+row.id;
       if(repo.locations.has(row.id))locations[key]=repo.locations.get(row.id);
       if(row.kind==='screens'){
+        if(row.design){
+          const url=URL.parse(row.design);
+          ensure(url && url.protocol==='https:' && !url.username && !url.password &&
+            !/[\x00-\x1f\x7f-\x9f\\]/.test(row.design),
+            'Expected an HTTPS design URL without embedded credentials for '+key);
+        }
         const parent=row.parent?target(row.parent,'screens').key:null;
         if(parent)edge(parent,'contains',key);
         const seen=new Set(), linked=new Set(), visits=[];
@@ -156,15 +173,35 @@ export function inspectSources(sources) {
       for(const row of group.references??[]) edge(target(row.from).key,'references',row.to.startsWith('https://')?row.to:target(row.to).key);
     }
     for(const journey of repo.journeys) {
-      const key=id+'/'+journey.id, steps=[];
+      const key=id+'/'+journey.id, steps=[], outcomes=[], used=new Set();
+      const candidates=repo.candidates.get(journey.id);
       for (const step of journey.steps) {
         const stepKey=id+'/'+step.id;
         locations[stepKey]={name:step.action};
         edge(key,'hasStep',stepKey);
-        edge(stepKey,'covers',target(step.check,'checks').key);
+        const rules=step.rules?.map(ref=>target(ref,'rules').key)??[];
+        if(step.check){
+          const check=target(step.check,'checks');
+          edge(stepKey,'covers',check.key);
+          rules.push(target(check.row.rule,'rules').key);
+        }
+        for(const rule of rules)edge(stepKey,'relatesTo',rule);
+        for(const o of step.outcomes??[]){
+          ensure(candidates,'Outcomes require a Playwright journey');
+          ensure(!used.has(o.fingerprint),'Repeated mapping in '+key+'. List the rules on one outcome.');
+          used.add(o.fingerprint);
+          ensure(!outcomes.some(item=>item.id===o.id),'Duplicate outcome '+o.id);
+          const linked=o.rules.map(ref=>target(ref,'rules').key);
+          ensure(linked.every(rule=>rules.includes(rule)),'Outcome '+o.id+' refers to a rule outside '+stepKey);
+          const matches=candidates.filter(item=>item.fingerprint===o.fingerprint);
+          const location=matches.length===1?{line:matches[0].line,column:matches[0].column,
+            ...(matches[0].helper?.shared?{site:matches[0].helper.line+':'+matches[0].helper.column,testBinding:matches[0].helper.test}:{})}:
+            {review:matches.length?'ambiguous':'changed or missing'};
+          outcomes.push({...o,step:stepKey,rules:linked,...location});
+        }
         steps.push(stepKey);
       }
-      journeys.push({key,name:journey.name,steps,test:journey.test});
+      journeys.push({key,name:journey.name,steps,test:journey.test,...(outcomes.length?{outcomes}:{})});
     }
   }
   // Parent links form a forest. Journey order may revisit the same screen.
