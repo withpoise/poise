@@ -8,7 +8,7 @@ If you received the starter ZIP, extract it, enter the `poise-hotel` directory a
 
 ## Try the next release
 
-Start in a new directory with Node.js 24 and npm. The npm package is `@withpoise/cli` and the command is `poise`. Use the explicit `next` tag for the preview. To install from an archive instead, replace `@withpoise/cli@next` with `./withpoise-cli-1.0.0-next.0.tgz`.
+Start in a new directory with Node.js 24 and npm. The npm package is `@withpoise/cli` and the command is `poise`. Use the explicit `next` tag for the preview. To install from an archive instead, replace `@withpoise/cli@next` with `./withpoise-cli-1.0.0-next.1.tgz`.
 
 ```sh
 npm init -y
@@ -87,8 +87,11 @@ Poise adds a short ID at the end of the selected paragraph and writes the relati
 
 Run rule checks and journeys with `poise check`. In a
 single repository the bundled verifier still checks every rule's implementation
-links and test evidence. A journey has its own test. Its steps reference rule
-checks for context. A passing journey cannot supply missing rule evidence.
+links and test evidence. A journey has its own test. Each step can reference
+several relevant rules, one rule, or none. Use an array of rule IDs in
+`rules`, including `[]` for navigation. Existing steps with one `check`
+keep working. Choose one of these two forms per step. A passing journey
+cannot supply missing rule evidence.
 
 For example, save this as `.poise/journeys/dinner.json` in a project with an
 existing check named `read_count`. Substitute the actual check ID from the
@@ -167,6 +170,58 @@ skipped, retried and duplicate executions fail the journey. A single WebM
 video attachment inside the checkout can be opened from the document view.
 Rule checks continue to use Node or Vitest. Playwright stays in the web project.
 
+### Link an outcome to rules
+
+Run `poise init --example chat` in a fresh project. Install `@playwright/test@1.63.0` and run `npx playwright install chromium` before `poise check --save`. This example runs directly with Playwright.
+
+See the [runnable chat journey walkthrough](example/chat/README.md). The example includes the [journey file](example/chat/.poise/journeys/read_history.json), [rule links](example/chat/.poise/links/chat.json) and [browser test](example/chat/e2e/chat.spec.mjs).
+
+In `next.1` a reviewer can see “The reply appears in the thread”
+and the result beside it. Keep browser expectations in the original Playwright
+test. Use direct Playwright or a runner supporting the companion reporter.
+The 0.1.3 runner release only accepts the standard JSON reporter.
+
+For an agent, run `poise outcomes dinner --json` in the project root. This
+reads the selected test without running it. Choose a unique expression after
+reviewing what it checks. Copy its fingerprint into the step's outcome.
+Replace the placeholder below with the returned value and use actual rule IDs.
+
+```json
+{
+  "id": "read_invitation",
+  "action": "Anna opens the invitation and replies",
+  "rules": ["unread", "reply"],
+  "outcomes": [{
+    "id": "reply_visible",
+    "name": "The reply appears in the thread.",
+    "rules": ["reply"],
+    "fingerprint": "<fingerprint from discovery>",
+    "occurrences": 1
+  }]
+}
+```
+
+The unread rule is relevant to the action. Only the reply rule receives this
+observation. If one observation supports multiple rules, list them together
+on that outcome. Use a single mapping per expression within a journey.
+Run `poise check --save` and `poise show --rule reply --last`.
+
+- A declared outcome requires exactly the expected number of observations.
+  Two executions in a loop do not establish which devices ran. For platform
+  evidence use separate projects and tests.
+- A failed outcome, a missing or extra execution, or a link needing review
+  blocks the check. Earlier completed outcomes keep their own results if
+  the test later fails. Existing standalone checks remain independent.
+- Read `summary.outcomes` for the count, `runs[].outcomes` for individual results
+  and `steps[].outcomes` in the rule view for the relevant subset. Inspect
+  the graph JSON for current source locations and reasons for review.
+- Discovery supports direct `expect(value).matcher(...)` calls and simple local
+  helpers in the selected top-level test. See Local assertion helpers below.
+- A fingerprint tracks the expression across whitespace and line movement.
+  A changed or duplicate expression requires review. Its meaning can still
+  change when setup or surrounding code changes. Use `--base` to review
+  edits to the test body and any removed or reassigned outcome.
+
 ## Screens and journeys
 
 Try the included Trips example in a fresh directory.
@@ -219,8 +274,8 @@ projects. It never runs project tests or opens linked URLs.
   root-to-screen `path` and matching `visits`. Use the path to show ancestors
   when a filter removes them from the result.
 - Each visit includes the journey key and name, step key, one-based position,
-  action, platform, check and rule keys, rule text, source, review flag and
-  feature keys. `features` at the top level supplies the display names.
+  action, platform, rule keys in `rules`, review flag and feature keys. A
+  single rule also has `rule`, `text` and `source`. Legacy steps retain `check`. `features` at the top level supplies the display names.
   Group visits by journey key and order by position. Resolve code and tests via
   `poise inspect --json` using the same keys and snapshots. Its graph includes
   `contains` (parent to child) and `visits` (step to screen) edges.
@@ -259,3 +314,41 @@ For an extra comparison against an accepted revision in a project that already h
 | 2 | Invalid input, missing target or a check could not run |
 
 Add `--json` for automation. Invalid input is reported on stderr. Multi-repository graphs use the experimental runner without the bundled verifier.
+
+## Repair links after a test refactor
+
+In a checkout with the original journeys and tests committed, run Poise from the project root.
+
+```sh
+poise reconcile
+poise reconcile --apply
+poise check --save
+```
+
+The first command previews assertion repairs against `HEAD`. Use `poise reconcile --outcomes --base REF` to select another commit or `poise reconcile --outcomes --base-dir PATH` for a trusted directory. Append `--json` for agent output. Existing `poise reconcile ROOT --base REF` and `poise reconcile ROOT --base-dir PATH` still compare all bindings read-only.
+
+Poise compares the whole selected test and requires unique old and new expressions. An unchanged expression can move down the file. Some consistent local `const` renames and single-use locators extracted immediately above their assertion can also be matched. A shared `page.locator("literal")` can replace repeated uses in direct expectations within one block, including `.first()`, when the declaration immediately precedes the first use. Other test edits, including changed selectors, thresholds, timeouts, unsupported helpers and duplicate expressions, need review. The report can suggest a replacement for inspection. It never writes a suggestion.
+
+`--apply` updates only the fingerprint strings in qualifying journey files. A journey with a review issue is skipped as a unit. Independent journeys can still be repaired. The command exits 1 for outstanding repairs or reviews, 2 for invalid input, and 0 when none remain. An already applied repair against the same base shows as `updated`.
+
+Reconciliation does not execute tests, approve reviews or restore previous evidence. Its comparison covers the selected test body and journey definition. Changes to module-level constants, external fixtures, imported code or Playwright configuration can change behaviour without changing the selected test. Declare extra runner inputs to invalidate saved evidence when those files change. Rerun checks after repair and keep `poise check --base REF` for the wider review of changed bindings.
+
+## Local assertion helpers
+
+Poise follows a local async function or `const` async arrow in the same test block. It must perform one direct Playwright expectation. Await each call directly in that block. Arguments can be string, number or boolean literals used directly as call arguments in the expectation.
+
+```ts
+async function expectLinks(count: number) {
+  await expect(page.locator('[data-itinerary] a')).toHaveCount(count)
+}
+
+await expectLinks(2)
+// Switch to a trip with an empty itinerary.
+await expectLinks(0)
+```
+
+Poise expands the calls for comparison. Their fingerprints match the original inline `toHaveCount(2)` and `toHaveCount(0)` expressions when the rest of each expression is unchanged. No helper IDs or line numbers need to be stored in the journey file. The two outcomes can still point to different rules. Use `poise outcomes JOURNEY --json` to see the invocation, helper expression and current locations.
+
+The two expectations execute on one source line. For shared helpers, Poise uses Playwright’s source transform hook to wrap the selected calls in temporary `test.step` markers during the run. The companion reporter pairs the marker with the matcher location and test attempt. The marker carries only line and column. The project files remain unchanged. This integration was tested with Playwright 1.62.0 and 1.63.0. If another transform is configured, Poise leaves it in place. Missing call-site evidence is incomplete and blocks the check.
+
+Identical expanded expectations at several call sites remain ambiguous. Dynamic arguments, imported helpers, multiple statements, nested call chains and polling are outside this first version. Use `poise reconcile` against a trusted baseline to review changed context, including reordered calls. A repair never counts as a successful execution.

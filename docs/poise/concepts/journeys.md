@@ -24,7 +24,9 @@ Open `.poise/journeys/share.json`. Its steps reference check IDs from `.poise/li
 
 <<< ../../../poise/example/journeys/.poise/journeys/share.json
 
-The outcome belongs to the whole journey. The steps explain the flow. A failed journey alone doesn’t identify which step failed, and a passing journey can’t clear a failed rule.
+Trips reports one verdict for the whole journey. A failed journey alone doesn’t identify which step failed, and a passing journey can’t clear a failed rule.
+
+In `next.1` a step can reference multiple rules directly. [Follow a chat message from rule to evidence](/guide/chat-outcomes) to see which rules a step touches and which outcomes the browser actually verifies.
 
 ## Find every visit to a screen
 

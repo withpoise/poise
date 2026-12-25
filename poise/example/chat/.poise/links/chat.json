@@ -1,0 +1,97 @@
+{
+  "documents": [
+    {
+      "id": "guide",
+      "path": "docs/chat.md"
+    }
+  ],
+  "rules": [
+    {
+      "id": "reading_position",
+      "name": "Reading older messages",
+      "anchor": {
+        "inline": true,
+        "paragraph": "sha256:747d609517513d2711082e67b1af67e2c5d64030f708a7b4a53f5f0bd308c199"
+      }
+    },
+    {
+      "id": "unread_boundary",
+      "name": "Unread divider",
+      "anchor": {
+        "inline": true,
+        "paragraph": "sha256:2241ec7c32269fe30333c8d31d493978cd2efb72bce5e6d986ef78cf5d329d31"
+      }
+    },
+    {
+      "id": "receipts",
+      "name": "Read receipts",
+      "anchor": {
+        "inline": true,
+        "paragraph": "sha256:8de990194322b8226a2f6837b6d6fa5815696df8ca5b3a942db8fb5aa6525185"
+      }
+    }
+  ],
+  "symbols": [
+    {
+      "id": "fn_reading_position",
+      "path": "src/chat.mjs",
+      "export": "shortcutCount"
+    },
+    {
+      "id": "fn_unread_boundary",
+      "path": "src/chat.mjs",
+      "export": "needsDivider"
+    },
+    {
+      "id": "fn_receipts",
+      "path": "src/chat.mjs",
+      "export": "recordRead"
+    }
+  ],
+  "implements": [
+    {
+      "symbol": "fn_reading_position",
+      "rule": "reading_position"
+    },
+    {
+      "symbol": "fn_unread_boundary",
+      "rule": "unread_boundary"
+    },
+    {
+      "symbol": "fn_receipts",
+      "rule": "receipts"
+    }
+  ],
+  "checks": [
+    {
+      "id": "jump_count",
+      "rule": "reading_position",
+      "required": true,
+      "test": {
+        "runner": "node",
+        "path": "tests/rules.test.mjs",
+        "name": "a waiting message enables the shortcut"
+      }
+    },
+    {
+      "id": "divider_state",
+      "rule": "unread_boundary",
+      "required": true,
+      "test": {
+        "runner": "node",
+        "path": "tests/rules.test.mjs",
+        "name": "the divider follows unread state"
+      }
+    },
+    {
+      "id": "receipt_once",
+      "rule": "receipts",
+      "required": true,
+      "test": {
+        "runner": "node",
+        "path": "tests/rules.test.mjs",
+        "name": "a second read of the same message is ignored"
+      }
+    }
+  ]
+}

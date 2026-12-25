@@ -1,0 +1,85 @@
+{
+  "id": "read_history",
+  "name": "Keep reading when a message arrives",
+  "steps": [
+    {
+      "id": "find_unread",
+      "action": "Find the unread divider.",
+      "rules": [
+        "unread_boundary"
+      ],
+      "outcomes": [
+        {
+          "id": "divider_visible",
+          "name": "The unread divider is visible.",
+          "rules": [
+            "unread_boundary"
+          ],
+          "fingerprint": "sha256:d68930f6d6e7f5d38956b4e353a8e1a0e2ea5a2d18b2da658869d8b2d15e53f3",
+          "occurrences": 2
+        }
+      ]
+    },
+    {
+      "id": "stay_put",
+      "action": "Receive a message while reading history.",
+      "rules": [
+        "reading_position"
+      ],
+      "outcomes": [
+        {
+          "id": "shortcut_visible",
+          "name": "The shortcut is visible.",
+          "rules": [
+            "reading_position"
+          ],
+          "fingerprint": "sha256:110e25f960bb427e66798629d83277ea14fdba35ea8b16763138e5ca79f78922",
+          "occurrences": 2
+        },
+        {
+          "id": "scroll_stable",
+          "name": "The reading position shifts by less than two pixels.",
+          "rules": [
+            "reading_position"
+          ],
+          "fingerprint": "sha256:9f7854ec20d995f50c0547cbebf2c33c5a3555455366c647e2caad26e5b1d381",
+          "occurrences": 2
+        }
+      ]
+    },
+    {
+      "id": "catch_up",
+      "action": "Jump to the latest message.",
+      "rules": [
+        "reading_position",
+        "unread_boundary",
+        "receipts"
+      ],
+      "outcomes": [
+        {
+          "id": "jump_reaches_message",
+          "name": "The new message comes into view.",
+          "rules": [
+            "reading_position"
+          ],
+          "fingerprint": "sha256:3179855f6273893e031f08ead35744de92f7932394dba3784b80f94b3c94c3c1",
+          "occurrences": 2
+        },
+        {
+          "id": "divider_cleared",
+          "name": "The unread divider disappears.",
+          "rules": [
+            "unread_boundary"
+          ],
+          "fingerprint": "sha256:b468c4516d0f44b4812b0507a5151755d2bf760535cd5c02a78d419a519e5965",
+          "occurrences": 2
+        }
+      ]
+    }
+  ],
+  "test": {
+    "runner": "playwright",
+    "path": "e2e/chat.spec.mjs",
+    "name": "Catch up after reading history"
+  }
+}

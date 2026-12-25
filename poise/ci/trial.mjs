@@ -39,6 +39,10 @@ function exercise(dir){
   assert.deepEqual(commands,['npm ci --include=dev --ignore-scripts','./node_modules/.bin/poise doctor','./node_modules/.bin/poise check --json']);
   if(dir===ci)run(dir,'npm',commands[0].split(' ').slice(1));
   const engine=poise(dir,0,'doctor');
+  const chat=poise(dir,0,'init','--example','chat','chat');
+  assert.equal(poise(dir,0,'inspect','chat').journeys[0].outcomes.length,5);
+  assert.ok(chat.repo.startsWith('chat_'));
+  poise(dir,2,'init','--example','chat','chat');
   assert.equal(engine.version,engine.verifier);
   assert.equal(engine.bundled,true);
   assert.equal(run(dir,'./node_modules/.bin/poise',['doctor']).includes('Matching bundled verifier'),true);

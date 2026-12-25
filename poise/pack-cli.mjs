@@ -17,6 +17,7 @@ const {name,version,type,description,engines,bin,dependencies,license,repository
 if(!pkg.private || !/^1[.]0[.]0-next[.](0|[1-9][0-9]*)$/.test(version))
   throw Error('Expected a private workspace with a Poise v1 preview version.');
 const manifest={name,version,type,description,engines,bin,dependencies,license,repository,homepage,bugs,
+  files:pkg.files,
   publishConfig:{access:'public',tag:'next',registry:'https://registry.npmjs.org/'},
   bundleDependencies:Object.keys(dependencies)};
 const npm=(...args)=>execFileSync('npm',[...args,'--ignore-scripts','--no-fund','--no-audit',

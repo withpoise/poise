@@ -52,7 +52,7 @@ export function verifyStele({graph,runs,snapshots},engine=verifier()){
   if(graph.journeys.length){
     const journeys=new Set(graph.journeys.map(j=>j.key));
     runs=runs.filter(run=>!journeys.has(run.key));
-    graph={...graph,journeys:[],edges:graph.edges.filter(([,rel])=>rel!=='hasStep'&&rel!=='covers')};
+    graph={...graph,journeys:[],edges:graph.edges.filter(([,rel])=>!['hasStep','covers','relatesTo'].includes(rel))};
   }
   return JSON.parse(execFileSync(engine.path,[],{input:JSON.stringify({graph,runs,snapshots}),
     encoding:'utf8',timeout:10000,maxBuffer:8*1024*1024,stdio:['pipe','pipe','pipe']}));

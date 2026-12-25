@@ -108,9 +108,13 @@ export function queryScreens(args){
   const screen=resolveKey(opts['--screen'],screens.keys(),'screen');
   const journey=resolveKey(opts['--journey'],graph.journeys.map(j=>j.key),'journey');
   const rule=resolveKey(opts['--rule'],graph.rules.map(r=>r.key),'rule');
-  const features=new Map(),groups=new Set(),covered=new Map();
+  const features=new Map(),groups=new Set(),covered=new Map(),relevant=new Map();
   for(const [from,rel,to] of graph.edges){
     if(rel==='covers')covered.set(from,to);
+    if(rel==='relatesTo'){
+      if(!relevant.has(from))relevant.set(from,[]);
+      relevant.get(from).push(to);
+    }
     if(rel==='groups'){
       groups.add(from);
       if(!features.has(to))features.set(to,[]);
@@ -119,13 +123,12 @@ export function queryScreens(args){
   }
   const feature=resolveKey(opts['--feature'],groups,'feature');
   const rules=new Map(graph.rules.map(r=>[r.key,r]));
-  const checks=new Map(graph.checks.map(c=>[c.key,c.rule]));
   const steps=new Map();
   for(const j of graph.journeys)j.steps.forEach((s,i)=>{
-    const check=covered.get(s),key=checks.get(check);
+    const check=covered.get(s),keys=relevant.get(s)??[],key=keys.length===1?keys[0]:undefined;
     steps.set(s,{journey:j.key,journeyName:j.name,position:i+1,action:graph.locations[s].name,
-      check,rule:key,text:rules.get(key).text,review:Boolean(rules.get(key).review),
-      source:graph.locations[key],features:features.get(key)??[]});
+      check,rule:key,text:rules.get(key)?.text,review:keys.some(k=>rules.get(k).review),
+      source:graph.locations[key],rules:keys,features:[...new Set(keys.flatMap(k=>features.get(k)??[]))]});
   });
   const result=[];
   for(const s of screens.values()){
@@ -137,7 +140,7 @@ export function queryScreens(args){
     for(const visit of s.visits){
       const info=steps.get(visit.step);
       if(platform&&visit.platform!==platform||journey&&info.journey!==journey||
-         rule&&info.rule!==rule||feature&&!info.features.includes(feature))continue;
+         rule&&!info.rules.includes(rule)||feature&&!info.features.includes(feature))continue;
       let seconds=null;
       if(run?.current&&run.journey===info.journey&&visit.cue&&Object.hasOwn(run.times,visit.cue)){
         seconds=run.times[visit.cue];
@@ -168,7 +171,7 @@ export function printScreens(view){
     console.log(s.path.map(node=>node.name).join(' › ')+'  ['+s.key+']');
     for(const v of s.visits){
       console.log('  '+v.platform+' · '+v.journeyName+' · '+v.position+'. '+v.action+
-        ' · '+v.rule+(v.seconds===null?'':' · '+v.seconds+'s'));
+        (v.rules.length?' · '+v.rules.join(', '):'')+(v.seconds===null?'':' · '+v.seconds+'s'));
     }
     if(!s.visits.length)console.log('  No linked steps.');
   }

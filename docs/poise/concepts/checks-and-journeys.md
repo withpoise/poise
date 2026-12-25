@@ -32,7 +32,7 @@ Choose an example to compare the results. These are outcomes from running the Tr
 
 <CheckResults />
 
-`poise check` runs both groups and reports one overall outcome. Either kind of failure blocks the check. Broken links or a wording review can also block it. A journey reports one verdict for the whole flow. Read the assertion or recording to locate the problem.
+`poise check` runs both groups and reports one overall outcome. Either kind of failure blocks the check. Broken links or a wording review can also block it. Trips reports one verdict for the whole flow. In `next.1`, a Playwright journey can also report [individual outcomes linked to rules](/guide/chat-outcomes).
 
 ## Reproduce the results
 

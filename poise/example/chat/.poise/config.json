@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "repo": "chat",
+  "adapters": {
+    "playwright": {
+      "command": ["node_modules/.bin/playwright", "test"],
+      "project": "chromium",
+      "inputs": ["playwright.config.mjs"]
+    }
+  }
+}
