@@ -81,7 +81,9 @@ jobs:
         with:
           name: poise-browser-package
           path: poise/dist
-      - run: (cd dist && sha256sum -c withpoise-cli-*.tgz.sha256)
+      - name: Verify the downloaded CLI archive
+        working-directory: poise/dist
+        run: sha256sum -c withpoise-cli-*.tgz.sha256
       - name: Exercise packaged journey helpers in Chromium
         working-directory: poise
         run: node ci/browser-trial.mjs dist/withpoise-cli-*.tgz ${{ matrix.playwright }} --with-deps
