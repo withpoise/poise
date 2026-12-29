@@ -15,4 +15,4 @@ jobs:
           node-version: 24
       - run: npm ci --include=dev --ignore-scripts
       - run: ./node_modules/.bin/poise doctor
-      - run: ./node_modules/.bin/poise check --json
+      - run: ./node_modules/.bin/poise check --json --full

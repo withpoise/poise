@@ -168,7 +168,7 @@ export function reconcile(baseSource, candidateSource) {
 }
 
 export function print(report) {
-  const target=(label,b)=>console.log('  '+label+' '+b.path+':'+b.line+' · '+[...b.suite??[],b.name].join(' › '));
+  const target=(label,b)=>console.log('  '+label+' '+b.path+(b.line?':'+b.line:'')+' · '+[...b.suite??[],b.name].join(' › '));
   const show = (label,b) => console.log('  '+label+' '+b.path+':'+b.line+' · '+
     b.headings.join(' / ')+'\n    '+(b.selected ?? b.paragraph));
   for (const row of report.rows) {

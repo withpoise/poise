@@ -105,9 +105,29 @@ test('recording cues only bind to the matching journey, platform and project sna
   assert.throws(()=>query('--run',file,'--platform','ios'),/matching/);
   run.playback.t.opened=42;save();assert.throws(read,/Invalid recording/);
   run.playback.t.opened=4.12;save();
+  const key=query().evidenceKey;
+  fs.renameSync(join(root,'.poise/links/trips.json'),join(root,'.poise/links/bills.json'));
+  assert.equal(read().recording.current,false);
+  run.evidenceKey=key;save();
+  assert.equal(read().recording.current,true);
+  assert.deepEqual(read().screens[0].visits.map(v=>v.seconds),[0,4.12,null]);
   link('bill','--step','open_previous','--platform','ios');
   assert.equal(read().recording.current,false);
   assert.ok(read().screens[0].visits.every(v=>v.seconds===null));
+});
+
+test('recording cues follow only the rules used by that journey',t=>{
+  const {root,query}=fixture(t);
+  const {snapshots,evidenceKey,evidenceKeys}=query();
+  const file=join(root,'run.json');
+  const doc=join(root,'docs/trips.md');
+  fs.writeFileSync(doc,fs.readFileSync(doc,'utf8').replace('organiser','payer'));
+  const current=journey=>{
+    fs.writeFileSync(file,JSON.stringify({schema:1,journey,snapshots,evidenceKey,evidenceKeys,playback:{t:{}}}));
+    return query('--run',file,'--platform','web').recording.current;
+  };
+  assert.equal(current('trips/share'),false);
+  assert.equal(current('trips/history'),true);
 });
 
 test('invalid declarations block checks and linked screens never override rule verification',t=>{

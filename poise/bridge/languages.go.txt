@@ -1,0 +1,6 @@
+package stele
+
+import "embed"
+
+// The Poise verifier consumes external links and never scans annotations.
+var embeddedLanguageFiles embed.FS

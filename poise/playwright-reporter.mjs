@@ -1,6 +1,7 @@
-// Playwright loads this module alongside its JSON reporter. Only record
-// locations and completion, never message text, arguments or assertion values.
+// Playwright loads this module alongside its JSON reporter. Numeric failure
+// comparisons are enabled by default. Never persist free-form error messages here.
 import fs from 'node:fs';
+import {captureFailureValues,playwrightValues} from './assertion-values.mjs';
 
 export default class OutcomeReporter {
   attempts=[];
@@ -13,7 +14,12 @@ export default class OutcomeReporter {
     if(!this.events.has(result))this.events.set(result,[]);
     const status=step.error?'failed':step.annotations?.some(a=>a.type==='skip')?'skipped':'passed';
     const site=step.parent?.category==='test.step' && /^poise:(\d+:\d+)$/.exec(step.parent.title)?.[1];
-    this.events.get(result).push({line,column,status,...(site?{site}:{})});
+    const event={line,column,status,...(site?{site}:{})};
+    if(step.error&&captureFailureValues()){
+      const pair=playwrightValues(step.error.message);
+      if(pair)event.comparison={...pair,line};
+    }
+    this.events.get(result).push(event);
   }
 
   onTestEnd(test,result) {

@@ -139,6 +139,85 @@ test('saved evidence follows the installed check through regression, stale input
   assert.match(run(2,...last),/did not finish/);
 });
 
+test('a saved check follows the marked paragraph, grouping and split link files without rerunning',t=>{
+  const {root,show}=fixture(t);
+  const read=p=>fs.readFileSync(join(root,p),'utf8');
+  const write=(p,v)=>fs.writeFileSync(join(root,p),typeof v==='string'?v:JSON.stringify(v));
+  const cli=fileURLToPath(new URL('./cli.mjs',import.meta.url));
+  const checked=spawnSync(process.execPath,[cli,'check','--save','--json'],
+    {cwd:root,encoding:'utf8',env:{...process.env,NODE_TEST_CONTEXT:undefined}});
+  assert.equal(checked.status,0,checked.stderr+checked.stdout);
+  const report=JSON.parse(checked.stdout);
+  const last=()=>show('--rule','own_share','--last');
+  assert.equal(last().evidenceMatch,'exact');
+  const {evidenceKey,evidenceKeys,...legacy}=report;
+  assert.equal(evidenceKeys.version,1);
+  assert.match(evidenceKey,/^v1:sha256:/);
+  write('old.json',legacy);
+  const old=()=>show('--rule','own_share','--run','old.json');
+  assert.equal(old().evidenceMatch,'exact');
+  const [before,rule]=read('docs/trips.md').split('# Group chat');
+  write('docs/trips.md',before);
+  write('docs/bills.md','# Bills'+rule);
+  const path='.poise/links/trips.json',links=JSON.parse(read(path));
+  links.documents.push({id:'bills',path:'docs/bills.md'});
+  links.features=[{id:'billing',name:'Bills',rules:['own_share','rounding']}];
+  write(path,links);
+  assert.equal(old().evidence,'stale');
+  assert.equal(last().evidenceMatch,'equivalent');
+  const {rules,checks,implements:bindings,...rest}=links;
+  write(path,rest);
+  write('.poise/links/more.json',{checks:checks.reverse(),implements:bindings.reverse(),rules:rules.reverse()});
+  const moved=last();
+  assert.equal(moved.evidenceMatch,'equivalent');
+  assert.notDeepEqual(moved.snapshots,report.snapshots);
+  assert.equal(moved.path,'docs/bills.md');
+  assert.equal(moved.rules[0].checks[0].result,'passed');
+  assert.equal(moved.rules[0].features[0].name,'Bills');
+  assert.ok(moved.rules[0].steps.every(step=>step.journeyResult==='passed'));
+  assert.match(renderDocument(moved),/Using saved evidence/);
+  for(const file of ['tests/trips.test.mjs','src/trips.mjs']){
+    const text=read(file);
+    write(file,text+'\n// changed');
+    assert.equal(last().evidence,'stale');
+    write(file,text);
+  }
+  write('docs/bills.md',rule.replace('their own','the largest'));
+  assert.equal(last().evidence,'stale');
+  assert.ok(last().rules[0].review);
+  write('docs/bills.md',rule);
+  write('.poise/links/more.json',{checks,implements:bindings.slice(1),rules});
+  assert.equal(last().evidence,'stale');
+});
+
+test('a saved run can be partially reused after a rule edit, but a fresh green suite still needs review',t=>{
+  const {root,show}=fixture(t);
+  const check=(exit,...args)=>{
+    const p=spawnSync(process.execPath,[join(import.meta.dirname,'cli.mjs'),'check','--json',...args],
+      {cwd:root,encoding:'utf8',env:{...process.env,NODE_TEST_CONTEXT:undefined}});
+    assert.equal(p.status,exit,p.stderr+p.stdout);
+    return JSON.parse(p.stdout);
+  };
+  check(0,'--save');
+  const last=()=>show('docs/trips.md','--last');
+  const path=join(root,'docs/trips.md'),original=fs.readFileSync(path,'utf8');
+  fs.writeFileSync(path,original.replace('organiser','payer'));
+  const {rules,evidence,overall}=last();
+  assert.equal(evidence,'partial');
+  assert.equal(overall,null);
+  assert.equal(rules[0].checks[0].stale,true);
+  assert.equal(rules[0].checks[0].result,null);
+  assert.equal(rules[1].checks[0].result,'passed');
+  assert.deepEqual(rules[1].steps.map(s=>s.journeyResult),['passed',null]);
+  const rerun=check(1);
+  assert.deepEqual(rerun.review,['trips/rounding']);
+  assert.ok(rerun.runs.every(r=>r.passed));
+  assert.equal(last().evidence,'partial');
+  fs.writeFileSync(path,original);
+  assert.equal(last().overall,true);
+  assert.equal(last().evidenceMatch,'exact');
+});
+
 test('a saved check refuses redirected cache directories and never changes other workspaces',t=>{
   const {root}=fixture(t);
   const outside=fs.mkdtempSync(join(tmpdir(),'poise-outside-'));

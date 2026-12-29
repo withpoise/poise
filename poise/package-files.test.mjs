@@ -15,12 +15,17 @@ function fixture(t){
 test('packaging checks every verifier and blocks a pinned private renderer even with matching digests',t=>{
   const dir=fixture(t),privateRevision='synthetic-renderer-build';
   const file=join(dir,targets.at(-1));
-  for(const target of targets)fs.writeFileSync(join(dir,target),'clean');
+  for(const target of targets)for(const prefix of ['','engine-'])fs.writeFileSync(join(dir,prefix+target),'clean');
   const seal=()=>fs.writeFileSync(join(dir,'manifest.json'),JSON.stringify({
-    version:'next',targets:Object.fromEntries(targets.map(name=>[name,digest(join(dir,name))]))
+    version:'next',targets:Object.fromEntries(targets.map(name=>[name,digest(join(dir,name))])),
+    engines:Object.fromEntries(targets.map(name=>[name,digest(join(dir,'engine-'+name))]))
   }));
   seal();
   validateNative(dir,'next',privateRevision);
+  const engine=join(dir,'engine-'+targets[0]);
+  fs.writeFileSync(engine,'wrong');
+  assert.throws(()=>validateNative(dir,'next',privateRevision),/damaged/);
+  fs.writeFileSync(engine,'clean');
   fs.writeFileSync(file,'app '+privateRevision);
   assert.throws(()=>validateNative(dir,'next',privateRevision),/damaged/);
   seal();

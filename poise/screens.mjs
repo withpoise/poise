@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import {join} from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {inspect,inspectSources} from './inspect.mjs';
+import {evidenceMatch,isCurrent} from './evidence.mjs';
 import {folder} from './project.mjs';
 import {directory} from './sources.mjs';
 
@@ -59,6 +60,7 @@ export function linkScreen(args,root=process.cwd()){
   }
   const body=JSON.stringify(row,null,2)+'\n';
   inspectSources([{
+    ...src,
     read:p=>p===file?body:src.read(p),
     list:p=>p==='.poise'?[...new Set([...src.list(p),'screens'])]:
       p===dir?[...new Set([...(fs.existsSync(parent)?src.list(dir):[]),name])]:src.list(p)
@@ -95,8 +97,7 @@ function playback(file,graph,platform){
   if(!platform||platform!==(run.platform??'web'))throw Error('Choose a matching --platform for --run.');
   if(Object.hasOwn(run.playback.t,'end')&&(!Number.isFinite(run.playback.t.end)||run.playback.t.end<0))
     throw Error('Invalid recording duration.');
-  const current=Object.keys(run.snapshots).length===Object.keys(graph.snapshots).length&&
-    Object.keys(graph.snapshots).every(key=>graph.snapshots[key]===run.snapshots[key]);
+  const current=isCurrent(evidenceMatch(run,graph),run,graph,run.journey);
   return {journey:run.journey,platform,current,times:run.playback.t};
 }
 
@@ -159,7 +160,7 @@ export function queryScreens(args){
     }
     return a.path.length-b.path.length;
   });
-  return {schema:1,snapshots:graph.snapshots,
+  return {schema:1,snapshots:graph.snapshots,evidenceKey:graph.evidenceKey,evidenceKeys:graph.evidenceKeys,
     recording:run?{journey:run.journey,platform,current:run.current}:null,
     features:[...groups].sort().map(key=>({key,name:graph.locations[key].name})),screens:result};
 }

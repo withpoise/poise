@@ -1,4 +1,6 @@
 // A deliberately narrow format study. Reads files only. Does not execute a consumer project.
+import {evidenceInputs,scopedKeys} from './evidence.mjs';
+import {coverageInventory} from './coverage.mjs';
 import { directory } from './sources.mjs';
 import { markerIndex } from './markers.mjs';
 import { indexDocument, selection, sha } from './passages.mjs';
@@ -33,7 +35,16 @@ export function readDeclarations(source) {
     entities.set(row.id,{kind,...row});
   }
   const config = load('.poise/config.json','config');
-  for(const path of config.adapters?.playwright?.inputs??[])read(path);
+  // A file can be both a document/declaration and a literal runner input.
+  const inputs=new Set();
+  for(const [name,adapter] of Object.entries(config.adapters??{})){
+    if(name!=='playwright'){
+      ensure(adapter.module==='.poise/adapters/'+name+'.mjs','Invalid adapter path for '+name);
+      inputs.add(adapter.module);
+    }
+    for(const path of adapter.inputs??[])inputs.add(path);
+  }
+  for(const path of inputs)read(path);
   for (const [folder,type] of [['links','links'],['journeys','journey'],['screens','screen']]) {
     const dir = '.poise/'+folder;
     if (!source.list('.poise').includes(folder)) continue;
@@ -54,17 +65,25 @@ export function readDeclarations(source) {
       }
     }
   }
-  return {config,entities,groups,journeys,read,files};
+  return {config,entities,groups,journeys,read,files,inputs};
 }
 
 function openRepo(source) {
-  const {config,entities,groups,journeys,read,files}=readDeclarations(source);
+  const {config,entities,groups,journeys,read,files,inputs}=readDeclarations(source);
   const targets = new Map(), locations=new Map(), candidates=new Map();
   for (const row of entities.values()) {
     if (row.kind === 'documents') read(row.path);
     const target=locator(row);
     if (!target) continue;
     const {path}=target;
+    inputs.add(path);
+    if(row.kind==='journeys'&&!['node','vitest','playwright'].includes(target.runner)){
+      const adapter=config.adapters?.[target.runner];
+      ensure(adapter?.version===1,'Unknown journey adapter '+target.runner+'. Run poise adapter list.');
+      read(path);
+      locations.set(row.id,{path,name:target.name});
+      continue;
+    }
     if(!targets.has(path)) targets.set(path,indexTargets(parseTargets(path,read(path))));
     const matches=targets.get(path).find(target);
     ensure(matches.length===1,
@@ -72,9 +91,10 @@ function openRepo(source) {
     if(matches[0].assertions)candidates.set(row.id,matches[0].assertions);
     locations.set(row.id,{path,line:matches[0].line,name:target.name});
   }
-  // Digest only the declared files in this small example, never the local cache.
-  const snapshot = sha(JSON.stringify([...files.keys()].sort().map(p=>[p,sha(files.get(p))])));
-  return {config,entities,groups,journeys,read,snapshot,locations,candidates};
+  const coverage=coverageInventory(source,config,journeys);
+  const declared=[...files.keys()].sort().map(p=>[p,sha(files.get(p))]);
+  const snapshot=sha(JSON.stringify(coverage?[declared,coverage]:declared));
+  return {config,entities,groups,journeys,read,snapshot,locations,candidates,inputs,coverage};
 }
 
 // Discovery deliberately works while a previously mapped expression needs review.
@@ -93,6 +113,8 @@ export function inspect(paths) {
 
 export function inspectSources(sources) {
   const repos = new Map(), edges=[], rules=[], checks=[], journeys=[], screens=[], locations={};
+  const evidence=[];
+  let evidenceKeys;
   for(const source of sources) {
     const repo=openRepo(source);
     ensure(!repos.has(repo.config.repo),'duplicate repository ID');
@@ -100,6 +122,7 @@ export function inspectSources(sources) {
   }
   for (const [id,repo] of repos) {
     const imports = new Map(Object.entries(repo.config.imports??{}));
+    ensure(!repo.coverage||repos.size===1&&!imports.size,'Runtime coverage requires a single project without imports.');
     for (const [alias,imp] of imports) {
       ensure(repos.has(imp.repo),'missing import '+alias);
       ensure(repos.get(imp.repo).snapshot===imp.snapshot,'snapshot mismatch '+alias);
@@ -113,7 +136,9 @@ export function inspectSources(sources) {
     }
     function edge(from,rel,to) { edges.push([from,rel,to]); }
     const claims=new Set(), indexes=new Map();
-    const markers=markerIndex(repo);
+    for(const row of repo.entities.values())if(row.kind==='documents'&&!indexes.has(row.path))
+      indexes.set(row.path,indexDocument(repo.read(row.path)));
+    const markers=markerIndex(repo,indexes);
     for(const row of repo.entities.values()) {
       const key=id+'/'+row.id;
       if(repo.locations.has(row.id))locations[key]=repo.locations.get(row.id);
@@ -150,7 +175,6 @@ export function inspectSources(sources) {
         }
         const doc=target(row.document,'documents');
         const path=doc.row.path;
-        if (!indexes.has(path)) indexes.set(path,indexDocument(repo.read(path)));
         const hits=indexes.get(path).passages.get(row.anchor.paragraph) ?? [];
         ensure(hits.length===1,(hits.length?'ambiguous':'changed or missing')+' passage '+key);
         const {text,start,end}=selection(hits[0],row.anchor);
@@ -187,14 +211,25 @@ export function inspectSources(sources) {
         }
         for(const rule of rules)edge(stepKey,'relatesTo',rule);
         for(const o of step.outcomes??[]){
-          ensure(candidates,'Outcomes require a Playwright journey');
-          ensure(!used.has(o.fingerprint),'Repeated mapping in '+key+'. List the rules on one outcome.');
-          used.add(o.fingerprint);
+          const external=repo.config.adapters?.[journey.test.runner]?.version===1;
+          if(o.sourceCount)ensure(!external && o.sourceCount===o.occurrences,
+            'Grouped Playwright assertions require one occurrence per source location.');
+          if(external)ensure(o.observation,'Extension outcomes require an observation name.');
+          else ensure(candidates && o.fingerprint,'Outcomes require a Playwright journey with a fingerprint or an adapter observation.');
+          const selector=o.observation??o.fingerprint;
+          ensure(!used.has(selector),'Repeated mapping in '+key+'. List the rules on one outcome.');
+          used.add(selector);
           ensure(!outcomes.some(item=>item.id===o.id),'Duplicate outcome '+o.id);
           const linked=o.rules.map(ref=>target(ref,'rules').key);
           ensure(linked.every(rule=>rules.includes(rule)),'Outcome '+o.id+' refers to a rule outside '+stepKey);
+          if(external){
+            outcomes.push({...o,step:stepKey,rules:linked});
+            continue;
+          }
           const matches=candidates.filter(item=>item.fingerprint===o.fingerprint);
-          const location=matches.length===1?{line:matches[0].line,column:matches[0].column,
+          const grouped=o.sourceCount && matches.length===o.sourceCount && matches.every(m=>!m.helper);
+          const location=grouped?{line:matches[0].line,locations:matches.map(({line,column})=>({line,column}))}:
+            !o.sourceCount && matches.length===1?{line:matches[0].line,column:matches[0].column,
             ...(matches[0].helper?.shared?{site:matches[0].helper.line+':'+matches[0].helper.column,testBinding:matches[0].helper.test}:{})}:
             {review:matches.length?'ambiguous':'changed or missing'};
           outcomes.push({...o,step:stepKey,rules:linked,...location});
@@ -203,6 +238,8 @@ export function inspectSources(sources) {
       }
       journeys.push({key,name:journey.name,steps,test:journey.test,...(outcomes.length?{outcomes}:{})});
     }
+    evidence.push(evidenceInputs(repo,indexes,markers));
+    if(repos.size===1&&!imports.size)evidenceKeys=scopedKeys(repo,indexes,markers);
   }
   // Parent links form a forest. Journey order may revisit the same screen.
   const parents=new Map(screens.map(s=>[s.key,s.parent])), done=new Set();
@@ -218,7 +255,8 @@ export function inspectSources(sources) {
   const snapshots=Object.fromEntries([...repos.keys()].sort().map(id=>[id,repos.get(id).snapshot]));
   edges.sort();
   ensure(new Set(edges.map(e=>JSON.stringify(e))).size===edges.length,'duplicate edge');
-  return {snapshots,rules:ordered(rules),edges,checks:ordered(checks),journeys:ordered(journeys),screens:ordered(screens),locations};
+  const evidenceKey='v1:'+sha(JSON.stringify(evidence.sort()));
+  return {snapshots,evidenceKey,evidenceKeys,rules:ordered(rules),edges,checks:ordered(checks),journeys:ordered(journeys),screens:ordered(screens),locations};
 }
 if (process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
   const paths=process.argv.slice(2);

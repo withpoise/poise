@@ -2,14 +2,14 @@
 // Scope is explicit: only documents registered in this repository participate.
 import {indexDocument,sha} from './passages.mjs';
 
-export function markerIndex({entities,read}) {
+export function markerIndex({entities,read},indexes) {
   const declared = new Set([...entities.values()]
     .filter(row=>row.kind==='rules' && row.anchor.inline).map(row=>row.id));
   const found = new Map();
   if(!declared.size) return found;
   for(const doc of entities.values()) {
     if(doc.kind!=='documents') continue;
-    const {passages}=indexDocument(read(doc.path));
+    const {passages}=indexes?.get(doc.path)??indexDocument(read(doc.path));
     for(const blocks of passages.values()) for(const block of blocks) {
       if(!block.text.includes('<!--p:')) continue;
       const match=/^([\s\S]+?)\s+<!--p:([a-z][a-z0-9_-]*)-->$/.exec(block.text);
