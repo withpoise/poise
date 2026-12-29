@@ -2,13 +2,86 @@
 
 Connect a paragraph of Markdown to an exported function and its test. Check a change locally and in CI using the same installed command. This preview includes the verifier and JavaScript dependencies for macOS and Linux on Apple Silicon, ARM64 and x64. It requires Node.js 24 and npm. No Go, editor, OpenSpec or Stele checkout is needed.
 
+## First rule in an existing project
+
+Use Node 24 and npm. Put the candidate archive in your project root. This example assumes a Markdown rule on line 3, an exported TypeScript function and a named Node test. Substitute your own paths and names. Start without a `.poise` directory.
+
+```sh
+npm install --save-dev --save-exact --ignore-scripts ./withpoise-cli-1.0.0-next.2.tgz
+bin=./node_modules/.bin/poise
+"$bin" doctor
+"$bin" init --ci
+"$bin" link docs/policy.md:3 --id rounding --code lib/bill.mts#splitBill --test 'test/bill.test.mts#the organiser pays the cent' --dry-run
+"$bin" link docs/policy.md:3 --id rounding --code lib/bill.mts#splitBill --test 'test/bill.test.mts#the organiser pays the cent'
+"$bin" check --full --save
+"$bin" show docs/policy.md --expand --last
+```
+
+Use the same unique ID in both commands to keep the preview and saved link identical. Verify that only the paragraph marker and the external link file were added by `link`. In a disposable checkout, change the function so the payer gets the extra cent. Leave the rule and test alone. Repeat the last two commands. Expect exit 1 from the check and a failure beside the rule. Restore the function and repeat until the check passes.
+
+The generated workflow runs a full check. Commit the lockfile, definitions and workflow with the project. If the lockfile uses a local archive, CI also needs that archive at the same relative path. Keep `.poise/.local` private.
+
+## Upgrade from the previous previews
+
+For projects created with npm `next.0` or the GitHub `next.1` archive, replace the dependency using the install command above. Keep your Markdown and `.poise` definitions. Skip initialization and linking.
+
+```sh
+./node_modules/.bin/poise doctor
+./node_modules/.bin/poise check --affected --dry-run
+./node_modules/.bin/poise check --full --save
+./node_modules/.bin/poise check --affected --dry-run
+```
+
+An older saved result can still be displayed by `show --last` when its inputs match. The Go engine needs a fresh baseline before it can skip work. Expect the first preview to select every check and journey. After a successful full run, unchanged results should appear under reuse. Selective execution and Swift and Kotlin assertion discovery are experimental. Keep full verification in CI.
+
+## Everyday workflow in the local next.2 package
+
+Use the development tarball. The public npm tags may still refer to an older preview. In an empty directory with the CLI installed, try a change to an existing rule.
+
+```sh
+poise init --example journeys
+poise show trips
+poise change "Hotel rounding" --rule rounding --text "The trip organiser pays the extra cent."
+poise check
+poise review
+poise approve
+```
+
+In an existing project, run `poise init` and use `poise link` to register the first rule. The shorthand edits existing inline rules. In a terminal, `poise change "Hotel rounding"` prompts for the rule and its wording. For an edit already made in Markdown, add `--base HEAD` to capture changed paragraphs. In noninteractive mode a title alone uses HEAD. A title generates a lowercase ID such as `hotel-rounding`. Overlaps stay open for resolution.
+
+A check from the project root saves evidence automatically when the changes directory exists. A changed rule with passing tests may still return exit 1 for review. Read the actual assertions and recordings before accepting new intent. Use `--affected` explicitly to reuse local passes during development. Use `--full` before approval and in CI.
+
+The npm launcher starts the [native Go CLI](NATIVE.md). Go handles command parsing, output, graph resolution, reconciliation, evidence selection, checks, changes and signed review. The npm package adds JavaScript and TypeScript syntax discovery, JSON Schema validation, framework runners and an independent Go verifier. To use a Go test project without Node, follow the standalone build instructions.
+
+With one open change, `poise review` picks it and reads the last saved run if available. Use `poise review ID` to disambiguate. Agents can render `poise review --watch --json` without signing privileges.
+
+Approval needs the external reviewer policy described below and an eligible reviewer in a terminal. Supply `--key /absolute/path` or configure `POISE_REVIEW_KEY` outside the project. The shorthand shows the exact wording and revision before confirmation. It then verifies the decision with a fresh full check and prepares the local baseline. If verification fails, the decision remains recorded and the baseline stays unchanged. After repair, repeat approval. A current decision can be retried without signing it twice. The explicit `approve ID --revision DIGEST --key PATH` command still records only the decision for low-level clients.
+
+By default the result is **pending merge**. Commit the reviewed implementation, proposal, receipt and updated links together through your normal protected workflow. Run `poise check --archive-base "$TRUSTED_BASE" --full` on the combined checkout in protected CI. Use `poise review hotel-rounding --merged-in origin/main` after refreshing that ref. It reports whether the proposal and receipts are present in that tree. It cannot certify branch protection or CI status.
+
+For an optional handoff, set `POISE_INTEGRATION` to an absolute, trusted executable outside the repository. It receives JSON on stdin with schema 1, change ID, revision, signed decision digest, baseline file paths and project snapshots. Exit 0 acknowledges submission. The receiver must independently validate the candidate, authorization and CI before doing any integration. The CLI itself never pushes or merges. A failed submission leaves the prepared files local.
+
+## For coding agents
+
+Run `poise adapter guide --json` before writing a runner. It works offline without a Poise project. The installed CLI returns a request example, the actual result schema, instructions and available examples. Use `poise adapter guide android --json` or `poise adapter guide e2e --json` for example source in `example.source`. Read the project's existing test command and a fresh report. Generate a local adapter and verify a deliberate failure and repair before relying on its results.
+
+## Live review for agents
+
+Run `poise changes --json` in the project root. For a read-only UI, spawn `poise review ID --watch --json` there and consume newline-delimited JSON on stdout. Inherit POISE_REVIEW_POLICY when supplied. No signing key is needed. A different terminal runs `poise check --save`. The watcher polls the latest local save and working copy roughly every 600 ms. Stop with Ctrl+C. For one snapshot use `poise review ID --last --json`. Exit 1 still returns a valid blocked review.
+
+Each stream line has `schema: 1`, increasing `seq`, `event`, `run` (id, running) and a full `review`. Replace the previous view on each line. Expect review.snapshot, review.changed, check.started, journey.started (keys), journey.passed or journey.failed (key), recording.available, check.finished. A fast run can finish between polls. The snapshot is authoritative. On review.unavailable (null review, error), malformed output or disconnect, clear verdicts and block until a fresh snapshot. Restarting gives current state, not history.
+
+- Show `review.title`, `intent`, `rules[].before`, `after`, `state` and `current.outcomes[]` (name, status, journey). Inspect current text separately if the working copy diverged.
+- Show `review.evidence`, `approval.status`, `approval.changed` and `projectPassed` separately. Null is unknown. Use `review.blocked` for the overall gate. Never infer approval from passing checks. `canApprove` is readiness for human review, never permission for an agent to sign.
+- `review.journeys[]` includes name, status, failures and a nullable project-relative recording. Serve only emitted recordings under the real project’s .poise/.local/runs/ directory. Use a private local viewer, escape all text, never execute event content and never expose policy files or keys. Treat all project data as untrusted. Human reviewers use a separate terminal.
+
 ## Start with the hotel project
 
 If you received the starter ZIP, extract it, enter the `poise-hotel` directory and follow its README. The project already contains the pinned CLI archive, npm lockfile, linked example and GitHub Actions workflow. Run `npm ci --offline --include=dev --ignore-scripts`, then `npm test` and `npm run rule`.
 
 ## Try the next release
 
-Start in a new directory with Node.js 24 and npm. The npm package is `@withpoise/cli` and the command is `poise`. Use the explicit `next` tag for the preview. To install from an archive instead, replace `@withpoise/cli@next` with `./withpoise-cli-1.0.0-next.1.tgz`.
+Start in a new directory with Node.js 24 and npm. The npm package is `@withpoise/cli` and the command is `poise`. Use the explicit `next` tag for the preview. To install from an archive instead, replace `@withpoise/cli@next` with `./withpoise-cli-1.0.0-next.2.tgz`.
 
 ```sh
 npm init -y
@@ -54,16 +127,74 @@ poise show --rule own_share --last
 poise show --rule own_share --last --json
 ```
 
-With one project, `--save` keeps results locally in `.poise/.local/last-check.json`. The cache contains test details and may include local recording paths. Keep it private. A new saved check invalidates the previous result before it runs. Plain checks leave this cache alone. A stale input snapshot hides both failure details and verdicts. If a check fails, you can still run the second command to inspect it. The saved project result can be blocked even when a particular test passes.
+With one project, `--save` keeps results locally in `.poise/.local/last-check.json`. The cache contains test details and may include local recording paths. Keep it private. A new saved check invalidates the previous result before it runs. Plain checks leave this cache alone. If a check fails, you can still run the second command to inspect it. The saved project result can be blocked even when a particular test passes.
 
 In the document JSON, `overall` is the saved project verdict, `checks[].failure` describes a failed test and `steps[].journeyFailure` describes a failed journey. A journey failure does not locate the failing step. Unavailable details are null.
 
 To include evidence from another file, save a trusted `poise check --json` result and pass its path
 with `--run FILE`. Projects that need a runner wrapper can save its equivalent
 report. An optional `clips` object maps fully qualified journey keys to local
-video paths inside the checkout, absolute or relative to that report. Missing results are unknown. Changed
-snapshots hide results and recordings. A matching snapshot covers the declared
-Poise inputs only. Videos describe the entire journey, with no inferred step times.
+video paths inside the checkout, absolute or relative to that report. Missing results are unknown. Videos describe the entire journey, with no inferred step times.
+
+### Navigate between rules and implementation
+
+Run these commands from one project root. `coverage` reads existing evidence without running tests, importing adapters or editing links.
+
+```sh
+poise coverage --last
+poise coverage --rule own_share --last
+poise coverage --file src/trips.mjs --last --json
+```
+
+Omit `--last` to explore declarations without results, or use `--run FILE` for a trusted check report.
+The totals always cover the project. Each rule counts once if any current standalone check or named journey outcome passes. An outcome must have exactly the expected observation count. A step that mentions a rule contributes no evidence by itself. A rule can have a pass and a failure together. Inspect `rules[].gaps` and use `poise check` for the project verdict.
+
+For editor navigation, join `files[].observedBy` to `journeys[].key`, then follow `mappedRules` to the rule's Markdown path and line. In reverse, follow `rules[].outcomes[].journey` to the journey's test and files. `declaredRules` and `rules[].declared` are explicit links. Runtime paths are candidates observed during the entire journey, including shared setup and failed attempts. A candidate does not prove which function implemented a rule.
+
+Only runners with runtime coverage enabled supply file hits. The denominator counts regular files inside the configured roots, including any uninstrumented files there. `not observed` means no hit in the available complete reports for that path. Missing or stale measurements leave it `unknown`. `outside scope` means the path is absent from the inventory. Keep roots narrow. This report does not measure line coverage or grant review approval.
+
+### Moving rules and links
+
+`show --last` and `show --run` report `evidenceMatch: "exact"` for matching file snapshots. If those differ, Poise compares the run's versioned `evidenceKey` against the current project. A match (`"equivalent"`) keeps saved passes, failures and clips visible after moving a paragraph with its ID between registered files, regrouping features or splitting, merging and renaming linkage files. Keep the original key with the run. Older reports require an exact snapshot match.
+
+The key covers Markdown prose including markers, rule IDs and anchors, implementation and test bindings, journey steps in order, outcome mappings, screens, adapter configuration and the contents and paths of declared executable inputs. Headings and paragraph positions are organisational. Put conditions inside the rule. A document also declared as a runner input still counts as a literal file.
+
+### Changing one rule
+
+In a single project without imports, a run also saves `evidenceKeys`. When the project key changes, `show` compares the dependencies of each check, journey and observation for each rule. For example, changing who pays the extra cent leaves a reader's separate check intact. A journey covering both rules needs another run. Its saved recording and verdict are hidden, while the observation about the reader can still be shown.
+
+With `evidenceMatch: "scoped"`, `overall` is null. The requested view reports `evidence` as `matching`, `partial` or `stale`. Check `checks[].stale`, `steps[].journeyStale` and `steps[].outcomes[].stale` independently. Stale items lose their result, counts and failure details. A retained failure is still a failure. A saved result never grants approval.
+
+Poise tracks whole linked source and test files. All consumers of a changed file or runner input may need another run. Changes to unlinked prose or references conservatively invalidate the project. Undeclared dependencies and remote state are outside this comparison. Reports without scoped keys and projects with imports require a matching project snapshot or evidence key.
+
+Plain `poise check` runs the full suite. Import pins and checks for edits during execution still use exact snapshots. A saved verdict describes the original run. Repeat `check --base REF` for current review status.
+
+### Run only affected tests (experimental)
+
+Start in one trusted local project without imports. Save a full run, edit a rule and preview the selection before executing it.
+
+```sh
+poise check --save
+# Edit one rule, keeping its ID.
+poise check --affected --dry-run --json
+poise check --affected --save --json
+```
+
+The preview only inspects files. It leaves the saved run alone. The affected check runs new or changed tests, missing results, failed attempts and journeys with incomplete observations. A changed rule selects every linked journey as a whole. Multiple links to the same test are refreshed together. Individual adapters may run a wider suite internally.
+
+Only complete passes with matching dependency keys are reusable. The first run after upgrading from the old planner, changing the adapter or losing the local baseline runs everything. Use `--save` to keep the combined results. A check from the project root also saves automatically when `.poise/changes` exists. The CLI repeats verification and wording review even when no test needs to run. Add `--base REF` on execution to repeat the Git comparison.
+
+In JSON, `selection.run` and `selection.reuse` list qualified IDs. The preview has no verdict. In an executed report, `summary` covers the combined evidence and `runs[].reusedFrom` identifies the original saved attempt for each reused result. Use `show --last` to see which check and journey results came from prior runs.
+
+The local cache is trusted input. Use a full check for untrusted checkouts, release validation, changes to undeclared dependencies or changes in external services. Do not restore an untrusted cache in CI.
+
+### Runtime coverage
+
+The next.2 development build accepts optional file coverage from journey adapters. Configure `coverage: {"roots":["src"]}` on the adapter and implement collection before saving a full baseline. See `poise adapter guide --json` for the request, result and Playwright helpers. No source annotations are required.
+
+Poise hashes regular files under those roots and records which ones ran in each journey. A changed observed file adds its journeys to `selection.run`. See `selection.coverage.affected` for the paths. A new or changed file with no observed owner triggers a full run, as does a missing or incompatible coverage baseline. See `selection.coverage.fallback` for the reason. Declared inputs still apply. Use narrow source folders and keep generated output elsewhere.
+
+Coverage from a journey describes that attempt only. It cannot prove a rule, establish that a file is unused, or detect changes outside configured roots and declared inputs. Keep the full suite as your CI gate.
 
 ## Use an existing project
 
@@ -311,7 +442,7 @@ projects. It never runs project tests or opens linked URLs.
   the project needs imports. The writer validates one standalone root.
 - `--run FILE --platform web` reads a local schema 1 recording manifest with
   `journey` (qualified key), `snapshots`, `platform` and `playback.t` (event
-  names mapped to seconds). Old browser manifests default to web. A visit with
+  names mapped to seconds). Copy both `evidenceKey` and `evidenceKeys` from the original run to preserve cues across file moves and unrelated rule edits. Old browser manifests default to web. A visit with
   `cue: "opened"` looks up `playback.t.opened`. The result is `seconds: null`
   without a matching time, journey or revision. If `recording.current` is false,
   show the run as historical. Screen edits also change the project snapshot.
@@ -358,6 +489,10 @@ Poise compares the whole selected test and requires unique old and new expressio
 
 Reconciliation does not execute tests, approve reviews or restore previous evidence. Its comparison covers the selected test body and journey definition. Changes to module-level constants, external fixtures, imported code or Playwright configuration can change behaviour without changing the selected test. Declare extra runner inputs to invalidate saved evidence when those files change. Rerun checks after repair and keep `poise check --base REF` for the wider review of changed bindings.
 
+## Polling and repeated checks
+
+Direct `expect.poll` calls are discoverable in next.2. If the same direct assertion checks the same rule at three distinct locations, opt in with `"sourceCount": 3, "occurrences": 3` on one outcome. Each location must run exactly once. A missing call stays incomplete even if a different location runs twice. For loops over one expression, set only `occurrences`. Use `poise adapter guide --json` for the full procedure.
+
 ## Local assertion helpers
 
 Poise follows a local async function or `const` async arrow in the same test block. It must perform one direct Playwright expectation. Await each call directly in that block. Arguments can be string, number or boolean literals used directly as call arguments in the expectation.
@@ -376,4 +511,180 @@ Poise expands the calls for comparison. Their fingerprints match the original in
 
 The two expectations execute on one source line. For shared helpers, Poise uses Playwright’s source transform hook to wrap the selected calls in temporary `test.step` markers during the run. The companion reporter pairs the marker with the matcher location and test attempt. The marker carries only line and column. The project files remain unchanged. This integration was tested with Playwright 1.62.0 and 1.63.0. If another transform is configured, Poise leaves it in place. Missing call-site evidence is incomplete and blocks the check.
 
-Identical expanded expectations at several call sites remain ambiguous. Dynamic arguments, imported helpers, multiple statements, nested call chains and polling are outside this first version. Use `poise reconcile` against a trusted baseline to review changed context, including reordered calls. A repair never counts as a successful execution.
+Identical expanded expectations at several call sites remain ambiguous. Dynamic arguments, imported helpers, multiple statements, nested call chains and polling inside helpers are unsupported. Use `poise reconcile` against a trusted baseline to review changed context, including reordered calls. A repair never counts as a successful execution.
+
+## Open changes
+
+The local `next.2` build tracks proposed edits to existing rules with inline IDs in a single project. Start in the `journeys` example. The two proposals below leave the document and its saved results alone.
+
+```sh
+poise change open payer --title "Payer covers rounding" \
+  --rule rounding --text "The payer covers any extra cent."
+poise change open host --title "Host covers rounding" \
+  --rule rounding --text "The host covers any extra cent."
+poise changes
+poise change payer
+poise changes --check
+```
+
+The last command exits 1 because both changes propose different wording for the same stable rule. This is a potential conflict. Poise cannot infer whether the intentions are compatible. Identical edits appear together without blocking. Separate rules with contradictory meanings require human review.
+
+Give both proposals to a reviewer. Once the intended behaviour is clear, write the chosen text explicitly.
+
+```sh
+poise change resolve payer host --as combined --title "Agree on rounding" \
+  --rule rounding --text "The host covers any extra cent when the payer splits the bill."
+poise changes --all --check
+poise change apply combined --dry-run
+poise change apply combined
+poise check --save
+poise review combined --last
+```
+
+The last two commands can still exit 1 when existing tests pass. Applying a change edits the Markdown, preserves each ID and leaves the accepted wording hash untouched. Reread the affected assertions and verify the combined checkout in CI. `review` is read-only. See [Signed change reviews](#signed-change-reviews) for the opt-in gate.
+
+- Use `--intent "reason"` on open or resolve. Repeat `--rule ID --text "paragraph"` for multiple rules. Keep proposed text free of markers.
+- If the document is already edited, `poise change open my-edit --title "My edit" --base HEAD` compares existing rules with a trusted Git revision and captures changed wording. The baseline must already contain the Poise project. Added or removed rules, external paragraph anchors and code-only changes are outside this preview.
+- Resolve two changes with the same starting text. Supply one decision for every divergent shared rule. Other edits carry forward. If one parent's edits are already in your document, preview `poise change apply combined --from payer --dry-run`. Only the exact named parent's wording or the original can be replaced. Unrelated edits block application.
+- Use `poise change close ID --reason "Withdrawn"` to close an open proposal. This leaves any applied Markdown in place. Closing a resolution keeps its parents superseded.
+- Store one declaration per change under `.poise/changes/` in Git. Keep the original declarations with their resolution. Parent digests protect against accidentally reusing an outdated resolution. Only changes present together in this checkout can overlap. Compare branches on a combined checkout.
+- `poise changes --check` is an optional additional CI check for divergent proposals, missing rules and baseline drift. It does not execute tests. Keep the full `poise check` gate. Invalid declarations or unsafe operations exit 2.
+- Add `--json` to any command. `change ID`, `changes` and `review ID` accept `--last` or `--run FILE` for trusted evidence. Each rule's `current` describes the working copy. A proposal remains untested until its wording is applied. `review ID` exits 1 for an unresolved, closed, superseded or unverified change. Its revision identifies the proposal and inspected project inputs, not an approval.
+
+## Add a journey runner (next.2 preview)
+
+Start in your project root with `poise init`. The two templates below use the same local module interface as custom runners. Choose the runner you need. Use `--rule ID` to relate a journey to an existing rule. A related rule still needs a check or an explicit observation.
+
+```sh
+poise adapter add cypress
+poise journey add bill_web --runner cypress --test "cypress/e2e/bill.cy.js#splits the bill" --suite Billing
+poise check --save
+```
+
+Cypress must already be installed in the project. It executes the **entire spec**. Use a dedicated spec to isolate a journey. Repeat `--suite` for nested titles. A failed spec, missing match, retry or skipped selection cannot pass.
+
+```sh
+poise adapter add xcuitest --scheme Demo --destination "platform=iOS Simulator,name=iPhone 17e"
+poise journey add bill_ios --runner xcuitest --test "DemoUITests/BillTests.swift#DemoUITests/BillTests/testSplit"
+poise check --save
+```
+
+Use a simulator installed on your Mac. Xcode runs the selected method with `-only-testing`. The runner reads the actual test case in the result bundle. A video link appears when Xcode retains one recording.
+
+`poise adapter create myrunner` registers an editable `.poise/adapters/myrunner.mjs`. Export one default function taking `{version,test,options,artifacts}`. Return `{status:'passed'}` or `{status:'failed',detail:'...'}` for the exact selection. Throw on infrastructure errors or ambiguous matches. Optional fields are a local `recording` path and an `observations` array of `{name,status}` entries. Use `poise adapter add myrunner --from ./runner.mjs` to copy a shared module. Declare additional input files with repeated `--input FILE`. Pass settings with `--option KEY=VALUE`. Only run checks in trusted projects. Extensions execute as the current user.
+
+## Signed change reviews
+
+Experimental, single project. A reviewer can approve an applied change or request edits. Review the rule diff and the assertions behind the results. Only use a trusted installation with a trusted checkout. Keep private keys off machines that run untrusted code.
+
+1. An administrator supplies a trusted, external JSON policy. Set `POISE_REVIEW_POLICY` to its absolute path on both the reviewer machine and the verifier. Use your project’s repo ID and a unique Ed25519 SPKI public PEM per reviewer. The private key is a separate, reviewer-only PKCS#8 PEM file outside the repository. Never give it to the agent, adapter or CI.
+2. Use `mode: "peer"` with a trusted author per change. The author cannot sign their own change. In `mode: "self"` any listed reviewer may sign, including the author. A missing author blocks signing in peer mode.
+3. Run a full saved check. It can exit 1 for wording review. Inspect the results and copy the complete revision shown. In a separate interactive terminal the reviewer reads the diff and types the requested confirmation. Never automate the confirmation.
+4. Commit the numbered decision records under `.poise/decisions/<id>/` alongside the proposal. Recheck the combined checkout with the same trusted policy and required change ID.
+
+```json
+{
+  "version": 1,
+  "repo": "trips",
+  "mode": "peer",
+  "authors": { "rounding-update": "alex" },
+  "reviewers": { "sam": "<public PEM with escaped newlines>" }
+}
+```
+
+```sh
+export POISE_REVIEW_POLICY=/absolute/trusted/policy.json
+poise check --save
+poise review rounding-update --last
+# Choose one action after inspecting the revision.
+poise approve rounding-update --revision "$REVISION" --key /absolute/private/reviewer.pem
+poise request-changes rounding-update --revision "$REVISION" --key /absolute/private/reviewer.pem --reason "Cover a zero remainder"
+# After approval
+poise check --require-review rounding-update --save
+```
+
+The revision covers the proposal, wording, linked tests, observations, journey definitions, declared implementation, observed files and reviewer policy. Moving a marked paragraph unchanged can preserve the decision. A new retry limit, edited test or changed observed code reopens it. Shared journey inputs can reopen multiple reviews. Undeclared, unobserved dependencies are outside this guarantee. Restoring identical inputs can restore the decision. A failed rerun blocks verification independently. An overlap, missing evidence or stale input blocks approval. A second decision supersedes the first and links to it by digest.
+
+Plain `check` keeps its existing wording review. A full `check --require-review ID` validates that decision against fresh evidence and clears only those rule reviews. Repeat the flag for multiple IDs. Keep the required IDs, trusted policy and verifier outside contributor control. A separate `--base` comparison can still block. Selective runs cannot satisfy this option. Approval does not merge, rewrite accepted hashes or release anything.
+
+This local prototype checks signatures and continuity. It cannot detect removal of a signed suffix that restores an earlier valid record. Protect the latest decision digest or use a trusted append-only service before enforcing reviews on untrusted branches. A terminal confirmation demonstrates access to a key, not who operates it. Keep independent branch protection enabled.
+
+## Git-backed approval history
+
+Optional in the local next.2 preview. Use an independent protected Git branch when multiple people share decisions. This requires Git and a trusted remote. No Poise Cloud account is involved.
+
+### Set up once
+
+An administrator chooses a dedicated private remote or a branch in a repository with the same intended audience. Anyone with read access can see the review metadata, reviewer names, reasons and observed paths. Use a fresh project or a new change ID with no existing receipts. The preview does not migrate or trust old local approvals automatically.
+
+```sh
+poise reviews init --remote "$REVIEW_REMOTE" --json
+```
+
+This command writes a unique root commit to `refs/heads/poise-reviews`. Use an HTTPS or SSH URL without embedded credentials or an absolute path to a separate bare Git repository. The CLI uses the supplied remote directly. It ignores the project's remotes. Keep network credentials outside the checkout. The preview uses Git's SHA-1 object format.
+
+Copy the returned `ledger` object into the external reviewer policy next to `repo`, `mode`, `reviewers` and `authors`. Pin its `remote` and `genesis` values independently of changes under review. Treat this policy and the CLI binary as trusted inputs.
+
+Protect the branch before accepting decisions. Restrict updates to trusted writers, disallow deletion, force pushes and bypasses, and require a linear history. A reviewer running the signing command must have append access in this preview. CI only needs read access. Never expose a reviewer key or a write credential to a project test, an agent or an untrusted workflow. Run signing and CI in separate trusted contexts.
+
+### What changes in review
+
+With the policy enabled, confirming `approve` or `request-changes` publishes a signed decision first. Each Git commit holds one signed JSON record in its message and has an empty tree. Its parent orders events globally. The signature binds the project, change, review revision, previous decision for that change and pinned ledger identity. The CLI then writes a numbered copy under `.poise/decisions/<id>/`. Commit that receipt with your feature branch. If another writer publishes first, refresh and re-review. A failed publication never creates an approved local receipt. If publication succeeded but the local write failed, sync to recover.
+
+```sh
+poise review rounding-update --last --json
+poise reviews sync rounding-update
+poise check --require-review rounding-update --save --json
+```
+
+| History status | Meaning and recovery |
+| --- | --- |
+| current | Both histories agree. Check the decision, revision, evidence and overall exit status too. |
+| behind | A signed suffix is missing locally. Sync appends only the missing receipts. A restored request for changes still blocks. |
+| diverged or unpublished | Local history differs or extends past the remote. Stop and investigate. Sync never overwrites a decision. |
+| unavailable | Missing, malformed, untrusted or unreachable history. Keep verification blocked until the trusted ledger is available. |
+
+Inspect `approval.ledger` on a review or `decisions[].approval.ledger` on a required check. A current history is necessary but insufficient for approval. A valid older signature alone cannot override a newer published decision. A failed local signature or sequence error exits 2. A completed check with stale or unavailable history exits 1.
+
+### Trust boundary
+
+The CLI fetches the branch independently on each review and at the end of a full required check. The development implementation reads the full history, including on watch refreshes. Prefer one-shot checks on network remotes until polling is optimised. There is no automatic offline fallback. Local-only policies still have no protection against a deleted suffix.
+
+A privileged administrator who can rewrite the trusted remote, replace the verifier or change the policy is outside this guarantee. Pinning the first commit alone cannot detect a rollback of the trusted remote itself. For that threat, keep an independent latest checkpoint. A green check is a point-in-time result. Ensure your merge system revalidates the latest decision for the exact combined checkout and serialises merges with decision updates if atomic enforcement is required. This CLI does not invalidate already-completed hosted jobs or install a merge hook.
+
+## Archive an accepted change
+
+Local next.2, single project, inline rules. The reviewer signs a revision. A fresh full check then verifies that decision and the current behaviour. Archive uses that saved check to advance just the accepted wording in the link files. It keeps the Markdown, rule IDs, test mappings and signed decisions intact.
+
+```sh
+poise check --require-review rounding-update --save
+poise change archive rounding-update --dry-run
+poise change archive rounding-update
+poise changes --all
+poise check --affected --dry-run
+```
+
+A blocked archive exits 1 with reasons. Stale input or an invalid declaration can exit 2. A plain or selective run cannot replace the successful saved check for this exact decision. Resolve other open proposals for the same rule first. Preview writes nothing. The actual command checks the decision again before writing and refuses a different starting baseline.
+
+The proposal stays in `.poise/changes/<id>.json` with its original paragraphs and resolution links. The new `archive` field identifies the approved revision, signed decision and reviewed run. These references preserve what the reviewer saw. Keep the approved run's artifacts separately if you need long-term video retention. Archive does not copy cached videos to Git. `poise changes` lists open work. Use `poise changes --all` for history and `poise change ID --last` to distinguish the archived revision from current evidence. `change close` is for withdrawal.
+
+### Verify the transition in CI
+
+Commit the proposal, link edits and decision receipts with the implementation. On the combined checkout, use a trusted base commit supplied by protected CI. Fetch that Git revision first. Keep the reviewer policy external. For each newly archived change, this full check derives the required decision ID, checks the transition from the trusted wording to the approved wording and checks the current signature and behaviour.
+
+```sh
+poise changes --check
+poise check --archive-base "$TRUSTED_BASE" --json
+```
+
+This gate rejects edits to earlier archives, missing receipts, direct changes to an existing inline baseline and two promotions of the same rule in one comparison. Use separate merges for successive versions of the same rule. A new rule still needs the project's normal onboarding review. Broader `--base` reconciliation remains independent. The preview does not install a workflow, push, merge or publish. The new baseline becomes shared when the protected merge lands.
+
+### Start the next change
+
+```sh
+poise change open payer-next --title "Charge the payer" \
+  --rule rounding --text "The payer covers any extra cent."
+poise change payer-next --last
+```
+
+Opening a proposal preserves evidence for the accepted behaviour. The new proposal is untested. Applying it changes the paragraph and expires the affected results. Inspect `poise check --affected --dry-run` before rerunning. The saved evidence key uses the current wording independently of the accepted hash. A declaration file explicitly included as executable runner input cannot be silently promoted if that changes the execution key.

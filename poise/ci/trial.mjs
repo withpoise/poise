@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import {join,resolve,basename} from 'node:path';
 import {tmpdir} from 'node:os';
 import {spawnSync} from 'node:child_process';
+import pkg from '../package.json' with {type:'json'};
 const archive=resolve(process.argv[2]);
 const temp=fs.mkdtempSync(join(tmpdir(),'poise-clean-'));
 const local=join(temp,'local'),ci=join(temp,'ci');
@@ -37,7 +38,7 @@ test('unlinked example',()=>assert.fail('Unrelated test should not run'));
 `;
 function exercise(dir){
   const commands=fs.readFileSync(join(dir,'.github/workflows/poise.yml'),'utf8').match(/(?<=- run: ).+/g);
-  assert.deepEqual(commands,['npm ci --include=dev --ignore-scripts','./node_modules/.bin/poise doctor','./node_modules/.bin/poise check --json']);
+  assert.deepEqual(commands,['npm ci --include=dev --ignore-scripts','./node_modules/.bin/poise doctor','./node_modules/.bin/poise check --json --full']);
   if(dir===ci)run(dir,'npm',commands[0].split(' ').slice(1));
   const engine=poise(dir,0,'doctor');
   const chat=poise(dir,0,'init','--example','chat','chat');
@@ -57,16 +58,30 @@ function exercise(dir){
   const review=run(tripsDir,cli,['show','--rule','own_share','--markdown']);
   assert.ok(review.includes('[Bill details]('+figma+')'));
   const trips=poise(dir,0,'check','trips');
+  assert.equal(trips.engine,'go');
+  const change=(exit,...args)=>JSON.parse(run(tripsDir,cli,[...args,'--json'],exit));
+  for(const [id,after] of [['payer','The payer covers the extra cent.'],['host','The host pays the difference.']])
+    change(0,'change','open',id,'--title',id,'--rule','rounding','--text',after);
+  assert.equal(change(1,'changes','--check').overlaps.length,1);
+  change(0,'change','resolve','payer','host','--as','agreed','--title','Rounding',
+    '--rule','rounding','--text','The host covers the extra cent.');
+  assert.equal(change(0,'changes','--check').changes.length,1);
+  assert.equal(change(0,'change','apply','agreed').documents.length,1);
+  assert.deepEqual(change(1,'check','--save').review,[trips.graph.rules.find(r=>r.key.endsWith('/rounding')).key]);
+  assert.equal(change(1,'review','agreed','--last').state,'review required');
   assert.deepEqual(trips.summary,{ruleChecks:{passed:2,total:2},journeys:{passed:2,total:2}});
   assert.equal(trips.verifier.verdicts.overall,'pass');
-  const check=status=>poise(dir,status,'check');
+  const check=status=>JSON.parse(run(dir,'./node_modules/.bin/poise',commands[2].split(' ').slice(1),status));
   const pass=check(0);
+  assert.equal(pass.engine,'go');
   assert.equal(pass.verifier.verdicts.overall,'pass');
   assert.equal(pass.runs.length,1);
   fs.writeFileSync(join(dir,code),src.replace('recipient = organiser','recipient = payer'));
-  const failed=poise(dir,1,'check','--save');
+  const failed=poise(dir,1,'check','--full','--save');
   const view=poise(dir,0,'show','--rule',failed.graph.rules[0].key,'--last');
   assert.equal(view.overall,false);
+  const expanded=run(dir,'./node_modules/.bin/poise',['show',doc,'--expand','--last']);
+  assert.match(expanded,/Test failure · Expected Leo.*"Maya":334/);
   assert.match(view.rules[0].checks[0].failure,/Expected Leo.*"Maya":334/);
   assert.equal(failed.verifier.verdicts.execution,'failed');
   assert.match(failed.runs[0].detail,/Expected Leo.*"Maya":334/);
@@ -80,6 +95,31 @@ function exercise(dir){
   fs.writeFileSync(join(dir,doc),text);
   assert.match(check(2).error,/Missing rule ID/);
   fs.writeFileSync(join(dir,doc),marked);
+  // A third-party runner should only need the installed CLI and a module.
+  const sandbox=join(dir,'runner-demo');
+  fs.mkdirSync(sandbox);
+  const demo=(...args)=>JSON.parse(run(sandbox,'../node_modules/.bin/poise',[...args,'--json']));
+  for(const name of ['android','e2e']){
+    const guide=demo('adapter','guide',name);
+    assert.equal(guide.version,1);
+    assert.equal(guide.example.name,name);
+    assert.match(guide.example.source,/export default/);
+    assert.deepEqual(guide.resultSchema.required,['status']);
+  }
+  demo('init');
+  demo('adapter','add','cypress');
+  demo('adapter','add','xcuitest','--scheme','App','--destination','platform=iOS Simulator,name=iPhone');
+  demo('adapter','create','sample');
+  fs.writeFileSync(join(sandbox,'case.txt'),'expected');
+  fs.writeFileSync(join(sandbox,'.poise/adapters/sample.mjs'),`
+    import fs from 'node:fs';
+    export default ({test})=>({status:fs.readFileSync(test.path,'utf8')===test.name?'passed':'failed'});
+  `);
+  demo('journey','add','read','--runner','sample','--test','case.txt#expected');
+  assert.equal(demo('check','--save').summary.journeys.passed,1);
+  fs.writeFileSync(join(sandbox,'case.txt'),'wrong');
+  const bad=JSON.parse(run(sandbox,'../node_modules/.bin/poise',['check','--json'],1));
+  assert.equal(bad.summary.journeys.passed,0);
   fs.appendFileSync(join(dir,'node_modules/@withpoise/cli/native',engine.platform),'corrupt');
   assert.match(check(2).error,/damaged Poise verifier/);
   console.log(basename(dir),engine.platform,engine.version,'pass → wrong guest caught → repaired → edited wording flagged → missing ID blocked → damaged verifier rejected');
@@ -95,7 +135,8 @@ try{
   run(local,'npm',['install','--save-dev','--ignore-scripts','./'+name]);
   const installed=JSON.parse(fs.readFileSync(join(local,'node_modules/@withpoise/cli/package.json')));
   assert.equal(installed.name,'@withpoise/cli');
-  assert.match(installed.version,/^1[.]0[.]0-next[.][0-9]+$/);
+  assert.equal(installed.version,pkg.version);
+  assert.equal(name,'withpoise-cli-'+pkg.version+'.tgz');
   assert.equal(installed.private,undefined);
   assert.equal(installed.publishConfig.tag,'next');
   assert.equal(installed.publishConfig.access,'public');
@@ -107,10 +148,12 @@ try{
   run(join(local,'trips'),'../node_modules/.bin/poise',['screen','receipt','--name','Receipt','--parent','trip',
     '--platform','web','--step','open_message']);
   assert.ok(fs.existsSync(join(local,'trips/.poise/screens/receipt.json')));
-  const args=['link',doc+':3','--code',code+'#splitBill','--test',test+'#the organiser pays the cent'];
-  poise(local,0,...args,'--dry-run');
+  const args=['link',doc+':3','--id','rounding','--code',code+'#splitBill','--test',test+'#the organiser pays the cent'];
+  const preview=poise(local,0,...args,'--dry-run');
   assert.equal(fs.readFileSync(join(local,doc),'utf8'),text);
   const link=poise(local,0,...args);
+  assert.equal(link.id,'rounding');
+  assert.equal(link.sidecar,preview.sidecar);
   assert.equal(poise(local,0,...args).unchanged,true);
   assert.equal(poise(local,0,'inspect').rules[0].text,text.split('\n')[2]);
   assert.equal(fs.readFileSync(join(local,code),'utf8'),src);

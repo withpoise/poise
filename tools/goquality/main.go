@@ -27,7 +27,7 @@ const corePackage = "github.com/stele-build/stele/internal/stele/"
 
 // coveragePackages are the packages the coverage run tests besides the core,
 // whose tests run in shards.
-var coveragePackages = []string{"./cmd/...", "./tools/..."}
+var coveragePackages = []string{"./cmd/...", "./internal/poise/...", "./tools/..."}
 
 // corePackagePath is the core's package directory, where its tests run.
 const corePackagePath = "./internal/stele"

@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - 'poise/**'
+      - 'cmd/poise/**'
+      - 'cmd/poise-go-test/**'
+      - 'internal/poise/**'
       - 'internal/stele/**'
       - 'go.mod'
       - 'go.sum'
@@ -35,18 +38,26 @@ jobs:
           package-manager-cache: false
       - run: npm ci --ignore-scripts
       - run: npm run build
+      - name: Check native execution and compatibility with the npm CLI
+        working-directory: .
+        run: go test -timeout=3m -count=1 -tags parity -race ./cmd/poise... ./internal/poise
       - run: npm test
       - name: Require a fresh package directory
         run: test ! -e dist
       - run: npm run pack:cli -- --reuse-native
+      - run: (cd dist && sha256sum -c withpoise-cli-*.tgz.sha256)
       - run: npm publish ./dist/withpoise-cli-*.tgz --dry-run --access public --tag next --ignore-scripts
       - run: node ci/trial.mjs dist/withpoise-cli-*.tgz
+      - name: Upgrade projects from the npm and GitHub previews
+        run: node ci/upgrade.mjs dist/withpoise-cli-*.tgz
       - run: npm run starter
       - run: node ci/test-starter.mjs
       - uses: actions/upload-artifact@v7
         with:
           name: poise-browser-package
-          path: poise/dist/withpoise-cli-*.tgz
+          path: |
+            poise/dist/withpoise-cli-*.tgz
+            poise/dist/withpoise-cli-*.tgz.sha256
           if-no-files-found: error
           retention-days: 1
 
@@ -70,6 +81,7 @@ jobs:
         with:
           name: poise-browser-package
           path: poise/dist
+      - run: (cd dist && sha256sum -c withpoise-cli-*.tgz.sha256)
       - name: Exercise packaged journey helpers in Chromium
         working-directory: poise
         run: node ci/browser-trial.mjs dist/withpoise-cli-*.tgz ${{ matrix.playwright }} --with-deps

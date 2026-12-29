@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {dirname,isAbsolute,join,relative,resolve} from 'node:path';
+import {failureValues} from './assertion-values.mjs';
 
 function localVideo(root,result){
   const files=(result?.attachments??[]).filter(a=>a.name==='video' && a.contentType==='video/webm');
@@ -25,16 +26,32 @@ function observe(root,journey,spec,execution,result,project,attempts) {
       a.file===resolve(root,journey.test.path) && a.retry===0 && a.start===result.startTime &&
       a.status===result.status):[];
   const events=hits.length===1 && Array.isArray(hits[0].events)?hits[0].events:[];
-  return journey.outcomes.map(({id,line,column,site,review,occurrences})=>{
+  return journey.outcomes.map(({id,line,column,site,review,occurrences,locations})=>{
     if(review)return {id,status:'review',reason:review};
-    const matches=events.filter(e=>e.line===line && e.column===column && e.site===site);
+    // Repeating one call cannot compensate for a different call that never ran.
+    const groups=(locations??[{line,column,site}]).map(loc=>events.filter(e=>
+      e.line===loc.line && e.column===loc.column && e.site===loc.site));
+    const matches=groups.flat();
+    const complete=locations?groups.every(group=>group.length===1):matches.length===occurrences;
     const status=matches.some(e=>e.status==='failed')?'failed':
-      matches.length===occurrences && matches.every(e=>e.status==='passed')?'passed':'incomplete';
-    return {id,status,observed:matches.length};
+      complete && matches.every(e=>e.status==='passed')?'passed':'incomplete';
+    return {id,status,observed:matches.length,...failureValues(matches)};
   });
 }
 
-export function readBatch(root,batch,project,report,status,attempts=[]){
+function attachedCoverage(result){
+  if(result?.retry!==0)return;
+  const hits=(result.attachments??[]).filter(a=>a.name==='poise-coverage');
+  if(!hits.length)return;
+  const [hit]=hits;
+  if(hits.length!==1||hit.contentType!=='application/json'||typeof hit.body!=='string')
+    throw Error('Expected one inline poise-coverage JSON attachment');
+  const payload=JSON.parse(Buffer.from(hit.body,'base64').toString('utf8'));
+  if(!Array.isArray(payload?.files))throw Error('Invalid poise-coverage attachment');
+  return {files:payload.files};
+}
+
+export function readBatch(root,batch,project,report,status,attempts=[],coverage=false){
   if(!isAbsolute(report.config.rootDir) || !Array.isArray(report.errors) || report.errors.length)
     throw Error('Browser setup or reporting failed');
   // Top-level tests only. A title in a nested describe cannot satisfy a selector.
@@ -49,7 +66,9 @@ export function readBatch(root,batch,project,report,status,attempts=[]){
     const detail=passed?'passed':result?.status==='failed'?'Browser journey failed':
       'Expected one successful '+project+' execution without skips or retries';
     const outcomes=journey.outcomes?observe(root,journey,hits[0],execution,result,project,attempts):undefined;
-    return {key,name:test.name,passed,detail,clip:localVideo(root,result),...(outcomes?{outcomes}:{})};
+    const observed=coverage&&attachedCoverage(result);
+    return {key,name:test.name,passed,detail,clip:localVideo(root,result),...(outcomes?{outcomes}:{}),
+      ...(observed?{coverage:observed}:{})};
   });
   // Keep the other journeys' verdicts on an ordinary assertion failure.
   // A nonzero exit without an attributable failure cannot be called a pass.
@@ -98,7 +117,7 @@ export function runBrowser(root,journeys,adapter,tmp){
         try{
           report=JSON.parse(fs.readFileSync(output,'utf8'));
           const attempts=collect&&fs.existsSync(observations)?JSON.parse(fs.readFileSync(observations,'utf8')):[];
-          rows.push(...readBatch(root,batch,adapter.project,report,proc.status,attempts));
+          rows.push(...readBatch(root,batch,adapter.project,report,proc.status,attempts,adapter.coverage));
           continue;
         }catch(error){detail=report && error.constructor===Error?error.message:'Invalid browser report';}
       }

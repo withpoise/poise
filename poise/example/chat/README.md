@@ -34,13 +34,14 @@ In `next.1` these five observations can supply all the evidence for `reading_pos
 
 ## Run the example
 
-Use Node 24 and npm on macOS or Linux. This example uses direct Playwright and synthetic messages. For a local preview before publication, substitute the absolute path to `withpoise-cli-1.0.0-next.1.tgz` for `@withpoise/cli@1.0.0-next.1`.
+Use Node 24 and npm on macOS or Linux. This example uses direct Playwright and synthetic messages. Set `POISE_ARCHIVE` to the absolute path of the CLI archive you are testing. The script below uses the downloaded file even after it changes directories.
 
 ```sh
+export POISE_ARCHIVE="$PWD/withpoise-cli-1.0.0-next.2.tgz"
 demo=$(mktemp -d)
 cd "$demo"
 npm init -y >/dev/null
-npm install --save-dev --save-exact --ignore-scripts @withpoise/cli@1.0.0-next.1 @playwright/test@1.63.0
+npm install --save-dev --save-exact --ignore-scripts "$POISE_ARCHIVE" @playwright/test@1.63.0
 npx poise init --example chat
 npx playwright install chromium
 npx poise outcomes read_history --json

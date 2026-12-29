@@ -67,10 +67,50 @@ try{
   assert.ok(fs.statSync(join(cwd,catchUp.recording)).size>0);
   assert.equal(catchUp.outcomes[0].status,'passed');
   console.log('Packaged example passed at both widths with the design and recording linked.');
+  const prose=read('docs/chat.md');
+  write('docs/chat.md',prose.replace('Show a divider','Always show a divider'));
+  const preview=poise(['check','--affected','--dry-run']);
+  assert.equal(preview.engine,'go');
+  assert.deepEqual(preview.selection.run,[repo+'/divider_state',repo+'/read_history']);
+  const edited=poise(['check','--affected'],1);
+  assert.equal(edited.engine,'go');
+  assert.deepEqual(edited.selection,preview.selection);
+  assert.equal(edited.runs.filter(r=>r.reusedFrom).length,2);
+  assert.deepEqual(edited.review,[repo+'/unread_boundary']);
+  assert.equal(edited.summary.outcomes.passed,5);
+  write('docs/chat.md',prose);
+  assert.deepEqual(poise(['check','--affected']).selection.run,[]);
+  console.log('A wording edit ran one check and one journey. Review remained required.');
 
   // Add a positive count alongside the existing visibility check. This gives
   // the same matcher two distinct expectations before extracting the helper.
   const visible='await expect(divider).toBeVisible();';
+  // Two identical polling expressions at separate locations must both run.
+  // The same number of observations from just one location is insufficient.
+  const original=read(spec), originalJourney=read(journey);
+  const poll='await expect.poll(() => divider.count()).toBe(1);';
+  const onePerSite=original.replace(visible,
+    'if (width === 1440) '+poll+'\n    '+visible+'\n    if (width === 375) '+poll);
+  write(spec,onePerSite);
+  const repeated=poise(['outcomes','read_history']).candidates.filter(o=>o.source.includes('expect.poll'));
+  assert.equal(repeated.length,2);
+  assert.equal(repeated[0].fingerprint,repeated[1].fingerprint);
+  const grouped=JSON.parse(originalJourney);
+  grouped.steps[0].outcomes.push({id:'grouped_count',name:'One divider at each checkpoint.',
+    rules:['unread_boundary'],sourceCount:2,occurrences:2,fingerprint:repeated[0].fingerprint});
+  write(journey,JSON.stringify(grouped));
+  check(6);
+  write(spec,onePerSite.replace('if (width === 1440) '+poll,poll)
+    .replace('if (width === 375) '+poll,'if (width === 0) '+poll));
+  const missed=poise(['check'],1);
+  assert.equal(missed.summary.journeys.passed,1);
+  const group=missed.runs.flatMap(r=>r.outcomes??[]).find(o=>o.id==='grouped_count');
+  assert.equal(group.observed,2);
+  assert.equal(group.status,'incomplete');
+  write(spec,original);
+  write(journey,originalJourney);
+  console.log('Polling required evidence at each declared location.');
+
   const inline=read(spec).replace(visible,visible+'\n    await expect(divider).toHaveCount(1);');
   write(spec,inline);
   const options=poise(['outcomes','read_history']).candidates;
@@ -148,6 +188,49 @@ try{
   assert.equal(failed.summary.outcomes.passed,6);
   assert.equal(failed.verifier.verdicts.execution,'failed');
   write('src/chat.mjs',page);
+
+  // Exercise both optional helpers from the installed archive. Use the same
+  // browser assertion while changing only an unlinked, instrumented handler.
+  const config=JSON.parse(read('.poise/config.json'));
+  config.adapters.playwright.coverage={roots:['src']};
+  write('.poise/config.json',JSON.stringify(config));
+  const action='src/action.js';
+  write(action,'function jump(){document.querySelector("hr").remove()}');
+  write('src/chat.mjs',page.replace("thread.querySelector('hr').remove();","window.jump();"));
+  write(spec,`
+    import {collectCoverage} from '@withpoise/cli/recipes/playwright-coverage.mjs';
+    import {viteCoverage} from '@withpoise/cli/recipes/vite-coverage.mjs';
+    import fs from 'node:fs';
+    import {resolve} from 'node:path';
+    collectCoverage(test);
+    const handler=viteCoverage(process.cwd(),['src']).transform(
+      fs.readFileSync('src/action.js','utf8'),resolve('src/action.js')).code;
+  `+helpers.replace('await page.setContent(chatPage());',`
+    await page.goto('data:text/html,ready');
+    await page.setContent(chatPage());
+    await page.addScriptTag({content:handler});
+  `));
+  const covered=poise(['check','--save']);
+  const id=repo+'/read_history';
+  assert.deepEqual(covered.runs.find(r=>r.key===id).coverage.files,[action]);
+  const reverse=poise(['coverage','--file',action,'--last']);
+  assert.deepEqual(reverse.files[0],{path:action,state:'observed',declaredRules:[],observedBy:[id]});
+  assert.equal(reverse.summary.passingOutcome,2);
+  assert.equal(reverse.rules.some(r=>r.key===repo+'/receipts'),false);
+  assert.equal(poise(['coverage','--rule','unread_boundary','--last']).files.some(f=>f.path===action),true);
+  assert.deepEqual(poise(['check','--affected','--dry-run']).selection.run,[]);
+  write(action,'function jump(){}');
+  assert.equal(poise(['coverage','--file',action,'--last']).files[0].state,'unknown');
+  const broken=poise(['check','--affected'],1);
+  assert.equal(broken.engine,'go');
+  assert.deepEqual(broken.selection.run,[id]);
+  assert.deepEqual(broken.selection.coverage.affected,{[id]:[action]});
+  assert.equal(broken.runs.find(r=>r.key===id).outcomes.find(o=>o.id==='divider_cleared').status,'failed');
+  console.log('Runtime coverage alone selected the journey and caught a broken handler.');
+  delete config.adapters.playwright.coverage;
+  write('.poise/config.json',JSON.stringify(config));
+  write('src/chat.mjs',page);
+  write(spec,helpers);
   delete definitions.checks;
   write(path,JSON.stringify(definitions));
   assert.match(poise(['check'],2).error,/No evidence linked to .*\/receipts/);

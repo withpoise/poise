@@ -50,7 +50,6 @@
                 "id",
                 "name",
                 "rules",
-                "fingerprint",
                 "occurrences"
               ],
               "properties": {
@@ -79,8 +78,28 @@
                 "occurrences": {
                   "type": "integer",
                   "minimum": 1
+                },
+                "sourceCount": {
+                  "type": "integer",
+                  "minimum": 2
+                },
+                "observation": {
+                  "type": "string",
+                  "pattern": "\\S"
                 }
-              }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "fingerprint"
+                  ]
+                },
+                {
+                  "required": [
+                    "observation"
+                  ]
+                }
+              ]
             }
           }
         },
@@ -108,11 +127,8 @@
       "type": "object",
       "properties": {
         "runner": {
-          "enum": [
-            "node",
-            "vitest",
-            "playwright"
-          ]
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$"
         },
         "path": {
           "type": "string",
